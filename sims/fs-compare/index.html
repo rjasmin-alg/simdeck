@@ -1,0 +1,645 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- fs-compare: an explorer. Compare view: up to four filesystems in columns, eight rows drawn the same way in every
+     column (origin, how updates reach the disk, how blocks are found, directories, checksums, features, limits on one
+     log2 scale, which OS reads it). Timeline view: one lane per origin family, a chip per filesystem at its year,
+     lineage arrows. The update generation has one pattern everywhere (column bands, row 2, timeline chips).
+     Model and data: sim.js; rules and sources: SPEC.md; words: strings.js. -->
+<html lang="hr" data-sim="fs-compare">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datotečni sustavi jedan uz drugi · simdeck</title>
+<meta name="description" content="FAT, NTFS, ReFS, ext2–4, XFS, Btrfs, ZFS, APFS i drugi nacrtani jednako: dnevnik ili kopiranje pri pisanju, blokovi, kontrolni zbrojevi, granice, OS.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+<script src="../../kit/glossary.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "fs-compare",
+  "title": {
+    "hr": "Datotečni sustavi jedan uz drugi",
+    "en": "Filesystems side by side"
+  },
+  "concept": {
+    "hr": "Svaki sustav odgovara na ista pitanja, a odgovori se mijenjaju po generacijama",
+    "en": "Every filesystem answers the same questions; the answers changed by generation"
+  },
+  "summary": {
+    "hr": "FAT, NTFS, ReFS, ext2–4, XFS, Btrfs, ZFS, APFS i drugi nacrtani jednako: dnevnik ili kopiranje pri pisanju, blokovi, kontrolni zbrojevi, granice, OS.",
+    "en": "FAT, NTFS, ReFS, ext2–4, XFS, Btrfs, ZFS, APFS and more, drawn the same way: journal or copy-on-write, blocks, checksums, limits, OS support."
+  },
+  "tags": [
+    "filesystems",
+    "operating-systems"
+  ],
+  "class": "explorer"
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="fs-compare"]; colours only from kit tokens.
+   Patterns: one per update generation (data-u), used by the column bands, the row-2 swatches and the timeline chips:
+   scan plain, journal-meta one rule, journal-modes two rules, soft-updates dots, cow cross-hatch, log slant. */
+[data-sim="fs-compare"] .fc-pat { background-color: var(--bg); border: var(--line-w) solid var(--ink); }
+[data-sim="fs-compare"] .fc-pat[data-u='journal-meta'] {
+  background-image: repeating-linear-gradient(0deg, var(--ink) 0 0.12rem, transparent 0.12rem 0.42rem);
+}
+[data-sim="fs-compare"] .fc-pat[data-u='journal-modes'] {
+  background-image: repeating-linear-gradient(0deg, var(--ink) 0 0.1rem, transparent 0.1rem 0.22rem, var(--ink) 0.22rem 0.32rem, transparent 0.32rem 0.62rem);
+}
+[data-sim="fs-compare"] .fc-pat[data-u='soft-updates'] {
+  background-image: radial-gradient(circle, var(--ink) 0 0.1rem, transparent 0.11rem);
+  background-size: 0.38rem 0.38rem;
+}
+[data-sim="fs-compare"] .fc-pat[data-u='cow'] {
+  background-image: repeating-linear-gradient(45deg, var(--ink) 0 0.09rem, transparent 0.09rem 0.36rem),
+    repeating-linear-gradient(-45deg, var(--ink) 0 0.09rem, transparent 0.09rem 0.36rem);
+}
+[data-sim="fs-compare"] .fc-pat[data-u='log'] {
+  background-image: repeating-linear-gradient(60deg, var(--ink) 0 0.12rem, transparent 0.12rem 0.45rem);
+}
+
+[data-sim="fs-compare"] .fc { height: 100%; padding: 0.4rem 0.6rem 0.5rem; font-size: 1rem; line-height: 1.2; }
+[data-sim="fs-compare"] .fc-msg { display: grid; place-items: center; height: 100%; padding: 2rem; font-size: var(--fs-lg); color: var(--muted); text-align: center; }
+
+/* ── compare: a grid of row labels and four columns; a band behind each row ── */
+[data-sim="fs-compare"] .fc-grid {
+  display: grid;
+  grid-template-columns: 9.6rem repeat(4, minmax(0, 1fr));
+  grid-template-rows: auto repeat(7, minmax(min-content, 1fr));
+  column-gap: 0.7rem;
+  height: 100%;
+}
+[data-sim="fs-compare"] .fc-band { grid-column: 1 / -1; border-bottom: 1px solid var(--line); border-radius: var(--radius-sm); }
+[data-sim="fs-compare"] .fc-band[data-last='true'] { border-bottom: 0; }
+[data-sim="fs-compare"] .fc-label, [data-sim="fs-compare"] .fc-cell { position: relative; padding: 0.22rem 0.1rem; min-width: 0; align-self: center; }
+[data-sim="fs-compare"] .fc-label { font-weight: 700; padding-left: 0.4rem; }
+[data-sim="fs-compare"] .fc-key { display: block; margin-top: 0.15rem; font-size: var(--fs-sm); font-weight: 400; color: var(--muted); }
+[data-sim="fs-compare"] .fc-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
+[data-sim="fs-compare"] .fc-word { min-width: 0; }
+/* rows 2 and 3: the pictogram left, its words right */
+[data-sim="fs-compare"] .fc-pic { flex-wrap: nowrap; gap: 0.5rem; }
+[data-sim="fs-compare"] .fc-pic .fc-word { flex: 1 1 0; line-height: 1.15; }
+[data-sim="fs-compare"] .fc-sub { font-size: var(--fs-sm); color: var(--muted); }
+
+/* focus: the chosen row has an ink frame and a marker; the others dim (shape, not colour, carries the focus) */
+[data-sim="fs-compare"] .fc-grid[data-focus]:not([data-focus='all']) .fc-label:not(.is-focus),
+[data-sim="fs-compare"] .fc-grid[data-focus]:not([data-focus='all']) .fc-cell:not(.is-focus) { opacity: 0.35; }
+[data-sim="fs-compare"] .fc-band.is-focus { border: 0.22rem solid var(--ink); background: var(--panel); }
+[data-sim="fs-compare"] .fc-label.is-focus::before { content: '▶'; position: absolute; left: -0.25rem; font-size: 0.8em; top: 0.45rem; }
+
+/* row 1: the column head */
+[data-sim="fs-compare"] .fc-head { flex-direction: column; align-items: stretch; gap: 0.2rem; }
+[data-sim="fs-compare"] .fc-name { font-size: 1.45rem; font-weight: 700; line-height: 1.05; }
+[data-sim="fs-compare"] .fc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; }
+[data-sim="fs-compare"] .fc-fam { padding: 0 0.45rem; border-radius: var(--radius-sm); background: var(--sw); color: var(--on-series); font-size: var(--fs-sm); font-weight: 700; }
+[data-sim="fs-compare"] .fc-headband { height: 1.25rem; border-radius: var(--radius-sm); }
+[data-sim="fs-compare"] .fc-none { color: var(--muted); font-size: 1.6rem; }
+
+/* pictograms: inline SVG without text, sized in rem; strokes from tokens */
+[data-sim="fs-compare"] .fc-px { flex: none; width: 6rem; height: 2.4rem; overflow: visible; }
+[data-sim="fs-compare"] .fc-px--sm { width: 3rem; height: 1.6rem; }
+[data-sim="fs-compare"] .fc-px .k { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+[data-sim="fs-compare"] .fc-px .k3 { stroke-width: 3; }
+[data-sim="fs-compare"] .fc-px .f { fill: var(--ink); stroke: none; }
+[data-sim="fs-compare"] .fc-px .b { fill: var(--bg); stroke: var(--ink); stroke-width: 2; }
+[data-sim="fs-compare"] .fc-px .s { fill: color-mix(in srgb, var(--ink) 35%, var(--bg)); stroke: var(--ink); stroke-width: 2; }
+[data-sim="fs-compare"] .fc-px .m { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 3 3; }
+[data-sim="fs-compare"] .fc-px .d { stroke-dasharray: 4 3; }
+[data-sim="fs-compare"] .fc-swatch { flex: none; width: 1.3rem; height: 1.3rem; border-radius: 0.2rem; }
+[data-sim="fs-compare"] .fc-withsw { display: flex; align-items: flex-start; gap: 0.4rem; }
+[data-sim="fs-compare"] .fc-withsw .fc-swatch { margin-top: 0.05rem; }
+
+/* checksums: two squares, M(etadata) and D(ata): full, half (optional), empty */
+[data-sim="fs-compare"] .fc-cs { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border: var(--line-w) solid var(--ink); border-radius: 0.2rem; font-weight: 700; font-size: var(--fs-sm); }
+[data-sim="fs-compare"] .fc-cs[data-st='full'] { background: var(--ink); color: var(--bg); }
+[data-sim="fs-compare"] .fc-cs[data-st='half'] { background: linear-gradient(to top, var(--ink) 0 50%, var(--bg) 50%); color: var(--ink); border-style: dashed; }
+[data-sim="fs-compare"] .fc-cs[data-st='half'] span { padding: 0 0.1rem; background: var(--bg); border-radius: 0.15rem; line-height: 1.1; }
+[data-sim="fs-compare"] .fc-cs[data-st='none'] { border-style: dashed; border-color: var(--muted); color: var(--muted); }
+[data-sim="fs-compare"] .fc-cspair { display: inline-flex; gap: 0.2rem; }
+
+/* features: chips present (solid), partly (dashed), absent (struck, muted) */
+[data-sim="fs-compare"] .fc-feats { gap: 0.2rem; }
+[data-sim="fs-compare"] .fc-chip { padding: 0 0.3rem; border: var(--line-w) solid var(--ink); border-radius: var(--radius-sm); font-size: var(--fs-sm); line-height: 1.35; white-space: nowrap; }
+[data-sim="fs-compare"] .fc-chip[data-st='yes'] { font-weight: 700; }
+[data-sim="fs-compare"] .fc-chip[data-st='some'] { border-style: dashed; }
+[data-sim="fs-compare"] .fc-chip[data-st='no'] { border-style: dotted; border-color: var(--muted); color: var(--muted); text-decoration: line-through; text-decoration-thickness: 2px; }
+
+/* limits: bars on one log2 scale, 2^30 … 2^70 */
+[data-sim="fs-compare"] .fc-lim { flex-direction: column; align-items: stretch; align-self: start; gap: 0.1rem; }
+[data-sim="fs-compare"] .fc-notch { display: inline-block; width: 0.25rem; height: 0.95em; margin: 0 0.2rem -0.1em; background: var(--hl); outline: 2px solid var(--ink); }
+[data-sim="fs-compare"] .fc-axis { position: relative; height: 1.05rem; margin: 0 0.4rem; font-size: var(--fs-sm); color: var(--muted); }
+[data-sim="fs-compare"] .fc-axis span { position: absolute; top: 0; transform: translateX(-50%); }
+[data-sim="fs-compare"] .fc-axis span:first-child { transform: none; }
+[data-sim="fs-compare"] .fc-axis span:last-child { transform: translateX(-100%); }
+[data-sim="fs-compare"] .fc-track { position: relative; height: 0.7rem; margin: 0.1rem 0.4rem;
+  background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 25%) left / calc(100% + 1px) 100% no-repeat; }
+[data-sim="fs-compare"] .fc-bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 0.2rem 0.2rem 0; }
+[data-sim="fs-compare"] .fc-bar[data-k='file'] { background: var(--ink); }
+[data-sim="fs-compare"] .fc-bar[data-k='volume'] { border: 0.18rem solid var(--ink); background: var(--bg); }
+[data-sim="fs-compare"] .fc-bar[data-off='true'] { border-radius: 0; }
+[data-sim="fs-compare"] .fc-arrow { position: absolute; right: -0.75rem; top: 50%; transform: translateY(-50%); font-size: 0.9rem; line-height: 1; }
+[data-sim="fs-compare"] .fc-alt { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 0.22rem; margin-left: -0.11rem; background: var(--hl); outline: 2px solid var(--ink); }
+[data-sim="fs-compare"] .fc-limtext { font-size: var(--fs-sm); line-height: 1.2; }
+[data-sim="fs-compare"] .fc-limtext b { font-size: 1rem; }
+
+/* OS marks: filled (native), half (read-only), outlined (third party), struck (removed), dashed and muted (none) */
+[data-sim="fs-compare"] .fc-os { gap: 0.3rem; }
+[data-sim="fs-compare"] .fc-mark, [data-sim="fs-compare"] .sd-swatch[data-shape^='fs-'] { position: relative; display: inline-grid; place-items: center; border: var(--line-w) solid var(--ink); border-radius: 0.2rem; background: var(--bg); }
+[data-sim="fs-compare"] .fc-mark { width: 1.9rem; height: 1.9rem; font-weight: 700; }
+[data-sim="fs-compare"] .fc-mark[data-st='native'] { background: var(--ink); color: var(--bg); }
+[data-sim="fs-compare"] .fc-mark[data-st='read-only'] { background: linear-gradient(to top, var(--ink) 0 50%, var(--bg) 50%); color: var(--ink); }
+[data-sim="fs-compare"] .fc-mark[data-st='read-only'] span { padding: 0 0.1rem; background: var(--bg); border-radius: 0.15rem; line-height: 1.1; }
+[data-sim="fs-compare"] .fc-mark[data-st='third-party'] { border-width: 0.18rem; }
+[data-sim="fs-compare"] .fc-mark[data-st='removed'] { border-color: var(--muted); color: var(--muted); background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--ink) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)); }
+[data-sim="fs-compare"] .fc-mark[data-st='none'] { border-style: dashed; border-color: var(--muted); color: var(--muted); background: var(--bg); }
+[data-sim="fs-compare"] .sd-swatch[data-shape^='fs-'] { width: 1.1em; height: 1.1em; }
+[data-sim="fs-compare"] .sd-swatch[data-shape='fs-native'] { background: var(--ink); }
+[data-sim="fs-compare"] .sd-swatch[data-shape='fs-read-only'] { background: linear-gradient(to top, var(--ink) 0 50%, var(--bg) 50%); }
+[data-sim="fs-compare"] .sd-swatch[data-shape='fs-third-party'] { border-width: 0.18rem; }
+[data-sim="fs-compare"] .sd-swatch[data-shape='fs-removed'] { border-color: var(--muted); background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--ink) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)); }
+[data-sim="fs-compare"] .sd-swatch[data-shape='fs-none'] { border-style: dashed; border-color: var(--muted); }
+
+/* ── timeline ── */
+[data-sim="fs-compare"] .tl { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; height: 100%; column-gap: 0.7rem; }
+[data-sim="fs-compare"] .tl-eras, [data-sim="fs-compare"] .tl-axis { grid-column: 2; position: relative; height: 1.5rem; }
+[data-sim="fs-compare"] .tl-eras span { position: absolute; top: 0; padding-left: 0.3rem; border-left: 0.2rem solid var(--ink); font-weight: 700; white-space: nowrap; }
+[data-sim="fs-compare"] .tl-axis { border-bottom: var(--line-w) solid var(--line); font-size: var(--fs-sm); color: var(--muted); }
+[data-sim="fs-compare"] .tl-axis span { position: absolute; bottom: 0.1rem; transform: translateX(-50%); }
+[data-sim="fs-compare"] .tl-body { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-content: space-evenly; position: relative; min-height: 0; }
+[data-sim="fs-compare"] .tl-lane-label { grid-column: 1; align-self: center; display: flex; align-items: center; gap: 0.4rem; font-weight: 700; }
+[data-sim="fs-compare"] .tl-lane-label i { flex: none; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: var(--sw); border: var(--line-w) solid var(--ink); }
+[data-sim="fs-compare"] .tl-lane { grid-column: 2; position: relative; border-top: 1px dashed var(--line); }
+[data-sim="fs-compare"] .tl-lane:first-of-type { border-top: 0; }
+[data-sim="fs-compare"] .tl-chip { position: absolute; display: inline-flex; align-items: center; gap: 0.3rem; height: 2.05rem; padding: 0 0.4rem 0 0.25rem; border: var(--line-w) solid var(--sw); border-left-width: 0.35rem; border-radius: var(--radius-sm); background: var(--bg); white-space: nowrap; z-index: 2; }
+[data-sim="fs-compare"] .tl-chip .fc-swatch { width: 1.1rem; height: 1.1rem; }
+[data-sim="fs-compare"] .tl-chip b { font-weight: 700; }
+[data-sim="fs-compare"] .tl-chip small { font-size: var(--fs-sm); color: var(--muted); }
+[data-sim="fs-compare"] .tl-chip[data-pred='true'] { border-style: dashed; color: var(--muted); }
+[data-sim="fs-compare"] .tl-chip[data-pred='true'] b { font-weight: 400; }
+[data-sim="fs-compare"] .tl-chip[data-picked='true'] { outline: 0.22rem solid var(--ink); outline-offset: 0.12rem; }
+[data-sim="fs-compare"] .tl-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
+[data-sim="fs-compare"] .tl .ln { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+[data-sim="fs-compare"] .tl .ln[data-kind='successor'] { stroke-dasharray: 2 5; stroke-linecap: round; stroke-width: 3; }
+[data-sim="fs-compare"] .tl .hd { fill: var(--ink); }
+[data-sim="fs-compare"] .tl .era { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 8 6; opacity: 0.5; }
+[data-sim="fs-compare"] .tl-legend { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; padding-top: 0.4rem; border-top: 1px solid var(--line); font-size: var(--fs-sm); }
+[data-sim="fs-compare"] .tl-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+[data-sim="fs-compare"] .tl-legend .fc-swatch { width: 1.1rem; height: 1.1rem; }
+[data-sim="fs-compare"] .tl-legend svg { width: 2.2rem; height: 0.8rem; }
+[data-sim="fs-compare"] .tl-lg-chip { width: 1.6rem; height: 1rem; border: var(--line-w) dashed var(--ink); border-radius: 0.2rem; }
+[data-sim="fs-compare"] .tl-lg-chip[data-k='picked'] { border-style: solid; outline: 0.22rem solid var(--ink); outline-offset: 0.08rem; }
+
+/* presets in two columns so the panel fits at 1920×1080 with nine of them */
+[data-sim="fs-compare"] .sd-presets { grid-template-columns: 1fr 1fr; }
+[data-sim="fs-compare"] .sd-preset { line-height: 1.15; }
+/* the four column selects two by two */
+[data-sim="fs-compare"] [data-sd-controls] .sd-group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.45rem 0.5rem; }
+[data-sim="fs-compare"] [data-sd-controls] .sd-group > :not([data-key^='fs']) { grid-column: 1 / -1; }
+
+/* Phone and portrait: the stage grows with its content; the compare grid and the timeline scroll inside the stage. */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="fs-compare"] .sd-stage { height: auto; container-type: inline-size; overflow-x: auto; }
+  [data-sim="fs-compare"] .fc { height: auto; min-width: 58rem; }
+  [data-sim="fs-compare"] .fc-grid { height: auto; grid-template-rows: repeat(8, auto); }
+  [data-sim="fs-compare"] .tl { height: 34rem; min-width: 58rem; }
+}
+</style>
+</head>
+<body>
+<!-- Text in the page comes from strings.js: [data-t] text, [data-t-html] markup, [data-t-label] aria-label. The kit fills
+     the title and subtitle (from #simdeck-meta), the back link, the "Ideja" summary and its own controls. -->
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">Datotečni sustavi jedan uz drugi</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+  var NS = 'http://www.w3.org/2000/svg';
+  var FAMILY_C = { 'dos-windows': 1, linux: 3, unix: 2, apple: 5, ibm: 4 };
+  var OS_LETTER = { windows: 'W', linux: 'L', macos: 'M', freebsd: 'F' };
+
+  /** Data (names, years, sizes) is not language: the word check skips translate="no". */
+  function data(text) { return h('span', { translate: 'no' }, String(text)); }
+  function sv(tag, attrs, kids) {
+    var el = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (c) { if (c) el.appendChild(c); });
+    return el;
+  }
+  function rect(x, y, w, hh, cls) { return sv('rect', { x: x, y: y, width: w, height: hh, rx: 1.5, class: cls || 'b' }); }
+  function line(x1, y1, x2, y2, cls) { return sv('line', { x1: x1, y1: y1, x2: x2, y2: y2, class: cls || 'k' }); }
+  function path(d, cls) { return sv('path', { d: d, class: cls || 'k' }); }
+  /** An arrowhead at (x, y) pointing along angle a (radians). */
+  function head(x, y, a, size) {
+    size = size || 6;
+    var p = function (da) { return (x - size * Math.cos(a + da)).toFixed(1) + ',' + (y - size * Math.sin(a + da)).toFixed(1); };
+    return sv('polygon', { points: x + ',' + y + ' ' + p(0.45) + ' ' + p(-0.45), class: 'f' });
+  }
+  function arrow(x1, y1, x2, y2, cls) {
+    return [line(x1, y1, x2, y2, cls), head(x2, y2, Math.atan2(y2 - y1, x2 - x1))];
+  }
+  function px(kids, small, label) {
+    return sv('svg', { class: 'fc-px' + (small ? ' fc-px--sm' : ''), viewBox: small ? '0 0 60 32' : '0 0 120 48', 'aria-hidden': 'true', role: 'img' },
+      [].concat.apply([], kids));
+  }
+  function strip(x0, y, n, w, hh, step, cls) {
+    var out = [];
+    for (var i = 0; i < n; i++) out.push(rect(x0 + i * step, y, w, hh, typeof cls === 'function' ? cls(i) : cls));
+    return out;
+  }
+
+  // ── pictograms: one per value, drawn the same in every column ──
+  var PX_UPDATE = {
+    scan: function () {
+      return px([path('M4 6 H110', 'k d'), head(116, 6, 0), strip(4, 18, 8, 12, 16, 14),
+        sv('circle', { cx: 70, cy: 26, r: 11, class: 'k k3' }), line(78, 34, 88, 44, 'k k3')]);
+    },
+    'journal-meta': function () {
+      return px([rect(4, 6, 28, 36), line(9, 14, 27, 14), line(9, 22, 27, 22), line(9, 30, 27, 30), line(9, 37, 20, 37),
+        arrow(34, 24, 48, 24), strip(52, 16, 5, 11, 16, 13.5)]);
+    },
+    'journal-modes': function () {
+      return px([rect(4, 4, 28, 22), line(9, 11, 27, 11), line(9, 18, 27, 18), rect(4, 30, 28, 14, 'b d'), line(9, 37, 27, 37, 'k d'),
+        arrow(34, 15, 48, 15), path('M34 37 H44', 'k d'), sv('circle', { cx: 46, cy: 37, r: 3, class: 'k' }),
+        strip(52, 8, 5, 11, 16, 13.5)]);
+    },
+    'soft-updates': function () {
+      var dots = function (x, n) { var o = []; for (var i = 0; i < n; i++) o.push(sv('circle', { cx: x + i * 7, cy: 10, r: 2.4, class: 'f' })); return o; };
+      return px([rect(4, 22, 28, 18), rect(46, 22, 28, 18), rect(88, 22, 28, 18), arrow(32, 31, 45, 31), arrow(74, 31, 87, 31),
+        dots(11, 1), dots(53, 2), dots(95, 3)]);
+    },
+    cow: function () {
+      return px([rect(22, 4, 18, 11, 'm'), rect(62, 4, 18, 11, 's'),
+        line(31, 15, 18, 34, 'm'), line(31, 15, 52, 34, 'm'), line(71, 15, 20, 34), line(71, 15, 90, 34),
+        rect(10, 34, 18, 11), rect(44, 34, 18, 11, 'm'), rect(82, 34, 18, 11, 's'),
+        arrow(116, 9.5, 83, 9.5)]);
+    },
+    log: function () {
+      return px([strip(4, 20, 8, 12, 16, 14, function (i) { return i === 1 || i === 3 ? 'm' : i < 5 ? 's' : 'b'; }),
+        path('M4 8 H70', 'k'), head(76, 8, 0), arrow(81, 4, 81, 17)]);
+    }
+  };
+  var PX_BLOCKS = {
+    chain: function () {
+      var cx = function (i) { return 4 + i * 16 + 6.5; };
+      return px([strip(4, 16, 7, 13, 14, 16, function (i) { return [0, 1, 3, 5].indexOf(i) >= 0 ? 's' : 'b'; }),
+        path('M' + cx(0) + ' 16 Q' + (cx(0) + cx(3)) / 2 + ' -2 ' + cx(3) + ' 14'), head(cx(3), 15, Math.PI / 2 - 0.5),
+        path('M' + cx(3) + ' 30 Q' + (cx(3) + cx(1)) / 2 + ' 50 ' + cx(1) + ' 32'), head(cx(1), 31, -Math.PI / 2 - 0.5),
+        path('M' + cx(1) + ' 16 Q' + (cx(1) + cx(5)) / 2 + ' -6 ' + cx(5) + ' 14'), head(cx(5), 15, Math.PI / 2 - 0.4),
+        line(cx(5) + 9, 14, cx(5) + 9, 32, 'k k3')]);
+    },
+    pointers: function () {
+      return px([rect(4, 4, 20, 40), line(4, 14, 24, 14), line(4, 24, 24, 24), line(4, 34, 24, 34),
+        arrow(20, 9, 44, 6), rect(46, 1, 13, 10, 's'), arrow(20, 19, 44, 19), rect(46, 14, 13, 10, 's'),
+        arrow(20, 29, 44, 35), rect(46, 29, 16, 14), line(49, 33, 59, 33), line(49, 38, 59, 38),
+        arrow(62, 33, 84, 27), rect(86, 22, 13, 10, 's'), arrow(62, 38, 84, 41), rect(86, 36, 13, 10, 's'),
+        line(20, 39, 30, 46, 'k d'), line(103, 27, 116, 27, 'k d')]);
+    },
+    extents: function () {
+      return px([rect(4, 4, 18, 40), line(4, 24, 22, 24),
+        strip(30, 30, 10, 8, 14, 9, function (i) { return (i <= 3 || (i >= 6 && i <= 8)) ? 's' : 'b'; }),
+        path('M30 22 V18 H65 V22', 'k k3'), path('M84 22 V18 H110 V22', 'k k3'),
+        arrow(18, 14, 30, 18.5), arrow(18, 34, 84, 26)]);
+    },
+    btree: function () {
+      return px([rect(52, 2, 16, 9), rect(22, 18, 16, 9), rect(82, 18, 16, 9),
+        line(60, 11, 30, 18), line(60, 11, 90, 18), line(30, 27, 12, 36), line(30, 27, 37, 36), line(90, 27, 73, 36), line(90, 27, 102, 36),
+        rect(6, 36, 13, 9, 's'), rect(30, 36, 13, 9, 's'), rect(66, 36, 13, 9, 's'), rect(96, 36, 13, 9, 's')]);
+    }
+  };
+  var PX_DIRS = {
+    list: function () {
+      return px([rect(14, 2, 42, 5), rect(14, 10, 42, 5), rect(14, 18, 42, 5), rect(14, 26, 42, 5), arrow(6, 2, 6, 30)], true);
+    },
+    hash: function () {
+      return px([sv('circle', { cx: 6, cy: 16, r: 4, class: 'f' }), arrow(11, 16, 31, 20), rect(34, 1, 22, 6), rect(34, 9, 22, 6),
+        rect(34, 17, 22, 6, 's'), rect(34, 25, 22, 6)], true);
+    },
+    btree: function () {
+      return px([rect(24, 1, 12, 7), rect(8, 12, 12, 7), rect(40, 12, 12, 7), line(30, 8, 14, 12), line(30, 8, 46, 12),
+        line(14, 19, 7, 24), line(14, 19, 21, 24), line(46, 19, 39, 24), line(46, 19, 53, 24),
+        rect(2, 24, 10, 7, 's'), rect(16, 24, 10, 7, 's'), rect(34, 24, 10, 7, 's'), rect(48, 24, 10, 7, 's')], true);
+    }
+  };
+
+  // ── words from data ──
+  function nameOf(id) { return L.byId(id).name; }
+  /** "A, B i C" from nodes. */
+  function list(nodes) {
+    var out = [];
+    nodes.forEach(function (n, i) {
+      if (i) out.push(i === nodes.length - 1 ? t('and') : t('listSep'));
+      out.push(n);
+    });
+    return out;
+  }
+  function names(ids) { return h('span', null, list(ids.map(function (id) { return h('b', { translate: 'no' }, nameOf(id)); }))); }
+  function sup(n) { return h('sup', { translate: 'no' }, String(n)); }
+  /** A limit's exact text (language-neutral number and unit, the local decimal mark). */
+  function sizeNode(lim) {
+    var parts;
+    if (lim.unit === 'pow2') parts = t.parts('pow2', { n: sup(lim.n) });
+    else if (lim.unit === 'pow2blocks4k') parts = t.parts('pow2blocks', { n: sup(lim.n) });
+    else {
+      var num = data(String(lim.n).replace('.', t('decimal')) + ' ' + lim.unit);
+      parts = lim.minus1 ? t.parts('minus1', { size: num }) : lim.approx ? t.parts('approx', { size: num }) : [num];
+    }
+    return h('span', { class: 'fc-size' }, parts);
+  }
+  function title(r, field) { return r.notes && r.notes[field] ? t('note_' + r.notes[field]) : null; }
+
+  // ── compare cells, one function per row ──
+  var CELL = {
+    origin: function (r) {
+      return [h('span', { class: 'fc-name', translate: 'no' }, r.name),
+        h('span', { class: 'fc-meta' }, data(r.year), h('span', { class: 'fc-fam', dataset: { c: String(FAMILY_C[r.origin]) } }, t('origin_' + r.origin))),
+        h('span', { class: 'fc-headband fc-pat', dataset: { u: r.update }, title: t('update_' + r.update) })];
+    },
+    updates: function (r) {
+      return [PX_UPDATE[r.update](), h('span', { class: 'fc-word', title: title(r, 'update') }, t('update_' + r.update))];
+    },
+    blocks: function (r) { return [PX_BLOCKS[r.blocks](), h('span', { class: 'fc-word', title: title(r, 'blocks') }, t('blocks_' + r.blocks))]; },
+    dirs: function (r) { return [PX_DIRS[r.dirs](), h('span', { class: 'fc-word', title: title(r, 'dirs') }, t('dirs_' + r.dirs))]; },
+    checksums: function (r) {
+      var c = r.checksums;
+      var m = c === 'none' ? 'none' : 'full';
+      var d = c === 'meta-data' ? 'full' : c === 'meta-data-opt' ? 'half' : 'none';
+      return [h('span', { class: 'fc-cspair' },
+        h('span', { class: 'fc-cs', dataset: { st: m }, title: t('csMName') }, t('csM')),
+        h('span', { class: 'fc-cs', dataset: { st: d }, title: t('csDName') }, h('span', null, t('csD')))),
+        h('span', { class: 'fc-word', title: title(r, 'checksums') }, t('checksums_' + c))];
+    },
+    features: function (r) {
+      return L.FEATURES.map(function (f) {
+        var st, text;
+        if (f === 'perms') { st = r.perms === 'none' ? 'no' : 'yes'; text = t('perms_' + r.perms); }
+        else if (f === 'nameMax') { st = 'yes'; text = t('nameMax_' + r.nameMax.unit, { n: r.nameMax.n }); }
+        else if (f === 'case') { st = r.features.case === 'option' ? 'some' : 'yes'; text = t('case_' + r.features.case); }
+        else if (f === 'snapshots') { var v = r.features.snapshots; st = v === 'built-in' ? 'yes' : v === 'volume' ? 'some' : 'no'; text = t('snapshots_' + v); }
+        else { st = r.features[f]; text = t('feat_' + f); }
+        return h('span', { class: 'fc-chip', dataset: { st: st, f: f }, title: title(r, f) || t('yesno_' + st) }, text);
+      });
+    },
+    limits: function (r) {
+      function bar(kind, lim) {
+        var s = L.scaleX(lim.log2);
+        var alt = lim.alt ? L.scaleX(lim.alt.log2) : null;
+        return h('div', { class: 'fc-track' },
+          h('div', { class: 'fc-bar', dataset: { k: kind, off: String(s.off) }, style: { width: (s.x * 100).toFixed(2) + '%' } },
+            s.off ? h('span', { class: 'fc-arrow', 'aria-hidden': 'true' }, '▶') : null),
+          alt ? h('span', { class: 'fc-alt', style: { left: (alt.x * 100).toFixed(2) + '%' } }) : null);
+      }
+      function text(kind, lim) {
+        var bits = [h('b', null, sizeNode(lim))];
+        if (lim.cond) bits.push(' (', t('cond_' + lim.cond), ')');
+        if (lim.alt) bits.push('; ', h('span', { class: 'fc-notch', 'aria-hidden': 'true' }), ' ', sizeNode(lim.alt), lim.alt.cond ? [' (', t('cond_' + lim.alt.cond), ')'] : null);
+        return h('div', { class: 'fc-limtext', title: title(r, kind === 'file' ? 'maxFile' : 'maxVolume') }, t('lim_' + kind), ' ', bits);
+      }
+      var ticks = h('div', { class: 'fc-axis', translate: 'no', 'aria-hidden': 'true' },
+        ['GiB', 'TiB', 'PiB', 'EiB', 'ZiB'].map(function (u, i) { return h('span', { style: { left: (i * 25) + '%' } }, u); }));
+      return [ticks, bar('file', r.maxFile), bar('volume', r.maxVolume), text('file', r.maxFile), text('volume', r.maxVolume)];
+    },
+    os: function (r) {
+      return L.OSES.map(function (os) {
+        var st = r.support[os];
+        return h('span', { class: 'fc-mark', dataset: { st: st }, title: t('os_' + os) + ': ' + t('support_' + st) + (title(r, 'support') ? ' — ' + title(r, 'support') : ''),
+          'aria-label': t('os_' + os) + ': ' + t('support_' + st) }, h('span', { translate: 'no' }, OS_LETTER[os]));
+      });
+    }
+  };
+  var CELL_CLASS = { origin: 'fc-head', updates: 'fc-pic', blocks: 'fc-pic', checksums: 'fc-pic', features: 'fc-feats', limits: 'fc-lim', os: 'fc-os' };
+  var ROW_KEY = { features: 'rowKey_features', limits: 'rowKey_limits' };
+
+  function compare(s) {
+    if (!s.cols.some(Boolean)) return h('div', { class: 'fc-msg' }, t('pickOne'));
+    var kids = [];
+    L.ROWS.forEach(function (row, ri) {
+      var focus = s.focus === row;
+      var rr = String(ri + 1);
+      kids.push(h('div', { class: 'fc-band' + (focus ? ' is-focus' : ''), dataset: { last: String(ri === L.ROWS.length - 1) }, style: { gridRow: rr } }));
+      kids.push(h('div', { class: 'fc-label' + (focus ? ' is-focus' : ''), style: { gridRow: rr, gridColumn: '1' } }, t('row_' + row),
+        ROW_KEY[row] ? h('span', { class: 'fc-key' }, t(ROW_KEY[row])) : null));
+      s.cols.forEach(function (id, ci) {
+        var r = id ? L.byId(id) : null;
+        var content = r ? CELL[row](r) : row === 'origin' ? h('span', { class: 'fc-none', 'aria-hidden': 'true' }, '—') : null;
+        kids.push(h('div', { class: 'fc-cell ' + (CELL_CLASS[row] || '') + (focus ? ' is-focus' : ''), dataset: { row: row },
+          style: { gridRow: rr, gridColumn: String(ci + 2) } }, content));
+      });
+    });
+    return h('div', { class: 'fc' }, h('div', { class: 'fc-grid', dataset: { focus: s.focus } }, kids));
+  }
+
+  // ── timeline ──
+  function timeline(s, stage) {
+    var picked = s.cols.filter(Boolean);
+    var Y = L.YEARS, span = Y.to - Y.from;
+    var pct = function (year) { return ((year - Y.from) / span * 100).toFixed(3) + '%'; };
+    var axis = h('div', { class: 'tl-axis', translate: 'no', 'aria-hidden': 'true' });
+    for (var y = Y.from; y <= Y.to; y += 5) axis.appendChild(h('span', { style: { left: pct(y) } }, String(y)));
+    var eras = L.eras();
+    var erasRow = h('div', { class: 'tl-eras' }, eras.map(function (e) {
+      return h('span', { style: { left: pct(e.from) } }, t('eraFrom', { era: t('era_' + e.era), year: e.from }));
+    }));
+    var base = L.timelineLayout();
+    var chipEls = {};
+    var laneEls = [];
+    var body = h('div', { class: 'tl-body' });
+    base.lanes.forEach(function (lane) {
+      var c = String(FAMILY_C[lane.origin]);
+      body.appendChild(h('div', { class: 'tl-lane-label', dataset: { c: c } }, h('i'), t('origin_' + lane.origin)));
+      var el = h('div', { class: 'tl-lane', dataset: { c: c } }, lane.chips.map(function (ch) {
+        var chip = h('span', { class: 'tl-chip', dataset: { pred: String(ch.pred), picked: String(picked.indexOf(ch.id) >= 0), c: c },
+          style: { left: pct(ch.year) } },
+          h('span', { class: 'fc-swatch fc-pat', dataset: { u: ch.update } }), h('b', { translate: 'no' }, ch.name), h('small', { translate: 'no' }, String(ch.year)));
+        chipEls[ch.id] = chip;
+        return chip;
+      }));
+      laneEls.push(el);
+      body.appendChild(el);
+    });
+    var svg = sv('svg', { class: 'tl-svg', 'aria-hidden': 'true' });
+    body.appendChild(svg);
+    var legend = h('div', { class: 'tl-legend' },
+      L.UPDATES.map(function (u) { return h('span', null, h('span', { class: 'fc-swatch fc-pat', dataset: { u: u } }), t('short_' + u)); }),
+      h('span', null, sv('svg', { viewBox: '0 0 44 16' }, [sv('line', { x1: 2, y1: 8, x2: 34, y2: 8, class: 'ln', 'data-kind': 'format' }), sv('polygon', { points: '42,8 32,3 32,13', class: 'hd' })]), t('tlFormat')),
+      h('span', null, sv('svg', { viewBox: '0 0 44 16' }, [sv('line', { x1: 2, y1: 8, x2: 34, y2: 8, class: 'ln', 'data-kind': 'successor' }), sv('polygon', { points: '42,8 32,3 32,13', class: 'hd' })]), t('tlSuccessor')),
+      h('span', null, h('span', { class: 'tl-lg-chip' }), t('tlPred')),
+      h('span', null, h('span', { class: 'tl-lg-chip', dataset: { k: 'picked' } }), t('tlPicked')));
+    var root = h('div', { class: 'fc' }, h('div', { class: 'tl' }, erasRow, axis, body, legend));
+    stage.replaceChildren(root);
+
+    // Second pass, now that the chips have widths: pack each lane by measured widths (the model's rule), then draw.
+    var trackW = laneEls[0].getBoundingClientRect().width || 1;
+    var yearPx = trackW / span;
+    var gapYears = 6 / yearPx;
+    var lay = L.timelineLayout(function (ch) { return chipEls[ch.id].getBoundingClientRect().width / yearPx; }, gapYears);
+    var rowH = chipEls[lay.lanes[0].chips[0].id].getBoundingClientRect().height + 6;
+    lay.lanes.forEach(function (lane, i) {
+      laneEls[i].style.height = (lane.rows * rowH + 8) + 'px';
+      lane.chips.forEach(function (ch) { chipEls[ch.id].style.top = (4 + ch.row * rowH) + 'px'; });
+    });
+    var box = body.getBoundingClientRect();
+    var rel = function (el) { var b = el.getBoundingClientRect(); return { l: b.left - box.left, r: b.right - box.left, t: b.top - box.top, b: b.bottom - box.top }; };
+    var lane0 = rel(laneEls[0]);
+    eras.forEach(function (e) {
+      if (e.from === Y.from) return;
+      var x = lane0.l + (e.from - Y.from) * yearPx;
+      svg.appendChild(sv('line', { x1: x, y1: 0, x2: x, y2: box.height, class: 'era' }));
+    });
+    lay.links.forEach(function (lk) {
+      var a = rel(chipEls[lk.from]), b = rel(chipEls[lk.to]);
+      var x1 = a.r, y1 = (a.t + a.b) / 2, x2 = b.l - 2, y2 = (b.t + b.b) / 2;
+      var between = Object.keys(chipEls).some(function (id) {
+        if (id === lk.from || id === lk.to) return false;
+        var c = rel(chipEls[id]);
+        return c.l < x2 && c.r > x1 && c.t < Math.max(y1, y2) && c.b > Math.min(y1, y2);
+      });
+      var d;
+      if (x2 < x1 + 8) { x1 = a.l + 14; y1 = a.b; d = 'M' + x1 + ' ' + y1 + ' V' + y2 + ' H' + x2; }   // next year, row below
+      else if (between) { var gy = a.b + 3; d = 'M' + (a.r - 12) + ' ' + a.b + ' V' + gy + ' H' + (x2 - 10) + ' V' + y2 + ' H' + x2; }
+      else d = 'M' + x1 + ' ' + y1 + ' C' + (x1 + x2) / 2 + ' ' + y1 + ' ' + (x1 + x2) / 2 + ' ' + y2 + ' ' + x2 + ' ' + y2;
+      svg.appendChild(sv('path', { d: d, class: 'ln', 'data-kind': lk.kind }));
+      svg.appendChild(sv('polygon', { points: (x2 + 2) + ',' + y2 + ' ' + (x2 - 8) + ',' + (y2 - 5) + ' ' + (x2 - 8) + ',' + (y2 + 5), class: 'hd' }));
+    });
+  }
+
+  // ── captions: structured parts from the model, words from the tables ──
+  function capGroups(part) {
+    var row = part.k === 'updates' ? 'update' : part.k;
+    return part.groups.map(function (g) {
+      return h('span', null, t.parts('cap_' + row + '_' + g.v, { n: g.fs.length, names: names(g.fs) }));
+    });
+  }
+  function captionOf(s) {
+    var out = [];
+    function add(x) { if (out.length) out.push(' '); out.push(x); }
+    s.parts.forEach(function (p) {
+      if (p.k === 'empty') add(t('capEmpty'));
+      else if (p.k === 'generations') {
+        var items = p.groups.map(function (g) { return t.parts('capGenItem', { names: names(g.fs), v: t('update_' + g.v) }); });
+        var joined = [];
+        items.forEach(function (it, i) { if (i) joined.push(t('capGenSep')); joined = joined.concat(it); });
+        add(t.parts('capGen', { list: h('span', null, joined) }));
+      } else if (p.k === 'updates' || p.k === 'blocks' || p.k === 'dirs' || p.k === 'checksums') {
+        capGroups(p).forEach(add);
+      } else if (p.k === 'origin') {
+        add(t.parts('capOrigin', { list: h('span', null, list(p.items.map(function (it) {
+          return h('span', null, t.parts('capOriginItem', { name: h('b', { translate: 'no' }, nameOf(it.fs)), year: data(it.year), family: t('origin_' + it.origin) }));
+        }))) }));
+      } else if (p.k === 'span') add(t.n('capSpan', p.years));
+      else if (p.k === 'features') {
+        if (p.n === 1) add(t.parts('capFeatOne', { name: h('b', { translate: 'no' }, nameOf(s.cols.filter(Boolean)[0])) }));
+        else {
+          if (p.differ.length) add(t('capFeatDiffer', { list: p.differ.map(function (f) { return t('feat_' + f); }).join(t('listSep')) }));
+          if (p.same.length) add(t('capFeatSame', { list: p.same.map(function (f) { return t('feat_' + f); }).join(t('listSep')) }));
+        }
+      } else if (p.k === 'limits') {
+        if (p.n === 1) {
+          var r = L.byId(s.cols.filter(Boolean)[0]);
+          add(t.parts('capLimOne', { name: h('b', { translate: 'no' }, r.name), file: sizeNode(r.maxFile), vol: sizeNode(r.maxVolume) }));
+        } else {
+          var f = p.file, v = p.volume;
+          if (f.ratioLog2 === 0) add(t.parts('capLimSame', { min: sizeNode(L.byId(f.min).maxFile) }));
+          else add(t.parts('capLimFile', { min: sizeNode(L.byId(f.min).maxFile), minName: h('b', { translate: 'no' }, nameOf(f.min)),
+            max: sizeNode(L.byId(f.max).maxFile), maxName: h('b', { translate: 'no' }, nameOf(f.max)), r: sup(f.ratioLog2) }));
+          if (v.min !== v.max) add(t.parts('capLimVol', { min: sizeNode(L.byId(v.min).maxVolume), minName: h('b', { translate: 'no' }, nameOf(v.min)),
+            max: sizeNode(L.byId(v.max).maxVolume), maxName: h('b', { translate: 'no' }, nameOf(v.max)) }));
+        }
+      } else if (p.k === 'os') {
+        var osNames = function (list2) { return list2.map(function (o) { return t('os_' + o); }).join(t('listSep')); };
+        var items2 = p.items.map(function (it) {
+          var nm = h('b', { translate: 'no' }, nameOf(it.fs));
+          var bits = it.native.length ? t.parts('capOsItem', { name: nm, native: it.native.length === 4 ? t('capOsAll') : osNames(it.native) })
+            : t.parts('capOsNoNative', { name: nm });
+          if (it['read-only'].length) bits.push(t('capOsRo', { list: osNames(it['read-only']) }));
+          if (it['third-party'].length) bits.push(t('capOsThird', { list: osNames(it['third-party']) }));
+          if (it.removed.length) bits.push(t('capOsRemoved', { list: osNames(it.removed) }));
+          return h('span', null, bits);
+        });
+        var joined2 = [];
+        items2.forEach(function (it, i) { if (i) joined2.push(t('capOsSep')); joined2.push(it); });
+        joined2.push('.');
+        add(h('span', null, joined2));
+      } else if (p.k === 'eras') {
+        var e = p.eras;
+        add(t.parts('capEras', { y1: data(e[0].from), f1: h('b', { translate: 'no' }, nameOf(e[0].fs)), y2: data(e[1].from),
+          f2: h('b', { translate: 'no' }, nameOf(e[1].fs)), y3: data(e[2].from), f3: h('b', { translate: 'no' }, nameOf(e[2].fs)) }));
+        if (p.picked.length) add(t.parts('capPicked', { list: names(p.picked) }));
+      }
+    });
+    return out;
+  }
+
+  var fsOptions = [[L.NONE, t('colNone')]].concat(L.FS.map(function (r) { return [r.id, r.name]; }));
+
+  Simdeck.mount({
+    defaults: L.defaults,
+    initial: L.initial,
+
+    params: [
+      { key: 'view', type: 'choice', label: t('view'), options: L.VIEWS.map(function (v) { return [v, t('view_' + v)]; }) },
+      { key: 'fs1', type: 'select', label: t('col1'), options: fsOptions },
+      { key: 'fs2', type: 'select', label: t('col2'), options: fsOptions },
+      { key: 'fs3', type: 'select', label: t('col3'), options: fsOptions },
+      { key: 'fs4', type: 'select', label: t('col4'), options: fsOptions },
+      { key: 'focus', type: 'select', label: t('focus'), options: L.FOCUS.map(function (f) { return [f, t('focus_' + f)]; }),
+        visible: function (p) { return p.view === 'compare'; } }
+    ],
+
+    presets: L.presets.map(function (x) {
+      return { id: x.id, label: t('preset_' + x.id), hint: t('preset_' + x.id + '-hint'), params: x.params };
+    }),
+
+    legend: L.SUPPORT.map(function (v) { return { shape: 'fs-' + v, label: t('leg_' + v) }; }),
+
+    render: function (c) {
+      var s = c.state;
+      if (s.view === 'timeline') timeline(s, c.stage);
+      else c.stage.replaceChildren(compare(s));
+    },
+
+    caption: function (c) { return captionOf(c.state); }
+  });
+})();
+</script>
+</body>
+</html>
