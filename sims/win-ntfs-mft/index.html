@@ -1,0 +1,464 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- win-ntfs-mft: an NTFS file is an MFT record; small data lives in the record (resident), larger data in runs of
+     clusters (non-resident); an alternate data stream is another, named $DATA attribute of the same record.
+     Left, the MFT as a column of records (0–15 metafiles, the file's record); right, the file's record opened as its
+     attributes, with a meter of the record's bytes and what dir and dir /r show; below, the volume's clusters as a K3
+     block grid with an arrow from the record to each run. Model: sim.js; rules: SPEC.md; words: strings.js. -->
+<html lang="hr" data-sim="win-ntfs-mft">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NTFS: zapisi MFT-a i tokovi · simdeck</title>
+<meta name="description" content="Stvori malu i veliku datoteku, dopiši joj podatke i dodaj imenovani tok: gledaj kad podaci stanu u zapis, a kad zauzmu klastere.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+<script src="../../kit/blockgrid.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "win-ntfs-mft",
+  "title": {
+    "hr": "NTFS: zapisi MFT-a i tokovi",
+    "en": "NTFS: MFT records and streams"
+  },
+  "concept": {
+    "hr": "Zapis MFT-a: podaci u zapisu ili u nizovima klastera, i imenovani tokovi",
+    "en": "An MFT record: data in the record or in runs of clusters, and named streams"
+  },
+  "summary": {
+    "hr": "Stvori malu i veliku datoteku, dopiši joj podatke i dodaj imenovani tok: gledaj kad podaci stanu u zapis, a kad zauzmu klastere.",
+    "en": "Create a small and a large file, append to it and add a named stream: see when the data fits in the record and when it takes clusters."
+  },
+  "tags": [
+    "filesystems"
+  ],
+  "class": "explorer",
+  "entries": [
+    {
+      "preset": "hidden-size"
+    },
+    {
+      "preset": "mark-of-web"
+    }
+  ]
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="win-ntfs-mft"]; colours only from kit tokens.
+   Layout: the MFT column and the open record side by side on top, the volume's clusters (K3) below. */
+[data-sim="win-ntfs-mft"] { --panel-w: minmax(17rem, 25rem); }
+[data-sim="win-ntfs-mft"] .mf {
+  display: grid;
+  grid-template-columns: 15.5rem minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0.5rem 0.8rem;
+  height: 100%;
+  padding: 0.45rem 0.8rem;
+  font-size: 1rem;
+}
+[data-sim="win-ntfs-mft"] .mf-box {
+  border: var(--line-w) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  padding: 0.35rem 0.7rem 0.45rem;
+  min-height: 0;
+}
+[data-sim="win-ntfs-mft"] .mf-h { display: flex; align-items: baseline; gap: 0.6rem; margin: 0 0 0.3rem; font-size: 1.1em; font-weight: 700; }
+[data-sim="win-ntfs-mft"] .mf-h small { font-size: var(--fs-sm); font-weight: 400; color: var(--muted); }
+[data-sim="win-ntfs-mft"] .mf-mono { font-family: var(--mono); }
+[data-sim="win-ntfs-mft"] .mf-muted { color: var(--muted); }
+
+/* the MFT column */
+[data-sim="win-ntfs-mft"] .mf-mft ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.08rem; }
+[data-sim="win-ntfs-mft"] .mf-r {
+  display: grid;
+  grid-template-columns: 3.1rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 0.4rem;
+  padding: 0 0.35rem;
+  border-radius: var(--radius-sm);
+  line-height: 1.22;
+}
+[data-sim="win-ntfs-mft"] .mf-r-num { font-family: var(--mono); text-align: right; color: var(--muted); }
+[data-sim="win-ntfs-mft"] .mf-r-name { font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-sim="win-ntfs-mft"] .mf-r-note { color: var(--muted); font-size: var(--fs-sm); font-family: var(--sans, inherit); }
+/* a metafile record: grey on the panel, a dashed left edge; the file's record: filled in its colour */
+[data-sim="win-ntfs-mft"] .mf-r[data-kind="meta"] { border-left: 0.25rem dashed var(--muted); background: color-mix(in srgb, var(--muted) 12%, var(--panel)); }
+[data-sim="win-ntfs-mft"] .mf-r[data-kind="gap"] { color: var(--muted); }
+[data-sim="win-ntfs-mft"] .mf-r[data-kind="user"] { background: var(--c1); color: var(--on-series); font-weight: 700; padding-top: 0.1rem; padding-bottom: 0.1rem; }
+[data-sim="win-ntfs-mft"] .mf-r[data-kind="user"] .mf-r-num,
+[data-sim="win-ntfs-mft"] .mf-r[data-kind="user"] .mf-r-note { color: var(--on-series); }
+[data-sim="win-ntfs-mft"] .mf-r[data-kind="user"].sd-changed { background: var(--c1); outline: 0.2rem solid var(--ink); box-shadow: 0 0 0 0.35rem var(--hl); margin: 0.2rem 0 0.35rem; }
+
+/* the open record */
+[data-sim="win-ntfs-mft"] .mf-rec { display: flex; flex-direction: column; gap: 0.35rem; overflow: hidden; }
+[data-sim="win-ntfs-mft"] .mf-rec .sd-bg-meter { font-size: var(--fs-md); }
+[data-sim="win-ntfs-mft"] .mf-rec .sd-bg-bar { height: 2rem; }
+[data-sim="win-ntfs-mft"] .mf-attrs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+[data-sim="win-ntfs-mft"] .mf-attr {
+  display: grid;
+  grid-template-columns: 17.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0 0.7rem;
+  min-height: 2.9rem;
+  padding: 0.2rem 0.55rem;
+  border: var(--line-w) solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+[data-sim="win-ntfs-mft"] .mf-attr.sd-changed { background: var(--hl); color: var(--on-hl); outline: 0.2rem solid var(--ink); }
+[data-sim="win-ntfs-mft"] .mf-attr.sd-changed .mf-muted { color: var(--on-hl); }
+[data-sim="win-ntfs-mft"] .mf-attr-name { display: flex; flex-direction: column; line-height: 1.2; }
+[data-sim="win-ntfs-mft"] .mf-attr-name b { font-family: var(--mono); }
+[data-sim="win-ntfs-mft"] .mf-desc { font-size: var(--fs-sm); color: var(--muted); }
+[data-sim="win-ntfs-mft"] .mf-attr.sd-changed .mf-desc { color: var(--on-hl); }
+[data-sim="win-ntfs-mft"] .mf-attr-body { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.6rem; min-width: 0; }
+/* a named stream's name in a tag shape */
+[data-sim="win-ntfs-mft"] .mf-tag {
+  display: inline-block;
+  padding: 0 0.5rem 0 1rem;
+  background: var(--c3);
+  color: var(--on-series);
+  font-family: var(--mono);
+  font-weight: 700;
+  clip-path: polygon(0.6rem 0, 100% 0, 100% 100%, 0.6rem 100%, 0 50%);
+}
+/* resident content: a box inside the record, solid in the stream's colour */
+[data-sim="win-ntfs-mft"] .mf-content {
+  display: inline-block;
+  padding: 0 0.45rem;
+  border-radius: var(--radius-sm);
+  background: var(--sw, var(--c1));
+  color: var(--on-series);
+  font-family: var(--mono);
+  white-space: pre;
+}
+[data-sim="win-ntfs-mft"] .mf-run {
+  display: inline-block;
+  padding: 0 0.35rem;
+  border: 0.15rem solid var(--sw, var(--c1));
+  border-radius: var(--radius-sm);
+  font-family: var(--mono);
+  font-weight: 700;
+}
+[data-sim="win-ntfs-mft"] .mf-note { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
+
+/* what the commands show */
+[data-sim="win-ntfs-mft"] .mf-see { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 0.5rem; margin-top: auto; }
+[data-sim="win-ntfs-mft"] .mf-see > div { border: var(--line-w) solid var(--line); border-radius: var(--radius-sm); padding: 0.2rem 0.5rem; background: var(--bg); min-width: 0; }
+[data-sim="win-ntfs-mft"] .mf-see h3 { margin: 0; font-size: var(--fs-sm); font-weight: 700; color: var(--muted); }
+[data-sim="win-ntfs-mft"] .mf-see pre { margin: 0; font-family: var(--mono); font-size: 1rem; line-height: 1.2; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+
+/* the cluster grid */
+[data-sim="win-ntfs-mft"] .mf-grid { grid-column: 1 / -1; min-width: 0; }
+[data-sim="win-ntfs-mft"] .mf-grid .sd-bg { margin: 0; }
+[data-sim="win-ntfs-mft"] .mf-grid .sd-bg-cell { font-size: 1rem; }
+/* a long strip (several runs far apart): smaller cluster numbers so four digits fit the narrower cells */
+[data-sim="win-ntfs-mft"] .mf-grid .mf-tight .sd-bg-cell { font-size: var(--fs-sm); letter-spacing: -0.02em; }
+[data-sim="win-ntfs-mft"] .mf-grid .sd-bg-label { font-weight: 400; color: var(--muted); }
+/* a changed cluster keeps its colour (which stream took it) under the changed outline and halo */
+[data-sim="win-ntfs-mft"] .mf-grid .sd-bg-cell.sd-changed { box-shadow: 0 0 0 0.16rem var(--hl); outline-offset: 0.05rem; }
+[data-sim="win-ntfs-mft"] .mf-grid .sd-bg-cell.sd-changed.sd-fill { background: var(--sw); color: var(--on-series); }
+
+/* legend swatches of the page's own marks */
+[data-sim="win-ntfs-mft"] .sd-swatch[data-shape="mf-meta"] { background: color-mix(in srgb, var(--muted) 12%, var(--bg)); border: 0; border-left: 0.25rem dashed var(--muted); border-radius: 0; }
+[data-sim="win-ntfs-mft"] .sd-swatch[data-shape="mf-tag"] { width: 1.4em; border: 0; border-radius: 0; background: var(--c3); clip-path: polygon(0.45em 0, 100% 0, 100% 100%, 0.45em 100%, 0 50%); }
+[data-sim="win-ntfs-mft"] .sd-swatch[data-shape="mf-free"] { background: var(--bg); border: 1px solid var(--line); }
+
+/* the panel: two presets a row; the two buttons (append, reset) side by side, so presets and settings fit
+   1920×1080 without the panel scrolling */
+[data-sim="win-ntfs-mft"] .sd-presets { grid-template-columns: 1fr 1fr; }
+[data-sim="win-ntfs-mft"] [data-sd-controls] .sd-group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 0.8rem; align-items: start; }
+[data-sim="win-ntfs-mft"] [data-sd-controls] .sd-group > * { grid-column: 1 / -1; }
+[data-sim="win-ntfs-mft"] [data-sd-controls] .sd-group > .sd-btn { grid-column: auto; }
+
+/* Phone and portrait: the stage grows with its content; everything stacks. */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="win-ntfs-mft"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="win-ntfs-mft"] .mf { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; height: auto; padding: 0.5rem; }
+  [data-sim="win-ntfs-mft"] .mf-attr { grid-template-columns: minmax(0, 1fr); }
+  [data-sim="win-ntfs-mft"] .mf-see { grid-template-columns: minmax(0, 1fr); }
+  [data-sim="win-ntfs-mft"] .mf-see pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  [data-sim="win-ntfs-mft"] .mf-rec .sd-bg-meter { flex-wrap: wrap; }
+  [data-sim="win-ntfs-mft"] .mf-rec .sd-bg-meter-text { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<!-- Text in the page comes from strings.js: [data-t] text, [data-t-html] markup, [data-t-label] aria-label. The kit fills
+     the title and subtitle (from #simdeck-meta), the back link, the "Ideja" summary and its own controls. -->
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">NTFS: zapisi MFT-a i tokovi</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+
+  /** Series colour of each stream: the unnamed stream 1, a named stream 3. */
+  function colour(k) { return k === 0 ? 1 : 3; }
+
+  // ── numbers in the page's language ──
+
+  function group(n) {
+    var s = String(n);
+    if (n < 10000) return s;
+    var sep = Simdeck.lang === 'hr' ? '\u00a0' : ',';
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+  }
+  function size(b) {
+    if (b >= 1048576 && b % 1048576 === 0) return t('mib', { n: b / 1048576 });
+    if (b >= 1024 && b % 1024 === 0) return t('kib', { n: group(b / 1024) });
+    return t('b', { n: group(b) });
+  }
+  function data(text, cls) { return h('span', { translate: 'no', class: cls || null }, String(text)); }
+  function runText(r) { return '(' + r.lcn + ', ' + r.len + ')'; }
+  function runsText(s) { return s.runs.map(runText).join(', '); }
+  /** dir's size column: right-aligned, with the language's thousands separator. */
+  function dirSize(b) {
+    var s = String(b).replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? '.' : ',');
+    return ('            ' + s).slice(-11);
+  }
+
+  // ── the MFT column ──
+
+  function mftColumn(s, chg) {
+    var rows = L.METAFILES.map(function (m) {
+      var note = m.rec === 0 ? t('mftSelf') : m.rec === 5 ? t('mftRoot') : null;
+      return h('li', { class: 'mf-r', dataset: { kind: 'meta' } },
+        h('span', { class: 'mf-r-num' }, String(m.rec)),
+        h('span', null, data(m.name, 'mf-r-name'), note ? [' ', h('span', { class: 'mf-r-note' }, note)] : null));
+    });
+    rows.push(h('li', { class: 'mf-r', dataset: { kind: 'meta' } },
+      h('span', { class: 'mf-r-num' }, data(L.RESERVED.from + '–' + L.RESERVED.to)),
+      h('span', { class: 'mf-r-note' }, t('mftReserved'))));
+    rows.push(h('li', { class: 'mf-r', dataset: { kind: 'gap' } }, h('span', { class: 'mf-r-num' }, '⋮'), h('span', null, '')));
+    rows.push(h('li', { class: 'mf-r' + (chg.record ? ' sd-changed' : ''), dataset: { kind: 'user' } },
+      h('span', { class: 'mf-r-num' }, String(s.record)),
+      h('span', null, data(s.name, 'mf-r-name'))));
+    rows.push(h('li', { class: 'mf-r', dataset: { kind: 'gap' } }, h('span', null, ''), h('span', { class: 'mf-r-note' }, t('mftExample', { n: s.record }))));
+    return h('section', { class: 'mf-box mf-mft' },
+      h('h2', { class: 'mf-h' }, t('mftTitle'), h('small', null, t('mftMeta', { r: size(s.recordSize) }))),
+      h('ol', null, rows));
+  }
+
+  // ── the open record ──
+
+  function streamRow(s, st, k, changed) {
+    var c = String(colour(k));
+    var bytes = h('span', { class: 'mf-desc' }, t('inRecord', { b: st.bytesInRecord }));
+    var name = k === 0
+      ? h('span', { class: 'mf-attr-name' }, h('b', { translate: 'no' }, '$DATA'), h('span', { class: 'mf-desc' }, t('attrData')), bytes)
+      : h('span', { class: 'mf-attr-name' },
+          h('span', null, h('b', { translate: 'no' }, '$DATA '), h('span', { class: 'mf-tag', translate: 'no' }, st.name)),
+          h('span', { class: 'mf-desc' }, t('attrNamed')), bytes);
+    var body;
+    if (st.resident) {
+      var content = st.text ? st.text.replace(/\r\n$/, '').replace(/\r\n/g, '  ') : size(st.size);
+      body = [h('span', { class: 'mf-content', dataset: { c: c }, translate: st.text ? 'no' : null }, content),
+        h('span', null, t('resident'))];
+    } else {
+      body = [h('span', null, data(size(st.size), 'mf-mono')), h('span', null, t('nonResident'))]
+        .concat(st.runs.map(function (r) { return h('span', { class: 'mf-run', dataset: { c: c }, translate: 'no' }, runText(r)); }));
+    }
+    return h('li', { class: 'mf-attr' + (changed ? ' sd-changed' : '') }, name, h('span', { class: 'mf-attr-body' }, body));
+  }
+
+  function fixedRow(name, desc, extra) {
+    return h('li', { class: 'mf-attr' },
+      h('span', { class: 'mf-attr-name' }, h('b', { translate: 'no' }, name), h('span', { class: 'mf-desc' }, desc)),
+      h('span', { class: 'mf-attr-body' }, extra || null));
+  }
+
+  function record(s, chg) {
+    var meter = Simdeck.blockGrid.meter({
+      total: s.recordSize,
+      parts: [{ n: s.otherAttrs, kind: 'soft', c: 8 }].concat(s.streams.map(function (st, k) {
+        return { n: st.bytesInRecord, kind: 'fill', c: colour(k) };
+      })),
+      label: t('mLabel'),
+      text: t('mText', { free: s.recordFree, r: s.recordSize })
+    });
+    var rows = [
+      fixedRow('$STANDARD_INFORMATION', t('attrSI')),
+      fixedRow('$FILE_NAME', t('attrFN'), data(s.name, 'mf-mono'))
+    ].concat(s.streams.map(function (st, k) { return streamRow(s, st, k, chg.streams.indexOf(k) >= 0); }));
+
+    var plain = dirSize(s.explorerSize) + ' ' + s.name;
+    var all = s.streams.map(function (st) {
+      return dirSize(st.size) + ' ' + (st.name ? s.name + ':' + st.name + ':$DATA' : s.name);
+    }).join('\n');
+    var see = h('div', { class: 'mf-see' },
+      h('div', null, h('h3', null, t('seeExplorer')), h('pre', { translate: 'no' }, plain)),
+      h('div', null, h('h3', null, t('seeDirR')), h('pre', { translate: 'no' }, all)));
+
+    return h('section', { class: 'mf-box mf-rec' },
+      h('h2', { class: 'mf-h' }, t('recTitle'), data(s.record), data(s.name, 'mf-mono'), h('small', null, t('recAttrs'))),
+      meter,
+      h('p', { class: 'mf-note' }, t('mOther', { b: s.otherAttrs }), ' · ', t('modelNote')),
+      h('ul', { class: 'mf-attrs' }, rows),
+      see);
+  }
+
+  // ── the cluster grid (K3) ──
+
+  function clusterGrid(s, chg, dir) {
+    // runs of up to 12 clusters drawn whole, two neighbours either side; when that makes the strip too long, runs past 4
+    // clusters are folded too
+    var strip = L.strip(s, 12, 2);
+    if (strip.length > 20) strip = L.strip(s, 4, 2);
+    if (strip.length > 24) strip = L.strip(s, 4, 1);   // still too long: one neighbour either side of a run
+    var tight = strip.length > 20;
+    var cells = strip.map(function (x) {
+      var cell;
+      if (x.owner === 'free') cell = {};
+      else if (x.owner === 'other' || x.owner === 'mixed') cell = { kind: 'soft', c: 8 };
+      else cell = { kind: 'fill', c: colour(x.owner) };
+      if (x.gap) { cell.text = '…'; cell.dim = x.owner === 'free'; }
+      else {
+        cell.text = String(x.lcn);
+        if (chg.clusters.indexOf(x.lcn) >= 0) cell.now = true;
+      }
+      return cell;
+    });
+    function index(lcn) {
+      for (var i = 0; i < strip.length; i++) if (strip[i].lcn === lcn) return i;
+      return -1;
+    }
+    var spans = [], links = [];
+    s.streams.forEach(function (st, k) {
+      var changed = chg.streams.indexOf(k) >= 0;
+      st.runs.forEach(function (r) {
+        var a = index(r.lcn), b = index(r.lcn + r.len - 1);
+        // a span of one or two cells is too narrow for "(start, length)": it gets the length alone
+        var wide = b - a + 1 >= 3;
+        spans.push({ from: a, len: b - a + 1, label: wide ? (st.name ? ':' + st.name + ' ' : '') + runText(r) : String(r.len), c: colour(k), now: changed });
+        links.push({ from: { row: 'rec', cell: 0 }, to: { row: 'cl', cell: a }, c: colour(k), now: changed });
+      });
+    });
+    var recCells = strip.map(function (x, i) { return i === 0 ? { text: String(s.record), kind: 'fill', c: 1, now: chg.record } : null; });
+    var count = s.clustersUsed
+      ? t.n('countSome', s.clustersUsed, { size: size(s.bytesOnDisk) })
+      : t('countNone');
+    return Simdeck.blockGrid({
+      dir: dir,
+      className: tight ? 'mf-tight' : null,
+      title: t('gridTitle'),
+      meta: [t('gridMeta')],
+      count: { text: count, hl: chg.clusters.length > 0 },
+      cols: strip.length,
+      rows: [
+        { id: 'rec', label: h('span', null, t('rowRec')), cells: recCells },
+        { id: 'cl', label: h('span', null, t('rowClusters')), cells: cells, spans: spans }
+      ],
+      links: links,
+      cellWidth: strip.length <= 16 ? '3.6rem' : null,
+      cellHeight: '2.3rem'
+    });
+  }
+
+  // ── render; the changed marks follow param changes ──
+
+  var lastKey = null, lastState = null, chg = L.changes(null, null);
+  function track(c) {
+    var key = JSON.stringify(c.params);
+    if (key !== lastKey) {
+      chg = L.changes(lastState, c.state);
+      lastKey = key;
+      lastState = c.state;
+    }
+  }
+
+  function render(c) {
+    track(c);
+    var s = c.state;
+    c.stage.replaceChildren(h('div', { class: 'mf' },
+      mftColumn(s, chg),
+      record(s, chg),
+      h('div', { class: 'mf-grid' }, clusterGrid(s, chg, c.dir))));
+  }
+
+  function caption(c) {
+    var s = c.state, d = s.streams[0];
+    var k = L.captionKey(s);
+    var vars = { size: size(d.size), size0: size(s.size0), free: s.recordFree, r: s.recordSize, runs: runsText(d),
+      bytes: group(d.size), n: d.clusters, k: d.runs.length };
+    var out = [k.main === 'cRuns' ? t.n('cRuns', d.runs.length, vars) : k.main === 'cRes' ? t('cRes', vars) : t.n(k.main, d.clusters, vars)];
+    if (k.note) {
+      var st = s.streams[1];
+      out.push(' ', t(k.note, { z: st.size, size: size(d.size), nb: st.clusters }));
+    }
+    return out;
+  }
+
+  var labels = {
+    small: 'prSmall', large: 'prLarge', grow: 'prGrow', 'mark-of-web': 'prMotw',
+    'hidden-size': 'prHidden', fragmented: 'prFrag', 'big-record': 'prBigRec'
+  };
+
+  Simdeck.mount({
+    defaults: L.defaults,
+    initial: L.initial,
+    params: [
+      { key: 'size', type: 'select', label: t('pSize'), options: L.SIZES.map(function (b) { return [b, size(b)]; }) },
+      { key: 'grows', type: 'range', label: t('pGrows'), min: 0, max: L.MAX_GROWS, step: 1 },
+      { type: 'button', label: t('pGrowBtn'), key: 'g',
+        run: function (sim) { if (sim.params.grows < L.MAX_GROWS) sim.set({ grows: sim.params.grows + 1 }); } },
+      { key: 'ads', type: 'choice', label: t('pAds'), options: [['none', t('optNone')], ['zone', t('optZone')], ['big', t('optBig')]] },
+      { key: 'recordSize', type: 'choice', label: t('pRecord'), options: [[1024, size(1024)], [4096, size(4096)]] },
+      { key: 'free', type: 'choice', label: t('pFree'), options: [['contiguous', t('optContig')], ['fragmented', t('optFrag')]] }
+    ],
+    presets: L.presets.map(function (x) { return { id: x.id, label: t(labels[x.id]), hint: t(labels[x.id] + 'Hint'), params: x.params }; }),
+    legend: [
+      { shape: 'mf-meta', label: t('legMeta') },
+      { shape: 'bg-fill', c: 1, label: t('legData') },
+      { shape: 'mf-tag', label: t('legNamed') },
+      { shape: 'bg-link', label: t('legRun') },
+      { shape: 'bg-soft', c: 8, label: t('legOther') },
+      { shape: 'mf-free', label: t('legFree') },
+      { shape: 'hl', label: t('legChanged') }
+    ],
+    render: render,
+    caption: caption
+  });
+})();
+</script>
+</body>
+</html>
