@@ -9,7 +9,7 @@
 // Skipped without Playwright's Chromium (npx playwright install chromium).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, existsSync, mkdirSync, writeFileSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, dirname, extname, resolve } from 'node:path';
@@ -33,7 +33,10 @@ before(async () => {
   if (SHOTS) mkdirSync(SHOTS, { recursive: true });
   const types = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain' };
   server = createServer((req, res) => {
-    const p = join(out, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    let p = join(out, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    // a directory URL (a link to './' or 'sims/<id>/') gets its index.html, as nginx serves it; reading the directory
+    // itself threw EISDIR inside the handler, an uncaught exception that failed the whole file under load
+    if (p.startsWith(out) && existsSync(p) && statSync(p).isDirectory()) p = join(p, 'index.html');
     if (!p.startsWith(out) || !existsSync(p)) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'content-type': types[extname(p)] ?? 'application/octet-stream' });
     res.end(readFileSync(p));
