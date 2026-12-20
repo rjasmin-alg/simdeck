@@ -312,6 +312,7 @@ TAG_RULES = [
 
 
 TAGS_OVERRIDE = {"win-ntfs-mft": ["filesystems"],
+    "sto-journaling": ["filesystems", "fault-tolerance"], "sto-fs-compare": ["filesystems", "operating-systems"],
     "ha-cluster-membership": ["fault-tolerance", "consensus"], "ha-resource-placement": ["fault-tolerance", "scheduling"],
     "ari-place-value": ["number-representation"], "ari-column-addition": ["column-arithmetic", "number-representation"],
     "ari-column-subtraction": ["column-arithmetic"], "ari-column-multiplication": ["column-arithmetic"],
