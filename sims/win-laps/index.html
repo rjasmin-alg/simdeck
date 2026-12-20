@@ -1,0 +1,493 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- win-laps: unique rotated local administrator passwords stop lateral movement. A row of five machines and the
+     directory on the domain controller. One machine is breached (an abstract event) first with one shared local
+     Administrator password, then with LAPS (a unique password per machine, stored in the directory with an expiry);
+     the containment meter counts how many machines the one known credential opens. Optional steps: a Domain Admin's
+     cached credential (LAPS is not enough), rotation on the expiry day, and a read of the stored password.
+     A stepper, one event per step. Model: sim.js; rules: SPEC.md; words: strings.js. -->
+<html lang="hr" data-sim="win-laps">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAPS: jedinstvene lokalne lozinke · simdeck</title>
+<meta name="description" content="Probij jedan stroj bez LAPS-a i s njim: ista lozinka otvara svih pet, vlastita samo jedan. Promjena lozinke, tko je smije čitati i zašto trebaju slojevi.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "win-laps",
+  "title": {
+    "hr": "LAPS: jedinstvene lokalne lozinke",
+    "en": "LAPS: unique local admin passwords"
+  },
+  "concept": {
+    "hr": "Jedinstvene lokalne lozinke koje se mijenjaju zaustavljaju bočno kretanje",
+    "en": "Unique rotated local admin passwords stop lateral movement"
+  },
+  "summary": {
+    "hr": "Probij jedan stroj bez LAPS-a i s njim: ista lozinka otvara svih pet, vlastita samo jedan. Promjena lozinke, tko je smije čitati i zašto trebaju slojevi.",
+    "en": "Breach one machine without LAPS and with it: a shared password opens all five, a unique one only one. Rotation, who may read it, and why tiering matters."
+  },
+  "tags": [
+    "authentication"
+  ],
+  "class": "stepper",
+  "steps": 5,
+  "entries": [
+    {
+      "preset": "laps-on"
+    },
+    {
+      "preset": "rotation"
+    },
+    {
+      "preset": "who-can-read"
+    },
+    {
+      "preset": "laps-not-enough"
+    }
+  ]
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="win-laps"]; colours only from kit tokens.
+   Layout: the directory card on top and the row of machines under it on the left; the attacker panel on the right. */
+[data-sim="win-laps"] .wl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
+  gap: 1.2cqw;
+  height: 100%;
+  padding: 1.2cqh 1.2cqw;
+  font-size: 1rem;
+}
+[data-sim="win-laps"] .sd-presets { grid-template-columns: 1fr 1fr; }
+/* the kit hides a control whose visible() is false with [hidden], which .sd-ctl's display: flex overrides (NOTES.md) */
+[data-sim="win-laps"] .sd-ctl[hidden] { display: none; }
+[data-sim="win-laps"] .wl-main { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1rem; min-height: 0; }
+[data-sim="win-laps"] .wl-mono { font-family: var(--mono); }
+[data-sim="win-laps"] .wl-small { font-size: var(--fs-sm); color: var(--muted); }
+
+/* the directory card */
+[data-sim="win-laps"] .wl-dir {
+  border: var(--line-w) solid var(--line); border-left: 0.5rem double var(--c8); border-radius: var(--radius);
+  background: var(--panel); padding: 0.5rem 0.8rem;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 16rem); gap: 0.4rem 1.2rem;
+}
+[data-sim="win-laps"] .wl-dir.wl-reach { outline: 0.3rem solid var(--danger); outline-offset: 0.15rem; }
+[data-sim="win-laps"] .wl-dir-head { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+[data-sim="win-laps"] .wl-dir-head h2 { margin: 0; font-size: 1.1em; }
+[data-sim="win-laps"] .wl-clock { margin-left: auto; font-weight: 700; padding: 0 0.4rem; border: var(--line-w) solid var(--ink); border-radius: var(--radius-sm); }
+[data-sim="win-laps"] .wl-store { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+[data-sim="win-laps"] .wl-store th { text-align: left; font-weight: 400; color: var(--muted); padding: 0 0.4rem 0.15rem 0; }
+[data-sim="win-laps"] .wl-store td { padding: 0.12rem 0.4rem 0.12rem 0; border-top: var(--line-w) solid var(--line); }
+[data-sim="win-laps"] .wl-store .wl-mono { white-space: nowrap; }
+[data-sim="win-laps"] .wl-store tr.sd-changed td { background: var(--hl); color: var(--on-hl); }
+[data-sim="win-laps"] .wl-empty { margin: 0; color: var(--muted); align-self: center; }
+[data-sim="win-laps"] .wl-read { display: flex; flex-direction: column; gap: 0.3rem; border-left: var(--line-w) dashed var(--line); padding-left: 0.9rem; font-size: var(--fs-sm); }
+[data-sim="win-laps"] .wl-read h3 { margin: 0; font-size: 1rem; }
+[data-sim="win-laps"] .wl-verdict { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; padding: 0.1rem 0.5rem; border: 0.2rem solid var(--ok); border-radius: var(--radius-sm); align-self: flex-start; }
+[data-sim="win-laps"] .wl-verdict[data-ok="false"] { border-color: var(--danger); border-style: dashed; }
+[data-sim="win-laps"] .wl-verdict.sd-changed { background: var(--hl); color: var(--on-hl); }
+[data-sim="win-laps"] .wl-key { width: 1.7em; height: 1.1em; flex: none; }
+[data-sim="win-laps"] .wl-key .k { fill: none; stroke: var(--ok); stroke-width: 2.4; stroke-linecap: round; }
+[data-sim="win-laps"] .wl-key .x { stroke: var(--danger); stroke-width: 2.8; stroke-linecap: round; }
+[data-sim="win-laps"] .wl-verdict[data-ok="false"] .wl-key .k { stroke: var(--muted); }
+[data-sim="win-laps"] .wl-audit { margin: 0; padding: 0 0 0 1rem; }
+
+/* the row of machines */
+[data-sim="win-laps"] .wl-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.8rem; align-items: start; min-height: 0; }
+[data-sim="win-laps"] .wl-card {
+  display: flex; flex-direction: column; gap: 0.35rem; min-width: 0;
+  border: var(--line-w) solid var(--line); border-top: 0.45rem solid var(--sw, var(--c8)); border-radius: var(--radius);
+  background: var(--bg); padding: 0.45rem 0.6rem 0.6rem;
+}
+[data-sim="win-laps"] .wl-card.wl-reach { outline: 0.3rem solid var(--danger); outline-offset: 0.15rem; }
+[data-sim="win-laps"] .wl-card.wl-breached { border-width: 0.2rem; border-color: var(--ink); border-top-width: 0.45rem; border-top-color: var(--sw, var(--c8)); }
+[data-sim="win-laps"] .wl-card.sd-changed { box-shadow: 0 0 0 0.25rem var(--hl); }
+[data-sim="win-laps"] .wl-name { font-weight: 700; font-size: 1.15em; font-family: var(--mono); }
+[data-sim="win-laps"] .wl-la { font-size: var(--fs-sm); color: var(--muted); }
+[data-sim="win-laps"] .wl-badges { display: flex; flex-wrap: wrap; gap: 0.25rem; min-height: 1.6rem; }
+[data-sim="win-laps"] .wl-badge { font-size: var(--fs-sm); padding: 0 0.35rem; border: var(--line-w) solid var(--ink); border-radius: var(--radius-sm); white-space: nowrap; }
+[data-sim="win-laps"] .wl-badge[data-k="fill"] { background: var(--ink); color: var(--bg); font-weight: 700; }
+[data-sim="win-laps"] .wl-badge[data-k="reach"] { border: 0.2rem solid var(--danger); font-weight: 700; }
+[data-sim="win-laps"] .wl-badge[data-k="warn"] { border: 0.2rem dashed var(--warn); color: var(--ink); font-weight: 700; }
+[data-sim="win-laps"] .wl-badge[data-k="muted"] { border-style: dotted; color: var(--muted); }
+[data-sim="win-laps"] .wl-exp { font-size: var(--fs-sm); display: inline-flex; gap: 0.3rem; align-items: center; }
+[data-sim="win-laps"] .wl-exp::before { content: '⧗'; color: var(--ink); }
+[data-sim="win-laps"] .wl-mem { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+
+/* password chips: one shape and grey when shared, own colour and shape per machine when managed */
+[data-sim="win-laps"] .wl-pw {
+  display: inline-flex; align-items: center; gap: 0.3rem; align-self: flex-start;
+  padding: 0 0.5rem; border: 0.18rem solid var(--sw); border-radius: 1rem;
+  background: color-mix(in srgb, var(--sw) 14%, var(--bg));
+  font-family: var(--mono); font-weight: 700; line-height: 1.5; white-space: nowrap; color: var(--ink);
+}
+[data-sim="win-laps"] .wl-pw::before { content: '●'; color: var(--sw); }
+[data-sim="win-laps"] .wl-pw[data-shared="true"] { --sw: var(--c8); border-radius: var(--radius-sm); border-style: double; border-width: 0.3rem; }
+[data-sim="win-laps"] .wl-pw[data-shared="true"]::before { content: '▲'; }
+[data-sim="win-laps"] .wl-pw.wl-old { opacity: 1; text-decoration: line-through; text-decoration-thickness: 0.15rem; border-style: dashed; background: transparent; }
+[data-sim="win-laps"] .wl-pw.sd-changed { background: var(--hl); color: var(--on-hl); }
+[data-sim="win-laps"] .wl-cred {
+  display: inline-flex; align-items: center; gap: 0.3rem; padding: 0 0.45rem; border: 0.18rem solid var(--c5); border-radius: 1rem;
+  font-size: var(--fs-sm); line-height: 1.5; white-space: nowrap; color: var(--ink);
+  background-image: repeating-linear-gradient(45deg, transparent 0 0.35em, color-mix(in srgb, var(--c5) 30%, transparent) 0.35em 0.55em);
+}
+[data-sim="win-laps"] .wl-cred::before { content: '◆'; color: var(--c5); }
+[data-sim="win-laps"] .wl-cred.wl-refused { border-style: dashed; border-color: var(--muted); background: transparent; color: var(--muted); }
+[data-sim="win-laps"] .wl-cred.wl-refused::before { color: var(--muted); }
+[data-sim="win-laps"] .wl-cred.wl-refused b { text-decoration: line-through; text-decoration-thickness: 0.15rem; }
+[data-sim="win-laps"] .wl-cred.sd-changed { background: var(--hl); color: var(--on-hl); }
+
+/* the attacker panel and the containment meter */
+[data-sim="win-laps"] .wl-side {
+  display: flex; flex-direction: column; gap: 0.45rem; min-height: 0; overflow: hidden;
+  border: var(--line-w) solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 0.5rem 0.7rem;
+}
+[data-sim="win-laps"] .wl-side h2 { margin: 0; font-size: 1.15em; }
+[data-sim="win-laps"] .wl-side h3 { margin: 0.25rem 0 0; font-size: 1em; }
+[data-sim="win-laps"] .wl-known { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.35rem; }
+[data-sim="win-laps"] .wl-known li { display: flex; flex-direction: column; gap: 0.15rem; }
+[data-sim="win-laps"] .wl-opens { display: flex; flex-wrap: wrap; gap: 0.2rem 0.3rem; font-size: var(--fs-sm); padding-left: 0.8rem; align-items: center; }
+[data-sim="win-laps"] .wl-door { padding: 0 0.3rem; border: var(--line-w) solid var(--ink); border-radius: var(--radius-sm); font-family: var(--mono); font-weight: 700; }
+[data-sim="win-laps"] .wl-meter { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.25rem; }
+[data-sim="win-laps"] .wl-cell {
+  height: 2.1rem; display: grid; place-items: center; border: var(--line-w) solid var(--line); border-radius: var(--radius-sm);
+  font-family: var(--mono); font-size: var(--fs-sm); color: var(--muted);
+}
+[data-sim="win-laps"] .wl-cell[data-dc="true"] { border-style: double; border-width: 0.3rem; }
+[data-sim="win-laps"] .wl-cell[data-on="true"] { border: 0.2rem solid var(--danger); color: var(--ink); font-weight: 700;
+  background-image: repeating-linear-gradient(45deg, transparent 0 0.3em, color-mix(in srgb, var(--danger) 30%, transparent) 0.3em 0.5em); }
+[data-sim="win-laps"] .wl-count { font-weight: 700; }
+[data-sim="win-laps"] .wl-note { font-size: var(--fs-sm); border-left: 0.3rem dashed var(--warn); padding-left: 0.4rem; }
+[data-sim="win-laps"] .wl-results { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.25rem; }
+[data-sim="win-laps"] .wl-results li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 1.6rem; gap: 0.4rem; align-items: center; font-size: var(--fs-sm); }
+[data-sim="win-laps"] .wl-bar { height: 0.9rem; border: var(--line-w) solid var(--ink); border-radius: var(--radius-sm); overflow: hidden; }
+[data-sim="win-laps"] .wl-bar span { display: block; height: 100%; background: var(--danger); }
+[data-sim="win-laps"] .wl-results b { font-family: var(--mono); text-align: right; }
+
+/* legend swatches the kit lacks */
+[data-sim="win-laps"] .sd-swatch[data-shape^="wl-"] { position: relative; background: var(--bg); border-color: var(--sw, var(--ink)); }
+[data-sim="win-laps"] .sd-swatch[data-shape^="wl-"]::after { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.75em; line-height: 1; color: var(--sw, var(--ink)); }
+[data-sim="win-laps"] .sd-swatch[data-shape="wl-shared"] { border-style: double; border-width: 0.25rem; }
+[data-sim="win-laps"] .sd-swatch[data-shape="wl-shared"]::after { content: '▲'; }
+[data-sim="win-laps"] .sd-swatch[data-shape="wl-own"] { border-radius: 50%; }
+[data-sim="win-laps"] .sd-swatch[data-shape="wl-own"]::after { content: '●'; }
+[data-sim="win-laps"] .sd-swatch[data-shape="wl-exp"]::after { content: '⧗'; color: var(--ink); }
+[data-sim="win-laps"] .sd-swatch[data-shape="wl-store"] { border-left: 0.3rem double var(--c8); background: var(--panel); }
+[data-sim="win-laps"] .sd-swatch[data-shape="wl-allowed"] { border: 0.2rem solid var(--ok); }
+[data-sim="win-laps"] .sd-swatch[data-shape="wl-allowed"]::after { content: '✓'; color: var(--ok); font-weight: 700; }
+[data-sim="win-laps"] .sd-swatch[data-shape="wl-denied"] { border: 0.2rem dashed var(--danger); }
+[data-sim="win-laps"] .sd-swatch[data-shape="wl-denied"]::after { content: '✕'; color: var(--danger); font-weight: 700; }
+[data-sim="win-laps"] .sd-swatch[data-shape="wl-reach"] { border: 0.25rem solid var(--danger); background: var(--bg); }
+[data-sim="win-laps"] .sd-swatch[data-shape="wl-breached"] { border: 0.2rem solid var(--ink); background: var(--ink); }
+
+/* Phone and portrait: the stage grows with its content; the machines go in two columns, the panel under them. */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="win-laps"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="win-laps"] .wl { height: auto; grid-template-columns: minmax(0, 1fr); padding: 0.4rem; gap: 0.7rem; }
+  [data-sim="win-laps"] .wl-dir { grid-template-columns: minmax(0, 1fr); }
+  [data-sim="win-laps"] .wl-read { border-left: 0; padding-left: 0; border-top: var(--line-w) dashed var(--line); padding-top: 0.4rem; }
+  [data-sim="win-laps"] .wl-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-sim="win-laps"] .wl-store td, [data-sim="win-laps"] .wl-store th { padding-right: 0.25rem; }
+  [data-sim="win-laps"] .wl-pw, [data-sim="win-laps"] .wl-cred, [data-sim="win-laps"] .wl-badge { white-space: normal; }
+  [data-sim="win-laps"] .sd-presets { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">LAPS: jedinstvene lokalne lozinke</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+  var C_OF = { WS1: 1, WS2: 2, WS3: 3, WS4: 4, LT1: 6 };
+  var IDS = L.MACHINES.map(function (m) { return m.id; });
+  var SVG = 'http://www.w3.org/2000/svg';
+
+  /** Data (machine and account names, fingerprints) is not language: the word check skips translate="no". */
+  function data(text, cls) { return h('span', { translate: 'no', class: cls || null }, String(text)); }
+  function q(text) { return h('b', { translate: 'no' }, String(text)); }
+  /** t.parts, with a node that fills two placeholders cloned (a DOM node can stand in one place only). */
+  function P(key, vars) {
+    var seen = [];
+    return t.parts(key, vars || {}).map(function (p) {
+      if (typeof p === 'string' || p.nodeType === 3) return p;
+      var dup = seen.indexOf(p) >= 0;
+      seen.push(p);
+      return dup ? p.cloneNode(true) : p;
+    });
+  }
+  /** Parts with *term* turned into <em lang="en">. */
+  function rich(key, vars) {
+    var out = [];
+    P(key, vars).forEach(function (p) {
+      var s = typeof p === 'string' ? p : p.nodeType === 3 ? p.textContent : null;
+      if (s === null) { out.push(p); return; }
+      s.split(/\*([^*]+)\*/).forEach(function (bit, i) {
+        if (!bit) return;
+        out.push(i % 2 ? h('em', { lang: 'en' }, bit) : bit);
+      });
+    });
+    return out;
+  }
+
+  /** A short, illustrative fingerprint of an opaque secret id: the same id, the same four hex digits. */
+  function fp(id) {
+    var x = 2166136261;
+    for (var i = 0; i < id.length; i++) { x ^= id.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; }
+    return '#' + ('000' + (x & 0xffff).toString(16)).slice(-4);
+  }
+  /** A password chip: grey ▲ when shared, the machine's colour and ● when managed. */
+  function pwChip(secretId, owner, o) {
+    o = o || {};
+    var shared = secretId === L.SHARED;
+    return h('span', { class: 'wl-pw' + (o.changed ? ' sd-changed' : '') + (o.old ? ' wl-old' : ''), translate: 'no',
+      dataset: shared ? { shared: 'true' } : { shared: 'false', c: String(C_OF[owner]) } }, fp(secretId));
+  }
+  /** The key of a read request; a crossed key when denied. */
+  function keyIcon(denied) {
+    var svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('class', 'wl-key'); svg.setAttribute('viewBox', '0 0 34 22'); svg.setAttribute('aria-hidden', 'true');
+    var parts = [['circle', { cx: 8, cy: 11, r: 5.5, class: 'k' }], ['path', { d: 'M13.5 11H31M25 11v5M29 11v4', class: 'k' }]];
+    if (denied) parts.push(['path', { d: 'M3 20L31 2', class: 'x' }]);
+    parts.forEach(function (p) {
+      var el = document.createElementNS(SVG, p[0]);
+      Object.keys(p[1]).forEach(function (k) { el.setAttribute(k, p[1][k]); });
+      svg.appendChild(el);
+    });
+    return svg;
+  }
+  function inReach(s, id) { return s.reachable.indexOf(id) >= 0; }
+
+  // ── the directory ──
+  function renderDir(c) {
+    var s = c.state, e = c.n > 0 ? s.last : null;
+    var rotated = e && e.kind === 'rotate' ? e.changes.filter(function (x) { return !x.overdue; }).map(function (x) { return x.machine; }) : [];
+    var head = h('div', { class: 'wl-dir-head' },
+      h('h2', null, data(L.DC.id), ' · ', t('dirTitle')),
+      h('span', { class: 'wl-small' }, t('dirRole')),
+      inReach(s, L.DC.id) ? h('span', { class: 'wl-badge', dataset: { k: 'reach' } }, t('badgeReach')) : null,
+      s.laps.enabled ? h('span', { class: 'wl-clock' }, t('today', { d: s.clock })) : null);
+    var body;
+    if (!s.directory.stored.length) body = h('p', { class: 'wl-empty' }, t('dirEmpty'));
+    else body = h('table', { class: 'wl-store' },
+      h('thead', null, h('tr', null, h('th', null, t('colMachine')), h('th', null, t('colPassword')), h('th', null, t('colExpires')), h('th', null, t('colReaders')))),
+      h('tbody', null, s.directory.stored.map(function (r) {
+        var ch = (e && e.kind === 'lapsOn') || rotated.indexOf(r.machine) >= 0;
+        var mc = L.machineOf(s, r.machine);
+        return h('tr', { class: ch ? 'sd-changed' : null },
+          h('td', null, q(r.machine)),
+          h('td', null, pwChip(r.secretId, r.machine)),
+          h('td', null, t('dayN', { d: r.expiry }), mc.overdue ? [' ', h('span', { class: 'wl-badge', dataset: { k: 'warn' } }, t('badgeOverdue'))] : null),
+          h('td', null, data(r.readableBy.join(', '), 'wl-mono')));
+      })));
+    var read = [h('h3', null, t('readTitle'))];
+    if (!s.reader) read.push(h('span', { class: 'wl-small' }, t('readNone')));
+    else {
+      read.push(h('span', null, P('readAsk', { who: q(s.reader.principal), node: q(s.reader.machine) })));
+      read.push(h('span', { class: 'wl-verdict' + (e && e.kind === 'read' ? ' sd-changed' : ''), dataset: { ok: String(s.reader.allowed) } },
+        keyIcon(!s.reader.allowed), t(s.reader.allowed ? 'readAllowed' : 'readDenied')));
+    }
+    if (s.directory.audit.length) {
+      read.push(h('h3', null, t('auditTitle')));
+      read.push(h('ul', { class: 'wl-audit' }, s.directory.audit.map(function (a) {
+        return h('li', null, h('span', { class: 'wl-mono' }, t('dayN', { d: a.day })), ' ',
+          P(a.allowed ? 'auditAllowed' : 'auditDenied', { who: q(a.principal), node: q(a.machine) }));
+      })));
+    }
+    return h('section', { class: 'wl-dir' + (inReach(s, L.DC.id) ? ' wl-reach' : '') }, head, body, h('div', { class: 'wl-read' }, read));
+  }
+
+  // ── the machines ──
+  function renderCard(c, m) {
+    var s = c.state, e = c.n > 0 ? s.last : null;
+    var breached = s.breach.machine === m.id;
+    var changed = !!e && (((e.kind === 'breach' || e.kind === 'breachAgain') && e.machine === m.id) ||
+      ((e.kind === 'reach' || e.kind === 'reachAgain' || e.kind === 'cached' || e.kind === 'rotate') && inReach(s, m.id)));
+    var pwChanged = !!e && (e.kind === 'baseline' || e.kind === 'lapsOn' ||
+      (e.kind === 'rotate' && e.changes.some(function (x) { return x.machine === m.id && !x.overdue; })));
+    var badges = [];
+    if (breached) badges.push(h('span', { class: 'wl-badge', dataset: { k: 'fill' } }, t('badgeBreached')));
+    if (inReach(s, m.id)) badges.push(h('span', { class: 'wl-badge', dataset: { k: 'reach' } }, t('badgeReach')));
+    if (m.overdue) badges.push(h('span', { class: 'wl-badge', dataset: { k: 'warn' } }, t('badgeOverdue')));
+    if (m.away && s.clock > 0) badges.push(h('span', { class: 'wl-badge', dataset: { k: 'muted' } }, t('badgeAway')));
+    var kids = [
+      h('div', null, h('span', { class: 'wl-name', translate: 'no' }, m.id), ' ', h('span', { class: 'wl-small' }, t(m.role === 'laptop' ? 'roleLaptop' : 'roleWs'))),
+      h('span', { class: 'wl-la' }, t('localAdmin')),
+      m.shown ? pwChip(m.localAdminSecretId, m.id, { changed: pwChanged }) : h('span', { class: 'wl-small' }, t('notShown')),
+      m.laps.managed ? h('span', { class: 'wl-exp' }, t('expiresOn', { d: m.laps.expiry })) : h('span', { class: 'wl-small' }, s.laps.enabled ? '' : (m.shown ? t('tagShared') : '')),
+      h('div', { class: 'wl-badges' }, badges)
+    ];
+    // the Domain Admin's logon on the breached machine (rule 6): cached, or refused by tiering
+    var cachedHere = s.known.filter(function (k) { return k.kind === 'domain' && k.from === m.id; });
+    var refusedHere = s.refused.filter(function (r) { return r.machine === m.id; });
+    if (cachedHere.length || refusedHere.length) {
+      kids.push(h('div', { class: 'wl-mem' }, h('span', { class: 'wl-small' }, t('cachedLabel')),
+        cachedHere.map(function (k) { return h('span', { class: 'wl-cred' + (e && e.kind === 'cached' ? ' sd-changed' : '') }, q(k.who)); }),
+        refusedHere.map(function (r) { return h('span', { class: 'wl-cred wl-refused', 'aria-label': t('refusedLabel', { who: r.who }) }, q(r.who)); })));
+    }
+    var cls = 'wl-card' + (breached ? ' wl-breached' : '') + (inReach(s, m.id) ? ' wl-reach' : '') + (changed ? ' sd-changed' : '');
+    return h('article', { class: cls, dataset: { c: String(C_OF[m.id]) } }, kids);
+  }
+
+  // ── the attacker panel ──
+  function renderSide(c) {
+    var s = c.state, e = c.n > 0 ? s.last : null;
+    var kids = [h('h2', null, t('sideTitle')),
+      s.breach.machine ? h('div', null, P('sideAt', { node: q(s.breach.machine) })) : h('div', { class: 'wl-small' }, t('sideNone')),
+      h('h3', null, t('knownTitle'))];
+    if (!s.known.length) kids.push(h('div', { class: 'wl-small' }, t('knownNone')));
+    else kids.push(h('ul', { class: 'wl-known' }, s.known.map(function (k) {
+      var targets = s.machines.concat([{ id: L.DC.id, tier: L.DC.tier, localAdminSecretId: null }]);
+      var opens = targets.filter(function (m) { return L.works(k, m); }).map(function (m) { return h('span', { class: 'wl-door', translate: 'no' }, m.id); });
+      var head = k.kind === 'local'
+        ? h('div', null, pwChip(k.secretId, k.from, { old: !s.machines.some(function (m) { return m.localAdminSecretId === k.secretId; }) }), ' ',
+          h('span', { class: 'wl-small' }, P('credLocal', { node: data(k.from) })))
+        : h('div', null, h('span', { class: 'wl-cred' }, q(k.who)));
+      return h('li', null, head, h('div', { class: 'wl-opens' }, h('span', { class: 'wl-small' }, t('opens')),
+        opens.length ? opens : h('span', { class: 'wl-small' }, t('opensNothing'))));
+    })));
+    var nWs = s.reachable.filter(function (id) { return id !== L.DC.id; }).length;
+    kids.push(h('h3', null, t('meterTitle')),
+      h('div', { class: 'wl-meter' }, IDS.concat([L.DC.id]).map(function (id) {
+        return h('span', { class: 'wl-cell', translate: 'no', dataset: { on: String(inReach(s, id)), dc: String(id === L.DC.id) } }, id);
+      })),
+      h('div', { class: 'wl-count' }, t('meterCount', { n: nWs, total: IDS.length }), inReach(s, L.DC.id) ? [' ', t('meterDc')] : null));
+    s.machines.forEach(function (m) {
+      if (m.overdue && inReach(s, m.id)) kids.push(h('div', { class: 'wl-note' }, P('meterOverdue', { node: q(m.id) })));
+    });
+    if (s.results.length) {
+      kids.push(h('h3', null, t('resultsTitle')), h('ul', { class: 'wl-results' }, s.results.map(function (r) {
+        return h('li', null, h('span', null, t(r.phase === 'shared' ? 'resultShared' : 'resultLaps')),
+          h('span', { class: 'wl-bar' }, h('span', { style: { width: (100 * r.reach / IDS.length) + '%' } })),
+          h('b', { translate: 'no' }, String(r.reach)));
+      })));
+    }
+    return h('section', { class: 'wl-side' }, kids);
+  }
+
+  // ── captions ──
+  function eventCaption(c) {
+    var s = c.state, e = s.last, p = c.params;
+    switch (e.kind) {
+      case 'baseline': return rich('capBaseline');
+      case 'compare': return P('capCompare', { n: e.same });
+      case 'breach': return P('capBreach', { node: q(e.machine) });
+      case 'known': return P('capKnown', { node: q(s.breach.machine) });
+      case 'reach': return P('capReach');
+      case 'lapsOn': return P('capLapsOn', { d: t.n('days', p.rotationDays) });
+      case 'breachAgain': return P('capBreachAgain', { node: q(e.machine) });
+      case 'reachAgain': return P('capReachAgain');
+      case 'cached': return P(e.allowed ? 'capCachedYes' : 'capCachedNo', { node: q(s.breach.machine) });
+      case 'rotate': {
+        var b = L.machineOf(s, s.breach.machine);
+        if (s.known.some(function (k) { return k.kind === 'domain'; })) return P('capRotateDa', { d: s.clock });
+        if (b.overdue) return P('capRotateOverdue', { d: s.clock, node: q(b.id) });
+        return P('capRotate', { d: s.clock, node: q(b.id) });
+      }
+      case 'read': return P(e.allowed ? 'capReadAllowed' : 'capReadDenied', { who: q(e.principal), node: q(e.machine) });
+    }
+    return [];
+  }
+  function caption(c) {
+    if (c.first) return P('capStart');
+    return P('capStep', { n: c.n }).concat([' '], eventCaption(c));
+  }
+
+  /** The LAPS part of the run and its settings exist only with LAPS on: hidden until then, to keep one screen. */
+  function lapsOn(p) { return !!p.laps; }
+
+  Simdeck.mount({
+    steps: L.steps,
+    defaults: L.defaults,
+    initial: L.initial,
+    step: L.step,
+
+    params: [
+      { key: 'laps', type: 'toggle', label: t('laps') },
+      { key: 'breachMachine', type: 'choice', label: t('breachMachine'),
+        options: IDS.map(function (id) { return [id, data(id)]; }) },
+      { key: 'daCached', type: 'toggle', label: t('daCached'), visible: lapsOn },
+      { key: 'tieringOn', type: 'toggle', label: t('tieringOn'), visible: function (p) { return p.laps && p.daCached; } },
+      { key: 'rotation', type: 'toggle', label: t('rotation'), visible: lapsOn },
+      { key: 'rotationDays', type: 'range', label: t('rotationDays'), min: 1, max: 90, step: 1,
+        format: function (v) { return t.n('days', v); }, visible: lapsOn },
+      { key: 'reader', type: 'choice', label: t('reader'), visible: lapsOn,
+        options: [['none', t('readerNone')], ['admin', t('readerAdmin')], ['user', t('readerUser')]] }
+    ],
+
+    presets: [
+      { id: 'shared', label: t('presetShared'), hint: t('presetSharedHint'), params: {} },
+      { id: 'laps-on', label: t('presetLapsOn'), hint: t('presetLapsOnHint'), params: { laps: true } },
+      { id: 'rotation', label: t('presetRotation'), hint: t('presetRotationHint'), params: { laps: true, rotation: true } },
+      { id: 'who-can-read', label: t('presetRead'), hint: t('presetReadHint'), params: { laps: true, rotation: true, reader: 'admin' } },
+      { id: 'laps-not-enough', label: t('presetNotEnough'), hint: t('presetNotEnoughHint'), params: { laps: true, daCached: true } },
+      { id: 'denied', label: t('presetDenied'), hint: t('presetDeniedHint'), params: { laps: true, rotation: true, reader: 'user' } }
+    ],
+
+    legend: [
+      { shape: 'wl-shared', label: t('legendShared') },
+      { c: 1, shape: 'wl-own', label: t('legendOwn') },
+      { shape: 'wl-exp', label: t('legendExpiry') },
+      { shape: 'wl-store', label: t('legendStore') },
+      { shape: 'wl-allowed', label: t('legendAllowed') },
+      { shape: 'wl-denied', label: t('legendDenied') },
+      { shape: 'wl-reach', label: t('legendReach') },
+      { shape: 'wl-breached', label: t('legendBreached') },
+      { shape: 'hl', label: t('legendChanged') }
+    ],
+
+    render: function (c) {
+      var s = c.state;
+      c.stage.replaceChildren(h('div', { class: 'wl' },
+        h('div', { class: 'wl-main' }, renderDir(c), h('div', { class: 'wl-row' }, s.machines.map(function (m) { return renderCard(c, m); }))),
+        renderSide(c)));
+    },
+
+    caption: caption
+  });
+})();
+</script>
+</body>
+</html>
