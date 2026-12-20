@@ -1553,7 +1553,8 @@
               },
               "sims": [
                 "write-cache",
-                "lnx-page-cache#power-loss"
+                "lnx-page-cache#power-loss",
+                "journaling"
               ]
             }
           ]
@@ -1565,6 +1566,18 @@
             "en": "File systems"
           },
           "children": [
+            {
+              "id": "compare",
+              "title": {
+                "hr": "Koji datotečni sustav? Usporedba",
+                "en": "Which filesystem? Side by side"
+              },
+              "sims": [
+                "fs-compare",
+                "fs-compare#timeline",
+                "fs-compare#usb-stick"
+              ]
+            },
             {
               "id": "allocation",
               "title": {
@@ -1619,6 +1632,28 @@
               },
               "sims": [
                 "lnx-zfs-self-heal"
+              ]
+            },
+            {
+              "id": "crash",
+              "title": {
+                "hr": "Pad usred pisanja: dnevnik i kopiranje pri pisanju",
+                "en": "A crash in the middle of a write: journals and copy-on-write"
+              },
+              "sims": [
+                "journaling"
+              ]
+            },
+            {
+              "id": "ntfs-inside",
+              "title": {
+                "hr": "NTFS iznutra: zapisi MFT-a i tokovi",
+                "en": "NTFS from the inside: MFT records and streams"
+              },
+              "sims": [
+                "win-ntfs-mft",
+                "win-ntfs-mft#hidden-size",
+                "win-ntfs-mft#mark-of-web"
               ]
             }
           ]
@@ -3326,11 +3361,13 @@
                 "en": "Pooled and copy-on-write file systems"
               },
               "sims": [
+                "fs-compare#linux-servers",
                 "zfs-btrfs-lab",
                 "stratis-lab",
                 "lnx-cow-filesystem",
                 "lnx-zfs-self-heal",
-                "backup-diff-incr#send-chain"
+                "backup-diff-incr#send-chain",
+                "journaling"
               ]
             },
             {
@@ -3836,7 +3873,9 @@
               },
               "sims": [
                 "win-ntfs-inheritance",
-                "win-ntfs-share-effective"
+                "win-ntfs-share-effective",
+                "win-ntfs-mft#hidden-size",
+                "fs-compare#windows"
               ]
             },
             {

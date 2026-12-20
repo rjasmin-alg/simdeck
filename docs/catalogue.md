@@ -327,7 +327,7 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 
 <!-- status:begin (tools/catalogue/status.py) -->
 
-**Status, 2026-11-15** (the Status column after each ID; `python3 tools/catalogue/status.py` rewrites it): **437 of 496 entries are live**, 28 w3, 21 w3 · queued, 5 not adopted, 3 w3 · held, 2 w1 · held.
+**Status, 2026-12-20** (the Status column after each ID; `python3 tools/catalogue/status.py` rewrites it): **440 of 498 entries are live**, 28 w3, 20 w3 · queued, 5 not adopted, 3 w3 · held, 2 w1 · held.
 
 | Area | Entries | Live | To build (wave) |
 |---|---|---:|---|
@@ -346,8 +346,8 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 | §4.5.4 DHCP on Windows Server | 6 | 3 | 3 w3 · queued |
 | §4.5.5 IPAM | 5 | 3 | 2 w3 · queued |
 | §4.5.6 WSUS and updates | 7 | 5 | 2 w3 · queued |
-| §4.5.7 Files, identity and the rest | 18 | 12 | 6 w3 · queued |
-| §4.6 Storage, backup and disaster recovery | 22 | 20 | 2 w3 |
+| §4.5.7 Files, identity and the rest | 18 | 13 | 5 w3 · queued |
+| §4.6 Storage, backup and disaster recovery | 24 | 22 | 2 w3 |
 | §4.7 High availability and distributed systems | 13 | 8 | 5 w3 |
 | §4.8 Performance and capacity | 10 | 7 | 3 w3 |
 | §4.9 Computer architecture, OS gaps and automata | 8 | 8 | – |
@@ -723,7 +723,7 @@ instead of repeating them.
 | `win-storage-spaces` | w3 · queued | Storage Spaces | mirror vs parity, columns, how many disks you can lose | build a pool, fail disks | expl | S | P3 | WIN2 |  |  |
 | `win-bitlocker-tpm` | live | BitLocker and the TPM | PCR measurements; what triggers the recovery key | change firmware/boot settings, reboot | step | S | P3 | WIN2, SEC |  |  |
 | `win-laps` | w3 · queued | LAPS | unique rotated local admin passwords stop lateral movement | compromise one machine with and without LAPS | step | S | P3 | WIN2, SEC | → `sec-lateral-movement` |  |
-| `win-ntfs-mft` | w3 · queued | NTFS MFT | MFT records, resident vs non-resident data, alternate data streams | create small and large files, add an ADS | ref | S | P3 | WIN2 |  |  |
+| `win-ntfs-mft` | live | NTFS MFT | MFT records, resident vs non-resident data, alternate data streams | create small and large files, add an ADS | ref | S | P3 | WIN2 |  |  |
 
 ### 4.6 Storage, backup and disaster recovery
 
@@ -738,8 +738,8 @@ instead of repeating them.
 | `sto-backup-window` | live | Backup window and offsite seeding | data size vs bandwidth vs window; why the first offsite copy goes by truck | sliders for size, change rate, link speed | expl | S | P2 | DR | NLA T28 |  |
 | `sto-cow-vs-row` | live in `lnx-cow-filesystem` | Copy-on-write vs redirect-on-write | where the old and the new block end up; the write penalty | write to a snapshotted volume in both modes | step | S | P3 | DR, NLA | → §5.2 |  |
 | `sto-write-cache` | live | Write-back vs write-through | write-back is fast until the power fails; battery-backed cache | write, cut power with each setting | step | S | P2 | DR, NLA | write-back durability (the scoping note's §5 "no write cache" is a performance tier: a separate idea) |  |
-| `sto-journaling` | w3 | Journaling and the crash | an update is several writes; a crash between them leaves the disk inconsistent. A journal (or copy-on-write) makes the update all or nothing, and recovery replays instead of scanning | pick a mode (none, writeback, ordered, data, copy-on-write), crash after any write, mount and recover | step | M | P2 | UL, NLA, OS, DR | UL ch11 (XFS recovers its log on mount; `fsck.xfs` exits 0); `filesystem` (allocation) and `write-cache` (lost writes) link here |  |
-| `sto-fs-compare` | w3 | Filesystems side by side | every filesystem answers the same questions (how blocks are found, directories, what a crash leaves, checksums, limits, which OS reads it); the answers changed by generation: scan, journal, copy-on-write | pick up to four filesystems (FAT to ZFS, NTFS to ReFS, ext2 to ext4, XFS, Btrfs, ReiserFS, APFS …), or the family timeline per OS | expl | M | P2 | UL, NLA, WIN1, OS | owner request 2026-12-20: one visual for NTFS vs ReFS vs FAT and the Linux family; links `filesystem`, `sto-journaling`, `lnx-cow-filesystem` |  |
+| `sto-journaling` | live | Journaling and the crash | an update is several writes; a crash between them leaves the disk inconsistent. A journal (or copy-on-write) makes the update all or nothing, and recovery replays instead of scanning | pick a mode (none, writeback, ordered, data, copy-on-write), crash after any write, mount and recover | step | M | P2 | UL, NLA, OS, DR | UL ch11 (XFS recovers its log on mount; `fsck.xfs` exits 0); `filesystem` (allocation) and `write-cache` (lost writes) link here |  |
+| `sto-fs-compare` | live | Filesystems side by side | every filesystem answers the same questions (how blocks are found, directories, what a crash leaves, checksums, limits, which OS reads it); the answers changed by generation: scan, journal, copy-on-write | pick up to four filesystems (FAT to ZFS, NTFS to ReFS, ext2 to ext4, XFS, Btrfs, ReiserFS, APFS …), or the family timeline per OS | expl | M | P2 | UL, NLA, WIN1, OS | owner request 2026-12-20: one visual for NTFS vs ReFS vs FAT and the Linux family; links `filesystem`, `sto-journaling`, `lnx-cow-filesystem` |  |
 | `sto-ssd-internals` | live | Inside an SSD | FTL, erase blocks, write amplification, TRIM, wear | write and overwrite, see erase cycles | step | M | P2 | OS, NLA | `ossim-disk-scheduling` hdd-vs-ssd |  |
 | `sto-iops-latency` | live | IOPS, throughput and latency | queue depth and block size trade them off | sliders for block size, queue depth, device | expl | S | P2 | NLA, DR | NLA T27 |  |
 | `sto-nas-vs-san` | live | File vs block storage | NAS (NFS/SMB) vs SAN (iSCSI/FC): who owns the filesystem | mount both, connect two clients | step | S | P3 | NLA | NLA T25 |  |
