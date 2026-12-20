@@ -1,0 +1,531 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- journaling: appending one block to a file changes three blocks on disk (inode, bitmap, data block). Pick a mode
+     (no journal, writeback, ordered, data, copy-on-write), let the power fail after any write, then mount and recover.
+     The disk is a kit block grid (K3, kit/blockgrid.js): superblock or root pointer, journal, bitmap, inode table, data
+     blocks; under it the mode's writes in order with the barriers and the crash point; beside it the four checks on
+     the disk now (or at the crash) and after recovery.
+     Model: sim.js; rules: SPEC.md; words: strings.js. -->
+<html lang="hr" data-sim="journaling">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dnevnik i pad sustava · simdeck</title>
+<meta name="description" content="Dodaj blok datoteci, prekini struju nakon bilo kojeg zapisa i priključi disk: provjera cijelog diska, ponovna primjena dnevnika ili novi korijen.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+<script src="../../kit/glossary.js"></script>
+<script src="../../kit/blockgrid.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "journaling",
+  "title": {
+    "hr": "Dnevnik i pad sustava",
+    "en": "Journaling and the crash"
+  },
+  "concept": {
+    "hr": "Promjena je više zapisa; dnevnik ili kopiranje pri pisanju čine je cjelovitom",
+    "en": "An update is several writes; a journal or copy-on-write makes it all or nothing"
+  },
+  "summary": {
+    "hr": "Dodaj blok datoteci, prekini struju nakon bilo kojeg zapisa i priključi disk: provjera cijelog diska, ponovna primjena dnevnika ili novi korijen.",
+    "en": "Append a block to a file, cut the power after any write and mount: a full disk check, a journal replay or a new root pointer."
+  },
+  "tags": [
+    "filesystems",
+    "fault-tolerance"
+  ],
+  "class": "stepper",
+  "steps": 10
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="journaling"]; colours only from kit tokens.
+   Layout: the disk (one kit block grid, the write strip as its foot) and the checks card beside it. */
+[data-sim="journaling"] .jn {
+  display: flex;
+  gap: 1.1rem;
+  align-items: stretch;
+  height: 100%;
+  padding: 1.2cqh 1cqw;
+  font-size: 1rem;
+}
+[data-sim="journaling"] .jn > .sd-bg { flex: 1 1 0; min-width: 0; justify-content: space-between; }
+[data-sim="journaling"] .jn .sd-bg-grid { --bg-row-gap: 1.5rem; }
+[data-sim="journaling"] .sd-bg-label > * { position: relative; padding: 0.1rem 0.2rem; background: var(--panel); }
+[data-sim="journaling"] .jn-aside-on { color: var(--ink); font-weight: 700; }
+/* a param hidden by its visible() (kit.css gives .sd-ctl display: flex, which beats [hidden]) */
+[data-sim="journaling"] .sd-ctl[hidden] { display: none; }
+/* eight presets: two columns so the panel fits one screen */
+[data-sim="journaling"] .sd-presets { grid-template-columns: 1fr 1fr; }
+[data-sim="journaling"] .sd-preset { line-height: 1.15; }
+
+/* journal records: the record's colour, ruled with thin lines (a page of a log) */
+[data-sim="journaling"] .sd-bg-cell.sd-fill[data-c="3"]:not(.sd-changed),
+[data-sim="journaling"] .sd-swatch[data-shape="ruled"] {
+  background-color: var(--c3);
+  background-image: repeating-linear-gradient(0deg, transparent 0 0.42rem, color-mix(in srgb, var(--on-series) 45%, transparent) 0.42rem 0.52rem);
+}
+[data-sim="journaling"] .sd-bg-cell.sd-changed[data-c="3"] {
+  background-image: repeating-linear-gradient(0deg, transparent 0 0.42rem, color-mix(in srgb, var(--ink) 30%, transparent) 0.42rem 0.52rem);
+}
+[data-sim="journaling"] .sd-swatch[data-shape="ruled"] { border-color: var(--c3); }
+/* legend: committed (a check mark), barrier (a vertical bar) */
+[data-sim="journaling"] .sd-swatch[data-shape="tick"] { position: relative; background: var(--bg); }
+[data-sim="journaling"] .sd-swatch[data-shape="tick"]::after { content: '✓'; position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; line-height: 1; color: var(--ink); }
+[data-sim="journaling"] .sd-swatch[data-shape="bar"] { width: 0.35rem; border: 0; border-radius: 0; background: var(--ink); }
+
+/* the write strip: one chip per write, a bar for each barrier, the crash marker */
+[data-sim="journaling"] .jn-strip { display: flex; flex-direction: column; gap: 0.35rem; padding-top: 0.4rem; border-top: 1px solid var(--line); }
+[data-sim="journaling"] .jn-strip-title { color: var(--muted); font-size: var(--fs-sm); }
+[data-sim="journaling"] .jn-chips { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.3rem; }
+[data-sim="journaling"] .jn-chip {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 2.6rem;
+  padding: 0.05rem 0.3rem; border: var(--line-w) solid var(--ink); border-radius: var(--radius-sm); background: var(--bg);
+  font-family: var(--mono); font-size: 1rem; line-height: 1.15;
+}
+[data-sim="journaling"] .jn-chip .jn-num { font-size: var(--fs-sm); color: var(--muted); font-family: var(--mono); }
+[data-sim="journaling"] .jn-chip[data-st="pending"] { border-style: dashed; border-color: var(--muted); }
+[data-sim="journaling"] .jn-chip[data-st="lost"] { border-style: dashed; border-color: var(--muted); color: var(--muted); text-decoration: line-through; }
+[data-sim="journaling"] .jn-chip.sd-changed { background: var(--hl); color: var(--on-hl); outline: 0.2rem solid var(--ink); outline-offset: -0.1rem; }
+[data-sim="journaling"] .jn-chip.sd-changed .jn-num { color: var(--on-hl); }
+[data-sim="journaling"] .jn-bar { flex: 0 0 0.35rem; background: var(--ink); border-radius: 0.1rem; }
+[data-sim="journaling"] .jn-crash {
+  display: flex; align-items: center; padding: 0 0.4rem; border: var(--line-w) dashed var(--danger); border-radius: var(--radius-sm);
+  color: var(--danger); font-weight: 700; font-size: var(--fs-sm);
+}
+[data-sim="journaling"] .jn-crash[data-on] { background: var(--danger); color: var(--bg); border-style: solid; }
+
+/* the checks card */
+[data-sim="journaling"] .jn-card {
+  flex: 0 0 25.5rem; display: flex; flex-direction: column; gap: 0.7rem; min-width: 0;
+  padding: 0.5rem 0.9rem 0.7rem; border: var(--line-w) solid var(--line); border-radius: var(--radius); background: var(--panel);
+}
+[data-sim="journaling"] .jn-card h2 { margin: 0; font-size: 1.1em; }
+[data-sim="journaling"] .jn-table { border-collapse: collapse; width: 100%; }
+[data-sim="journaling"] .jn-table th,
+[data-sim="journaling"] .jn-table td { padding: 0.2rem 0.3rem; text-align: left; vertical-align: top; }
+[data-sim="journaling"] .jn-table thead th { white-space: nowrap; color: var(--muted); font-size: var(--fs-sm); font-weight: 700; border-bottom: 1px solid var(--line); }
+[data-sim="journaling"] .jn-table tbody th { font-weight: 400; }
+[data-sim="journaling"] .jn-table td { white-space: nowrap; font-weight: 700; }
+[data-sim="journaling"] .jn-ok { color: var(--ok); }
+[data-sim="journaling"] .jn-bad { color: var(--danger); }
+[data-sim="journaling"] .jn-none { color: var(--muted); font-weight: 400; }
+[data-sim="journaling"] .jn-hl { background: var(--hl); color: var(--on-hl); }
+[data-sim="journaling"] .jn-lines { display: flex; flex-direction: column; gap: 0.45rem; margin: 0; }
+[data-sim="journaling"] .jn-lines dt { color: var(--muted); font-size: var(--fs-sm); }
+[data-sim="journaling"] .jn-lines dd { margin: 0; font-weight: 700; }
+[data-sim="journaling"] .jn-lines dd[data-hl] { background: var(--hl); color: var(--on-hl); padding: 0 0.3rem; border-radius: var(--radius-sm); }
+
+/* Phone and portrait: the stage grows with its content; the grid scrolls inside its box; the card goes under it. */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="journaling"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="journaling"] .jn { flex-direction: column; height: auto; padding: 0.5rem; }
+  [data-sim="journaling"] .jn > .sd-bg { flex: none; }
+  [data-sim="journaling"] .jn-card { flex: none; }
+  [data-sim="journaling"] .jn .sd-bg-grid { --bg-row-gap: 1rem; }
+  [data-sim="journaling"] .sd-presets { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<!-- Text in the page comes from strings.js: [data-t] text, [data-t-html] markup, [data-t-label] aria-label. The kit fills
+     the title and subtitle (from #simdeck-meta), the back link, the "Ideja" summary and its own controls. -->
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">Dnevnik i pad sustava</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+
+  // series colours: the file, the directory, journal records, copy-on-write copies, metadata, someone else's old data
+  var C = { file: 1, dir: 2, rec: 3, copy: 4, stale: 5, meta: 8 };
+  /** How each write appears in the strip and the captions (data: block names, not words). */
+  var NAME = { jTxB: 'J:TxB', jI: 'J:I', jB: 'J:B', jDb: 'J:Db', jTxE: 'J:TxE', I: 'I', B: 'B', Db: 'Db', free: 'JS',
+    cI: 'I′', cB: 'B′', root: 'R', release: '−I −B' };
+  var DISK = { '1g': 'disk1g', '100g': 'disk100g', '10t': 'disk10t' };
+  var cur = L.defaults;          // the params of the last render, for the crash slider's format()
+
+  function data(x) { return h('span', { translate: 'no' }, String(x)); }
+  function word(key) { return h('span', null, t(key)); }
+  function sp(parts) { return [' '].concat(parts); }
+  /** 411200 → "411 200" (narrow no-break spaces in both languages). */
+  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f'); }
+
+  /** Caption parts from t(key): node placeholders put back where they land (cloned, so a node may appear twice), and
+      *English term* becomes <em lang="en"> (the Croatian term rule, for terms the glossary lacks). */
+  var MARK = '\u0001';
+  function rich(key, vars) {
+    var nodes = [], flat = {};
+    Object.keys(vars || {}).forEach(function (k) {
+      var v = vars[k];
+      if (v && typeof v === 'object' && v.nodeType) { flat[k] = MARK + nodes.length + MARK; nodes.push(v); } else flat[k] = v;
+    });
+    var out = [];
+    t(key, flat).split(/\*([^*]+)\*/).forEach(function (bit, i) {
+      if (!bit) return;
+      bit.split(MARK).forEach(function (piece, j) {
+        if (j % 2) out.push(nodes[Number(piece)].cloneNode(true));
+        else if (piece) out.push(i % 2 ? h('em', { lang: 'en' }, piece) : piece);
+      });
+    });
+    return out;
+  }
+
+  /** "411 200 blokova", or for the full check "≈ 410 000 blokova" (two significant figures: it is rough). */
+  function blocksText(n, rough) {
+    var v = rough ? Number(n.toPrecision(2)) : n;
+    return (rough ? '≈ ' : '') + t.n('blocks', v, { s: group(v) });
+  }
+  function timeText(sec) {
+    if (sec < 1) return t('timeSub');
+    if (sec < 90) return t('timeSec', { n: Math.round(sec) });
+    return t('timeMin', { n: Math.round(sec / 60) });
+  }
+  function readsText(s, p) {
+    var r = s.recovery;
+    if (r.kind !== 'fsck') return blocksText(r.reads, false);
+    return blocksText(r.reads, true) + ' · ' + t('lineRough', { time: timeText(L.fsckSeconds(p.diskSize)) });
+  }
+  function after(s) { return s.phase === 'recover' || s.phase === 'result'; }
+
+  // ── the disk ──
+
+  function bitCells(bm, opts) {
+    var cells = [];
+    for (var i = 0; i < L.BLOCKS; i++) {
+      if (!bm) { cells.push({ sub: String(i), now: opts.now(i) }); continue; }
+      var cell = bm[i] ? { text: '1', kind: 'fill', c: C.meta } : { text: '0', dim: true };
+      cell.sub = String(i);
+      if (opts.bad.indexOf(i) >= 0) { cell.kind = 'bad'; cell.c = undefined; }
+      cell.now = opts.now(i);
+      cells.push(cell);
+    }
+    return cells;
+  }
+
+  function render(c) {
+    cur = c.params;
+    var s = c.state, p = L.norm(c.params), d = s.disk, mode = p.mode, cow = mode === 'cow', w = s.wrote;
+    var rec = s.recovery;
+    var replayed = s.phase === 'recover' && rec && rec.kind === 'replay' ? rec.replayed : [];
+    var fixed = s.phase === 'recover' && rec && rec.kind === 'fsck' ? rec.fixes.map(function (f) { return f.block; }) : [];
+    var bad = cow ? [] : s.checks.leaked.concat(s.checks.dangling);
+    var v = L.view(d, mode);
+    var rows = [], links = [];
+
+    // superblock, or the root pointer naming the tree
+    if (cow) {
+      rows.push({ id: 'sb', label: word('rowRoot'),
+        aside: h('span', { class: 'jn-aside-on' }, t(d.root === 'new' ? 'asideRootNew' : 'asideRootOld')),
+        cells: [{ text: 'R', sub: d.root === 'new' ? 'I′ B′' : 'I B', kind: 'fill', c: C.meta, now: w === 'root' }] });
+    } else {
+      rows.push({ id: 'sb', label: word('rowSuper'), cells: [{ text: 'S', kind: 'fill', c: C.meta }] });
+    }
+
+    // the journal: its superblock, then the record slots
+    if (L.isJournal(mode)) {
+      var slots = L.SLOTS[mode];
+      var jc = [{ text: 'JS', kind: 'fill', c: C.meta, now: w === 'free' }];
+      slots.forEach(function (sl) {
+        if (!d.journal[sl] || (d.jfreed && !d.jstate)) jc.push({ text: sl, dim: true });
+        else if (d.jstate === 'discarded') jc.push({ text: sl, kind: 'dead' });
+        else jc.push({ text: sl, kind: 'fill', c: C.rec, sub: sl === 'TxE' ? '✓' : undefined, now: w === 'j' + sl });
+      });
+      var jAside = d.jstate === 'committed' ? h('span', { class: 'jn-aside-on' }, '✓ ' + t('asideCommitted'))
+        : d.jstate === 'discarded' ? h('span', { class: 'jn-aside-on' }, '✕ ' + t('asideDiscarded'))
+        : d.journal.TxE && !d.jfreed ? h('span', null, '✓ ' + t('asideCommitted')) : '';
+      rows.push({ id: 'j', label: word('rowJournal'), aside: jAside, cells: jc });
+      replayed.forEach(function (x) {
+        var from = { row: 'j', cell: 1 + slots.indexOf(x) };
+        var to = x === 'I' ? { row: 'ino', cell: L.FILE_INODE } : x === 'B' ? { row: 'bm', cell: L.NEW_BLOCK } : { row: 'dat', cell: L.NEW_BLOCK };
+        links.push({ from: from, to: to, now: true, style: 'dashed' });
+      });
+    }
+
+    // bitmap(s)
+    var inForce = h('span', { class: 'jn-aside-on' }, t('asideInForce'));
+    rows.push({ id: 'bm', label: word('rowBitmap'),
+      aside: !cow ? undefined : !d.bitmap ? h('span', null, t('asideFreed')) : d.root === 'old' ? inForce : '',
+      cells: bitCells(d.bitmap, { bad: bad, now: function (i) {
+        return (w === 'B' && i === L.NEW_BLOCK) || (replayed.indexOf('B') >= 0 && i === L.NEW_BLOCK) || fixed.indexOf(i) >= 0 || (w === 'release');
+      } }) });
+    if (cow) {
+      rows.push({ id: 'bm2', label: word('rowBitmapNew'), aside: d.root === 'new' ? inForce : '',
+        cells: bitCells(d.bitmap2, { bad: [], now: function () { return w === 'cB'; } }) });
+    }
+
+    // inode table
+    rows.push({ id: 'ino', label: word('rowInodes'), cells: d.inodes.map(function (ino, i) {
+      var now = (w === 'I' && i === L.FILE_INODE) || (w === 'cI' && i === L.COPY_INODE) ||
+        (replayed.indexOf('I') >= 0 && i === L.FILE_INODE) || (w === 'release' && i === L.FILE_INODE);
+      if (!ino) return { now: now };
+      return { text: ino.name + (ino.copy ? '′' : ''), sub: '→' + ino.ptrs.join(','), kind: 'fill',
+        c: i === 0 ? C.dir : ino.copy ? C.copy : C.file, now: now };
+    }) });
+
+    // data blocks
+    rows.push({ id: 'dat', label: word('rowData'), cells: d.data.map(function (x, i) {
+      var now = (w === 'Db' && i === L.NEW_BLOCK) || (replayed.indexOf('Db') >= 0 && i === L.NEW_BLOCK);
+      if (x === '/') return { text: '/', sub: String(i), kind: 'fill', c: C.dir, now: now };
+      if (x === 'X') return { text: 'X', sub: String(i), kind: 'soft', c: C.stale, now: now };
+      if (x) return { text: x, sub: String(i), kind: 'fill', c: C.file, now: now };
+      return { sub: String(i), now: now };
+    }) });
+
+    // the file's pointers, and the root pointer in copy-on-write
+    var f = d.inodes[v.fileSlot];
+    var moved = w === 'I' || w === 'cI' || w === 'root' || replayed.indexOf('I') >= 0;
+    if (f) f.ptrs.forEach(function (b) { links.push({ from: { row: 'ino', cell: v.fileSlot }, to: { row: 'dat', cell: b }, now: moved && b === L.NEW_BLOCK }); });
+    if (cow) links.push({ from: { row: 'sb', cell: 0 }, to: { row: 'ino', cell: v.fileSlot }, now: w === 'root' });
+
+    var W = L.writes(p);
+    var grid = Simdeck.blockGrid({
+      dir: c.dir,
+      title: t('gridTitle'),
+      meta: [t({ none: 'metaNone', writeback: 'metaWriteback', ordered: 'metaOrdered', data: 'metaData', cow: 'metaCow' }[mode])],
+      count: { text: t('count', { k: s.k, n: t.n('writesN', W) }), hl: s.phase === 'write' },
+      cols: L.BLOCKS,
+      cellHeight: '3.1rem', cellWidthPhone: 'minmax(2.1rem, max-content)',
+      rows: rows, links: links,
+      foot: [strip(c, p)]
+    });
+    c.stage.replaceChildren(h('div', { class: 'jn' }, grid, card(c, p)));
+  }
+
+  /** The mode's writes in order: done solid, the current one highlighted, the rest dashed (still in memory), struck
+      after the crash; a bar for each barrier and the crash marker where the power fails. */
+  function strip(c, p) {
+    var s = c.state, seq = L.sequence(p), crash = L.crashes(p), items = [];
+    var marker = function () {
+      var ds = s.crashed ? { on: 'true' } : {};
+      return h('span', { class: 'jn-crash', dataset: ds }, '✕ ' + t('crashMark'));
+    };
+    seq.forEach(function (x, i) {
+      if (i > 0 && seq[i - 1].group !== x.group) items.push(h('span', { class: 'jn-bar', role: 'img', 'aria-label': t('barrierLabel') }));
+      if (crash && i === p.crashAfter) items.push(marker());
+      var st = x.k <= s.k ? 'done' : s.crashed ? 'lost' : 'pending';
+      var now = s.phase === 'write' && x.k === s.k;
+      items.push(h('span', { class: 'jn-chip' + (now ? ' sd-changed' : ''), dataset: { st: st } },
+        h('span', { class: 'jn-num', translate: 'no' }, String(x.k)), data(NAME[x.w])));
+    });
+    if (crash && p.crashAfter === seq.length) items.push(marker());
+    return h('div', { class: 'jn-strip' }, h('div', { class: 'jn-strip-title' }, t('stripTitle')), h('div', { class: 'jn-chips' }, items));
+  }
+
+  /** The four checks on the disk now (or at the crash, or at unmount) and after recovery, then the lines. */
+  function card(c, p) {
+    var s = c.state, done = after(s), crash = L.crashes(p);
+    var left = done ? s.before : s.checks, right = done ? s.checks : null;
+    var col1 = s.phase === 'start' || s.phase === 'write' ? t('colNow') : crash ? t('colCrash') : t('colUnmount');
+    var mark = function (ok, hl) {
+      return h('td', { class: (ok ? 'jn-ok' : 'jn-bad') + (hl ? ' jn-hl' : '') }, (ok ? '✓ ' : '✗ ') + t(ok ? 'yes' : 'no'));
+    };
+    var prevLeft = c.prev ? (after(c.prev) ? c.prev.before : c.prev.checks) : null;
+    var CHECKS = [['chkConsistent', function (x) { return x.consistent; }], ['chkAppended', function (x) { return x.appended; }],
+      ['chkNoStale', function (x) { return !x.stale; }], ['chkNoLeak', function (x) { return !x.leak; }]];
+    var body = CHECKS.map(function (row) {
+      var a = row[1](left), hlA = !done && prevLeft && s.phase === 'write' && row[1](prevLeft) !== a;
+      return h('tr', null, h('th', { scope: 'row' }, t(row[0])), mark(a, hlA),
+        right ? mark(row[1](right), s.phase === 'recover' && row[1](right) !== a) : h('td', { class: 'jn-none' }, '–'));
+    });
+    var table = h('table', { class: 'jn-table' },
+      h('thead', null, h('tr', null, h('th', null, ''), h('th', null, col1), h('th', null, t('colAfter')))),
+      h('tbody', null, body));
+
+    var W = L.writes(p), twice = L.dataWrites(p) > 1;
+    var lines = [
+      h('dt', null, t('lineReads')),
+      h('dd', s.phase === 'recover' ? { dataset: { hl: 'true' } } : null, done ? readsText(s, p) : '–'),
+      h('dt', null, t('lineCost')),
+      h('dd', null, t.n('writesN', W) + (twice ? ' · ' + t('lineCostData') : ''))
+    ];
+    if (done) {
+      var out = s.checks.appended ? 'outNew' : s.checks.stale ? 'outStale' : 'outOld';
+      lines.push(h('dt', null, t('lineOutcome')), h('dd', { class: s.checks.stale ? 'jn-bad' : null }, t(out)));
+    }
+    return h('section', { class: 'jn-card' }, h('h2', null, t('cardTitle')), table, h('dl', { class: 'jn-lines' }, lines));
+  }
+
+  // ── captions ──
+
+  var BLK = { f: data('f'), I: data('I'), B: data('B'), Db: data('Db'), TxB: data('TxB'), TxE: data('TxE'), JS: data('JS'),
+    Ip: data('I′'), Bp: data('B′') };
+  function nodes(extra) { return Object.assign({}, BLK, extra || {}); }
+
+  function capStart(c, p) {
+    var seq = L.sequence(p), W = seq.length;
+    var out = rich('capStart', nodes({ n: t.n('writesN', W) }));
+    var key = { none: 'capStartNone', writeback: 'capStartWriteback', ordered: 'capStartOrdered', data: 'capStartData', cow: 'capStartCow' }[p.mode];
+    out = out.concat(sp(rich(key, { list: data(seq.map(function (x) { return x.w; }).join(', ')) })));
+    if (!L.crashes(p)) return out.concat(sp(rich('capPlanNone')));
+    if (p.crashAfter === 0) return out.concat(sp(rich('capPlan0')));
+    return out.concat(sp(rich('capPlan', { k: p.crashAfter })));
+  }
+
+  function whatKey(w, mode) {
+    if (w.charAt(0) === 'j') return 'w' + w;
+    if (w === 'I') return mode === 'none' ? 'wINone' : 'wICp';
+    if (w === 'B') return mode === 'none' ? 'wBNone' : 'wBCp';
+    if (w === 'Db') return { none: 'wDbNone', ordered: 'wDbOrdered', writeback: 'wDbWriteback', data: 'wDbData', cow: 'wDbCow' }[mode];
+    return 'w' + w;
+  }
+
+  function capWrite(c, p) {
+    var s = c.state;
+    var out = rich('capWrite', { k: s.k, n: L.writes(p) }).concat(sp(rich(whatKey(s.wrote, p.mode), nodes())));
+    if (s.barrier) out = out.concat(sp(rich('capBarrier')));
+    if (!s.checks.consistent) out = out.concat(sp(rich('capNowBad')));
+    if (s.checks.stale) out = out.concat(sp(rich('capNowStale')));
+    return out;
+  }
+
+  function capCrash(c, p) {
+    var s = c.state, seq = L.sequence(p);
+    var lost = data(s.lost.map(function (x) { return NAME[x]; }).join(', '));
+    if (s.k === 0) return rich('capCrash0', { lost: lost });
+    var w = data(NAME[seq[s.k - 1].w]);
+    if (!s.lost.length) return rich('capCrashAll', { w: w });
+    return rich('capCrash', { k: s.k, w: w, lost: lost });
+  }
+
+  function capRecover(c, p) {
+    var s = c.state, r = s.recovery, d = s.disk, out;
+    var reads = blocksText(r.reads, false);
+    var dbFree = d.data[L.NEW_BLOCK] === 'Db' && d.bitmap && !d.bitmap[L.NEW_BLOCK];
+    if (r.kind === 'clean') return rich('capClean');
+    if (r.kind === 'fsck') {
+      out = rich('capFsck', { size: data(t(DISK[p.diskSize])), reads: blocksText(r.reads, true) });
+      if (!r.fixes.length) out = out.concat(sp(rich('capFixNone')));
+      r.fixes.forEach(function (fx) { out = out.concat(sp(rich(fx.to ? 'capFixDangling' : 'capFixLeak', { b: data(fx.block) }))); });
+      if (s.checks.stale) out = out.concat(sp(rich('capFsckStale')));
+      return out;
+    }
+    if (r.kind === 'replay') {
+      out = rich('capReplay', nodes({ list: t(r.replayed.length > 2 ? 'capListIBD' : 'capListIB'), reads: reads }));
+      out = out.concat(sp(rich('capReplayIdem')));
+      if (s.checks.stale) out = out.concat(sp(rich('capReplayStale')));
+      return out;
+    }
+    if (r.kind === 'discard' || r.kind === 'empty') {
+      out = rich(r.kind === 'discard' ? 'capDiscard' : 'capEmpty', nodes({ reads: reads }));
+      if (dbFree) out = out.concat(sp(rich('capDiscardDb', nodes())));
+      return out;
+    }
+    if (r.kind === 'freed') return rich('capFreed', { reads: reads });
+    return rich(r.root === 'new' ? 'capRootNew' : 'capRootOld');
+  }
+
+  function capResult(c, p) {
+    var s = c.state, W = L.writes(p);
+    if (s.checks.appended) return rich(L.dataWrites(p) > 1 ? 'resNewData' : 'resNew', { n: t.n('writesN', W) });
+    if (s.checks.stale) return rich(p.mode === 'none' ? 'resStaleNone' : 'resStaleWriteback');
+    if (s.recovery.kind === 'fsck') return rich('resOldFsck', { reads: blocksText(s.recovery.reads, true) });
+    return rich('resOld');
+  }
+
+  var sim = Simdeck.mount({
+    steps: L.steps,
+    defaults: L.defaults,
+    initial: L.initial,
+    step: L.step,
+
+    params: [
+      { key: 'mode', type: 'choice', label: t('mode'),
+        options: [['none', t('modeNone')], ['writeback', t('modeWriteback')], ['ordered', t('modeOrdered')], ['data', t('modeData')], ['cow', t('modeCow')]] },
+      { key: 'order', type: 'choice', label: t('order'), hint: t('orderHint'),
+        options: [['data-first', t('orderData')], ['metadata-first', t('orderMeta')]],
+        visible: function (q) { return q.mode === 'none'; } },
+      { key: 'crashAfter', type: 'range', label: t('crash'), min: 0, max: function (q) { return L.crashMax(q); }, resets: true,
+        format: function (v) { return v === 0 ? t('crash0') : v >= L.crashMax(cur) ? t('noCrash') : String(v); } },
+      { key: 'diskSize', type: 'choice', label: t('disk'),
+        options: [['1g', t('disk1g')], ['100g', t('disk100g')], ['10t', t('disk10t')]] }
+    ],
+
+    presets: [
+      { id: 'none-leak', label: t('presetNoneLeak'), params: { mode: 'none', order: 'data-first', crashAfter: 2 }, hint: t('presetNoneLeakHint') },
+      { id: 'none-garbage', label: t('presetNoneGarbage'), params: { mode: 'none', order: 'metadata-first', crashAfter: 1 }, hint: t('presetNoneGarbageHint') },
+      { id: 'data-torn', label: t('presetDataTorn'), params: { mode: 'data', crashAfter: 4 }, hint: t('presetDataTornHint') },
+      { id: 'data-committed', label: t('presetDataCommitted'), params: { mode: 'data', crashAfter: 5 }, hint: t('presetDataCommittedHint') },
+      { id: 'ordered-committed', label: t('presetOrderedCommitted'), params: { mode: 'ordered', crashAfter: 5 }, hint: t('presetOrderedCommittedHint') },
+      { id: 'writeback-stale', label: t('presetWritebackStale'), params: { mode: 'writeback', crashAfter: 4 }, hint: t('presetWritebackStaleHint') },
+      { id: 'cow-before-root', label: t('presetCowBeforeRoot'), params: { mode: 'cow', crashAfter: 3 }, hint: t('presetCowBeforeRootHint') },
+      { id: 'no-crash', label: t('presetNoCrash'), params: { mode: 'ordered', crashAfter: 9 }, hint: t('presetNoCrashHint') }
+    ],
+
+    legend: [
+      { shape: 'hl', label: t('legWritten') },
+      { shape: 'bg-fill', c: C.file, label: t('legOnDisk') },
+      { shape: 'bg-ghost', label: t('legPending') },
+      { shape: 'bg-soft', c: C.stale, label: t('legStale') },
+      { shape: 'ruled', c: C.rec, label: t('legRecord') },
+      { shape: 'tick', label: t('legCommitted') },
+      { shape: 'bg-dead', label: t('legDiscarded') },
+      { shape: 'bg-bad', label: t('legBad') },
+      { shape: 'bar', label: t('legBarrier') }
+    ],
+
+    render: render,
+
+    caption: function (c) {
+      var p = L.norm(c.params), ph = c.state.phase;
+      if (ph === 'start') return capStart(c, p);
+      if (ph === 'write') return capWrite(c, p);
+      if (ph === 'crash') return capCrash(c, p);
+      if (ph === 'recover') return capRecover(c, p);
+      return capResult(c, p);
+    }
+  });
+
+  // "No crash" is the slider's maximum, which depends on the mode: when the mode changes by hand and the power was not
+  // going to fail, keep it so (the kit would otherwise keep the old number, a crash after the last write).
+  var last = { mode: sim.params.mode, order: sim.params.order, crash: sim.params.crashAfter, max: L.crashMax(sim.params) };
+  sim.on(function (c) {
+    var q = c.params, was = last;
+    last = { mode: q.mode, order: q.order, crash: q.crashAfter, max: L.crashMax(q) };
+    if (c.preset === null && (q.mode !== was.mode || q.order !== was.order) && was.crash >= was.max && q.crashAfter < last.max) {
+      sim.set({ crashAfter: last.max });
+    }
+  });
+})();
+</script>
+</body>
+</html>
