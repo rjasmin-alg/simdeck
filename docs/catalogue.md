@@ -327,7 +327,7 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 
 <!-- status:begin (tools/catalogue/status.py) -->
 
-**Status, 2026-12-21** (the Status column after each ID; `python3 tools/catalogue/status.py` rewrites it): **456 of 498 entries are live**, 28 w3, 5 not adopted, 3 w3 · held, 3 w3 · queued, 2 w1 · held, 1 w3 · building.
+**Status, 2026-12-21** (the Status column after each ID; `python3 tools/catalogue/status.py` rewrites it): **458 of 498 entries are live**, 28 w3, 5 not adopted, 3 w3 · held, 2 w1 · held, 1 w3 · building, 1 w3 · queued.
 
 | Area | Entries | Live | To build (wave) |
 |---|---|---:|---|
@@ -337,7 +337,7 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 | §2.4 Larger apps → port | 5 | 3 | – |
 | §2.5 50ohm applets → port (29 applets, CC BY 4.0; 3 maps not adopted) | 32 | 29 | – |
 | §4.1 Networking basics and LAN protocols | 52 | 49 | 3 w3 · held |
-| §4.2 Internet and application protocols | 30 | 27 | 1 w3 · building, 2 w3 · queued |
+| §4.2 Internet and application protocols | 30 | 29 | 1 w3 · building |
 | §4.3 Security and cryptography | 17 | 15 | 2 w3 |
 | §4.4 Linux | 55 | 55 | – |
 | §4.5.1 Active Directory | 21 | 21 | – |
@@ -513,17 +513,17 @@ decides the final grouping axes (§7.1).
 | `inet-acme-renewal` | live in `cert-chain` | ACME certificate renewal | HTTP-01 vs DNS-01 challenge, 90-day automation | step a renewal; break port 80 | step | S | P3 | UL |  |  |
 | `inet-email-path` | live | The path of an e-mail | MUA → MSA → MTA → MDA → IMAP; envelope vs header | send a mail across two domains | step | M | P2 | UL, URM | UL ch20, URM card ch14 (mail send vs fetch) |  |
 | `inet-email-auth` | live | SPF, DKIM and DMARC | three checks, alignment, and the DMARC verdict | send legitimate, forwarded and spoofed mails | step | M | P1 | UL, SEC | UL ch20 |  |
-| `inet-smtp-dialogue` | w3 · queued | An SMTP session | HELO/MAIL FROM/RCPT TO/DATA and reply codes | type commands, read replies | step | S | P3 | UL |  |  |
+| `inet-smtp-dialogue` | live | An SMTP session | HELO/MAIL FROM/RCPT TO/DATA and reply codes | type commands, read replies | step | S | P3 | UL |  |  |
 | `inet-ftp-active-passive` | live | Active vs passive FTP | the second connection and why NAT breaks active mode | connect through NAT in both modes | step | S | P3 | URM | URM ch14 |  |
 | `inet-ssh-key-auth` | live | SSH host and user keys | known_hosts, key auth vs password, the first-connection warning | connect, change the host key, add a key | step | S | P2 | UL | UL ch15 |  |
 | `inet-ssh-tunnels` | live | SSH port forwarding | local, remote and dynamic forwarding | build each tunnel, send traffic | step | S | P2 | UL, NLA |  |  |
 | `inet-ntp-sync` | live | NTP offset and delay | four timestamps give offset and delay; stratum | step an exchange with asymmetric delay | step | S | P2 | UL | UL ch18 |  |
 | `inet-bgp-path-selection` | live | BGP path selection | AS path, local preference, prefix propagation between ASes | step announcements across a small internet | step | M | P2 | NLA, URM | NLA T10 → §5.11 |  |
 | `inet-bgp-hijack` | live | BGP hijack and RPKI | a more-specific prefix wins; route origin validation | announce a hijack, then turn on ROV | step | M | P2 | NLA, SEC |  |  |
-| `inet-peering-transit` | w3 · building | Transit vs peering | who pays whom, tier-1, IXPs | connect networks, follow the money and the traffic | expl | S | P3 | URM |  |  |
+| `inet-peering-transit` | live | Transit vs peering | who pays whom, tier-1, IXPs | connect networks, follow the money and the traffic | expl | S | P3 | URM |  |  |
 | `inet-ddos-amplification` | live | DRDoS amplification | spoofed small requests become large replies at the victim | pick protocols, see the amplification factor | expl | S | P2 | URM, SEC | URM card ch18 (DRDoS) |  |
 | `inet-oauth-flow` | live | OAuth 2.0 / OIDC authorization code flow | who sees what: browser, app, identity provider | step a login with a third-party IdP | step | M | P3 | SEC |  |  |
-| `inet-websocket` | w3 · queued | WebSocket upgrade | from HTTP request to a persistent two-way channel | step the upgrade, then push messages | step | S | P3 | URM |  |  |
+| `inet-websocket` | w3 · building | WebSocket upgrade | from HTTP request to a persistent two-way channel | step the upgrade, then push messages | step | S | P3 | URM |  |  |
 
 ### 4.3 Security and cryptography
 
