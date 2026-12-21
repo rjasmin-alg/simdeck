@@ -1,0 +1,428 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- win-wsus-supersedence: a year of monthly releases on one WSUS server. Each new cumulative update supersedes last
+     month's; superseded updates stay in the catalogue until declined, and their files stay on disk until "delete
+     unneeded update files" runs. Stage: the month strip and this month's releases on top; the catalogue as stacked bars
+     per month (active / superseded, not declined / declined) with this month's numbers; content on disk as a line;
+     the client scan as a gauge. Model: sim.js; rules: SPEC.md; words: strings.js. -->
+<html lang="hr" data-sim="win-wsus-supersedence">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zamijenjena ažuriranja i čišćenje · simdeck</title>
+<meta name="description" content="Godina mjesečnih objava sa čišćenjem i bez njega: katalog, disk i provjera klijenta. Odbijanje bez brisanja i računala koja se ne javljaju.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "win-wsus-supersedence",
+  "title": {
+    "hr": "Zamijenjena ažuriranja i čišćenje",
+    "en": "Superseded updates and cleanup"
+  },
+  "concept": {
+    "hr": "Zamijenjena ažuriranja se gomilaju; odbijanje i čišćenje drže WSUS živim",
+    "en": "Superseded updates pile up; declining and cleanup keep WSUS alive"
+  },
+  "summary": {
+    "hr": "Godina mjesečnih objava sa čišćenjem i bez njega: katalog, disk i provjera klijenta. Odbijanje bez brisanja i računala koja se ne javljaju.",
+    "en": "A year of monthly releases with and without cleanup: the catalogue, the disk and the client scan. Declining without deleting, and machines away."
+  },
+  "tags": [
+    "updates"
+  ],
+  "class": "stepper",
+  "steps": 12,
+  "entries": [
+    {
+      "preset": "no-cleanup"
+    },
+    {
+      "preset": "decline-no-delete"
+    },
+    {
+      "preset": "offline-machine"
+    }
+  ]
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="win-wsus-supersedence"]; colours only from kit tokens.
+   Layout: strip and releases across the top; catalogue on the left; disk and scan on the right. */
+[data-sim="win-wsus-supersedence"] .ws {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 1.2cqh 1.4cqw;
+  height: 100%;
+  padding: 1.4cqh 1.4cqw;
+  font-size: max(1rem, min(1.2rem, 2.6cqh));
+  line-height: 1.25;
+}
+[data-sim="win-wsus-supersedence"] .ws-sub { font-size: var(--fs-sm); color: var(--muted); }
+[data-sim="win-wsus-supersedence"] .ws-mono { font-family: var(--mono); }
+[data-sim="win-wsus-supersedence"] .ws-id { white-space: nowrap; }
+[data-sim="win-wsus-supersedence"] h2.ws-h { margin: 0; font-size: 1.05em; }
+[data-sim="win-wsus-supersedence"] .sd-presets { grid-template-columns: 1fr 1fr; }
+
+/* month strip */
+[data-sim="win-wsus-supersedence"] .ws-strip { grid-column: 1 / -1; display: flex; align-items: center; gap: 1rem; }
+[data-sim="win-wsus-supersedence"] .ws-strip > b { min-width: 9em; font-size: 1.15em; }
+[data-sim="win-wsus-supersedence"] .ws-cells { flex: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.3rem; }
+[data-sim="win-wsus-supersedence"] .ws-cell {
+  display: grid; place-items: center; height: 2rem; border: var(--line-w) dashed var(--line); border-radius: var(--radius-sm);
+  color: var(--muted); font-family: var(--mono); font-size: var(--fs-sm);
+}
+[data-sim="win-wsus-supersedence"] .ws-cell[data-done] { border-style: solid; border-color: var(--c1); background: color-mix(in srgb, var(--c1) 16%, var(--bg)); color: var(--ink); }
+[data-sim="win-wsus-supersedence"] .ws-cell.sd-changed { font-weight: 700; }
+
+/* releases and clients */
+[data-sim="win-wsus-supersedence"] .ws-rel { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; }
+[data-sim="win-wsus-supersedence"] .ws-chip {
+  display: inline-flex; align-items: baseline; gap: 0.4rem; padding: 0.15rem 0.55rem; border: var(--line-w) solid var(--c1);
+  border-radius: var(--radius-sm); background: var(--bg);
+}
+[data-sim="win-wsus-supersedence"] .ws-chip b { font-family: var(--mono); white-space: nowrap; }
+[data-sim="win-wsus-supersedence"] .ws-clients { margin-left: auto; }
+[data-sim="win-wsus-supersedence"] .ws-clients [data-away] { color: var(--danger); font-weight: 700; }
+
+/* boxes */
+[data-sim="win-wsus-supersedence"] .ws-box {
+  display: flex; flex-direction: column; gap: 0.5rem; min-height: 0; padding: 0.5rem 0.8rem;
+  border: var(--line-w) solid var(--line); border-radius: var(--radius); background: var(--panel);
+}
+[data-sim="win-wsus-supersedence"] .ws-head { display: flex; align-items: baseline; gap: 0.6rem; }
+[data-sim="win-wsus-supersedence"] .ws-right { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 1.2cqh; min-height: 0; }
+
+/* catalogue: plot (y axis, 12 bars, x axis) beside this month's numbers */
+[data-sim="win-wsus-supersedence"] .ws-cat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; flex: 1; min-height: 0; }
+[data-sim="win-wsus-supersedence"] .ws-plot { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+[data-sim="win-wsus-supersedence"] .ws-yaxis { position: relative; width: 3em; font-size: var(--fs-sm); color: var(--muted); }
+[data-sim="win-wsus-supersedence"] .ws-yaxis span { position: absolute; right: 0.4rem; transform: translateY(50%); font-family: var(--mono); }
+[data-sim="win-wsus-supersedence"] .ws-area { position: relative; border-left: var(--line-w) solid var(--ink); border-bottom: var(--line-w) solid var(--ink); }
+[data-sim="win-wsus-supersedence"] .ws-grid { position: absolute; left: 0; right: 0; border-top: var(--line-w) dotted var(--line); }
+[data-sim="win-wsus-supersedence"] .ws-bars { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 0.7rem; padding: 0 0.5rem; }
+[data-sim="win-wsus-supersedence"] .ws-bar { display: flex; flex-direction: column-reverse; align-self: end; min-width: 0; }
+[data-sim="win-wsus-supersedence"] .ws-bar.ws-now { outline: max(3px, 0.2rem) solid var(--ink); outline-offset: 0.12rem; }
+[data-sim="win-wsus-supersedence"] .ws-xaxis { grid-column: 2; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 0.7rem; padding: 0.2rem 0.5rem 0; font-size: var(--fs-sm); text-align: center; color: var(--muted); font-family: var(--mono); }
+[data-sim="win-wsus-supersedence"] .ws-xaxis .ws-xnow { color: var(--ink); font-weight: 700; }
+
+/* the three patterns: solid, diagonal hatch, dots; "declined now" is dots on the highlighter */
+[data-sim="win-wsus-supersedence"] [data-k='active'] { background: var(--c1); }
+[data-sim="win-wsus-supersedence"] .ws-seg[data-k='active'] { min-height: 0.35rem; }
+[data-sim="win-wsus-supersedence"] [data-k='open'] {
+  background-color: color-mix(in srgb, var(--c2) 18%, var(--bg));
+  background-image: repeating-linear-gradient(45deg, var(--c2) 0 0.16rem, transparent 0.16rem 0.48rem);
+}
+[data-sim="win-wsus-supersedence"] [data-k='declined'] {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--c8) 32%, transparent 38%);
+  background-size: 0.5rem 0.5rem;
+}
+[data-sim="win-wsus-supersedence"] [data-k='now'] {
+  background-color: var(--hl);
+  background-image: radial-gradient(var(--on-hl) 32%, transparent 38%);
+  background-size: 0.5rem 0.5rem;
+}
+[data-sim="win-wsus-supersedence"] .ws-seg { border: 0.1rem solid var(--ink); border-bottom-width: 0; }
+[data-sim="win-wsus-supersedence"] .ws-seg[data-k='declined'] { border-color: var(--c8); }
+[data-sim="win-wsus-supersedence"] .sd-swatch[data-shape='ws-active'] { background: var(--c1); border-color: var(--c1); }
+[data-sim="win-wsus-supersedence"] .sd-swatch[data-shape='ws-open'] {
+  border-color: var(--c2); background-color: color-mix(in srgb, var(--c2) 18%, var(--bg));
+  background-image: repeating-linear-gradient(45deg, var(--c2) 0 0.14rem, transparent 0.14rem 0.4rem);
+}
+[data-sim="win-wsus-supersedence"] .sd-swatch[data-shape='ws-declined'] {
+  border-color: var(--c8); background-color: var(--bg); background-image: radial-gradient(var(--c8) 32%, transparent 38%); background-size: 0.45rem 0.45rem;
+}
+
+/* this month's numbers */
+[data-sim="win-wsus-supersedence"] .ws-nums { display: flex; flex-direction: column; gap: 0.45rem; min-width: 12em; max-width: 15em; }
+[data-sim="win-wsus-supersedence"] .ws-num { display: grid; grid-template-columns: 1.3rem minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; }
+[data-sim="win-wsus-supersedence"] .ws-num i { width: 1.3rem; height: 1.3rem; border: 0.12rem solid var(--ink); border-radius: 0.2rem; }
+[data-sim="win-wsus-supersedence"] .ws-num i[data-k='declined'] { border-color: var(--c8); }
+[data-sim="win-wsus-supersedence"] .ws-num b { font-family: var(--mono); font-size: 1.1em; text-align: right; }
+[data-sim="win-wsus-supersedence"] .ws-run { margin-top: 0.3rem; padding-top: 0.45rem; border-top: var(--line-w) solid var(--line); display: flex; flex-direction: column; gap: 0.2rem; }
+[data-sim="win-wsus-supersedence"] .ws-run .sd-hl { padding: 0 0.3rem; font-weight: 700; }
+[data-sim="win-wsus-supersedence"] .ws-run [data-held] { color: var(--danger); font-weight: 700; }
+
+/* disk: a line over the months, a GB label at each point */
+[data-sim="win-wsus-supersedence"] .ws-disk { position: relative; flex: 1; min-height: 0; margin: 1.4em 0.6rem 0 0; }
+[data-sim="win-wsus-supersedence"] .ws-disk svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+[data-sim="win-wsus-supersedence"] .ws-disk polyline { fill: none; stroke: var(--c3); stroke-width: 0.22rem; stroke-linejoin: round; }
+[data-sim="win-wsus-supersedence"] .ws-disk .ws-base { stroke: var(--ink); stroke-width: var(--line-w); }
+[data-sim="win-wsus-supersedence"] .ws-pt {
+  position: absolute; width: 0.7rem; height: 0.7rem; transform: translate(-50%, 50%); border: 0.12rem solid var(--ink);
+  border-radius: 50%; background: var(--c3);
+}
+[data-sim="win-wsus-supersedence"] .ws-pt.sd-changed { width: 1rem; height: 1rem; background: var(--hl); }
+[data-sim="win-wsus-supersedence"] .ws-gbl { position: absolute; transform: translate(-50%, -0.2rem); font-size: var(--fs-sm); font-family: var(--mono); white-space: nowrap; }
+[data-sim="win-wsus-supersedence"] .ws-gbl.ws-gbnow { font-weight: 700; }
+[data-sim="win-wsus-supersedence"] .ws-diskx { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-right: 0.6rem; font-size: var(--fs-sm); text-align: center; color: var(--muted); font-family: var(--mono); }
+
+/* scan gauge */
+[data-sim="win-wsus-supersedence"] .ws-gauge { position: relative; height: 1.4rem; border: var(--line-w) solid var(--ink); border-radius: var(--radius-sm); background: var(--bg); }
+[data-sim="win-wsus-supersedence"] .ws-fill {
+  height: 100%; background-color: var(--c4);
+  background-image: repeating-linear-gradient(90deg, transparent 0 0.9rem, var(--on-series) 0.9rem 1rem);
+}
+[data-sim="win-wsus-supersedence"] .ws-mark { position: absolute; top: -0.35rem; bottom: -0.35rem; width: 0; border-left: 0.2rem solid var(--ink); }
+[data-sim="win-wsus-supersedence"] .ws-scan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.9rem; }
+[data-sim="win-wsus-supersedence"] .ws-scan b { font-family: var(--mono); font-size: 1.3em; }
+
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="win-wsus-supersedence"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="win-wsus-supersedence"] .ws { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 0.4rem; gap: 0.7rem; font-size: 1rem; }
+  [data-sim="win-wsus-supersedence"] .ws-strip { flex-wrap: wrap; }
+  [data-sim="win-wsus-supersedence"] .ws-cells { flex-basis: 100%; gap: 0.15rem; }
+  [data-sim="win-wsus-supersedence"] .ws-cat { grid-template-columns: minmax(0, 1fr); }
+  [data-sim="win-wsus-supersedence"] .ws-plot { height: 14rem; }
+  [data-sim="win-wsus-supersedence"] .ws-nums { max-width: none; }
+  [data-sim="win-wsus-supersedence"] .ws-right { grid-template-rows: auto auto; }
+  [data-sim="win-wsus-supersedence"] .ws-disk { height: 9rem; flex: none; }
+  [data-sim="win-wsus-supersedence"] .ws-gbl:not(.ws-gbnow) { display: none; }
+  [data-sim="win-wsus-supersedence"] .ws-clients { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">Zamijenjena ažuriranja i čišćenje</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explainHtml"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+  var SVG = 'http://www.w3.org/2000/svg';
+  var CAT_MAX = 1200;     // y axis of the catalogue (12 × 93 = 1116 at most)
+  var GB_MAX = 20;        // y axis of the disk line (18 GB at most)
+
+  function num(v) { return String(v).replace('.', t('dec')); }
+  function gb(v) { return num((Math.round(v * 10) / 10).toFixed(1)); }
+  function html(key, vars) { var s = document.createElement('span'); s.innerHTML = t.html(key, vars); return s; }
+  function pct(v, max) { return (100 * v / max) + '%'; }
+  function list(ids) { return ids.join(', '); }
+  function ids(x) { return h('span', { class: 'ws-id', translate: 'no' }, Array.isArray(x) ? list(x) : x); }
+  function parts(key, vars, n) { return t.parts(key, Object.assign(n == null ? {} : { n: n }, vars)); }
+
+  function strip(s) {
+    var cells = [];
+    for (var m = 1; m <= L.MONTHS; m++) {
+      cells.push(h('span', { class: 'ws-cell' + (m === s.month ? ' sd-changed' : ''), dataset: m <= s.month ? { done: '' } : {} }, String(m)));
+    }
+    return h('div', { class: 'ws-strip' },
+      h('b', null, s.month ? t('monthOf', { m: s.month }) : t('monthZero')),
+      h('div', { class: 'ws-cells', translate: 'no' }, cells));
+  }
+
+  function releases(s) {
+    var ev = s.last;
+    var out = [h('span', { class: 'ws-sub' }, t('released'))];
+    if (!ev) out.push(h('span', null, t('nothingYet')));
+    else {
+      var sup = {};
+      ev.superseded.forEach(function (x) { sup[x.by] = x.old; });
+      [['client', 'famClient'], ['server', 'famServer'], ['framework', 'famFramework']].forEach(function (f) {
+        var u = s.updates[s.newest[f[0]]];
+        out.push(h('span', { class: 'ws-chip' }, h('b', { translate: 'no' }, u.id), t(f[1]),
+          h('span', { class: 'ws-sub' }, sup[u.id] ? parts('supersedes', { old: ids(sup[u.id]) }) : t('first'))));
+      });
+      out.push(h('span', { class: 'ws-chip' }, h('b', { translate: 'no' }, 'DF-' + (s.month < 10 ? '0' : '') + s.month), t('famDefs'),
+        h('span', { class: 'ws-sub' }, t('defsChain'))));
+    }
+    var present = s.clients.filter(function (c) { return L.present(c, s.month); }).length;
+    var cl = [];
+    if (ev) {
+      cl.push(t.n('reported', present));
+      if (ev.away.length) cl.push(' · ', h('span', { dataset: { away: '' } }, parts('away', { list: ids(ev.away) })));
+      if (ev.back.length) cl.push(' · ', h('b', null, parts('back', { list: ids(ev.back) })));
+    }
+    out.push(h('span', { class: 'ws-clients' }, cl));
+    return h('div', { class: 'ws-rel' }, out);
+  }
+
+  function catalogue(s, dir) {
+    var grid = [0, 400, 800, 1200].map(function (v) { return h('div', { class: 'ws-grid', style: { bottom: pct(v, CAT_MAX) } }); });
+    var ticks = [0, 400, 800, 1200].map(function (v) { return h('span', { style: { bottom: pct(v, CAT_MAX) } }, String(v)); });
+    var bars = [], xs = [];
+    for (var m = 1; m <= L.MONTHS; m++) {
+      var hi = s.history[m - 1];
+      var now = m === s.month;
+      xs.push(h('span', { class: now ? 'ws-xnow' : null }, String(m)));
+      if (!hi) { bars.push(h('div', { class: 'ws-bar' })); continue; }
+      var dNow = now ? hi.declinedNow : 0;
+      var segs = [
+        ['declined', hi.declined - dNow], ['now', dNow], ['open', hi.supersededOpen], ['active', hi.active]
+      ].filter(function (x) { return x[1] > 0; }).map(function (x) {
+        return h('div', { class: 'ws-seg', dataset: { k: x[0] }, style: { height: pct(x[1], hi.active + hi.supersededOpen + hi.declined) } });
+      });
+      bars.push(h('div', { class: 'ws-bar' + (now ? ' ws-now' : '') + (now && dir === 'forward' ? ' sd-anim-in' : ''),
+        style: { height: pct(hi.active + hi.supersededOpen + hi.declined, CAT_MAX) } }, segs));
+    }
+    var plot = h('div', { class: 'ws-plot' },
+      h('div', { class: 'ws-yaxis', translate: 'no' }, ticks),
+      h('div', { class: 'ws-area' }, grid, h('div', { class: 'ws-bars' }, bars)),
+      h('div', { class: 'ws-xaxis', translate: 'no' }, xs));
+
+    var c = s.catalogue, ev = s.last;
+    function row(k, label, v) { return h('div', { class: 'ws-num' }, h('i', { dataset: { k: k } }), h('span', null, label), h('b', null, String(v))); }
+    var run = [h('b', null, t('runTitle'))];
+    if (!ev || !ev.ran) run.push(h('span', { class: 'ws-sub' }, t('runOff')));
+    else {
+      if (!s.cleanup.declineSuperseded) run.push(h('span', null, t('runNoDecline')));
+      else run.push(h('span', null, h('span', { class: ev.declined ? 'sd-hl' : null }, t('runDeclined', { n: ev.declined }))));
+      if (ev.held) run.push(h('span', { dataset: { held: '' } }, t('runHeld', { n: ev.held })));
+      var young = s.updates.filter(function (u) { return !u.declined && u.supersededBy && u.released === s.month; }).length;
+      if (s.cleanup.declineSuperseded && young) run.push(h('span', null, t('runNew', { n: young })));
+      if (s.cleanup.deleteFiles) run.push(h('span', null, t('runFreed', { gb: gb(ev.freedGB) })));
+    }
+    var nums = h('div', { class: 'ws-nums' },
+      row('active', t('active'), c.active), row('open', t('open'), c.supersededOpen), row('declined', t('declined'), c.declined),
+      h('div', { class: 'ws-run' }, run));
+    return h('div', { class: 'ws-box' },
+      h('div', { class: 'ws-head' }, h('h2', { class: 'ws-h' }, t('catTitle')), h('span', { class: 'ws-sub' }, t('catUnit'))),
+      h('div', { class: 'ws-cat' }, plot, nums));
+  }
+
+  function disk(s) {
+    var svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('viewBox', '0 0 120 100');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    var base = document.createElementNS(SVG, 'line');
+    base.setAttribute('x1', '0'); base.setAttribute('x2', '120'); base.setAttribute('y1', '100'); base.setAttribute('y2', '100');
+    base.setAttribute('class', 'ws-base'); base.setAttribute('vector-effect', 'non-scaling-stroke');
+    svg.appendChild(base);
+    var pts = s.history.map(function (hi) { return ((hi.month - 0.5) * 10) + ',' + (100 - 100 * hi.contentGB / GB_MAX); });
+    if (pts.length) {
+      var line = document.createElementNS(SVG, 'polyline');
+      line.setAttribute('points', pts.join(' '));
+      line.setAttribute('vector-effect', 'non-scaling-stroke');
+      svg.appendChild(line);
+    }
+    var marks = [];
+    s.history.forEach(function (hi) {
+      var now = hi.month === s.month;
+      var left = pct(hi.month - 0.5, 12), bottom = pct(hi.contentGB, GB_MAX);
+      marks.push(h('span', { class: 'ws-pt' + (now ? ' sd-changed' : ''), style: { left: left, bottom: bottom } }));
+      // labels alternate above the points so neighbours do not touch; the current one is always shown
+      if (now || hi.month % 2 === s.month % 2) {
+        marks.push(h('span', { class: 'ws-gbl' + (now ? ' ws-gbnow' : ''), style: { left: left, bottom: 'calc(' + bottom + ' + 0.6rem)' } }, gb(hi.contentGB)));
+      }
+    });
+    var xs = [];
+    for (var m = 1; m <= L.MONTHS; m++) xs.push(h('span', null, String(m)));
+    return h('div', { class: 'ws-box' },
+      h('div', { class: 'ws-head' }, h('h2', { class: 'ws-h' }, t('diskTitle')), h('b', { class: 'ws-mono' }, t('gb', { v: gb(s.contentGB) }))),
+      h('div', { class: 'ws-disk', translate: 'no' }, svg, marks),
+      h('div', { class: 'ws-diskx', translate: 'no' }, xs));
+  }
+
+  function scan(s) {
+    var first = s.history.length ? s.history[0].scanCost : 0;
+    var body = s.history.length
+      ? [h('b', null, String(s.scanCost)), h('span', null, t.n('scanCount', s.scanCost)),
+         h('span', { class: 'ws-sub' }, t('scanRel', { x: num(L.relScan(s).toFixed(1)) }))]
+      : [h('span', { class: 'ws-sub' }, t('scanNone'))];
+    return h('div', { class: 'ws-box' },
+      h('div', { class: 'ws-head' }, h('h2', { class: 'ws-h' }, t('scanTitle'))),
+      h('div', { class: 'ws-gauge' }, h('div', { class: 'ws-fill', style: { width: pct(Math.min(s.scanCost, CAT_MAX), CAT_MAX) } }),
+        first ? h('span', { class: 'ws-mark', style: { left: pct(first, CAT_MAX) } }) : null),
+      h('div', { class: 'ws-scan' }, body));
+  }
+
+  Simdeck.mount({
+    steps: L.steps,
+    defaults: L.defaults,
+    initial: L.initial,
+    step: L.step,
+
+    params: [
+      { key: 'monthlyCleanup', type: 'toggle', label: t('monthlyCleanup'), hint: t('monthlyCleanupHint') },
+      { key: 'declineSuperseded', type: 'toggle', label: t('declineSuperseded'), hint: t('declineHint'),
+        disabled: function (p) { return p.monthlyCleanup ? false : t('needsCleanup'); } },
+      { key: 'deleteFiles', type: 'toggle', label: t('deleteFiles'), hint: t('deleteHint'),
+        disabled: function (p) { return p.monthlyCleanup ? false : t('needsCleanup'); } },
+      { key: 'offlinePcs', type: 'range', label: t('offlinePcs'), hint: t('offlineHint'), min: 0, max: 5, step: 1 }
+    ],
+
+    presets: [
+      { id: 'no-cleanup', label: t('presetNo'), hint: t('presetNoHint'), params: { monthlyCleanup: false, declineSuperseded: true, deleteFiles: true, offlinePcs: 0 } },
+      { id: 'monthly-cleanup', label: t('presetMonthly'), hint: t('presetMonthlyHint'), params: { monthlyCleanup: true, declineSuperseded: true, deleteFiles: true, offlinePcs: 0 } },
+      { id: 'decline-no-delete', label: t('presetNoDelete'), hint: t('presetNoDeleteHint'), params: { monthlyCleanup: true, declineSuperseded: true, deleteFiles: false, offlinePcs: 0 } },
+      { id: 'offline-machine', label: t('presetOffline'), hint: t('presetOfflineHint'), params: { monthlyCleanup: true, declineSuperseded: true, deleteFiles: true, offlinePcs: 2 } }
+    ],
+
+    legend: [
+      { shape: 'ws-active', label: t('legendActive') },
+      { shape: 'ws-open', label: t('legendOpen') },
+      { shape: 'ws-declined', label: t('legendDeclined') },
+      { shape: 'hl', label: t('legendChanged') }
+    ],
+
+    render: function (c) {
+      var s = c.state;
+      c.stage.replaceChildren(h('div', { class: 'ws' },
+        strip(s), releases(s), catalogue(s, c.dir),
+        h('div', { class: 'ws-right' }, disk(s), scan(s))));
+    },
+
+    caption: function (c) {
+      var s = c.state, ev = s.last, p = c.params;
+      if (!ev) return html('captionStartHtml');
+      var out = [];
+      if (s.month === 1) out.push(html('capMonth1Html'));
+      else if (s.month === L.MONTHS) out.push(t('capYear', { open: s.catalogue.supersededOpen, gb: gb(s.contentGB), scan: s.scanCost, x: num(L.relScan(s).toFixed(1)) }));
+      else out.push(html('capSupersedeHtml'));
+      function add(x) { out.push(' '); out = out.concat(x); }
+      if (!ev.ran) { if (s.month > 1 && s.month < L.MONTHS) add(t.n('capOpen', s.catalogue.supersededOpen)); return out; }
+      if (!p.declineSuperseded) { add(t('capNoDecline')); return out; }
+      if (s.month === 1) { add(t('capKept')); return out; }
+      add(t.n('capDeclined', ev.declined));
+      if (ev.back.length) add(parts('capBack', { list: ids(ev.back) }, ev.back.length));
+      else if (ev.held) add(parts(ev.away.length === 1 ? 'capHeldOne' : 'capHeld', { list: ids(ev.away) }, ev.held));
+      if (!p.deleteFiles) add(t('capNoDelete', { gb: gb(s.contentGB) }));
+      else if (ev.freedGB > 0) add(t('capFreed', { gb: gb(ev.freedGB) }));
+      return out;
+    }
+  });
+})();
+</script>
+</body>
+</html>
