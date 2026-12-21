@@ -1,0 +1,432 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- win-dhcp-superscope: several logical subnets on one segment. Clients on one switch ask for addresses through R1
+     (the relay, giaddr = its primary address); DHCP1 serves the scope containing giaddr, or every member of the
+     superscope holding it. The administrator adds a second scope, a superscope and R1's secondary address when the
+     first scope is full. Kit view K1 (message sequence chart, kit/sequence.js) for the step's exchange; the scene above
+     it is drawn here. Model: sim.js; rules: SPEC.md; words: strings.js. -->
+<html lang="hr" data-sim="win-dhcp-superscope">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DHCP superscope: više podmreža na jednom segmentu · simdeck</title>
+<meta name="description" content="Opseg je pun: drugi opseg sam ne pomaže, nadopseg pomaže samo ako usmjernik ima i sekundarnu adresu, a bolja je jedna veća podmreža.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+<script src="../../kit/sequence.js"></script>
+<script src="../../kit/glossary.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "win-dhcp-superscope",
+  "title": {
+    "hr": "DHCP superscope: više podmreža na jednom segmentu",
+    "en": "DHCP superscopes: several subnets on one segment"
+  },
+  "concept": {
+    "hr": "Nadopseg omogućuje da više opsega služi segmentu iza jednog giaddr-a",
+    "en": "A superscope lets several scopes serve the segment behind one giaddr"
+  },
+  "summary": {
+    "hr": "Opseg je pun: drugi opseg sam ne pomaže, nadopseg pomaže samo ako usmjernik ima i sekundarnu adresu, a bolja je jedna veća podmreža.",
+    "en": "A scope is full: a second scope alone does not help, a superscope helps only if the router has a secondary address, and one bigger subnet is better."
+  },
+  "tags": [
+    "dhcp"
+  ],
+  "class": "stepper",
+  "steps": 6
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="win-dhcp-superscope"]; colours only from kit tokens.
+   Layout: the scene on top (segment with its clients, R1, DHCP1 with its scopes, left to right, as the path runs);
+   under it the exchange of this step (K1). */
+[data-sim="win-dhcp-superscope"] .ss {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1.2cqh;
+  height: 100%;
+  padding: 1.2cqh 1cqw;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+[data-sim="win-dhcp-superscope"] .sd-ctl[hidden] { display: none; }   /* kit.css .sd-ctl display beats [hidden] (NOTES.md) */
+[data-sim="win-dhcp-superscope"] [translate="no"] { font-family: var(--mono); }
+[data-sim="win-dhcp-superscope"] .ss-scene { display: grid; grid-template-columns: minmax(0, 1.3fr) 1.4rem minmax(0, 0.72fr) 1.4rem minmax(0, 1.2fr); align-items: stretch; min-height: 0; }
+[data-sim="win-dhcp-superscope"] .ss-wire { align-self: center; height: 0; border-top: 0.2rem solid var(--ink); }
+[data-sim="win-dhcp-superscope"] .ss-box { border: var(--line-w) solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 0.35rem 0.55rem 0.45rem; min-width: 0; }
+[data-sim="win-dhcp-superscope"] .ss-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; margin: 0 0 0.3rem; font-size: 1em; }
+[data-sim="win-dhcp-superscope"] .ss-head b { font-weight: 700; }
+[data-sim="win-dhcp-superscope"] .ss-muted { color: var(--muted); }
+[data-sim="win-dhcp-superscope"] .ss-sm { font-size: var(--fs-sm); }
+
+/* the segment: client chips, two columns */
+[data-sim="win-dhcp-superscope"] .ss-clients { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem 0.4rem; margin: 0; padding: 0; list-style: none; }
+[data-sim="win-dhcp-superscope"] .ss-cl { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 0.35rem; align-items: baseline;
+  padding: 0.1rem 0.35rem; border: var(--line-w) solid var(--line); border-left: 0.35rem solid var(--sw, var(--line)); border-radius: var(--radius-sm); background: var(--bg); font-size: var(--fs-sm); white-space: nowrap; }
+[data-sim="win-dhcp-superscope"] .ss-cl[data-wait] { color: var(--muted); border-left-style: dashed; }
+[data-sim="win-dhcp-superscope"] .ss-cl[data-none] { border-color: var(--danger); border-style: dashed; }
+[data-sim="win-dhcp-superscope"] .ss-cl[data-now] { background: var(--hl); color: var(--on-hl); }
+[data-sim="win-dhcp-superscope"] .ss-cl-name { font-weight: 700; }
+[data-sim="win-dhcp-superscope"] .ss-cl-ip { overflow: hidden; text-overflow: ellipsis; }
+[data-sim="win-dhcp-superscope"] .ss-cl-gw { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; }
+[data-sim="win-dhcp-superscope"] .ss-reach { font-weight: 700; color: var(--ok); }
+[data-sim="win-dhcp-superscope"] .ss-reach[data-no] { color: var(--danger); }
+[data-sim="win-dhcp-superscope"] .ss-cl[data-now] .ss-reach { color: inherit; }
+[data-sim="win-dhcp-superscope"] .ss-letter { font-weight: 700; color: var(--sw, var(--ink)); }
+[data-sim="win-dhcp-superscope"] .ss-cl[data-now] .ss-letter { color: inherit; }
+
+/* R1 */
+[data-sim="win-dhcp-superscope"] .ss-ifs { display: grid; gap: 0.2rem; margin: 0; padding: 0; list-style: none; }
+[data-sim="win-dhcp-superscope"] .ss-if { display: flex; flex-wrap: wrap; gap: 0 0.4rem; align-items: baseline; padding: 0.05rem 0.35rem; border: var(--line-w) solid var(--line); border-radius: var(--radius-sm); background: var(--bg); }
+[data-sim="win-dhcp-superscope"] .ss-if[data-primary] { border-width: 0.18rem; border-color: var(--ink); }
+[data-sim="win-dhcp-superscope"] .ss-if[data-missing] { border-style: dashed; color: var(--muted); font-style: italic; }
+[data-sim="win-dhcp-superscope"] .ss-if b { font-weight: 700; }
+[data-sim="win-dhcp-superscope"] .ss-giaddr { display: inline-block; margin-top: 0.35rem; padding: 0 0.4rem; border: 0.18rem solid var(--ink); border-radius: 1rem; font-weight: 700; }
+
+/* DHCP1: scopes with their address cells; the superscope as a dashed frame round its members */
+[data-sim="win-dhcp-superscope"] .ss-scopes { display: grid; gap: 0.35rem; }
+[data-sim="win-dhcp-superscope"] .ss-super { display: grid; gap: 0.35rem; padding: 0.15rem 0.4rem 0.4rem; border: 0.2rem dashed var(--ink); border-radius: var(--radius); }
+[data-sim="win-dhcp-superscope"] .ss-super-head { font-weight: 700; font-size: var(--fs-sm); }
+[data-sim="win-dhcp-superscope"] .ss-scope { padding: 0.15rem 0.4rem 0.3rem; border: var(--line-w) solid var(--line); border-left: 0.35rem solid var(--sw); border-radius: var(--radius-sm); background: var(--bg); }
+[data-sim="win-dhcp-superscope"] .ss-scope[data-off] { border-left-style: dashed; }
+[data-sim="win-dhcp-superscope"] .ss-scope-head { display: flex; flex-wrap: wrap; gap: 0 0.5rem; align-items: baseline; }
+[data-sim="win-dhcp-superscope"] .ss-serves { font-size: var(--fs-sm); padding: 0 0.3rem; border: var(--line-w) solid var(--ok); border-radius: var(--radius-sm); color: var(--ok); }
+[data-sim="win-dhcp-superscope"] .ss-serves[data-no] { border-style: dashed; border-color: var(--muted); color: var(--muted); }
+[data-sim="win-dhcp-superscope"] .ss-cells { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.2rem; margin: 0.2rem 0 0; padding: 0; list-style: none; }
+[data-sim="win-dhcp-superscope"] .ss-info { display: flex; flex-wrap: wrap; gap: 0 0.5rem; align-items: baseline; }
+[data-sim="win-dhcp-superscope"] .ss-cell { display: grid; grid-template-columns: auto auto minmax(0, 1fr); column-gap: 0.25rem; padding: 0 0.25rem; border: var(--line-w) solid var(--sw); border-radius: var(--radius-sm); font-size: var(--fs-sm); line-height: 1.15; white-space: nowrap; overflow: hidden; }
+[data-sim="win-dhcp-superscope"] .ss-cell[data-leased] { background: color-mix(in srgb, var(--sw) 22%, var(--bg)); }
+[data-sim="win-dhcp-superscope"] .ss-cell-holder { font-weight: 700; overflow: hidden; text-overflow: clip; }
+[data-sim="win-dhcp-superscope"] .ss-cells[data-wide] .ss-cell { grid-template-columns: auto minmax(0, 1fr); }
+[data-sim="win-dhcp-superscope"] .ss-cells[data-wide] .ss-cell-holder { grid-column: 1 / -1; min-height: 1.15em; }
+
+/* the exchange (K1): no time column, compact rows */
+[data-sim="win-dhcp-superscope"] .ss .sd-seq { --sd-seq-row: 2.1rem; min-height: 0; }
+[data-sim="win-dhcp-superscope"] .sd-seq-fields { padding: 0 0.2rem; background: var(--bg); }
+
+/* legend swatches of this page */
+[data-sim="win-dhcp-superscope"] .sd-swatch[data-shape="ss-leased"] { border: 0.15em solid var(--c1); background: color-mix(in srgb, var(--c1) 22%, var(--bg)); }
+[data-sim="win-dhcp-superscope"] .sd-swatch[data-shape="ss-free"] { border: 0.15em solid var(--c1); background: var(--bg); }
+[data-sim="win-dhcp-superscope"] .sd-swatch[data-shape="ss-super"] { border: 0.15em dashed var(--ink); background: transparent; }
+[data-sim="win-dhcp-superscope"] .sd-swatch[data-shape="ss-reach"],
+[data-sim="win-dhcp-superscope"] .sd-swatch[data-shape="ss-noreach"] { display: inline-grid; place-items: center; border: 0.15em solid var(--ok); background: var(--bg); font-weight: 700; color: var(--ok); }
+[data-sim="win-dhcp-superscope"] .sd-swatch[data-shape="ss-noreach"] { border-style: dashed; border-color: var(--danger); color: var(--danger); }
+[data-sim="win-dhcp-superscope"] .sd-swatch[data-shape="ss-reach"]::after { content: '✓'; font-size: 0.75em; }
+[data-sim="win-dhcp-superscope"] .sd-swatch[data-shape="ss-noreach"]::after { content: '✕'; font-size: 0.75em; }
+
+/* Phone and portrait: one column, the stage grows with its content. */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="win-dhcp-superscope"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="win-dhcp-superscope"] .ss { height: auto; grid-template-rows: none; padding: 0.4rem; gap: 0.7rem; }
+  [data-sim="win-dhcp-superscope"] .ss-scene { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  [data-sim="win-dhcp-superscope"] .ss-wire { justify-self: center; width: 0; height: 0.9rem; border-top: 0; border-left: 0.2rem solid var(--ink); }
+  [data-sim="win-dhcp-superscope"] .ss-clients { grid-template-columns: minmax(0, 1fr); }
+  [data-sim="win-dhcp-superscope"] .ss-cells { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  [data-sim="win-dhcp-superscope"] .ss .sd-seq { --sd-seq-row: 3.4rem; }
+  [data-sim="win-dhcp-superscope"] .ss .sd-seq-fields { display: none; }
+}
+</style>
+</head>
+<body>
+<!-- Text in the page comes from strings.js: [data-t] text, [data-t-html] markup, [data-t-label] aria-label. The kit fills
+     the title and subtitle (from #simdeck-meta), the back link, the "Ideja" summary and its own controls. -->
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">DHCP superscope: više podmreža na jednom segmentu</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+
+  var PRESET_KEY = { 'scope-full': 'presetFull', 'second-scope-alone': 'presetAlone', superscope: 'presetSuper',
+    'no-secondary': 'presetNoSec', 'better-fix': 'presetWide' };
+  /** Each scope's colour and glyph; a client chip and its address cell share them. */
+  var SCOPE = { A: { c: '1', g: '■' }, B: { c: '2', g: '◆' }, W: { c: '1', g: '●' } };
+  var SECONDARY = '10.0.31.1/24';
+
+  /** Data (addresses, host names, scope letters, message and field names) is not language. */
+  function data(text, cls) { return h('span', { translate: 'no', class: cls || null }, String(text)); }
+  function B(text) { return h('b', { translate: 'no' }, String(text)); }
+  /** Parts of a string with *English term* turned into <em lang="en"> (the Croatian term rule). */
+  function rich(key, vars) {
+    var out = [];
+    t.parts(key, vars).forEach(function (p) {
+      var s = typeof p === 'string' ? p : p.nodeType === 3 ? p.textContent : null;
+      if (s === null) { out.push(p); return; }
+      s.split(/\*([^*]+)\*/).forEach(function (bit, i) { if (bit) out.push(i % 2 ? h('em', { lang: 'en' }, bit) : bit); });
+    });
+    return out;
+  }
+  /** "A", "A i B", "A, B i C" from nodes. */
+  function joined(items) {
+    var out = [];
+    items.forEach(function (it, i) { if (i) out.push(i === items.length - 1 ? t('and') : t('listSep')); out.push(it); });
+    return h('span', null, out);
+  }
+  function octets(a, n) { return '.' + String(a).split('.').slice(4 - n).join('.'); }
+  function rangeText(sc, wide) { var n = wide ? 2 : 1; return octets(sc.range[0], n) + '–' + octets(sc.range[1], n); }
+  function scopeOf(s, id) { return s.scopes.filter(function (x) { return x.id === id; })[0] || null; }
+  function giaddr(s) { return L.giaddrOf(s.router); }
+  function serving(s) { return L.scopesFor({ scopes: s.scopes, superscope: s.superscope }, giaddr(s)).map(function (x) { return x.id; }); }
+  function live(c) { return c.n > 0; }
+
+  // ── the scene: the segment ──
+  function clientChip(c, cl, i) {
+    var s = c.state;
+    var served = s.plan.slice(0, c.n).some(function (e) { return e.kind === 'client' && e.i === i; });
+    var st = cl.scope ? SCOPE[cl.scope] : null;
+    var attrs = { c: st ? st.c : null };
+    if (!served) attrs.wait = 'true';
+    else if (!cl.ip) attrs.none = 'true';
+    if (live(c) && s.cur === i) attrs.now = 'true';
+    var parts = [data(cl.name, 'ss-cl-name')];
+    if (!served) {
+      parts.push(h('span', { class: 'ss-cl-ip' }, t('cWait')), h('span', null, ''));
+    } else if (!cl.ip) {
+      parts.push(h('span', { class: 'ss-cl-ip' }, t('cNoAddr')), h('span', { class: 'ss-reach', dataset: { no: 'true' } }, '✕'));
+    } else {
+      parts.push(data(cl.ip + '/' + cl.prefix, 'ss-cl-ip'),
+        h('span', { class: 'ss-reach', dataset: cl.reachable ? {} : { no: 'true' } }, cl.reachable ? '✓' : '✕'));
+      parts.push(h('span', { class: 'ss-cl-gw' }, h('span', { class: 'ss-letter', translate: 'no' }, st.g + ' ' + cl.scope), ' ',
+        h('span', null, t('cGw')), ' ', data(cl.gw)));
+    }
+    if (!served || !cl.ip) parts.push(h('span', { class: 'ss-cl-gw' }, '\u00a0'));
+    return h('li', { class: 'ss-cl', dataset: attrs }, parts);
+  }
+  function segment(c) {
+    return h('section', { class: 'ss-box' },
+      h('h2', { class: 'ss-head' }, h('b', null, t('segTitle'))),
+      h('ul', { class: 'ss-clients' }, c.state.clients.map(function (cl, i) { return clientChip(c, cl, i); })));
+  }
+
+  // ── R1 ──
+  function router(c) {
+    var s = c.state, r = s.router;
+    var justAdded = live(c) && s.action === 'secondary';
+    var items = [h('li', { class: 'ss-if', dataset: { primary: 'true' } }, B(r.primary), h('span', null, t('ifPrimary')))];
+    r.secondaries.forEach(function (x) {
+      items.push(h('li', { class: 'ss-if' + (justAdded ? ' sd-changed' : '') }, B(x), h('span', null, t('ifSecondary'))));
+    });
+    if (!r.secondaries.length && !s.wide) items.push(h('li', { class: 'ss-if', dataset: { missing: 'true' } }, h('span', null, t('ifNoSecondary'))));
+    items.push(h('li', { class: 'ss-if' }, data(r.uplink), h('span', { class: 'ss-muted' }, t('ifUplink'))));
+    return h('section', { class: 'ss-box' },
+      h('h2', { class: 'ss-head' }, B('R1'), h('span', { class: 'ss-muted' }, t('r1Role'))),
+      h('ul', { class: 'ss-ifs' }, items),
+      h('div', null, h('span', { class: 'ss-giaddr', translate: 'no' }, 'giaddr = ' + giaddr(s))));
+  }
+
+  // ── DHCP1 ──
+  function scopeBox(c, sc, serves) {
+    var s = c.state, st = SCOPE[sc.id];
+    var pool = L.poolOf(sc);
+    var holder = {};
+    sc.leases.forEach(function (l) { holder[l.ip] = l.name; });
+    var cells = pool.map(function (ip) {
+      var leased = holder[ip] !== undefined;
+      var now = live(c) && s.took && s.took.ip === ip;
+      return h('li', { class: 'ss-cell' + (now ? ' sd-changed' : ''), dataset: leased ? { leased: 'true' } : {} },
+        h('span', { 'aria-hidden': 'true' }, leased ? '■' : '□'), data(octets(ip, s.wide ? 2 : 1)),
+        h('span', { class: 'ss-cell-holder', translate: 'no' }, leased ? holder[ip] : ''));
+    });
+    var isNew = live(c) && s.action === 'addScope' && sc.id === 'B';
+    // the range and the leases are the cells; the line says the gateway (option 003) and, for the /23, the exclusion
+    var info = [h('span', null, t.parts('scopeInfo', { gw: data(sc.gateway) }))];
+    if (sc.exclusions.length) info.push(h('span', { class: 'ss-muted' }, t.parts('scopeExcl', { range: data(octets(sc.exclusions[0][0], 2) + '–' + octets(sc.exclusions[0][1], 2)) })));
+    return h('div', { class: 'ss-scope' + (isNew ? ' sd-changed' : ''), dataset: { c: st.c, off: serves ? null : 'true' } },
+      h('div', { class: 'ss-scope-head' },
+        h('span', { class: 'ss-letter', translate: 'no' }, st.g + ' ' + sc.id),
+        h('b', null, rich('scopeHead', { subnet: data(sc.subnet) }))),
+      h('div', { class: 'ss-sm ss-info' }, info,
+        h('span', { class: 'ss-serves', dataset: serves ? {} : { no: 'true' } }, serves ? '✓ ' + t('serves') : '✕ ' + t('notServes'))),
+      h('ul', { class: 'ss-cells', dataset: { wide: s.wide ? 'true' : null } }, cells));
+  }
+  function server(c) {
+    var s = c.state, on = serving(s);
+    var members = s.superscope || [];
+    var boxes = s.scopes.filter(function (sc) { return members.indexOf(sc.id) < 0; }).map(function (sc) { return scopeBox(c, sc, on.indexOf(sc.id) >= 0); });
+    var body = [];
+    if (members.length) {
+      var isNew = live(c) && s.action === 'superscope';
+      body.push(h('div', { class: 'ss-super' + (isNew ? ' sd-changed' : '') },
+        h('div', { class: 'ss-super-head' }, rich('superHead'), ' ', data(members.join(' + '))),
+        members.map(function (id) { return scopeBox(c, scopeOf(s, id), on.indexOf(id) >= 0); })));
+    }
+    return h('section', { class: 'ss-box' },
+      h('h2', { class: 'ss-head' }, B('DHCP1'), data(s.server), h('span', { class: 'ss-muted' }, t('dhcpRole'))),
+      h('div', { class: 'ss-scopes' }, body.concat(boxes)));
+  }
+
+  // ── the exchange (K1) ──
+  function chart(c) {
+    var s = c.state;
+    var cl = s.cur !== null ? s.clients[s.cur] : null;
+    // One row per message: the client's message and the relay's copy (or the server's reply and the relay's copy) are
+    // one arrow with a tip at R1; the fields are those of the hop between R1 and DHCP1 (giaddr, yiaddr).
+    var msgs = s.msgs.filter(function (m) { return !(m.from === 'R' && m.to === 'C') && !(m.from === 'C' && m.to === 'R' && m.type !== 'ARP'); });
+    var rows = msgs.map(function (m) {
+      if (m.type === 'ADMIN') {
+        var text = m.action === 'addScope' ? t.parts('noteAddScope', { subnet: data(scopeOf(s, 'B').subnet) })
+          : m.action === 'superscope' ? rich('noteSuper', { list: data(s.superscope.join(' + ')) })
+          : t.parts('noteSecondary', { ip: data(SECONDARY) });
+        return { kind: 'note', lane: m.action === 'secondary' ? 'R' : 'S', k: 'solid', text: h('span', null, text), changed: true };
+      }
+      if (m.type === 'NOOFFER') return { kind: 'note', lane: 'S', k: 'fill', text: h('span', null, t('noteNoOffer')), changed: true };
+      if (m.type === 'ARP') {
+        var arp = { from: 'C', to: 'R', label: 'ARP', c: 3, fields: '? ' + m.ask, re: { R: h('span', null, t(m.answered ? 'arpYes' : 'arpNo')) } };
+        if (!m.answered) { arp.lost = ['R']; arp.changed = true; }
+        return arp;
+      }
+      var up = m.from === 'R';                                   // client → R1 → DHCP1
+      var row = { from: up ? 'C' : 'S', to: up ? ['R', 'S'] : ['R', 'C'], label: 'DHCP' + m.type, c: up ? 3 : 4 };
+      if (up) row.fields = 'giaddr ' + m.giaddr + (m.ask ? ' · 50: ' + m.ask : '');
+      else row.fields = 'yiaddr ' + m.yiaddr + (m.type === 'ACK' ? ' · 003 ' + cl.gw : '');
+      if (m.type === 'OFFER') row.changed = true;
+      return row;
+    });
+    return Simdeck.sequence({
+      dir: c.dir,
+      timeWidth: '0rem',
+      lanes: [
+        { id: 'C', mark: null, c: '3', shape: 'square', name: cl ? data(cl.name) : h('span', null, t('laneIdle')), tags: cl ? data(cl.mac, 'ss-sm') : null },
+        { id: 'R', mark: null, c: '6', name: data('R1'), tags: h('span', { class: 'ss-muted' }, t('r1Role')) },
+        { id: 'S', mark: null, c: '4', name: data('DHCP1'), tags: data(s.server, 'ss-sm') }
+      ],
+      rows: rows,
+      empty: t('chartEmpty'),
+      earlier: function (n) { return t.n('earlier', n); }
+    });
+  }
+
+  // ── caption ──
+  function caption(c) {
+    var s = c.state;
+    if (s.phase === 'start') {
+      var first = s.scopes[0];
+      var out = rich(s.wide ? 'capStartWide' : 'capStart', { n: s.clients.length, subnet: data(first.subnet), size: L.poolOf(first).length });
+      var acts = L.actionsOf(c.params);
+      if (acts.length) {
+        var items = acts.map(function (a) {
+          if (a === 'addScope') return h('span', null, t.parts('actAdd', { subnet: data(L.scopes.B().subnet) }));
+          if (a === 'superscope') return h('span', null, rich('actSuper'));
+          return h('span', null, t.parts('actSecondary', { ip: data(SECONDARY.split('/')[0]) }));
+        });
+        out.push(' ');
+        out = out.concat(rich(s.clients.length > L.SIZE_A ? 'capPlan' : 'capPlanEnd', { list: joined(items) }));
+      }
+      return out;
+    }
+    if (s.phase === 'admin') {
+      if (s.action === 'addScope') {
+        var b = scopeOf(s, 'B');
+        return t.parts('capAddScope', { subnet: B(b.subnet), range: data(rangeText(b)), gw: data(b.gateway), giaddr: data(giaddr(s)) });
+      }
+      if (s.action === 'superscope') return rich('capMakeSuper', { list: joined(s.superscope.map(function (id) { return data(scopeOf(s, id).subnet); })), giaddr: data(giaddr(s)) });
+      return t.parts('capAddSecondary', { ip: B(SECONDARY), giaddr: data(giaddr(s)) });
+    }
+    var cl = s.clients[s.cur];
+    var home = scopeOf(s, serving(s)[0]);
+    if (s.phase === 'noOffer') {
+      var cands = s.msgs[s.msgs.length - 1].scopes;
+      if (cands.length > 1) return rich('capAllFull', { name: data(cl.name) });
+      var res = t.parts('capNoOffer', { giaddr: B(giaddr(s)), subnet: data(home.subnet), name: data(cl.name) });
+      s.scopes.filter(function (x) { return cands.indexOf(x.id) < 0 && L.freeCount(x) > 0; }).forEach(function (x) {
+        res.push(' ');
+        res = res.concat(rich('capUnused', { subnet: data(x.subnet), free: h('b', null, t.n('freeN', L.freeCount(x))) }));
+      });
+      return res;
+    }
+    // served
+    var sc = scopeOf(s, cl.scope);
+    if (sc.id !== home.id) {
+      var o = rich('capSuper', { giaddr: data(giaddr(s)), home: data(home.subnet), name: data(cl.name), ip: B(cl.ip), subnet: data(sc.subnet), gw: data(cl.gw) });
+      o.push(' ');
+      if (cl.reachable) return o.concat(t.parts('capReachSec', { gw: data(cl.gw), name: data(cl.name) }));
+      var other = s.clients.filter(function (x) { return x.ip && x.scope !== cl.scope; })[0];
+      return o.concat(t.parts('capNoReach', { gw: B(cl.gw), name: data(cl.name), other: data(other ? other.name : 'PC1') }));
+    }
+    var out2 = rich('capServed', { name: data(cl.name), giaddr: data(giaddr(s)), subnet: data(sc.subnet), ip: B(cl.ip) });
+    out2.push(' ');
+    // in the /23, an address outside the gateway's own /24 is what a /24 could not have held
+    if (s.wide && !L.inSubnet(cl.ip, L.iface(cl.gw + '/24').subnet)) return out2.concat(t.parts('capWide', { ip: data(cl.ip + '/' + cl.prefix), gw: data(cl.gw), subnet: data(sc.subnet) }));
+    return out2.concat(t.parts('capGwPrimary', { gw: data(cl.gw) }));
+  }
+
+  Simdeck.mount({
+    steps: L.steps,
+    defaults: L.defaults,
+    initial: L.initial,
+    step: L.step,
+
+    params: [
+      { key: 'scopeB', type: 'toggle', label: t('scopeB'), resets: true, visible: function (p) { return !p.wide; } },
+      { key: 'superscope', type: 'toggle', label: t('superscope'), resets: true, visible: function (p) { return !p.wide && p.scopeB; } },
+      { key: 'secondary', type: 'toggle', label: t('secondary'), resets: true, visible: function (p) { return !p.wide; } },
+      { key: 'clients', type: 'range', label: t('clients'), min: 1, max: L.MAX_CLIENTS, resets: true },
+      { key: 'wide', type: 'toggle', label: t('wide'), resets: true }
+    ],
+
+    presets: L.presets.map(function (pr) {
+      return { id: pr.id, label: t(PRESET_KEY[pr.id]), hint: t(PRESET_KEY[pr.id] + 'Hint'), params: pr.params };
+    }),
+
+    legend: [
+      { shape: 'ss-leased', label: t('legLeased') },
+      { shape: 'ss-free', label: t('legFree') },
+      { shape: 'ss-super', label: t('legSuper') },
+      { shape: 'ss-reach', label: t('legReach') },
+      { shape: 'ss-noreach', label: t('legNoReach') },
+      { shape: 'hl', label: t('legChanged') }
+    ],
+
+    render: function (c) {
+      var seq = chart(c);
+      c.stage.replaceChildren(h('div', { class: 'ss' },
+        h('div', { class: 'ss-scene' }, segment(c), h('div', { class: 'ss-wire' }), router(c), h('div', { class: 'ss-wire' }), server(c)),
+        seq));
+      seq.fit();
+    },
+
+    caption: caption
+  });
+})();
+</script>
+</body>
+</html>
