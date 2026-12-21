@@ -1,0 +1,492 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- dns-poisoning: one race between an off-path forger's answers and the genuine answer to a caching resolver's query.
+     A stepper, one phase per step: query out, forged bundle in, the four-field check, the genuine answer, reply and
+     cache (and, with "later", the same question 60 s on). Drawn with kit view K1 (message sequence chart,
+     kit/sequence.js): four lanes, the forger between resolver and server so the genuine answer travels the long arrow.
+     Beside the chart: the query against the forged bundle field by field, the odds for both entropies, and the cache.
+     Model: sim.js; rules: SPEC.md; words: strings.js. -->
+<html lang="hr" data-sim="dns-poisoning">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trovanje DNS predmemorije · simdeck</title>
+<meta name="description" content="Korak po korak jedna utrka: lažirani odgovori stižu prije pravog, rezolver uspoređuje četiri polja, a vjerojatnost pogotka ovisi o entropiji, TTL-u i DNSSEC-u.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+<script src="../../kit/sequence.js"></script>
+<script src="../../kit/glossary.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "dns-poisoning",
+  "title": {
+    "hr": "Trovanje DNS predmemorije",
+    "en": "DNS cache poisoning"
+  },
+  "concept": {
+    "hr": "Lažirani odgovori utrkuju se s pravim; oznaka transakcije i nasumičan port",
+    "en": "Forged answers race the real one; transaction ID and port randomisation"
+  },
+  "summary": {
+    "hr": "Korak po korak jedna utrka: lažirani odgovori stižu prije pravog, rezolver uspoređuje četiri polja, a vjerojatnost pogotka ovisi o entropiji, TTL-u i DNSSEC-u.",
+    "en": "One race step by step: forged answers arrive before the real one, the resolver compares four fields, and the odds of a hit depend on entropy, TTL and DNSSEC."
+  },
+  "tags": [
+    "dns",
+    "attacks"
+  ],
+  "class": "stepper",
+  "steps": 5
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="dns-poisoning"]; colours only from kit tokens.
+   Layout: left the K1 chart; right the query card, the odds card and the cache card. */
+[data-sim="dns-poisoning"] .dp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 1cqh 1.2cqw;
+  height: 100%;
+  padding: 1.4cqh 1.2cqw;
+  font-size: 1rem;
+}
+[data-sim="dns-poisoning"] .dp > .sd-seq { grid-column: 1; grid-row: 1 / 4; }
+[data-sim="dns-poisoning"] .dp-box {
+  border: var(--line-w) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  padding: 0.4rem 0.7rem 0.5rem;
+  min-height: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+}
+[data-sim="dns-poisoning"] .dp-box h2 { margin: 0 0 0.25rem; font-size: 1rem; font-weight: 700; display: flex; flex-wrap: wrap; gap: 0 0.5rem; align-items: baseline; }
+[data-sim="dns-poisoning"] .dp-muted { color: var(--muted); font-weight: 400; }
+[data-sim="dns-poisoning"] .dp-sub { font-size: var(--fs-sm); color: var(--muted); line-height: 1.25; }
+[data-sim="dns-poisoning"] .dp-mono { font-family: var(--mono); }
+[data-sim="dns-poisoning"] .sd-presets { grid-template-columns: 1fr 1fr; }
+
+/* tables in the cards */
+[data-sim="dns-poisoning"] .dp-tab { width: 100%; border-collapse: collapse; table-layout: fixed; }
+[data-sim="dns-poisoning"] .dp-tab th, [data-sim="dns-poisoning"] .dp-tab td { padding: 0.1rem 0.3rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+[data-sim="dns-poisoning"] .dp-tab thead th { color: var(--muted); font-weight: 400; border-bottom: var(--line-w) solid var(--line); }
+[data-sim="dns-poisoning"] .dp-tab tbody th { color: var(--muted); font-weight: 400; }
+[data-sim="dns-poisoning"] .dp-tab td { font-family: var(--mono); }
+/* a changed row is filled and outlined inside its own box (the kit's halo would cover the neighbouring rows) */
+[data-sim="dns-poisoning"] .dp-tab .sd-changed { background: var(--hl); color: var(--on-hl); outline: var(--line-w) solid var(--ink); outline-offset: -2px; box-shadow: none; }
+[data-sim="dns-poisoning"] .dp-tab .sd-changed th { color: var(--on-hl); }
+[data-sim="dns-poisoning"] .dp-q col.dp-c1 { width: 32%; }
+[data-sim="dns-poisoning"] .dp-q col.dp-c4 { width: 2.2rem; }
+[data-sim="dns-poisoning"] .dp-mark { font-family: var(--sans); font-weight: 700; text-align: center; }
+[data-sim="dns-poisoning"] .dp-mark[data-ok="1"] { color: var(--ok); }
+[data-sim="dns-poisoning"] .dp-mark[data-ok="0"] { color: var(--danger); }
+[data-sim="dns-poisoning"] .sd-changed .dp-mark[data-ok] { color: var(--on-hl); }
+[data-sim="dns-poisoning"] .dp-note { font-family: var(--sans); color: var(--muted); }
+[data-sim="dns-poisoning"] .sd-changed .dp-note { color: var(--on-hl); }
+[data-sim="dns-poisoning"] .dp-foot { margin: 0.25rem 0 0; }
+
+/* odds: two value columns, the chosen one outlined */
+[data-sim="dns-poisoning"] .dp-odds col.dp-c1 { width: 34%; }
+[data-sim="dns-poisoning"] .dp-odds td { text-align: right; white-space: nowrap; overflow-wrap: normal; }
+[data-sim="dns-poisoning"] .dp-odds thead th { text-align: right; }
+[data-sim="dns-poisoning"] .dp-odds [data-chosen] { font-weight: 700; }
+[data-sim="dns-poisoning"] .dp-odds thead th[data-chosen] { color: var(--ink); border-bottom: 0.3rem solid var(--ink); }
+[data-sim="dns-poisoning"] .dp-chosen { display: block; font-size: var(--fs-sm); font-weight: 400; }
+
+/* the DNSSEC signature badge: ✓ or ✗ in a box, on the chart's fields and in the cards */
+[data-sim="dns-poisoning"] .dp-sig {
+  display: inline-block;
+  padding: 0 0.25rem;
+  border: var(--line-w) solid var(--ink);
+  border-radius: var(--radius-sm);
+  font-family: var(--mono);
+  font-weight: 700;
+}
+[data-sim="dns-poisoning"] .dp-sig[data-ok="0"] { border-style: dashed; text-decoration: line-through; }
+/* legend swatch for it */
+[data-sim="dns-poisoning"] .sd-swatch[data-shape="sig"] { position: relative; background: var(--bg); border-color: var(--ink); }
+[data-sim="dns-poisoning"] .sd-swatch[data-shape="sig"]::after { content: '✓'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.8em; font-weight: 700; line-height: 1; color: var(--ink); }
+
+/* cache */
+[data-sim="dns-poisoning"] .dp-cache { display: flex; flex-direction: column; overflow: hidden; }
+[data-sim="dns-poisoning"] .dp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.5rem;
+  padding: 0.1rem 0.45rem 0.25rem;
+  border: var(--line-w) solid var(--line);
+  border-left-width: 0.45rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+[data-sim="dns-poisoning"] .dp-row-name { font-family: var(--mono); font-weight: 700; overflow-wrap: anywhere; }
+[data-sim="dns-poisoning"] .dp-row-ttl { font-family: var(--mono); text-align: right; white-space: nowrap; }
+[data-sim="dns-poisoning"] .dp-row-data { grid-column: 1 / 3; font-family: var(--mono); }
+[data-sim="dns-poisoning"] .dp-tag { display: inline-block; margin-left: 0.4rem; padding: 0 0.3rem; border: var(--line-w) solid var(--ink); border-radius: var(--radius-sm); font-family: var(--sans); font-weight: 700; }
+[data-sim="dns-poisoning"] .dp-row[data-poisoned] { border-color: var(--danger); border-style: dashed; border-left-style: solid; }
+[data-sim="dns-poisoning"] .dp-row[data-poisoned] .dp-tag { background: var(--danger); border-color: var(--danger); color: var(--bg); }
+[data-sim="dns-poisoning"] .dp-row[data-poisoned] .dp-tag::before { content: '⚠ '; }
+[data-sim="dns-poisoning"] .dp-bar { grid-column: 1 / 3; height: 0.45rem; margin-top: 0.2rem; border: 1px solid var(--line); background: var(--bg); }
+[data-sim="dns-poisoning"] .dp-bar > span { display: block; height: 100%; background: var(--c2); }
+[data-sim="dns-poisoning"] .dp-row[data-poisoned] .dp-bar > span { background: repeating-linear-gradient(45deg, var(--danger) 0 0.2rem, var(--bg) 0.2rem 0.4rem); }
+[data-sim="dns-poisoning"] .dp-row.sd-changed { outline: var(--line-w) solid var(--ink); background: var(--hl); color: var(--on-hl); }
+[data-sim="dns-poisoning"] .dp-empty { margin: 0; color: var(--muted); }
+[data-sim="dns-poisoning"] .dp-empty.sd-changed { background: var(--hl); color: var(--on-hl); padding: 0.1rem 0.3rem; }
+
+/* Phone and portrait: the stage grows with its content; the cards go under the chart (the kit stacks the lanes). */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="dns-poisoning"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="dns-poisoning"] .dp { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 0.4rem; gap: 0.7rem; }
+  [data-sim="dns-poisoning"] .dp > * { grid-column: 1; grid-row: auto; }
+  [data-sim="dns-poisoning"] .dp > .sd-seq { grid-row: auto; }
+  [data-sim="dns-poisoning"] .sd-presets { grid-template-columns: 1fr; }
+  /* odds: the label on its own line over the two values, so long numbers never break */
+  [data-sim="dns-poisoning"] .dp-odds colgroup { display: none; }
+  [data-sim="dns-poisoning"] .dp-odds tr { display: grid; grid-template-columns: 1fr 1fr; }
+  [data-sim="dns-poisoning"] .dp-odds th:first-child { grid-column: 1 / 3; }
+  [data-sim="dns-poisoning"] .dp-odds thead th:first-child { display: none; }
+  [data-sim="dns-poisoning"] .dp-tab.dp-q colgroup { display: none; }
+  [data-sim="dns-poisoning"] .dp-tab.dp-q tr { display: grid; grid-template-columns: 1fr 1fr 1.6rem; }
+  [data-sim="dns-poisoning"] .dp-tab.dp-q th:first-child { grid-column: 1 / 4; }
+  [data-sim="dns-poisoning"] .dp-tab.dp-q thead th:first-child { display: none; }
+  [data-sim="dns-poisoning"] .dp-row { grid-template-columns: minmax(0, 1fr); }
+  [data-sim="dns-poisoning"] .dp-row-ttl { text-align: left; white-space: normal; }
+  [data-sim="dns-poisoning"] .dp-row-data, [data-sim="dns-poisoning"] .dp-bar { grid-column: 1; }
+}
+</style>
+</head>
+<body>
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">Trovanje DNS predmemorije</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+  var COLOUR = { C: '1', R: '2', F: '6', A: '5' };
+
+  // ── numbers in the page's language (data: translate="no") ──
+  function data(text, cls) { return h('span', { translate: 'no', class: cls === undefined ? 'dp-mono' : cls || null }, String(text)); }
+  function grp(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, t('group')); }
+  function dec(x, d) {
+    var s = x.toFixed(d).split('.');
+    return grp(Number(s[0])) + (s[1] ? t('dec') + s[1] : '');
+  }
+  var SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+  function sci(x) {
+    var e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e);
+    if (m >= 9.995) { m /= 10; e += 1; }
+    return dec(m, 2) + ' × 10' + String(e).split('').map(function (c) { return SUP[c]; }).join('');
+  }
+  /** A probability: percent (3 significant digits) down to 0.01 %, below that powers of ten; with the 1 : n odds. */
+  function prob(p) {
+    if (p >= 1) return '100 %';
+    var pct = p * 100;
+    var s = p >= 1e-4 ? dec(pct, Math.max(0, 2 - Math.floor(Math.log10(pct)))) + ' %' : sci(p);
+    return s + ' (1 : ' + grp(1 / p) + ')';
+  }
+  function hex(id) { return '0x' + ('000' + id.toString(16)).slice(-4); }
+  function sec(v) { return t('sec', { v: grp(v) }); }
+  /** A duration in hours, days or years, whichever reads best. */
+  function span(s) {
+    var unit, x;
+    if (s < 2 * 86400) { unit = 'hours'; x = s / 3600; }
+    else if (s < 2 * 365.25 * 86400) { unit = 'days'; x = s / 86400; }
+    else { unit = 'years'; x = s / (365.25 * 86400); }
+    var d = x < 10 ? 1 : 0;
+    var v = dec(x, d);
+    var whole = d === 0 || Math.round(x * 10) % 10 === 0;
+    return t(unit, { n: whole ? Math.round(x) : 5, v: whole ? grp(x) : v });
+  }
+
+  /** Parts with *English term* turned into <em lang="en"> (the Croatian term rule). */
+  function rich(key, vars) {
+    var out = [], seen = [];
+    t.parts(key, vars).forEach(function (p) {
+      var s = typeof p === 'string' ? p : p.nodeType === 3 ? p.textContent : null;
+      if (s === null) { out.push(seen.indexOf(p) >= 0 ? p.cloneNode(true) : p); seen.push(p); return; }
+      s.split(/\*([^*]+)\*/).forEach(function (bit, i) {
+        if (!bit) return;
+        out.push(i % 2 ? h('em', { lang: 'en' }, bit) : bit);
+      });
+    });
+    return out;
+  }
+  function b(text) { return h('b', { translate: 'no' }, String(text)); }
+  function sigBadge(ok) { return h('span', { class: 'dp-sig', translate: 'no', dataset: { ok: ok ? '1' : '0' } }, (ok ? '✓ ' : '✗ ') + 'RRSIG'); }
+
+  // ── lanes ──
+  var LANES = [
+    { id: 'C', name: 'laneC', role: 'roleC', shape: 'square' },
+    { id: 'R', name: 'laneR', role: 'roleR' },
+    { id: 'F', name: 'laneF', role: 'roleF' },
+    { id: 'A', name: 'laneA', role: 'roleA' }
+  ];
+  function lanes(c) {
+    var s = c.state, cur = s.log.filter(function (m) { return m.n === c.n && c.n > 0; });
+    return LANES.map(function (l) {
+      var active = cur.some(function (m) { return m.from === l.id || m.to === l.id || m.lane === l.id; });
+      var addr = l.id === 'A' ? L.HOSTS.A.name + ' ' + L.HOSTS.A.ip : L.HOSTS[l.id].ip;
+      return { id: l.id, mark: l.id, c: COLOUR[l.id], shape: l.shape || null, name: t(l.name), state: active ? 'active' : null,
+        body: [h('div', { class: 'dp-sub' }, t(l.role)), h('div', { class: 'dp-sub' }, data(addr, ''))] };
+    });
+  }
+
+  // ── chart rows ──
+  function rows(c) {
+    var s = c.state, p = c.params, out = [];
+    var checked = s.phase >= 3;
+    s.log.forEach(function (m) {
+      var row = { from: m.from, to: m.to, c: COLOUR[m.from], changed: m.n === c.n && c.n > 0 };
+      if (m.kind === 'ask') {
+        if (m.later) out.push({ kind: 'note', lane: 'C', text: t('noteLater'), k: 'solid', time: '+' + sec(m.t), changed: m.n === c.n });
+        row.label = h('span', null, t('kAsk'));
+        row.time = m.later ? '+' + sec(m.t) : '0 ms';
+      } else if (m.kind === 'query') {
+        row.label = h('span', null, t('kQuery'));
+        row.fields = data('ID ' + hex(s.query.id) + ' · port ' + s.query.sport, '');
+        row.time = '0 ms';
+      } else if (m.kind === 'forged') {
+        row.label = h('span', null, t('kForged', { n: m.count, v: grp(m.count) }));
+        row.line = 'dashed';
+        row.time = '1–39 ms';
+        if (checked) row.re = { R: s.check.matched ? t('reMatch', { w: s.forged.winner }) : t('reDiscarded') };
+      } else if (m.kind === 'check') {
+        var key = !m.matched ? 'noteNoMatch' : m.valid === false ? 'noteBogus' : 'noteMatch';
+        out.push({ kind: 'note', lane: 'R', text: t(key), k: m.matched ? 'fill' : 'solid', time: '39 ms', changed: m.n === c.n });
+        return;
+      } else if (m.kind === 'answer') {
+        row.label = h('span', null, t('kAnswer'));
+        row.fields = p.dnssec ? sigBadge(true) : null; // the address is in the cache card: the arrow's gap holds the chip and the word at R
+        row.time = '40 ms';
+        row.re = { R: m.took ? t('reTook') : t('reLate') };
+      } else if (m.kind === 'reply') {
+        // the chip is what the client gets: an address or SERVFAIL (data)
+        row.label = m.rcode === 'SERVFAIL' ? 'SERVFAIL' : m.addr;
+        row.time = m.later ? '+' + sec(m.t) : '40 ms'; // drawn in step order, after the genuine answer (NOTES.md)
+        if (m.fromCache) row.re = { C: t('reCache') };
+      }
+      out.push(row);
+    });
+    return out;
+  }
+  function renderChart(c) {
+    var chart = Simdeck.sequence({
+      dir: c.dir,
+      lanes: lanes(c),
+      rows: rows(c),
+      timeWidth: '5.6rem',
+      empty: t('chartEmpty'),
+      earlier: function (n) { return t.n('earlier', n); }
+    });
+    return chart;
+  }
+
+  // ── query card: the open query against the forged bundle, field by field ──
+  function mark(ok) { return h('td', { class: 'dp-mark', dataset: { ok: ok ? '1' : '0' } }, ok ? '✓' : '✗'); }
+  function renderQuery(c) {
+    var s = c.state, p = c.params;
+    var status = !s.query ? t('qNone') : s.open ? t('qOpen') : t('qClosed');
+    var box = h('section', { class: 'dp-box dp-q' }, h('h2', null, t('qTitle'), h('span', { class: 'dp-muted' }, '· ' + status)));
+    var q = s.query || L.query({ id: 0, port: 0 });
+    var f = s.forged, fa = f && f.answer, chk = s.check && s.check.fields;
+    var ch = function (k) { return c.n > 0 && s.changed.indexOf(k) >= 0 ? 'sd-changed' : null; };
+    function cell(v) { return h('td', null, v == null ? '' : v); }
+    function row(key, label, qv, fv, ok) {
+      return h('tr', { class: ch(key) }, h('th', null, label), cell(s.query ? qv : '—'), cell(f ? fv : ''), chk && ok != null ? mark(ok) : h('td', null));
+    }
+    // a random port is a guess like the ID: shown once the resolver compares it
+    var portForged = !fa ? '' : p.entropy === 'idport' && !chk ? '?' : String(fa.dport);
+    var idForged = !fa ? '' : chk ? hex(fa.id) : '?';
+    // without a match the forged column shows one guess of the bundle, marked as an example
+    var eg = chk && !f.matched ? [h('span', { class: 'dp-note' }, t('eg')), ' '] : null;
+    var body = [
+      row('question', t('fQuestion'), data(q.name + ' ' + q.type, ''), fa && data(fa.name + ' ' + fa.type, ''), chk && chk.question),
+      row('from', t('fFrom'), data(q.dst, ''), fa && [data(fa.src, ''), ' ', h('span', { class: 'dp-note' }, t('spoofed'))], chk && chk.from),
+      row('port', t('fPort'), [data(q.sport, ''), ' ', h('span', { class: 'dp-note' }, t(p.entropy === 'idport' ? 'portRandom' : 'portFixed'))],
+        fa && [p.entropy === 'idport' ? eg : null, data(portForged, '')], chk && chk.port),
+      row('id', t('fId'), data(hex(q.id), ''), fa && [eg ? eg.map(function (x) { return typeof x === 'string' ? x : x.cloneNode(true); }) : null, data(idForged, ''), f.matched && chk ? [' ', h('span', { class: 'dp-note' }, '#' + f.winner)] : null], chk && chk.id)
+    ];
+    if (p.dnssec) body.push(h('tr', { class: ch('sig') }, h('th', null, t('fSig')), cell(s.query ? '—' : ''), cell(!f ? '' : s.check ? sigBadge(false) : '?'),
+      s.check && s.check.matched ? mark(false) : h('td', null)));
+    box.append(h('table', { class: 'dp-tab dp-q' },
+      h('colgroup', null, h('col', { class: 'dp-c1' }), h('col'), h('col'), h('col', { class: 'dp-c4' })),
+      h('thead', null, h('tr', null, h('th', null, t('colField')), h('th', null, t('colQuery')), h('th', null, f ? t.n('kForged', f.count, { v: grp(f.count) }) : t('colForged')), h('th', null, ''))),
+      h('tbody', null, body)));
+    if (f) box.append(h('p', { class: 'dp-foot dp-sub' }, t('guessOf', { k: grp(f.count), all: grp(s.entropy.ids * s.entropy.ports) })));
+    return box;
+  }
+
+  // ── odds card: both entropies side by side ──
+  function renderOdds(c) {
+    var s = c.state, p = c.params, k = p.forgedPerRace;
+    var cols = ['id', 'idport'];
+    var chosen = function (e) { return e === p.entropy ? { chosen: '' } : {}; };
+    var timeRow = c.n === 6 ? 'sd-changed' : null;
+    function line(label, fn, cls) {
+      return h('tr', { class: cls || null }, h('th', null, label), cols.map(function (e) { return h('td', { dataset: chosen(e), translate: 'no' }, fn(e)); }));
+    }
+    var box = h('section', { class: 'dp-box dp-oddsbox' }, h('h2', null, t('oddsTitle')));
+    box.append(h('table', { class: 'dp-tab dp-odds' },
+      h('colgroup', null, h('col', { class: 'dp-c1' }), h('col'), h('col')),
+      h('thead', null, h('tr', null, h('th', null, ''), cols.map(function (e) {
+        return h('th', { dataset: chosen(e) }, t(e === 'id' ? 'colIdOnly' : 'colIdPort'), e === p.entropy ? h('span', { class: 'dp-chosen' }, t('chosen')) : null);
+      }))),
+      h('tbody', null,
+        line(t('rowSpace'), function (e) { return grp(L.space(e)); }),
+        line(t('rowBits'), function (e) { var v = L.bits(e); return t('bitsVal', { v: (Number.isInteger(v) ? '' : '≈ ') + grp(v) }); }),
+        line(t.n('rowRace', k, { v: grp(k) }), function (e) { return prob(L.pRace(e, k)).replace(/ \(.*$/, ''); }, s.phase === 2 && c.n === 2 ? 'sd-changed' : null),
+        line(t('rowRaces'), function (e) { return grp(L.expectedRaces(e, k)); }),
+        line(t('rowTime', { ttl: sec(p.ttl) }), function (e) { return span(L.secondsToMatch(e, k, p.ttl)); }, timeRow))));
+    return box;
+  }
+
+  // ── cache ──
+  function renderCache(c) {
+    var s = c.state;
+    var box = h('section', { class: 'dp-box dp-cache' }, h('h2', null, t('cacheTitle')));
+    var changed = c.n > 0 && (s.changed.indexOf('cache') >= 0 || s.changed.indexOf('again') >= 0);
+    if (!s.cache) {
+      var none = s.phase >= 5 && s.rcode === 'SERVFAIL'; // the reply goes out at step 5
+      box.append(h('p', { class: 'dp-empty' + (changed && none ? ' sd-changed' : '') }, t(none ? 'cacheNone' : 'cacheEmpty')));
+      return box;
+    }
+    var e = s.cache;
+    var now = s.again ? s.again.now : 0;
+    var left = L.cacheLeft(e, now);
+    var ds = e.poisoned ? { poisoned: '' } : {};
+    box.append(h('div', { class: 'dp-row' + (changed ? ' sd-changed' + (c.dir === 'forward' && c.n === 5 ? ' sd-anim-in' : '') : ''), dataset: ds },
+      h('span', { class: 'dp-row-name' }, data(e.name + ' A', ''), h('span', { class: 'dp-tag' }, t(e.poisoned ? 'cachePoisoned' : 'cacheReal'))),
+      h('span', { class: 'dp-row-ttl' }, left > 0 ? t('cacheLeft', { left: sec(left), ttl: sec(e.ttl) }) : t('cacheExpired')),
+      h('span', { class: 'dp-row-data' }, data(e.addr, '')),
+      h('div', { class: 'dp-bar' }, h('span', { style: { width: (Math.round(left / e.ttl * 1000) / 10) + '%' } }))));
+    return box;
+  }
+
+  // ── captions ──
+  function andPort(s, port) {
+    return s.entropy.ports > 1 ? h('span', null, t.parts('andPort', { port: b(port) })) : '';
+  }
+  function caption(c) {
+    var s = c.state, p = c.params, n = c.n;
+    var pr = function () { return b(prob(s.p)); };
+    if (c.first) return rich('capStart', { name: b(L.QNAME) });
+    if (n === 1) {
+      return t.parts(p.entropy === 'idport' ? 'capQueryRandom' : 'capQueryFixed',
+        { server: b(L.HOSTS.A.name), id: b(hex(s.query.id)), port: b(s.query.sport), all: b(grp(s.entropy.ids * s.entropy.ports)) });
+    }
+    if (n === 2) return rich('capForged', { n: s.forged.count, v: b(grp(s.forged.count)), server: b(L.HOSTS.A.ip), p: pr() });
+    if (n === 3) {
+      if (!s.check.matched) return t.parts('capNoMatch', { id: b(hex(s.query.id)), andPort: andPort(s, s.query.sport), p: pr() });
+      var parts = s.check.valid === false
+        ? rich('capBogus', { w: s.forged.winner })
+        : t.parts('capMatch', { w: s.forged.winner, id: b(hex(s.query.id)), andPort: andPort(s, s.query.sport) });
+      parts.push(' ', t.parts(s.forged.lucky ? 'capLucky' : 'capHonest', { p: pr() }));
+      return parts;
+    }
+    if (n === 4) {
+      var took = s.log.filter(function (m) { return m.kind === 'answer'; })[0].took;
+      if (!took) return t.parts('capLate');
+      var out = t.parts('capTook');
+      if (p.dnssec) out.push(' ', t('capTookSig'));
+      return out;
+    }
+    if (n === 5) {
+      if (s.rcode === 'SERVFAIL') return t.parts('capServfail');
+      if (s.cache.poisoned) return rich('capReplyForged', { addr: b(s.cache.addr), ttl: b(sec(s.cache.ttl)) });
+      return t.parts('capReplyReal', { addr: b(s.cache.addr), ttl: b(sec(s.cache.ttl)) });
+    }
+    // n === 6: the same question later
+    if (!s.again.hit) return t.parts('capLaterMiss');
+    if (s.cache.poisoned) return t.parts('capLaterPoisoned', { left: b(sec(s.again.left)) });
+    return t.parts('capLaterHit', { left: b(sec(s.again.left)), ttl: b(sec(p.ttl)),
+      races: b(grp(L.expectedRaces('id', p.forgedPerRace))), races2: b(grp(L.expectedRaces('idport', p.forgedPerRace))),
+      time: b(span(L.secondsToMatch('id', p.forgedPerRace, p.ttl))), time2: b(span(L.secondsToMatch('idport', p.forgedPerRace, p.ttl))) });
+  }
+
+  Simdeck.mount({
+    steps: L.steps,
+    defaults: L.defaults,
+    initial: L.initial,
+    step: L.step,
+
+    params: [
+      { key: 'entropy', type: 'choice', label: t('entropy'), options: [['id', t('entId')], ['idport', t('entIdPort')]] },
+      { key: 'forgedPerRace', type: 'range', label: t('forgedPerRace'), min: 1, max: 1000, step: 1 },
+      { key: 'ttl', type: 'choice', label: t('ttl'), options: [[300, sec(300)], [3600, sec(3600)], [86400, sec(86400)]] },
+      { key: 'dnssec', type: 'toggle', label: t('dnssec') },
+      { key: 'lucky', type: 'toggle', label: t('lucky') },
+      { key: 'later', type: 'toggle', label: t('later') },
+      { key: 'seed', type: 'range', label: t('seed'), min: 1, max: 99 }
+    ],
+
+    presets: [
+      { id: 'id-only', label: t('presetIdOnly'), hint: t('presetIdOnlyHint'),
+        params: { entropy: 'id', forgedPerRace: 100, ttl: 3600, dnssec: false, lucky: false, later: false, seed: 7 } },
+      { id: 'random-port', label: t('presetRandomPort'), hint: t('presetRandomPortHint'),
+        params: { entropy: 'idport', forgedPerRace: 100, ttl: 3600, dnssec: false, lucky: false, later: false, seed: 7 } },
+      { id: 'ttl-limits-races', label: t('presetTtl'), hint: t('presetTtlHint'),
+        params: { entropy: 'id', forgedPerRace: 100, ttl: 3600, dnssec: false, lucky: false, later: true, seed: 7 } },
+      { id: 'dnssec-on', label: t('presetDnssec'), hint: t('presetDnssecHint'),
+        params: { entropy: 'id', forgedPerRace: 100, ttl: 3600, dnssec: true, lucky: true, later: false, seed: 7 } },
+      { id: 'forged-wins', label: t('presetForged'), hint: t('presetForgedHint'),
+        params: { entropy: 'id', forgedPerRace: 100, ttl: 3600, dnssec: false, lucky: true, later: true, seed: 7 } }
+    ],
+
+    legend: [
+      { shape: 'line', label: t('legendReal') },
+      { shape: 'dash', label: t('legendForged') },
+      { shape: 'sig', label: t('legendSig') },
+      { shape: 'hl', label: t('legendChanged') }
+    ],
+
+    render: function (c) {
+      var chart = renderChart(c);
+      c.stage.replaceChildren(h('div', { class: 'dp' }, chart, renderQuery(c), renderOdds(c), renderCache(c)));
+      chart.fit();
+    },
+
+    caption: caption
+  });
+})();
+</script>
+</body>
+</html>
