@@ -1,0 +1,514 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- win-dns-policies: DNS policies and zone scopes on Windows DNS servers. One zone, several zone scopes; ordered query
+     resolution policies pick the scope by the client's subnet, the first match by processing order wins, no match
+     answers from the default scope; each server has its own subnets, scopes and policies. Five phases per query, two
+     queries per preset. Kit view K4 (rule table, kit/ruletable.js, first-match mode) for the policies.
+     Model: sim.js; rules: SPEC.md; words: strings.js. -->
+<html lang="hr" data-sim="win-dns-policies">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNS pravila: različit odgovor po podmreži klijenta · simdeck</title>
+<meta name="description" content="Klijenti iz ureda, podružnice, VPN-a i interneta pitaju za isto ime: pravila po podmreži daju unutarnju ili javnu adresu, svaki poslužitelj svoja.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+<script src="../../kit/ruletable.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "win-dns-policies",
+  "title": {
+    "hr": "DNS pravila: različit odgovor po podmreži klijenta",
+    "en": "DNS policies: split-horizon answers by client subnet"
+  },
+  "concept": {
+    "hr": "Prvo pravilo po redoslijedu obrade bira opseg zone koji odgovara",
+    "en": "The first matching policy by processing order picks the zone scope that answers"
+  },
+  "summary": {
+    "hr": "Klijenti iz ureda, podružnice, VPN-a i interneta pitaju za isto ime: pravila po podmreži daju unutarnju ili javnu adresu, svaki poslužitelj svoja.",
+    "en": "Office, branch, VPN and internet clients ask for the same name: policies by client subnet give an internal or a public address, set on each server."
+  },
+  "tags": [
+    "dns"
+  ],
+  "class": "stepper",
+  "steps": 10
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="win-dns-policies"]; colours only from kit tokens.
+   Layout: left, the two servers (zone scopes, client subnets) over the policy table (K4) of the server asked; right,
+   the query's five phases and the answers. */
+[data-sim="win-dns-policies"] .dp {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: start;
+  gap: 1.2cqh 1cqw;
+  height: 100%;
+  padding: 1.2cqh 1cqw;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+[data-sim="win-dns-policies"] .dp-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); gap: 1cqw; min-height: 0; }
+[data-sim="win-dns-policies"] .dp-side { display: flex; flex-direction: column; gap: 1.2cqh; min-width: 0; }
+[data-sim="win-dns-policies"] .dp-side > .dp-trace { flex: 1 1 auto; }
+[data-sim="win-dns-policies"] .sd-presets { grid-template-columns: 1fr 1fr; }
+/* panel: the server and the ExternalNet policy side by side, the other controls across both columns */
+[data-sim="win-dns-policies"] [data-sd-controls] > .sd-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.3rem 0.8rem; align-items: end; }
+[data-sim="win-dns-policies"] [data-sd-controls] > .sd-group > :not(.sd-ctl),
+[data-sim="win-dns-policies"] [data-sd-controls] .sd-ctl:not([data-key="server"]):not([data-key="blockPolicy"]) { grid-column: 1 / -1; }
+/* Workaround: kit.css gives .sd-ctl display: flex, which beats the hidden attribute a param's visible() sets
+   (as in win-dhcp-policies; shared request in NOTES.md). */
+[data-sim="win-dns-policies"] .sd-ctl[hidden] { display: none; }
+[data-sim="win-dns-policies"] [translate="no"] { font-family: var(--mono); }
+[data-sim="win-dns-policies"] h2 { margin: 0 0 0.25rem; font-size: 1em; font-weight: 700; }
+[data-sim="win-dns-policies"] .dp-box { border: var(--line-w) solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 0.4rem 0.6rem 0.5rem; min-width: 0; }
+[data-sim="win-dns-policies"] .dp-muted { color: var(--muted); }
+[data-sim="win-dns-policies"] .dp-sm { font-size: var(--fs-sm); }
+[data-sim="win-dns-policies"] .dp-glyph { color: var(--sw, var(--ink)); }
+
+/* the servers */
+[data-sim="win-dns-policies"] .dp-srv { display: flex; flex-direction: column; gap: 0.35rem; }
+[data-sim="win-dns-policies"] .dp-srv[data-asked] { border-color: var(--ink); border-width: 0.2rem; }
+[data-sim="win-dns-policies"] .dp-srv-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.6rem; }
+[data-sim="win-dns-policies"] .dp-srv-h b { font-size: 1.1em; }
+[data-sim="win-dns-policies"] .dp-asked { padding: 0 0.4rem; border-radius: var(--radius-sm); background: var(--hl); color: var(--on-hl); font-weight: 700; font-size: var(--fs-sm); }
+[data-sim="win-dns-policies"] .dp-sub { font-size: var(--fs-sm); color: var(--muted); }
+[data-sim="win-dns-policies"] .dp-scopes { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+[data-sim="win-dns-policies"] .dp-scope { border: var(--line-w) solid var(--sw); border-radius: var(--radius-sm); background: var(--bg); padding: 0.05rem 0.4rem 0.1rem; font-size: var(--fs-sm); }
+[data-sim="win-dns-policies"] .dp-scope-h { display: flex; gap: 0.3rem; align-items: baseline; font-weight: 700; }
+[data-sim="win-dns-policies"] .dp-scope[data-answered] { border-width: 0.22rem; border-color: var(--ink); }
+[data-sim="win-dns-policies"] .dp-scope[data-answered] .dp-scope-h::after { content: '▶'; margin-left: auto; padding-left: 0.3rem; }
+[data-sim="win-dns-policies"] .dp-nets { display: flex; flex-wrap: wrap; gap: 0.3rem 0.4rem; margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); }
+[data-sim="win-dns-policies"] .dp-net { padding: 0 0.35rem; border: var(--line-w) solid var(--line); border-radius: 1rem; background: var(--bg); white-space: nowrap; }
+[data-sim="win-dns-policies"] .dp-net[data-in] { border: 0.18rem solid var(--ink); font-weight: 700; }
+[data-sim="win-dns-policies"] .dp-net[data-in]::before { content: '● '; }
+[data-sim="win-dns-policies"] .dp-note { font-size: var(--fs-sm); color: var(--muted); font-style: italic; }
+
+/* the policy table (K4) */
+[data-sim="win-dns-policies"] .dp .sd-rt { padding: 0.4rem 0.6rem 0.5rem; }
+[data-sim="win-dns-policies"] .dp .sd-rt-act { white-space: nowrap; }
+[data-sim="win-dns-policies"] .dp .sd-rt-mark .sd-rt-tag { display: inline-block; margin: 0 0 0 0.4rem; }
+[data-sim="win-dns-policies"] .dp-crit { display: inline-block; white-space: nowrap; }
+[data-sim="win-dns-policies"] .dp-polname { display: block; }
+[data-sim="win-dns-policies"] .dp-lvl { margin-left: 0.4rem; font-size: var(--fs-sm); font-weight: 400; color: var(--muted); }
+[data-sim="win-dns-policies"] .dp-join { margin: 0 0.35rem; color: var(--muted); }
+
+/* the phases of the query */
+[data-sim="win-dns-policies"] .dp-trace ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 0.25rem 0.5rem; align-items: baseline; }
+[data-sim="win-dns-policies"] .dp-trace li { display: contents; }
+[data-sim="win-dns-policies"] .dp-trace li > * { padding: 0.1rem 0; }
+[data-sim="win-dns-policies"] .dp-trace li[data-wait] > * { color: var(--muted); }
+[data-sim="win-dns-policies"] .dp-trace li[data-now] > * { background: var(--hl); color: var(--on-hl); }
+[data-sim="win-dns-policies"] .dp-trace li[data-now] > :first-child { box-shadow: -0.3rem 0 0 var(--hl); }
+[data-sim="win-dns-policies"] .dp-trace li[data-now] > :last-child { box-shadow: 0.3rem 0 0 var(--hl); }
+[data-sim="win-dns-policies"] .dp-num { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border: var(--line-w) solid currentColor; border-radius: 50%; font-weight: 700; font-size: var(--fs-sm); }
+[data-sim="win-dns-policies"] .dp-ph { font-weight: 700; white-space: nowrap; }
+[data-sim="win-dns-policies"] .dp-head { display: flex; flex-wrap: wrap; gap: 0.1rem 0.5rem; align-items: baseline; margin-bottom: 0.35rem; }
+
+/* answers: a chip per answer, its scope's colour and glyph; REFUSED and no answer dashed */
+[data-sim="win-dns-policies"] .dp-ans { display: inline-flex; align-items: baseline; gap: 0.3rem; padding: 0 0.4rem; border: 0.15rem solid var(--sw, var(--ink)); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); font-weight: 700; }
+[data-sim="win-dns-policies"] .dp-ans [translate="no"] { white-space: nowrap; }
+[data-sim="win-dns-policies"] .dp-ans[data-bad] { border-style: dashed; border-color: var(--danger); color: var(--danger); }
+[data-sim="win-dns-policies"] .dp-answers ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.45rem; }
+[data-sim="win-dns-policies"] .dp-answers li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.5rem; }
+[data-sim="win-dns-policies"] .dp-answers li[data-wait] { color: var(--muted); }
+
+/* legend swatch: the scope that answers */
+[data-sim="win-dns-policies"] .sd-swatch[data-shape="dp-scope"] { border: 0.2em solid var(--ink); background: var(--bg); border-radius: 0.15em; }
+
+/* Phone and portrait: one column, the stage grows with its content. */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="win-dns-policies"] .sd-presets { grid-template-columns: 1fr; }
+  [data-sim="win-dns-policies"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="win-dns-policies"] .dp { height: auto; grid-template-rows: none; padding: 0.4rem; gap: 0.7rem; }
+  [data-sim="win-dns-policies"] .dp-top { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
+  [data-sim="win-dns-policies"] .dp-side { gap: 0.7rem; }
+  [data-sim="win-dns-policies"] .dp-trace ol { grid-template-columns: auto minmax(0, 1fr); }
+  [data-sim="win-dns-policies"] .dp-trace .dp-num { display: none; }
+  [data-sim="win-dns-policies"] .dp-trace li > :first-child { display: none; }
+}
+</style>
+</head>
+<body>
+<!-- Text in the page comes from strings.js: [data-t] text, [data-t-html] markup, [data-t-label] aria-label. The kit fills
+     the title and subtitle (from #simdeck-meta), the back link, the "Ideja" summary and its own controls. -->
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">DNS pravila: različit odgovor po podmreži klijenta</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+
+  var PRESET_KEY = { 'split-brain': 'presetSplit', 'vpn-missing': 'presetVpn', 'order-wins': 'presetOrder',
+    'second-server': 'presetSecond', 'ignore-vs-deny': 'presetIgnore' };
+  var CLIENT_KEY = { office: 'cOffice', branch: 'cBranch', vpn: 'cVpn', internet: 'cInternet' };
+  var THEN_KEY = { none: 'thenNone', office: 'thenOffice', branch: 'thenBranch', vpn: 'thenVpn', internet: 'thenInternet',
+    vpnInInternal: 'thenVpnInInternal', swapOrder: 'thenSwapOrder', policyOnDns2: 'thenPolicyOnDns2', blockAction: 'thenBlockAction' };
+  /** Each zone scope's colour and glyph; the answer chips share them. */
+  var SCOPE = { default: { c: '1', g: '●' }, internal: { c: '2', g: '■' }, branch: { c: '3', g: '▲' } };
+  /** Action glyphs: ✓ ALLOW, ✕ DENY, ∅ IGNORE. */
+  var ACT = { ALLOW: '✓', DENY: '✕', IGNORE: '∅' };
+
+  /** Data (addresses, names of policies, subnets and scopes) is not language: the word check skips translate="no". */
+  function data(text, cls) { return h('span', { translate: 'no', class: cls || null }, String(text)); }
+  /** Parts of a string with *English term* turned into <em lang="en"> (the Croatian term rule). */
+  function rich(key, vars) {
+    var out = [];
+    t.parts(key, vars).forEach(function (p) {
+      var s = typeof p === 'string' ? p : p.nodeType === 3 ? p.textContent : null;
+      if (s === null) { out.push(p); return; }
+      s.split(/\*([^*]+)\*/).forEach(function (bit, i) { if (bit) out.push(i % 2 ? h('em', { lang: 'en' }, bit) : bit); });
+    });
+    return out;
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  /** "A", "A i B", "A, B i C" from nodes. */
+  function joined(items) {
+    var out = [];
+    items.forEach(function (it, i) { if (i) out.push(i === items.length - 1 ? t('and') : t('listSep')); out.push(it); });
+    return h('span', null, out);
+  }
+  function scopeStyle(name) { return SCOPE[name] || { c: '4', g: '◆' }; }
+  /** A scope's name: "default" is a word, the others are data. */
+  function scopeName(name) { return name === 'default' ? h('span', null, t('scopeDefault')) : data(name); }
+  function scopeTag(name) {
+    var st = scopeStyle(name);
+    return h('span', { class: 'dp-scope-tag', dataset: { c: st.c } }, h('span', { class: 'dp-glyph', 'aria-hidden': 'true' }, st.g), ' ', scopeName(name));
+  }
+
+  /** The run shown now: the current query, or the first one before step 1. */
+  function view(s) {
+    var q = s.cur.q >= 0 ? s.cur.q : 0;
+    var run = s.runs[q];
+    return { q: q, run: run, srv: L.serverOf(run), ph: run.trace.length, state: s };
+  }
+  function addrOf(a) { return a.records.length ? a.records[0].data : null; }
+  function answerChip(a) {
+    if (a.rcode === null) return h('span', { class: 'dp-ans', dataset: { bad: 'true' } }, '∅ ', t('ansNoReply'));
+    if (a.rcode !== 'NOERROR' || !a.records.length) return h('span', { class: 'dp-ans', dataset: { bad: 'true' } }, '✕ ', data(a.rcode));
+    var st = scopeStyle(a.scope);
+    return h('span', { class: 'dp-ans', dataset: { c: st.c } }, h('span', { class: 'dp-glyph', 'aria-hidden': 'true' }, st.g),
+      data('A ' + addrOf(a)), h('span', { class: 'dp-sm' }, '(', scopeName(a.scope), ')'));
+  }
+
+  // ── the servers ──
+  function serverCard(c, srv, v) {
+    var asked = srv.id === v.run.server;
+    var sent = asked && v.ph >= 1 ? v.run.trace[0] : null;
+    var answer = asked && v.ph >= 4 ? v.run.trace[3] : null;
+    var scopes = Object.keys(srv.scopes).map(function (name) {
+      var st = scopeStyle(name);
+      var hit = answer && answer.scope === name && answer.action === 'ALLOW';
+      return h('div', { class: 'dp-scope' + (hit && v.ph === 4 && c.n > 0 ? ' sd-changed' : ''), dataset: Object.assign({ c: st.c }, hit ? { answered: 'true' } : {}) },
+        h('div', { class: 'dp-scope-h' }, h('span', { class: 'dp-glyph', 'aria-hidden': 'true' }, st.g), scopeName(name)),
+        srv.scopes[name].map(function (r) { return h('div', null, data(r.name + ' ' + r.type + ' ' + r.data)); }));
+    });
+    var nets = srv.subnets.length ? h('ul', { class: 'dp-nets' }, srv.subnets.map(function (n) {
+      var inIt = sent && sent.subnets.indexOf(n.name) >= 0;
+      return h('li', { class: 'dp-net' + (inIt && v.ph === 1 && c.n > 0 ? ' sd-changed' : ''), dataset: inIt ? { in: 'true' } : {},
+        title: inIt ? t('contains') : null }, data(n.name + ' ' + n.cidr));
+    })) : h('div', { class: 'dp-note' }, t('noSubnets'));
+    return h('section', { class: 'dp-box dp-srv', dataset: asked ? { asked: 'true' } : {} },
+      h('div', { class: 'dp-srv-h' }, h('b', { translate: 'no' }, srv.id), data(srv.ip, 'dp-sm'),
+        h('span', { class: 'dp-sub' }, t.parts('zoneLine', { zone: data(L.ZONE) })), asked ? h('span', { class: 'dp-asked' }, '◀ ', t('asked')) : null),
+      h('div', { class: 'dp-sub' }, rich('scopesTitle')),
+      h('div', { class: 'dp-scopes' }, scopes),
+      h('div', { class: 'dp-sub' }, t('subnetsTitle')),
+      nets,
+      h('div', { class: 'dp-sub' }, t('policiesTitle')),
+      srv.policies.length ? h('ul', { class: 'dp-nets' }, srv.policies.map(function (p) {
+        return h('li', { class: 'dp-net' }, data(p.order + '. ' + p.name), ' ', h('span', { class: 'dp-lvl' }, t(p.level === 'server' ? 'lvlServer' : 'lvlZone')));
+      })) : h('div', { class: 'dp-note' }, t('noPolicies'), ' — ', t('notHere')));
+  }
+
+  // ── the policy table (K4) ──
+  function critNode(cr) {
+    return h('span', { class: 'dp-crit' }, h('span', null, t('crit_' + cr.type)), ' ', data(cr.op === 'NE' ? '≠' : '='), ' ', data(cr.values.join(', ')));
+  }
+  function actionNode(p) {
+    var bits = [h('span', { 'aria-hidden': 'true' }, ACT[p.action] + ' '), data(p.action)];
+    if (p.action === 'ALLOW') bits.push(' → ', scopeTag(p.scope || 'default'));
+    return h('span', null, bits);
+  }
+  /** In query 2: is this policy new or different from query 1's on the same server? */
+  function changedForQ2(v, p) {
+    if (v.q !== 1) return false;
+    var before = L.serverOf(Object.assign({}, v.state.runs[0], { server: v.run.server })).policies.filter(function (x) { return x.name === p.name; })[0];
+    return !before || JSON.stringify(before) !== JSON.stringify(p);
+  }
+  function policyTable(c, v) {
+    var srv = v.srv, tr = v.run.trace, ph = v.ph;
+    var idx = {};
+    srv.policies.forEach(function (p, i) { idx[p.name] = i; });
+    var rows = srv.policies.map(function (p) {
+      var crit = [];
+      p.criteria.forEach(function (cr, i) {
+        if (i) crit.push(h('span', { class: 'dp-join' }, t('cond_' + p.condition)));
+        crit.push(critNode(cr));
+      });
+      return {
+        no: h('span', null, data(p.order), h('span', { class: 'dp-lvl' }, t(p.level === 'server' ? 'lvlServer' : 'lvlZone'))),
+        tags: [data(p.name, 'dp-sm dp-polname')].concat(changedForQ2(v, p) ? [{ k: 'hl', text: t('tagChanged') }] : []),
+        cells: { crit: crit },
+        action: actionNode(p),
+        hit: null
+      };
+    });
+    var at = -1, read = [];
+    if (ph >= 2) read = read.concat(tr[1].rows);
+    if (ph >= 3) read = read.concat(tr[2].rows);
+    read.forEach(function (e) {
+      var row = rows[idx[e.name]];
+      row.hit = e.hit;
+      if (!e.hit) {
+        row.miss = ['crit'];
+        var sub = tr[0].subnets;
+        row.note = [{ k: 'muted', text: h('span', null, sub.length ? t.parts('noteIn', { list: data(sub.join(', ')) }) : t('noteInNone')) }];
+      }
+      at = Math.max(at, idx[e.name]);
+    });
+    var matched = ph >= 4 ? tr[3].by : null;
+    if (ph >= 4 && !matched) at = rows.length;
+    var changed = (ph === 2 && tr[1].rows.length > 0) || (ph === 3 && tr[2].rows.length > 0) || ph === 4;
+    return Simdeck.ruleTable({
+      dir: c.dir,
+      mode: 'first',
+      title: h('span', null, rich('rtTitle', { server: data(srv.id) })),
+      columns: [{ key: 'crit', label: t('colCrit'), wrap: true }],
+      actionLabel: t('colAction'),
+      markLabel: t('markQuery', { n: v.q + 1 }),
+      rows: rows,
+      implicit: { text: t('implicit'), action: h('span', null, '✓ ', scopeTag('default')) },
+      at: at,
+      subject: { mark: String(v.q + 1), c: 1 },
+      done: ph >= 4,
+      outcome: function (i) {
+        if (i === rows.length) return Simdeck.ruleTable.verdict(true, t('scopeDefault'));
+        var p = srv.policies[i];
+        if (p.action === 'DENY') return Simdeck.ruleTable.verdict(false, t('outDeny'));
+        if (p.action === 'IGNORE') return Simdeck.ruleTable.verdict(false, t('outIgnore'));
+        return h('span', { class: 'sd-rt-verdict', dataset: { ok: 'true' } }, '✓ ', scopeName(p.scope || 'default'));
+      },
+      words: { win: t('wWin'), skip: t('wSkip') },
+      changed: changed && c.n > 0
+    });
+  }
+
+  // ── the five phases of the query ──
+  function phaseText(v, i) {
+    var e = v.run.trace[i];
+    if (!e) return '';
+    switch (e.phase) {
+      case 'send': return h('span', null, h('div', null, data(L.NAME + ' A?')),
+        h('div', null, e.subnets.length ? t.parts('trIn', { list: data(e.subnets.join(', ')) }) : t('trInNone')));
+      case 'server':
+      case 'zone': {
+        if (e.skipped) return t('trSkipped');
+        if (!e.count) return t('trNoPolicies');
+        if (!e.match) return t('trNoMatch');
+        var r = e.rows[e.rows.length - 1];
+        return h('span', null, t.parts('trMatch', { order: String(r.order), pol: data(r.name) }));
+      }
+      case 'decide':
+        if (e.action === 'IGNORE') return h('span', null, data('∅ IGNORE'), ' → ', t('trDrop'));
+        if (e.action === 'DENY') return h('span', null, data('✕ DENY'), ' → ', t('trRefuse'));
+        if (!e.by) return h('span', null, t('trDefault'), ' → ', scopeTag('default'));
+        return h('span', null, data('✓ ALLOW'), ' → ', scopeTag(e.scope));
+      case 'answer': return answerChip(e);
+    }
+    return '';
+  }
+  function traceBox(c, v) {
+    var run = v.run;
+    var items = L.PHASES.map(function (name, i) {
+      var attrs = {};
+      if (i >= v.ph) attrs.wait = 'true';
+      if (i === v.ph - 1 && c.n > 0) attrs.now = 'true';
+      return h('li', { dataset: attrs }, h('span', null, h('span', { class: 'dp-num' }, String(i + 1))),
+        h('span', { class: 'dp-ph' }, t('ph_' + name)), h('span', null, phaseText(v, i)));
+    });
+    return h('section', { class: 'dp-box dp-trace' },
+      h('div', { class: 'dp-head' }, h('h2', null, t('traceTitle', { n: v.q + 1 })),
+        h('span', null, t(CLIENT_KEY[run.client])), data(run.ip + ' → ' + run.server)),
+      h('ol', null, items));
+  }
+  /** The second query changes nothing: the same client, server and configuration. */
+  function sameAsFirst(s, run) {
+    var a = s.runs[0];
+    return run.client === a.client && run.server === a.server && JSON.stringify(run.servers) === JSON.stringify(a.servers);
+  }
+  function answersBox(c) {
+    var s = c.state;
+    var items = s.runs.map(function (run, q) {
+      return h('li', { dataset: run.answer ? {} : { wait: 'true' } },
+        h('b', null, t('traceTitle', { n: q + 1 })),
+        h('span', { class: 'dp-sm' }, run.change ? t(THEN_KEY[run.change]) : h('span', null, t(CLIENT_KEY[run.client]), ' → ', data(run.server))),
+        q && sameAsFirst(s, run) ? h('span', { class: 'dp-muted dp-sm' }, '(', t('noChange'), ')') : null,
+        run.answer ? answerChip(run.answer) : h('span', { class: 'dp-muted' }, t('ansWaiting')));
+    });
+    return h('section', { class: 'dp-box dp-answers' }, h('h2', null, t('answersTitle')), h('ul', null, items));
+  }
+
+  // ── caption ──
+  function answerWords(a) {
+    if (a.rcode === null) return h('span', null, t('ansNoReply'));
+    if (a.rcode !== 'NOERROR' || !a.records.length) return data(a.rcode);
+    return h('b', { translate: 'no' }, addrOf(a));
+  }
+  /** Would the other server, with its own policies, have answered this query by a policy? (rule 7 caption) */
+  function otherAnswers(run, srv) {
+    var other = run.servers.filter(function (x) { return x.id !== srv.id; })[0];
+    if (!other || !other.policies.length) return false;
+    return !!L.resolve(other, Object.assign({}, run.query, { server: other.id, serverIp: other.ip }))[4].by;
+  }
+  function caption(c) {
+    var s = c.state;
+    var first = s.runs[0];
+    var client = t('cl_' + first.client);
+    if (s.cur.q < 0) {
+      var vars = { client: client, ip: data(first.ip), server: data(first.server), name: data(L.NAME) };
+      if (s.runs.length < 2) return t.parts('capStart1', vars);
+      vars.change = t(THEN_KEY[s.runs[1].change]);
+      return t.parts('capStart2', vars);
+    }
+    var v = view(s), run = v.run, srv = v.srv, tr = run.trace, e = tr[v.ph - 1];
+    var out = s.runs.length > 1 ? t.parts('capQ', { n: String(v.q + 1) }) : [];
+    var add = function (parts) { out = out.concat(parts); };
+    var who = cap(t('cl_' + run.client));
+    if (e.phase === 'send') {
+      add(t.parts('capSend', { client: who, ip: data(run.ip), name: data(L.NAME), server: data(run.server) }));
+      out.push(' ');
+      if (!srv.subnets.length) add(t.parts('capNoSubnets', { server: data(srv.id) }));
+      else if (!e.subnets.length) add(t.parts('capInNone', { server: data(srv.id), ip: data(run.ip) }));
+      else add(t.parts(e.subnets.length > 1 ? 'capInMany' : 'capIn', { list: joined(e.subnets.map(function (n) { return data(n); })) }));
+    } else if (e.phase === 'server') {
+      if (!e.count) add(t.parts('capServerNone', { server: data(srv.id) }));
+      else if (!e.match) add(t('capServerNo'));
+      else add(t.parts('capServerHit', { pol: data(e.match), order: String(e.rows[e.rows.length - 1].order) }));
+    } else if (e.phase === 'zone') {
+      if (e.skipped) add(t('capZoneSkipped'));
+      else if (!e.count) add(t.parts('capZoneNone', { server: data(srv.id), zone: data(L.ZONE) }));
+      else if (!e.match) add(t.parts('capZoneNo', { ip: data(run.ip) }));
+      else {
+        add(t.parts('capZoneHit', { pol: data(e.match), order: String(e.rows[e.rows.length - 1].order) }));
+        // rule 8: a later policy would have matched too
+        var later = srv.policies.filter(function (p) {
+          return p.level === 'zone' && p.order > e.rows[e.rows.length - 1].order && L.matchPolicy(p, srv, run.query).hit;
+        });
+        if (later.length) { out.push(' '); add(t.parts('capOrder', { other: data(later[0].name) })); }
+      }
+    } else if (e.phase === 'decide') {
+      if (e.action === 'IGNORE') add(t('capDecideIgnore'));
+      else if (e.action === 'DENY') add(t('capDecideDeny'));
+      else if (!e.by) add(rich('capDecideDefault'));
+      else add(rich('capDecideAllow', { scope: data(e.scope) }));
+    } else {
+      var a = e, addr = a.records.length ? h('b', { translate: 'no' }, addrOf(a)) : null;
+      var sub = tr[0].subnets;
+      if (a.rcode === null) add(rich('capAnsIgnore'));
+      else if (a.rcode === 'REFUSED') add(t('capAnsRefused'));
+      else if (a.rcode === 'NXDOMAIN') add(t.parts('capAnsNx', { scope: scopeName(a.scope) }));
+      else if (a.by) {
+        var pol = srv.policies.filter(function (p) { return p.name === a.by; })[0];
+        var named = [];
+        pol.criteria.forEach(function (cr) { if (cr.type === 'ClientSubnet' && cr.op === 'EQ') cr.values.forEach(function (n) { if (sub.indexOf(n) >= 0) named.push(n); }); });
+        if (named.length) add(rich('capAnsPolicy', { ip: data(run.ip), subnet: data(named[0]), scope: scopeName(a.scope), addr: addr }));
+        else add(rich('capDecideAllow', { scope: scopeName(a.scope) }));
+      } else if (!srv.policies.length && otherAnswers(run, srv)) add(t.parts('capAnsDns2', { server: data(srv.id), addr: addr }));
+      else if (sub.length) add(rich('capAnsUnnamed', { ip: data(run.ip), subnet: joined(sub.map(function (n) { return data(n); })), addr: addr }));
+      else add(t.parts('capAnsNone', { ip: data(run.ip), addr: addr }));
+      if (v.q === 1) {
+        var a0 = s.runs[0].answer;
+        out.push(' ');
+        if (a0.rcode === a.rcode && addrOf(a0) === addrOf(a)) add(t('capSame'));
+        else add(t.parts('capCompare', { a: answerWords(a0), b: answerWords(a) }));
+      }
+    }
+    return out;
+  }
+
+  Simdeck.mount({
+    steps: L.steps,
+    defaults: L.defaults,
+    initial: L.initial,
+    step: L.step,
+
+    params: [
+      { key: 'client', type: 'choice', label: t('client'),
+        options: [['office', t('cOffice')], ['branch', t('cBranch')], ['vpn', t('cVpn')], ['internet', t('cInternet')]] },
+      { key: 'server', type: 'choice', label: t('server'), options: [['DNS1', 'DNS1'], ['DNS2', 'DNS2']] },
+      { key: 'blockPolicy', type: 'select', label: t('blockPolicy'), options: [['off', t('blockOff')], ['IGNORE', 'IGNORE'], ['DENY', 'DENY']] },
+      { key: 'branchPolicy', type: 'toggle', label: t('branchPolicy') },
+      { key: 'swapOrder', type: 'toggle', label: t('swapOrder'), visible: function (p) { return p.branchPolicy; } },
+      { key: 'vpnInInternal', type: 'toggle', label: t('vpnInInternal') },
+      { key: 'policyOnDns2', type: 'toggle', label: t('policyOnDns2') },
+      { key: 'then', type: 'select', label: t('then'), resets: true,
+        options: L.THEN.map(function (k) { return [k, t(THEN_KEY[k])]; }) }
+    ],
+
+    presets: L.presets.map(function (pr) {
+      return { id: pr.id, label: t(PRESET_KEY[pr.id]), hint: t(PRESET_KEY[pr.id] + 'Hint'), params: pr.params };
+    }),
+
+    legend: [
+      { shape: 'rt-win', label: t('legWin') },
+      { shape: 'rt-no', label: t('legNo') },
+      { shape: 'rt-skip', label: t('legSkip') },
+      { shape: 'dp-scope', label: t('legScope') },
+      { shape: 'hl', label: t('legChanged') }
+    ],
+
+    render: function (c) {
+      var v = view(c.state);
+      c.stage.replaceChildren(h('div', { class: 'dp' },
+        h('div', { class: 'dp-top' }, v.run.servers.map(function (srv) { return serverCard(c, srv, v); }),
+          h('div', { class: 'dp-side' }, traceBox(c, v), answersBox(c))),
+        policyTable(c, v)));
+    },
+
+    caption: caption
+  });
+})();
+</script>
+</body>
+</html>
