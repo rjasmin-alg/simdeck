@@ -327,7 +327,7 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 
 <!-- status:begin (tools/catalogue/status.py) -->
 
-**Status, 2026-12-21** (the Status column after each ID; `python3 tools/catalogue/status.py` rewrites it): **442 of 498 entries are live**, 28 w3, 17 w3 · queued, 5 not adopted, 3 w3 · held, 2 w1 · held, 1 w3 · building.
+**Status, 2026-12-21** (the Status column after each ID; `python3 tools/catalogue/status.py` rewrites it): **444 of 498 entries are live**, 28 w3, 15 w3 · queued, 5 not adopted, 3 w3 · held, 2 w1 · held, 1 w3 · building.
 
 | Area | Entries | Live | To build (wave) |
 |---|---|---:|---|
@@ -346,7 +346,7 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 | §4.5.4 DHCP on Windows Server | 6 | 3 | 3 w3 · queued |
 | §4.5.5 IPAM | 5 | 3 | 2 w3 · queued |
 | §4.5.6 WSUS and updates | 7 | 5 | 2 w3 · queued |
-| §4.5.7 Files, identity and the rest | 18 | 15 | 1 w3 · building, 2 w3 · queued |
+| §4.5.7 Files, identity and the rest | 18 | 17 | 1 w3 · building |
 | §4.6 Storage, backup and disaster recovery | 24 | 22 | 2 w3 |
 | §4.7 High availability and distributed systems | 13 | 8 | 5 w3 |
 | §4.8 Performance and capacity | 10 | 7 | 3 w3 |
@@ -713,14 +713,14 @@ instead of repeating them.
 | `win-powershell-objects` | live | PowerShell pipes objects, bash pipes text | the same task in both pipelines | step each stage, inspect what flows | step | S | P2 | WIN1, UL | → §5.14 |  |
 | `win-firewall-profiles` | live in `lnx-firewalld-zones` | Windows Firewall profiles | domain/private/public profile selection by network | move a laptop between networks | step | S | P3 | WIN1 | → §5.16 |  |
 | `win-boot` | live in `lnx-boot-chain` | Windows boot chain | UEFI → Boot Manager → winload → kernel → smss → winlogon | step a boot; break the BCD | step | S | P2 | WIN1 | → §5.15 |  |
-| `win-services` | w3 · building | Services and dependencies | start types, dependencies, delayed start, recovery actions | configure services, boot, fail one | expl | S | P3 | WIN1 | → §5.15 |  |
+| `win-services` | live in `lnx-systemd-ordering` | Services and dependencies | start types, dependencies, delayed start, recovery actions | configure services, boot, fail one | expl | S | P3 | WIN1 | → §5.15 |  |
 | `win-registry` | live | The registry | hives, HKLM vs HKCU, where policy writes | browse hives, apply a policy, find the key | ref | S | P3 | WIN1 |  |  |
 | `win-vss` | live in `lnx-cow-filesystem` | Volume Shadow Copy | copy-on-write snapshots behind "Previous Versions" | write files, take shadows, restore | step | S | P2 | WIN1 | → §5.2 |  |
-| `win-smb-session` | w3 · queued | An SMB session | negotiate, session setup, tree connect, signing | connect with different SMB versions | step | S | P3 | WIN2 |  |  |
+| `win-smb-session` | w3 · building | An SMB session | negotiate, session setup, tree connect, signing | connect with different SMB versions | step | S | P3 | WIN2 |  |  |
 | `win-dfs` | live | DFS namespace and replication | referrals to the nearest target; DFS-R conflicts | open a share from two sites; edit on both | step | M | P3 | WIN2 |  |  |
 | `win-hyperv-checkpoints` | live in `backing-chains` | Hyper-V checkpoints | AVHDX chain, merge on delete | take checkpoints, delete the middle one | step | S | P3 | WIN2 | → §5.2 (`sto-backing-chains` preset) |  |
 | `win-failover-cluster` | live in `quorum-split-brain` | Failover cluster quorum | node majority, disk and file-share witness | fail nodes and the witness | step | S | P2 | WIN2 | → §5.7 (`ha-quorum-split-brain` preset) |  |
-| `win-storage-spaces` | w3 · queued | Storage Spaces | mirror vs parity, columns, how many disks you can lose | build a pool, fail disks | expl | S | P3 | WIN2 |  |  |
+| `win-storage-spaces` | live | Storage Spaces | mirror vs parity, columns, how many disks you can lose | build a pool, fail disks | expl | S | P3 | WIN2 |  |  |
 | `win-bitlocker-tpm` | live | BitLocker and the TPM | PCR measurements; what triggers the recovery key | change firmware/boot settings, reboot | step | S | P3 | WIN2, SEC |  |  |
 | `win-laps` | live | LAPS | unique rotated local admin passwords stop lateral movement | compromise one machine with and without LAPS | step | S | P3 | WIN2, SEC | → `sec-lateral-movement` |  |
 | `win-ntfs-mft` | live | NTFS MFT | MFT records, resident vs non-resident data, alternate data streams | create small and large files, add an ADS | ref | S | P3 | WIN2 |  |  |
