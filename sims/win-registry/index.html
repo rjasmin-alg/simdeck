@@ -1,0 +1,429 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- The registry: a two-pane explorer of one machine's registry. Left the root keys (HKCU a link to the user's hive,
+     HKCR a merged view), right the selected key's values and its hive, below the hive files on disk. A policy panel
+     (params) writes one setting as a machine or user policy; the view jumps to the key it wrote and the ladder shows
+     which value the application reads. A reference page: no steps. Model: sim.js; rules: SPEC.md. -->
+<html lang="hr" data-sim="win-registry">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registar: košnice, HKLM i HKCU · simdeck</title>
+<meta name="description" content="Registar: košnice na disku, HKLM za stroj, HKCU za korisnika i gdje piše grupno pravilo.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+
+<!-- #simdeck-meta placeholder, written from sim.json (docs/site-structure.md §2); the build replaces it. -->
+<script type="application/json" id="simdeck-meta">
+{"id":"win-registry","title":{"hr":"Registar: košnice, HKLM i HKCU","en":"The registry: hives, HKLM and HKCU"},"concept":{"hr":"Košnice na disku, HKLM za stroj, HKCU za korisnika i gdje piše grupno pravilo","en":"Hives on disk, HKLM for the machine, HKCU for the user, and where policy writes"},"summary":{"hr":"Pregledaj ključeve i vrijednosti, vidi u kojoj je datoteci košnice svaki ključ, primijeni grupno pravilo i pronađi ključ koji je upisalo.","en":"Browse keys and values, see which hive file holds each key, apply a Group Policy and find the key it wrote, and which value wins."},"tags":["windows-internals"],"class":"reference","entries":[{"preset":"machine-policy"},{"preset":"both"}]}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="win-registry"]; colours only from kit tokens. */
+[data-sim="win-registry"] .wr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0.6rem 0.9rem;
+  height: 100%;
+  padding: 0.5rem 0.8rem 0.6rem;
+}
+[data-sim="win-registry"] .wr-left { display: flex; flex-direction: column; gap: 0.6rem; min-height: 0; }
+[data-sim="win-registry"] .wr-pane { min-height: 0; border: var(--line-w) solid var(--line); border-radius: var(--radius); background: var(--panel); }
+[data-sim="win-registry"] .wr-pane h3 { margin: 0 0 0.3rem; font-size: var(--fs-sm); font-weight: 700; color: var(--muted); }
+
+/* Scope markers: machine hive solid, user hive striped, merged view half and half. */
+[data-sim="win-registry"] .wr-mk { flex: none; display: inline-block; width: 0.95em; height: 0.95em; border: 2px solid var(--ink); border-radius: 2px; vertical-align: -0.1em; }
+[data-sim="win-registry"] .wr-mk.is-machine { background: var(--c1); }
+[data-sim="win-registry"] .wr-mk.is-user { background-color: var(--c2); background-image: repeating-linear-gradient(45deg, transparent 0 0.18em, var(--panel) 0.18em 0.34em); }
+[data-sim="win-registry"] .wr-mk.is-merged { background: linear-gradient(135deg, var(--c1) 50%, var(--c2) 50%); }
+
+/* The tree. */
+[data-sim="win-registry"] .wr-tree { position: relative; flex: 1 1 auto; display: flex; flex-direction: column; padding: 0.4rem 0.5rem 0.3rem; overflow: auto; }
+[data-sim="win-registry"] .wr-rows { margin: 0; padding: 0; list-style: none; }
+[data-sim="win-registry"] .wr-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: 1.6rem;
+  margin: 0;
+  padding: 0.05rem 0.4rem 0.05rem calc(0.35rem + var(--d, 0) * 1.1rem);
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  line-height: 1.1;
+  text-align: left;
+  cursor: pointer;
+}
+[data-sim="win-registry"] .wr-row:hover { background: var(--bg); }
+[data-sim="win-registry"] .wr-row.is-policy { border-color: var(--c4); border-style: dashed; }
+[data-sim="win-registry"] .wr-row.sd-changed { background: var(--hl); color: var(--on-hl); }
+[data-sim="win-registry"] .wr-row.is-sel { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+[data-sim="win-registry"] .wr-row.is-sel.sd-changed { background: var(--hl); color: var(--on-hl); box-shadow: inset 0.35rem 0 0 var(--accent); }
+[data-sim="win-registry"] .wr-row.is-root { font-weight: 700; }
+[data-sim="win-registry"] .wr-tw { flex: none; width: 0.7rem; height: 0.7rem; position: relative; }
+[data-sim="win-registry"] .wr-tw.has::before { content: ''; position: absolute; left: 0.15rem; top: 0.05rem; border: 0.3rem solid transparent; border-left: 0.42rem solid currentColor; }
+[data-sim="win-registry"] .wr-tw.is-open::before { left: 0.02rem; top: 0.18rem; border: 0.3rem solid transparent; border-top: 0.42rem solid currentColor; }
+/* A key: a folder with a tab. */
+[data-sim="win-registry"] .wr-fold { flex: none; position: relative; width: 1.05rem; height: 0.75rem; margin-top: 0.2rem; border: 2px solid currentColor; border-radius: 0 2px 2px 2px; }
+[data-sim="win-registry"] .wr-fold::before { content: ''; position: absolute; left: -2px; top: -0.3rem; width: 0.5rem; height: 0.22rem; border: 2px solid currentColor; border-bottom: 0; border-radius: 2px 2px 0 0; }
+[data-sim="win-registry"] .wr-name { white-space: nowrap; }
+[data-sim="win-registry"] .wr-note { font-family: var(--sans); font-size: var(--fs-sm); font-weight: 400; white-space: nowrap; }
+[data-sim="win-registry"] .wr-note .wr-mono { font-family: var(--mono); }
+
+/* The right column: the key, its values, the ladder. */
+[data-sim="win-registry"] .wr-right { display: flex; flex-direction: column; gap: 0.6rem; min-height: 0; }
+[data-sim="win-registry"] .wr-key { flex: 1 1 auto; display: flex; flex-direction: column; gap: 0.45rem; padding: 0.6rem 0.9rem; overflow: auto; border-left: 0.4rem solid var(--accent); }
+[data-sim="win-registry"] .wr-key.is-empty { justify-content: center; align-items: center; color: var(--muted); border-style: dashed; border-left-color: var(--line); text-align: center; }
+[data-sim="win-registry"] .wr-path { margin: 0; font-family: var(--mono); font-size: 1.3rem; line-height: 1.2; overflow-wrap: anywhere; }
+[data-sim="win-registry"] .wr-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; font-size: var(--fs-sm); }
+[data-sim="win-registry"] .wr-chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.1rem 0.5rem; border: 2px solid var(--line); border-radius: 999px; }
+[data-sim="win-registry"] .wr-chip.is-policy { border-color: var(--c4); border-style: dashed; }
+[data-sim="win-registry"] .wr-chip.sd-changed { background: var(--hl); color: var(--on-hl); border-color: var(--ink); }
+[data-sim="win-registry"] .wr-mono { font-family: var(--mono); overflow-wrap: anywhere; }
+[data-sim="win-registry"] .wr-via { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
+[data-sim="win-registry"] .wr-via .wr-mono { color: var(--ink); }
+
+[data-sim="win-registry"] .wr-vals { width: 100%; border-collapse: collapse; font-size: 1rem; }
+[data-sim="win-registry"] .wr-vals th { padding: 0.15rem 0.5rem; border-bottom: var(--line-w) solid var(--line); color: var(--muted); font-size: var(--fs-sm); font-weight: 700; text-align: left; }
+[data-sim="win-registry"] .wr-vals td:first-child { white-space: nowrap; }
+[data-sim="win-registry"] .wr-vals td { padding: 0.25rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; font-family: var(--mono); overflow-wrap: anywhere; }
+[data-sim="win-registry"] .wr-vals tr.is-eff td { box-shadow: inset 0 3px 0 var(--ok), inset 0 -3px 0 var(--ok); font-weight: 700; }
+[data-sim="win-registry"] .wr-leaf { display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: 0.35rem; border: 2px solid var(--ink); border-radius: 50%; vertical-align: 0.05em; }
+[data-sim="win-registry"] .wr-type { display: inline-block; padding: 0 0.35rem; border: 2px solid var(--ink); border-radius: var(--radius-sm); font-size: var(--fs-sm); white-space: nowrap; }
+[data-sim="win-registry"] .wr-lab { font-family: var(--sans); font-size: var(--fs-sm); font-weight: 400; color: var(--muted); }
+[data-sim="win-registry"] .wr-eff { display: inline-flex; align-items: center; gap: 0.25rem; margin-left: 0.4rem; padding: 0 0.4rem; border: 2px solid var(--ok); border-radius: 999px; font-family: var(--sans); font-size: var(--fs-sm); font-weight: 700; color: var(--ink); white-space: nowrap; }
+[data-sim="win-registry"] .wr-novals { margin: 0; color: var(--muted); }
+
+[data-sim="win-registry"] .wr-twins { margin: 0; padding: 0.4rem 0.6rem; border: var(--line-w) dashed var(--line); border-radius: var(--radius-sm); }
+[data-sim="win-registry"] .wr-twins ul { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+[data-sim="win-registry"] .wr-twins li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.6rem; font-size: var(--fs-sm); }
+[data-sim="win-registry"] .wr-link { padding: 0; border: 0; border-bottom: 2px solid var(--accent); background: none; color: var(--ink); font: inherit; font-family: var(--mono); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+
+/* The ladder: what the application reads, in order. */
+[data-sim="win-registry"] .wr-ladder { flex: none; padding: 0.5rem 0.9rem 0.6rem; }
+[data-sim="win-registry"] .wr-ladder h3 { color: var(--ink); font-size: 1rem; }
+[data-sim="win-registry"] .wr-rungs { display: grid; gap: 0.3rem; margin: 0; padding: 0; list-style: none; counter-reset: rung; }
+[data-sim="win-registry"] .wr-rung { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); align-items: start; gap: 0.1rem 0.6rem; padding: 0.25rem 0.5rem; border: 2px solid var(--line); border-radius: var(--radius-sm); font-size: var(--fs-sm); counter-increment: rung; }
+[data-sim="win-registry"] .wr-rung::before { content: counter(rung); display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border: 2px solid var(--ink); border-radius: 50%; font-weight: 700; }
+[data-sim="win-registry"] .wr-rung.is-policy { border-style: dashed; border-color: var(--c4); }
+[data-sim="win-registry"] .wr-rung.is-eff { border: 3px solid var(--ok); border-style: solid; font-weight: 700; }
+[data-sim="win-registry"] .wr-rung.is-off { color: var(--muted); }
+[data-sim="win-registry"] .wr-rung-what { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+[data-sim="win-registry"] .wr-rung-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.5rem; }
+[data-sim="win-registry"] .wr-rung-head > b { min-width: 9.5rem; }
+[data-sim="win-registry"] .wr-result { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; margin: 0.4rem 0 0; font-size: 1.1rem; }
+[data-sim="win-registry"] .wr-result b { padding: 0.05rem 0.5rem; border: 3px solid var(--ok); border-radius: var(--radius-sm); }
+
+/* The disk strip: the hive files. */
+[data-sim="win-registry"] .wr-disk { flex: none; display: flex; flex-direction: column; gap: 0.3rem; padding: 0.4rem 0.6rem 0.5rem; }
+[data-sim="win-registry"] .wr-disk h3 { flex-basis: 100%; margin: 0; }
+[data-sim="win-registry"] .wr-group { display: flex; flex-direction: column; gap: 0.25rem; }
+[data-sim="win-registry"] .wr-dir { font-size: var(--fs-sm); color: var(--muted); }
+[data-sim="win-registry"] .wr-dir .wr-mono { color: var(--ink); }
+[data-sim="win-registry"] .wr-files { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0; padding: 0; list-style: none; }
+[data-sim="win-registry"] .wr-file { display: flex; align-items: center; gap: 0.35rem; padding: 0.1rem 0.4rem; border: 2px solid var(--line); border-radius: var(--radius-sm); font-size: var(--fs-sm); line-height: 1.15; }
+[data-sim="win-registry"] .wr-file .wr-mono { font-weight: 700; }
+[data-sim="win-registry"] .wr-file.is-current { border: 3px solid var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+[data-sim="win-registry"] .wr-file.sd-changed { background: var(--hl); color: var(--on-hl); border-color: var(--ink); }
+[data-sim="win-registry"] .wr-file.no-file { border-style: dashed; }
+
+/* Legend shapes of this page. */
+[data-sim="win-registry"] .sd-swatch[data-shape='wr-key'] { position: relative; margin-top: 0.3rem; height: 0.8em; border-radius: 0 3px 3px 3px; background: transparent; }
+[data-sim="win-registry"] .sd-swatch[data-shape='wr-key']::before { content: ''; position: absolute; left: -2px; top: -0.35rem; width: 50%; height: 0.25rem; border: 2px solid var(--ink); border-bottom: 0; border-radius: 3px 3px 0 0; }
+[data-sim="win-registry"] .sd-swatch[data-shape='wr-value'] { width: 0.75em; height: 0.75em; border-radius: 50%; background: transparent; }
+[data-sim="win-registry"] .sd-swatch[data-shape='wr-machine'] { background: var(--c1); }
+[data-sim="win-registry"] .sd-swatch[data-shape='wr-user'] { background-color: var(--c2); background-image: repeating-linear-gradient(45deg, transparent 0 0.18em, var(--panel) 0.18em 0.34em); }
+[data-sim="win-registry"] .sd-swatch[data-shape='wr-policy'] { background: transparent; border-style: dashed; border-color: var(--c4); }
+[data-sim="win-registry"] .sd-swatch[data-shape='wr-eff'] { background: transparent; border: 3px solid var(--ok); }
+
+/* A param hidden by its visible() (kit.css gives .sd-ctl display: flex, which beats [hidden]). */
+[data-sim="win-registry"] .sd-ctl[hidden] { display: none; }
+
+/* Phones and portrait screens: one column, the page scrolls. */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="win-registry"] .sd-stage { height: auto; container-type: inline-size; overflow: visible; }
+  [data-sim="win-registry"] .wr { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  [data-sim="win-registry"] .wr-tree, [data-sim="win-registry"] .wr-key { overflow: visible; }
+  [data-sim="win-registry"] .wr-row { flex-wrap: wrap; }
+  [data-sim="win-registry"] .wr-note { white-space: normal; flex-basis: 100%; padding-left: 1.5rem; }
+  [data-sim="win-registry"] .wr-chip { flex-wrap: wrap; border-radius: var(--radius-sm); }
+  [data-sim="win-registry"] .wr-vals, [data-sim="win-registry"] .wr-vals tbody,
+  [data-sim="win-registry"] .wr-vals tr, [data-sim="win-registry"] .wr-vals td { display: block; }
+  [data-sim="win-registry"] .wr-vals thead { display: none; }
+  [data-sim="win-registry"] .wr-vals tr { padding: 0.25rem 0; border-bottom: 1px solid var(--line); }
+  [data-sim="win-registry"] .wr-vals td { padding: 0.1rem 0.3rem; border: 0; }
+  [data-sim="win-registry"] .wr-rung-head > b { min-width: 0; }
+}
+</style>
+</head>
+<body>
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">Registar: košnice, HKLM i HKCU</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+
+  var ROOT_NAME = { HKCR: 'HKEY_CLASSES_ROOT', HKCU: 'HKEY_CURRENT_USER', HKLM: 'HKEY_LOCAL_MACHINE', HKU: 'HKEY_USERS' };
+  var SCOPE_WORD = { none: 'scNone', user: 'scUser', machine: 'scMachine', both: 'scBoth' };
+
+  function data(text, cls) { return h('span', { class: cls || 'wr-mono', translate: 'no' }, text); }
+  /** A key path that breaks after a backslash, not inside a name. */
+  function brk(path) {
+    var out = [];
+    String(path).split('\\').forEach(function (part, i) { if (i) out.push('\\', h('wbr')); out.push(part); });
+    return out;
+  }
+  function pathData(path) { return h('span', { class: 'wr-mono', translate: 'no' }, brk(path)); }
+  function marker(scope) { return scope ? h('span', { class: 'wr-mk is-' + scope, 'aria-hidden': 'true' }) : null; }
+  function noSteal(e) { e.preventDefault(); }
+
+  var sim;
+  function pick(path) { sim.set({ sel: path }, { preset: sim.preset }); } // a click keeps the active preset
+  function link(path, text) {
+    return h('button', { type: 'button', class: 'wr-link', translate: 'no', 'aria-label': t('readKey', { path: path }),
+      onmousedown: noSteal, onclick: function () { pick(path); } }, brk(text || path));
+  }
+
+  /** A hive root row (HKLM\SOFTWARE, HKU\<SID>) or a view root (HKCU, HKCR) carries its scope marker. */
+  function rowMarker(r) {
+    if (r.depth === 0) return r.path === 'HKCR' ? marker('merged') : r.path === 'HKCU' ? marker('user') : null;
+    if (r.depth === 1 && (r.path.indexOf('HKLM\\') === 0 || r.path.indexOf('HKU\\') === 0)) return marker(r.scope);
+    return null;
+  }
+
+  function rootNote(r, s) {
+    if (r.path === 'HKCR') return h('span', { class: 'wr-note' }, '(', t('rootHKCR'), ')');
+    if (r.path === 'HKCU') return h('span', { class: 'wr-note' }, '→ ', t('rootHKCU'), ' ', data('HKU\\' + s.sid));
+    return null;
+  }
+
+  function tree(s) {
+    return h('div', { class: 'wr-pane wr-tree' },
+      h('h3', null, t('treeTitle')),
+      h('ul', { class: 'wr-rows' }, s.rows.map(function (r) {
+        var cls = 'wr-row' + (r.depth === 0 ? ' is-root' : '') + (r.selected ? ' is-sel' : '') + (r.policy ? ' is-policy' : '') +
+          (r.written ? ' sd-changed' : '');
+        return h('li', null, h('button', {
+          type: 'button', class: cls, style: { '--d': String(r.depth) }, 'aria-pressed': r.selected ? 'true' : 'false',
+          'aria-expanded': r.hasKids ? String(r.open) : null, 'aria-label': t('keyLabel', { path: r.path }),
+          onmousedown: noSteal, onclick: function () { pick(r.path); }
+        },
+          h('span', { class: 'wr-tw' + (r.hasKids ? ' has' : '') + (r.open ? ' is-open' : '') }),
+          h('span', { class: 'wr-fold', 'aria-hidden': 'true' }),
+          h('span', { class: 'wr-name', translate: 'no' }, r.depth === 0 ? ROOT_NAME[r.path] : r.name),
+          rowMarker(r),
+          r.depth === 0 ? rootNote(r, s) : null));
+      })));
+  }
+
+  function dataCell(v) {
+    if (v.type === 'REG_DWORD') {
+      return [h('span', { class: 'wr-lab' }, t('hexLabel')), ' ', data(v.hex), ' ', h('span', { class: 'wr-lab' }, t('decLabel')), ' ', data(v.dec)];
+    }
+    return data(v.data === '' ? '""' : v.data);
+  }
+
+  function keyPane(s) {
+    var i = s.info;
+    if (!i) return h('div', { class: 'wr-pane wr-key is-empty' }, h('p', null, t('pickHint')));
+    var top = i.path.indexOf('\\') < 0;
+    var hiveChip = i.hive
+      ? h('span', { class: 'wr-chip' }, t('hiveLine', { hive: i.hive.id }), ' (', t('hive_' + i.hive.id), ') ',
+        i.hive.file ? data(i.hive.file) : h('span', null, t('inMemory')))
+      : (i.scope === 'merged' ? null : h('span', { class: 'wr-chip' }, t('rootNoHive')));
+    return h('div', { class: 'wr-pane wr-key' },
+      h('h2', { class: 'wr-path', translate: 'no' }, brk(i.path)),
+      h('div', { class: 'wr-chips' },
+        i.scope ? h('span', { class: 'wr-chip' }, marker(i.scope), t('scope_' + i.scope)) : null,
+        hiveChip,
+        i.policy ? h('span', { class: 'wr-chip is-policy' }, t('chipPolicy')) : null,
+        i.written ? h('span', { class: 'wr-chip sd-changed' }, t('chipWritten')) : null),
+      i.via === 'HKCU' || (i.via === 'HKCR' && !top)
+        ? h('p', { class: 'wr-via' }, t(i.via === 'HKCU' ? 'viaHKCU' : 'viaHKCR'), ' ', pathData(i.canonical)) : null,
+      i.values.length
+        ? h('table', { class: 'wr-vals' },
+          h('thead', null, h('tr', null, h('th', null, t('colName')), h('th', null, t('colType')), h('th', null, t('colData')))),
+          h('tbody', null, i.values.map(function (v) {
+            var eff = i.effective && v.name.toLowerCase() === i.effective.toLowerCase();
+            return h('tr', { class: eff ? 'is-eff' : '' },
+              h('td', null, h('span', { class: 'wr-leaf', 'aria-hidden': 'true' }), data(v.name, '')),
+              h('td', null, h('span', { class: 'wr-type', translate: 'no' }, v.type)),
+              h('td', null, dataCell(v), eff ? h('span', { class: 'wr-eff' }, '✓ ', t('effectiveWord')) : null));
+          })))
+        : (top ? null : h('p', { class: 'wr-novals' }, t('noValues'))),
+      i.twins.length ? h('div', { class: 'wr-twins' },
+        h('h3', null, t('twinsTitle'), ': ', data(i.twinName)),
+        h('ul', null, i.twins.map(function (w) {
+          return h('li', null, marker(w.scope), link(w.path), w.value ? data('= ' + w.value.data) : null,
+            w.hive ? h('span', { class: 'wr-lab' }, t('hiveLine', { hive: w.hive })) : null);
+        }))) : null);
+  }
+
+  function ladder(s) {
+    var dataOf = function (v) { return v.type === 'REG_DWORD' ? L.dwordOf(v.data).hex + ' (' + v.data + ')' : '"' + v.data + '"'; };
+    return h('div', { class: 'wr-pane wr-ladder' },
+      h('h3', null, t('ladderTitle'), ': ', t('set_' + s.setting)),
+      h('ol', { class: 'wr-rungs' }, s.ladder.map(function (r) {
+        var cls = 'wr-rung' + (r.rung !== 'plain' ? ' is-policy' : '') + (r.effective ? ' is-eff' : '') + (!r.value ? ' is-off' : '');
+        return h('li', { class: cls },
+          h('span', { class: 'wr-rung-what' },
+            h('span', { class: 'wr-rung-head' },
+              h('b', null, t('rung_' + r.rung)),
+              !r.exists ? h('span', null, t('rungNoScope')) : r.value
+                ? h('span', null, data(dataOf(r.value)), ' → ', t('m_' + r.m, { n: r.value.data })) : h('span', null, t('rungUnset')),
+              r.effective ? h('span', { class: 'wr-eff' }, '✓ ', t('effectiveWord')) : null),
+            r.exists ? h('span', null, r.value ? link(r.key, r.key + '\\' + r.name) : pathData(r.key + '\\' + r.name)) : null));
+      })),
+      h('p', { class: 'wr-result' }, t('resultLine'), ' ',
+        h('b', null, t('m_' + s.effective.m, { n: s.effective.value ? s.effective.value.data : '' })),
+        s.effective.from === 'default' ? h('span', null, '(', t('rung_default'), ')') : null));
+  }
+
+  function disk(s) {
+    var name = t('u_' + s.user);
+    function file(hv) {
+      var base = hv.file ? hv.file.slice(hv.file.lastIndexOf('\\') + 1) : hv.id;
+      return h('li', { class: 'wr-file' + (hv.current ? ' is-current' : '') + (hv.written ? ' sd-changed' : '') + (hv.file ? '' : ' no-file') },
+        data(base));
+    }
+    var machine = s.hives.filter(function (x) { return x.scope === 'machine'; });
+    var user = s.hives.filter(function (x) { return x.scope === 'user'; });
+    return h('div', { class: 'wr-pane wr-disk' },
+      h('h3', null, t('diskTitle')),
+      h('div', { class: 'wr-group' },
+        h('span', { class: 'wr-dir' }, marker('machine'), ' ', t('diskMachine'), ': ', data('C:\\Windows\\System32\\config\\')),
+        h('ul', { class: 'wr-files' }, machine.map(file))),
+      h('div', { class: 'wr-group' },
+        h('span', { class: 'wr-dir' }, marker('user'), ' ', t('diskUser', { user: name }), ': ', data(L.USERS[s.user].profile + '\\…')),
+        h('ul', { class: 'wr-files' }, user.map(file))));
+  }
+
+  sim = Simdeck.mount({
+    steps: L.steps,
+    defaults: L.defaults,
+    initial: L.initial,
+    step: L.step,
+
+    params: [
+      { key: 'user', type: 'choice', label: t('user'), hint: t('userHint'),
+        options: L.USER_IDS.map(function (u) { return [u, t('u_' + u)]; }) },
+      { key: 'policyScope', type: 'choice', label: t('policyScope'), hint: t('policyScopeHint'),
+        options: L.SCOPES.map(function (x) { return [x, t(SCOPE_WORD[x])]; }) },
+      { key: 'setting', type: 'select', label: t('setting'),
+        options: L.SETTING_IDS.map(function (x) { return [x, t('set_' + x)]; }) },
+      { key: 'showDisk', type: 'toggle', label: t('showDisk') },
+      { key: 'sel', type: 'select', label: t('sel'), options: [['', '']].concat(L.allPaths().map(function (p) { return [p, p]; })),
+        visible: function () { return false; } }
+    ],
+
+    presets: [
+      { id: 'tour', label: t('pTour'), params: { sel: L.ENV_HKLM }, hint: t('pTourHint') },
+      { id: 'machine-policy', label: t('pMachine'), params: { policyScope: 'machine' }, hint: t('pMachineHint') },
+      { id: 'user-policy', label: t('pUser'), params: { policyScope: 'user' }, hint: t('pUserHint') },
+      { id: 'both', label: t('pBoth'), params: { policyScope: 'both' }, hint: t('pBothHint') }
+    ],
+
+    legend: [
+      { shape: 'wr-key', label: t('legKey') },
+      { shape: 'wr-value', label: t('legValue') },
+      { shape: 'wr-machine', label: t('legMachine') },
+      { shape: 'wr-user', label: t('legUser') },
+      { shape: 'wr-policy', label: t('legPolicy') },
+      { shape: 'wr-eff', label: t('legEffective') },
+      { shape: 'hl', label: t('legChanged') }
+    ],
+
+    render: function (c) {
+      var s = c.state;
+      // The ladder answers "which value does the application read": shown once a policy is applied, or when the
+      // selected key is one of its rungs.
+      var showLadder = s.policyScope !== 'none' ||
+        !!s.info && s.ladder.some(function (r) { return r.canonical && r.canonical === s.info.canonical; });
+      c.stage.replaceChildren(h('div', { class: 'wr' },
+        h('div', { class: 'wr-left' }, tree(s), s.showDisk ? disk(s) : null),
+        h('div', { class: 'wr-right' }, keyPane(s), showLadder ? ladder(s) : null)));
+      var sel = c.stage.querySelector('.wr-row.is-sel');
+      var pane = c.stage.querySelector('.wr-tree');
+      if (sel && pane && pane.scrollHeight > pane.clientHeight) {
+        var li = sel.parentNode;
+        if (li.offsetTop + li.offsetHeight > pane.clientHeight) pane.scrollTop = li.offsetTop + li.offsetHeight - pane.clientHeight + 8;
+      }
+    },
+
+    caption: function (c) {
+      var s = c.state, i = s.info;
+      var who = t('u_' + s.user);
+      var parts = [];
+      if (s.lastPolicy && s.selected === s.lastPolicy.key) {
+        parts.push(t('capPolicy'), ' ');
+        if (s.written.length > 1) parts.push(t('capBothWins'));
+        else parts.push(t(s.lastPolicy.root === 'HKLM' ? 'capMachineAll' : 'capUserOnly', { user: who }));
+        return parts;
+      }
+      var userKey = L.SETTINGS[s.setting].user ? L.SETTINGS[s.setting].user.key : '';
+      if (!s.written.length && s.notTargeted && (!i || userKey.indexOf(i.path) === 0)) return t('capNotTargeted', { user: who });
+      if (!s.written.length && s.noMachine && !i) return t('capNoMachine');
+      if (!i) return t('capStart');
+      if (i.twinName === 'TEMP') return [t('capTour'), ' '].concat(t.parts('capTourHive', { path: pathData(i.path), hive: data(i.hive.id) }));
+      if (i.path === 'HKCU') return t.parts('capHKCU', { path: pathData(i.canonical) });
+      if (i.path === 'HKCR') return t('capHKCR');
+      if (i.via === 'HKCR') return t.parts(i.origin === 'user' ? 'capHKCRKey' : 'capHKCRMachine', { path: pathData(i.path), from: pathData(i.canonical) });
+      if (i.path === 'HKLM' || i.path === 'HKU') return t.parts('capRoot', { path: pathData(i.path) });
+      if (i.policy) return t.parts('capPolicyKey', { path: pathData(i.path) });
+      if (i.hive && !i.hive.file) return t.parts('capMemory', { path: pathData(i.path) });
+      return t.parts('capKey', { path: pathData(i.path), hive: data(i.hive.id), scope: t('scope_' + i.scope) });
+    }
+  });
+
+  // Changing the policy or the setting by hand clears the selection, so the view jumps to the key the policy wrote.
+  var last = { policyScope: sim.params.policyScope, setting: sim.params.setting };
+  sim.on(function (c) {
+    var p = c.params;
+    var moved = p.policyScope !== last.policyScope || p.setting !== last.setting;
+    last = { policyScope: p.policyScope, setting: p.setting };
+    if (moved && !c.preset && p.sel) sim.set({ sel: '' });
+  });
+})();
+</script>
+</body>
+</html>
