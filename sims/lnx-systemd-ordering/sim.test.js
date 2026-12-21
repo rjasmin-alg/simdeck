@@ -322,6 +322,205 @@ test('caption: a dependency-failed app is explained by the db caption, even when
   }
 });
 
+// ── win-services (preset task): Windows services on the same model (SPEC.md, Windows services) ──
+
+const { W_APP, W_DB, W_SRV, W_WKS, W_SPL } = logic;
+const W = (over) => logic.initial(P(Object.assign({ os: 'win' }, over)));
+const WP = (over) => P(Object.assign({ os: 'win' }, over));
+const ALL_WIN = [];
+for (const wApp of logic.START_TYPES) for (const wDb of logic.START_TYPES) for (const wDep of [false, true])
+  for (const wFault of logic.FAULTS) for (const wRecovery of Object.keys(logic.RECOVERY))
+    ALL_WIN.push({ wApp, wDb, wDep, wFault, wRecovery });
+
+test('W tie-break: services in the same slot are drawn in name order', () => {
+  const s = W(preset('win-manual-dep'));
+  assert.deepEqual(s.order, [W_DB, W_SRV, W_WKS, W_SPL, W_APP]);
+  assert.deepEqual([W_DB, W_SRV, W_WKS, W_SPL].map((id) => s.slots[id]), [1, 1, 1, 1]);
+  const d = W(preset('win-delayed'));
+  assert.deepEqual(d.order, [W_SRV, W_WKS, W_SPL, W_DB, W_APP]);
+});
+
+test('W1: start types: Automatic and delayed are pulled in by the boot; Manual and Disabled only by a dependent', () => {
+  const s = W({ wApp: 'auto', wDb: 'manual', wDep: false });
+  assert.equal(s.result[W_APP], 'active');
+  assert.equal(s.result[W_DB], 'none');
+  assert.equal(W({ wApp: 'manual', wDep: false }).result[W_APP], 'none');
+  assert.equal(W({ wApp: 'disabled', wDep: false }).result[W_APP], 'none');
+  assert.equal(W({ wApp: 'delayed', wDep: false }).result[W_APP], 'active');
+  assert.equal(W({ wDb: 'auto', wDep: false }).result[W_DB], 'active');
+  for (const id of [W_SRV, W_WKS, W_SPL]) assert.equal(s.result[id], 'active');
+  const g = logic.winGraph(WP({ wApp: 'delayed', wDb: 'disabled' }));
+  assert.deepEqual(g.units.find((u) => u.id === W_APP), { id: W_APP, type: 'service', wantedBy: 'SCM', enabled: true, delayed: true });
+  assert.deepEqual(g.units.find((u) => u.id === W_DB), { id: W_DB, type: 'service', wantedBy: 'SCM', disabled: true, fails: false });
+});
+
+test('W2: a dependency pulls in a Manual service and orders it first', () => {
+  const s = W(preset('win-manual-dep'));
+  assert.ok(s.txn.includes(W_DB));
+  assert.equal(s.slots[W_DB], 1);
+  assert.equal(s.slots[W_APP], 2);
+  assert.equal(s.result[W_DB], 'active');
+  assert.equal(s.result[W_APP], 'active');
+  assert.deepEqual(s.waits[W_APP], [W_DB]);
+});
+
+test('W2: without the dependency, AppSvc does not wait and a Manual DbSvc is not started', () => {
+  const s = W({ wDb: 'manual', wDep: false });
+  assert.equal(s.slots[W_APP], 1);
+  assert.equal(s.result[W_DB], 'none');
+  const a = W({ wDb: 'auto', wDep: false });
+  assert.deepEqual([a.slots[W_DB], a.slots[W_APP]], [1, 1]);
+});
+
+test('W3: a Disabled dependency never starts (1058) and the dependent does not start (1068)', () => {
+  const s = W(preset('win-disabled-dep'));
+  assert.equal(s.result[W_DB], 'disabled');
+  assert.equal(s.result[W_APP], 'dependency');
+  assert.deepEqual([s.slots[W_DB], s.slots[W_APP]], [1, 2]);
+  // Disabled wins over a start failure; a disabled unit nobody needs is simply not started
+  assert.equal(W({ wDb: 'disabled', wFault: 'start' }).result[W_DB], 'disabled');
+  assert.equal(W({ wDb: 'disabled', wDep: false }).result[W_DB], 'none');
+});
+
+test('W3: a dependency that fails to start stops the dependent too (no requirement without order)', () => {
+  const s = W(preset('win-contrast'));
+  assert.equal(s.result[W_DB], 'failed');
+  assert.equal(s.result[W_APP], 'dependency');
+  // the host's Requires= without After= on the same graph: app runs
+  const l = at(preset('requires-no-after'));
+  assert.equal(l.result[APP], 'active');
+});
+
+test('W3: a disabled unit blocks a generic Requires= + After= dependent like a failed one, and only then', () => {
+  const s = G([{ id: 'a', enabled: true, wantedBy: 'r' }, { id: 'b', disabled: true }, { id: 'c', enabled: true, wantedBy: 'r' }],
+    ['a requires b', 'a after b', 'c requires b']);
+  assert.equal(s.result.b, 'disabled');
+  assert.equal(s.result.a, 'dependency');
+  assert.equal(s.result.c, 'active');   // no ordering on b: rule 3's second half
+});
+
+test('W5: a delayed service starts in the delayed pass, after every other service of the boot', () => {
+  const s = W(preset('win-delayed'));
+  assert.equal(s.delayedFrom, 2);
+  assert.deepEqual([W_SRV, W_WKS, W_SPL].map((id) => s.slots[id]), [1, 1, 1]);
+  assert.equal(s.slots[W_DB], 2);   // only the delayed AppSvc needs it: it waits for the delayed pass too
+  assert.equal(s.slots[W_APP], 3);
+  const alone = W({ wApp: 'delayed', wDep: false });
+  assert.equal(alone.slots[W_APP], 2);
+  assert.equal(alone.delayedFrom, 2);
+});
+
+test('W5: a delayed service an automatic one depends on starts at once, with it', () => {
+  const s = W({ wApp: 'auto', wDb: 'delayed', wDep: true });
+  assert.deepEqual([s.slots[W_DB], s.slots[W_APP]], [1, 2]);
+  assert.equal(s.delayedFrom, null);
+  const both = W({ wApp: 'delayed', wDb: 'delayed', wDep: true });
+  assert.deepEqual([both.slots[W_DB], both.slots[W_APP], both.delayedFrom], [2, 3, 2]);
+});
+
+test('W5: the delayed pass starts after the latest early slot, not after slot 1', () => {
+  // a root that is not a unit, as in the Windows scene (the service manager's boot pass)
+  const s = logic.compute({ root: 'boot', edges: [{ from: 'a', to: 'b', kind: 'depends' }], units: [
+    { id: 'a', enabled: true, wantedBy: 'boot' }, { id: 'b' }, { id: 'd', enabled: true, wantedBy: 'boot', delayed: true }] });
+  assert.deepEqual([s.slots.b, s.slots.a, s.slots.boot], [1, 2, 1]);
+  assert.equal(s.delayedFrom, 3);
+  assert.equal(s.slots.d, 3);
+  assert.deepEqual(s.order, ['b', 'a', 'd']);   // the root is not drawn
+});
+
+test('W5: a graph with no delayed unit has no delayed pass (every lnx graph)', () => {
+  assert.equal(at({}).delayedFrom, null);
+  const s = G([{ id: 'a', enabled: true, wantedBy: 'r', delayed: false }], []);
+  assert.equal(s.delayedFrom, null);
+  assert.deepEqual(s.slots, { a: 1, r: 2 });
+});
+
+test('W6: recovery actions by failure count: first, second, then the subsequent action for every later crash', () => {
+  assert.deepEqual(logic.recover('active', 3, 'restart-twice'), { events: [{ n: 1, action: 'restart' }, { n: 2, action: 'restart' }, { n: 3, action: 'none' }], final: 'crashed' });
+  assert.deepEqual(logic.recover('active', 2, 'restart-twice'), { events: [{ n: 1, action: 'restart' }, { n: 2, action: 'restart' }], final: 'active' });
+  assert.deepEqual(logic.recover('active', 3, 'restart'), { events: [1, 2, 3].map((n) => ({ n, action: 'restart' })), final: 'active' });
+  assert.deepEqual(logic.recover('active', 0, 'restart-twice'), { events: [], final: 'active' });
+});
+
+test('W6: "take no action" leaves the service stopped, so it cannot crash again', () => {
+  assert.deepEqual(logic.recover('active', 3, 'none'), { events: [{ n: 1, action: 'none' }], final: 'crashed' });
+});
+
+test('W6: a service that is not running cannot crash', () => {
+  for (const boot of ['failed', 'disabled', 'dependency', 'none']) assert.deepEqual(logic.recover(boot, 3, 'restart'), { events: [], final: boot });
+  const s = W({ wDb: 'disabled', wFault: 'crash3' });
+  assert.deepEqual(s.recovery.events, []);
+  assert.equal(s.result[W_DB], 'disabled');
+});
+
+test('W7: a crash does not stop the services that depend on it', () => {
+  const s = W(preset('win-recovery'));
+  assert.equal(s.recovery.boot, 'active');
+  assert.equal(s.result[W_DB], 'crashed');
+  assert.equal(s.result[W_APP], 'active');
+  assert.equal(s.recovery.events.length, 3);
+});
+
+test('W: the page\'s Windows params never make a cycle; every state is JSON-safe', () => {
+  for (const over of ALL_WIN) {
+    const s = W(over);
+    assert.equal(s.cycle, false);
+    assert.deepEqual(JSON.parse(JSON.stringify(s)), s);
+  }
+});
+
+test('W presets: the task\'s expected numbers', () => {
+  const m = W(preset('win-manual-dep'));
+  assert.deepEqual([m.slots[W_DB], m.slots[W_APP], m.nSlots], [1, 2, 2]);
+  const d = W(preset('win-disabled-dep'));
+  assert.deepEqual([d.result[W_DB], d.result[W_APP]], ['disabled', 'dependency']);
+  const l = W(preset('win-delayed'));
+  assert.equal(l.slots[W_APP], l.nSlots);   // the last slot
+  const r = W(preset('win-recovery'));
+  assert.deepEqual(r.recovery.events.map((e) => e.action), ['restart', 'restart', 'none']);
+  const c = W(preset('win-contrast'));
+  assert.ok(c.slots[W_APP] > c.slots[W_DB]);   // waits, unlike requires-no-after
+  assert.equal(c.result[W_APP], 'dependency');
+  for (const x of logic.presets.filter((y) => y.id.startsWith('win-'))) assert.equal(x.params.os, 'win', x.id);
+  for (const x of logic.presets.filter((y) => !y.id.startsWith('win-'))) assert.equal(x.params.os, undefined, x.id);
+});
+
+test('W: the lnx flow is untouched by the Windows params', () => {
+  const base = at({});
+  assert.deepEqual(at({ wApp: 'disabled', wDb: 'delayed', wFault: 'crash3', wRecovery: 'none', wDep: false }), base);
+  assert.equal(base.recovery, undefined);
+});
+
+test('W caption keys: the task\'s two captions on their presets, and every branch', () => {
+  const k = (over) => logic.winCaptionKey(W(over), WP(over));
+  assert.deepEqual(k(preset('win-manual-dep')), { key: 'cWinManualDep', db: 1, app: 2 });
+  assert.deepEqual(k(preset('win-contrast')), { key: 'cWinDepFailed', db: 1, app: 2 });
+  assert.deepEqual(k(preset('win-disabled-dep')), { key: 'cWinDisabledDep', db: 1, app: 2 });
+  assert.deepEqual(k(preset('win-delayed')), { key: 'cWinDelayed', db: 2, app: 3 });
+  assert.deepEqual(k(preset('win-recovery')), { key: 'cWinGaveUp', n: 3 });
+  assert.deepEqual(k({ ...preset('win-recovery'), wFault: 'crash2' }), { key: 'cWinRestarted', n: 2 });
+  assert.deepEqual(k({ ...preset('win-recovery'), wRecovery: 'none' }), { key: 'cWinGaveUp', n: 1 });
+  // "AppSvc keeps running" only when it runs and depends on DbSvc
+  assert.deepEqual(k({ wApp: 'manual', wDb: 'auto', wFault: 'crash1', wRecovery: 'none' }), { key: 'cWinGaveUpAlone', n: 1 });
+  assert.deepEqual(k({ wDb: 'auto', wDep: false, wFault: 'crash3' }), { key: 'cWinGaveUpAlone', n: 3 });
+  assert.deepEqual(k({ wApp: 'delayed', wDb: 'auto' }), { key: 'cWinDelayedAuto', db: 1, app: 2 });
+  assert.deepEqual(k({ wDb: 'delayed' }), { key: 'cWinDelayedPulled', db: 1, app: 2 });
+  assert.deepEqual(k({ wDb: 'auto' }), { key: 'cWinOrdered', db: 1, app: 2 });
+  assert.deepEqual(k({ wDb: 'auto', wDep: false }), { key: 'cWinNoDep', db: 1, app: 1 });
+  assert.deepEqual(k({ wDb: 'auto', wDep: false, wFault: 'start' }), { key: 'cWinNoDepFailed', db: 1, app: 1 });
+  assert.deepEqual(k({ wDb: 'manual', wDep: false }), { key: 'cWinNoDepDbOff', app: 1 });
+  assert.deepEqual(k({ wApp: 'manual' }), { key: 'cWinAppManual' });
+  assert.deepEqual(k({ wApp: 'disabled' }), { key: 'cWinAppDisabled' });
+  assert.deepEqual(k({ wDb: 'disabled', wFault: 'crash1' }), { key: 'cWinDisabledDep', db: 1, app: 2, noCrash: true });
+});
+
+test('W caption keys: every combination of the page\'s Windows params gives a key in both tables', () => {
+  for (const over of ALL_WIN) {
+    const key = logic.winCaptionKey(W(over), WP(over)).key;
+    for (const lang of ['hr', 'en']) assert.ok(strings[lang][key], `${lang}.${key}`);
+  }
+});
+
 // ── generic checks every sim keeps ──
 
 test('state is JSON-safe, for every param combination and a cycle', () => {

@@ -33,7 +33,13 @@
       "ovisnost",
       "redoslijed pokretanja",
       "network-online.target",
-      "multi-user.target"
+      "multi-user.target",
+      "Windows usluge",
+      "DependOnService",
+      "način pokretanja",
+      "odgođeno pokretanje",
+      "radnje oporavka",
+      "upravitelj usluga"
     ],
     "en": [
       "systemd",
@@ -48,7 +54,13 @@
       "dependency",
       "start-up order",
       "network-online.target",
-      "multi-user.target"
+      "multi-user.target",
+      "Windows services",
+      "DependOnService",
+      "start type",
+      "delayed start",
+      "recovery actions",
+      "Service Control Manager"
     ]
   },
   "related": [
@@ -75,6 +87,39 @@
       "concept": {
         "hr": "db nije u transakciji, a app kreće bez njega",
         "en": "db isn't in the transaction, and app starts without it"
+      }
+    },
+    {
+      "preset": "win-manual-dep",
+      "title": {
+        "hr": "Windows: ručna usluga kao ovisnost",
+        "en": "Windows: a manual service as a dependency"
+      },
+      "concept": {
+        "hr": "Upravitelj usluga prvo pokreće ručnu uslugu o kojoj ovisi automatska",
+        "en": "The service manager first starts the manual service an automatic one depends on"
+      }
+    },
+    {
+      "preset": "win-delayed",
+      "title": {
+        "hr": "Windows: odgođeno pokretanje",
+        "en": "Windows: delayed start"
+      },
+      "concept": {
+        "hr": "Odgođena usluga kreće tek nakon svih automatskih",
+        "en": "A delayed service starts only after all the automatic ones"
+      }
+    },
+    {
+      "preset": "win-recovery",
+      "title": {
+        "hr": "Windows: radnje oporavka",
+        "en": "Windows: recovery actions"
+      },
+      "concept": {
+        "hr": "Dva puta ponovno pokreni, treći put ništa: usluga ostaje zaustavljena",
+        "en": "Restart twice, then take no action: the service stays stopped"
       }
     }
   ]

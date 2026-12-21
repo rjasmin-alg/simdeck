@@ -161,3 +161,128 @@ During the replay: `cReplay`, the slot and the units starting in it. Captions na
 `BindsTo=`, `PartOf=`, `Conflicts=`, `Requisite=`, socket activation, timers, `DefaultDependencies=no`, condition
 checks, stop jobs (the explanation says stopping runs in reverse order), restarts, `network.target` vs
 `network-online.target`, the real jobs behind `network-online.target`, `basic.target`/`sysinit.target`.
+
+## Windows services (preset task `win-services`)
+
+Task: `docs/tasks/w3/win-services.md` (catalogue `win-services`, §4.5.7, §5.15). One concept on the same graph and
+timeline: **start types, dependencies, delayed start, recovery actions**. The student sets the start types of
+`AppSvc` and `DbSvc`, the dependency between them and a fault of `DbSvc`, boots, and sees who starts when, who does not
+start and why, and what the recovery actions do over three crashes. Opt-in: param `os: 'win'` (the tabs over the graph,
+or a Windows preset); with `os: 'lnx'` (the default) every lnx result above is unchanged.
+
+### Sources
+
+- **[MS-ST]** Microsoft Learn, "sc.exe config" (`start= auto | demand | disabled | delayed-auto`) and the Services
+  console's start types: Automatic, Automatic (Delayed Start), Manual, Disabled; registry
+  `HKLM\SYSTEM\CurrentControlSet\Services\<name>\Start` 2 / 3 / 4 and `DelayedAutostart` = 1. *(check: titles and
+  values from memory, not read during this task.)*
+- **[MS-SCM]** Win32 "Service Control Manager", "Service Startup" (automatically started services, delayed
+  auto-start after the others, about 2 minutes; `DependOnService`: the SCM starts the services a service depends on
+  first). *(check)*
+- **[MS-ERR]** "System Error Codes": 1058 `ERROR_SERVICE_DISABLED` ("The service cannot be started, either because
+  it is disabled or because it has no enabled devices associated with it."), 1068
+  `ERROR_SERVICE_DEPENDENCY_FAIL` ("The dependency service or group failed to start."). *(check)*
+- **[MS-REC]** "sc.exe failure" and the Services console's Recovery tab: first failure, second failure, subsequent
+  failures → Take No Action / Restart the Service / Run a Program / Restart the Computer; "Reset fail count after N
+  days"; "Restart service after N minutes". *(check)*
+- **[UL10]** as above: *usluga*, *ovisnost*, *jedinica*; "upravitelj usluga" for the service manager.
+
+### Scene
+
+- **Graph:** `AppSvc` ("your service") and `DbSvc` ("its database") on top, `LanmanServer`, `LanmanWorkstation` and
+  `Spooler` (Automatic, depending on nothing shown) under them. Each card: the name, what the service does, its
+  start-type badge (A solid, A⏱ round, M dashed, D dotted and struck; letters R/O in Croatian) with the start type
+  written out, the registry values for `AppSvc` and `DbSvc` (`Start`, `DelayedAutostart`, `DependOnService`), `DbSvc`'s
+  recovery actions, and the state. A dependency is drawn as what it is: a requirement line labelled `DependOnService`
+  and an ordering arrow labelled "order". The service manager is the root and is not drawn.
+- **Timeline:** as the host, a lane per service; the first slot of the delayed pass is headed "slot n · +2 min"
+  with a double line; then one column per crash of `DbSvc` ("crash n"): a hatched box with ✗, and ↻ when the
+  recovery action restarted it. The replay (`P`) runs through the crash columns too.
+- **States:** running ●, failed to start ✗ (hatched), dependency failed (1068) ⊘ (dashed), disabled (1058) ⊗
+  (double border), stopped ○ (not started), crashed, stopped ✗.
+
+### Params
+
+| key | type | values | default |
+|---|---|---|---|
+| `os` | tabs over the graph | `lnx`, `win` | `lnx` |
+| `wApp` | select | `auto`, `delayed`, `manual`, `disabled` | `auto` |
+| `wDb` | select | same | `manual` |
+| `wDep` | toggle | `AppSvc` depends on `DbSvc` | on |
+| `wFault` | select | `none`, `start` (fails to start), `crash1` … `crash3` (crashes n times after starting) | `none` |
+| `wRecovery` | choice | `none` (no action ×3), `restart-twice` (restart, restart, no action), `restart` (×3) | `restart-twice` |
+
+### Rules
+
+- **W1. Start types** [MS-ST]. Automatic: the boot pass of the service manager starts it (the model's `enabled` +
+  `wantedBy` the root). Automatic (Delayed Start): the same, in the delayed pass (W5). Manual: started only when
+  something asks; here only a dependent service (no unit link from the root). Disabled: never started, not even when
+  a dependent asks (W3).
+- **W2. A dependency is requirement and order in one** [MS-SCM]: the host's `depends` edge (requirement + `After=`).
+  The service manager starts the services a service depends on first, even Manual ones, and starts the dependent only
+  after them. There is no requirement without order (the `win-contrast` preset against the host's
+  `requires-no-after`).
+- **W3. Failure travels to dependents** [MS-ERR]: a dependency that fails to start, or that is Disabled (it gets
+  1058), leaves the dependent unstarted with 1068 (`dependency`). Disabled wins over a start failure. A Disabled
+  service nobody depends on is just stopped. In `compute`, a unit with `disabled` in the transaction gets the state
+  `disabled` and blocks a `requires`/`depends` dependent ordered after it, as a failed unit does (rule 3).
+- **W4. Stopping** asks to stop the dependents first [derived; `net stop` behaviour *(check)*; a direct stop
+  request fails with 1051 `ERROR_DEPENDENT_SERVICES_RUNNING` while dependents run *(check)*]. In the explanation
+  only; the page does not stop services.
+- **W5. Delayed start** [MS-SCM]: units that only the root's link to a delayed unit reaches (the delayed unit and
+  what only it pulls in) start in the delayed pass, whose first slot is 1 + the latest slot of every other unit
+  (`delayedFrom`). A delayed service an early unit depends on is started at once, with it. "About 2 minutes" is a
+  label on the slot, not a time the model keeps *(check)*.
+- **W6. Recovery actions** [MS-REC]: a running service crashes n times (n = 1–3, `wFault`); crash k takes the action
+  for the first, second or subsequent failure (k ≥ 3). "Restart the Service" starts it again (after 1 minute);
+  "Take No Action" leaves it stopped (`crashed`), so later crashes cannot happen. The fail count resets after a set number of days
+  (here 1 day, longer than the demo, so it never resets; the console's default is 0 *(check)*). A start failure
+  (`wFault: start`) runs no recovery action: the actions fire on an unexpected termination, and on a stop with an
+  error only when "Enable actions for stops with errors" is set *(check)*. A service that is not running after the boot cannot crash (the
+  caption says so).
+- **W7. A crash does not stop the dependents.** The SCM runs the crashed service's recovery actions; it does not stop
+  or restart the services that depend on it *(check: derived from the SCM's documented behaviour, which describes
+  dependency handling only at start and stop; the task file says "third crash leaves AppSvc dependent stopped", see
+  NOTES.md)*.
+- **Tie-break:** services in the same slot are drawn in name order (host rule 6).
+
+### Expected numbers (pinned in `sim.test.js`)
+
+| preset | DbSvc | AppSvc | others | delayed pass | crashes | result |
+|---|---|---|---|---|---|---|
+| `win-manual-dep` | 1 | 2 | 1 | — | — | all running |
+| `win-disabled-dep` | 1 | 2 | 1 | — | — | DbSvc disabled (1058), AppSvc dependency failed (1068) |
+| `win-delayed` | 2 | 3 | 1 | from slot 2 | — | all running; AppSvc in the last slot |
+| `win-recovery` | 1 | 2 | 1 | — | restart, restart, no action | DbSvc crashed, stopped; AppSvc running (W7) |
+| `win-contrast` | 1 | 2 | 1 | — | — | DbSvc failed to start, AppSvc dependency failed (1068) |
+| `wDb: delayed`, AppSvc Automatic | 1 | 2 | 1 | none | — | DbSvc started at once for AppSvc (W5) |
+
+### Presets
+
+6. `win-manual-dep`: AppSvc Automatic, DbSvc Manual, dependency on, no fault (rule W2; misconception "Manual never
+   starts by itself").
+7. `win-disabled-dep`: DbSvc Disabled (W3; misconception "Disabled and Manual differ only at boot").
+8. `win-delayed`: AppSvc Automatic (Delayed Start), DbSvc Manual (W5).
+9. `win-recovery`: DbSvc crashes three times, recovery restart, restart, no action (W6, W7).
+10. `win-contrast` (the task's `contrast`): DbSvc Manual and fails to start: the graph of the host's
+    `requires-no-after`, but AppSvc waits and does not start (W2, W3; misconception "a dependency only orders").
+
+`sim.json` entries: `win-manual-dep`, `win-delayed`, `win-recovery`.
+
+### Captions (`winCaptionKey`)
+
+In order: a crash happened → `cWinRestarted` (last action restart) / `cWinGaveUp` (AppSvc runs and depends on
+DbSvc: it keeps running) / `cWinGaveUpAlone` (otherwise); AppSvc Disabled →
+`cWinAppDisabled`; AppSvc not started (Manual) → `cWinAppManual`; AppSvc dependency failed → `cWinDisabledDep` /
+`cWinDepFailed` (the task's second caption, with the slot); no dependency → `cWinNoDepDbOff` (DbSvc not started) /
+`cWinNoDepFailed` / `cWinNoDep`; AppSvc delayed → `cWinDelayedAuto` (DbSvc Automatic, running since the boot) /
+`cWinDelayed` (DbSvc started for it, just before it); DbSvc Manual → `cWinManualDep` (the task's first
+caption, with the slots); DbSvc delayed → `cWinDelayedPulled`; else `cWinOrdered`. When crashes were asked for but
+DbSvc is not running, the page adds `wNoCrash`. During the replay: `cReplay`, then `cReplayCrash` per crash column.
+
+### Out of scope
+
+Trigger-start services, service accounts and privileges, svchost grouping, load order groups, the real
+dependencies of `LanmanServer`, `LanmanWorkstation` and `Spooler`, Run a Program and Restart the Computer as actions
+(named in the explanation), stopping services (W4, explanation only), systemd `Restart=` (one line in the
+explanation).

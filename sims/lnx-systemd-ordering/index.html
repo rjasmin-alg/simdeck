@@ -43,6 +43,15 @@
     },
     {
       "preset": "after-only"
+    },
+    {
+      "preset": "win-manual-dep"
+    },
+    {
+      "preset": "win-delayed"
+    },
+    {
+      "preset": "win-recovery"
     }
   ]
 }
@@ -72,6 +81,15 @@
   background: var(--panel);
 }
 [data-sim="lnx-systemd-ordering"] .so-title { font-weight: 700; font-size: var(--fs-lg); line-height: 1.15; }
+[data-sim="lnx-systemd-ordering"] .so-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
+[data-sim="lnx-systemd-ordering"] .so-tabs { display: inline-flex; border: var(--line-w) solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+[data-sim="lnx-systemd-ordering"] .so-tab {
+  padding: 0.15rem 0.8rem; border: 0; background: var(--bg); color: var(--ink);
+  font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer;
+}
+[data-sim="lnx-systemd-ordering"] .so-tab + .so-tab { border-left: var(--line-w) solid var(--line); }
+[data-sim="lnx-systemd-ordering"] .so-tab[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+[data-sim="lnx-systemd-ordering"] .so-tab:focus-visible { outline: 4px solid var(--focus); outline-offset: -4px; }
 [data-sim="lnx-systemd-ordering"] code,
 [data-sim="lnx-systemd-ordering"] .so-mono { font-family: var(--mono); }
 
@@ -211,6 +229,54 @@
 [data-sim="lnx-systemd-ordering"] .sd-swatch[data-shape='so-st-none'] { border-color: var(--muted); border-style: dotted; }
 [data-sim="lnx-systemd-ordering"] .sd-swatch[data-shape='so-st-none']::after { content: '○'; color: var(--muted); }
 
+/* ── the Windows scene (preset task win-services) ── */
+[data-sim="lnx-systemd-ordering"] .sd-preset[hidden],
+[data-sim="lnx-systemd-ordering"] .sd-ctl[hidden] { display: none; }
+[data-sim="lnx-systemd-ordering"] .so.so-win { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+[data-sim="lnx-systemd-ordering"] .so-graph.so-win {
+  grid-template-columns: auto minmax(10rem, 1fr) auto;
+  grid-template-rows: auto minmax(2.5rem, 1fr) auto;
+  grid-template-areas: "app . db" ". . ." "row row row";
+}
+[data-sim="lnx-systemd-ordering"] .so-win .so-card { max-width: 17rem; }
+[data-sim="lnx-systemd-ordering"] .so-row { grid-area: row; display: flex; justify-content: space-between; align-items: end; gap: 0.6rem; width: 100%; }
+[data-sim="lnx-systemd-ordering"] .so-start { display: flex; align-items: center; gap: 0.4rem; font-size: var(--fs-sm); font-weight: 700; }
+/* start-type badges: a letter in a shape (Automatic solid, delayed solid with a clock, Manual dashed, Disabled struck) */
+[data-sim="lnx-systemd-ordering"] .so-badge {
+  display: inline-grid; place-items: center;
+  min-width: 1.6em; padding: 0 0.2em;
+  border: 0.16rem solid var(--ink);
+  border-radius: 0.35rem;
+  font-family: var(--mono); font-weight: 700; line-height: 1.3;
+}
+[data-sim="lnx-systemd-ordering"] .so-badge[data-start="auto"],
+[data-sim="lnx-systemd-ordering"] .so-badge[data-start="delayed"] { background: var(--ink); color: var(--bg); }
+[data-sim="lnx-systemd-ordering"] .so-badge[data-start="delayed"] { border-radius: 1em; }
+[data-sim="lnx-systemd-ordering"] .so-badge[data-start="manual"] { border-style: dashed; }
+[data-sim="lnx-systemd-ordering"] .so-badge[data-start="disabled"] { border-style: dotted; text-decoration: line-through; text-decoration-thickness: 0.15em; }
+[data-sim="lnx-systemd-ordering"] [data-st="disabled"].so-card { border-color: var(--danger); border-style: double; border-width: 0.35rem; }
+[data-sim="lnx-systemd-ordering"] [data-st="crashed"].so-card { border-color: var(--danger); }
+[data-sim="lnx-systemd-ordering"] [data-st="disabled"] .so-sym,
+[data-sim="lnx-systemd-ordering"] [data-st="crashed"] .so-sym { color: var(--danger); }
+[data-sim="lnx-systemd-ordering"] .so-bar[data-st="disabled"] { border-color: var(--danger); border-style: double; border-width: 0.3rem; }
+[data-sim="lnx-systemd-ordering"] .so-bar[data-st="disabled"] .so-sym { color: var(--danger); }
+[data-sim="lnx-systemd-ordering"] .so-bar[data-st="crash"] { border-color: var(--danger); }
+[data-sim="lnx-systemd-ordering"] .so-bar[data-st="crash"] .so-sym { color: var(--danger); }
+[data-sim="lnx-systemd-ordering"] .so-bar .so-again { color: var(--ok); font-weight: 700; }
+[data-sim="lnx-systemd-ordering"] .so-res[data-st="crashed"] .so-sym,
+[data-sim="lnx-systemd-ordering"] .so-res[data-st="disabled"] .so-sym { color: var(--danger); }
+[data-sim="lnx-systemd-ordering"] .so-th.so-th-late { border-left: 0.25rem double var(--c1); }
+[data-sim="lnx-systemd-ordering"] .so-th.so-th-crash { color: var(--danger); }
+[data-sim="lnx-systemd-ordering"] .so-elabel.so-l-word { font-family: var(--sans); }
+[data-sim="lnx-systemd-ordering"] .sd-swatch[data-shape='so-badge'] { display: none; }
+[data-sim="lnx-systemd-ordering"] .so-badges { display: inline-flex; align-items: center; gap: 0.2rem; }
+[data-sim="lnx-systemd-ordering"] .so-reclist { margin: 0; padding: 0; list-style: none; }
+[data-sim="lnx-systemd-ordering"] .so-win .so-th { padding-inline: 0.15rem; }
+[data-sim="lnx-systemd-ordering"] .sd-swatch[data-shape='so-depends'] { width: 1.8em; height: 0.4rem; border: 0; border-radius: 0; background: var(--ink); overflow: visible; }
+[data-sim="lnx-systemd-ordering"] .sd-swatch[data-shape='so-depends']::after { content: '⏱'; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--c1); background: var(--bg); border-radius: 50%; font-weight: 700; line-height: 1; }
+[data-sim="lnx-systemd-ordering"] .sd-swatch[data-shape='so-st-dis'] { border-color: var(--danger); border-style: double; }
+[data-sim="lnx-systemd-ordering"] .sd-swatch[data-shape='so-st-dis']::after { content: '⊗'; color: var(--danger); }
+
 /* Phone and portrait: the stage grows with its content; the panels stack. */
 @media (max-width: 900px), (max-aspect-ratio: 1/1) {
   [data-sim="lnx-systemd-ordering"] .sd-stage { height: auto; container-type: inline-size; }
@@ -230,6 +296,12 @@
   [data-sim="lnx-systemd-ordering"] .so-bar { margin: 0 0.15rem; }
   [data-sim="lnx-systemd-ordering"] .so-res { padding-left: 0.3rem; }
   [data-sim="lnx-systemd-ordering"] .so-res .so-word { display: none; }
+  [data-sim="lnx-systemd-ordering"] .so.so-win { grid-template-columns: 1fr; }
+  [data-sim="lnx-systemd-ordering"] .so-graph.so-win { grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 0.9fr) minmax(0, 1fr); grid-template-rows: auto 5rem auto; }
+  [data-sim="lnx-systemd-ordering"] .so-elabel.so-l-dep { display: none; }   /* the legend names the dependency line */
+  [data-sim="lnx-systemd-ordering"] .so-row { gap: 0.3rem; }
+  [data-sim="lnx-systemd-ordering"] .so-card .so-startword,
+  [data-sim="lnx-systemd-ordering"] .so-card .so-rec { display: none; }
 }
 </style>
 </head>
@@ -275,10 +347,16 @@
   var t = Simdeck.useStrings(window.SimStrings);
   var SVGNS = 'http://www.w3.org/2000/svg';
 
-  var SYM = { active: '●', failed: '✗', dependency: '⊘', none: '○' };
-  var ST = { active: 'stActive', failed: 'stFailed', dependency: 'stDependency', none: 'stNone' };
+  var SYM = { active: '●', failed: '✗', dependency: '⊘', none: '○', disabled: '⊗', crashed: '✗' };
+  var ST_LNX = { active: 'stActive', failed: 'stFailed', dependency: 'stDependency', none: 'stNone' };
+  var ST_WIN = { active: 'stRunning', failed: 'stWFailed', dependency: 'stWDependency', none: 'stStopped', disabled: 'stWDisabled', crashed: 'stCrashed' };
+  var ST = ST_LNX;   // the words of the flow on the stage; render() switches it
   var AREA = {};
   AREA[L.MU] = 'mu'; AREA[L.APP] = 'app'; AREA[L.DB] = 'db'; AREA[L.NET] = 'net';
+  AREA[L.W_APP] = 'app'; AREA[L.W_DB] = 'db'; AREA[L.W_SRV] = 'srv'; AREA[L.W_WKS] = 'wks'; AREA[L.W_SPL] = 'spl';
+  function isWin(p) { return p.os === 'win'; }
+  /** Columns of the timeline: the boot slots, then one per crash (win-services' recovery). */
+  function total(s) { return s.nSlots + (s.recovery ? s.recovery.events.length : 0); }
 
   /** Text with `code` spans: the tables mark unit names and directives with backticks. */
   function coded(text) {
@@ -294,12 +372,18 @@
   function stateOf(s, id) {
     if (s.cycle && s.result[id] !== 'none') return 'cycle';
     if (shown != null && s.result[id] !== 'none' && s.slots[id] > shown) return 'wait';   // the replay has not got there
+    var r = s.recovery;
+    if (r && r.unit === id && r.events.length) {   // the crashed unit: its state at the column the replay shows
+      var j = (shown == null ? total(s) : shown) - s.nSlots;
+      if (j <= 0) return r.boot;
+      return r.events[j - 1].action === 'restart' ? 'active' : 'crashed';
+    }
     return s.result[id];
   }
   /** A unit name that may break after its dots and dashes (the phone's narrow cards and lanes). */
   function unitName(id) {
     var out = [];
-    String(id).split(/(?<=[.-])/).forEach(function (part, i) { if (i) out.push(h('wbr')); out.push(part); });
+    String(id).split(/(?<=[.-])|(?=[A-Z][a-z])/).forEach(function (part, i) { if (i) out.push(h('wbr')); out.push(part); });
     return out;
   }
 
@@ -309,12 +393,12 @@
   function replay(sim) {
     stopReplay();
     var s = sim.state;
-    if (s.cycle || !s.nSlots || Simdeck.reducedMotion()) { sim.render(); return; }
+    if (s.cycle || !total(s) || Simdeck.reducedMotion()) { sim.render(); return; }
     replayKey = JSON.stringify(sim.params);
     shown = 1;
     var tick = function () {
       if (shown == null) return;
-      if (shown >= s.nSlots) { stopReplay(); sim.render(); return; }
+      if (shown >= total(s)) { stopReplay(); sim.render(); return; }
       shown++;
       sim.render();
       replayTimer = window.setTimeout(tick, 1100);
@@ -340,7 +424,39 @@
     return h('pre', { class: 'so-file', translate: 'no' }, lines);
   }
 
+  // ── the Windows cards (win-services): start-type badge, registry values, DbSvc's recovery actions ──
+  var BADGE = { auto: 'badgeAuto', delayed: 'badgeDelayed', manual: 'badgeManual', disabled: 'badgeDisabled' };
+  var START = { auto: 'startAuto', delayed: 'startDelayed', manual: 'startManual', disabled: 'startDisabled' };
+  var SUB = {};
+  SUB[L.W_APP] = 'wSubApp'; SUB[L.W_DB] = 'wSubDb'; SUB[L.W_SRV] = 'wSubSrv'; SUB[L.W_WKS] = 'wSubWks'; SUB[L.W_SPL] = 'wSubSpl';
+  var REG_START = { auto: 2, delayed: 2, manual: 3, disabled: 4 };
+  function badge(type) { return h('span', { class: 'so-badge', dataset: { start: type }, 'aria-hidden': 'true' }, t(BADGE[type])); }
+  function startType(p, id) { return id === L.W_APP ? p.wApp : id === L.W_DB ? p.wDb : 'auto'; }
+  function regFile(p, id) {
+    var type = startType(p, id), lines = ['Start = ' + REG_START[type]];
+    if (type === 'delayed') lines.push('DelayedAutostart = 1');
+    if (id === L.W_APP && p.wDep) lines.push('DependOnService = ' + L.W_DB);
+    return h('pre', { class: 'so-file', translate: 'no' }, lines.join('\n'));
+  }
+  function winCard(s, p, id, chg) {
+    var st = stateOf(s, id), type = startType(p, id);
+    var u = s.units.filter(function (x) { return x.id === id; })[0];
+    var kids = [h('div', { class: 'so-name', translate: 'no' }, unitName(id)), h('div', { class: 'so-sub' }, t(SUB[id])),
+      h('div', { class: 'so-start' }, badge(type), h('span', { class: 'so-startword' }, t(START[type])))];
+    if (id === L.W_APP || id === L.W_DB) kids.push(regFile(p, id));
+    if (id === L.W_DB) {
+      var a = L.RECOVERY[p.wRecovery].map(function (x) { return t(x === 'restart' ? 'actRestart' : 'actNone'); });
+      kids.push(h('div', { class: 'so-sub so-rec' }, t('wRecHead'),
+        h('ol', { class: 'so-reclist' }, a.map(function (x, i) { return h('li', null, t(i < 2 ? 'wRecN' : 'wRecLater', { n: i + 1, a: x })); }))));
+      if (u.fails && !u.disabled && s.txn.indexOf(id) >= 0) kids.push(h('div', { class: 'so-sub' }, t('willFail')));
+    }
+    if (st === 'wait') kids.push(h('div', { class: 'so-state' }, t('waiting')));
+    else if (st !== 'cycle') kids.push(h('div', { class: 'so-state' }, h('span', { class: 'so-sym', 'aria-hidden': 'true' }, SYM[st]), h('span', { class: 'so-word' }, t(ST[st]))));
+    return h('div', { class: 'so-card' + (chg ? ' sd-changed' : ''), dataset: { area: AREA[id], st: st, id: id } }, kids);
+  }
+
   function card(s, p, id, chg) {
+    if (isWin(p)) return winCard(s, p, id, chg);
     var st = stateOf(s, id);
     var u = s.units.filter(function (x) { return x.id === id; })[0];
     var kids = [h('div', { class: 'so-name', translate: 'no' }, unitName(id))];
@@ -383,7 +499,7 @@
     var drawn = [];
     s.edges.forEach(function (e) {
       if (e.kind !== 'depends') drawn.push(e);
-      else drawn.push({ from: e.from, to: e.to, kind: 'requires', via: e.via }, { from: e.from, to: e.to, kind: 'after', via: e.via });
+      else drawn.push({ from: e.from, to: e.to, kind: 'requires', via: e.via, dep: true }, { from: e.from, to: e.to, kind: 'after', via: e.via, dep: true });
     });
     drawn.forEach(function (e) {
       var key = [e.from, e.to].sort().join('|');
@@ -428,13 +544,15 @@
           g.append(clock);
           labels.push(tag(labelAt, off, e.via === 'target'
             ? h('span', { class: 'so-elabel so-l-auto', style: { left: labelAt.x + 'px', top: labelAt.y + 'px' } }, h('code', { translate: 'no' }, 'After='), ' ' + t('auto'))
-            : h('span', { class: 'so-elabel so-l-ord', translate: 'no', style: { left: labelAt.x + 'px', top: labelAt.y + 'px' } }, e.kind === 'after' ? 'After=' : 'Before=')));
+            : e.dep   // a Windows dependency's ordering half: a word, not a directive
+              ? h('span', { class: 'so-elabel so-l-ord so-l-word so-l-dep', style: { left: labelAt.x + 'px', top: labelAt.y + 'px' } }, t('wOrderLabel'))
+              : h('span', { class: 'so-elabel so-l-ord', translate: 'no', style: { left: labelAt.x + 'px', top: labelAt.y + 'px' } }, e.kind === 'after' ? 'After=' : 'Before=')));
         } else {
           g.append(svg('line', { x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y, class: 'so-req so-' + (e.kind === 'wants' ? 'wants' : 'requires') }));
           var tip = { x: p1.x - d.x * 0.2 * u, y: p1.y - d.y * 0.2 * u }, back = { x: tip.x - d.x * 0.8 * u, y: tip.y - d.y * 0.8 * u };
           g.append(svg('polyline', { class: 'so-chev', points: [back.x + d.y * 0.6 * u, back.y - d.x * 0.6 * u, tip.x, tip.y, back.x - d.y * 0.6 * u, back.y + d.x * 0.6 * u].join(' ') }));
-          var text = e.via === 'install' ? 'WantedBy=' : e.kind === 'wants' ? 'Wants=' : 'Requires=';
-          labels.push(tag(labelAt, off, h('span', { class: 'so-elabel', translate: 'no', style: { left: labelAt.x + 'px', top: labelAt.y + 'px' } }, text)));
+          var text = e.dep ? 'DependOnService' : e.via === 'install' ? 'WantedBy=' : e.kind === 'wants' ? 'Wants=' : 'Requires=';
+          labels.push(tag(labelAt, off, h('span', { class: 'so-elabel' + (e.dep ? ' so-l-dep' : ''), translate: 'no', style: { left: labelAt.x + 'px', top: labelAt.y + 'px' } }, text)));
         }
         layer.append(g);
       });
@@ -452,16 +570,31 @@
     });
   }
 
+  /** systemd or Windows: two tabs that set the `os` param (a preset of the other flow does the same). */
+  function osTabs(p) {
+    var tab = function (os) {
+      var on = (p.os || 'lnx') === os;
+      return h('button', { type: 'button', class: 'so-tab', 'aria-pressed': String(on),
+        onclick: function () { if (!on && window.simdeck) window.simdeck.set({ os: os }); } }, t(os === 'win' ? 'osWin' : 'osLnx'));
+    };
+    return h('div', { class: 'so-tabs', role: 'group', 'aria-label': t('os') }, tab('lnx'), tab('win'));
+  }
+
   function graphPanel(s, p, chg) {
-    var g = h('div', { class: 'so-graph' }, [L.MU, L.APP, L.DB, L.NET].map(function (id) { return card(s, p, id, chg.indexOf(id) >= 0); }));
+    var win = isWin(p);
+    var ids = win ? [L.W_APP, L.W_DB, L.W_SRV, L.W_WKS, L.W_SPL] : [L.MU, L.APP, L.DB, L.NET];
+    var cards = ids.map(function (id) { return card(s, p, id, chg.indexOf(id) >= 0); });
+    // Windows: AppSvc and DbSvc on top, the three other automatic services in a row under them
+    var g = h('div', { class: 'so-graph' + (win ? ' so-win' : '') }, win ? cards.slice(0, 2).concat(h('div', { class: 'so-row' }, cards.slice(2))) : cards);
     var draw = function () { if (g.isConnected) drawEdges(g, s); };
     if (typeof ResizeObserver === 'function') {
       var ro = new ResizeObserver(function () { if (!g.isConnected) { ro.disconnect(); return; } draw(); });
       ro.observe(g);
     } else requestAnimationFrame(draw);
-    var out = unitFile(p);
+    var out = win ? regFile(p, L.W_APP) : unitFile(p);
     out.classList.add('so-file-out');
-    return h('div', { class: 'so-panel' }, h('div', { class: 'so-title' }, t('graphTitle')), g, out);
+    if (win) out.prepend(L.W_APP + '\n');
+    return h('div', { class: 'so-panel' }, h('div', { class: 'so-head' }, h('div', { class: 'so-title' }, t(win ? 'wGraphTitle' : 'graphTitle')), osTabs(p)), g, out);
   }
 
   // ── the timeline ──
@@ -472,29 +605,47 @@
         h('div', { class: 'so-banner' }, t('cycleBanner')),
         h('div', null, coded('`' + s.loop.join('`, `') + '`')));
     }
-    var n = s.nSlots, limit = shown == null ? n : shown;
-    var rows = [h('div', { class: 'so-th' }, t('lane'))];
-    for (var k = 1; k <= n; k++) rows.push(h('div', { class: 'so-th' + (shown === k ? ' so-now' : '') }, t('slot', { n: k })));
+    var n = s.nSlots, all = total(s), limit = shown == null ? all : shown;
+    var ev = s.recovery ? s.recovery.events : [];
+    var rows = [h('div', { class: 'so-th' }, t(s.recovery ? 'wLane' : 'lane'))];
+    for (var k = 1; k <= n; k++) {
+      var late = s.delayedFrom === k;   // the delayed pass starts here (win-services)
+      rows.push(h('div', { class: 'so-th' + (late ? ' so-th-late' : '') + (shown === k ? ' so-now' : '') }, t(late ? 'slotDelayed' : 'slot', { n: k })));
+    }
+    ev.forEach(function (x, j) { rows.push(h('div', { class: 'so-th so-th-crash' + (shown === n + j + 1 ? ' so-now' : '') }, t('crashCol', { n: x.n }))); });
     rows.push(h('div', { class: 'so-th so-th-res' }, t('result')));
     s.order.forEach(function (id) {
       var st = s.result[id], slot = s.slots[id];
+      var crashes = s.recovery && s.recovery.unit === id ? ev : [];
+      var boot = crashes.length ? s.recovery.boot : st;   // the state the boot left
       var c = chg.indexOf(id) >= 0 ? ' so-row-chg' : '';
       rows.push(h('div', { class: 'so-lane' + c, translate: 'no', dataset: { st: st } }, unitName(id)));
       for (var k = 1; k <= n; k++) {
-        var cell = h('div', { class: 'so-cell' + (st === 'active' && slot < k && k <= limit ? ' so-run' : '') });
+        var cell = h('div', { class: 'so-cell' + (boot === 'active' && slot < k && k <= limit ? ' so-run' : '') });
         if (slot === k && k <= limit) {
-          cell.append(h('div', { class: 'so-bar' + (st === 'failed' ? ' sd-hatch' : ''), dataset: { st: st }, 'aria-label': t('unitLabel', { unit: id, state: t(ST[st]) }) },
-            h('span', { class: 'so-sym', 'aria-hidden': 'true' }, SYM[st])));
+          cell.append(h('div', { class: 'so-bar' + (boot === 'failed' ? ' sd-hatch' : ''), dataset: { st: boot }, 'aria-label': t('unitLabel', { unit: id, state: t(ST[boot]) }) },
+            h('span', { class: 'so-sym', 'aria-hidden': 'true' }, SYM[boot])));
         }
         rows.push(cell);
       }
-      var known = st === 'none' || slot <= limit;
+      ev.forEach(function (x, j) {
+        var k = n + j + 1, mine = crashes[j];
+        var cell = h('div', { class: 'so-cell' + (k <= limit && (mine ? mine.action === 'restart' : boot === 'active') ? ' so-run' : '') });
+        if (mine && k <= limit) {
+          var again = mine.action === 'restart';
+          cell.append(h('div', { class: 'so-bar sd-hatch', dataset: { st: 'crash' }, 'aria-label': t('unitLabel', { unit: id, state: t(again ? 'restarted' : 'stCrashed') }) },
+            h('span', { class: 'so-sym', 'aria-hidden': 'true' }, '✗'), again ? h('span', { class: 'so-again', 'aria-hidden': 'true' }, '↻') : null));
+        }
+        rows.push(cell);
+      });
+      var known = st === 'none' || (crashes.length ? all : slot) <= limit;
       rows.push(h('div', { class: 'so-res', dataset: { st: known ? st : 'wait' } }, known
         ? [h('span', { class: 'so-sym', 'aria-hidden': 'true' }, SYM[st]), h('span', { class: 'so-word' }, t(ST[st]))]
         : h('span', null, t('waiting'))));
     });
     return h('div', { class: 'so-panel' }, h('div', { class: 'so-title' }, t('timeTitle')),
-      h('div', { class: 'so-tl', style: { '--slots': String(n) } }, rows));
+      h('div', { class: 'so-tl', style: { '--slots': String(all) } }, rows),
+      s.recovery ? h('div', { class: 'so-note' }, t('wNote')) : null);
   }
 
   // ── captions: the relation whose params changed last speaks (sim.js nextFocus, captionKey) ──
@@ -505,54 +656,99 @@
     var same = lastParams && JSON.stringify(lastParams) === key && lastPreset === c.preset;
     if (!same) {
       focus = L.nextFocus(focus, lastParams, c.params, c.preset, lastPreset);
-      chg = lastState ? L.changed(lastState, c.state) : [];
+      chg = lastState && lastParams.os === c.params.os ? L.changed(lastState, c.state) : [];   // not across flows
       lastParams = Object.assign({}, c.params);
       lastPreset = c.preset;
       lastState = c.state;
     }
   }
 
-  var labels = { 'network-online': 'presetNet', 'requires-no-after': 'presetReqNoAfter', 'requires-after': 'presetReqAfter', 'wants-after': 'presetWantsAfter', 'after-only': 'presetAfterOnly' };
+  var labels = { 'network-online': 'presetNet', 'requires-no-after': 'presetReqNoAfter', 'requires-after': 'presetReqAfter', 'wants-after': 'presetWantsAfter', 'after-only': 'presetAfterOnly',
+    'win-manual-dep': 'presetWinManual', 'win-disabled-dep': 'presetWinDisabled', 'win-delayed': 'presetWinDelayed', 'win-recovery': 'presetWinRecovery', 'win-contrast': 'presetWinContrast' };
+
+  /** The legend serves both flows: each item says which; render hides the other flow's items, presets and
+      explanation (the controls hide themselves through `visible`). */
+  var LEGEND = [
+    { shape: 'so-wants', label: t('legendWants'), flow: 'lnx' },
+    { shape: 'so-requires', label: t('legendRequires'), flow: 'lnx' },
+    { shape: 'so-after', label: t('legendAfter'), flow: 'lnx' },
+    { shape: 'so-depends', label: t('legendDepends'), flow: 'win' },
+    // the four start-type badges in one item; each card writes its start type out beside the badge
+    { shape: 'so-badge', label: h('span', { class: 'so-badges' }, badge('auto'), badge('delayed'), badge('manual'), badge('disabled'), ' ', t('legendStart')), flow: 'win' },
+    { shape: 'so-st-active', label: t('legendActive'), flow: 'lnx' },
+    { shape: 'so-st-failed', label: t('legendFailed'), flow: 'lnx' },
+    { shape: 'so-st-dep', label: t('legendDependency'), flow: 'lnx' },
+    { shape: 'so-st-none', label: t('legendNone'), flow: 'lnx' },
+    { shape: 'so-st-active', label: t('legendRunning'), flow: 'win' },
+    { shape: 'so-st-failed', label: t('legendWFailed'), flow: 'win' },
+    { shape: 'so-st-dep', label: t('legendWDependency'), flow: 'win' },
+    { shape: 'so-st-dis', label: t('legendWDisabled'), flow: 'win' },
+    { shape: 'so-st-none', label: t('legendStopped'), flow: 'win' },
+    { shape: 'hl', label: t('legendChanged') }
+  ];
+  var shownFlow = null;
+  function showFlow(flow, stage) {
+    ST = flow === 'win' ? ST_WIN : ST_LNX;
+    stage.setAttribute('aria-label', t(flow === 'win' ? 'wStage' : 'stage'));
+    var lis = document.querySelectorAll('[data-sd-legend] > li');
+    LEGEND.forEach(function (it, i) { if (lis[i]) lis[i].style.display = it.flow && it.flow !== flow ? 'none' : ''; });
+    var pbs = document.querySelectorAll('[data-sd-presets] .sd-preset');
+    L.presets.forEach(function (x, i) { if (pbs[i]) pbs[i].hidden = (x.params.os === 'win' ? 'win' : 'lnx') !== flow; });
+    if (shownFlow !== flow) {
+      var ex = document.querySelector('.sd-explain [data-t-html]');
+      if (ex) { ex.dataset.tHtml = flow === 'win' ? 'explainWin' : 'explain'; ex.innerHTML = t.html(ex.dataset.tHtml); }
+      shownFlow = flow;
+    }
+  }
+  function lnxP(p) { return !isWin(p); }
+  var startOptions = L.START_TYPES.map(function (x) { return [x, t(START[x])]; });
 
   Simdeck.mount({
     defaults: L.defaults,
     initial: L.initial,
 
     params: [
-      { key: 'appToDb', type: 'choice', label: t('appToDb'), options: [['none', t('optNone')], ['wants', t('optWants')], ['requires', t('optRequires')]] },
-      { key: 'appAfterDb', type: 'toggle', label: t('appAfterDb') },
-      { key: 'appToNet', type: 'choice', label: t('appToNet'), options: [['none', t('optNone')], ['wants', t('optWants')]] },
-      { key: 'appAfterNet', type: 'toggle', label: t('appAfterNet') },
-      { key: 'dbFails', type: 'toggle', label: t('dbFails') },
-      { key: 'dbEnabled', type: 'toggle', label: t('dbEnabled') },
+      // the flow: switched by the tabs over the graph (osTabs), not in the panel, which has no room for it
+      { key: 'os', type: 'choice', label: t('os'), visible: function () { return false; }, options: [['lnx', t('osLnx')], ['win', t('osWin')]] },
+      { key: 'appToDb', type: 'choice', label: t('appToDb'), visible: lnxP, options: [['none', t('optNone')], ['wants', t('optWants')], ['requires', t('optRequires')]] },
+      { key: 'appAfterDb', type: 'toggle', label: t('appAfterDb'), visible: lnxP },
+      { key: 'appToNet', type: 'choice', label: t('appToNet'), visible: lnxP, options: [['none', t('optNone')], ['wants', t('optWants')]] },
+      { key: 'appAfterNet', type: 'toggle', label: t('appAfterNet'), visible: lnxP },
+      { key: 'dbFails', type: 'toggle', label: t('dbFails'), visible: lnxP },
+      { key: 'dbEnabled', type: 'toggle', label: t('dbEnabled'), visible: lnxP },
+      // the Windows scene (win-services)
+      { key: 'wApp', type: 'select', label: t('wApp'), visible: isWin, options: startOptions },
+      { key: 'wDb', type: 'select', label: t('wDb'), visible: isWin, options: startOptions },
+      { key: 'wDep', type: 'toggle', label: t('wDep'), visible: isWin },
+      { key: 'wFault', type: 'select', label: t('wFault'), visible: isWin,
+        options: L.FAULTS.map(function (x) { var n = L.crashesOf({ wFault: x }); return [x, n ? t.n('faultCrash', n) : t(x === 'start' ? 'faultStart' : 'faultNone')]; }) },
+      { key: 'wRecovery', type: 'choice', label: t('wRecovery'), visible: isWin,
+        options: [['none', t('optRecNone')], ['restart-twice', t('optRecTwice')], ['restart', t('optRecAlways')]] },
       { type: 'button', label: t('boot'), hint: t('bootHint'), key: 'p', run: replay }
     ],
 
     presets: L.presets.map(function (x) { return { id: x.id, label: t(labels[x.id]), hint: t(labels[x.id] + 'Hint'), params: x.params }; }),
 
-    legend: [
-      { shape: 'so-wants', label: t('legendWants') },
-      { shape: 'so-requires', label: t('legendRequires') },
-      { shape: 'so-after', label: t('legendAfter') },
-      { shape: 'so-st-active', label: t('legendActive') },
-      { shape: 'so-st-failed', label: t('legendFailed') },
-      { shape: 'so-st-dep', label: t('legendDependency') },
-      { shape: 'so-st-none', label: t('legendNone') },
-      { shape: 'hl', label: t('legendChanged') }
-    ],
+    legend: LEGEND,
 
     render: function (c) {
       track(c);
-      c.stage.replaceChildren(h('div', { class: 'so' }, graphPanel(c.state, c.params, chg), timeline(c.state, chg)));
+      showFlow(isWin(c.params) ? 'win' : 'lnx', c.stage);
+      c.stage.replaceChildren(h('div', { class: 'so' + (isWin(c.params) ? ' so-win' : '') }, graphPanel(c.state, c.params, chg), timeline(c.state, chg)));
     },
 
     caption: function (c) {
       var s = c.state;
+      if (shown != null && shown > s.nSlots) {   // a crash column (win-services)
+        var x = s.recovery.events[shown - s.nSlots - 1];
+        return coded(t('cReplayCrash', { n: x.n, action: t(x.action === 'restart' ? 'actRestartLong' : 'actNoneLong') }));
+      }
       if (shown != null) {
         var ids = s.order.filter(function (id) { return s.slots[id] === shown; });
         return coded(t.n('cReplay', ids.length, { k: shown, total: s.nSlots, units: '`' + ids.join('`, `') + '`' }));
       }
-      var k = L.captionKey(s, c.params, focus);
+      var k = isWin(c.params) ? L.winCaptionKey(s, c.params) : L.captionKey(s, c.params, focus);
+      if (k.noCrash) return coded(t(k.key, k)).concat(' ', coded(t('wNoCrash')));
       var vars = Object.assign({}, k, { units: s.cycle ? '`' + s.loop.join('`, `') + '`' : '' });
       return coded(t(k.key, vars));
     }
