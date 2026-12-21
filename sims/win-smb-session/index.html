@@ -1,0 +1,453 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- win-smb-session: ana on PC07 connects to \\fs01\projects. TCP, Negotiate (the highest common dialect, or none),
+     Session Setup (the Kerberos AP exchange of win-kerberos, folded), signing settled, Tree Connect (per-share encryption
+     needs 3.x), a request on the tree, and with tamper a WRITE altered in transit. Drawn with kit view K1 (message
+     sequence chart, kit/sequence.js): two lanes and the "readable on the wire" column; beside it the "agreed so far"
+     panel (dialect matrix, feature chips, user, tree, what a tamperer can do, outcome).
+     Model: sim.js; rules: SPEC.md; words: strings.js. -->
+<html lang="hr" data-sim="win-smb-session">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMB sjednica: pregovor, prijava, stablo, potpis · simdeck</title>
+<meta name="description" content="Korak po korak: PC07 se spaja na \\fs01\projects s različitim dijalektima SMB-a: pregovor, prijava, spajanje na stablo, potpisivanje i šifriranje.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+<script src="../../kit/sequence.js"></script>
+<script src="../../kit/glossary.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "win-smb-session",
+  "title": {
+    "hr": "SMB sjednica: pregovor, prijava, stablo, potpis",
+    "en": "An SMB session: negotiate, log on, connect, sign"
+  },
+  "concept": {
+    "hr": "Dijalekt, pa prijava i ključ, tek onda resurs; kada vrijede potpis i šifriranje",
+    "en": "Dialect, then logon and key, then the share; when signing and encryption apply"
+  },
+  "summary": {
+    "hr": "Korak po korak: PC07 se spaja na \\\\fs01\\projects s različitim dijalektima SMB-a. Tko bira dijalekt, kad se uključi potpis i što tada može netko na žici.",
+    "en": "Step by step: PC07 connects to \\\\fs01\\projects with different SMB dialects. Who picks the dialect, when signing turns on, what a tamperer can then do."
+  },
+  "tags": [
+    "file-sharing"
+  ],
+  "class": "stepper",
+  "steps": 8
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="win-smb-session"]; colours only from kit tokens.
+   Layout: the chart (host line over a K1 chart) on the left, the "agreed so far" panel on the right. */
+[data-sim="win-smb-session"] .sm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+  gap: 1.2cqw;
+  height: 100%;
+  padding: 1.2cqh 1.2cqw;
+  font-size: 1rem;
+}
+[data-sim="win-smb-session"] .sm-left { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 0.5rem; min-width: 0; min-height: 0; }
+[data-sim="win-smb-session"] .sm-hosts { margin: 0; font-size: var(--fs-sm); color: var(--muted); font-family: var(--mono); }
+[data-sim="win-smb-session"] .sm-mono { font-family: var(--mono); }
+[data-sim="win-smb-session"] .sm-word { font-family: var(--sans); }
+[data-sim="win-smb-session"] .sm-lane { display: block; font-size: var(--fs-sm); color: var(--muted); }
+[data-sim="win-smb-session"] .sm-lane b { color: var(--ink); font-weight: 700; }
+[data-sim="win-smb-session"] .sd-presets { grid-template-columns: 1fr; }
+@media (min-width: 901px) and (min-aspect-ratio: 1/1) { [data-sim="win-smb-session"] .sd-seq { --sd-seq-row: 2.25rem; } }
+
+/* marks: the seal of a signed message, the break of an altered one, the folder of a tree */
+[data-sim="win-smb-session"] .sm-seal {
+  display: inline-block; flex: none; width: 0.8em; height: 0.8em; margin-right: 0.3em; vertical-align: -0.1em;
+  border: 0.14em double currentColor; border-radius: 50%; box-sizing: border-box; outline: 0.08em solid currentColor; outline-offset: 0.06em;
+}
+[data-sim="win-smb-session"] .sm-break { font-family: var(--mono); font-weight: 700; color: var(--danger); letter-spacing: -0.12em; margin-right: 0.3em; }
+[data-sim="win-smb-session"] .sm-folder {
+  position: relative; display: inline-block; flex: none; width: 1em; height: 0.7em; margin: 0.25em 0.35em 0 0;
+  border: 0.13em solid currentColor; border-radius: 0.08em; box-sizing: border-box;
+}
+[data-sim="win-smb-session"] .sm-folder::before {
+  content: ''; position: absolute; left: -0.13em; bottom: 100%; width: 0.45em; height: 0.2em;
+  border: 0.13em solid currentColor; border-bottom: 0; border-radius: 0.08em 0.08em 0 0; box-sizing: border-box;
+}
+[data-sim="win-smb-session"] .sm-lockmark { position: relative; display: inline-block; width: 0.7em; height: 0.55em; margin: 0.35em 0.3em 0 0; border-radius: 0.1em; background: currentColor; }
+[data-sim="win-smb-session"] .sm-lockmark::before { content: ''; position: absolute; left: 0.12em; bottom: 100%; width: 0.46em; height: 0.35em; box-sizing: border-box; border: 0.12em solid currentColor; border-bottom: 0; border-radius: 0.25em 0.25em 0 0; }
+
+/* the agreed-so-far panel */
+[data-sim="win-smb-session"] .sm-panel {
+  display: flex; flex-direction: column; gap: 0.55rem; min-width: 0; min-height: 0; overflow: auto;
+  padding: 0.5rem 0.75rem 0.6rem; border: var(--line-w) solid var(--line); border-radius: var(--radius); background: var(--panel);
+}
+[data-sim="win-smb-session"] .sm-panel h2 { margin: 0; font-size: 1.05rem; }
+[data-sim="win-smb-session"] .sm-matrix { display: grid; grid-template-columns: auto repeat(6, minmax(0, 1fr)); gap: 0.2rem 0.3rem; align-items: center; font-size: var(--fs-sm); }
+[data-sim="win-smb-session"] .sm-mh { font-family: var(--mono); text-align: center; white-space: nowrap; padding: 0.05rem 0; border-radius: var(--radius-sm); }
+[data-sim="win-smb-session"] .sm-mh[data-chosen] { font-weight: 700; outline: 0.22rem solid var(--ink); }
+[data-sim="win-smb-session"] .sm-mh.sd-changed, [data-sim="win-smb-session"] .sm-cell.sd-changed { background: var(--hl); color: var(--on-hl); }
+[data-sim="win-smb-session"] .sm-mrow { white-space: nowrap; padding-right: 0.3rem; font-family: var(--mono); font-weight: 700; }
+[data-sim="win-smb-session"] .sm-cell { display: grid; place-items: center; height: 1.5rem; border-radius: var(--radius-sm); font-weight: 700; line-height: 1; }
+[data-sim="win-smb-session"] .sm-cell[data-v="yes"] { border: 0.18rem solid var(--ink); background: var(--bg); }
+[data-sim="win-smb-session"] .sm-cell[data-v="no"] { border: var(--line-w) dashed var(--line); color: var(--muted); }
+[data-sim="win-smb-session"] .sm-cell[data-v="off"] { border: var(--line-w) solid var(--danger); color: var(--danger); background: var(--bg); }
+[data-sim="win-smb-session"] .sm-cell[data-chosen] { outline: 0.22rem solid var(--ink); outline-offset: 0.05rem; }
+[data-sim="win-smb-session"] .sm-mhint { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
+[data-sim="win-smb-session"] .sm-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.3rem 0.6rem; margin: 0; align-items: center; }
+[data-sim="win-smb-session"] .sm-dl dt { font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; }
+[data-sim="win-smb-session"] .sm-dl dd { margin: 0; min-width: 0; }
+[data-sim="win-smb-session"] .sm-chip {
+  display: inline-flex; align-items: center; max-width: 100%; padding: 0 0.45rem; border-radius: var(--radius-sm);
+  font-size: var(--fs-sm); line-height: 1.55; overflow-wrap: anywhere;
+}
+[data-sim="win-smb-session"] .sm-chip[data-v="on"] { border: 0.2rem solid var(--ink); font-weight: 700; background: var(--bg); }
+[data-sim="win-smb-session"] .sm-chip[data-v="off"] { border: var(--line-w) solid var(--muted); color: var(--muted); }
+[data-sim="win-smb-session"] .sm-chip[data-v="na"] { border: var(--line-w) dashed var(--muted); color: var(--muted); background-image: repeating-linear-gradient(45deg, transparent 0 0.35em, color-mix(in srgb, var(--ink) 18%, transparent) 0.35em 0.5em); }
+[data-sim="win-smb-session"] .sm-chip[data-v="pending"] { border: var(--line-w) dashed var(--line); color: var(--muted); }
+[data-sim="win-smb-session"] .sm-chip[data-v="fail"] { border: 0.2rem solid var(--danger); color: var(--danger); font-weight: 700; background: var(--bg); }
+[data-sim="win-smb-session"] .sm-chip.sd-changed { background: var(--hl); color: var(--on-hl); outline: 0.18rem solid var(--ink); }
+[data-sim="win-smb-session"] .sm-tamper { margin: 0; padding: 0.35rem 0.55rem; border-left: 0.3rem dashed var(--ink); background: var(--bg); font-size: var(--fs-sm); line-height: 1.35; }
+[data-sim="win-smb-session"] .sm-tamper b { display: block; margin-bottom: 0.1rem; }
+[data-sim="win-smb-session"] .sm-tamper.sd-changed { outline: 0.18rem solid var(--ink); }
+[data-sim="win-smb-session"] .sm-out { display: flex; gap: 0.5rem; align-items: center; margin: 0; padding: 0.35rem 0.55rem; border: 0.22rem solid var(--ok); border-radius: var(--radius-sm); background: var(--bg); font-weight: 700; }
+[data-sim="win-smb-session"] .sm-out[data-bad] { border-color: var(--danger); border-style: double; border-width: 0.35rem; }
+[data-sim="win-smb-session"] .sm-out.sd-changed { background: var(--hl); color: var(--on-hl); }
+[data-sim="win-smb-session"] .sm-omark { flex: none; display: grid; place-items: center; width: 1.5em; height: 1.5em; border: var(--line-w) solid currentColor; border-radius: 50%; line-height: 1; }
+[data-sim="win-smb-session"] .sm-out[data-bad] .sm-omark { border-radius: var(--radius-sm); }
+
+/* legend swatches of this page (the kit has line, dash, hl) */
+[data-sim="win-smb-session"] .sd-swatch[data-shape="sm-seal"] { border: 0.16rem double var(--ink); border-radius: 50%; background: var(--bg); }
+[data-sim="win-smb-session"] .sd-swatch[data-shape="sm-lock"] { height: 0.55rem; border: 0; border-top: var(--line-w) solid var(--ink); border-bottom: var(--line-w) solid var(--ink); border-radius: 0; background: transparent; }
+[data-sim="win-smb-session"] .sd-swatch[data-shape="sm-break"] { border: 0; background: repeating-linear-gradient(120deg, transparent 0 0.25em, var(--danger) 0.25em 0.42em); }
+[data-sim="win-smb-session"] .sd-swatch[data-shape="sm-chip"] { border: 0.2rem solid var(--ink); background: var(--bg); }
+[data-sim="win-smb-session"] .sd-swatch[data-shape="sm-tree"] { position: relative; height: 0.7em; margin-top: 0.2em; border: 0.15rem solid var(--ink); border-radius: 0.1em; background: var(--bg); }
+[data-sim="win-smb-session"] .sd-swatch[data-shape="sm-tree"]::before { content: ''; position: absolute; left: -0.15rem; bottom: 100%; width: 45%; height: 0.2em; border: 0.15rem solid var(--ink); border-bottom: 0; border-radius: 0.1em 0.1em 0 0; }
+
+/* Phone and portrait: the stage grows with its content; the panel goes under the chart. */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="win-smb-session"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="win-smb-session"] .sm { grid-template-columns: minmax(0, 1fr); height: auto; padding: 0.4rem; gap: 0.8rem; }
+  [data-sim="win-smb-session"] .sm-left { display: block; }
+  /* a note on the last row wraps below its row on a phone: room for it, so K1 keeps every row */
+  [data-sim="win-smb-session"] .sd-seq-list { padding-bottom: 4.5rem; }
+  [data-sim="win-smb-session"] .sm-left > * + * { margin-top: 0.4rem; }
+  [data-sim="win-smb-session"] .sm-panel { overflow: visible; }
+  [data-sim="win-smb-session"] .sm-matrix { gap: 0.2rem 0.15rem; }
+  [data-sim="win-smb-session"] .sm-mh { font-size: 0.875rem; letter-spacing: -0.03em; }
+}
+</style>
+</head>
+<body>
+<!-- Text in the page comes from strings.js: [data-t] text, [data-t-html] markup, [data-t-label] aria-label. The kit fills
+     the title and subtitle (from #simdeck-meta), the back link, the "Ideja" summary and its own controls. -->
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">SMB sjednica: pregovor, prijava, stablo, potpis</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+  var SIG = { off: 'sigOff', enabled: 'sigEnabled', required: 'sigRequired' };
+
+  /** Data (dialects, host names, paths, command names) is not language: the word check skips it. */
+  function data(text, cls) { return h('span', { translate: 'no', class: cls === undefined ? 'sm-mono' : cls || null }, text); }
+  /** Caption parts with *English term* turned into <em lang="en"> (the Croatian term rule). */
+  function rich(key, vars) {
+    var out = [];
+    t.parts(key, vars).forEach(function (p) {
+      var s = typeof p === 'string' ? p : p.nodeType === 3 ? p.textContent : null;
+      if (s === null) { out.push(p); return; }
+      s.split(/\*([^*]+)\*/).forEach(function (bit, i) {
+        if (!bit) return;
+        out.push(i % 2 ? h('em', { lang: 'en' }, bit) : bit);
+      });
+    });
+    return out;
+  }
+  function dname(d) { return d === '1' ? 'SMB1' : d; }
+  /** "SMB 3.1.1", "SMB 2.1", but "SMB1". */
+  function smb(d) { return d === '1' ? 'SMB1' : 'SMB ' + d; }
+  function span(list) { return list.length === 1 ? dname(list[0]) : dname(list[0]) + '–' + dname(list[list.length - 1]); }
+  /** A translated word beside a chip, in the body font (K1's fields are monospace). */
+  function word(content) { return h('span', { class: 'sm-word' }, content); }
+  function seal() { return h('span', { class: 'sm-seal', 'aria-hidden': 'true' }); }
+  function folder() { return h('span', { class: 'sm-folder', 'aria-hidden': 'true' }); }
+
+  // ── chart ──
+  function lanes(c) {
+    var s = c.state;
+    var line = function (label, value) { return h('span', { class: 'sm-lane' }, label, ': ', h('b', null, value)); };
+    return [
+      { id: 'C', mark: null, c: 1, shape: 'square', name: t('client'), tags: data('PC07'),
+        body: [line(t('laneOffers'), data(span(s.offered), '')), line(t('laneSigning'), t(SIG[L.CLIENT_SIGNING]))] },
+      { id: 'S', mark: null, c: 2, name: t('server'), tags: data('FS01'),
+        body: [line(t('laneAllows'), data(span(s.range), '')), line(t('laneSigning'), t(SIG[c.params.signing]))] }
+    ];
+  }
+  /** The chip: the command name with a seal when signed (encrypted rows get K1's lock). */
+  function chip(e) {
+    return e.signed ? h('span', null, seal(), data(e.name, '')) : e.name;
+  }
+  function row(e, c) {
+    var r = { from: e.from, to: e.to, c: e.from === 'C' ? 1 : 2, changed: e.n === c.n };
+    if (e.kind === 'note') {
+      var text = e.what === 'no-dialect' ? t('noteNoDialect') : e.what === 'signing' ? t(e.on ? 'noteSignOn' : 'noteSignOff')
+        : e.what === 'rejected' ? t(c.state.encryption ? 'noteRejectedEnc' : 'noteRejected') : t('noteTampered');
+      return { kind: 'note', lane: e.lane, text: text, k: e.fail ? 'fill' : 'solid', changed: e.n === c.n };
+    }
+    r.label = chip(e);
+    r.lock = !!e.encrypted;
+    if (e.tcp) {
+      r.label = 'TCP'; r.muted = true; r.fields = ':' + e.port; r.re = { S: t('reConnected') }; r.seen = t('sTcp');
+    } else if (e.name === 'NEGOTIATE') {
+      if (e.response) { r.fields = smb(e.dialect); r.seen = t('sDialect'); }
+      else { r.fields = span(e.offer); r.seen = t('sOffer'); }
+    } else if (e.auth) {
+      r.fields = e.auth;
+      r.seen = e.response ? t('sReply') : t('sTicket');
+    } else if (/^TREE/.test(e.name)) {
+      // the long SMB1 name leaves no room for the path beside it: the caption and the panel show the share
+      if (!e.response) { r.fields = e.name.length > 12 ? null : e.path; r.seen = t('sTree'); }
+      else if (e.fail) { r.fields = e.status; r.seen = t('sDenied'); }
+      else { r.fields = e.encryptShare ? word(t('fieldsEncShare')) : 'TreeId'; r.seen = t('sTreeId'); }
+    } else if (e.altered) {
+      r.fields = word([h('span', { class: 'sm-break', 'aria-hidden': 'true' }, '//'), t('reAltered')]);
+      r.seen = e.encrypted ? t('sEncAlter') : t('sWrite');
+    } else {
+      r.seen = e.encrypted ? t('sEnc') : t('sNames');
+    }
+    return r;
+  }
+  function chart(c) {
+    var seen = {};
+    var rows = c.state.log.map(function (e) {
+      var r = row(e, c);
+      if (!seen[e.n]) { r.time = String(e.n); seen[e.n] = true; }
+      return r;
+    });
+    return Simdeck.sequence({
+      dir: c.dir,
+      lanes: lanes(c),
+      rows: rows,
+      timeWidth: '2.4rem',
+      eve: { title: t('eveTitle'), width: '10.5rem' },
+      empty: t('chartEmpty'),
+      earlier: function (k) { return t.n('earlier', k); }
+    });
+  }
+
+  // ── agreed-so-far panel ──
+  function matrix(c) {
+    var s = c.state, cells = [h('span')];
+    var fresh = c.n > 0 && s.at.dialect === c.n;
+    L.DIALECTS.forEach(function (d) {
+      cells.push(h('span', { class: 'sm-mh' + (s.dialect === d && fresh ? ' sd-changed' : ''), translate: 'no',
+        dataset: s.dialect === d ? { chosen: '' } : {} }, dname(d)));
+    });
+    [['C', 'PC07', s.offered], ['S', 'FS01', s.range]].forEach(function (x) {
+      cells.push(h('span', { class: 'sm-mrow', translate: 'no' }, x[1]));
+      L.DIALECTS.forEach(function (d) {
+        var yes = x[2].indexOf(d) >= 0;
+        var v = yes ? 'yes' : x[0] === 'S' && s.offered.indexOf(d) >= 0 ? 'off' : 'no';
+        var ds = { v: v };
+        if (s.dialect === d) ds.chosen = '';
+        var cls = 'sm-cell' + (s.dialect === d && fresh ? ' sd-changed' : '');
+        cells.push(h('span', { class: cls, dataset: ds, 'aria-label': dname(d) + ': ' + (yes ? '✓' : '–'), translate: 'no' },
+          yes ? '✓' : v === 'off' ? '✕' : ''));
+      });
+    });
+    return h('div', { class: 'sm-matrix' }, cells);
+  }
+  function chipEl(v, content, changed) {
+    return h('span', { class: 'sm-chip' + (changed ? ' sd-changed' : ''), dataset: { v: v } }, content);
+  }
+  function panel(c) {
+    var s = c.state, n = c.n, at = s.at;
+    var ch = function (k) { return at[k] === n && n > 0; };
+    var failed = s.outcome === 'no-dialect';
+    var dialect = s.dialect ? chipEl('on', data(smb(s.dialect), ''), ch('dialect'))
+      : chipEl(failed ? 'fail' : 'pending', t(failed ? 'vNone' : 'vPending'), failed && n === c.steps);
+    var pre = !s.features ? chipEl(failed ? 'na' : 'pending', t(failed ? 'vNoSession' : 'vPending'))
+      : s.features.preauth ? chipEl('on', [h('span', { 'aria-hidden': 'true' }, '✓ '), t('vOn')], ch('dialect'))
+        : chipEl('na', t('vNotIn', { d: dname(s.dialect) }), ch('dialect'));
+    var sig = s.signed === null ? chipEl(failed ? 'na' : 'pending', t(failed ? 'vNoSession' : 'vPending'))
+      : s.signed ? chipEl('on', [seal(), t('vOn')], ch('signing')) : chipEl('off', t('vOff'), ch('signing'));
+    var enc;
+    if (!s.features) enc = chipEl(failed ? 'na' : 'pending', t(failed ? 'vNoSession' : 'vPending'));
+    else if (!s.features.encryption) enc = chipEl('na', t('vNotIn', { d: dname(s.dialect) }), ch('dialect'));
+    else if (s.encryption === null) enc = chipEl('pending', t('vByShare'), ch('dialect'));
+    else enc = s.encryption ? chipEl('on', [h('span', { class: 'sm-lockmark', 'aria-hidden': 'true' }), t('vOn')], ch('encryption'))
+      : chipEl('off', t('vOff'), ch('encryption'));
+    var key = s.sessionKey ? chipEl('on', t('vBoth'), ch('user')) : chipEl(failed ? 'na' : 'pending', t(failed ? 'vNoSession' : 'vPending'));
+    var user = s.user ? chipEl('on', data(s.user, ''), ch('user')) : chipEl(failed ? 'na' : 'pending', t(failed ? 'vNoSession' : 'vPending'));
+    var denied = s.outcome === 'tree-denied';
+    var tree = s.tree ? chipEl('on', [folder(), data(s.tree, '')], ch('tree'))
+      : denied ? chipEl('fail', [folder(), t('vDenied')], n === c.steps) : chipEl(failed ? 'na' : 'pending', t(failed ? 'vNoSession' : 'vPending'));
+
+    var dl = h('dl', { class: 'sm-dl' },
+      h('dt', null, t('aDialect')), h('dd', null, dialect),
+      h('dt', null, t('aPreauth')), h('dd', null, pre),
+      h('dt', null, t('aSigning')), h('dd', null, sig),
+      h('dt', null, t('aEncryption')), h('dd', null, enc),
+      h('dt', null, t('aUser')), h('dd', null, user),
+      h('dt', null, t('aKey')), h('dd', null, key),
+      h('dt', null, t('aTree')), h('dd', null, tree));
+
+    var tk = tamperKey(s), prevTk = c.prev ? tamperKey(c.prev) : tk;
+    var tamper = h('p', { class: 'sm-tamper' + (tk !== prevTk ? ' sd-changed' : '') }, h('b', null, t('tamperTitle')), t(tk));
+
+    var out = null;
+    if (s.outcome) {
+      var bad = s.outcome !== 'ok';
+      var okKey = { ok: 'oOk', 'no-dialect': 'oNoDialect', 'tree-denied': 'oTreeDenied', rejected: 'oRejected', tampered: 'oTampered' }[s.outcome];
+      // a rejected altered message is the good outcome of a tamper run: the check worked
+      if (s.outcome === 'rejected') bad = false;
+      out = h('p', { class: 'sm-out' + (c.prev && !c.prev.outcome ? ' sd-changed' : ''), dataset: bad ? { bad: '' } : {} },
+        h('span', { class: 'sm-omark', 'aria-hidden': 'true' }, bad ? '✕' : '✓'), t(okKey));
+    }
+    return h('section', { class: 'sm-panel' }, h('h2', null, t('agreedTitle')), matrix(c), h('p', { class: 'sm-mhint' }, t('mHint')), dl, tamper, out);
+  }
+  /** What a tamperer on the wire can do now (one strings key). */
+  function tamperKey(s) {
+    if (s.outcome === 'no-dialect') return 'tNoSession';
+    if (s.phase === 'start' || s.phase === 'tcp') return 'tStart';
+    if (s.encryption) return 'tEnc';
+    if (s.signed !== null) return s.signed ? 'tSigned' : 'tPlain';
+    if (s.sessionKey) return 'tSession';
+    // from the offer on, the note follows what this offer and range will negotiate (SPEC rule 7)
+    var d = s.dialect || L.pickDialect(s.offered, s.range);
+    if (s.phase === 'negotiate' && !d) return 'tNegOffer';
+    if (d === '3.1.1') return s.offered.indexOf('1') >= 0 && s.range.indexOf('1') >= 0 ? 'tNeg311Smb1' : 'tNeg311';
+    return 'tNegOld';
+  }
+
+  // ── render ──
+  function render(c) {
+    var s = c.state;
+    var hosts = h('p', { class: 'sm-hosts', translate: 'no' }, 'PC07 (' + L.USER + ') → ' + L.SERVER + ':' + L.PORT + ' · ' + L.SHARE);
+    var ch = chart(c);
+    c.stage.replaceChildren(h('div', { class: 'sm' }, h('div', { class: 'sm-left' }, hosts, ch), panel(c)));
+    ch.fit();
+    void s;
+  }
+
+  // ── captions ──
+  function caption(c) {
+    var s = c.state, p = c.params, n = c.n;
+    var e = s.log.filter(function (x) { return x.n === n; });
+    var share = data(L.SHARE, '');
+    if (n === 0) return rich('cap0', { share: share, offer: data(span(s.offered), ''), range: data(span(s.range), '') });
+    switch (s.phase) {
+      case 'tcp': return rich('cap1', { port: data(String(L.PORT), '') });
+      case 'negotiate': return rich('cap2', { offer: data(s.offered.map(dname).join(', '), '') });
+      case 'negotiated': {
+        if (s.outcome === 'no-dialect') {
+          return rich('cap3Fail', { offer: data(span(s.offered), ''), min: data(dname(s.range[0]), '') });
+        }
+        var parts = rich('cap3', { d: data(s.dialect === '1' ? '1' : s.dialect, '') });
+        parts.push(' ');
+        parts = parts.concat(s.dialect === '3.1.1' ? rich('f311') : s.dialect === '1' ? rich('f1') : rich('f2', { d: data(s.dialect, '') }));
+        if (s.offered.indexOf('1') >= 0 && s.range.indexOf('1') < 0) { parts.push(' '); parts = parts.concat(rich('cap3Smb1Off')); }
+        return parts;
+      }
+      case 'session-req': return rich('cap4');
+      case 'session': {
+        var c5 = rich('cap5', { user: data(L.USER, '') });
+        return s.dialect === '3.1.1' ? c5.concat(' ', rich('cap5Pre311')) : c5;
+      }
+      case 'settled':
+        if (s.signed) return rich(s.signing === 'required' ? 'cap6Required' : 'cap6Smb1');
+        if (s.dialect === '1') return rich('cap6Smb1Off');
+        return rich(s.signing === 'enabled' ? 'cap6Enabled' : 'cap6Off');
+      case 'tree':
+        if (s.outcome === 'tree-denied') return rich('cap7Denied', { status: data('ACCESS_DENIED', ''), share: share, d: data(dname(s.dialect), '') });
+        var c7 = rich('cap7', { share: share });
+        if (s.encryption) c7 = c7.concat(' ', rich('cap7Enc'));
+        else if (!s.signed && s.dialect === '3.1.1') c7 = c7.concat(' ', rich('cap7Signed311'));
+        return c7;
+      case 'io': return rich(s.encryption ? 'cap8Enc' : s.signed ? 'cap8Signed' : 'cap8Plain');
+      case 'tampered': {
+        var k = s.outcome === 'tampered' ? 'cap9Tampered' : s.encryption ? 'cap9RejectedEnc' : 'cap9Rejected';
+        return rich('cap9Mitm', { cmd: data(L.commands(s.dialect).write, '') }).concat(' ', rich(k));
+      }
+      default: void e; void p; return '';
+    }
+  }
+
+  Simdeck.mount({
+    steps: L.steps,
+    defaults: L.defaults,
+    initial: L.initial,
+    step: L.step,
+
+    params: [
+      { key: 'clientOffers', type: 'choice', label: t('clientOffers'), resets: true,
+        options: [['smb1', t('offSmb1')], ['smb2', t('offSmb2')], ['smb3', t('offSmb3')]] },
+      { key: 'serverMin', type: 'choice', label: t('serverMin'), resets: true,
+        options: [['smb1', 'SMB1'], ['smb2', 'SMB2'], ['smb3', 'SMB3']] },
+      { key: 'signing', type: 'choice', label: t('signing'),
+        options: [['off', t('sigOff')], ['enabled', t('sigEnabled')], ['required', t('sigRequired')]] },
+      { key: 'encryption', type: 'toggle', label: t('encryption') },
+      { key: 'tamper', type: 'toggle', label: t('tamper') }
+    ],
+
+    presets: [
+      { id: 'modern', label: t('presetModern'), params: { clientOffers: 'smb3', serverMin: 'smb3', signing: 'required', encryption: false, tamper: false }, hint: t('presetModernHint') },
+      { id: 'downgrade-blocked', label: t('presetDowngrade'), params: { clientOffers: 'smb3', serverMin: 'smb2', signing: 'enabled', encryption: false, tamper: false }, hint: t('presetDowngradeHint') },
+      { id: 'tamper', label: t('presetTamper'), params: { clientOffers: 'smb3', serverMin: 'smb2', signing: 'required', encryption: false, tamper: true }, hint: t('presetTamperHint') },
+      { id: 'no-common-dialect', label: t('presetNoCommon'), params: { clientOffers: 'smb1', serverMin: 'smb2', signing: 'enabled', encryption: false, tamper: false }, hint: t('presetNoCommonHint') },
+      { id: 'encrypted', label: t('presetEncrypted'), params: { clientOffers: 'smb3', serverMin: 'smb2', signing: 'enabled', encryption: true, tamper: false }, hint: t('presetEncryptedHint') }
+    ],
+
+    legend: [
+      { shape: 'sm-seal', label: t('legSigned') },
+      { shape: 'sm-lock', label: t('legLock') },
+      { shape: 'sm-break', label: t('legAltered') },
+      { shape: 'sm-chip', label: t('legChip') },
+      { shape: 'sm-tree', label: t('legTree') },
+      { shape: 'hl', label: t('legChanged') }
+    ],
+
+    render: render,
+    caption: caption
+  });
+})();
+</script>
+</body>
+</html>
