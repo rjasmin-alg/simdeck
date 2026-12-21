@@ -1,0 +1,403 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- win-ipam-discovery: the IPAM server IPAM1 discovers the DCs, DNS and DHCP servers of corp.example, the admin
+     provisions access (three GPOs or by hand) and sets servers Managed, and IPAM's access to each role turns Unblocked
+     only after the server applied the settings and IPAM refreshed its access status. A stepper: one event per step.
+     Three columns drawn in the page (no kit view fits): the domain's servers with their settings and next policy
+     refresh, IPAM1 with its server inventory and what it has collected, the GPOs with link and filter and the clock.
+     Model: sim.js; rules: SPEC.md; words: strings.js. -->
+<html lang="hr" data-sim="win-ipam-discovery">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPAM: otkrivanje i priprema pristupa · simdeck</title>
+<meta name="description" content="IPAM nalazi poslužitelje u AD-u. Pristup ima tek kad poslužitelj primijeni GPO pri osvježavanju pravila i IPAM osvježi status pristupa.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+<script src="../../kit/glossary.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "win-ipam-discovery",
+  "title": {
+    "hr": "IPAM: otkrivanje i priprema pristupa",
+    "en": "IPAM discovery and provisioning"
+  },
+  "concept": {
+    "hr": "IPAM nalazi DHCP, DNS i DC poslužitelje, a pristup dobiva kroz GPO",
+    "en": "IPAM finds DHCP, DNS and DC servers and gets access through GPO"
+  },
+  "summary": {
+    "hr": "IPAM nalazi poslužitelje u AD-u. Pristup ima tek kad poslužitelj primijeni GPO pri osvježavanju pravila i IPAM osvježi status pristupa.",
+    "en": "IPAM finds the servers in AD. It gets access only once a server applies the GPO at a policy refresh and IPAM refreshes the access status."
+  },
+  "tags": [
+    "ip-addressing",
+    "dhcp",
+    "dns"
+  ],
+  "class": "stepper",
+  "steps": 11
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="win-ipam-discovery"]; colours only from kit tokens.
+   Layout: three columns on the stage: the domain, IPAM1, the GPOs and the clock. */
+[data-sim="win-ipam-discovery"] .ip {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.45fr) minmax(0, 0.85fr);
+  gap: 0.8rem;
+  height: 100%;
+  padding: 0.6rem 0.8rem;
+  font-size: var(--fs-md);
+  line-height: 1.22;
+}
+[data-sim="win-ipam-discovery"] .ip-col { display: flex; flex-direction: column; gap: 0.45rem; min-height: 0; }
+[data-sim="win-ipam-discovery"] .ip-head { display: flex; gap: 0.5rem; align-items: baseline; font-size: var(--fs-lg); font-weight: 700; }
+[data-sim="win-ipam-discovery"] .ip-head .ip-mono { font-weight: 400; }
+[data-sim="win-ipam-discovery"] .ip-mono { font-family: var(--mono); }
+[data-sim="win-ipam-discovery"] .ip-sub { color: var(--muted); font-size: var(--fs-sm); }
+[data-sim="win-ipam-discovery"] .ip-card {
+  border: var(--line-w) solid var(--line);
+  border-left-width: 0.4rem;
+  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.5rem;
+  display: grid;
+  gap: 0.05rem;
+  background: var(--bg);
+}
+[data-sim="win-ipam-discovery"] .ip-card[data-c="1"] { border-left-color: var(--c1); }
+[data-sim="win-ipam-discovery"] .ip-card[data-c="2"] { border-left-color: var(--c2); }
+[data-sim="win-ipam-discovery"] .ip-card[data-c="3"] { border-left-color: var(--c3); }
+[data-sim="win-ipam-discovery"] .ip-card[data-c="4"] { border-left-color: var(--c4); }
+[data-sim="win-ipam-discovery"] .ip-card[data-other] { border-style: dashed; border-left-style: dashed; }
+[data-sim="win-ipam-discovery"] .ip-name { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
+[data-sim="win-ipam-discovery"] .ip-name b { font-family: var(--mono); font-size: var(--fs-lg); }
+[data-sim="win-ipam-discovery"] .ip-line { display: flex; flex-wrap: wrap; gap: 0 0.45rem; align-items: baseline; }
+[data-sim="win-ipam-discovery"] .ip-role { font-family: var(--mono); font-weight: 700; min-width: 3.2em; }
+[data-sim="win-ipam-discovery"] .ip-item[data-on="0"] { color: var(--muted); }
+[data-sim="win-ipam-discovery"] .ip-item[data-miss] { color: var(--danger); font-weight: 700; text-decoration: line-through; }
+[data-sim="win-ipam-discovery"] .sd-changed { box-shadow: none; outline: var(--line-w) solid var(--ink); outline-offset: 0; background: var(--hl); color: var(--on-hl); border-radius: var(--radius-sm); }
+[data-sim="win-ipam-discovery"] .sd-changed .ip-sub,
+[data-sim="win-ipam-discovery"] .sd-changed .ip-item { color: var(--on-hl); }
+
+/* IPAM1: the inventory table and what it sees */
+[data-sim="win-ipam-discovery"] .ip-ipam { border-color: var(--ink); border-left-color: var(--c6); }
+[data-sim="win-ipam-discovery"] .ip-table { width: 100%; border-collapse: collapse; }
+[data-sim="win-ipam-discovery"] .ip-table th { text-align: left; font-weight: 400; color: var(--muted); padding: 0.1rem 0.3rem; border-bottom: var(--line-w) solid var(--line); }
+[data-sim="win-ipam-discovery"] .ip-table td { padding: 0.15rem 0.3rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+[data-sim="win-ipam-discovery"] .ip-table td:nth-child(2) { white-space: nowrap; }
+[data-sim="win-ipam-discovery"] .ip-table td.ip-empty { color: var(--muted); padding: 0.6rem 0.3rem; }
+[data-sim="win-ipam-discovery"] .ip-chips { display: flex; flex-wrap: wrap; gap: 0.2rem 0.3rem; }
+[data-sim="win-ipam-discovery"] .ip-chip { display: inline-flex; gap: 0.25rem; align-items: center; padding: 0 0.4rem; border: var(--line-w) solid var(--ink); border-radius: 1rem; white-space: nowrap; }
+[data-sim="win-ipam-discovery"] .ip-chip[data-k="blocked"] { border-style: dashed; }
+[data-sim="win-ipam-discovery"] .ip-chip[data-k="unblocked"] { background: var(--ink); color: var(--bg); font-weight: 700; }
+[data-sim="win-ipam-discovery"] .ip-chip[data-k="unspecified"] { border-style: dotted; color: var(--muted); border-color: var(--muted); }
+[data-sim="win-ipam-discovery"] .ip-chip[data-k="managed"] { font-weight: 700; }
+[data-sim="win-ipam-discovery"] .ip-chip.sd-changed { outline-offset: 0.1rem; }
+[data-sim="win-ipam-discovery"] .ip-chip[data-k="unblocked"].sd-changed { background: var(--hl); color: var(--on-hl); }
+/* inside a highlighted row or cell every chip takes the highlighter's ink */
+[data-sim="win-ipam-discovery"] .sd-changed .ip-chip { color: var(--on-hl); border-color: var(--on-hl); }
+[data-sim="win-ipam-discovery"] .sd-changed .ip-chip[data-k="unblocked"] { background: var(--on-hl); color: var(--hl); }
+[data-sim="win-ipam-discovery"] .sd-changed .ip-chip[data-k="unblocked"].sd-changed { background: var(--hl); color: var(--on-hl); }
+[data-sim="win-ipam-discovery"] .sd-changed .ip-none { color: var(--on-hl); }
+[data-sim="win-ipam-discovery"] .ip-sym { font-family: var(--mono); font-weight: 700; }
+[data-sim="win-ipam-discovery"] .ip-seen { display: grid; grid-template-columns: max-content 1fr; gap: 0.1rem 0.6rem; margin-top: 0.3rem; padding-top: 0.3rem; border-top: var(--line-w) solid var(--line); }
+[data-sim="win-ipam-discovery"] .ip-seen-h { grid-column: 1 / -1; font-weight: 700; }
+[data-sim="win-ipam-discovery"] .ip-seen dt { color: var(--muted); }
+[data-sim="win-ipam-discovery"] .ip-seen dd { margin: 0; }
+[data-sim="win-ipam-discovery"] .ip-not { text-decoration: line-through; color: var(--muted); }
+
+/* GPOs and the clock */
+[data-sim="win-ipam-discovery"] .ip-clock { display: flex; gap: 0.6rem; align-items: baseline; border: var(--line-w) solid var(--ink); border-radius: var(--radius-sm); padding: 0.2rem 0.6rem; }
+[data-sim="win-ipam-discovery"] .ip-clock b { font-family: var(--mono); font-size: var(--fs-xl); }
+[data-sim="win-ipam-discovery"] .ip-clock.sd-changed b { color: var(--on-hl); }
+[data-sim="win-ipam-discovery"] .ip-gpo { border-left-color: var(--c5); }
+[data-sim="win-ipam-discovery"] .ip-gpo b { font-family: var(--mono); overflow-wrap: anywhere; }
+[data-sim="win-ipam-discovery"] .ip-filter { display: flex; flex-wrap: wrap; gap: 0.2rem; }
+[data-sim="win-ipam-discovery"] .ip-filter span { padding: 0 0.3rem; border: var(--line-w) solid var(--line); border-radius: var(--radius-sm); font-family: var(--mono); }
+[data-sim="win-ipam-discovery"] .ip-filter span.sd-changed { border-color: var(--ink); }
+[data-sim="win-ipam-discovery"] .ip-none { color: var(--muted); font-style: italic; }
+
+/* legend swatches without a shape: the words carry their own symbols */
+[data-sim="win-ipam-discovery"] .sd-swatch[data-shape="none"] { display: none; }
+
+/* Phone and portrait: the stage grows with its content; the columns stack. */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="win-ipam-discovery"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="win-ipam-discovery"] .ip { grid-template-columns: minmax(0, 1fr); height: auto; padding: 0.4rem; }
+  [data-sim="win-ipam-discovery"] .ip-table td, [data-sim="win-ipam-discovery"] .ip-table th { padding: 0.1rem 0.15rem; }
+}
+</style>
+</head>
+<body>
+<!-- Text in the page comes from strings.js: [data-t] text, [data-t-html] markup, [data-t-label] aria-label. The kit fills
+     the title and subtitle (from #simdeck-meta), the back link, the "Ideja" summary and its own controls. -->
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">IPAM: otkrivanje i priprema pristupa</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+  var COLOUR = { DC1: '1', DC2: '2', DHCP1: '3', DHCP2: '4' };
+  var ITEM = { fw: 'itemFw', grp: 'itemGrp', perm: 'itemPerm', share: 'itemShare' };
+
+  /** Data (names, roles, zones, scopes, times) is not language: the word check skips translate="no". */
+  function data(text, cls) { return h('span', { translate: 'no', class: cls === undefined ? 'ip-mono' : cls || null }, String(text)); }
+  function q(text) { return h('b', { translate: 'no' }, String(text)); }
+  /** Parts with *English term* turned into <em lang="en"> (the Croatian term rule); repeated nodes are cloned. */
+  function rich(key, vars) {
+    var out = [], seen = [];
+    t.parts(key, vars).forEach(function (p) {
+      var s = typeof p === 'string' ? p : p.nodeType === 3 ? p.textContent : null;
+      if (s === null) { out.push(seen.indexOf(p) >= 0 ? p.cloneNode(true) : p); seen.push(p); return; }
+      s.split(/\*([^*]+)\*/).forEach(function (bit, i) {
+        if (!bit) return;
+        out.push(i % 2 ? h('em', { lang: 'en' }, bit) : bit);
+      });
+    });
+    return out;
+  }
+  /** Minutes as h:mm. */
+  function hm(min) { return Math.floor(min / 60) + ':' + (min % 60 < 10 ? '0' : '') + (min % 60); }
+  /** A list of names: "DC1", "DC1 and DC2", "DC1, DC2 and DHCP1". */
+  function names(ids) {
+    var out = [];
+    ids.forEach(function (id, i) { if (i) out.push(i === ids.length - 1 ? t('and') : ', '); out.push(q(id)); });
+    return h('span', null, out);
+  }
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function changed(on, el) { if (on) el.classList.add('sd-changed'); return el; }
+
+  // ── left: the domain's servers ──
+  function serverCard(c, d) {
+    var s = c.state, x = L.server(s, d.name), px = c.prev && L.server(c.prev, d.name);
+    var kids = [h('div', { class: 'ip-name' }, q(d.name),
+      h('span', { class: 'ip-sub' }, d.os === 'windows' ? [t('windows'), d.dc ? ' · ' + t('isDc') : ''] : t('notWindows')))];
+    if (d.os !== 'windows') {
+      kids.push(h('div', { class: 'ip-line' }, data(d.roles.join(' + '), 'ip-role'), h('span', { class: 'ip-sub' }, t('zoneOf')), data(d.zone)));
+      kids.push(h('div', { class: 'ip-line ip-sub' }, t('notMember')));
+    } else {
+      x.roles.forEach(function (r) {
+        var items = L.ITEMS[r].map(function (k) {
+          var on = x.items[r][k];
+          var miss = !on && s.done.provision && c.params.provisioning === 'manual' && !!L.row(s, x.name);
+          return h('span', { class: 'ip-item', dataset: miss ? { on: '0', miss: '' } : { on: on ? '1' : '0' } },
+            h('span', { class: 'ip-sym', translate: 'no' }, on ? '✓' : '–'), t(ITEM[k]));
+        });
+        kids.push(changed(!!px && !same(px.items[r], x.items[r]), h('div', { class: 'ip-line' }, data(r, 'ip-role'), items)));
+      });
+      var nx = L.nextRefresh(x, s.t);
+      kids.push(h('div', { class: 'ip-line ip-sub' }, t.parts('nextRefresh', { at: data(hm(nx)) })));
+    }
+    return h('div', { class: 'ip-card', dataset: d.os === 'windows' ? { c: COLOUR[d.name] } : { other: '' } }, kids);
+  }
+
+  // ── middle: IPAM1 ──
+  function chip(k, label, ch) {
+    var sym = k === 'unspecified' ? '?' : k === 'managed' ? '✓' : null;
+    return changed(ch, h('span', { class: 'ip-chip', dataset: { k: k } }, sym ? h('span', { class: 'ip-sym', translate: 'no' }, sym) : null, label));
+  }
+  function ipamCard(c) {
+    var s = c.state, inv = s.ipam.inventory, pv = c.prev;
+    var conf = s.ipam.domains.length
+      ? h('div', { class: 'ip-line' }, t.parts('discoveryOn', { domain: data(s.ipam.domains.join(', ')), roles: data(s.ipam.roles.join(', ')) }))
+      : h('div', { class: 'ip-line ip-sub' }, t('discoveryOff'));
+    if (pv && !same(pv.ipam.domains, s.ipam.domains)) conf.classList.add('sd-changed');
+    var head = h('tr', null, h('th', null, t('thServer')), h('th', null, t('thRoles')), h('th', null, t('thManage')), h('th', null, t('thAccess')));
+    var body = inv.length ? inv.map(function (r) {
+      var pr = pv && L.row(pv, r.server), isNew = !!pv && !pr;
+      return changed(isNew, h('tr', null,
+        h('td', null, q(r.server)),
+        h('td', null, data(r.roles.join(' + '))),
+        h('td', null, chip(r.manageability, t(r.manageability), !!pr && pr.manageability !== r.manageability)),
+        h('td', null, h('div', { class: 'ip-chips' }, r.roles.map(function (role) {
+          return chip(r.access[role], [data(role, ''), ' ', t(r.access[role])], !!pr && pr.access[role] !== r.access[role]);
+        })))));
+    }) : [h('tr', null, h('td', { class: 'ip-empty', colspan: '4' }, t('invEmpty')))];
+    var dt = s.ipam.data, pd = pv ? pv.ipam.data : dt;
+    function dd(list, pl) {
+      return changed(!same(list, pl), h('dd', null, list.length ? data(list.join(', ')) : h('span', { class: 'ip-none' }, t('seenNone'))));
+    }
+    var seen = h('dl', { class: 'ip-seen' },
+      h('div', { class: 'ip-seen-h' }, t('seen')),
+      h('dt', null, t('seenZones')), dd(dt.zones.map(function (z) { return z.zone + ' (' + z.from.join(', ') + ')'; }), pd.zones.map(function (z) { return z.zone + ' (' + z.from.join(', ') + ')'; })),
+      h('dt', null, t('seenScopes')), dd(dt.scopes.map(function (z) { return z.scope + ' (' + z.from + ')'; }), pd.scopes.map(function (z) { return z.scope + ' (' + z.from + ')'; })),
+      h('dt', null, t('seenLogs')), dd(dt.logs, pd.logs),
+      h('dt', null, t('notSeen')), h('dd', null, inv.length ? data('NS-X · ' + L.LAB, 'ip-mono ip-not') : h('span', { class: 'ip-none' }, '–')));
+    return h('div', { class: 'ip-card ip-ipam' },
+      h('div', { class: 'ip-name' }, q(L.IPAM.name), h('span', { class: 'ip-sub' }, t('ipamKind'))),
+      conf,
+      h('table', { class: 'ip-table' }, h('thead', null, head), h('tbody', null, body)),
+      seen);
+  }
+
+  // ── right: the clock and the GPOs ──
+  function gpoCards(c) {
+    var s = c.state, pv = c.prev;
+    if (!s.gpos.length) return [h('div', { class: 'ip-none' }, c.params.provisioning === 'manual' ? t('gpoManual') : t('gpoNone'))];
+    return s.gpos.map(function (g) {
+      var pg = pv && pv.gpos.filter(function (x) { return x.name === g.name; })[0];
+      var filt = g.filter.length ? g.filter.map(function (n) {
+        return changed(!!pg && pg.filter.indexOf(n) < 0, h('span', { translate: 'no' }, n));
+      }) : [h('i', { class: 'ip-none' }, t('gpoEmpty'))];
+      return changed(!!pv && !pg, h('div', { class: 'ip-card ip-gpo' },
+        q(g.name),
+        h('div', { class: 'ip-sub' }, t.parts('gpoLinked', { domain: data(g.linked) })),
+        h('div', { class: 'ip-line' }, h('span', { class: 'ip-sub' }, t('gpoFilter')), h('span', { class: 'ip-filter' }, filt))));
+    });
+  }
+
+  function render(c) {
+    var s = c.state;
+    var clock = changed(!!c.prev && c.prev.t !== s.t, h('div', { class: 'ip-clock' }, h('span', { class: 'ip-sub' }, t('clock')), q(hm(s.t))));
+    var col1 = h('div', { class: 'ip-col' }, h('div', { class: 'ip-head' }, t('colDomain'), data(L.DOMAIN)), L.SERVERS.map(function (d) { return serverCard(c, d); }));
+    var col2 = h('div', { class: 'ip-col' }, h('div', { class: 'ip-head' }, t('colIpam')), ipamCard(c));
+    var col3 = h('div', { class: 'ip-col' }, clock, h('div', { class: 'ip-head' }, t('colGpo')), gpoCards(c));
+    c.stage.replaceChildren(h('div', { class: 'ip' }, col1, col2, col3));
+  }
+
+  // ── captions ──
+  function caption(c) {
+    var s = c.state, r = s.last, out = [];
+    function add(key, vars) { if (out.length) out.push(' '); out = out.concat(rich(key, vars)); }
+    function addList(key, ids, vars) { vars = vars || {}; vars.list = names(ids); add(ids.length > 1 ? key + 'Many' : key, vars); }
+    if (!r) { add('capStart', { domain: q(L.DOMAIN) }); return out; }
+    switch (r.did) {
+      case 'configure':
+        add('capConfigure', { domain: q(L.DOMAIN), roles: q(s.ipam.roles.join(', ')) });
+        break;
+      case 'discover':
+        add('capDiscover');
+        add('capDiscoverHow', { domain: q(L.DOMAIN) });
+        add('capDiscoverNsx', { srv: q('NS-X'), zone: q(L.LAB) });
+        break;
+      case 'gpos':
+        add('capGpos', { list: names(s.gpos.map(function (g) { return g.name; })), domain: q(L.DOMAIN) });
+        break;
+      case 'manual':
+        add('capManual');
+        if (r.missed) add('capManualMiss', { srv: q('DC2') });
+        break;
+      case 'manage':
+        add('capManage', { list: names(r.servers) });
+        add(c.params.provisioning === 'gpo' ? 'capManageGpo' : 'capManageManual');
+        r.left.forEach(function (n) { add(c.params.provisioning === 'gpo' ? 'capManageLeft' : 'capManageLeftManual', { srv: q(n) }); });
+        break;
+      case 'refresh':
+        var ids = r.applied.map(function (a) { return a.server; });
+        if (r.dc) add('capRefreshDc', { time: q(hm(s.t)), list: names(ids) });
+        else addList('capRefreshMember', ids, { time: q(hm(s.t)) });
+        add(ids.length > 1 ? 'capAppliedMany' : 'capApplied');
+        break;
+      case 'access':
+        var open = [];
+        r.opened.forEach(function (k) {
+          var n = k.split(':')[0];
+          if (open.indexOf(n) < 0 && L.summary(L.row(s, n)) === 'unblocked') open.push(n);
+        });
+        if (open.length) addList('capAccess', open); else add('capAccessNone');
+        var wait = s.ipam.inventory.filter(function (x) { return x.manageability === 'managed' && L.wouldApply(s, L.server(s, x.server)).length; }).map(function (x) { return x.server; });
+        var p = c.params, forced = p.provisioning === 'gpo' && p.forceAt >= 0 && !s.done.force;
+        if (wait.length === 1 && forced) add('capWaitingForced', { srv: q(wait[0]) });
+        else if (wait.length === 1) add('capWaiting', { srv: q(wait[0]), at: q(hm(L.nextRefresh(L.server(s, wait[0]), s.t))) });
+        else if (wait.length) add('capWaitingMany', { list: names(wait) });
+        s.ipam.inventory.forEach(function (x) {
+          var sum = L.summary(x), mixed = x.roles.some(function (k) { return x.access[k] === 'unblocked'; }) && sum === 'blocked';
+          if (x.manageability !== 'managed' && sum === 'blocked') add('capNotManaged', { srv: q(x.server) });
+          else if (x.manageability !== 'managed') add('capUnmanagedOpen', { srv: q(x.server) });
+          else if (mixed) add('capMissing', { srv: q(x.server) });
+        });
+        break;
+      case 'force':
+        var got = r.applied.map(function (a) { return a.server; });
+        if (!got.length) add('capForceNone');
+        else add(got.length > 1 ? 'capForce' : 'capForceOne', { list: names(got) });
+        s.ipam.inventory.forEach(function (x) { if (x.manageability !== 'managed') add('capForceSkip', { srv: q(x.server) }); });
+        break;
+      case 'retrieve':
+        add('capRetrieve');
+        add('capRetrieveNot', { srv: q('NS-X'), zone: q(L.LAB) });
+        s.ipam.inventory.forEach(function (x) { if (x.manageability !== 'managed') add('capRetrieveSkip', { srv: q(x.server) }); });
+        s.ipam.data.zones.forEach(function (z) { if (z.from.length === 1) add('capRetrievePartial', { zone: q(z.zone), srv: q(z.from[0]) }); });
+        break;
+    }
+    return out;
+  }
+
+  Simdeck.mount({
+    steps: L.steps,
+    defaults: L.defaults,
+    initial: L.initial,
+    step: L.step,
+
+    params: [
+      { key: 'provisioning', type: 'choice', label: t('pProv'), resets: true, options: [['gpo', t('provGpo')], ['manual', t('provManual')]] },
+      { key: 'setManaged', type: 'toggle', label: t('pManaged'), hint: t('pManagedHint'), resets: true },
+      { key: 'skipFirewall', type: 'toggle', label: t('pSkip'), hint: t('pSkipHint'), resets: true,
+        visible: function (p) { return p.provisioning === 'manual'; } },
+      // forceAt (in the model's defaults, no control of its own): the step after which the forced refresh lands
+      { type: 'button', label: t('bForce'), hint: t('bForceHint'), key: 'g',
+        disabled: function (p) { return p.provisioning !== 'gpo' ? t('bForceManual') : p.forceAt >= 0 ? t('bForceDone') : false; },
+        run: function (sim) { var p = sim.params; if (p.provisioning === 'gpo' && p.forceAt < 0) sim.set({ forceAt: sim.n }, { preset: sim.preset }); } }
+    ],
+
+    presets: [
+      { id: 'gpo-happy', label: t('presetHappy'), hint: t('presetHappyHint'), params: { forceAt: 6 } },
+      { id: 'not-managed', label: t('presetNotManaged'), hint: t('presetNotManagedHint'), params: { setManaged: false, forceAt: 4 } },
+      { id: 'wait-for-refresh', label: t('presetWait'), hint: t('presetWaitHint'), params: {} },
+      { id: 'non-windows-dns', label: t('presetNsx'), hint: t('presetNsxHint'), params: { forceAt: 4 } },
+      { id: 'manual-miss', label: t('presetManual'), hint: t('presetManualHint'), params: { provisioning: 'manual', skipFirewall: true } }
+    ],
+
+    legend: [
+      { shape: 'none', label: t('legManage') },
+      { shape: 'none', label: t('legAccess') },
+      { shape: 'none', label: t('legItems') },
+      { shape: 'hl', label: t('legChanged') }
+    ],
+
+    render: render,
+    caption: caption
+  });
+})();
+</script>
+</body>
+</html>
