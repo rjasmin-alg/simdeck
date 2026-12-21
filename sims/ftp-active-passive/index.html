@@ -1,0 +1,422 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- ftp-active-passive: one FTP session from a client behind a NAT router, five steps: the control connection, the
+     login, PORT or PASV, the data connection attempt, the result. Drawn with kit view K1 (message sequence chart,
+     kit/sequence.js): lanes client, NAT router, server; control connection solid, data connection dashed, a dropped
+     attempt ends in ✕. Beside the chart: the NAT translation table with its inbound gate, the address inside PORT or
+     227, and the two connections. Model: sim.js; rules: SPEC.md; words: strings.js. -->
+<html lang="hr" data-sim="ftp-active-passive">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FTP: aktivni i pasivni način · simdeck</title>
+<meta name="description" content="Klijent iza NAT-a otvara upravljačku vezu, šalje PORT ili PASV i čeka podatkovnu vezu. Pomoćnik u usmjerniku, FTPS i vatrozid poslužitelja mijenjaju ishod.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+<script src="../../kit/sequence.js"></script>
+<script src="../../kit/glossary.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "ftp-active-passive",
+  "title": {
+    "hr": "FTP: aktivni i pasivni način",
+    "en": "FTP: active and passive mode"
+  },
+  "concept": {
+    "hr": "Druga, podatkovna veza i zašto NAT ruši aktivni način",
+    "en": "The second, data connection and why NAT breaks active mode"
+  },
+  "summary": {
+    "hr": "Klijent iza NAT-a otvara upravljačku vezu, šalje PORT ili PASV i čeka podatkovnu vezu. Pomoćnik u usmjerniku, FTPS i vatrozid poslužitelja mijenjaju ishod.",
+    "en": "Behind NAT, a client opens the control connection, sends PORT or PASV and waits for the data link. A router helper, FTPS and a server firewall decide."
+  },
+  "tags": [
+    "nat"
+  ],
+  "class": "stepper",
+  "steps": 5
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="ftp-active-passive"]; colours only from kit tokens.
+   Layout: left the K1 chart; right the NAT card, the address card and the connections card. */
+[data-sim="ftp-active-passive"] .fx {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 1cqh 1.2cqw;
+  height: 100%;
+  padding: 1.4cqh 1.2cqw;
+  font-size: 1rem;
+}
+[data-sim="ftp-active-passive"] .fx > .sd-seq { grid-column: 1; grid-row: 1 / 4; }
+[data-sim="ftp-active-passive"] .fx-box {
+  border: var(--line-w) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  padding: 0.4rem 0.7rem 0.5rem;
+  min-height: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+}
+[data-sim="ftp-active-passive"] .fx-box h2 { margin: 0 0 0.25rem; font-size: 1rem; font-weight: 700; }
+[data-sim="ftp-active-passive"] .fx-sub { font-size: var(--fs-sm); color: var(--muted); line-height: 1.25; }
+[data-sim="ftp-active-passive"] .fx-mono { font-family: var(--mono); }
+[data-sim="ftp-active-passive"] .fx-empty { margin: 0; color: var(--muted); }
+[data-sim="ftp-active-passive"] .sd-presets { grid-template-columns: 1fr 1fr; }
+
+/* NAT table: one entry per block, inside ↔ outside on the first line, the remote end and who made it under it */
+[data-sim="ftp-active-passive"] .fx-nat { display: grid; gap: 0.2rem; }
+[data-sim="ftp-active-passive"] .fx-nhead { color: var(--muted); border-bottom: var(--line-w) solid var(--line); }
+[data-sim="ftp-active-passive"] .fx-nrow { padding: 0.05rem 0.4rem 0.1rem; border-left: 0.3rem solid var(--ink); background: var(--bg); }
+[data-sim="ftp-active-passive"] .fx-nrow[data-by="data"], [data-sim="ftp-active-passive"] .fx-nrow[data-by="helper"] { border-left-style: dashed; }
+[data-sim="ftp-active-passive"] .fx-nmap { font-family: var(--mono); font-weight: 700; overflow-wrap: anywhere; }
+[data-sim="ftp-active-passive"] .fx-nrow .fx-sub { overflow-wrap: anywhere; }
+[data-sim="ftp-active-passive"] .fx-nrow.sd-changed { background: var(--hl); color: var(--on-hl); outline: var(--line-w) solid var(--ink); outline-offset: -2px; box-shadow: none; }
+[data-sim="ftp-active-passive"] .fx-nrow.sd-changed .fx-sub { color: var(--on-hl); }
+[data-sim="ftp-active-passive"] .fx-gate { margin: 0.3rem 0 0; padding: 0.15rem 0.4rem; border: var(--line-w) dashed var(--line); border-radius: var(--radius-sm); }
+[data-sim="ftp-active-passive"] .fx-gate p { margin: 0; }
+[data-sim="ftp-active-passive"] .fx-gate .fx-look { font-family: var(--mono); font-weight: 700; }
+[data-sim="ftp-active-passive"] .fx-gate .fx-look[data-ok="0"] { color: var(--danger); }
+[data-sim="ftp-active-passive"] .fx-gate .fx-look[data-ok="1"] { color: var(--ok); }
+[data-sim="ftp-active-passive"] .fx-gate.sd-changed { background: var(--hl); color: var(--on-hl); outline: var(--line-w) solid var(--ink); box-shadow: none; }
+[data-sim="ftp-active-passive"] .fx-gate.sd-changed .fx-look { color: var(--on-hl); }
+
+/* address card */
+[data-sim="ftp-active-passive"] .fx-addr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+[data-sim="ftp-active-passive"] .fx-line { padding: 0.15rem 0.4rem; border: var(--line-w) solid var(--line); border-radius: var(--radius-sm); background: var(--bg); }
+[data-sim="ftp-active-passive"] .fx-line.sd-changed { background: var(--hl); color: var(--on-hl); outline: var(--line-w) solid var(--ink); box-shadow: none; }
+[data-sim="ftp-active-passive"] .fx-line.sd-changed .fx-sub { color: var(--on-hl); }
+[data-sim="ftp-active-passive"] .fx-cmd { font-family: var(--mono); font-weight: 700; overflow-wrap: anywhere; }
+[data-sim="ftp-active-passive"] .fx-calc { font-family: var(--mono); overflow-wrap: anywhere; }
+[data-sim="ftp-active-passive"] .fx-tag { display: inline-block; margin-left: 0.35rem; padding: 0 0.3rem; border: var(--line-w) solid var(--ink); border-radius: var(--radius-sm); font-family: var(--sans); font-weight: 700; }
+[data-sim="ftp-active-passive"] .fx-tag[data-k="private"] { border-style: dashed; }
+[data-sim="ftp-active-passive"] .fx-tag[data-k="private"]::before { content: '⚠ '; }
+[data-sim="ftp-active-passive"] .fx-blind { font-style: italic; }
+[data-sim="ftp-active-passive"] .fx-blind::before { content: '🔒 '; font-style: normal; }
+
+/* connections card */
+[data-sim="ftp-active-passive"] .fx-conn { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: 0.2rem 0.5rem; align-items: center; }
+[data-sim="ftp-active-passive"] .fx-sw { height: 0; border-top: 0.25rem solid var(--ink); }
+[data-sim="ftp-active-passive"] .fx-sw[data-k="data"] { border-top-style: dashed; }
+[data-sim="ftp-active-passive"] .fx-conn-txt { padding: 0.1rem 0.3rem; border-radius: var(--radius-sm); }
+[data-sim="ftp-active-passive"] .fx-conn-txt.sd-changed { background: var(--hl); color: var(--on-hl); outline: var(--line-w) solid var(--ink); box-shadow: none; }
+[data-sim="ftp-active-passive"] .fx-conn-txt.sd-changed .fx-sub { color: var(--on-hl); }
+[data-sim="ftp-active-passive"] .fx-st { font-weight: 700; }
+[data-sim="ftp-active-passive"] .fx-st[data-ok="0"] { color: var(--danger); }
+[data-sim="ftp-active-passive"] .sd-changed .fx-st[data-ok] { color: var(--on-hl); }
+
+/* legend swatch: a ✕ */
+[data-sim="ftp-active-passive"] .sd-swatch[data-shape="cross"] { position: relative; background: var(--bg); border-color: transparent; }
+[data-sim="ftp-active-passive"] .sd-swatch[data-shape="cross"]::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; line-height: 1; color: var(--ink); }
+
+/* Phone and portrait: the stage grows with its content; the cards go under the chart (the kit stacks the lanes). */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="ftp-active-passive"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="ftp-active-passive"] .fx { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 0.4rem; gap: 0.7rem; }
+  [data-sim="ftp-active-passive"] .fx > * { grid-column: 1; grid-row: auto; }
+  [data-sim="ftp-active-passive"] .fx > .sd-seq { grid-row: auto; }
+  [data-sim="ftp-active-passive"] .sd-presets { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">FTP: aktivni i pasivni način</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+  var COLOUR = { C: '1', R: '2', S: '5' };
+  var RANGE = L.passiveRange[0] + '–' + L.passiveRange[1];
+
+  function data(text, cls) { return h('span', { translate: 'no', class: cls === undefined ? 'fx-mono' : cls || null }, String(text)); }
+  function b(text) { return h('b', { translate: 'no' }, String(text)); }
+  function epStr(e) { return e.ip + ':' + e.port; }
+  function ch(c, on) { return c.n > 0 && on ? 'sd-changed' : null; }
+  function changed(c, key) { return c.n > 0 && c.state.changed.indexOf(key) >= 0; }
+
+  /** Parts with *English term* turned into <em lang="en"> (the Croatian term rule). */
+  function rich(key, vars) {
+    var out = [];
+    t.parts(key, vars).forEach(function (p) {
+      var s = typeof p === 'string' ? p : p.nodeType === 3 ? p.textContent : null;
+      if (s === null) { out.push(p); return; }
+      s.split(/\*([^*]+)\*/).forEach(function (bit, i) {
+        if (!bit) return;
+        out.push(i % 2 ? h('em', { lang: 'en' }, bit) : bit);
+      });
+    });
+    return out;
+  }
+
+  // ── lanes ──
+  function lanes(c) {
+    var s = c.state, p = c.params;
+    var cur = s.log.filter(function (m) { return m.n === c.n && c.n > 0; });
+    function active(id) { return cur.some(function (m) { return m.from === id || m.to === id || m.lane === id; }) ? 'active' : null; }
+    return [
+      { id: 'C', c: COLOUR.C, shape: 'square', name: t('laneC'), tags: data(L.hosts.C, ''), state: active('C'),
+        body: [h('div', { class: 'fx-sub' }, t('roleC'))] },
+      { id: 'R', c: COLOUR.R, name: t('laneR'), tags: data(L.hosts.R, ''), state: active('R'),
+        body: [h('div', { class: 'fx-sub' }, t('roleR') + ' · ' + t(p.natHelper ? 'helperOn' : 'helperOff'))] },
+      { id: 'S', c: COLOUR.S, name: t('laneS'), tags: data(L.hosts.S, ''), state: active('S'),
+        body: [h('div', { class: 'fx-sub' }, t(p.serverPassiveRangeOpen ? 'fwOpen' : 'fwClosed', { range: RANGE }))] }
+    ];
+  }
+
+  // ── chart rows ──
+  var REPLY = { '220': 'r220', '331': 'r331', '230': 'r230', '200': 'r200', '150': 'r150', '226': 'r226', '425': 'r425' };
+  function port(e) { return ':' + e.port; }
+  function rows(c) {
+    var s = c.state, out = [];
+    s.log.forEach(function (m) {
+      var now = m.n === c.n && c.n > 0;
+      if (m.kind === 'note') {
+        var key = { tls: 'noteTls', blind: 'noteBlind', timeout: 'noteTimeout' }[m.note];
+        out.push({ kind: 'note', lane: m.lane, text: t(key), k: m.note === 'timeout' ? 'fill' : 'solid', time: String(m.n), changed: now });
+        return;
+      }
+      var row = { from: m.from, to: m.to, c: COLOUR[m.from], time: String(m.n), changed: now };
+      if (m.conn === 'data') row.line = 'dashed';
+      if (m.kind === 'syn') {
+        row.label = 'SYN';
+        // the hop that matters: the private side shows the inside port, the outside hop the translated one
+        if (m.from === 'S' && m.to === 'C') row.fields = data('→ ' + epStr(m.dst), '');
+        else if (m.from === 'S') row.fields = data('→ ' + epStr(m.dst), '');
+        else if (m.from === 'R' && m.to === 'C') row.fields = data('→ ' + epStr(m.dst), '');
+        else row.fields = data(port(m.src) + ' → ' + port(m.dst), '');
+        if (m.from === 'C' && m.to === 'R') {
+          var next = s.log[s.log.indexOf(m) + 1];
+          row.re = { R: t('reNewEntry', { port: next.src.port }) };
+        }
+        if (m.drop) { row.drop = true; row.fields = null; row.re = { C: t('reNoRoute') }; } // the target is in the cards and the caption
+        if (m.lost) { row.lost = [m.to]; row.fields = null; row.re = {}; row.re[m.to] = t(m.why === 'firewall' ? 'reFirewall' : 'reNoEntry'); }
+      } else if (m.kind === 'listing') {
+        row.label = h('span', null, t('kListing'));
+      } else if (m.kind === 'reply') {
+        var code = m.text.slice(0, 3);
+        row.label = m.text;
+        if (REPLY[code]) row.fields = h('span', null, t(REPLY[code]));
+        if (code === '227') row.place = 'mid';
+        row.lock = m.lock;
+      } else { // a command
+        row.label = m.text;
+        row.lock = m.lock;
+        if (m.secret && !m.lock) row.re = { S: t('clear') };
+      }
+      out.push(row);
+    });
+    return out;
+  }
+  function renderChart(c) {
+    return Simdeck.sequence({
+      dir: c.dir,
+      lanes: lanes(c),
+      rows: rows(c),
+      timeWidth: '2.4rem',
+      empty: t('chartEmpty'),
+      earlier: function (n) { return t.n('earlier', n); }
+    });
+  }
+
+  // ── NAT card: the translation table and the inbound gate ──
+  function renderNat(c) {
+    var s = c.state;
+    var box = h('section', { class: 'fx-box' }, h('h2', null, t('natTitle')));
+    if (!s.nat.length) box.append(h('p', { class: 'fx-empty' }, t('natEmpty')));
+    else {
+      var BY = { control: 'byControl', data: 'byData', helper: 'byHelper' };
+      box.append(h('div', { class: 'fx-nat' },
+        h('div', { class: 'fx-nhead' }, t('colInside') + ' ↔ ' + t('colOutside') + ' · ' + t('colRemote')),
+        s.nat.map(function (r) {
+          return h('div', { class: 'fx-nrow' + (ch(c, r.n === c.n) ? ' sd-changed' : ''), dataset: { by: r.by } },
+            h('div', { class: 'fx-nmap', translate: 'no' }, epStr(r.inside) + ' ↔ ' + epStr(r.outside)),
+            h('div', { class: 'fx-sub' }, data('→ ' + epStr(r.dest), ''), ' · ' + t(BY[r.by])));
+        })));
+    }
+    var gate = h('div', { class: 'fx-gate' + (s.inbound && changed(c, 'data') ? ' sd-changed' : '') }, h('p', null, t('gate')));
+    if (s.inbound) {
+      var ok = s.inbound.row >= 0;
+      var key = ok ? 'gateHit' : s.inbound.hypothetical ? 'gateNoneIf' : 'gateNone';
+      gate.append(h('p', { class: 'fx-look', dataset: { ok: ok ? '1' : '0' } },
+        t.parts(key, { dst: data(epStr(s.inbound.dst), ''), to: ok ? data(epStr(s.inbound.to), '') : '' })));
+    }
+    box.append(gate);
+    return box;
+  }
+
+  // ── address card: what PORT or 227 says ──
+  function calc(e) {
+    var p1 = Math.floor(e.port / 256), p2 = e.port % 256;
+    return e.ip + ' : ' + p1 + ' × 256 + ' + p2 + ' = ' + e.port;
+  }
+  function addrLine(c, who, cmd, e, on) {
+    var priv = L.isPrivate(e.ip);
+    return h('div', { class: 'fx-line' + (on ? ' sd-changed' : '') },
+      h('div', { class: 'fx-sub' }, t(who)),
+      h('div', { class: 'fx-cmd', translate: 'no' }, cmd),
+      h('div', null, h('span', { class: 'fx-calc', translate: 'no' }, '= ' + calc(e)),
+        h('span', { class: 'fx-tag', dataset: { k: priv ? 'private' : 'public' } }, t(priv ? 'tagPrivate' : 'tagPublic'))));
+  }
+  function renderAddr(c) {
+    var s = c.state, pc = s.portCmd;
+    var box = h('section', { class: 'fx-box' }, h('h2', null, t('addrTitle')));
+    if (!pc) { box.append(h('p', { class: 'fx-empty' }, t('addrNone'))); return box; }
+    var on = changed(c, 'port');
+    var list = h('div', { class: 'fx-addr' });
+    if (pc.cmd === 'PORT') {
+      list.append(addrLine(c, 'addrClientSends', 'PORT ' + pc.arg, pc.sent, on && !pc.rewritten));
+      if (pc.rewritten) list.append(addrLine(c, 'addrHelperSends', 'PORT ' + pc.wireArg, pc.onWire, on));
+      if (pc.helperBlind) list.append(h('div', { class: 'fx-sub fx-blind' }, t('addrBlind')));
+      list.append(h('div', { class: 'fx-sub' }, '→ ' + t('opensS')));
+    } else {
+      list.append(addrLine(c, 'addrServerSends', '227 (' + pc.arg + ')', pc.sent, on));
+      list.append(h('div', { class: 'fx-sub' }, '→ ' + t('opensC')));
+    }
+    box.append(list);
+    return box;
+  }
+
+  // ── connections card ──
+  function renderConn(c) {
+    var s = c.state;
+    var box = h('section', { class: 'fx-box' }, h('h2', null, t('connTitle')));
+    var ctl = s.control.up
+      ? [data(L.hosts.C + ':' + L.ports.clientCtrl + ' → ' + L.hosts.S + ':' + L.ports.control, ''), ' · ',
+        h('span', { class: 'fx-st' }, t(s.ftps ? 'stOpenEnc' : 'stOpen'))]
+      : [h('span', { class: 'fx-sub' }, t('stNone'))];
+    var d = s.data, dat;
+    if (!d.opener) dat = [h('span', { class: 'fx-sub' }, t('stNone'))];
+    else {
+      var st = s.result === 'ok' ? ['stDone', '1'] : d.ok === false ? ['stBlocked', '0'] : ['stOpen', '1'];
+      dat = [data(epStr(d.from) + ' → ' + epStr(d.to), ''), ' · ', h('span', { class: 'fx-st', dataset: { ok: st[1] } }, t(st[0]))];
+    }
+    box.append(h('div', { class: 'fx-conn' },
+      h('span', { class: 'fx-sw', dataset: { k: 'control' }, 'aria-hidden': 'true' }),
+      h('div', { class: 'fx-conn-txt' + (changed(c, 'control') && c.n === 1 ? ' sd-changed' : '') },
+        h('div', { class: 'fx-sub' }, t('connControl')), h('div', null, ctl)),
+      h('span', { class: 'fx-sw', dataset: { k: 'data' }, 'aria-hidden': 'true' }),
+      h('div', { class: 'fx-conn-txt' + (changed(c, 'data') || changed(c, 'result') ? ' sd-changed' : '') },
+        h('div', { class: 'fx-sub' }, t('connData')), h('div', null, dat))));
+    return box;
+  }
+
+  // ── captions ──
+  function caption(c) {
+    var s = c.state, p = c.params, n = c.n;
+    if (c.first) return rich(p.mode === 'active' ? 'capStartActive' : 'capStartPassive', { c: b(L.hosts.C), s: b(L.hosts.S) });
+    if (n === 1) {
+      var r0 = s.nat[0];
+      return rich('capControl', { p21: b(L.ports.control), inside: b(epStr(r0.inside)), outside: b(epStr(r0.outside)), r220: b('220') });
+    }
+    if (n === 2) return t.parts(p.ftps ? 'capLoginFtps' : 'capLogin', { user: b('USER'), pass: b('PASS') });
+    var pc = s.portCmd;
+    var calcOf = function (e) { return b(Math.floor(e.port / 256) + ' × 256 + ' + (e.port % 256) + ' = ' + e.port); };
+    if (n === 3) {
+      if (pc.cmd === 'PASV') return t.parts('capPasv', { reply: b('227 (' + pc.arg + ')'), ip: b(pc.sent.ip), calc: calcOf(pc.sent) });
+      if (pc.rewritten) {
+        var hr = s.nat[s.nat.length - 1];
+        return t.parts('capPortHelper', { wire: b(pc.wireArg), ep: b(epStr(pc.onWire)), inside: b(epStr(hr.inside)), outside: b(epStr(hr.outside)) });
+      }
+      if (pc.helperBlind) return t.parts('capPortBlind', { cmd: b('PORT ' + pc.arg) });
+      return t.parts('capPort', { cmd: b('PORT ' + pc.arg), ip: b(pc.sent.ip), calc: calcOf(pc.sent) });
+    }
+    var d = s.data;
+    if (n === 4) {
+      if (s.mode === 'active') {
+        if (d.why === 'private') return rich('capDataPrivate', { list: b('LIST'), to: b(epStr(d.to)), pub: b(epStr(s.inbound.dst)) });
+        return t.parts('capDataHelper', { list: b('LIST'), to: b(epStr(d.to)), inside: b(epStr(s.inbound.to)) });
+      }
+      var rr = s.nat[s.nat.length - 1];
+      return t.parts(d.ok ? 'capDataPassive' : 'capDataFirewall',
+        { to: b(epStr(d.to)), inside: b(epStr(rr.inside)), outside: b(epStr(rr.outside)), range: b(RANGE) });
+    }
+    if (s.result === 'ok') return t.parts('capOk', { r150: b('150'), r226: b('226') });
+    if (s.mode === 'passive') return t.parts('capFailPassive');
+    return t.parts(p.ftps ? 'capFailFtps' : 'capFailActive', { r425: b('425') });
+  }
+
+  Simdeck.mount({
+    steps: L.steps,
+    defaults: L.defaults,
+    initial: L.initial,
+    step: L.step,
+
+    params: [
+      { key: 'mode', type: 'choice', label: t('mode'), options: [['active', t('modeActive')], ['passive', t('modePassive')]] },
+      { key: 'natHelper', type: 'toggle', label: t('natHelper'), hint: t('natHelperHint') },
+      { key: 'serverPassiveRangeOpen', type: 'toggle', label: t('serverPassiveRangeOpen'), hint: t('serverPassiveRangeOpenHint') },
+      { key: 'ftps', type: 'toggle', label: t('ftps'), hint: t('ftpsHint') }
+    ],
+
+    presets: [
+      { id: 'active-through-nat', label: t('presetActive'), hint: t('presetActiveHint'),
+        params: { mode: 'active', natHelper: false, serverPassiveRangeOpen: true, ftps: false } },
+      { id: 'passive-through-nat', label: t('presetPassive'), hint: t('presetPassiveHint'),
+        params: { mode: 'passive', natHelper: false, serverPassiveRangeOpen: true, ftps: false } },
+      { id: 'active-with-helper', label: t('presetHelper'), hint: t('presetHelperHint'),
+        params: { mode: 'active', natHelper: true, serverPassiveRangeOpen: true, ftps: false } },
+      { id: 'helper-vs-ftps', label: t('presetFtps'), hint: t('presetFtpsHint'),
+        params: { mode: 'active', natHelper: true, serverPassiveRangeOpen: true, ftps: true } },
+      { id: 'server-firewall', label: t('presetFirewall'), hint: t('presetFirewallHint'),
+        params: { mode: 'passive', natHelper: false, serverPassiveRangeOpen: false, ftps: false } }
+    ],
+
+    legend: [
+      { shape: 'line', label: t('legendControl') },
+      { shape: 'dash', label: t('legendData') },
+      { shape: 'cross', label: t('legendCross') },
+      { shape: 'hl', label: t('legendChanged') }
+    ],
+
+    render: function (c) {
+      var chart = renderChart(c);
+      c.stage.replaceChildren(h('div', { class: 'fx' }, chart, renderNat(c), renderAddr(c), renderConn(c)));
+      chart.fit();
+    },
+
+    caption: caption
+  });
+})();
+</script>
+</body>
+</html>
