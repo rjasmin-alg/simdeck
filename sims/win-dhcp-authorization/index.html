@@ -1,0 +1,408 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- win-dhcp-authorization: Windows DHCP servers ask AD whether they may serve (domain members) or listen for a domain
+     server with DHCPINFORM (a workgroup server); a DHCP server that isn't Windows answers every client regardless.
+     A stepper: one event per step. Kit view K1 (message sequence chart, kit/sequence.js) with lanes for the client,
+     ROGUE, DHCP1, DHCP2, WG1 and AD; the lane cards carry each server's authorization and service state, the client's
+     lease and AD's list of authorized servers. Model: sim.js; rules: SPEC.md; words: strings.js. -->
+<html lang="hr" data-sim="win-dhcp-authorization">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ovlašćivanje DHCP poslužitelja · simdeck</title>
+<meta name="description" content="Windows DHCP poslužitelj pita AD smije li služiti, a promjenu saznaje tek na sljedećoj provjeri. Lažni koji nije Windows odgovara prvi.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+<script src="../../kit/sequence.js"></script>
+<script src="../../kit/glossary.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "win-dhcp-authorization",
+  "title": {
+    "hr": "Ovlašćivanje DHCP poslužitelja",
+    "en": "Authorizing a DHCP server"
+  },
+  "concept": {
+    "hr": "Neovlašteni Windows poslužitelj šuti; lažni koji nije Windows ne šuti",
+    "en": "An unauthorized Windows server stays silent; a rogue that isn't Windows doesn't"
+  },
+  "summary": {
+    "hr": "Windows DHCP poslužitelj pita AD smije li služiti, a promjenu saznaje tek na sljedećoj provjeri. Lažni koji nije Windows odgovara prvi.",
+    "en": "A Windows DHCP server asks AD whether it may serve and learns of a change only at its next check. A rogue that isn't Windows answers first."
+  },
+  "tags": [
+    "dhcp"
+  ],
+  "class": "stepper",
+  "steps": 8
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="win-dhcp-authorization"]; colours only from kit tokens.
+   Layout: the K1 chart fills the stage; the lane cards are the servers, the client and AD. */
+[data-sim="win-dhcp-authorization"] .au {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+  padding: 1.2cqh 1cqw;
+  font-size: 1rem;
+}
+[data-sim="win-dhcp-authorization"] .au .sd-seq { --sd-seq-row: 2.6rem; }
+[data-sim="win-dhcp-authorization"] .au-mono { font-family: var(--mono); }
+[data-sim="win-dhcp-authorization"] .au-sub { font-size: var(--fs-sm); color: var(--muted); line-height: 1.25; }
+[data-sim="win-dhcp-authorization"] .au-line { display: flex; flex-wrap: wrap; gap: 0 0.4rem; align-items: baseline; font-size: var(--fs-sm); line-height: 1.3; }
+[data-sim="win-dhcp-authorization"] .au-line b { font-family: var(--mono); }
+[data-sim="win-dhcp-authorization"] .au-blank { visibility: hidden; }
+[data-sim="win-dhcp-authorization"] .au-line.sd-changed { box-shadow: none; outline: var(--line-w) solid var(--ink); outline-offset: 0; background: var(--hl); color: var(--on-hl); border-radius: var(--radius-sm); padding: 0 0.2rem; justify-self: start; }
+[data-sim="win-dhcp-authorization"] .au-line.sd-changed .au-sub { color: var(--on-hl); }
+[data-sim="win-dhcp-authorization"] .au-body { display: grid; gap: 0.05rem; justify-items: start; }
+
+/* badges: the service state (▶ serving solid and filled, ■ silent dashed) and the authorization (✓ ✕ ?) */
+[data-sim="win-dhcp-authorization"] .au-badge { display: inline-flex; gap: 0.25rem; align-items: center; padding: 0 0.4rem; border: var(--line-w) solid var(--ink); border-radius: 1rem; font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
+[data-sim="win-dhcp-authorization"] .au-badge[data-k="on"] { background: var(--ink); color: var(--bg); }
+[data-sim="win-dhcp-authorization"] .au-badge[data-k="off"] { border-style: dashed; }
+[data-sim="win-dhcp-authorization"] .au-badge[data-k="none"] { border-style: dotted; color: var(--muted); border-color: var(--muted); font-weight: 400; }
+[data-sim="win-dhcp-authorization"] .au-sym { display: inline-grid; place-items: center; width: 1.1em; font-family: var(--mono); font-weight: 700; }
+[data-sim="win-dhcp-authorization"] .au-list { margin: 0.1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.1rem; }
+[data-sim="win-dhcp-authorization"] .au-list li { padding: 0 0.3rem; border: var(--line-w) solid var(--line); border-radius: var(--radius-sm); font-size: var(--fs-sm); line-height: 1.3; white-space: nowrap; }
+[data-sim="win-dhcp-authorization"] .au-list li.sd-changed { box-shadow: none; outline: var(--line-w) solid var(--ink); background: var(--hl); color: var(--on-hl); }
+[data-sim="win-dhcp-authorization"] .au-list li[data-gone] { text-decoration: line-through; }
+
+/* fields beside a chip sit on lifelines they cross: give them the page's background */
+[data-sim="win-dhcp-authorization"] .sd-seq-fields { padding: 0 0.2rem; background: var(--bg); }
+
+/* legend swatches the kit lacks: the dotted AD lookup and words with their own symbols */
+[data-sim="win-dhcp-authorization"] .sd-swatch[data-shape="dot"] { height: 0.3rem; border: 0; border-radius: 0; background: repeating-linear-gradient(90deg, var(--ink) 0 0.15em, transparent 0.15em 0.4em); }
+[data-sim="win-dhcp-authorization"] .sd-swatch[data-shape="none"] { display: none; }
+
+/* Phone and portrait: the stage grows with its content; the kit stacks the lanes. */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="win-dhcp-authorization"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="win-dhcp-authorization"] .au { height: auto; grid-template-rows: none; padding: 0.4rem; }
+  [data-sim="win-dhcp-authorization"] .au .sd-seq { --sd-seq-row: 3.9rem; }
+  [data-sim="win-dhcp-authorization"] .au-list li { white-space: normal; }
+  /* on a phone the lanes are narrow: fields would run into the time column (the caption and the cards carry them) */
+  [data-sim="win-dhcp-authorization"] .au .sd-seq-fields { display: none; }
+}
+</style>
+</head>
+<body>
+<!-- Text in the page comes from strings.js: [data-t] text, [data-t-html] markup, [data-t-label] aria-label. The kit fills
+     the title and subtitle (from #simdeck-meta), the back link, the "Ideja" summary and its own controls. -->
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">Ovlašćivanje DHCP poslužitelja</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+  var COLOUR = { C: '1', ROGUE: '5', DHCP1: '2', DHCP2: '3', WG1: '4', AD: '6' };
+  var LANES = ['C', 'ROGUE', 'DHCP1', 'DHCP2', 'WG1', 'AD'];
+  var AUTH = { yes: ['✓', 'authYes'], no: ['✕', 'authNo'], found: ['✕', 'authFound'], none: ['–', 'authNone'] };
+  var CLIENT = { OFF: 'clOff', SELECTING: 'clSelecting', REQUESTING: 'clRequesting', BOUND: 'clBound', INIT: 'clInit' };
+  var RE = { serves: 'reServes', silent1046: 'reSilent1046', silent: 'reSilent', stopped: 'reStopped', takes: 'reTakes',
+    late: 'reLate', frees: 'reFrees', bound: 'reBound', wrongNet: 'reWrongNet', domain: 'reDomain', noDomain: 'reNoDomain' };
+  var NOTE = { stops1047: 'noteStops', servesNoDomain: 'noteServes', servesNoAnswer: 'noteServesNone', noOffer: 'noteNoOffer' };
+
+  /** Data (names, addresses, times, event numbers, message names) is not language: the word check skips translate="no". */
+  function data(text, cls) { return h('span', { translate: 'no', class: cls === undefined ? 'au-mono' : cls || null }, String(text)); }
+  function q(text) { return h('b', { translate: 'no' }, String(text)); }
+  /** Parts with *English term* turned into <em lang="en"> (the Croatian term rule); repeated nodes are cloned. */
+  function rich(key, vars) {
+    var out = [], seen = [];
+    t.parts(key, vars).forEach(function (p) {
+      var s = typeof p === 'string' ? p : p.nodeType === 3 ? p.textContent : null;
+      if (s === null) { out.push(seen.indexOf(p) >= 0 ? p.cloneNode(true) : p); seen.push(p); return; }
+      s.split(/\*([^*]+)\*/).forEach(function (bit, i) {
+        if (!bit) return;
+        out.push(i % 2 ? h('em', { lang: 'en' }, bit) : bit);
+      });
+    });
+    return out;
+  }
+  /** Minutes as h:mm. */
+  function hm(min) { return Math.floor(min / 60) + ':' + (min % 60 < 10 ? '0' : '') + (min % 60); }
+  /** A list of names: "DHCP2", "DHCP2 and WG1". */
+  function names(ids) {
+    var out = [];
+    ids.forEach(function (id, i) { if (i) out.push(i === ids.length - 1 ? t('and') : ', '); out.push(q(id)); });
+    return h('span', null, out);
+  }
+  function lanesOf(s) { return LANES.filter(function (id) { return id === 'C' || id === 'AD' || !!L.server(s, id); }); }
+
+  // ── lane cards (the kit draws the card, its mark and name; the page fills the body) ──
+  function line(ch, kids) { return h('div', { class: 'au-line' + (ch ? ' sd-changed' : '') }, kids); }
+  function blank() { return h('div', { class: 'au-line au-blank', 'aria-hidden': 'true' }, '–'); }
+  function serviceBadge(x) {
+    if (!x.started) return h('span', { class: 'au-badge', dataset: { k: 'none' } }, h('span', { class: 'au-sym', translate: 'no' }, '·'), t('notStarted'));
+    return h('span', { class: 'au-badge', dataset: { k: x.serving ? 'on' : 'off' } },
+      h('span', { class: 'au-sym', translate: 'no' }, x.serving ? '▶' : '■'), t(x.serving ? 'serving' : 'silent'));
+  }
+  function serverCard(c, id, act) {
+    var s = c.state, x = L.server(s, id), p = c.prev && L.server(c.prev, id);
+    var ch = function (k) { return !!p && JSON.stringify(p[k]) !== JSON.stringify(x[k]); };
+    var body;
+    if (x.kind === 'other') {
+      body = [h('div', { class: 'au-sub' }, t('kindOther')), line(false, data(x.ip)), line(false, t('noAsk')),
+        line(false, [h('span', { class: 'au-sub' }, t('scope')), data(x.scope)]), blank()];
+    } else {
+      var a = x.auth ? AUTH[x.auth] : ['?', 'authNull'];
+      var check = x.lastCheck === null ? [blank()] : [line(ch('lastCheck'), [
+        h('span', null, t.parts('checked', { at: data(hm(x.lastCheck)) })),
+        h('span', { class: 'au-sub' }, t.parts('nextCheck', { at: data(hm(x.lastCheck + L.INTERVAL)) }))])];
+      body = [h('div', { class: 'au-sub' }, t(x.kind === 'windowsDomain' ? 'kindDomain' : 'kindWorkgroup')), line(false, data(x.ip)),
+        line(ch('auth'), [h('span', { class: 'au-sym', translate: 'no' }, a[0]), t(a[1])])].concat(check,
+        x.event ? line(ch('event'), t.parts('eventLine', { ev: q(x.event) })) : blank());
+    }
+    var changed = !!p && (p.serving !== x.serving || p.started !== x.started);
+    return { id: id, mark: id === 'ROGUE' ? 'R' : id === 'WG1' ? 'W' : id.slice(-1), c: COLOUR[id], name: data(id, ''),
+      state: act[id] ? 'active' : null, changed: changed, tags: serviceBadge(x), body: h('div', { class: 'au-body' }, body) };
+  }
+  function clientCard(c, act) {
+    var s = c.state, cl = s.client, ch = !!c.prev && JSON.stringify(c.prev.client.lease) !== JSON.stringify(cl.lease);
+    var le = cl.lease;
+    var wrong = le && le.server === 'ROGUE';
+    var body = [
+      line(ch, [h('span', { class: 'au-sub' }, t('clAddr')), le ? data(le.addr) : h('span', { class: 'au-sub' }, t('clNone'))]),
+      line(ch, [h('span', { class: 'au-sub' }, t('clGw')), le ? data(le.gw) : h('span', { class: 'au-sub' }, t('clNone'))]),
+      wrong ? line(ch, h('b', null, t('clWrong'))) : blank()
+    ];
+    return { id: 'C', mark: 'C', c: COLOUR.C, shape: 'square', name: t('laneClient'), state: act.C ? 'active' : null,
+      changed: !!c.prev && c.prev.client.state !== cl.state,
+      tags: h('span', { class: 'au-badge', dataset: { k: cl.state === 'BOUND' ? 'on' : cl.state === 'OFF' ? 'none' : 'off' } }, t(CLIENT[cl.state])),
+      body: h('div', { class: 'au-body' }, body) };
+  }
+  function adCard(c, act) {
+    var s = c.state, before = c.prev ? c.prev.ad.authorized : s.ad.authorized;
+    var items = L.SERVERS.filter(function (x) { return s.ad.authorized.indexOf(x.ip) >= 0 || before.indexOf(x.ip) >= 0; }).map(function (x) {
+      var now = s.ad.authorized.indexOf(x.ip) >= 0, was = before.indexOf(x.ip) >= 0;
+      return h('li', { class: now !== was ? 'sd-changed' : null, dataset: now ? {} : { gone: '' }, translate: 'no' }, x.id + ' ' + x.ip);
+    });
+    return { id: 'AD', mark: 'AD', c: COLOUR.AD, shape: 'square', name: null, state: act.AD ? 'active' : null,
+      tags: data(L.DOMAIN, ''),
+      body: h('div', { class: 'au-body' }, h('div', { class: 'au-sub' }, t('adList')),
+        items.length ? h('ul', { class: 'au-list' }, items) : h('div', { class: 'au-line' }, t('adEmpty'))) };
+  }
+
+  // ── chart rows ──
+  function chip(r) {
+    if (r.type === 'ASK') return t('chipAsk');
+    if (r.type === 'LISTED') return t('chipListed');
+    if (r.type === 'NOTLISTED') return t('chipNotListed');
+    if (r.type === 'ACKI') return 'DHCPACK';
+    return 'DHCP' + r.type;
+  }
+  function fields(r) {
+    if (r.type === 'ASK') return r.f.ip;
+    if (r.type === 'ACKI') return r.f.domain ? r.f.domain : h('span', null, t('noDomainField'));
+    if (r.type === 'OFFER') return r.f.yiaddr;
+    return null;
+  }
+  function rowOf(c, r, lanes) {
+    var ch = r.n === c.n, time = hm(r.t);
+    if (r.kind === 'note') {
+      var text = r.what === 'auth' ? t.parts('noteAuth', { srv: data(r.who, '') }) : r.what === 'unauth' ? t.parts('noteUnauth', { srv: data(r.who, '') }) : t(NOTE[r.what]);
+      return { kind: 'note', lane: r.lane, text: text, k: r.what === 'stops1047' || r.what === 'noOffer' ? 'fill' : 'solid',
+        time: time, cause: r.lane === 'AD' ? t('causeAdmin') : null, changed: ch };
+    }
+    var re = {};
+    Object.keys(r.re).forEach(function (id) {
+      var k = r.re[id];
+      if (lanes.indexOf(id) < 0 || (r.type === 'ACKI' && k === 'noDomain')) return;   // the field already says "no domain"
+      re[id] = t(r.type === 'INFORM' && k === 'silent' ? 'reSilentShort' : RE[k]);       // short: two may share a gap
+    });
+    var row = { from: r.from, to: r.to.length === 1 ? r.to[0] : r.to, label: chip(r), c: COLOUR[r.from],
+      line: r.cast === 'ad' ? 'dotted' : r.cast === 'b' ? 'dashed' : null, re: re, time: time, changed: ch };
+    var f = fields(r);
+    // the offered address only beside a chip on an arrow over more than one lane (on one lane it would cover the word)
+    if (f && (r.type !== 'OFFER' || Math.abs(lanes.indexOf(r.from) - lanes.indexOf('C')) > 1)) row.fields = f;
+    if (r.type === 'ASK') row.cause = t(c.state.msgs.some(function (x) { return x.type === 'ASK' && x.from === r.from && x.t < r.t; }) ? 'causeCheck' : 'causeStart');
+    if (r.type === 'INFORM') row.cause = t(r.t > 0 ? 'causeCheck' : 'causeStart');
+    if (r.type === 'LISTED' || r.type === 'NOTLISTED') row.place = 'mid';
+    return row;
+  }
+  function active(c) {
+    var act = {};
+    L.rowsOf(c.state, c.n).forEach(function (r) {
+      if (r.kind === 'note') { act[r.lane] = true; return; }
+      act[r.from] = true;
+      r.to.forEach(function (id) { if (r.to.length === 1) act[id] = true; });
+    });
+    return act;
+  }
+  function renderChart(c) {
+    var s = c.state, lanes = lanesOf(s), act = active(c);
+    var cards = lanes.map(function (id) { return id === 'C' ? clientCard(c, act) : id === 'AD' ? adCard(c, act) : serverCard(c, id, act); });
+    return Simdeck.sequence({
+      dir: c.dir,
+      lanes: cards,
+      rows: s.msgs.map(function (r) { return rowOf(c, r, lanes); }),
+      timeWidth: '5.4rem',
+      empty: t('chartEmpty'),
+      earlier: function (n) { return t.n('earlier', n); }
+    });
+  }
+
+  // ── captions ──
+  function caption(c) {
+    var s = c.state, r = s.last, p = c.params;
+    var out = [];
+    function add(key, vars) { if (out.length) out.push(' '); out = out.concat(rich(key, vars)); }
+    /** A sentence about a list of servers: the key's Many form when there are several (the verb agrees). */
+    function addList(key, ids, vars) { vars = vars || {}; vars.list = names(ids); add(ids.length > 1 ? key + 'Many' : key, vars); }
+    if (!r) {
+      add('capStart', { domain: q(L.DOMAIN), list: names(s.ad.authorized.map(function (ip) { return L.SERVERS.filter(function (x) { return x.ip === ip; })[0].id; })) });
+      if (p.wg1) add('capStartWg');
+      if (p.rogue) add('capStartRogue');
+      return out;
+    }
+    var x = r.id ? L.server(s, r.id) : null;
+    switch (r.did) {
+      case 'ask':
+        if (r.why === 'start') add('capAsk', { srv: q(r.id), ip: q(x.ip) });
+        else add('capAskAgain', { srv: q(r.id), time: q(hm(s.t)) });
+        break;
+      case 'answer':
+        if (r.listed) {
+          add(r.was === false && c.prev && L.server(c.prev, r.id).lastCheck !== null ? 'capListedNow' : 'capListed', { srv: q(r.id) });
+          var others = s.servers.filter(function (y) { return y.id !== r.id && y.serving && y.kind !== 'other'; });
+          if (others.length) add('capOverlap', { net: q(L.WIN_SCOPE.net) });
+        } else {
+          add(r.was ? 'capNotListedNow' : 'capNotListed', { srv: q(r.id), ev: q(1046) });
+        }
+        break;
+      case 'inform':
+        add(r.why === 'start' ? 'capInform' : 'capInformAgain', { time: q(hm(s.t)) });
+        break;
+      case 'informReplies':
+        var dom = r.from.filter(function (id) { return id !== 'ROGUE'; });
+        var silent = s.servers.filter(function (y) { return y.kind === 'windowsDomain' && !y.serving; }).map(function (y) { return y.id; });
+        if (r.found) addList('capFound', dom, { domain: q(L.DOMAIN), ev: q(1047) });
+        if (r.from.indexOf('ROGUE') >= 0) add('capRogueNoDomain');
+        if (silent.length) addList('capSilentNoCount', silent);
+        if (!r.found) add('capNone');
+        break;
+      case 'action':
+        var started = L.server(s, r.id).started;
+        var next = started ? hm(L.server(s, r.id).lastCheck + L.INTERVAL) : null;
+        if (r.what === 'auth') add(started ? 'capAuth' : 'capAuthEarly', { next: q(next) });
+        else add(started ? 'capUnauth' : 'capUnauthEarly', { next: q(next) });
+        break;
+      case 'discover':
+        add('capDiscover', { time: q(hm(s.t)) });
+        if (r.silent.length) addList('capDiscoverSilent', r.silent);
+        break;
+      case 'offers':
+        var first = r.by[0], fx = L.server(s, first), addr = q(fx.offer);
+        if (first === 'ROGUE') add('capOfferRogue', { addr: addr });
+        else if (r.by.length > 1) add('capOfferMany', { first: q(first), addr: addr });
+        else if (fx.kind === 'windowsDomain' && !L.listed(s, fx)) add('capOfferStill', { srv: q(first), addr: addr });
+        else add('capOffer', { srv: q(first), addr: addr });
+        if (r.by.length > 1) add('capOfferLate', { late: names(r.by.slice(1)) });
+        break;
+      case 'noOffer':
+        add('capNoOffer');
+        break;
+      case 'request':
+        add('capRequest', { sid: q(L.server(s, r.chosen).ip) });
+        if (r.freed.length) addList('capFreed', r.freed);
+        break;
+      case 'ack':
+        var le = s.client.lease;
+        if (r.rogue) {
+          add('capAckRogue', { addr: q(le.addr), gw: q(le.gw), net: q(L.WIN_SCOPE.net) });
+          var d1 = L.server(s, 'DHCP1');
+          if (d1.serving && L.listed(s, d1)) add('capRogueHelpless');
+          add('capSnooping');
+        }
+        else add('capAck', { srv: q(r.server), addr: q(le.addr), gw: q(le.gw) });
+        break;
+    }
+    return out;
+  }
+
+  Simdeck.mount({
+    steps: L.steps,
+    defaults: L.defaults,
+    initial: L.initial,
+    step: L.step,
+
+    params: [
+      { key: 'dhcp2Authorized', type: 'toggle', label: t('pDhcp2'), resets: true },
+      { key: 'wg1', type: 'toggle', label: t('pWg1'), resets: true },
+      { key: 'rogue', type: 'toggle', label: t('pRogue'), resets: true },
+      // authAt and unauthAt (in the model's defaults, no control of their own): the step after which the action lands
+      { type: 'button', label: t('bAuth'), hint: t('bAuthHint'), key: 'a',
+        disabled: function (p) { return p.dhcp2Authorized || p.authAt >= 0 ? t('bAuthDone') : false; },
+        run: function (sim) { var p = sim.params; if (!p.dhcp2Authorized && p.authAt < 0) sim.set({ authAt: sim.n }, { preset: sim.preset }); } },
+      { type: 'button', label: t('bUnauth'), hint: t('bUnauthHint'), key: 'u',
+        disabled: function (p) { return p.unauthAt >= 0 ? t('bUnauthDone') : false; },
+        run: function (sim) { if (sim.params.unauthAt < 0) sim.set({ unauthAt: sim.n }, { preset: sim.preset }); } }
+    ],
+
+    presets: [
+      { id: 'unauthorized-silent', label: t('presetSilent'), hint: t('presetSilentHint'), params: {} },
+      { id: 'authorize', label: t('presetAuth'), hint: t('presetAuthHint'), params: { authAt: 4 } },
+      { id: 'workgroup-detects', label: t('presetWg'), hint: t('presetWgHint'), params: { wg1: true } },
+      { id: 'rogue-non-windows', label: t('presetRogue'), hint: t('presetRogueHint'), params: { rogue: true } },
+      { id: 'unauthorize', label: t('presetUnauth'), hint: t('presetUnauthHint'), params: { unauthAt: 4 } }
+    ],
+
+    legend: [
+      { shape: 'line', label: t('legUnicast') },
+      { shape: 'dash', label: rich('legBroadcast') },
+      { shape: 'dot', label: t('legLookup') },
+      { shape: 'none', label: t('legAuth') },
+      { shape: 'none', label: t('legService') },
+      { shape: 'hl', label: t('legChanged') }
+    ],
+
+    render: function (c) {
+      var chart = renderChart(c);
+      c.stage.replaceChildren(h('div', { class: 'au' }, chart));
+      chart.fit();
+    },
+
+    caption: caption
+  });
+})();
+</script>
+</body>
+</html>
