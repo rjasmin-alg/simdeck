@@ -327,7 +327,7 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 
 <!-- status:begin (tools/catalogue/status.py) -->
 
-**Status, 2026-12-21** (the Status column after each ID; `python3 tools/catalogue/status.py` rewrites it): **458 of 498 entries are live**, 28 w3, 5 not adopted, 3 w3 · held, 2 w1 · held, 1 w3 · building, 1 w3 · queued.
+**Status, 2026-12-21** (the Status column after each ID; `python3 tools/catalogue/status.py` rewrites it): **460 of 498 entries are live**, 28 w3, 5 not adopted, 3 w3 · held, 2 w1 · held.
 
 | Area | Entries | Live | To build (wave) |
 |---|---|---:|---|
@@ -337,7 +337,7 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 | §2.4 Larger apps → port | 5 | 3 | – |
 | §2.5 50ohm applets → port (29 applets, CC BY 4.0; 3 maps not adopted) | 32 | 29 | – |
 | §4.1 Networking basics and LAN protocols | 52 | 49 | 3 w3 · held |
-| §4.2 Internet and application protocols | 30 | 29 | 1 w3 · building |
+| §4.2 Internet and application protocols | 30 | 30 | – |
 | §4.3 Security and cryptography | 17 | 15 | 2 w3 |
 | §4.4 Linux | 55 | 55 | – |
 | §4.5.1 Active Directory | 21 | 21 | – |
@@ -351,7 +351,7 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 | §4.7 High availability and distributed systems | 13 | 8 | 5 w3 |
 | §4.8 Performance and capacity | 10 | 7 | 3 w3 |
 | §4.9 Computer architecture, OS gaps and automata | 8 | 8 | – |
-| §4.10 Radio and crisis communications | 17 | 13 | 3 w3, 1 w3 · queued |
+| §4.10 Radio and crisis communications | 17 | 14 | 3 w3 |
 | §4.11 Reference posters and classroom tools | 6 | 6 | – |
 | §4.12 Finance basics for IT managers | 20 | 20 | – |
 | §4.13 Compliance and procedures for IT managers | 23 | 23 | – |
@@ -523,7 +523,7 @@ decides the final grouping axes (§7.1).
 | `inet-peering-transit` | live | Transit vs peering | who pays whom, tier-1, IXPs | connect networks, follow the money and the traffic | expl | S | P3 | URM |  |  |
 | `inet-ddos-amplification` | live | DRDoS amplification | spoofed small requests become large replies at the victim | pick protocols, see the amplification factor | expl | S | P2 | URM, SEC | URM card ch18 (DRDoS) |  |
 | `inet-oauth-flow` | live | OAuth 2.0 / OIDC authorization code flow | who sees what: browser, app, identity provider | step a login with a third-party IdP | step | M | P3 | SEC |  |  |
-| `inet-websocket` | w3 · building | WebSocket upgrade | from HTTP request to a persistent two-way channel | step the upgrade, then push messages | step | S | P3 | URM |  |  |
+| `inet-websocket` | live | WebSocket upgrade | from HTTP request to a persistent two-way channel | step the upgrade, then push messages | step | S | P3 | URM |  |  |
 
 ### 4.3 Security and cryptography
 
@@ -820,7 +820,7 @@ Mostly covered by the 50ohm applets and the radio labs (§2.1, §2.5). New ideas
 | `ham-ctcss` | live | CTCSS tone squelch | a sub-audible tone opens the receiver | key up with and without the tone | step | S | P3 | HAM | HamMonitor `ctcss.py` |  |
 | `ham-lora-css` | live | LoRa chirp spread spectrum | chirps, spreading factor vs airtime vs range | change SF and bandwidth | expl | S | P3 | HAM | idea only (Lora-Wideband-Decoder is noncommercial) |  |
 | `ham-fsk-psk-ask` | live | ASK, FSK and PSK | three ways to put bits on a carrier | type bits, switch modulation | expl | S | P3 | HAM, URM | SigDigger (idea only) |  |
-| `ham-adsb-frame` | w3 · queued | Decoding an ADS-B frame | Mode S frame fields, CPR position | step through one frame | step | S | P3 | HAM | intercept (idea only) |  |
+| `ham-adsb-frame` | live | Decoding an ADS-B frame | Mode S frame fields, CPR position | step through one frame | step | S | P3 | HAM | intercept (idea only) |  |
 | `kk-directed-net` | live | Directed net vs free-for-all | an NCS turns contention into a queue | let stations call with and without an NCS | step | S | P3 | KK | KK1 slides |  |
 | `kk-priority-traffic` | live | Priority traffic and ACK | routine/priority/emergency preemption, acknowledgement and retry | inject traffic of each priority | step | S | P3 | KK | KK1/KK2, `KK_Operativni_Prirucnik.docx` |  |
 | `kk-backup-ncs` | live | Backup NCS takeover | the net survives losing its control station | silence the NCS mid-traffic | step | S | P3 | KK | KK2 slides |  |
