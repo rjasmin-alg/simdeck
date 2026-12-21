@@ -327,7 +327,7 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 
 <!-- status:begin (tools/catalogue/status.py) -->
 
-**Status, 2026-12-21** (the Status column after each ID; `python3 tools/catalogue/status.py` rewrites it): **446 of 498 entries are live**, 28 w3, 13 w3 · queued, 5 not adopted, 3 w3 · held, 2 w1 · held, 1 w3 · building.
+**Status, 2026-12-21** (the Status column after each ID; `python3 tools/catalogue/status.py` rewrites it): **449 of 498 entries are live**, 28 w3, 10 w3 · queued, 5 not adopted, 3 w3 · held, 2 w1 · held, 1 w3 · building.
 
 | Area | Entries | Live | To build (wave) |
 |---|---|---:|---|
@@ -342,9 +342,9 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 | §4.4 Linux | 55 | 55 | – |
 | §4.5.1 Active Directory | 21 | 21 | – |
 | §4.5.2 Group Policy | 9 | 9 | – |
-| §4.5.3 DNS on Windows Server | 7 | 6 | 1 w3 · queued |
-| §4.5.4 DHCP on Windows Server | 6 | 4 | 1 w3 · building, 1 w3 · queued |
-| §4.5.5 IPAM | 5 | 3 | 2 w3 · queued |
+| §4.5.3 DNS on Windows Server | 7 | 6 | 1 w3 · building |
+| §4.5.4 DHCP on Windows Server | 6 | 6 | – |
+| §4.5.5 IPAM | 5 | 4 | 1 w3 · queued |
 | §4.5.6 WSUS and updates | 7 | 5 | 2 w3 · queued |
 | §4.5.7 Files, identity and the rest | 18 | 18 | – |
 | §4.6 Storage, backup and disaster recovery | 24 | 22 | 2 w3 |
@@ -667,7 +667,7 @@ instead of repeating them.
 | `win-dns-client-order` | live | How a Windows client resolves a name | hosts file, cache, DNS with suffix search, then LLMNR/NetBIOS; why a short name goes wrong | resolve short and full names with different settings | step | S | P2 | WIN1 |  |  |
 | `win-dns-dynamic-update` | live | Secure dynamic updates | clients register their own records; record ownership and why a renamed machine can't update | join, rename, move machines | step | S | P2 | WIN1 | → §5.21 |  |
 | `win-dns-scavenging` | live | Aging and scavenging | timestamps, no-refresh and refresh intervals, which stale records disappear and when | run months of client activity, enable scavenging | step | S | P1 | WIN2 | → §5.21 |  |
-| `win-dns-policies` | w3 · queued | DNS policies and zone scopes | split-horizon answers by client subnet | query from inside and outside | step | S | P3 | WIN2 |  |  |
+| `win-dns-policies` | w3 · building | DNS policies and zone scopes | split-horizon answers by client subnet | query from inside and outside | step | S | P3 | WIN2 |  |  |
 
 #### 4.5.4 DHCP on Windows Server
 
@@ -677,15 +677,15 @@ instead of repeating them.
 | `win-dhcp-authorization` | live | Authorizing a DHCP server | an unauthorized Windows server stays silent; rogue servers that aren't Windows don't | add servers with and without authorization | step | S | P3 | WIN1 | → `net-dhcp-rogue` |  |
 | `win-dhcp-dns-update` | live | DHCP updating DNS for clients | the server registers records, name protection, DnsUpdateProxy | renew leases for old and new clients | step | S | P2 | WIN2 | → §5.21 |  |
 | `win-dhcp-failover` | live | DHCP failover | load balance vs hot standby, MCLT, partner down; the old 80/20 split scope | fail a server, renew leases | step | S | P2 | WIN2 |  |  |
-| `win-dhcp-policies` | w3 · building | Policy-based assignment | addresses and options by vendor class, MAC or user class | connect phones and laptops | step | S | P3 | WIN2 |  |  |
-| `win-dhcp-superscope` | w3 · queued | Superscopes | several logical subnets on one segment | grow a scope past its subnet | step | S | P3 | WIN2 |  |  |
+| `win-dhcp-policies` | live | Policy-based assignment | addresses and options by vendor class, MAC or user class | connect phones and laptops | step | S | P3 | WIN2 |  |  |
+| `win-dhcp-superscope` | live | Superscopes | several logical subnets on one segment | grow a scope past its subnet | step | S | P3 | WIN2 |  |  |
 
 #### 4.5.5 IPAM
 
 | ID | Status | Title | Concept | Student does | Class | Size | Pri | Courses | Seed / overlap | Int |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `win-ipam-address-plan` | live | Planning the address space | blocks → ranges → addresses for sites and VLANs, with room to grow | allocate a block to sites, run out, re-plan | expl | S | P2 | WIN1, URM | `urm-vlsm` → §5.21 |  |
-| `win-ipam-discovery` | w3 · queued | IPAM discovery and provisioning | IPAM finds DHCP, DNS and DC servers and gets access through GPO | add servers, provision access, see what IPAM sees | step | S | P3 | WIN2 |  |  |
+| `win-ipam-discovery` | live | IPAM discovery and provisioning | IPAM finds DHCP, DNS and DC servers and gets access through GPO | add servers, provision access, see what IPAM sees | step | S | P3 | WIN2 |  |  |
 | `win-ipam-utilisation` | live | Utilisation and thresholds | scope fill across servers, alerts before a range runs out | let leases grow over a term | expl | S | P2 | WIN2 |  |  |
 | `win-ipam-audit` | live | Who had this IP at 14:32? | correlating leases and logon events to find a machine and a user | answer an incident question from the audit trail | step | S | P2 | WIN2, SEC |  |  |
 | `win-ipam-reconcile` | w3 · queued | IPAM vs reality | records drift from the DHCP and DNS servers; stale reservations, overlapping ranges | make changes outside IPAM, reconcile | step | S | P3 | WIN2 |  |  |
