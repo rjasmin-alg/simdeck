@@ -1,0 +1,459 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- peering-transit: six autonomous systems in three tiers; customers pay providers for transit, peers exchange their
+     customers' traffic for free, and R1 and R2 may peer at an IXP. An explorer: the params (peering at the IXP, which
+     links are up, the destination, a route leak at R2, traffic and price) give the converged routes, the traffic's path
+     and the payments at once. Kit view K2 draws the ASes, the links by relationship (an arrow with € from customer to
+     provider, "=" on a peering) and the path in use; the side column holds the traffic, the money per link, R1's routes
+     and what R1 and R2 announce to each other at the IXP. Model: sim.js; rules: SPEC.md; words: strings.js. -->
+<html lang="hr" data-sim="peering-transit">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tranzit i peering · simdeck</title>
+<meta name="description" content="Šest AS-ova: korisnik plaća pružatelju tranzit, peering je besplatan. Uključi peering na IXP-u i prati put prometa i novac.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+<script src="../../kit/glossary.js"></script>
+<script src="../../kit/topology.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "peering-transit",
+  "title": {
+    "hr": "Tranzit i peering",
+    "en": "Transit vs peering"
+  },
+  "concept": {
+    "hr": "Tko kome plaća, mreže razine 1 i točke razmjene prometa",
+    "en": "Who pays whom, tier-1 networks and exchange points"
+  },
+  "summary": {
+    "hr": "Šest AS-ova: korisnik plaća pružatelju tranzit, peering je besplatan. Uključi peering na IXP-u i prati put prometa i novac.",
+    "en": "Six ASes: a customer pays its provider for transit, peering is free. Turn on peering at the IXP and follow the traffic and the money."
+  },
+  "tags": [
+    "bgp"
+  ],
+  "class": "explorer"
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="peering-transit"]; colours only from kit tokens.
+   Layout: the K2 drawing on the left (tier-1 on top, the regionals and the IXP in the middle, the access ISPs at the
+   bottom), the side column on the right (traffic, money per link, R1's routes, the IXP announcements). */
+[data-sim="peering-transit"] .pt {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1.5cqw;
+  height: 100%;
+  padding: 1.2cqh 1.5cqw;
+  font-size: 1rem;
+}
+[data-sim="peering-transit"] .pt-draw { min-width: 0; min-height: 0; display: flex; }
+[data-sim="peering-transit"] .pt-draw .sd-topo { flex: 1; height: 100%; align-content: stretch; }
+/* the traffic path: thick ink (K2 draws an active link in ink; thicker here) */
+[data-sim="peering-transit"] .sd-topo-link.sd-topo-active { stroke-width: 0.75rem; }
+/* the IXP: a shaded hub, not an AS (no mark, no ASN) */
+[data-sim="peering-transit"] .sd-topo-card[data-kind='cloud'] { background: var(--panel); border-style: solid; border-color: var(--muted); }
+[data-sim="peering-transit"] .sd-topo-chip { font-family: var(--mono); }
+[data-sim="peering-transit"] .sd-topo-card[data-kind='router'] .sd-topo-mark { min-width: 3.2rem; }
+[data-sim="peering-transit"] .sd-topo-addr { white-space: nowrap; }
+
+[data-sim="peering-transit"] .pt-side { display: flex; flex-direction: column; gap: 0.45rem; min-width: 0; min-height: 0; font-size: var(--fs-sm); }
+[data-sim="peering-transit"] .pt-box { padding: 0.2rem 0.6rem 0.3rem; border: var(--line-w) solid var(--line); border-radius: var(--radius-sm); background: var(--bg); }
+[data-sim="peering-transit"] .pt-box h2 { margin: 0 0 0.1rem; font-size: var(--fs-sm); color: var(--muted); font-weight: 700; }
+[data-sim="peering-transit"] .pt-route { font-weight: 700; white-space: nowrap; }
+[data-sim="peering-transit"] .pt-none { color: var(--danger); font-weight: 700; }
+[data-sim="peering-transit"] .pt-box table { width: 100%; border-collapse: separate; border-spacing: 0; }
+[data-sim="peering-transit"] .pt-box th { text-align: left; font-weight: 400; color: var(--muted); padding: 0 0.5rem 0 0; white-space: nowrap; }
+[data-sim="peering-transit"] .pt-box td { padding: 0 0.5rem 0 0; white-space: nowrap; vertical-align: middle; }
+[data-sim="peering-transit"] .pt-box td.pt-num { text-align: right; font-variant-numeric: tabular-nums; }
+[data-sim="peering-transit"] .pt-box tr[data-changed] td { background: var(--hl); color: var(--on-hl); }
+[data-sim="peering-transit"] .pt-box td.pt-mark { width: 1.1em; padding: 0 0.2rem; text-align: center; }
+[data-sim="peering-transit"] .pt-box tbody td { line-height: 1.45; }
+[data-sim="peering-transit"] .pt-box tr[data-down] td { color: var(--muted); }
+[data-sim="peering-transit"] .pt-box tr[data-pay] td.pt-pay { font-weight: 700; }
+[data-sim="peering-transit"] .pt-box tfoot td { border-top: var(--line-w) solid var(--line); font-weight: 700; }
+[data-sim="peering-transit"] .pt-path { font-family: var(--mono); word-spacing: -0.3em; }
+[data-sim="peering-transit"] .pt-star { width: 1.2em; text-align: center; font-weight: 700; }
+[data-sim="peering-transit"] tr[data-best] td { font-weight: 700; }
+[data-sim="peering-transit"] tr[data-best] td.pt-path { text-decoration: underline; text-decoration-thickness: 0.15em; text-underline-offset: 0.2em; }
+[data-sim="peering-transit"] tr:not([data-best]) td.pt-r { color: var(--muted); }
+[data-sim="peering-transit"] .pt-by { float: right; padding: 0 0.35rem; border: var(--line-w) dashed var(--muted); border-radius: var(--radius-sm); }
+/* IXP announcements: a sent prefix in a solid box, one held back struck through, a leaked one in a red double box */
+[data-sim="peering-transit"] .pt-ann { display: flex; flex-wrap: wrap; gap: 0.25rem 0.4rem; align-items: baseline; margin: 0.1rem 0; }
+[data-sim="peering-transit"] .pt-ann > b { min-width: 5.2em; }
+[data-sim="peering-transit"] .pt-pfx { padding: 0 0.35rem; border: var(--line-w) solid var(--ink); border-radius: var(--radius-sm); }
+[data-sim="peering-transit"] .pt-pfx[data-why='blocked'] { border-style: dashed; border-color: var(--muted); color: var(--muted); text-decoration: line-through; }
+[data-sim="peering-transit"] .pt-pfx[data-why='leak'] { border: 0.2rem double var(--danger); font-weight: 700; }
+
+/* four presets in two columns: the panel then fits 1080 px with its six controls */
+[data-sim="peering-transit"] .sd-presets { grid-template-columns: 1fr 1fr; }
+
+/* legend swatches the kit lacks: the AS box, the € arrow, the peering "=", the thick path, the IXP hub */
+[data-sim="peering-transit"] .sd-swatch[data-shape="pt-as"] { border-radius: var(--radius-sm); background: var(--ink); }
+[data-sim="peering-transit"] .sd-swatch[data-shape="pt-pay"],
+[data-sim="peering-transit"] .sd-swatch[data-shape="pt-peer"] { width: auto; height: auto; border: 0; background: none; font-weight: 700; line-height: 1; }
+[data-sim="peering-transit"] .sd-swatch[data-shape="pt-pay"]::before { content: '→ €'; }
+[data-sim="peering-transit"] .sd-swatch[data-shape="pt-peer"]::before { content: '='; }
+[data-sim="peering-transit"] .sd-swatch[data-shape="pt-path"] { height: 0.55rem; border: 0; border-radius: 0; background: var(--ink); }
+[data-sim="peering-transit"] .sd-swatch[data-shape="pt-ixp"] { border-radius: 1rem; background: var(--panel); border-color: var(--muted); }
+
+/* Phone and portrait: the drawing becomes the kit's card list, the side column follows; nothing scrolls sideways. */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="peering-transit"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="peering-transit"] .sd-presets { grid-template-columns: 1fr; }
+  [data-sim="peering-transit"] .pt { grid-template-columns: minmax(0, 1fr); height: auto; padding: 0.5rem; gap: 0.8rem; }
+  [data-sim="peering-transit"] .pt-draw .sd-topo { height: auto; }
+  /* narrow: the relationship columns go (the link names and the € say it); only an AS path may break anywhere */
+  [data-sim="peering-transit"] .pt-box .pt-kind { display: none; }
+  [data-sim="peering-transit"] .pt-box td, [data-sim="peering-transit"] .pt-route { white-space: normal; }
+  [data-sim="peering-transit"] .pt-box td.pt-path { overflow-wrap: anywhere; }
+}
+</style>
+</head>
+<body>
+<!-- Text in the page comes from strings.js: [data-t] text, [data-t-html] markup, [data-t-label] aria-label. The kit fills
+     the title and subtitle (from #simdeck-meta), the back link, the "Ideja" summary and its own controls. -->
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">Tranzit i peering</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+  // series colour per AS
+  var COLOUR = { T1: '1', T2: '2', R1: '3', R2: '4', L1: '5', L2: '6' };
+  // the drawing: tier-1 on top, regionals and the IXP in the middle, access ISPs at the bottom; [col, row, span] in 12
+  var POS = { T1: [1, 0, 4], T2: [7, 0, 4], R1: [0, 2, 4], IXP: [5, 2, 2], R2: [8, 2, 4], L1: [0, 4, 4], L2: [8, 4, 4] };
+  var ROLE = { 1: 'roleTier1', 2: 'roleRegional', 3: 'roleAccess' };
+  var BY = { only: 'byOnly', lp: 'byLp', len: 'byLen', rid: 'byRid', order: 'byRid' };
+
+  /** Data (AS names, ASNs, paths, numbers) is not language: the word check skips translate="no". */
+  function data(text) { return h('span', { translate: 'no', class: 'sd-mono' }, String(text)); }
+  function b(text) { return h('b', { translate: 'no' }, String(text)); }
+  function pathText(path) { return '[' + path.join(' ') + ']'; }
+  /** Whole euros with a thousands separator from 10 000 up (Croatian style keeps four digits together). */
+  function num(n) {
+    var s = String(Math.round(n));
+    return s.length > 4 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, t('thou')) : s;
+  }
+  function eur(n) { return t('eur', { v: num(n) }); }
+  /** Money in a caption: data, but in the caption's own font. */
+  function money(n) { return h('span', { class: 'pt-route', translate: 'no' }, eur(n)); }
+  function route(hops) { return h('span', { class: 'pt-route', translate: 'no' }, hops.join(t('arrow'))); }
+  function linkName(id) { return id === 'R1-R2' ? t('linkIxp') : id.replace('-', '–'); }
+  /** Nodes separated by words: "A, B i C". */
+  function sepList(nodes) {
+    var out = h('span', null);
+    nodes.forEach(function (n, i) { if (i) out.append(t(i === nodes.length - 1 ? 'andSep' : 'listSep')); out.append(n); });
+    return out;
+  }
+  function join(list) {
+    var out = [];
+    list.forEach(function (x, i) { if (i) out.push(' '); out = out.concat(x); });
+    return out;
+  }
+  function sameParams(a, c) { return Object.keys(L.defaults).every(function (k) { return a[k] === c[k]; }); }
+  function presetParams(id) {
+    var pr = L.presets.filter(function (x) { return x.id === id; })[0];
+    return Object.assign({}, L.defaults, pr ? pr.params : {});
+  }
+
+  // ── "changed": against the state before the last change; a preset against its base preset (SPEC.md "State") ──
+  var last = null, track = { links: [], from: null, base: null };
+  function update(c) {
+    if (last && last.preset === c.preset && sameParams(last.params, c.params)) return;
+    var pr = c.preset ? L.presets.filter(function (x) { return x.id === c.preset; })[0] : null;
+    var fromParams = null, base = null;
+    if (pr && sameParams(presetParams(pr.id), c.params)) {
+      if (pr.base) { fromParams = presetParams(pr.base); base = L.initial(fromParams); }
+    } else if (last) {
+      fromParams = last.params; base = last.state;
+    }
+    track = { links: L.changedLinks(base, c.state), from: fromParams, base: base };
+    last = { params: Object.assign({}, c.params), state: c.state, preset: c.preset };
+  }
+
+  // ── the drawing (kit view K2) ──
+
+  function renderTopo(c) {
+    var s = c.state, p = c.params;
+    var bill = L.billOf(s), before = track.base ? L.billOf(track.base) : null;
+    var nodes = L.ASES.map(function (a) {
+      var P = POS[a.id];
+      var badges = [bill[a.id] ? { text: t('bPays', { v: eur(bill[a.id]) }), k: 'fill' } : { text: t('bPaysNothing'), k: 'muted' }];
+      var changed = !!before && before[a.id] !== bill[a.id];
+      return { id: a.id, kind: 'router', col: P[0], row: P[1], span: P[2], c: COLOUR[a.id], mark: a.id,
+        lines: [{ text: 'AS' + a.asn, kind: 'addr' }, { text: t(ROLE[a.tier]), kind: 'role' }],
+        badges: badges, state: (s.out && s.out.indexOf(a.id) >= 0) || (s.back && s.back.indexOf(a.id) >= 0) ? 'active' : null,
+        changed: changed };
+    });
+    nodes.push({ id: 'IXP', kind: 'cloud', col: POS.IXP[0], row: POS.IXP[1], span: POS.IXP[2], name: t('ixpName'), badges: [] });
+    var links = [], packets = [];
+    s.links.forEach(function (l) {
+      var active = l.mbps > 0;
+      if (l.ixp) {
+        // R1 – IXP – R2: off while R1 and R2 do not peer (both are at the IXP, no session); down when the port failed
+        var st = !p.ixpPeering ? 'off' : (l.up ? 'up' : 'down');
+        links.push({ id: 'R1-IXP', a: 'R1', b: 'IXP', state: st === 'down' ? 'up' : st, active: active });
+        links.push({ id: 'IXP-R2', a: 'IXP', b: 'R2', state: st, active: active });
+        if (l.up) packets.push({ from: 'R1', to: 'IXP', label: '=', arrow: false, move: false, at: 0.5 });
+        return;
+      }
+      links.push({ id: l.id, a: l.a, b: l.b, state: l.up ? 'up' : 'down', active: active });
+      if (!l.up) return;
+      if (l.kind === 'p2p') packets.push({ from: l.a, to: l.b, label: '=', arrow: false, move: false, at: 0.5 });
+      else packets.push({ from: l.a, to: l.b, label: l.cost ? eur(l.cost) : '€', c: COLOUR[l.a], move: false, at: 0.5 });
+    });
+    // phone order: top to bottom, left to right
+    nodes.sort(function (x, y) { return POS[x.id][1] - POS[y.id][1] || POS[x.id][0] - POS[y.id][0]; });
+    return Simdeck.topology({ cols: 12, rows: ['auto', 'minmax(2rem, 1fr)', 'auto', 'minmax(2rem, 1fr)', 'auto'], dir: c.dir,
+      nodes: nodes, links: links, packets: packets, gap: '1cqw' });
+  }
+
+  // ── the side column ──
+
+  function boxTraffic(s) {
+    var rows = [h('h2', null, t('hTraffic', { d: s.dest, mbps: num(s.mbps) }))];
+    [[s.out, 'L1', s.dest], [s.back, s.dest, 'L1']].forEach(function (x) {
+      rows.push(h('div', null, b(x[1] + ' → ' + x[2]), ': ',
+        x[0] ? route(x[0]) : h('span', { class: 'pt-none' }, t('noRoute'))));
+    });
+    return h('section', { class: 'pt-box' }, rows);
+  }
+
+  function boxMoney(s) {
+    var rows = s.links.map(function (l) {
+      var changed = track.links.indexOf(l.id) >= 0;
+      var pay = l.kind === 'c2p'
+        ? (l.cost ? h('span', null, b(l.a), ' → ', b(l.b), ' ', h('span', { translate: 'no' }, eur(l.cost))) : h('span', null, '—'))
+        : h('span', null, t('free'));
+      return h('tr', { dataset: Object.assign({}, l.up ? {} : { down: '1' }, l.cost ? { pay: '1' } : {}, changed ? { changed: '1' } : {}) },
+        h('td', { class: 'pt-mark', translate: 'no' }, changed ? '◆' : ''),
+        h('td', { translate: 'no' }, linkName(l.id)),
+        h('td', { class: 'pt-kind' }, t(l.kind === 'c2p' ? 'kindTransit' : 'kindPeering')),
+        h('td', { class: 'pt-num', translate: 'no' }, l.up ? (l.mbps ? num(l.mbps) : '—') : '✕'),
+        h('td', { class: 'pt-pay' }, l.up ? pay : t('linkDown')));
+    });
+    return h('section', { class: 'pt-box' },
+      h('h2', null, t('hMoney', { price: t('priceVal', { v: String(s.price).replace('.', t('dec')) }) })),
+      h('table', null,
+        h('thead', null, h('tr', null, h('th', null, ''), h('th', null, t('thLink')), h('th', { class: 'pt-kind' }, t('thKind')), h('th', { class: 'pt-num' }, t('thMbps')), h('th', null, t('thPays')))),
+        h('tbody', null, rows),
+        h('tfoot', null, h('tr', null, h('td', null, ''), h('td', { colspan: '2' }, t('total')), h('td', { class: 'pt-kind' }, ''), h('td', { translate: 'no' }, eur(s.total))))));
+  }
+
+  function boxRib(s) {
+    var r = s.rib;
+    var rows = r.rib.map(function (e) {
+      var isBest = r.best && e.from === r.best.from;
+      return h('tr', { dataset: isBest ? { best: '1' } : {} },
+        h('td', { class: 'pt-star', translate: 'no' }, isBest ? '★' : ''),
+        h('td', { class: 'pt-r', translate: 'no' }, e.from),
+        h('td', { class: 'pt-r pt-kind' }, t('rel_' + e.rel)),
+        h('td', { class: 'pt-r', translate: 'no' }, 'LP ' + e.lp),
+        h('td', { class: 'pt-path pt-r', translate: 'no' }, pathText(e.path)));
+    });
+    return h('section', { class: 'pt-box' },
+      h('h2', null, r.best && r.rib.length > 1 ? h('span', { class: 'pt-by' }, t(BY[r.by])) : null, t('hRib', { d: s.dest })),
+      rows.length ? h('table', null, h('tbody', null, rows)) : h('div', { class: 'pt-none' }, t('noRoute')));
+  }
+
+  function annLine(from, to, list) {
+    return h('div', { class: 'pt-ann' }, b(from + ' → ' + to),
+      list.map(function (x) {
+        return h('span', { class: 'pt-pfx', dataset: { why: x.why }, title: t('why_' + x.why) },
+          h('span', { translate: 'no' }, x.origin), x.why === 'leak' ? ' ' + t('leakMark') : '');
+      }));
+  }
+
+  function boxIxp(s, p) {
+    var body = s.ixp
+      ? [annLine('R2', 'R1', s.ixp.R2toR1), annLine('R1', 'R2', s.ixp.R1toR2)]
+      : [h('div', null, t(p.ixpPeering ? 'ixpPortDown' : 'ixpNoSession'))];
+    return h('section', { class: 'pt-box' }, h('h2', null, t('hIxp')), body);
+  }
+
+  // ── captions ──
+
+  var CAPTION_MAX = 320;
+  function textLength(list) {
+    return list.reduce(function (n, x) {
+      return n + 1 + [].concat(x).reduce(function (m, y) { return m + (typeof y === 'string' ? y : y.textContent || '').length; }, 0);
+    }, 0);
+  }
+
+  /** What changed between the base params and now: one sentence, or null. */
+  function cause(from, p, s) {
+    if (!from) return null;
+    var keys = Object.keys(L.defaults).filter(function (k) { return from[k] !== p[k]; });
+    if (!keys.length) return null;
+    if (keys.length > 1) return [t('causeMany')];
+    var k = keys[0];
+    if (k === 'ixpPeering') return [t(!p.ixpPeering ? 'causeIxpOff' : p.failLink === 'R1-R2' ? 'causeIxpOnPortDown' : 'causeIxpOn')];
+    if (k === 'failLink') {
+      if (p.failLink === 'R1-R2') return [t(p.ixpPeering ? 'causeIxpDown' : 'causeIxpDownNoSession')];
+      if (p.failLink !== 'none') return t.parts('causeLinkDown', { l: b(linkName(p.failLink)) });
+      return from.failLink === 'R1-R2' ? [t('causeIxpUp')] : t.parts('causeLinkUp', { l: b(linkName(from.failLink)) });
+    }
+    if (k === 'dest') return t.parts('causeDest', { d: b(p.dest) });
+    if (k === 'r2Leaks') return [t(!p.r2Leaks ? 'causeLeakOff' : s.ixp ? 'causeLeakOn' : 'causeLeakNoSession')];
+    if (k === 'mbps') return t.parts('causeMbps', { v: data(num(p.mbps)) });
+    return t.parts('causePrice', { v: data(t('priceVal', { v: String(p.price).replace('.', t('dec')) })) });
+  }
+
+  /** Where the traffic goes: one sentence (out and back the same way, or each its own way, or unreachable). */
+  function pathSentence(s) {
+    if (!s.out && !s.back) return t.parts('capNoRoute', { d: b(s.dest) });
+    if (!s.back) return t.parts('capOneWayOut', { d: b(s.dest), d2: b(s.dest), out: route(s.out) });
+    if (!s.out) return t.parts('capOneWayBack', { d: b(s.dest), d2: b(s.dest), back: route(s.back) });
+    if (s.out.join() === s.back.slice().reverse().join()) return t.parts('capPath', { d: b(s.dest), route: route(s.out) });
+    return t.parts('capPathTwo', { d: b(s.dest), out: route(s.out), back: route(s.back) });
+  }
+
+  /** Who pays for it. */
+  function moneySentence(s) {
+    if (!s.payments.length) return s.out ? [t('capNobodyPays')] : null;
+    var list = sepList(s.payments.map(function (x) {
+      return h('span', { class: 'pt-route', translate: 'no' }, x.payer + ' → ' + x.payee + ' ' + eur(x.cost));
+    }));
+    var peer = s.links.filter(function (l) { return l.mbps && l.kind === 'p2p'; }).map(function (l) { return b(linkName(l.id)); });
+    var out = [t.parts('capPays', { list: list, total: money(s.total) })];
+    if (peer.length) out.push(t.parts('capPeerFree', { list: sepList(peer) }));
+    return join(out);
+  }
+
+  /** Whose bill changed, with before and after: "R1 500 € → 0 €". */
+  function billSentence(s, base) {
+    var now = L.billOf(s), was = L.billOf(base);
+    var ids = L.ASES.map(function (a) { return a.id; }).filter(function (id) { return now[id] !== was[id]; });
+    if (!ids.length) return [t('capBillsSame')];
+    return t.parts('capBills', { list: sepList(ids.map(function (id) {
+      return h('span', { class: 'pt-route', translate: 'no' }, id + ' ' + eur(was[id]) + ' → ' + eur(now[id]));
+    })) });
+  }
+
+  /** The rule behind what happened, when one is in play: the leak, the export rule, the preference, the split. */
+  function whySentence(s, p) {
+    var tier = s.dest === 'T1' || s.dest === 'T2';
+    if (!s.out && !s.links.filter(function (l) { return l.id === 'T1-T2'; })[0].up) return [t('whySplit')];
+    if (s.leak && s.ixp && s.out && s.out[2] === 'R2' && tier) {
+      var r2pays = s.payments.filter(function (x) { return x.payer === 'R2'; })[0];
+      return t.parts('whyLeak', { d: b(s.dest), v: money(r2pays ? r2pays.cost : 0) });
+    }
+    var r2 = s.ixp && s.ixp.R2toR1.filter(function (x) { return x.origin === s.dest; })[0];
+    if (r2 && r2.why === 'blocked' && tier && s.out) return t.parts('whyExport', { d: b(s.dest) });
+    if (s.rib.by === 'lp' && s.rib.rib.length > 1) {
+      var sorted = s.rib.rib.slice().sort(function (x, y) { return y.lp - x.lp; });
+      return t.parts(sorted[0].path.length > sorted[1].path.length ? 'whyLpLonger' : 'whyLp',
+        { d: b(s.dest), r: t('rel_' + sorted[0].rel), lp: data(sorted[0].lp), r2: t('rel_' + sorted[1].rel), lp2: data(sorted[1].lp) });
+    }
+    return null;
+  }
+
+  function caption(c) {
+    var s = c.state, p = c.params;
+    var lead = cause(track.from, p, s);
+    // preset 2's sentence from the task, while its change is the only one
+    var only = track.from && Object.keys(L.defaults).filter(function (k) { return track.from[k] !== p[k]; }).length === 1;
+    var ixpCap = lead && only && track.from.ixpPeering === false && p.ixpPeering && s.dest === 'L2' && s.out && s.out.join() === 'L1,R1,R2,L2' &&
+      !!track.base.out && track.base.out.indexOf('T1') >= 0;
+    var out = [];
+    if (ixpCap) out.push([t('capIxpOn')]);
+    else {
+      if (lead) out.push(lead);
+      out.push(pathSentence(s));
+    }
+    var why = whySentence(s, p);
+    if (why) out.push(why);
+    var extra = [];
+    // a new destination is other traffic: say who pays for it, not how the bills moved
+    if (lead && track.base && track.from.dest === p.dest) extra.push(billSentence(s, track.base));
+    else { var m = moneySentence(s); if (m) extra.push(m); }
+    // the cause, the path and the rule always; the money while the caption stays within three lines at 1920×1080
+    extra.forEach(function (x) { if (textLength(out) + textLength([x]) <= CAPTION_MAX) out.push(x); });
+    return join(out);
+  }
+
+  Simdeck.mount({
+    defaults: L.defaults,
+    initial: L.initial,
+
+    params: [
+      { key: 'ixpPeering', type: 'toggle', label: t('pIxp') },
+      { key: 'dest', type: 'choice', label: t('pDest'), options: L.DESTS.map(function (d) { return [d, d]; }) },
+      { key: 'mbps', type: 'range', label: t('pMbps'), min: 100, max: 10000, step: 100, format: function (v) { return num(v) + ' Mbit/s'; } },
+      { key: 'price', type: 'range', label: t('pPrice'), min: 0.1, max: 2, step: 0.1,
+        format: function (v) { return t('priceVal', { v: String(Math.round(v * 10) / 10).replace('.', t('dec')) }); } },
+      { key: 'failLink', type: 'select', label: t('pFail'),
+        options: [['none', t('failNone')]].concat(L.LINKS.map(function (l) { return [l.id, l.ixp ? t('failIxp') : l.id.replace('-', '–')]; })) },
+      { key: 'r2Leaks', type: 'toggle', label: t('pLeak') }
+    ],
+
+    presets: L.presets.map(function (x) {
+      return { id: x.id, label: t('preset_' + x.id), hint: t('hint_' + x.id), params: Object.assign({}, L.defaults, x.params) };
+    }),
+
+    legend: [
+      { shape: 'pt-as', label: t('legAs') },
+      { shape: 'pt-pay', label: t('legPay') },
+      { shape: 'pt-peer', label: t('legPeer') },
+      { shape: 'pt-ixp', label: t('legIxp') },
+      { shape: 'pt-path', label: t('legPath') },
+      { shape: 'hl', label: t('legChanged') }
+    ],
+
+    render: function (c) {
+      update(c);
+      c.stage.replaceChildren(h('div', { class: 'pt' },
+        h('div', { class: 'pt-draw' }, renderTopo(c)),
+        h('div', { class: 'pt-side' }, boxTraffic(c.state), boxMoney(c.state), boxRib(c.state), boxIxp(c.state, c.params))));
+    },
+
+    caption: function (c) {
+      update(c);
+      return caption(c);
+    }
+  });
+})();
+</script>
+</body>
+</html>
