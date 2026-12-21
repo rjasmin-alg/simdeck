@@ -327,7 +327,7 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 
 <!-- status:begin (tools/catalogue/status.py) -->
 
-**Status, 2026-12-21** (the Status column after each ID; `python3 tools/catalogue/status.py` rewrites it): **451 of 498 entries are live**, 28 w3, 8 w3 · queued, 5 not adopted, 3 w3 · held, 2 w1 · held, 1 w3 · building.
+**Status, 2026-12-21** (the Status column after each ID; `python3 tools/catalogue/status.py` rewrites it): **453 of 498 entries are live**, 28 w3, 6 w3 · queued, 5 not adopted, 3 w3 · held, 2 w1 · held, 1 w3 · building.
 
 | Area | Entries | Live | To build (wave) |
 |---|---|---:|---|
@@ -337,7 +337,7 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 | §2.4 Larger apps → port | 5 | 3 | – |
 | §2.5 50ohm applets → port (29 applets, CC BY 4.0; 3 maps not adopted) | 32 | 29 | – |
 | §4.1 Networking basics and LAN protocols | 52 | 49 | 3 w3 · held |
-| §4.2 Internet and application protocols | 30 | 24 | 6 w3 · queued |
+| §4.2 Internet and application protocols | 30 | 24 | 1 w3 · building, 5 w3 · queued |
 | §4.3 Security and cryptography | 17 | 15 | 2 w3 |
 | §4.4 Linux | 55 | 55 | – |
 | §4.5.1 Active Directory | 21 | 21 | – |
@@ -345,7 +345,7 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 | §4.5.3 DNS on Windows Server | 7 | 7 | – |
 | §4.5.4 DHCP on Windows Server | 6 | 6 | – |
 | §4.5.5 IPAM | 5 | 5 | – |
-| §4.5.6 WSUS and updates | 7 | 5 | 1 w3 · building, 1 w3 · queued |
+| §4.5.6 WSUS and updates | 7 | 7 | – |
 | §4.5.7 Files, identity and the rest | 18 | 18 | – |
 | §4.6 Storage, backup and disaster recovery | 24 | 22 | 2 w3 |
 | §4.7 High availability and distributed systems | 13 | 8 | 5 w3 |
@@ -500,7 +500,7 @@ decides the final grouping axes (§7.1).
 | `inet-dns-secondary-expiry` | live | A secondary is a cache with a timer | SOA serial, refresh, retry, expire; a dead primary takes the zone down later | kill the primary, run time | step | S | P2 | UL, DR | DR S6 (student timeline); DR caveat CV-02 → §5.4 |  |
 | `inet-dns-split-brain` | live in `dns-secondary-expiry` | Two primaries are two zones | split-brain primaries answer differently | edit one primary, query both | step | S | P3 | DR | DR caveat CV-01 |  |
 | `inet-dnssec-chain` | w3 · queued | DNSSEC chain of trust | DS → DNSKEY → RRSIG from the root down | step validation; break a signature | step | M | P3 | UL, SEC |  |  |
-| `inet-dns-poisoning` | w3 · queued | DNS cache poisoning | forged answers race the real one; TXID and port randomisation | step the race at different entropy | step | M | P3 | SEC |  |  |
+| `inet-dns-poisoning` | w3 · building | DNS cache poisoning | forged answers race the real one; TXID and port randomisation | step the race at different entropy | step | M | P3 | SEC |  |  |
 | `inet-http-exchange` | live | One HTTP exchange | request line, headers, status codes, body | send requests, read responses | step | S | P2 | URM, UL | URM ch14 |  |
 | `inet-http-versions` | live | HTTP/1.1 vs HTTP/2 vs HTTP/3 | multiplexing, and head-of-line blocking at TCP vs QUIC | load a page with loss on each version | expl | M | P2 | URM |  |  |
 | `inet-http-caching` | live | HTTP caching | Cache-Control, ETag, 304, what a CDN edge keeps | request repeatedly, change headers | step | S | P2 | URM, UL |  |  |
@@ -698,8 +698,8 @@ instead of repeating them.
 | `win-wsus-groups` | live | Computer groups and approvals | approve per group, deadlines; server-side vs client-side targeting by GPO | approve for test, then production | step | S | P2 | WIN1 | → §5.22 |  |
 | `win-wsus-client-cycle` | live | The client update cycle | detect, download, install, reboot; scan interval, deadlines, active hours | run days of client time with different settings | step | S | P2 | WIN1 |  |  |
 | `win-wsus-cloned-id` | live | Clients that never report | cloned images share one SusClientId, so many machines show as one | deploy clones, check reporting, fix the id | step | S | P2 | WIN2 |  |  |
-| `win-wsus-supersedence` | w3 · building | Superseded updates and cleanup | superseded updates pile up; declining and cleanup keep WSUS alive | run a year of releases with and without cleanup | step | S | P3 | WIN2 |  |  |
-| `win-wsus-delivery` | w3 · queued | Delivering updates over a WAN | express vs full files, BITS, delivery optimization peers at a branch | update a branch over a slow link | expl | S | P3 | WIN2 |  |  |
+| `win-wsus-supersedence` | live | Superseded updates and cleanup | superseded updates pile up; declining and cleanup keep WSUS alive | run a year of releases with and without cleanup | step | S | P3 | WIN2 |  |  |
+| `win-wsus-delivery` | live | Delivering updates over a WAN | express vs full files, BITS, delivery optimization peers at a branch | update a branch over a slow link | expl | S | P3 | WIN2 |  |  |
 | `win-update-rings` | live in `win-wsus-groups` | Update rings | approval rings and deferrals; a bad patch stopped at ring 1 | release patches through rings | step | S | P2 | WIN2 | → §5.22 |  |
 
 #### 4.5.7 Files, identity and the rest
