@@ -1,0 +1,446 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- win-ipam-reconcile: IPAM's records of 10.0.10.0/24 drift from what the DHCP and DNS servers hold. A change made
+     outside IPAM reaches it only at the next collection run; the run compares and flags; reconcile copies the side
+     the admin picks. A stepper: one event per step. One table drawn in the page (no kit view fits, NOTES.md): rows are
+     ranges and addresses, columns what IPAM records, IPAM's comparison, the DHCP servers, DNS, and what is really on
+     the network. Model: sim.js; rules: SPEC.md; words: strings.js. -->
+<html lang="hr" data-sim="win-ipam-reconcile">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPAM i stvarnost · simdeck</title>
+<meta name="description" content="Promjene na DHCP-u ili DNS-u IPAM vidi tek pri prikupljanju. Usklađivanje kopira stranu koju odabere administrator; zastarjelu rezervaciju nitko ne označava.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+<script src="../../kit/glossary.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "win-ipam-reconcile",
+  "title": {
+    "hr": "IPAM i stvarnost",
+    "en": "IPAM vs reality"
+  },
+  "concept": {
+    "hr": "Zapisi IPAM-a zaostaju za DHCP-om i DNS-om; usklađivanje kopira jednu stranu",
+    "en": "IPAM's records drift from DHCP and DNS; reconcile copies one side onto the other"
+  },
+  "summary": {
+    "hr": "Promjene na DHCP-u ili DNS-u IPAM vidi tek pri prikupljanju. Usklađivanje kopira stranu koju odabere administrator; zastarjelu rezervaciju nitko ne označava.",
+    "en": "IPAM sees changes made on DHCP or DNS only at its next collection. Reconcile copies the side the admin picks, and nothing flags a stale reservation."
+  },
+  "tags": [
+    "ip-addressing",
+    "dhcp",
+    "dns"
+  ],
+  "class": "stepper",
+  "steps": 3
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="win-ipam-reconcile"]; colours only from kit tokens.
+   Layout: a bar (clock, IPAM's runs, addresses in use, reconcile direction) over one table. */
+[data-sim="win-ipam-reconcile"] .rc {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0.6rem 0.8rem;
+  font-size: var(--fs-md);
+  line-height: 1.22;
+  min-height: 0;
+}
+[data-sim="win-ipam-reconcile"] .rc-bar { display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; align-items: baseline; }
+[data-sim="win-ipam-reconcile"] .rc-box { display: flex; gap: 0.45rem; align-items: baseline; border: var(--line-w) solid var(--line); border-radius: var(--radius-sm); padding: 0.15rem 0.55rem; }
+[data-sim="win-ipam-reconcile"] .rc-box b { font-family: var(--mono); }
+[data-sim="win-ipam-reconcile"] .rc-clock { border-color: var(--ink); }
+[data-sim="win-ipam-reconcile"] .rc-clock b { font-size: var(--fs-xl); }
+[data-sim="win-ipam-reconcile"] .rc-dir { border-style: dashed; }
+[data-sim="win-ipam-reconcile"] .rc-mono { font-family: var(--mono); }
+[data-sim="win-ipam-reconcile"] .rc-sub { color: var(--muted); font-size: var(--fs-sm); }
+
+[data-sim="win-ipam-reconcile"] .rc-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+[data-sim="win-ipam-reconcile"] .rc-table col.c-addr { width: 15%; }
+[data-sim="win-ipam-reconcile"] .rc-table col.c-ipam { width: 16%; }
+[data-sim="win-ipam-reconcile"] .rc-table col.c-chk { width: 17%; }
+[data-sim="win-ipam-reconcile"] .rc-table col.c-dhcp { width: 22%; }
+[data-sim="win-ipam-reconcile"] .rc-table col.c-dns { width: 13%; }
+[data-sim="win-ipam-reconcile"] .rc-table col.c-net { width: 17%; }
+[data-sim="win-ipam-reconcile"] .rc-table th { text-align: left; font-weight: 700; padding: 0.15rem 0.35rem; border-bottom: var(--line-w) solid var(--ink); }
+[data-sim="win-ipam-reconcile"] .rc-table th.rc-ipamh { border-bottom-color: var(--c6); border-bottom-width: 0.3rem; }
+[data-sim="win-ipam-reconcile"] .rc-table th.rc-srvh { border-bottom-color: var(--c3); border-bottom-width: 0.3rem; }
+[data-sim="win-ipam-reconcile"] .rc-table th.rc-neth { border-bottom-style: dashed; }
+[data-sim="win-ipam-reconcile"] .rc-table td { padding: 0.2rem 0.35rem; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+[data-sim="win-ipam-reconcile"] .rc-table td.rc-a { font-family: var(--mono); font-weight: 700; }
+[data-sim="win-ipam-reconcile"] .rc-table tr.rc-sec td { color: var(--muted); font-size: var(--fs-sm); padding-top: 0.35rem; border-bottom: var(--line-w) solid var(--line); }
+[data-sim="win-ipam-reconcile"] .rc-line { display: flex; flex-wrap: wrap; gap: 0 0.4rem; align-items: baseline; }
+[data-sim="win-ipam-reconcile"] .rc-none { color: var(--muted); font-style: italic; }
+[data-sim="win-ipam-reconcile"] .rc-old { color: var(--muted); text-decoration: line-through; }
+[data-sim="win-ipam-reconcile"] .rc-bad { color: var(--danger); font-weight: 700; }
+
+/* chips: IPAM's verdicts, the ⌛ of what IPAM hasn't collected yet, the derived stale mark */
+[data-sim="win-ipam-reconcile"] .rc-chips { display: flex; flex-wrap: wrap; gap: 0.2rem 0.3rem; }
+[data-sim="win-ipam-reconcile"] .rc-chip { display: inline-flex; gap: 0.25rem; align-items: center; padding: 0 0.4rem; border: var(--line-w) solid var(--ink); border-radius: 1rem; white-space: nowrap; }
+[data-sim="win-ipam-reconcile"] .rc-chip[data-k="consistent"] { border-color: var(--line); }
+[data-sim="win-ipam-reconcile"] .rc-chip[data-k="mismatch"],
+[data-sim="win-ipam-reconcile"] .rc-chip[data-k="overlap"] { background: var(--ink); color: var(--bg); font-weight: 700; }
+[data-sim="win-ipam-reconcile"] .rc-chip[data-k="notfound"] { border-style: dashed; font-weight: 700; }
+[data-sim="win-ipam-reconcile"] .rc-chip[data-k="pending"] { border-style: dotted; color: var(--muted); border-color: var(--muted); }
+[data-sim="win-ipam-reconcile"] .rc-chip[data-k="stale"] { border-style: double; border-width: 0.2rem; font-weight: 700; }
+[data-sim="win-ipam-reconcile"] .rc-sym { font-family: var(--mono); font-weight: 700; }
+
+[data-sim="win-ipam-reconcile"] .sd-changed { box-shadow: none; outline: var(--line-w) solid var(--ink); outline-offset: -0.1rem; background: var(--hl); color: var(--on-hl); }
+[data-sim="win-ipam-reconcile"] .sd-changed .rc-sub,
+[data-sim="win-ipam-reconcile"] .sd-changed .rc-none,
+[data-sim="win-ipam-reconcile"] .sd-changed .rc-old,
+[data-sim="win-ipam-reconcile"] .sd-changed .rc-bad { color: var(--on-hl); }
+[data-sim="win-ipam-reconcile"] .sd-changed .rc-chip { color: var(--on-hl); border-color: var(--on-hl); }
+[data-sim="win-ipam-reconcile"] .sd-changed .rc-chip[data-k="mismatch"],
+[data-sim="win-ipam-reconcile"] .sd-changed .rc-chip[data-k="overlap"] { background: var(--on-hl); color: var(--hl); }
+
+/* a control the page hides (visible: false): kit.css's .sd-ctl { display: flex } beats [hidden] (NOTES.md, shared requests) */
+[data-sim="win-ipam-reconcile"] .sd-ctl[hidden] { display: none; }
+
+/* legend swatches without a shape: the words carry their own symbols */
+[data-sim="win-ipam-reconcile"] .sd-swatch[data-shape="none"] { display: none; }
+
+/* Phone and portrait: the stage grows with its content; the table drops to two columns per row. */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="win-ipam-reconcile"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="win-ipam-reconcile"] .rc { height: auto; padding: 0.4rem; }
+  [data-sim="win-ipam-reconcile"] .rc-table, [data-sim="win-ipam-reconcile"] .rc-table tbody,
+  [data-sim="win-ipam-reconcile"] .rc-table tr, [data-sim="win-ipam-reconcile"] .rc-table td { display: block; width: auto; }
+  [data-sim="win-ipam-reconcile"] .rc-table thead, [data-sim="win-ipam-reconcile"] .rc-table colgroup { display: none; }
+  [data-sim="win-ipam-reconcile"] .rc-table tr { border-bottom: var(--line-w) solid var(--line); padding: 0.2rem 0; }
+  [data-sim="win-ipam-reconcile"] .rc-table td { border: 0; padding: 0.05rem 0.2rem; }
+  [data-sim="win-ipam-reconcile"] .rc-table td[data-h]::before { content: attr(data-h) ': '; color: var(--muted); font-size: var(--fs-sm); }
+}
+</style>
+</head>
+<body>
+<!-- Text in the page comes from strings.js: [data-t] text, [data-t-html] markup, [data-t-label] aria-label. The kit fills
+     the title and subtitle (from #simdeck-meta), the back link, the "Ideja" summary and its own controls. -->
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">IPAM i stvarnost</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+  var SYM = { consistent: '✓', mismatch: '≠', notfound: '?', overlap: '⧉', pending: '⌛', stale: '∅' };
+
+  /** Data (addresses, names, record types, times) is not language: the word check skips translate="no". */
+  function data(text, cls) { return h('span', { translate: 'no', class: cls === undefined ? 'rc-mono' : cls || null }, String(text)); }
+  function q(text) { return h('b', { translate: 'no' }, String(text)); }
+  /** Parts with *English term* turned into <em lang="en"> (the Croatian term rule); repeated nodes are cloned. */
+  function rich(key, vars) {
+    var out = [], seen = [];
+    t.parts(key, vars).forEach(function (p) {
+      var s = typeof p === 'string' ? p : p.nodeType === 3 ? p.textContent : null;
+      if (s === null) { out.push(seen.indexOf(p) >= 0 ? p.cloneNode(true) : p); seen.push(p); return; }
+      s.split(/\*([^*]+)\*/).forEach(function (bit, i) {
+        if (!bit) return;
+        out.push(i % 2 ? h('em', { lang: 'en' }, bit) : bit);
+      });
+    });
+    return out;
+  }
+  function full(n) { return L.ip(n); }
+  function span(r) { return '.' + r.from + '–.' + r.to; }
+  function day(tm) { return Math.floor(tm / L.DAY); }
+  function when(tm) { return day(tm) ? L.hhmm(tm) + ' (' + t('day', { d: day(tm) }) + ')' : L.hhmm(tm); }
+  function chip(k, label) {
+    return h('span', { class: 'rc-chip', dataset: { k: k } }, h('span', { class: 'rc-sym', translate: 'no' }, SYM[k]), label || null);
+  }
+  /** When IPAM runs next: a manual run already requested and due comes 5 min after this step, else the schedule. */
+  function nextAt(c) {
+    var s = c.state, p = c.params;
+    if (p.collectAt >= 0 && p.collectAt <= c.n && !s.done.manual) return s.t + L.RUN_MANUAL;
+    return L.nextSlot(s);
+  }
+  function pend(s, key) { return s.dirty.indexOf(key) >= 0 ? chip('pending') : null; }
+
+  // ── rows: ranges first, then every address any side knows of ──
+  function rangeRows(s) {
+    var ids = s.ipam.ranges.map(function (r) { return r.id; });
+    s.dhcp.forEach(function (d) { d.scopes.forEach(function (sc) { var id = L.rangeKey(d.server, sc); if (ids.indexOf(id) < 0) ids.push(id); }); });
+    return ids;
+  }
+  function addrRows(s) {
+    var set = {};
+    function add(n) { if (typeof n === 'number' && !isNaN(n)) set[n] = true; }
+    s.ipam.addresses.forEach(function (a) { add(a.ip); });
+    s.dhcp.forEach(function (d) { d.reservations.forEach(function (r) { add(r.ip); }); d.leases.forEach(function (l) { add(l.ip); }); });
+    s.dns.forEach(function (r) { add(r.type === 'A' ? r.data : Number(r.name)); });
+    s.net.forEach(function (x) { add(x.ip); });
+    return Object.keys(set).map(Number).sort(function (a, b) { return a - b; });
+  }
+
+  /** The cells of one row as { sig, node } so a cell that changed since the last step can be marked. */
+  function rangeCells(s, id) {
+    var r = s.ipam.ranges.filter(function (x) { return x.id === id; })[0];
+    var srv = id.split(':')[0], sc = null;
+    s.dhcp.forEach(function (d) { if (d.server === srv) d.scopes.forEach(function (x) { if (L.rangeKey(d.server, x) === id) sc = x; }); });
+    var from = r ? r : sc, cells = [];
+    cells.push({ sig: '', node: data(full(from.from) + '–' + from.to) });
+    cells.push({ sig: JSON.stringify(r && r.server), node: r ? h('div', { class: 'rc-line' }, t('chkRange'), data(r.server)) : h('span', { class: 'rc-none' }, t('notInIpam')) });
+    cells.push({ sig: JSON.stringify(r && r.status), node: r && r.status ? h('div', { class: 'rc-chips' }, chip(r.status, t(r.status))) : h('span', { class: 'rc-none' }, t('none')) });
+    var dh = sc ? [h('div', { class: 'rc-line' }, t('rangeOf'), data(srv), pend(s, 'scope:' + srv)),
+      sc.excl ? h('div', { class: 'rc-line rc-sub' }, t('excl'), data(span({ from: sc.excl[0], to: sc.excl[1] }))) : null] : [h('span', { class: 'rc-none' }, t('none'))];
+    if (srv === 'DHCP1' && !L.dhcp(s, 'DHCP2').scopes.length) dh.push(h('div', { class: 'rc-sub' }, t('noScope')));
+    cells.push({ sig: JSON.stringify([sc, s.dirty.indexOf('scope:' + srv) >= 0]), node: dh });
+    cells.push({ sig: '', node: h('span', { class: 'rc-none' }, t('none')) });
+    cells.push({ sig: '', node: h('span', { class: 'rc-none' }, t('none')) });
+    return cells;
+  }
+  function addrCells(s, n) {
+    var a = L.addr(s, n), cells = [];
+    cells.push({ sig: '', node: data(full(n)) });
+    cells.push({ sig: JSON.stringify(a && [a.host, a.assignment]), node: a
+      ? h('div', { class: 'rc-line' }, data(a.host), h('span', { class: 'rc-sub' }, t(a.assignment)))
+      : h('span', { class: 'rc-none' }, t('notInIpam')) });
+    var chips = [];
+    if (a && a.dnsStatus) chips.push(chip(a.dnsStatus, t('chkDns')));
+    if (a && a.reservationStatus) chips.push(chip(a.reservationStatus, t('chkRes')));
+    cells.push({ sig: JSON.stringify(a && [a.dnsStatus, a.reservationStatus]), node: chips.length ? h('div', { class: 'rc-chips' }, chips) : h('span', { class: 'rc-none' }, t('none')) });
+    var dh = [], dsig = [];
+    s.dhcp.forEach(function (d) {
+      d.reservations.forEach(function (r) {
+        if (r.ip !== n) return;
+        var st = s.stale.some(function (x) { return x.ip === n; });
+        dsig.push(['r', d.server, r.name, st]);
+        dh.push(h('div', { class: 'rc-line' }, t('resv'), data(r.name), data(d.server, 'rc-sub'), pend(s, 'res:' + n), st ? chip('stale', t('staleMark')) : null));
+      });
+      d.leases.forEach(function (l) {
+        if (l.ip !== n) return;
+        var on = L.leaseActive(l, s.t);
+        dsig.push(['l', d.server, l.host, on, on ? 0 : day(l.lastSeen)]);
+        dh.push(on ? h('div', { class: 'rc-line' }, t('lease'), data(l.host), data(d.server, 'rc-sub'), pend(s, 'lease:' + n))
+          : h('div', { class: 'rc-line rc-sub' }, t('leaseOld', { d: day(l.lastSeen) })));
+      });
+    });
+    dsig.push(s.dirty.indexOf('res:' + n) >= 0, s.dirty.indexOf('lease:' + n) >= 0);
+    cells.push({ sig: JSON.stringify(dsig), node: dh.length ? dh : h('span', { class: 'rc-none' }, t('none')) });
+    var dn = [], nsig = [];
+    s.dns.forEach(function (r) {
+      if ((r.type === 'A' && r.data === n) || (r.type === 'PTR' && Number(r.name) === n)) {
+        nsig.push([r.type, r.type === 'A' ? r.name : r.data]);
+        dn.push(h('div', { class: 'rc-line' }, data(r.type, 'rc-sub'), data(r.type === 'A' ? r.name : r.data)));
+      }
+    });
+    var dp = pend(s, 'dns:' + n);
+    if (dp) dn.push(dp);
+    nsig.push(!!dp);
+    cells.push({ sig: JSON.stringify(nsig), node: dn.length ? dn : h('span', { class: 'rc-none' }, t('none')) });
+    var devs = s.net.filter(function (x) { return x.ip === n; }), up = devs.filter(function (x) { return x.up; });
+    var nt = [];
+    if (up.length > 1) nt.push(h('div', { class: 'rc-line rc-bad' }, h('span', { class: 'rc-sym', translate: 'no' }, '⚠'), t('twoDevices')));
+    devs.forEach(function (x) {
+      nt.push(x.up ? h('div', { class: 'rc-line' }, data(x.name), h('span', { class: 'rc-sub' }, t('up')))
+        : h('div', { class: 'rc-line' }, data(x.name, 'rc-mono rc-old'), h('span', { class: 'rc-sub' }, t('retired'))));
+    });
+    cells.push({ sig: JSON.stringify(devs), node: nt.length ? nt : h('span', { class: 'rc-none' }, t('nobody')) });
+    return cells;
+  }
+
+  var HEADS = ['thAddr', 'thIpam', 'thCheck', 'thDhcp', 'thDns', 'thNet'];
+  var HCLS = ['', 'rc-ipamh', 'rc-ipamh', 'rc-srvh', 'rc-srvh', 'rc-neth'];
+  function row(cells, prevCells, isNew) {
+    return h('tr', isNew && prevCells ? { class: 'sd-changed' } : null, cells.map(function (c, i) {
+      var ch = !isNew && prevCells && prevCells[i].sig !== c.sig;
+      return h('td', { class: (i === 0 ? 'rc-a' : '') + (ch ? ' sd-changed' : '') || null, dataset: i ? { h: t(HEADS[i]) } : null }, c.node);
+    }));
+  }
+
+  function render(c) {
+    var s = c.state, pv = c.prev;
+    var next = nextAt(c);
+    var clock = h('div', { class: 'rc-box rc-clock' + (pv && pv.t !== s.t ? ' sd-changed' : '') }, h('span', { class: 'rc-sub' }, t('clock')), q(L.hhmm(s.t)),
+      day(s.t) ? h('span', { class: 'rc-sub' }, t('day', { d: day(s.t) })) : null);
+    var runs = h('div', { class: 'rc-box' + (pv && pv.lastCollection !== s.lastCollection ? ' sd-changed' : '') },
+      h('span', { class: 'rc-sub' }, t('lastRun')), q(when(s.lastCollection)), h('span', { class: 'rc-sub' }, t('nextRun')), q(L.hhmm(next)));
+    var use = L.used(s);
+    var inuse = h('div', { class: 'rc-box' + (pv && L.used(pv) !== use ? ' sd-changed' : '') }, h('span', { class: 'rc-sub' }, t('inUse')), q(use));
+    var dir = c.params.action === 'retire' ? null
+      : h('div', { class: 'rc-box rc-dir' + (s.last && s.last.did === 'reconcile' ? ' sd-changed' : '') }, t(c.params.reconcileDirection === 'ipam' ? 'dirIpam' : 'dirSrv'));
+    var rows = [h('tr', { class: 'rc-sec' }, h('td', { colspan: '6' }, t('secRanges')))];
+    rangeRows(s).forEach(function (id) {
+      var isNew = !!pv && rangeRows(pv).indexOf(id) < 0;
+      rows.push(row(rangeCells(s, id), pv && !isNew ? rangeCells(pv, id) : null, isNew));
+    });
+    rows.push(h('tr', { class: 'rc-sec' }, h('td', { colspan: '6' }, t('secAddrs'))));
+    addrRows(s).forEach(function (n) {
+      var isNew = !!pv && addrRows(pv).indexOf(n) < 0;
+      rows.push(row(addrCells(s, n), pv && !isNew ? addrCells(pv, n) : null, isNew));
+    });
+    var table = h('table', { class: 'rc-table' },
+      h('colgroup', null, ['c-addr', 'c-ipam', 'c-chk', 'c-dhcp', 'c-dns', 'c-net'].map(function (k) { return h('col', { class: k }); })),
+      h('thead', null, h('tr', null, HEADS.map(function (k, i) { return h('th', { class: HCLS[i] || null }, t(k)); }))),
+      h('tbody', null, rows));
+    c.stage.replaceChildren(h('div', { class: 'rc' }, h('div', { class: 'rc-bar' }, clock, runs, inuse, dir), table));
+  }
+
+  // ── captions ──
+  function caption(c) {
+    var s = c.state, r = s.last, p = c.params, out = [];
+    function add(key, vars) { if (out.length) out.push(' '); out = out.concat(rich(key, vars)); }
+    var now = q(when(s.t));
+    if (!r) { add('capStart', { time: now, last: q(L.hhmm(s.lastCollection)), next: q(L.hhmm(nextAt(c))) }); return out; }
+    switch (r.did) {
+      case 'change':
+        if (p.action === 'reservation') {
+          add('capChangeReservation', { time: now, ip: q(full(45)) });
+          add('capChangeReservation2', { next: q(L.hhmm(nextAt(c))) });
+        } else if (p.action === 'dns') {
+          add('capChangeDns', { time: now, ip: q(full(21)), old: q(full(20)) });
+          add('capChangeDns2', { last: q(L.hhmm(s.lastCollection)) });
+        } else if (p.action === 'overlap') {
+          add('capChangeOverlap', { time: now, range: q(full(100) + '–' + 150) });
+        } else add('capChangeRetire', { time: now, ip: q(full(30)) });
+        break;
+      case 'lease':
+        if (p.action === 'reservation') add('capLeaseReservation', { time: now, ip: q(full(45)) });
+        else add('capLeaseOverlap', { time: now, ip: q(full(120)) });
+        break;
+      case 'ipamEdit':
+        add('capIpamEdit', { time: now, ip: q(full(45)) });
+        break;
+      case 'print':
+        var ip = r.res.ip === null ? '–' : full(r.res.ip);
+        if (!r.after) add('capPrintFail', { time: now, ip: q(ip) });
+        else {
+          // "again" only when the user already printed before the reconcile
+          var again = s.log.some(function (e) { return e.kind === 'print'; }) ? '' : 'New';
+          add((r.res.device === 'PRN-2' ? 'capPrintOk' : 'capPrintStillFail') + again, { time: now, ip: q(ip) });
+        }
+        break;
+      case 'days':
+        add('capDays');
+        break;
+      case 'collect':
+        add(r.manual ? 'capCollectManual' : 'capCollect', { time: now });
+        r.added.forEach(function (x) {
+          if (x.range) add('capAddedRange', { range: q(full(Number(x.range.split(':')[1].split('-')[0])) + '–' + x.range.split('-')[1]), srv: q(x.range.split(':')[0]) });
+          else add('capAddedAddr', { ip: q(full(x.ip)) });
+        });
+        var ranges = r.flagged.filter(function (f) { return f.what === 'range'; });
+        var both = [];
+        var byIp = [];
+        r.flagged.forEach(function (f) {
+          if (f.ip === undefined) return;
+          var g = byIp.filter(function (x) { return x.ip === f.ip; })[0];
+          if (!g) { g = { ip: f.ip, chips: [] }; byIp.push(g); }
+          if (g.chips.length) g.chips.push(t('listSep'));
+          g.chips.push(chip(f.status, [t(f.what === 'dns' ? 'chkDns' : 'chkRes'), ' ', t(f.status)]));
+          if (r.edited.indexOf(f.ip) >= 0 && both.indexOf(f.ip) < 0) both.push(f.ip);
+        });
+        byIp.forEach(function (g) { add('capFlag', { ip: q(full(g.ip)), list: h('span', null, g.chips) }); });
+        if (ranges.length >= 2) {
+          var nm = function (id) { var a = id.split(':'); return a[0] + ' ' + full(Number(a[1].split('-')[0])) + '–' + a[1].split('-')[1]; };
+          add('capFlagOverlap', { a: q(nm(ranges[0].range)), b: q(nm(ranges[1].range)) });
+        }
+        both.forEach(function (n) { add('capBoth', { ip: q(full(n)) }); });
+        if (!r.flagged.length) add('capAllOk');
+        if (p.action === 'retire' && !r.flagged.length) add('capUsed', { n: r.used, count: q(r.used), ip: q(full(30)) });
+        break;
+      case 'reconcile':
+        add('capReconcileDir', { time: now, dir: q(t(r.dir === 'ipam' ? 'dirIpamShort' : 'dirServer')) });
+        add('capReconcile');
+        if (p.action === 'overlap') add('capRecOverlap');
+        else if (p.action === 'dns') add(r.dir === 'ipam' ? 'capRecDnsIpam' : 'capRecDnsSrv', { ip: q(full(r.dir === 'ipam' ? 20 : 21)) });
+        else if (r.copied.some(function (x) { return x.what === 'reservation'; })) add(r.dir === 'ipam' ? 'capRecResIpam' : 'capRecResSrv', { ip: q(full(45)) });
+        else if (r.dir === 'ipam') r.copied.forEach(function (x) { if (x.what === 'dns') add('capRecWrote', { host: q(L.addr(s, x.ip).host), ip: q(full(x.ip)) }); });
+        else r.flagged.forEach(function (f) { if (f.what === 'dns' && f.status === 'notfound') add('capRecNothing', { ip: q(full(f.ip)) }); });
+        break;
+      case 'compare':
+        if (r.stale.length) {
+          add('capCompare', { time: now, ip: q(full(r.stale[0].ip)), n: r.stale[0].days, days: q(r.stale[0].days === null ? '–' : r.stale[0].days) });
+          add('capCompare2');
+        } else add('capCompareNone', { time: now });
+        break;
+    }
+    return out;
+  }
+
+  Simdeck.mount({
+    steps: L.steps,
+    defaults: L.defaults,
+    initial: L.initial,
+    step: L.step,
+
+    params: [
+      { key: 'action', type: 'choice', label: t('pAction'), resets: true,
+        options: [['reservation', t('actReservation')], ['dns', t('actDns')], ['overlap', t('actOverlap')], ['retire', t('actRetire')]] },
+      { key: 'ipamToo', type: 'toggle', label: t('pIpamToo'), resets: true,
+        visible: function (p) { return p.action === 'reservation'; } },
+      { key: 'reconcileDirection', type: 'choice', label: t('pDir'), resets: true,
+        options: [['server', t('dirServer')], ['ipam', t('dirIpamShort')]],
+        disabled: function (p) { return p.action === 'retire' ? t('pDirRetire') : false; } },
+      // collectAt (in the model's defaults, no control of its own): the step after which the manual run starts
+      { type: 'button', label: t('bCollect'), hint: t('bCollectHint'), key: 'p',
+        disabled: function (p) { return p.collectAt >= 0 ? t('bCollectDone') : false; },
+        run: function (sim) { if (sim.params.collectAt < 0) sim.set({ collectAt: sim.n }, { preset: sim.preset }); } }
+    ],
+
+    presets: [
+      { id: 'outside-change', label: t('presetOutside'), hint: t('presetOutsideHint'), params: {} },
+      { id: 'dns-mismatch', label: t('presetDns'), hint: t('presetDnsHint'), params: { action: 'dns', reconcileDirection: 'ipam' } },
+      { id: 'overlap', label: t('presetOverlap'), hint: t('presetOverlapHint'), params: { action: 'overlap' } },
+      { id: 'stale-reservation', label: t('presetStale'), hint: t('presetStaleHint'), params: { action: 'retire' } },
+      { id: 'wrong-direction', label: t('presetWrong'), hint: t('presetWrongHint'), params: { action: 'dns' } },
+      { id: 'both-changed', label: t('presetBoth'), hint: t('presetBothHint'), params: { ipamToo: true } }
+    ],
+
+    legend: [
+      { shape: 'none', label: t('legStatus') },
+      { shape: 'none', label: t('legOverlap') },
+      { shape: 'none', label: t('legPending') },
+      { shape: 'none', label: t('legStale') },
+      { shape: 'hl', label: t('legChanged') }
+    ],
+
+    render: render,
+    caption: caption
+  });
+})();
+</script>
+</body>
+</html>
