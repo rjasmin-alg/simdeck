@@ -1,0 +1,428 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- win-storage-spaces: mirror vs parity, columns, how many disks you can lose. One K3 block grid: a column per disk
+     of the pool, a row per slab of the virtual disk; each slab's pieces (data, mirror copies, parity) on the disks
+     rule 5 gives it. A click on a disk's head or on any cell of its column fails or restores it. Under the grid the
+     summary line: resiliency, columns, usable capacity, efficiency, how many disks it survives losing.
+     Model: sim.js; rules: SPEC.md; words: strings.js. -->
+<html lang="hr" data-sim="win-storage-spaces">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage Spaces: zrcalo, parnost i stupci · simdeck</title>
+<meta name="description" content="Složi skup diskova, odaberi otpornost i stupce pa ruši diskove: koliko prostora ostaje i kada se virtualni disk gubi.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+<script src="../../kit/glossary.js"></script>
+<script src="../../kit/blockgrid.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "win-storage-spaces",
+  "title": {
+    "hr": "Storage Spaces: zrcalo, parnost i stupci",
+    "en": "Storage Spaces: mirror, parity and columns"
+  },
+  "concept": {
+    "hr": "Zrcalo ili parnost, stupci i koliko diskova smije otkazati",
+    "en": "Mirror vs parity, columns, and how many disks you can lose"
+  },
+  "summary": {
+    "hr": "Složi skup diskova, odaberi otpornost i stupce pa ruši diskove: koliko prostora ostaje i kada se virtualni disk gubi.",
+    "en": "Build a pool, choose resiliency and columns, then fail disks: how much space is left and when the virtual disk is lost."
+  },
+  "tags": [
+    "raid"
+  ],
+  "class": "explorer",
+  "entries": [
+    {
+      "preset": "which-two"
+    }
+  ]
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="win-storage-spaces"]; colours only from kit tokens. */
+[data-sim="win-storage-spaces"] .ws {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0.4rem 0.8rem;
+  font-size: 1rem;
+}
+
+/* the status badge in the grid's header: words and a frame; lost = danger */
+[data-sim="win-storage-spaces"] .ws-st { display: inline-block; padding: 0 0.45rem; border: var(--line-w) solid currentColor; border-radius: var(--radius-sm); font-weight: 700; }
+[data-sim="win-storage-spaces"] .ws-st[data-st="healthy"] { color: var(--ok); }
+[data-sim="win-storage-spaces"] .ws-st[data-st="degraded"] { color: var(--ink); border-style: dashed; background: color-mix(in srgb, var(--warn) 30%, var(--bg)); }
+[data-sim="win-storage-spaces"] .ws-st[data-st="failed"] { color: var(--danger); border-width: 0.2rem; }
+
+/* disk buttons in the column heads; every cell of the grid is clickable too */
+[data-sim="win-storage-spaces"] .ws-disk {
+  font: inherit;
+  font-weight: 700;
+  width: 100%;
+  min-width: 0;
+  padding: 0.05rem 0.2rem;
+  color: var(--ink);
+  background: var(--panel);
+  border: var(--line-w) solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+[data-sim="win-storage-spaces"] .ws-disk[aria-pressed="true"] { color: var(--danger); border-color: var(--danger); border-width: 0.18rem; text-decoration: line-through; text-decoration-thickness: 0.15rem; }
+[data-sim="win-storage-spaces"] .ws-disk.ws-now { background: var(--hl); color: var(--on-hl); }
+[data-sim="win-storage-spaces"] .ws-disk:focus-visible { outline: 0.2rem solid var(--focus); outline-offset: 0.1rem; }
+[data-sim="win-storage-spaces"] .sd-bg-cell { cursor: pointer; font-weight: 700; }
+[data-sim="win-storage-spaces"] .sd-bg-colhead { justify-self: stretch; text-align: center; }
+
+/* rows: the slab's label (changed: the kit's mark) and its status on the right; a lost slab gets a red frame */
+[data-sim="win-storage-spaces"] .ws-slab { white-space: nowrap; padding: 0 0.25rem; }
+[data-sim="win-storage-spaces"] .ws-slab[data-st="lost"] { color: var(--danger); font-weight: 700; }
+[data-sim="win-storage-spaces"] .ws-aside { white-space: nowrap; font-size: var(--fs-sm); color: var(--muted); }
+[data-sim="win-storage-spaces"] .ws-aside[data-st="degraded"] { color: var(--ink); font-style: italic; }
+[data-sim="win-storage-spaces"] .ws-aside[data-st="lost"] { color: var(--danger); font-weight: 700; }
+[data-sim="win-storage-spaces"] .sd-bg-span[data-c="lost"] { border-color: var(--danger); border-width: 0.2rem; background: color-mix(in srgb, var(--danger) 10%, transparent); pointer-events: none; }
+
+/* the summary line under the grid */
+[data-sim="win-storage-spaces"] .ws-sum { display: flex; flex-wrap: wrap; gap: 0.25rem 1.4rem; margin: 0.45rem 0 0; padding: 0.4rem 0 0; border-top: 1px solid var(--line); }
+[data-sim="win-storage-spaces"] .ws-sum div { display: flex; gap: 0.4rem; align-items: baseline; }
+[data-sim="win-storage-spaces"] .ws-sum dt { color: var(--muted); font-size: var(--fs-sm); }
+[data-sim="win-storage-spaces"] .ws-sum dd { margin: 0; font-weight: 700; }
+[data-sim="win-storage-spaces"] .ws-sum .ws-best { font-weight: 400; color: var(--muted); }
+
+/* the pool too small for the chosen resiliency */
+[data-sim="win-storage-spaces"] .ws-blocked { padding: 1rem 1.2rem; border: 0.2rem dashed var(--warn); border-radius: var(--radius); background: var(--panel); }
+[data-sim="win-storage-spaces"] .ws-blocked h2 { margin: 0 0 0.4rem; font-size: 1.2em; }
+[data-sim="win-storage-spaces"] .ws-blocked p { margin: 0; }
+
+/* resiliency options the pool is too small for: shown, marked, and the click is refused (rule 2) */
+[data-sim="win-storage-spaces"] .sd-seg button[aria-disabled="true"] { opacity: 0.55; text-decoration: line-through; cursor: not-allowed; }
+
+/* legend swatches of the page's own marks */
+[data-sim="win-storage-spaces"] .sd-swatch[data-shape="ws-lost"] { border: 0.2rem solid var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--bg)); }
+
+/* the panel: five resiliency buttons wrap; presets in two columns */
+[data-sim="win-storage-spaces"] .sd-presets { grid-template-columns: 1fr 1fr; }
+[data-sim="win-storage-spaces"] .sd-seg { flex-wrap: wrap; }
+[data-sim="win-storage-spaces"] .sd-ctl[hidden] { display: none; }
+
+/* Phone and portrait: the stage grows with its content. */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="win-storage-spaces"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="win-storage-spaces"] .ws { height: auto; padding: 0.4rem; }
+  [data-sim="win-storage-spaces"] .ws-disk { min-width: 2.6rem; }
+}
+</style>
+</head>
+<body>
+<!-- Text in the page comes from strings.js: [data-t] text, [data-t-html] markup, [data-t-label] aria-label. The kit fills
+     the title and subtitle (from #simdeck-meta), the back link, the "Ideja" summary and its own controls. -->
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">Storage Spaces: zrcalo, parnost i stupci</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+  var sim = null;
+
+  // ── numbers and lists in the page's language ──
+
+  /** x with at most d decimals, trailing zeros dropped, in the page's language. */
+  function dec(x, d) {
+    var s = x.toFixed(d).replace(/\.?0+$/, '');
+    return Simdeck.lang === 'hr' ? s.replace('.', ',') : s;
+  }
+  /** Whole gigabytes, grouped by thousands from 10 000 up (hr a space, en a comma). */
+  function gb(x) {
+    var s = String(Math.round(x));
+    if (s.length > 4) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? '\u00a0' : ',');
+    return t('gb', { n: s });
+  }
+  function pct(x) { return t('pct', { n: dec(x, 1) }); }
+  /** "Disk 0", "Disk 0 i Disk 2", "Disk 0, Disk 2 i Disk 5". */
+  function diskList(ids) {
+    var names = ids.map(function (d) { return t('diskHead', { n: d }); });
+    if (names.length < 2) return names.join('');
+    return names.slice(0, -1).join(t('listComma')) + t('listAnd') + names[names.length - 1];
+  }
+  function maskList(m, n) {
+    var out = [];
+    for (var d = 0; d < n; d++) if (L.isDown(m, d)) out.push(d);
+    return out;
+  }
+
+  // ── the grid ──
+
+  var COL_C = [1, 2, 3, 4, 5, 6, 7, 8];         // series colour per column (mirror, simple)
+  var PARITY_DATA_C = 1;                         // parity stripes: every data piece in one colour
+
+  function diskButtons(s, chg) {
+    var out = [];
+    for (var d = 0; d < s.disks; d++) {
+      var down = s.failed.indexOf(d) >= 0;
+      out.push(h('button', {
+        type: 'button', class: 'ws-disk' + (chg.disks.indexOf(d) >= 0 ? ' ws-now' : ''),
+        'aria-pressed': String(down), 'aria-label': t('diskAria', { n: d, state: t(down ? 'stateDown' : 'stateUp') }),
+        dataset: { disk: String(d) }
+      }, t(down ? 'diskDown' : 'diskHead', { n: d })));
+    }
+    return out;
+  }
+
+  function pieceCell(s, slab, j, now) {
+    var role = slab.role[j], down = s.failed.indexOf(slab.disks[j]) >= 0;
+    var text = role === 'parity' ? (slab.num[j] === 0 ? 'P' : 'Q') : String(s.parity ? slab.num[j] : slab.col[j]);
+    if (down) return { text: text, kind: slab.lost ? 'bad' : 'dead', now: now };
+    if (role === 'parity') return { text: text, kind: 'ghost', now: now };
+    var c = s.parity ? PARITY_DATA_C : COL_C[slab.col[j] % COL_C.length];
+    return { text: text, kind: role === 'copy' ? 'soft' : 'fill', c: c, now: now };
+  }
+
+  function rows(s, chg) {
+    return s.slabs.map(function (slab) {
+      var now = chg.slabs.indexOf(slab.i) >= 0;
+      var cells = [];
+      for (var d = 0; d < s.disks; d++) {
+        var j = slab.disks.indexOf(d);
+        if (j >= 0) cells.push(pieceCell(s, slab, j, false));
+        else cells.push(s.failed.indexOf(d) >= 0 ? { kind: 'dead' } : {});
+      }
+      var asideKey = slab.status === 'lost' ? 'asideLost' : slab.status === 'degraded' ? 'asideDegraded' : 'asideOk';
+      return {
+        id: 's' + slab.i,
+        label: h('span', { class: 'ws-slab' + (now ? ' sd-changed' : ''), dataset: { st: slab.status } }, t('slabLabel', { n: slab.i })),
+        aside: h('span', { class: 'ws-aside', dataset: { st: slab.status } }, t(asideKey)),
+        cells: cells,
+        spans: slab.lost ? [{ from: 0, len: s.disks, c: 'lost' }] : []
+      };
+    });
+  }
+
+  function badge(s) {
+    var key = s.vdState === 'failed' ? 'vdFailed' : s.vdState === 'degraded' ? 'vdDegraded' : 'vdHealthy';
+    return h('span', { class: 'ws-st', dataset: { st: s.vdState } }, t(key));
+  }
+
+  function survives(s) { return t('survDisk' + Math.min(2, s.guaranteed)); }
+
+  function summary(s) {
+    function item(dt, dd) { return h('div', null, h('dt', null, dt), h('dd', null, dd)); }
+    return h('dl', { class: 'ws-sum' },
+      item(t('sumRes'), t('name_' + s.resiliency)),
+      item(t('sumCols'), h('span', { translate: 'no' }, String(s.columns))),
+      item(t('sumUsable'), t('usableVal', { usable: gb(s.usableGB), raw: gb(s.rawGB) })),
+      item(t('sumEff'), pct(s.effPct)),
+      item(t('sumSurvive'), h('span', null, survives(s),
+        s.best > s.guaranteed ? h('span', { class: 'ws-best' }, ' · ' + t('survBest', { b: s.best })) : null)));
+  }
+
+  function blocked(s) {
+    return h('div', { class: 'ws-blocked' },
+      h('h2', null, t('blockedTitle')),
+      h('p', null, t.n('cBlocked', s.blocked.min, { res: t('name_' + s.resiliency), min: s.blocked.min, n: s.disks })));
+  }
+
+  // ── render; the changed marks follow clicks on disks (SPEC rule 8) ──
+
+  var NONE = { disks: [], slabs: [] };
+  var lastP = null, lastState = null, clicked = false, chg = NONE, rejected = null;
+  function track(c) {
+    var key = JSON.stringify(c.params);
+    if (lastP === key) return;
+    chg = clicked ? L.changed(lastState, c.state) : NONE;
+    if (lastP !== null) rejected = null;           // a refused click is news only until the params change
+    clicked = false;
+    lastP = key;
+    lastState = c.state;
+  }
+
+  function render(c) {
+    track(c);
+    var s = c.state;
+    if (s.blocked) { c.stage.replaceChildren(h('div', { class: 'ws' }, blocked(s))); return; }
+    var grid = Simdeck.blockGrid({
+      title: t('gridTitle'),
+      meta: [t('name_' + s.resiliency) + ' · ' + t.n('metaCols', s.columns, { cols: s.columns }) + ' · ' + t.n('metaWidth', s.width, { w: s.width })],
+      count: badge(s),
+      cellHeight: '2.3rem',
+      colLabels: diskButtons(s, chg),
+      rows: rows(s, chg),
+      foot: [summary(s)]
+    });
+    c.stage.replaceChildren(h('div', { class: 'ws' }, grid));
+  }
+
+  function caption(c) {
+    var s = c.state, out = [];
+    var k = L.captionKey(s);
+    var who = s.failed.length ? t.n('who', s.failed.length, { list: diskList(s.failed) }) : '';
+    var lostN = t.n('lostN', s.lostCount, { n: s.lostCount });
+    var res = t('name_' + s.resiliency);
+    if (k.key === 'cBlocked') out.push(t.n('cBlocked', s.blocked.min, { res: res, min: s.blocked.min, n: s.disks }));
+    else if (k.key === 'cHealthy') {
+      out.push(t('cHealthy', {
+        pool: t.n('pool', s.disks, { res: res, n: s.disks }), eff: pct(s.effPct), usable: gb(s.usableGB), raw: gb(s.rawGB),
+        surv: t('surv' + Math.min(2, s.guaranteed))
+      }));
+    } else if (k.key === 'cLostMirror') {
+      var first = s.slabs[s.firstLost];
+      var col = first.lostCols[0];
+      var everywhere = s.lostCount === L.SLABS && s.slabs.every(function (x) { return x.lostCols[0] === col; });
+      out.push(t('cLostMirror', { who: who, copies: t('copies' + s.copies), col: col, where: everywhere ? '' : t('inSlab', { slab: first.i }), lostN: lostN }));
+    } else if (k.key === 'cLostParity') {
+      var sl = s.slabs[s.firstLost];
+      out.push(t.n('cLostParity', sl.hit, { who: who, slab: sl.i, hit: sl.hit, p: s.parity, lostN: lostN }));
+    } else if (k.key === 'cLostSimple') out.push(t('cLostSimple', { who: who, lostN: lostN }));
+    else out.push(t(k.key, { who: who }));
+
+    k.notes.forEach(function (key) {
+      var txt;
+      if (key === 'nLucky') txt = t.n('nLucky', s.failed.length, { f: s.failed.length, g: s.guaranteed });
+      else if (key === 'nOther') txt = t.n('nOther', s.failed.length, { f: s.failed.length });
+      else if (key === 'nBest') txt = t.n('nBest', s.best, { b: s.best, g: s.guaranteed, list: diskList(maskList(s.bestSet, s.disks)) });
+      else if (key === 'nParityCost') txt = t('nParityCost', { cost: gb(s.rawGB - s.usableGB), raw: gb(s.rawGB) });
+      out.push(' ', txt);
+    });
+    if (rejected) {
+      var min = L.KIND[rejected].minDisks;
+      out.push(' ', t.n('nRejected', min, { res: t('name_' + rejected), min: min, n: s.disks }));
+    }
+    return out;
+  }
+
+  // ── controls ──
+
+  function cols(p) { return L.colRange(p.resiliency, p.disks); }
+  function isBlocked(p) { return !L.allowed(p.resiliency, p.disks); }
+
+  var labels = { 'mirror-one': 'pMirrorOne', 'which-two': 'pWhichTwo', 'parity3': 'pParity3', 'dual-parity7': 'pDual7', 'simple': 'pSimple', 'three-way': 'pThreeWay' };
+
+  sim = Simdeck.mount({
+    defaults: L.defaults,
+    initial: L.initial,
+    params: [
+      { key: 'disks', type: 'range', label: t('disks'), min: 1, max: L.MAX_DISKS, step: 1 },
+      { key: 'resiliency', type: 'choice', label: t('resiliency'),
+        options: L.RESILIENCY.map(function (r) { return [r, t('res_' + r)]; }) },
+      { key: 'columns', type: 'range', label: t('columns'), step: 1,
+        min: function (p) { return isBlocked(p) ? p.columns : cols(p)[0]; },
+        max: function (p) { return isBlocked(p) ? p.columns : cols(p)[1]; },
+        disabled: function (p) { return isBlocked(p) ? t('colsBlocked') : false; } },
+      { key: 'sizeGB', type: 'select', label: t('sizeGB'), options: L.SIZES.map(function (x) { return [x, gb(x)]; }) },
+      { key: 'failed', type: 'range', label: t('failedCtl'), min: 0, max: (1 << L.MAX_DISKS) - 1, step: 1, visible: function () { return false; } }
+    ],
+    presets: L.presets.map(function (x) { return { id: x.id, label: t(labels[x.id]), hint: t(labels[x.id] + 'Hint'), params: x.params }; }),
+    legend: [
+      { shape: 'bg-fill', c: 1, label: t('legData') },
+      { shape: 'bg-soft', c: 1, label: t('legCopy') },
+      { shape: 'bg-ghost', label: t('legParity') },
+      { shape: 'bg-dead', label: t('legFailed') },
+      { shape: 'ws-lost', label: t('legLost') },
+      { shape: 'hl', label: t('legChanged') }
+    ],
+    render: render,
+    caption: caption
+  });
+
+  // Rule 2: resiliency options the pool is too small for are marked aria-disabled (they keep focus), with the reason
+  // as their title and in the control's hint (written after the kit's own sync of it); a click on one is refused and
+  // the caption says why.
+  var resCtl = document.querySelector('[data-sim="win-storage-spaces"] .sd-ctl[data-key="resiliency"]');
+  function markOptions() {
+    if (!resCtl) return;
+    var n = sim.params.disks, off = [];
+    resCtl.querySelectorAll('.sd-seg button').forEach(function (b, i) {
+      var r = L.RESILIENCY[i], min = L.KIND[r].minDisks, no = !L.allowed(r, n);
+      b.setAttribute('aria-disabled', String(no));
+      if (no) { b.setAttribute('title', t.n('resDisabled', min, { min: min })); off.push(t('resNeed', { res: t('res_' + r), min: min })); }
+      else b.removeAttribute('title');
+      b.dataset.res = r;
+    });
+    var hint = resCtl.querySelector('.sd-hint');
+    if (hint) {
+      hint.textContent = off.length ? t('resTooFew', { list: off.join(t('listComma')) }) : '';
+      hint.hidden = !off.length;
+    }
+  }
+  if (resCtl) {
+    resCtl.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[aria-disabled="true"]');
+      if (!b) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      rejected = b.dataset.res;
+      sim.render();
+    }, true);
+  }
+  sim.on(markOptions);
+  markOptions();
+  // any other click or key clears the refused-click note (document capture runs before the control's own capture)
+  document.addEventListener('click', function () { rejected = null; }, true);
+  document.addEventListener('keydown', function () { rejected = null; }, true);
+
+  /** A click on a disk button or on any cell of a disk's column fails or restores that disk. */
+  function diskOf(target) {
+    var b = target.closest('.ws-disk');
+    if (b) return Number(b.dataset.disk);
+    var cell = target.closest('.sd-bg-cell');
+    if (!cell) return null;
+    var g = cell.closest('.sd-bg-grid');
+    var col = parseInt(cell.style.gridColumn, 10) - (g && g.dataset.label ? 2 : 1);
+    return Number.isFinite(col) ? col : null;
+  }
+
+  document.querySelector('[data-sd-stage]').addEventListener('click', function (ev) {
+    var d = diskOf(ev.target);
+    if (d === null || d < 0 || d >= sim.params.disks) return;
+    clicked = true;
+    sim.set({ failed: L.toggleDisk(sim.params.failed, d) });
+    var btn = ev.target.closest('.ws-disk');
+    var again = btn && document.querySelector('[data-sim="win-storage-spaces"] .ws-disk[data-disk="' + d + '"]');
+    if (again) again.focus();
+  });
+})();
+</script>
+</body>
+</html>
