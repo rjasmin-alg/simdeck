@@ -1,0 +1,629 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- websocket: from an HTTP request to a persistent two-way channel. Steps 1–3 are the opening handshake (the GET with
+     Upgrade, the server's checks and Sec-WebSocket-Accept, then 101 or an HTTP error); later steps are frames both
+     ways on the same connection. Drawn with kit view K1 (message sequence chart, kit/sequence.js): lanes browser and
+     server, a connection band above it that turns from HTTP to WebSocket at 101. Beside the chart: the last message as
+     text (the bands of sims/http-exchange) or as a frame (bits and bytes), the server's checks with the accept
+     computation, and at the bottom the same server messages delivered by polling. P and S queue a message.
+     Model: sim.js; rules: SPEC.md; words: strings.js. -->
+<html lang="hr" data-sim="websocket">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nadogradnja na WebSocket · simdeck</title>
+<meta name="description" content="Korak po korak kroz rukovanje: GET s Upgrade, Sec-WebSocket-Accept i 101. Zatim okviri u oba smjera bez zahtjeva, i iste poruke prozivanjem.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+<script src="../../kit/sequence.js"></script>
+<script src="../../kit/glossary.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "websocket",
+  "title": {
+    "hr": "Nadogradnja na WebSocket",
+    "en": "Upgrading to WebSocket"
+  },
+  "concept": {
+    "hr": "Od HTTP zahtjeva do trajne dvosmjerne veze",
+    "en": "From an HTTP request to a persistent two-way channel"
+  },
+  "summary": {
+    "hr": "Korak po korak kroz rukovanje: GET s Upgrade, Sec-WebSocket-Accept i 101. Zatim okviri u oba smjera bez zahtjeva, i iste poruke prozivanjem.",
+    "en": "Step through the handshake: a GET with Upgrade, Sec-WebSocket-Accept and 101. Then frames both ways without requests, and the same messages by polling."
+  },
+  "tags": [
+    "http"
+  ],
+  "class": "stepper",
+  "steps": 3
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="websocket"]; colours only from kit tokens.
+   Layout: three columns (the chart under its connection band; the last message; the server's checks and the accept
+   computation), and the polling strip across the bottom. */
+[data-sim="websocket"] .ws {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.95fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 1cqh 1.1cqw;
+  height: 100%;
+  padding: 1.2cqh 1.1cqw;
+  font-size: 1rem;
+}
+[data-sim="websocket"] .ws-col { display: flex; flex-direction: column; gap: 1cqh; min-height: 0; min-width: 0; }
+[data-sim="websocket"] .ws-col > .sd-seq { flex: 1 1 0; min-height: 0; }
+[data-sim="websocket"] .sd-seq { --sd-seq-row: 2.3rem; --sd-seq-gap: 0.6rem; }
+[data-sim="websocket"] .ws-box {
+  border: var(--line-w) solid var(--line); border-radius: var(--radius); background: var(--panel);
+  padding: 0.4rem 0.7rem 0.5rem; min-height: 0; line-height: 1.3;
+}
+[data-sim="websocket"] .ws-box h2 { margin: 0 0 0.3rem; font-size: 1rem; font-weight: 700; }
+[data-sim="websocket"] .ws-mono { font-family: var(--mono); }
+[data-sim="websocket"] .ws-sub { font-size: var(--fs-sm); color: var(--muted); line-height: 1.25; }
+[data-sim="websocket"] .ws-empty { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
+[data-sim="websocket"] .ws-new {
+  --ink: var(--on-hl); --muted: var(--on-hl);
+  background: var(--hl); color: var(--on-hl); box-shadow: inset 0.3rem 0 0 var(--on-hl);
+}
+
+/* the connection band: one line between the two parties, in the style of what it carries now */
+[data-sim="websocket"] .ws-conn {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.15rem 0.6rem;
+  border: var(--line-w) solid var(--line); border-radius: var(--radius); background: var(--panel);
+  padding: 0.3rem 0.7rem 0.4rem; flex: 0 0 auto;
+}
+[data-sim="websocket"] .ws-conn-t { font-size: var(--fs-sm); color: var(--muted); }
+[data-sim="websocket"] .ws-conn-m { font-weight: 700; font-size: var(--fs-sm); overflow-wrap: anywhere; }
+[data-sim="websocket"] .ws-wire { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.4rem; font-size: var(--fs-sm); }
+[data-sim="websocket"] .ws-wire > i { flex: 1 1 auto; height: 0; border-top: 0.2rem solid var(--ink); position: relative; }
+[data-sim="websocket"] .ws-wire > i::after { content: '▶'; position: absolute; right: -0.3rem; top: -0.72rem; font-style: normal; font-size: 0.85rem; color: var(--ink); }
+[data-sim="websocket"] .ws-conn[data-mode="ws"] .ws-wire > i,
+[data-sim="websocket"] .ws-conn[data-mode="closing"] .ws-wire > i { border-top: 0.6rem double var(--c3); }
+[data-sim="websocket"] .ws-conn[data-mode="ws"] .ws-wire > i::before,
+[data-sim="websocket"] .ws-conn[data-mode="closing"] .ws-wire > i::before { content: '◀'; position: absolute; left: -0.3rem; top: -0.92rem; font-style: normal; font-size: 0.85rem; color: var(--ink); }
+[data-sim="websocket"] .ws-conn[data-mode="ws"] .ws-wire > i::after,
+[data-sim="websocket"] .ws-conn[data-mode="closing"] .ws-wire > i::after { top: -0.92rem; }
+[data-sim="websocket"] .ws-conn[data-mode="closing"] .ws-wire > i { border-top-style: dashed; border-top-width: 0.3rem; }
+[data-sim="websocket"] .ws-conn[data-mode="closed"] .ws-wire > i { border-top: 0.2rem dotted var(--muted); }
+[data-sim="websocket"] .ws-conn[data-mode="closed"] .ws-wire > i::after { content: '✕'; }
+[data-sim="websocket"] .ws-conn.ws-new { box-shadow: inset 0.3rem 0 0 var(--on-hl); }
+
+/* the mask icon: a domino mask, two eye holes (client frames) */
+[data-sim="websocket"] .ws-mask {
+  display: inline-block; width: 1.15em; height: 0.7em; vertical-align: -0.05em; margin-left: 0.3em;
+  border-radius: 0.25em 0.25em 0.55em 0.55em;
+  background: radial-gradient(circle at 30% 45%, var(--bg) 0 21%, transparent 24%),
+    radial-gradient(circle at 70% 45%, var(--bg) 0 21%, transparent 24%), var(--ink);
+}
+[data-sim="websocket"] .ws-op { white-space: nowrap; }
+
+/* lane cards */
+[data-sim="websocket"] .ws-lanebody { font-size: var(--fs-sm); line-height: 1.3; overflow-wrap: anywhere; }
+
+/* the message: the bands of sims/http-exchange (start line, header fields, empty line, body) */
+[data-sim="websocket"] .ws-msg { flex: 1 1 auto; overflow: hidden; }
+[data-sim="websocket"] .ws-msg[data-st="pending"] { border-style: dashed; }
+[data-sim="websocket"] .ws-bands { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr); gap: 0.25rem 0.5rem; margin: 0; }
+[data-sim="websocket"] .ws-bands > dt {
+  font-size: var(--fs-sm); color: var(--muted); line-height: 1.25; padding: 0.15rem 0 0.15rem 0.4rem;
+  border-left: 0.3rem solid var(--line);
+}
+[data-sim="websocket"] .ws-bands > dt[data-band="start"] { border-left-color: var(--ink); }
+[data-sim="websocket"] .ws-bands > dt[data-band="headers"] { border-left-style: double; border-left-width: 0.4rem; }
+[data-sim="websocket"] .ws-bands > dt[data-band="empty"] { border-left-style: dotted; }
+[data-sim="websocket"] .ws-bands > dt[data-band="body"] { border-left-style: dashed; }
+[data-sim="websocket"] .ws-bands > dd { margin: 0; min-width: 0; }
+[data-sim="websocket"] .ws-line {
+  display: block; padding: 0.05rem 0.35rem; border-radius: var(--radius-sm); background: var(--bg);
+  font-family: var(--mono); font-size: var(--fs-sm); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.35;
+}
+[data-sim="websocket"] .ws-line + .ws-line { margin-top: 0.12rem; }
+[data-sim="websocket"] .ws-line[data-ok="0"] { text-decoration: line-through; text-decoration-thickness: 0.12rem; }
+[data-sim="websocket"] .ws-crlf { color: var(--muted); margin-left: 0.3rem; }
+[data-sim="websocket"] .ws-line.ws-new { box-shadow: inset 0.3rem 0 0 var(--on-hl); padding-left: 0.55rem; }
+[data-sim="websocket"] .ws-after { margin: 0.45rem 0 0; font-size: var(--fs-sm); font-weight: 700; }
+
+/* the frame card */
+[data-sim="websocket"] .ws-fr { display: grid; grid-template-columns: 8.4rem minmax(0, 1fr); gap: 0.2rem 0.5rem; margin: 0; font-size: var(--fs-sm); }
+[data-sim="websocket"] .ws-fr > dt { color: var(--muted); line-height: 1.3; }
+[data-sim="websocket"] .ws-fr > dd { margin: 0; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+[data-sim="websocket"] .ws-fr b { font-family: var(--mono); }
+[data-sim="websocket"] .ws-bytes { font-family: var(--mono); overflow-wrap: anywhere; }
+[data-sim="websocket"] .ws-bytes .ws-hdr { font-weight: 700; }
+[data-sim="websocket"] .ws-bytes .ws-key { text-decoration: underline; text-decoration-style: double; }
+[data-sim="websocket"] .ws-dirline { margin: 0 0 0.35rem; font-size: var(--fs-sm); }
+
+/* checks and accept */
+[data-sim="websocket"] .ws-chk { list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); }
+[data-sim="websocket"] .ws-chk li { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); gap: 0 0.3rem; padding: 0.05rem 0.25rem; border-radius: var(--radius-sm); line-height: 1.3; }
+[data-sim="websocket"] .ws-chk li + li { margin-top: 0.1rem; }
+[data-sim="websocket"] .ws-chk .ws-mark { font-weight: 700; text-align: center; }
+[data-sim="websocket"] .ws-chk li[data-st="pending"], [data-sim="websocket"] .ws-chk li[data-st="skipped"] { color: var(--muted); }
+[data-sim="websocket"] .ws-chk li[data-st="fail"] { outline: 0.16rem solid var(--ink); font-weight: 700; }
+[data-sim="websocket"] .ws-chk .ws-why { grid-column: 2; font-weight: 400; }
+[data-sim="websocket"] .ws-acc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 0.5rem; margin: 0; font-size: var(--fs-sm); }
+[data-sim="websocket"] .ws-acc > dt { color: var(--muted); line-height: 1.3; margin-top: 0.2rem; }
+[data-sim="websocket"] .ws-acc > dd { margin: 0; min-width: 0; font-family: var(--mono); overflow-wrap: anywhere; line-height: 1.3; padding: 0 0.25rem; border-radius: var(--radius-sm); }
+[data-sim="websocket"] .ws-acc > dd.ws-res { font-weight: 700; outline: 0.16rem solid var(--ink); background: var(--bg); }
+[data-sim="websocket"] .ws-acc > dd.ws-res.ws-new { background: var(--hl); }
+[data-sim="websocket"] .ws-cc { margin: 0.4rem 0 0; font-size: var(--fs-sm); }
+[data-sim="websocket"] .ws-cc b { font-family: var(--mono); }
+[data-sim="websocket"] .ws-side > .ws-box { flex: 0 0 auto; }
+
+/* the polling strip */
+[data-sim="websocket"] .ws-strip { grid-column: 1 / -1; }
+[data-sim="websocket"] .ws-pl { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) 20rem; gap: 0.15rem 0.7rem; align-items: center; font-size: var(--fs-sm); }
+[data-sim="websocket"] .ws-pl-lab { font-weight: 700; }
+[data-sim="websocket"] .ws-track { position: relative; height: 2rem; border-bottom: var(--line-w) solid var(--line); margin: 0 1rem; }
+[data-sim="websocket"] .ws-axis { position: relative; height: 1.4rem; margin: 0 1rem; color: var(--muted); }
+[data-sim="websocket"] .ws-axis > span { position: absolute; top: 0; transform: translateX(-50%); font-family: var(--mono); line-height: 1.3; }
+[data-sim="websocket"] .ws-ev { position: absolute; bottom: 0.15rem; transform: translateX(-50%); display: grid; place-items: center; min-width: 1.6rem; height: 1.6rem; padding: 0 0.2rem; font-family: var(--mono); font-weight: 700; line-height: 1; }
+[data-sim="websocket"] .ws-ev[data-k="msg"] { border: 0.16rem solid var(--ink); background: var(--bg); transform: translateX(-50%) rotate(45deg); min-width: 1.3rem; height: 1.3rem; bottom: 0.3rem; padding: 0; }
+[data-sim="websocket"] .ws-ev[data-k="msg"] > span { transform: rotate(-45deg); }
+[data-sim="websocket"] .ws-ev[data-k="poll"] { border: 0.16rem solid var(--c1); border-radius: var(--radius-sm); background: var(--bg); }
+[data-sim="websocket"] .ws-ev[data-k="poll"][data-empty="1"] { border-style: dashed; color: var(--muted); font-weight: 400; }
+[data-sim="websocket"] .ws-ev.ws-new { background: var(--hl); color: var(--on-hl); border-color: var(--on-hl); box-shadow: none; }
+[data-sim="websocket"] .ws-fr > dd.ws-new, [data-sim="websocket"] .ws-acc > dd.ws-new, [data-sim="websocket"] .ws-chk li.ws-new,
+[data-sim="websocket"] .ws-cc.ws-new { padding-left: 0.55rem; border-radius: var(--radius-sm); }
+[data-sim="websocket"] .ws-wait { position: absolute; bottom: 0.7rem; height: 0.45rem; border: var(--line-w) solid var(--muted); border-right: 0; background: repeating-linear-gradient(135deg, var(--muted) 0 0.12rem, transparent 0.12rem 0.4rem); }
+[data-sim="websocket"] .ws-sum { line-height: 1.25; }
+[data-sim="websocket"] .ws-avg { grid-column: 2 / -1; margin: 0.1rem 1rem 0; color: var(--muted); }
+
+/* panel */
+[data-sim="websocket"] .sd-presets { grid-template-columns: 1fr 1fr; }
+[data-sim="websocket"] .sd-panel [hidden] { display: none; }
+[data-sim="websocket"] .sd-panel .sd-btn[aria-disabled="true"] { opacity: 0.55; border-style: dashed; }
+
+/* legend swatches */
+[data-sim="websocket"] .sd-swatch[data-shape="http"] { background: var(--bg); border: 0.16rem solid var(--ink); border-radius: 0.1rem; position: relative; }
+[data-sim="websocket"] .sd-swatch[data-shape="http"]::after { content: ''; position: absolute; left: 18%; right: 18%; top: 30%; height: 40%; border-block: 0.12rem solid var(--ink); }
+[data-sim="websocket"] .sd-swatch[data-shape="frame"] { background: var(--bg); border: 0.16rem solid var(--ink); border-radius: 999px; }
+[data-sim="websocket"] .sd-swatch[data-shape="mask"] {
+  border: 0; border-radius: 0.25em 0.25em 0.55em 0.55em; height: 0.75em; align-self: center;
+  background: radial-gradient(circle at 30% 45%, var(--bg) 0 21%, transparent 24%),
+    radial-gradient(circle at 70% 45%, var(--bg) 0 21%, transparent 24%), var(--ink);
+}
+[data-sim="websocket"] .sd-swatch[data-shape="ws"] { background: transparent; border: 0; border-top: 0.5rem double var(--c3); border-radius: 0; height: 0; align-self: center; }
+
+/* Phone and portrait: the stage grows with its content; the columns stack (the kit stacks the lanes). */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="websocket"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="websocket"] .sd-seq { --sd-seq-row: 3.6rem; --sd-seq-gap: 0.8rem; }
+  [data-sim="websocket"] .ws { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 0.4rem; gap: 0.7rem; }
+  [data-sim="websocket"] .ws-col, [data-sim="websocket"] .ws-col > .sd-seq, [data-sim="websocket"] .ws-msg { flex: 0 0 auto; }
+  [data-sim="websocket"] .ws-strip { grid-column: auto; }
+  [data-sim="websocket"] .ws-pl { grid-template-columns: minmax(0, 1fr); }
+  [data-sim="websocket"] .ws-avg { grid-column: auto; margin: 0; }
+  [data-sim="websocket"] .ws-bands, [data-sim="websocket"] .ws-fr, [data-sim="websocket"] .ws-acc { grid-template-columns: minmax(0, 1fr); }
+  [data-sim="websocket"] .sd-presets { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">Nadogradnja na WebSocket</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+  var COLOUR = { C: 1, S: 6 };
+  var DEFAULT_SCRIPT = L.defaults.script;
+
+  function data(text, cls) { return h('span', { translate: 'no', class: cls === undefined ? 'ws-mono' : cls || null }, String(text)); }
+  function b(text) { return h('b', { translate: 'no' }, String(text)); }
+  function hexs(bytes) { return L.hex(bytes).replace(/(..)(?!$)/g, '$1 '); }
+  function num(x) {
+    var s = String(Math.round(x * 10) / 10);
+    return Simdeck.lang === 'hr' ? s.replace('.', ',') : s;
+  }
+  function opHex(op) { return '0x' + op.toString(16).toUpperCase(); }
+  function maskIcon() { return h('span', { class: 'ws-mask', role: 'img', 'aria-label': t('frMask') }); }
+
+  /** Parts with *English term* turned into <em lang="en"> (the Croatian term rule). */
+  function rich(key, vars) {
+    var out = [];
+    t.parts(key, vars).forEach(function (p) {
+      var s = typeof p === 'string' ? p : p.nodeType === 3 ? p.textContent : null;
+      if (s === null) { out.push(p); return; }
+      s.split(/\*([^*]+)\*/).forEach(function (bit, i) {
+        if (!bit) return;
+        out.push(i % 2 ? h('em', { lang: 'en' }, bit) : bit);
+      });
+    });
+    return out;
+  }
+  function nowEv(c) { return c.n > 0 ? c.state.log[c.state.log.length - 1] : null; }
+
+  // ── the connection band ──
+  function renderConn(c) {
+    var s = c.state;
+    var mode = s.phase === 'open' ? 'ws' : s.phase;
+    var key = { http: 'connHttp', ws: 'connWs', closing: 'connClosing', closed: 'connClosed' }[mode];
+    var ev = nowEv(c);
+    var fresh = ev && (ev.code === 101 || ev.kind === 'close' || ev.kind === 'close-echo');
+    return h('div', { class: 'ws-conn' + (fresh ? ' ws-new' : ''), dataset: { mode: mode } },
+      h('span', { class: 'ws-conn-t' }, t('connTitle')),
+      h('span', { class: 'ws-conn-m' }, t(key)),
+      h('div', { class: 'ws-wire', 'aria-hidden': 'true' }, data(t('laneC'), ''), h('i'), data(L.HOST, '')));
+  }
+
+  // ── the chart ──
+  function laneStatus(s, n, lane) {
+    if (lane === 'S' && s.request && !s.response) return 'cardChecking';
+    if (s.phase === 'open') return 'cardOpen';
+    if (s.phase === 'closing') return 'cardOpen';
+    if (s.phase === 'closed') return 'cardClosed';
+    if (s.response) return 'cardHttp';
+    return n > 0 ? 'cardWaits' : null;
+  }
+  function lanes(c) {
+    var s = c.state, ev = nowEv(c);
+    var st = laneStatus(s, c.n, 'C'), sst = laneStatus(s, c.n, 'S');
+    var sender = !ev ? null : ev.kind === 'request' ? 'C' : ev.kind === 'validate' || ev.kind === 'response' ? 'S'
+      : s.frames[s.frames.length - 1].dir === 'c2s' ? 'C' : 'S';
+    return [
+      { id: 'C', mark: 'K', c: COLOUR.C, shape: 'square', name: t('laneC'), state: sender === 'C' ? 'active' : null,
+        body: [h('div', { class: 'ws-lanebody' }, data('ws://' + L.HOST + L.TARGET, '')),
+          h('div', { class: 'ws-sub' }, st ? t(st) : '\u00a0')] },
+      { id: 'S', mark: 'P', c: COLOUR.S, name: t('laneS'), tags: data(L.HOST, ''), state: sender === 'S' ? 'active' : null,
+        body: [h('div', { class: 'ws-lanebody' }, t('cardPort')), h('div', { class: 'ws-sub' }, sst ? t(sst) : '\u00a0')] }
+    ];
+  }
+  function frameLabel(f) {
+    return h('span', { class: 'ws-op' }, t('op_' + f.opcode), ' ', data(opHex(f.opcode), ''), f.masked ? maskIcon() : null);
+  }
+  function rows(c) {
+    var s = c.state, out = [], fi = 0;
+    s.log.forEach(function (ev) {
+      var now = ev.n === c.n && c.n > 0;
+      var time = ev.t + ' s';
+      if (ev.kind === 'request') {
+        out.push({ from: 'C', to: 'S', c: COLOUR.C, label: 'GET ' + L.TARGET, time: time, changed: now,
+          fields: s.request.headers.some(function (x) { return x[0] === 'Upgrade'; }) ? 'Upgrade' : h('span', null, t('noUpgrade')) });
+      } else if (ev.kind === 'validate') {
+        var ok = s.decision === 'upgrade';
+        out.push({ kind: 'note', lane: 'S', k: ok ? 'solid' : 'fill', time: time, changed: now,
+          text: t(ok ? 'noteChecks' : s.decision === 'version' ? 'noteRefuse' : 'noteBad') });
+      } else if (ev.kind === 'response') {
+        out.push({ from: 'S', to: 'C', c: COLOUR.S, label: String(s.response.code), time: time, changed: now });
+      } else {
+        var f = s.frames[fi++];
+        var row = { from: f.dir === 'c2s' ? 'C' : 'S', to: f.dir === 'c2s' ? 'S' : 'C', c: f.dir === 'c2s' ? COLOUR.C : COLOUR.S,
+          label: frameLabel(f), time: time, changed: now, weight: f.opcode === L.OP.pong ? 'thin' : undefined };
+        if (f.code) row.fields = String(f.code);
+        out.push(row);
+        if (f.kind === 'close-echo') out.push({ kind: 'note', lane: 'C', k: 'fill', text: t('noteClosed'), time: time, changed: now });
+      }
+    });
+    return out;
+  }
+  function renderChart(c) {
+    return Simdeck.sequence({
+      dir: c.dir,
+      lanes: lanes(c),
+      rows: rows(c),
+      timeWidth: '3.2rem',
+      empty: t('chartEmpty'),
+      earlier: function (n) { return t.n('earlier', n); }
+    });
+  }
+
+  // ── the last message: HTTP text or a frame ──
+  function line(text, opts) {
+    var o = opts || {};
+    return h('span', { class: 'ws-line' + (o.marked ? ' ws-new' : ''), translate: 'no', dataset: o.bad ? { ok: '0' } : null },
+      text, h('span', { class: 'ws-crlf', 'aria-hidden': 'true' }, '↵'));
+  }
+  var UPGRADE_FIELDS = ['upgrade', 'connection', 'sec-websocket-key', 'sec-websocket-version'];
+  var CHECK_FIELD = { upgrade: 'upgrade', connection: 'connection', key: 'sec-websocket-key', version: 'sec-websocket-version' };
+  function renderHttp(c, m, title, st, marks, badField) {
+    var box = h('section', { class: 'ws-box ws-msg', dataset: { st: st } }, h('h2', null, title));
+    var isReq = m.dir === 'req';
+    box.append(h('dl', { class: 'ws-bands' },
+      h('dt', { dataset: { band: 'start' } }, t(isReq ? 'bandReqLine' : 'bandStatusLine')),
+      h('dd', null, line(L.startLine(m), { marked: marks.start })),
+      h('dt', { dataset: { band: 'headers' } }, t('bandHeaders')),
+      h('dd', null, m.headers.map(function (f) {
+        var k = f[0].toLowerCase();
+        return line(f[0] + ': ' + f[1], { marked: marks.fields.indexOf(k) >= 0, bad: badField === k });
+      })),
+      h('dt', { dataset: { band: 'empty' } }, t('bandEmpty')),
+      h('dd', null, line('')),
+      h('dt', { dataset: { band: 'body' } }, t('bandBody')),
+      h('dd', null, m.body ? h('span', { class: 'ws-line', translate: 'no' }, m.body) : h('span', { class: 'ws-sub' }, t('noBody')))));
+    if (!isReq && m.code === 101) box.append(h('p', { class: 'ws-after' }, t('afterBody')));
+    return box;
+  }
+  function renderFrame(c, f, k) {
+    var fresh = f.n === c.n;
+    var box = h('section', { class: 'ws-box ws-msg', dataset: { st: f.dir } },
+      h('h2', null, t('msgFrame', { n: k }), ' · ', t(f.dir === 'c2s' ? 'laneC' : 'laneS'), ' → ', t(f.dir === 'c2s' ? 'laneS' : 'laneC')));
+    var hdr = f.bytes.slice(0, 2), key = f.masked ? f.bytes.slice(2, 6) : [], body = f.bytes.slice(f.masked ? 6 : 2);
+    var wire = h('span', { class: 'ws-bytes', translate: 'no' }, h('span', { class: 'ws-hdr' }, hexs(hdr)),
+      key.length ? [' ', h('span', { class: 'ws-key' }, hexs(key))] : null, body.length ? ' ' + hexs(body) : null);
+    var payload;
+    if (f.code) payload = h('span', null, t.parts('frClose', { code: b(f.code) }));
+    else if (!f.len) payload = h('span', { class: 'ws-sub' }, t('frEmpty'));
+    else payload = h('span', null, data(f.payload, 'ws-mono'), f.masked ? h('span', { class: 'ws-sub' }, ' (', t('frUnmasked'), ')') : null);
+    var dl = h('dl', { class: 'ws-fr' },
+      h('dt', null, data('FIN', '')), h('dd', null, b('1'), ' ', h('span', { class: 'ws-sub' }, t('frFin'))),
+      h('dt', null, data('opcode', '')), h('dd', { class: fresh ? 'ws-new' : null }, b(opHex(f.opcode)), ' ', t('op_' + f.opcode)),
+      h('dt', null, data('MASK', '')), h('dd', { class: fresh ? 'ws-new' : null }, b(f.masked ? '1' : '0'), ' ', t(f.masked ? 'frMaskYes' : 'frMaskNo'), f.masked ? maskIcon() : null),
+      h('dt', null, t('frLen')), h('dd', null, t.n('frLenVal', f.len)),
+      f.masked ? [h('dt', null, t('frKey')), h('dd', null, h('span', { class: 'ws-bytes ws-key', translate: 'no' }, hexs(key)))] : null,
+      h('dt', null, t('frWire')), h('dd', null, wire),
+      h('dt', null, t('frText')), h('dd', null, payload));
+    box.append(dl);
+    return box;
+  }
+  function renderMessage(c) {
+    var s = c.state, ev = nowEv(c);
+    if (s.frames.length) return renderFrame(c, s.frames[s.frames.length - 1], s.frames.length);
+    if (s.response) {
+      var marks = { start: ev && ev.kind === 'response', fields: ev && ev.kind === 'response' ? ['sec-websocket-accept', 'sec-websocket-version'] : [] };
+      return renderHttp(c, s.response, t('msgResp'), 'resp', marks, null);
+    }
+    if (s.request) {
+      var checking = s.checks !== null;
+      var fail = checking ? s.checks.filter(function (x) { return !x.ok; })[0] : null;
+      return renderHttp(c, s.request, t(checking ? 'msgChecked' : 'msgReq'), 'req',
+        { start: false, fields: ev && ev.kind === 'request' ? UPGRADE_FIELDS : [] }, fail ? CHECK_FIELD[fail.id] : null);
+    }
+    return renderHttp(c, L.buildRequest(c.params), t('msgNext'), 'pending', { start: false, fields: [] }, null);
+  }
+
+  // ── the server's checks and the accept computation ──
+  function renderChecks(c) {
+    var s = c.state, ev = nowEv(c);
+    var box = h('section', { class: 'ws-box' }, h('h2', null, t('chkTitle')));
+    if (!s.checks) box.append(h('p', { class: 'ws-empty' }, t('chkPending')));
+    var failAt = s.checks ? s.checks.findIndex(function (x) { return !x.ok; }) : -1;
+    var fresh = ev && (ev.kind === 'validate' || (ev.kind === 'response' && s.decision === 'plain'));
+    var verGot = L.fieldValues((s.request || L.buildRequest(c.params)).headers, 'Sec-WebSocket-Version')[0];
+    box.append(h('ul', { class: 'ws-chk' }, L.CHECKS.map(function (id, i) {
+      var st = !s.checks ? 'pending' : failAt < 0 || i < failAt ? 'ok' : i === failAt ? 'fail' : 'skipped';
+      var mark = { pending: '·', ok: '✓', fail: '✕', skipped: '–' }[st];
+      var why = null;
+      if (st === 'skipped') why = t('chkSkipped');
+      if (st === 'fail' && id === 'upgrade') why = t('chkPlain');
+      if (st === 'fail' && id === 'version') why = t.parts('chkGot', { v: b(verGot) });
+      return h('li', { dataset: { st: st }, class: fresh && (st === 'fail' || failAt < 0) ? 'ws-new' : null },
+        h('span', { class: 'ws-mark', 'aria-hidden': 'true' }, mark),
+        h('span', { translate: 'no' }, t('chk_' + id)),
+        why ? h('span', { class: 'ws-why' }, why) : null);
+    })));
+    return box;
+  }
+  function renderAccept(c) {
+    var s = c.state, ev = nowEv(c);
+    var box = h('section', { class: 'ws-box' }, h('h2', null, t('accTitle')));
+    var key = L.fieldValues((s.request || L.buildRequest(c.params)).headers, 'Sec-WebSocket-Key')[0];
+    var a = s.accept;
+    var fresh = ev && ev.kind === 'validate';
+    var dl = h('dl', { class: 'ws-acc' }, h('dt', null, t('accKey')), h('dd', { translate: 'no' }, key));
+    if (a) {
+      dl.append(h('dt', null, t('accGuid')), h('dd', { translate: 'no', class: fresh ? 'ws-new' : null }, L.GUID),
+        h('dt', null, t('accSha')), h('dd', { translate: 'no', class: fresh ? 'ws-new' : null }, a.sha1.replace(/(..)(?!$)/g, '$1 ')),
+        h('dt', null, t('accB64')), h('dd', { translate: 'no', class: 'ws-res' + (fresh ? ' ws-new' : '') }, a.base64));
+    }
+    box.append(dl);
+    if (!a) {
+      var why = !s.checks ? 'accNone' : s.decision === 'plain' ? 'accPlain' : 'accRefused';
+      box.append(h('p', { class: 'ws-empty' }, t(why)));
+    }
+    if (s.clientCheck) {
+      box.append(h('p', { class: 'ws-cc' + (ev && ev.code === 101 ? ' ws-new' : '') }, t('accClient'), ' ',
+        b(s.clientCheck.expected), ' ', s.clientCheck.ok ? '✓ ' : '✕ ', h('strong', null, t(s.clientCheck.ok ? 'accMatch' : 'accMismatch'))));
+    }
+    return box;
+  }
+
+  // ── the polling strip ──
+  function renderStrip(c) {
+    var s = c.state, I = c.params.pollInterval, ev = nowEv(c);
+    var box = h('section', { class: 'ws-box ws-strip' }, h('h2', null, t('plTitle', { i: I })));
+    if (s.response && s.phase === 'http') { box.append(h('p', { class: 'ws-empty' }, t('plNoWs'))); return box; }
+    var msgs = s.serverMsgs;
+    if (!msgs.length) { box.append(h('p', { class: 'ws-empty' }, t(s.phase === 'closed' ? 'plClosed' : 'plNone'))); return box; }
+    var polls = s.polling;
+    var lastArr = polls.length ? polls[polls.length - 1].t : 0;
+    var T = Math.max(10, lastArr, s.t);
+    T = Math.ceil(T / I) * I;
+    function x(tt) { return (tt / T * 100) + '%'; }
+    var newMsg = ev && ev.kind === 'push' ? msgs[msgs.length - 1].k : null;
+    var ws = h('div', { class: 'ws-track' }, msgs.map(function (m) {
+      return h('span', { class: 'ws-ev' + (m.k === newMsg ? ' ws-new' : ''), dataset: { k: 'msg' }, style: { left: x(m.t) },
+        title: t('plMsg') + ' ' + m.k + ', t = ' + m.t + ' s' }, h('span', { translate: 'no' }, String(m.k)));
+    }));
+    var waits = msgs.map(function (m) { return L.arrivalOf(m.t, I) - m.t; });
+    var poll = h('div', { class: 'ws-track' },
+      msgs.map(function (m, i) {
+        return waits[i] ? h('span', { class: 'ws-wait', style: { left: x(m.t), width: (waits[i] / T * 100) + '%' } }) : null;
+      }),
+      polls.map(function (p) {
+        var got = p.response.length;
+        var isNew = newMsg && p.response.indexOf(newMsg) >= 0;
+        return h('span', { class: 'ws-ev' + (isNew ? ' ws-new' : ''), dataset: { k: 'poll', empty: got ? '0' : '1' }, style: { left: x(p.t) },
+          title: p.request }, h('span', { translate: 'no' }, got ? p.response.join(',') : '∅'));
+      }));
+    var step = I * Math.ceil((T / I) / 12);
+    var axis = h('div', { class: 'ws-axis', 'aria-hidden': 'true' });
+    for (var tt = 0; tt <= T + 1e-9; tt += step) axis.append(h('span', { style: { left: x(tt) } }, String(tt)));
+    var empty = polls.filter(function (p) { return !p.response.length; }).length;
+    var avg = waits.reduce(function (a, w) { return a + w; }, 0) / waits.length;
+    box.append(h('div', { class: 'ws-pl' },
+      h('span', { class: 'ws-pl-lab', translate: 'no' }, t('plWs')), ws, h('span', { class: 'ws-sum' }, t('plWsSum')),
+      h('span', { class: 'ws-pl-lab' }, t('plPoll')), poll,
+      h('span', { class: 'ws-sum' }, t.parts('plPollSum', { req: b(t.n('plReq', polls.length)), empty: t.n('plEmpty', empty),
+        waits: h('span', { translate: 'no' }, waits.join(', ')) })),
+      h('span', { class: 'ws-sub' }, t('plAxis')), axis, h('span'),
+      h('p', { class: 'ws-avg' }, t('plAvg', { avg: num(avg), half: num(I / 2) }))));
+    return box;
+  }
+
+  // ── captions ──
+  var notice = null; // { key, vars, n, script }: a queued or refused message, shown until the step or script changes
+  function caption(c) {
+    if (notice && notice.n === c.n && notice.script === c.params.script) {
+      var np = t.parts(notice.key, notice.vars);
+      return notice.dropped ? np.concat([' ', t.n('dropped', notice.dropped)]) : np;
+    }
+    var s = c.state;
+    if (c.n === 0) return t.parts('cap_start', { host: b(L.HOST) });
+    var f = s.frames[s.frames.length - 1];
+    switch (s.event) {
+      case 'request':
+        if (c.params.missingUpgrade) return rich('cap_requestPlain', { upgrade: b('Upgrade') });
+        return rich('cap_request', { target: b(L.TARGET), upgrade: b('Upgrade: websocket'), conn: b('Connection: Upgrade'), key: b('Sec-WebSocket-Key') });
+      case 'validate-upgrade': return t.parts('cap_validate-upgrade', { accept: b(s.accept.base64) });
+      case 'validate-version': return t.parts('cap_validate-version', { ver: b(c.params.version) });
+      case 'validate-bad': return t.parts('cap_validate-bad', { field: b(t('chk_' + s.checks.filter(function (x) { return !x.ok; })[0].id)) });
+      case 'response-101': return t.parts('cap_response-101', { accept: b(s.accept.base64) });
+      case 'response-426': return t.parts('cap_response-426', { status: b('426 Upgrade Required'), ver: b('Sec-WebSocket-Version: 13') });
+      case 'response-400': return t.parts('cap_response-400', { status: b('400 Bad Request') });
+      case 'response-200': return t.parts('cap_response-200', { status: b('200 OK') });
+      case 'push': return t.parts('cap_push', { n: b(s.serverMsgs.length), t: b(f.t), bytes: b(f.payload) });
+      case 'send': return t.parts('cap_send', { mask: b(hexs(f.maskKey)) });
+      case 'ping': case 'pong': return t.parts('cap_' + s.event, { op: b(opHex(f.opcode)) });
+      default: return t.parts('cap_' + s.event, { op: b(opHex(f.opcode)), code: b(f.code) });
+    }
+  }
+
+  // ── P and S: queue a message at the next step ──
+  function queue(sim, act) {
+    var r = L.queueAt(sim.params, sim.n, act);
+    if (r.why) {
+      notice = { key: 'refused', vars: { why: t('why_' + r.why) }, n: sim.n, script: sim.params.script };
+      sim.render();
+      return;
+    }
+    var H = L.handshakeSteps(sim.params);
+    var next = L.plan(sim.params)[sim.n - H];          // the step after this one, if it is already planned
+    var dropped = L.parseScript(sim.params.script).length - (L.parseScript(r.script).length - 1);
+    notice = { key: sim.n < H ? 'queuedAfter' : next && next.kind === 'pong' ? 'queuedAfterPong' : 'queued',
+      vars: { what: t(act === 'push' ? 'whatPush' : 'whatSend') }, n: sim.n, script: r.script, dropped: dropped };
+    sim.set({ script: r.script });
+  }
+  function syncButtons(c) {
+    document.querySelectorAll('[data-sim="websocket"] .sd-panel .sd-btn[aria-keyshortcuts]').forEach(function (btn) {
+      var k = btn.getAttribute('aria-keyshortcuts').toLowerCase();
+      var act = k === 'p' ? 'push' : k === 's' ? 'send' : null;
+      if (!act) return;
+      var r = L.queueAt(c.params, c.n, act);
+      btn.setAttribute('aria-disabled', r.why ? 'true' : 'false');
+      btn.title = r.why ? t('why_' + r.why) : '';
+    });
+  }
+
+  var sim = Simdeck.mount({
+    steps: L.steps,
+    defaults: L.defaults,
+    initial: L.initial,
+    step: L.step,
+
+    params: [
+      { key: 'version', type: 'choice', label: t('version'), options: [['13', '13'], ['8', '8']] },
+      { key: 'missingUpgrade', type: 'toggle', label: t('missingUpgrade') },
+      { key: 'key', type: 'choice', label: t('key'), options: [['rfc', t('keyRfc')], ['other', t('keyOther')]] },
+      { key: 'pollInterval', type: 'range', label: t('pollInterval'), min: 1, max: 10, step: 1, unit: t('pollUnit') },
+      { type: 'button', label: t('btnPush'), key: 'p', run: function (s) { queue(s, 'push'); } },
+      { type: 'button', label: t('btnSend'), key: 's', run: function (s) { queue(s, 'send'); } }
+    ],
+
+    presets: [
+      { id: 'rfc-handshake', label: t('presetRfc'), hint: t('presetRfcHint'),
+        params: { version: '13', missingUpgrade: false, key: 'rfc', script: '' } },
+      { id: 'server-push', label: t('presetPush'), hint: t('presetPushHint'),
+        params: { version: '13', missingUpgrade: false, key: 'other', script: 'push push push' } },
+      { id: 'ping-pong-close', label: t('presetPing'), hint: t('presetPingHint'),
+        params: { version: '13', missingUpgrade: false, key: 'other', script: 'ping close' } },
+      { id: 'wrong-version', label: t('presetVersion'), hint: t('presetVersionHint'),
+        params: { version: '8', missingUpgrade: false, key: 'other', script: '' } },
+      { id: 'not-an-upgrade', label: t('presetPlain'), hint: t('presetPlainHint'),
+        params: { version: '13', missingUpgrade: true, key: 'other', script: '' } }
+    ],
+
+    legend: [
+      { shape: 'http', label: t('legHttp') },
+      { shape: 'frame', label: t('legFrame') },
+      { shape: 'mask', label: t('legMask') },
+      { shape: 'ws', label: t('legWs') },
+      { shape: 'hl', label: t('legChanged') }
+    ],
+
+    render: function (c) {
+      var chart = renderChart(c);
+      c.stage.replaceChildren(h('div', { class: 'ws' },
+        h('div', { class: 'ws-col' }, renderConn(c), chart),
+        h('div', { class: 'ws-col' }, renderMessage(c)),
+        h('div', { class: 'ws-col ws-side' }, renderChecks(c), renderAccept(c)),
+        renderStrip(c)));
+      chart.fit();
+      syncButtons(c);
+    },
+
+    caption: caption
+  });
+
+  // The script is not a control, so the kit does not keep it in the address: keep it as ?acts= (dots for spaces)
+  // while it differs from the preset's or the default one. A copied link then opens the same run.
+  (function () {
+    var q = new URLSearchParams(window.location.search);
+    var acts = q.get('acts');
+    if (acts && !q.get('preset')) {
+      var step = parseInt(q.get('step'), 10) || 0;
+      sim.set({ script: L.scriptOf(L.parseScript(acts.replace(/\./g, ' '))) });
+      sim.go(step);
+    }
+  })();
+  sim.on(function (c) {
+    var u = new URLSearchParams(window.location.search);
+    if (!c.preset && c.params.script !== DEFAULT_SCRIPT) u.set('acts', c.params.script.replace(/ /g, '.'));
+    else u.delete('acts');
+    var qs = u.toString();
+    try { window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash); } catch (e) { /* file:// */ }
+  });
+})();
+</script>
+</body>
+</html>
