@@ -327,7 +327,7 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 
 <!-- status:begin (tools/catalogue/status.py) -->
 
-**Status, 2026-12-21** (the Status column after each ID; `python3 tools/catalogue/status.py` rewrites it): **444 of 498 entries are live**, 28 w3, 15 w3 · queued, 5 not adopted, 3 w3 · held, 2 w1 · held, 1 w3 · building.
+**Status, 2026-12-21** (the Status column after each ID; `python3 tools/catalogue/status.py` rewrites it): **446 of 498 entries are live**, 28 w3, 13 w3 · queued, 5 not adopted, 3 w3 · held, 2 w1 · held, 1 w3 · building.
 
 | Area | Entries | Live | To build (wave) |
 |---|---|---:|---|
@@ -343,10 +343,10 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 | §4.5.1 Active Directory | 21 | 21 | – |
 | §4.5.2 Group Policy | 9 | 9 | – |
 | §4.5.3 DNS on Windows Server | 7 | 6 | 1 w3 · queued |
-| §4.5.4 DHCP on Windows Server | 6 | 3 | 3 w3 · queued |
+| §4.5.4 DHCP on Windows Server | 6 | 4 | 1 w3 · building, 1 w3 · queued |
 | §4.5.5 IPAM | 5 | 3 | 2 w3 · queued |
 | §4.5.6 WSUS and updates | 7 | 5 | 2 w3 · queued |
-| §4.5.7 Files, identity and the rest | 18 | 17 | 1 w3 · building |
+| §4.5.7 Files, identity and the rest | 18 | 18 | – |
 | §4.6 Storage, backup and disaster recovery | 24 | 22 | 2 w3 |
 | §4.7 High availability and distributed systems | 13 | 8 | 5 w3 |
 | §4.8 Performance and capacity | 10 | 7 | 3 w3 |
@@ -674,10 +674,10 @@ instead of repeating them.
 | ID | Status | Title | Concept | Student does | Class | Size | Pri | Courses | Seed / overlap | Int |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `win-dhcp-scope-options` | live | Scopes, reservations and option precedence | exclusions, reservations; server, scope, class and reservation options, the most specific wins | set options at each level, renew a client | expl | S | P1 | WIN1 | builds on `net-dhcp-dora` → §5.1 |  |
-| `win-dhcp-authorization` | w3 · queued | Authorizing a DHCP server | an unauthorized Windows server stays silent; rogue servers that aren't Windows don't | add servers with and without authorization | step | S | P3 | WIN1 | → `net-dhcp-rogue` |  |
+| `win-dhcp-authorization` | live | Authorizing a DHCP server | an unauthorized Windows server stays silent; rogue servers that aren't Windows don't | add servers with and without authorization | step | S | P3 | WIN1 | → `net-dhcp-rogue` |  |
 | `win-dhcp-dns-update` | live | DHCP updating DNS for clients | the server registers records, name protection, DnsUpdateProxy | renew leases for old and new clients | step | S | P2 | WIN2 | → §5.21 |  |
 | `win-dhcp-failover` | live | DHCP failover | load balance vs hot standby, MCLT, partner down; the old 80/20 split scope | fail a server, renew leases | step | S | P2 | WIN2 |  |  |
-| `win-dhcp-policies` | w3 · queued | Policy-based assignment | addresses and options by vendor class, MAC or user class | connect phones and laptops | step | S | P3 | WIN2 |  |  |
+| `win-dhcp-policies` | w3 · building | Policy-based assignment | addresses and options by vendor class, MAC or user class | connect phones and laptops | step | S | P3 | WIN2 |  |  |
 | `win-dhcp-superscope` | w3 · queued | Superscopes | several logical subnets on one segment | grow a scope past its subnet | step | S | P3 | WIN2 |  |  |
 
 #### 4.5.5 IPAM
@@ -716,7 +716,7 @@ instead of repeating them.
 | `win-services` | live in `lnx-systemd-ordering` | Services and dependencies | start types, dependencies, delayed start, recovery actions | configure services, boot, fail one | expl | S | P3 | WIN1 | → §5.15 |  |
 | `win-registry` | live | The registry | hives, HKLM vs HKCU, where policy writes | browse hives, apply a policy, find the key | ref | S | P3 | WIN1 |  |  |
 | `win-vss` | live in `lnx-cow-filesystem` | Volume Shadow Copy | copy-on-write snapshots behind "Previous Versions" | write files, take shadows, restore | step | S | P2 | WIN1 | → §5.2 |  |
-| `win-smb-session` | w3 · building | An SMB session | negotiate, session setup, tree connect, signing | connect with different SMB versions | step | S | P3 | WIN2 |  |  |
+| `win-smb-session` | live | An SMB session | negotiate, session setup, tree connect, signing | connect with different SMB versions | step | S | P3 | WIN2 |  |  |
 | `win-dfs` | live | DFS namespace and replication | referrals to the nearest target; DFS-R conflicts | open a share from two sites; edit on both | step | M | P3 | WIN2 |  |  |
 | `win-hyperv-checkpoints` | live in `backing-chains` | Hyper-V checkpoints | AVHDX chain, merge on delete | take checkpoints, delete the middle one | step | S | P3 | WIN2 | → §5.2 (`sto-backing-chains` preset) |  |
 | `win-failover-cluster` | live in `quorum-split-brain` | Failover cluster quorum | node majority, disk and file-share witness | fail nodes and the witness | step | S | P2 | WIN2 | → §5.7 (`ha-quorum-split-brain` preset) |  |
