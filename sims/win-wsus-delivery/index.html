@@ -1,0 +1,404 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- win-wsus-delivery: on top four totals (megabytes over the WAN with a meter against "everyone pulls the full file",
+     the time at the link's rate, what each client downloads, what the servers store). Below, the scene: WSUS-HQ, the
+     WAN link with its speed and the BITS cap, and the branch with WSUS-BR (when on) and one bar per client, patterned
+     by where its bytes came from (WAN solid, WSUS-BR dotted, a peer hatched). An explorer: every param recomputes the
+     scene; totals and bars that changed with the last param carry the "changed" mark. Model: sim.js; rules: SPEC.md;
+     words: strings.js. -->
+<html lang="hr" data-sim="win-wsus-delivery">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WSUS: zakrpe preko spore WAN veze · simdeck</title>
+<meta name="description" content="Podružnica iza spore veze: megabajti preko WAN-a i vrijeme, s punim ili express datotekama, WSUS-om u podružnici, dijeljenjem i ograničenjem BITS-a.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "win-wsus-delivery",
+  "title": {
+    "hr": "WSUS: zakrpe preko spore WAN veze",
+    "en": "WSUS: delivering updates over a WAN"
+  },
+  "concept": {
+    "hr": "Pune ili express datoteke, BITS i dijeljenje među klijentima u podružnici",
+    "en": "Full vs express files, BITS, and a peer cache at the branch"
+  },
+  "summary": {
+    "hr": "Podružnica iza spore veze: megabajti preko WAN-a i vrijeme, s punim ili express datotekama, WSUS-om u podružnici, dijeljenjem i ograničenjem BITS-a.",
+    "en": "A branch behind a slow link: megabytes over the WAN and the time they take, with full or express files, a branch WSUS, a peer cache and a BITS cap."
+  },
+  "tags": [
+    "updates"
+  ],
+  "class": "explorer"
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="win-wsus-delivery"]; colours only from kit tokens.
+   Layout: the totals on top, the scene (HQ, link, branch) under them. */
+[data-sim="win-wsus-delivery"] .dl {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1.4cqh;
+  height: 100%;
+  padding: 1.4cqh 1.4cqw;
+  font-size: 1rem;
+}
+[data-sim="win-wsus-delivery"] .dl-mono { font-family: var(--mono); }
+[data-sim="win-wsus-delivery"] .dl-muted { color: var(--muted); }
+[data-sim="win-wsus-delivery"] .dl-nowrap { white-space: nowrap; }
+[data-sim="win-wsus-delivery"] .dl-ico { width: 1.3em; height: 1.3em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── totals ── */
+[data-sim="win-wsus-delivery"] .dl-totals { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: 0.9rem; }
+[data-sim="win-wsus-delivery"] .dl-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.45rem 0.8rem 0.55rem;
+  border: max(3px, 0.18rem) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+[data-sim="win-wsus-delivery"] .dl-tile[data-k='wan'] { border-color: var(--ink); }
+[data-sim="win-wsus-delivery"] .dl-tlabel { color: var(--muted); font-size: var(--fs-sm); font-weight: 700; }
+[data-sim="win-wsus-delivery"] .dl-rate.sd-changed { padding: 0 0.2rem; border-radius: var(--radius-sm); background: var(--hl); color: var(--on-hl); }
+[data-sim="win-wsus-delivery"] .dl-big { align-self: flex-start; font-size: 2.3rem; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+[data-sim="win-wsus-delivery"] .dl-big.sd-changed, [data-sim="win-wsus-delivery"] .dl-store.sd-changed { background: var(--hl); color: var(--on-hl); border-radius: var(--radius-sm); }
+[data-sim="win-wsus-delivery"] .dl-sub { font-size: var(--fs-sm); line-height: 1.3; }
+[data-sim="win-wsus-delivery"] .dl-meter { position: relative; height: 0.9rem; margin: 0.15rem 0; border: max(2px, 0.12rem) solid var(--ink); border-radius: var(--radius-sm); background: var(--bg); overflow: hidden; }
+[data-sim="win-wsus-delivery"] .dl-meter > span { position: absolute; inset: 0 auto 0 0; min-width: 0.25rem; background: var(--c1); }
+[data-sim="win-wsus-delivery"] .dl-stores { display: flex; flex-direction: column; gap: 0.2rem; margin-top: 0.15rem; }
+[data-sim="win-wsus-delivery"] .dl-store { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; padding: 0 0.2rem; }
+[data-sim="win-wsus-delivery"] .dl-store b { font-size: 1.35rem; white-space: nowrap; }
+[data-sim="win-wsus-delivery"] .dl-store .dl-mono { font-size: var(--fs-sm); }
+
+/* ── the scene ── */
+[data-sim="win-wsus-delivery"] .dl-scene { display: grid; grid-template-columns: auto 13rem minmax(0, 1fr); align-items: center; gap: 0.8rem; min-height: 0; }
+[data-sim="win-wsus-delivery"] .dl-host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 12rem;
+  padding: 0.4rem 0.8rem 0.5rem;
+  border: max(3px, 0.18rem) solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+[data-sim="win-wsus-delivery"] .dl-host[data-off] { border-style: dashed; border-color: var(--line); background: var(--bg); color: var(--muted); }
+[data-sim="win-wsus-delivery"] .dl-name { font-family: var(--mono); font-size: 1.35rem; font-weight: 700; }
+[data-sim="win-wsus-delivery"] .dl-role { color: var(--muted); font-size: var(--fs-sm); }
+[data-sim="win-wsus-delivery"] .dl-holds { margin-top: 0.2rem; font-size: var(--fs-sm); }
+
+/* the link */
+[data-sim="win-wsus-delivery"] .dl-link { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; text-align: center; }
+[data-sim="win-wsus-delivery"] .dl-lhead { color: var(--muted); font-size: var(--fs-sm); font-weight: 700; }
+[data-sim="win-wsus-delivery"] .dl-wire { position: relative; width: 100%; height: 0; border-top: max(4px, 0.3rem) solid var(--ink); }
+[data-sim="win-wsus-delivery"] .dl-wire::after { position: absolute; right: -0.2rem; top: -0.85rem; content: '▶'; font-size: 1.1rem; line-height: 1; }
+[data-sim="win-wsus-delivery"] .dl-speed { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.05rem 0.6rem; border: max(3px, 0.18rem) solid var(--ink); border-radius: 999px; background: var(--bg); font-size: 1.25rem; font-weight: 800; white-space: nowrap; }
+[data-sim="win-wsus-delivery"] .dl-cap { padding: 0.05rem 0.5rem; border: max(2px, 0.12rem) solid var(--danger); border-radius: var(--radius-sm); color: var(--danger); font-size: var(--fs-sm); font-weight: 700; line-height: 1.3; }
+[data-sim="win-wsus-delivery"] .dl-cap[data-idle] { border-style: dashed; border-color: var(--muted); color: var(--muted); }
+[data-sim="win-wsus-delivery"] .dl-speed.sd-changed, [data-sim="win-wsus-delivery"] .dl-cap.sd-changed { background: var(--hl); color: var(--on-hl); }
+
+/* the branch */
+[data-sim="win-wsus-delivery"] .dl-branch {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 0.45rem;
+  height: 100%;
+  min-height: 0;
+  padding: 0.5rem 0.8rem 0.6rem;
+  border: max(3px, 0.18rem) dashed var(--line);
+  border-radius: var(--radius);
+}
+[data-sim="win-wsus-delivery"] .dl-bhead { font-weight: 700; }
+[data-sim="win-wsus-delivery"] .dl-brrow { display: flex; align-items: center; gap: 0.8rem; }
+[data-sim="win-wsus-delivery"] .dl-lan { display: flex; align-items: center; gap: 0.5rem; flex: 1; color: var(--muted); font-size: var(--fs-sm); font-weight: 700; }
+[data-sim="win-wsus-delivery"] .dl-lan::after { flex: 1; height: 0; border-top: max(3px, 0.18rem) solid var(--line); content: ''; }
+[data-sim="win-wsus-delivery"] .dl-grid { display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 9rem)); align-content: start; gap: 0.3rem 0.22rem; min-height: 0; }
+[data-sim="win-wsus-delivery"] .dl-cell { position: relative; display: flex; align-items: flex-end; min-height: 0; padding-top: 0.75rem; border-bottom: max(2px, 0.12rem) solid var(--ink); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+[data-sim="win-wsus-delivery"] .dl-cell[data-changed] .dl-bar::before {
+  position: absolute;
+  bottom: calc(100% + 0.15rem);
+  left: 10%;
+  right: 10%;
+  height: 0.55rem;
+  border: max(2px, 0.12rem) solid var(--ink);
+  border-radius: 999px;
+  background: var(--hl);
+  content: '';
+}
+[data-sim="win-wsus-delivery"] .dl-bar { position: relative; width: 100%; min-height: 0.3rem; border: max(2px, 0.12rem) solid; border-bottom: 0; border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+[data-sim="win-wsus-delivery"] [data-src='wan'] { border-color: var(--c1); background: var(--c1); }
+[data-sim="win-wsus-delivery"] [data-src='server'] { border-color: var(--c2); background: radial-gradient(circle, var(--c2) 0 35%, transparent 40%) 0 0 / 0.45rem 0.45rem, var(--bg); }
+[data-sim="win-wsus-delivery"] [data-src='peer'] { border-color: var(--c3); background: repeating-linear-gradient(135deg, var(--c3) 0 0.16rem, var(--bg) 0.16rem 0.36rem); }
+[data-sim="win-wsus-delivery"] .dl-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 1.2rem; font-size: var(--fs-sm); }
+[data-sim="win-wsus-delivery"] .dl-count { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; }
+[data-sim="win-wsus-delivery"] .dl-count i { display: inline-block; width: 0.9rem; height: 1rem; border: max(2px, 0.12rem) solid; }
+[data-sim="win-wsus-delivery"] .dl-scale { margin-left: auto; color: var(--muted); }
+
+/* the panel: the transport bar already has the reset button (R), so the settings group's copy goes, and the panel fits */
+[data-sim="win-wsus-delivery"] [data-sd-controls] .sd-group > .sd-btn { display: none; }
+
+/* legend swatches the kit lacks */
+[data-sim="win-wsus-delivery"] .sd-swatch[data-shape='dl-wan'] { border-color: var(--c1); background: var(--c1); }
+[data-sim="win-wsus-delivery"] .sd-swatch[data-shape='dl-server'] { border-color: var(--c2); background: radial-gradient(circle, var(--c2) 0 35%, transparent 40%) 0 0 / 0.3em 0.3em, var(--bg); }
+[data-sim="win-wsus-delivery"] .sd-swatch[data-shape='dl-peer'] { border-color: var(--c3); background: repeating-linear-gradient(135deg, var(--c3) 0 0.1em, var(--bg) 0.1em 0.24em); }
+
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="win-wsus-delivery"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="win-wsus-delivery"] .dl { height: auto; padding: 0.8rem 0.5rem; }
+  [data-sim="win-wsus-delivery"] .dl-totals { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  [data-sim="win-wsus-delivery"] .dl-big { font-size: 1.6rem; white-space: normal; }
+  [data-sim="win-wsus-delivery"] .dl-scene { grid-template-columns: 1fr; }
+  [data-sim="win-wsus-delivery"] .dl-host { min-width: 0; }
+  [data-sim="win-wsus-delivery"] .dl-brrow { flex-wrap: wrap; }
+  [data-sim="win-wsus-delivery"] .dl-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: 3rem; }
+  [data-sim="win-wsus-delivery"] .dl-scale { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<!-- Text in the page comes from strings.js: [data-t] text, [data-t-html] markup, [data-t-label] aria-label. The kit fills
+     the title and subtitle (from #simdeck-meta), the back link, the "Ideja" summary and its own controls. -->
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">WSUS: zakrpe preko spore WAN veze</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+  var NS = 'http://www.w3.org/2000/svg';
+
+  // ── a link icon (two chain links), drawn in currentColor ──
+  function linkIcon() {
+    var s = document.createElementNS(NS, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('class', 'dl-ico');
+    s.setAttribute('aria-hidden', 'true');
+    ['M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1', 'M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'].forEach(function (d) {
+      var p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d);
+      s.append(p);
+    });
+    return s;
+  }
+
+  // ── numbers: MB and GB (decimal), Mbit/s, time; the language's decimal separator ──
+  function dec(v, digits) {
+    var f = Math.pow(10, digits);
+    return String(Math.round(v * f) / f).replace('.', t('decimal'));
+  }
+  function grouped(v) {
+    // thousands with a thin space, as both languages write them in the course books
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+  }
+  function mb(v) {
+    if (v < 1000) return t('unitMB', { v: v < 10 ? dec(v, 1) : grouped(Math.round(v)) });
+    var g = v / 1000;
+    return t('unitGB', { v: g < 100 ? dec(g, 1) : grouped(Math.round(g)) });
+  }
+  function mbps(v) { return t('unitMbps', { v: String(v) }); }
+  function time(sec) {
+    var p = L.timeParts(sec);
+    if (p.s !== undefined) return t('timeS', { s: String(p.s) });
+    return p.h ? t('timeHM', { h: grouped(p.h), min: String(p.min) }) : t('timeM', { min: String(p.min) });
+  }
+  function pct(part, whole) {
+    var x = part / whole * 100;
+    return x < 10 ? dec(x, 1) : String(Math.round(x));
+  }
+  function data(text, cls) { return h('span', { class: cls || 'dl-mono', translate: 'no' }, text); }
+
+  // ── totals ──
+  function tile(k, label, kids) { return h('div', { class: 'dl-tile', dataset: { k: k } }, h('span', { class: 'dl-tlabel' }, label), kids); }
+  function big(text, on) { return h('span', { class: 'dl-big' + (on ? ' sd-changed' : '') }, text); }
+
+  function totals(s, ch) {
+    var on = function (k) { return ch.totals.indexOf(k) >= 0; };
+    var share = Math.max(0.4, s.wanMB / s.baselineMB * 100);
+    var wan = tile('wan', t('totWan'), [
+      big(mb(s.wanMB), on('wanMB')),
+      h('div', { class: 'dl-meter', 'aria-hidden': 'true' }, h('span', { style: 'width:' + share.toFixed(2) + '%' })),
+      h('span', { class: 'dl-sub' }, t('totWanOf', { p: pct(s.wanMB, s.baselineMB), base: mb(s.baselineMB) }))
+    ]);
+    var tm = tile('time', t.parts('totTime', { rate: h('span', { class: on('rateMbps') ? 'dl-rate sd-changed' : 'dl-rate' }, mbps(s.rateMbps)) }), [
+      big(time(s.seconds), on('seconds')),
+      h('span', { class: 'dl-sub dl-muted' }, t('totTimeNote'))
+    ]);
+    var cl = tile('client', t('totClient'), [
+      big(mb(s.perClientMB), on('perClientMB')),
+      h('span', { class: 'dl-sub' }, t.parts('totClientShare', { v: h('b', { class: 'dl-nowrap' }, mb(s.wanSharePerClientMB)) }))
+    ]);
+    var kind = s.files === 'express' ? t('storesExpress') : t('storesFull');
+    var rows = [h('div', { class: 'dl-store' + (on('storeHqMB') ? ' sd-changed' : '') }, data('WSUS-HQ'), h('b', null, mb(s.storeHqMB)), h('span', { class: 'dl-sub dl-muted' }, kind))];
+    if (s.branchServer) rows.push(h('div', { class: 'dl-store' + (on('storeBrMB') ? ' sd-changed' : '') }, data('WSUS-BR'), h('b', null, mb(s.storeBrMB)), h('span', { class: 'dl-sub dl-muted' }, kind)));
+    var st = tile('store', t('totStore'), h('div', { class: 'dl-stores' }, rows));
+    return h('div', { class: 'dl-totals' }, wan, tm, cl, st);
+  }
+
+  // ── the scene ──
+  function host(name, role, holds, off) {
+    return h('div', { class: 'dl-host', dataset: off ? { off: '' } : {} },
+      data(name, 'dl-name'), h('span', { class: 'dl-role' }, role), holds ? h('span', { class: 'dl-holds' }, holds) : null);
+  }
+  function holdsText(s) { return t('stores', { v: mb(s.storeHqMB) }) + ' · ' + (s.files === 'express' ? t('storesExpress') : t('storesFull')); }
+
+  function link(s, ch, chParams) {
+    var kids = [h('span', { class: 'dl-lhead' }, t('linkHead')),
+      h('span', { class: 'dl-speed' + (chParams.wanMbps ? ' sd-changed' : '') }, linkIcon(), mbps(s.wanMbps)),
+      h('div', { class: 'dl-wire' })];
+    if (s.throttleMbps > 0) {
+      var capChanged = chParams.throttleMbps || ch.totals.indexOf('throttleActive') >= 0;
+      kids.push(h('span', { class: 'dl-cap' + (capChanged ? ' sd-changed' : ''), dataset: s.throttleActive ? {} : { idle: '' } },
+        t(s.throttleActive ? 'capActive' : 'capIdle', { v: mbps(s.throttleMbps) })));
+    }
+    return h('div', { class: 'dl-link' }, kids);
+  }
+
+  function branch(s, ch) {
+    var br = s.branchServer
+      ? host('WSUS-BR', t('brRole'), holdsText(s))
+      : h('div', { class: 'dl-host', dataset: { off: '' } }, h('span', { class: 'dl-role' }, t('brOff')));
+    var rows = Math.ceil(s.clients / 25);
+    var cells = s.perClient.map(function (c, i) {
+      var srcK = L.sourceOf(c);
+      var size = c.fromWan + c.fromServer + c.fromPeer;
+      var hgt = Math.max(4, size / s.updateFullMB * 100);
+      var attrs = { class: 'dl-cell', title: 'PC-' + String(i + 1).padStart(3, '0') };
+      if (ch.bars.indexOf(i) >= 0) attrs.dataset = { changed: '' };
+      return h('div', attrs, h('span', { class: 'dl-bar', dataset: { src: srcK }, style: 'height:' + hgt.toFixed(1) + '%' }));
+    });
+    var counts = { wan: 0, server: 0, peer: 0 };
+    s.perClient.forEach(function (c) { counts[L.sourceOf(c)]++; });
+    var foot = ['wan', 'server', 'peer'].filter(function (k) { return counts[k]; }).map(function (k) {
+      return h('span', { class: 'dl-count' }, h('i', { dataset: { src: k }, 'aria-hidden': 'true' }), t.n('src_' + k, counts[k]));
+    });
+    foot.push(h('span', { class: 'dl-scale' }, t('barScale')));
+    return h('div', { class: 'dl-branch' },
+      h('span', { class: 'dl-bhead' }, t.n('branchHead', s.clients)),
+      h('div', { class: 'dl-brrow' }, br, h('span', { class: 'dl-lan' }, t('lan'))),
+      h('div', { class: 'dl-grid', style: '--rows:' + rows }, cells),
+      h('div', { class: 'dl-foot' }, foot));
+  }
+
+  function scene(s, ch, chParams) {
+    return h('div', { class: 'dl-scene' },
+      host('WSUS-HQ', t('hqRole'), holdsText(s)),
+      link(s, ch, chParams),
+      branch(s, ch));
+  }
+
+  // ── captions ──
+  function caption(s) {
+    var ex = h('i', null, t('exWord'));
+    var v = {
+      n: t.n('clientsN', s.clients), size: h('b', null, mb(s.updateFullMB)), link: mbps(s.wanMbps), wan: h('b', null, mb(s.wanMB)),
+      time: h('b', null, time(s.seconds)), delta: h('b', null, mb(s.perClientMB)), store: h('b', null, mb(s.storeHqMB)),
+      each: h('b', null, mb(s.perClientMB)), rest: t.n('peerRest', s.clients - 1), ex: ex
+    };
+    var key = s.mode === 'server' ? 'cap_server_' + s.files : s.mode === 'peer' ? 'cap_peer' : 'cap_wan_' + s.files;
+    var out = [t.parts(key, v)];
+    if (s.peerIdle) out.push(' ', t('cap_peerIdle'));
+    if (s.throttleMbps > 0) {
+      var cap = mbps(s.throttleMbps);
+      if (s.throttleActive && s.wanTransfers === 1) out.push(' ', t.parts('cap_capActive', { cap: cap, time: h('b', null, time(s.seconds)), free: time(s.secondsUncapped) }));
+      else if (s.throttleActive) out.push(' ', t.n('cap_capActiveN', s.wanTransfers, { cap: cap, rate: mbps(s.rateMbps), time: time(s.seconds), free: time(s.secondsUncapped) }));
+      else if (!s.throttleBelowLink) out.push(' ', t('cap_capIdleLink', { cap: cap }));
+      else out.push(' ', t.n('cap_capIdleMany', s.wanTransfers, { cap: cap, link: mbps(s.wanMbps) }));
+    }
+    return h('span', null, out);
+  }
+
+  // ── "changed": the state before the last param change ──
+  var ready = false, prev = null, cur = null, curKey = null, prevParams = null, curParams = null;
+  function keyOf(p) { return JSON.stringify([p.clients, p.wanMbps, p.throttle, p.express, p.peerCache, p.branchServer, p.updateFullMB]); }
+
+  var root = h('div', { class: 'dl' });
+
+  Simdeck.mount({
+    defaults: L.defaults,
+    initial: L.initial,
+
+    params: [
+      { key: 'clients', type: 'range', label: t('clients'), min: L.CLIENTS_MIN, max: L.CLIENTS_MAX, step: 1 },
+      { key: 'wanMbps', type: 'choice', label: t('wanMbps'), options: L.WAN_CHOICES.map(function (x) { return [x, mbps(x)]; }) },
+      { key: 'express', type: 'toggle', label: t('express') },
+      { key: 'peerCache', type: 'toggle', label: t('peerCache') },
+      { key: 'branchServer', type: 'toggle', label: t('branchServer') },
+      { key: 'throttle', type: 'toggle', label: t('throttle', { v: mbps(L.THROTTLE_MBPS) }) },
+      { key: 'updateFullMB', type: 'range', label: t('updateFullMB'), min: L.SIZE_MIN, max: L.SIZE_MAX, step: L.SIZE_STEP, format: mb }
+    ],
+
+    presets: L.presets.map(function (pr) {
+      return { id: pr.id, label: t('preset_' + pr.id), hint: t('hint_' + pr.id), params: pr.params };
+    }),
+
+    legend: [
+      { shape: 'dl-wan', label: t('leg_wan') },
+      { shape: 'dl-server', label: t('leg_server') },
+      { shape: 'dl-peer', label: t('leg_peer') },
+      { shape: 'hl', label: t('leg_changed') }
+    ],
+
+    render: function (c) {
+      var s = c.state, k = keyOf(c.params);
+      if (!ready) { prev = null; cur = s; curKey = k; prevParams = null; curParams = Object.assign({}, c.params); }
+      else if (k !== curKey) { prev = cur; cur = s; curKey = k; prevParams = curParams; curParams = Object.assign({}, c.params); }
+      else cur = s;
+      var ch = L.changed(prev, s);
+      var chParams = {
+        wanMbps: !!prevParams && String(prevParams.wanMbps) !== String(c.params.wanMbps),
+        throttleMbps: !!prevParams && String(prevParams.throttle) !== String(c.params.throttle)
+      };
+      root.replaceChildren(totals(s, ch), scene(s, ch, chParams));
+      if (root.parentNode !== c.stage) c.stage.replaceChildren(root);
+    },
+
+    caption: function (c) { return caption(c.state); }
+  });
+  ready = true;
+})();
+</script>
+</body>
+</html>
