@@ -1,0 +1,516 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- dnssec-chain: a validating resolver checks the DNSSEC chain of trust from its trust anchor (the root KSK) down to
+     the answer www.grafo.hr A, one check per step. A stepper drawn in HTML (the kit has no "decision path" view): the
+     resolver and the verdict on the left; the zones . → hr. → grafo.hr. and the answer stacked in the middle, with the
+     DS → KSK link between each pair; beside each zone the checks that read it. Model: sim.js; rules: SPEC.md; words:
+     strings.js. -->
+<html lang="hr" data-sim="dnssec-chain">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNSSEC: lanac povjerenja · simdeck</title>
+<meta name="description" content="Korak po korak: rezolver provjerava potpise od sidra povjerenja do odgovora za www.grafo.hr. Promijeni odgovor, pusti potpis da istekne ili ukloni DS.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+<script src="../../kit/glossary.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "dnssec-chain",
+  "title": {
+    "hr": "DNSSEC: lanac povjerenja",
+    "en": "DNSSEC: chain of trust"
+  },
+  "concept": {
+    "hr": "DS → DNSKEY → RRSIG od korijena prema dolje; pukla karika daje SERVFAIL",
+    "en": "DS → DNSKEY → RRSIG from the root down; a broken link means SERVFAIL"
+  },
+  "summary": {
+    "hr": "Korak po korak: rezolver provjerava potpise od sidra povjerenja do odgovora za www.grafo.hr. Promijeni odgovor, pusti potpis da istekne ili ukloni DS.",
+    "en": "Step by step: a resolver checks signatures from its trust anchor down to the answer for www.grafo.hr. Tamper with the answer, expire a signature, drop a DS."
+  },
+  "tags": [
+    "dns"
+  ],
+  "class": "stepper",
+  "steps": 7
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="dnssec-chain"]; colours only from kit tokens.
+   Keys: filled key = KSK (--c1), hollow key = ZSK (--c2); the tag is written beside it. A check's result is a symbol,
+   a word and a border: ✓ pass (solid --ok), ✕ fail (double --danger), ○ insecure (dashed ink), … waiting (dashed
+   muted), – not checked (dotted muted). A link between zones: thick solid = holds, dashed --danger = broken, dotted =
+   none (insecure) or not checked. */
+[data-sim="dnssec-chain"] .dc {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 3fr);
+  gap: 1cqh 1.4cqw;
+  height: 100%;
+  padding: 1cqh 1cqw;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+[data-sim="dnssec-chain"] [translate="no"] { font-family: var(--mono); }
+[data-sim="dnssec-chain"] h3 { margin: 0; font-size: 1em; font-weight: 700; display: flex; flex-wrap: wrap; gap: 0 0.45rem; align-items: baseline; }
+[data-sim="dnssec-chain"] .dc-box {
+  min-width: 0;
+  padding: 0.35rem 0.6rem 0.45rem;
+  border: var(--line-w) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+[data-sim="dnssec-chain"] .dc-sm { font-size: var(--fs-sm); }
+[data-sim="dnssec-chain"] .dc-muted { color: var(--muted); }
+/* small items take a compact changed mark (the kit's ring would cover their neighbours) */
+[data-sim="dnssec-chain"] .dc .sd-changed { --muted: var(--on-hl); background: var(--hl); color: var(--on-hl); outline: 0.15rem solid var(--on-hl); outline-offset: 0; box-shadow: none; border-radius: var(--radius-sm); }
+
+/* ── left: the resolver and the verdict ── */
+[data-sim="dnssec-chain"] .dc-left { display: flex; flex-direction: column; justify-content: space-between; gap: 1cqh; min-width: 0; min-height: 0; }
+[data-sim="dnssec-chain"] .dc-resolver { display: flex; flex-direction: column; gap: 0.35rem; border-color: var(--ink); }
+[data-sim="dnssec-chain"] .dc-lab { font-size: var(--fs-sm); color: var(--muted); }
+[data-sim="dnssec-chain"] .dc-q { font-weight: 700; overflow-wrap: anywhere; }
+[data-sim="dnssec-chain"] .dc-verdict { display: flex; flex-direction: column; gap: 0.3rem; border-width: 0.18rem; }
+[data-sim="dnssec-chain"] .dc-verdict[data-v='pending'] { border-style: dashed; }
+[data-sim="dnssec-chain"] .dc-verdict[data-v='secure'] { border-color: var(--ok); }
+[data-sim="dnssec-chain"] .dc-verdict[data-v='bogus'] { border-color: var(--danger); border-style: double; border-width: 0.4rem; }
+[data-sim="dnssec-chain"] .dc-verdict[data-v='insecure'] { border-style: dashed; border-color: var(--ink); }
+[data-sim="dnssec-chain"] .dc-big { font-size: 1.15em; font-weight: 700; }
+[data-sim="dnssec-chain"] .dc-big[data-v='secure'] { color: var(--ok); }
+[data-sim="dnssec-chain"] .dc-big[data-v='bogus'] { color: var(--danger); }
+[data-sim="dnssec-chain"] .dc-big[data-v='pending'] { color: var(--muted); font-weight: 400; font-style: italic; }
+[data-sim="dnssec-chain"] .dc-resp { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+[data-sim="dnssec-chain"] .dc-chip { padding: 0 0.3rem; border: 0.14rem solid var(--ink); border-radius: var(--radius-sm); background: var(--bg); font-size: var(--fs-sm); white-space: nowrap; }
+[data-sim="dnssec-chain"] .dc-chip[data-bad] { border-color: var(--danger); border-style: double; border-width: 0.3rem; font-weight: 700; }
+[data-sim="dnssec-chain"] .dc-chip[data-off] { border-style: dashed; color: var(--muted); }
+
+/* ── keys ── */
+[data-sim="dnssec-chain"] .dc-key { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0 0.35rem; border: 0.14rem solid currentColor; border-radius: var(--radius-sm); background: var(--bg); white-space: nowrap; }
+[data-sim="dnssec-chain"] .dc-key[data-k='ksk'] { color: var(--c1); }
+[data-sim="dnssec-chain"] .dc-key[data-k='zsk'] { color: var(--c2); }
+[data-sim="dnssec-chain"] .dc-key > b { color: var(--ink); font-weight: 700; }
+[data-sim="dnssec-chain"] .dc-key > span { color: var(--ink); }
+[data-sim="dnssec-chain"] .dc-key svg { width: 1.7em; height: 0.85em; flex: none; }
+[data-sim="dnssec-chain"] .dc-key[data-k='ksk'] svg { fill: currentColor; stroke: currentColor; }
+[data-sim="dnssec-chain"] .dc-key[data-k='zsk'] svg { fill: none; stroke: currentColor; }
+[data-sim="dnssec-chain"] .dc-key[data-new] { border-style: double; border-width: 0.3rem; }
+
+/* ── middle: zones, links, answer; right: checks ── */
+[data-sim="dnssec-chain"] .dc-chain { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; min-height: 0; }
+[data-sim="dnssec-chain"] .dc-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 1.2cqw; align-items: stretch; }
+[data-sim="dnssec-chain"] .dc-zone { display: flex; flex-direction: column; gap: 0.2rem; }
+[data-sim="dnssec-chain"] .dc-zone h3 .dc-zname { font-size: 1.1em; }
+[data-sim="dnssec-chain"] .dc-rr { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.45rem; padding: 0.05rem 0.25rem; min-width: 0; }
+[data-sim="dnssec-chain"] .dc-rr.dc-sm { padding-left: 1.6rem; }
+[data-sim="dnssec-chain"] .dc-type { font-weight: 700; min-width: 4.6em; }
+[data-sim="dnssec-chain"] .dc-rr.dc-sm .dc-type { min-width: 0; font-weight: 400; color: var(--muted); }
+[data-sim="dnssec-chain"] .dc-rr[data-bad] { text-decoration: line-through; text-decoration-color: var(--danger); text-decoration-thickness: 0.14rem; }
+[data-sim="dnssec-chain"] .dc-tag { padding: 0 0.3rem; border: 0.14rem dashed var(--danger); border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: 700; text-decoration: none; display: inline-block; }
+[data-sim="dnssec-chain"] .dc-none { font-style: italic; }
+[data-sim="dnssec-chain"] .dc-answer { border-color: var(--ink); }
+[data-sim="dnssec-chain"] .dc-data { font-weight: 700; }
+
+/* the link between two rows: a vertical line from the parent's DS down to the child's KSK */
+[data-sim="dnssec-chain"] .dc-link { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 1.2cqw; height: 2.3rem; }
+[data-sim="dnssec-chain"] .dc-wire { position: relative; display: flex; align-items: center; padding-left: 3.2rem; font-size: var(--fs-sm); }
+[data-sim="dnssec-chain"] .dc-wire::before {
+  content: ''; position: absolute; left: 1.6rem; top: 0; bottom: 0;
+  border-left: 0.3rem solid var(--ink); transform: translateX(-50%);
+}
+[data-sim="dnssec-chain"] .dc-wire[data-st='wait']::before { border-left: 0.15rem dashed var(--muted); }
+[data-sim="dnssec-chain"] .dc-wire[data-st='off']::before { border-left: 0.15rem dotted var(--muted); }
+[data-sim="dnssec-chain"] .dc-wire[data-st='none']::before { border-left: 0.2rem dotted var(--ink); }
+[data-sim="dnssec-chain"] .dc-wire[data-st='broken']::before { border-left: 0.3rem dashed var(--danger); }
+[data-sim="dnssec-chain"] .dc-wire > span { position: relative; display: inline-flex; gap: 0.4rem; align-items: baseline; padding: 0 0.3rem; border-radius: var(--radius-sm); }
+[data-sim="dnssec-chain"] .dc-wire[data-st='wait'] > span, [data-sim="dnssec-chain"] .dc-wire[data-st='off'] > span { color: var(--muted); font-style: italic; }
+[data-sim="dnssec-chain"] .dc-wire[data-st='ok'] .dc-wst { color: var(--ok); font-weight: 700; }
+[data-sim="dnssec-chain"] .dc-wire[data-st='broken'] .dc-wst { color: var(--danger); font-weight: 700; }
+[data-sim="dnssec-chain"] .dc-wire[data-st='none'] .dc-wst { font-weight: 700; }
+
+/* checks */
+[data-sim="dnssec-chain"] .dc-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; justify-content: center; min-width: 0; }
+[data-sim="dnssec-chain"] .dc-check {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 0.5rem; align-items: start;
+  padding: 0.15rem 0.45rem 0.2rem; border: 0.18rem solid var(--line); border-radius: var(--radius); background: var(--panel);
+}
+[data-sim="dnssec-chain"] .dc-check[data-r='wait'] { border-style: dashed; border-color: var(--muted); }
+[data-sim="dnssec-chain"] .dc-check[data-r='off'] { border-style: dotted; border-color: var(--muted); color: var(--muted); }
+[data-sim="dnssec-chain"] .dc-check[data-r='pass'] { border-color: var(--ok); }
+[data-sim="dnssec-chain"] .dc-check[data-r='fail'] { border-color: var(--danger); border-style: double; border-width: 0.4rem; }
+[data-sim="dnssec-chain"] .dc-check[data-r='insecure'] { border-style: dashed; border-color: var(--ink); border-width: 0.22rem; }
+[data-sim="dnssec-chain"] .dc-no {
+  display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; margin-top: 0.05em;
+  border: 0.15rem solid currentColor; border-radius: 50%; font-size: var(--fs-sm); font-weight: 700; font-family: var(--sans);
+}
+[data-sim="dnssec-chain"] .dc-check[data-now] .dc-no { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+[data-sim="dnssec-chain"] .dc-ktext { min-width: 0; overflow-wrap: break-word; }
+[data-sim="dnssec-chain"] .dc-result { grid-column: 2; font-size: var(--fs-sm); font-weight: 700; }
+[data-sim="dnssec-chain"] .dc-check[data-r='pass'] .dc-result { color: var(--ok); }
+[data-sim="dnssec-chain"] .dc-check[data-r='fail'] .dc-result { color: var(--danger); }
+[data-sim="dnssec-chain"] .dc-check[data-r='wait'] .dc-result, [data-sim="dnssec-chain"] .dc-check[data-r='off'] .dc-result { color: var(--muted); font-weight: 400; font-style: italic; }
+[data-sim="dnssec-chain"] .sd-caption code { white-space: nowrap; }
+[data-sim="dnssec-chain"] .dc-sym { display: inline-block; min-width: 1em; font-family: var(--sans); }
+
+/* legend swatches: a key drawn in CSS (bow and shaft), results as symbols */
+[data-sim="dnssec-chain"] .sd-swatch[data-shape^='dc-'] { position: relative; background: var(--bg); }
+[data-sim="dnssec-chain"] .sd-swatch[data-shape='dc-ksk'], [data-sim="dnssec-chain"] .sd-swatch[data-shape='dc-zsk'] { width: 1.8em; border: 0; background: transparent; }
+[data-sim="dnssec-chain"] .sd-swatch[data-shape='dc-ksk']::before, [data-sim="dnssec-chain"] .sd-swatch[data-shape='dc-zsk']::before {
+  content: ''; position: absolute; left: 0; top: 50%; width: 0.75em; height: 0.75em; transform: translateY(-50%);
+  border-radius: 50%; border: 0.14em solid var(--c1); background: var(--c1); box-sizing: border-box;
+}
+[data-sim="dnssec-chain"] .sd-swatch[data-shape='dc-ksk']::after, [data-sim="dnssec-chain"] .sd-swatch[data-shape='dc-zsk']::after {
+  content: ''; position: absolute; left: 0.7em; right: 0; top: 50%; height: 0.32em; transform: translateY(-50%);
+  border: 0.12em solid var(--c1); background: var(--c1); box-sizing: border-box;
+}
+[data-sim="dnssec-chain"] .sd-swatch[data-shape='dc-zsk']::before { border-color: var(--c2); background: transparent; }
+[data-sim="dnssec-chain"] .sd-swatch[data-shape='dc-zsk']::after { border-color: var(--c2); background: transparent; }
+[data-sim="dnssec-chain"] .sd-swatch[data-shape='dc-pass'] { border-color: var(--ok); border-width: 0.18rem; }
+[data-sim="dnssec-chain"] .sd-swatch[data-shape='dc-fail'] { border-color: var(--danger); border-style: double; border-width: 0.3rem; }
+[data-sim="dnssec-chain"] .sd-swatch[data-shape='dc-insecure'] { border-style: dashed; }
+[data-sim="dnssec-chain"] .sd-swatch[data-shape='dc-pass']::after, [data-sim="dnssec-chain"] .sd-swatch[data-shape='dc-fail']::after,
+[data-sim="dnssec-chain"] .sd-swatch[data-shape='dc-insecure']::after { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.8em; font-weight: 700; line-height: 1; }
+[data-sim="dnssec-chain"] .sd-swatch[data-shape='dc-pass']::after { content: '✓'; color: var(--ok); }
+[data-sim="dnssec-chain"] .sd-swatch[data-shape='dc-fail']::after { content: '✕'; color: var(--danger); }
+[data-sim="dnssec-chain"] .sd-swatch[data-shape='dc-insecure']::after { content: '○'; color: var(--ink); }
+
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="dnssec-chain"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="dnssec-chain"] .dc { height: auto; grid-template-columns: minmax(0, 1fr); padding: 0.5rem; gap: 0.6rem; }
+  [data-sim="dnssec-chain"] .dc-row { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
+  [data-sim="dnssec-chain"] .dc-link { grid-template-columns: minmax(0, 1fr); }
+  [data-sim="dnssec-chain"] .dc-link > :nth-child(2) { display: none; }
+  [data-sim="dnssec-chain"] .dc-key { white-space: normal; }
+  [data-sim="dnssec-chain"] .dc-chip { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<!-- Text in the page comes from strings.js: [data-t] text, [data-t-html] markup, [data-t-label] aria-label. The kit fills
+     the title and subtitle (from #simdeck-meta), the back link, the "Ideja" summary and its own controls. -->
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">DNSSEC: lanac povjerenja</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+
+  /** Data (names, tags, record types, times, codes) is not language: the word check skips translate="no". */
+  function data(s, cls) { return h('span', { translate: 'no', class: cls || null }, String(s)); }
+  function code(s) { return h('code', { translate: 'no' }, String(s)); }
+  /** t.parts, with a node that fills two placeholders cloned (a DOM node can sit in one place only). */
+  function parts(key, vars) {
+    var seen = [];
+    return t.parts(key, vars).map(function (x) {
+      if (!(x instanceof Node) || x.parentNode) return x;
+      if (seen.indexOf(x) >= 0) return x.cloneNode(true);
+      seen.push(x);
+      return x;
+    });
+  }
+  function mark(on, c) { return on ? ' sd-changed' + (c.dir === 'forward' ? ' sd-anim-in' : '') : ''; }
+  /** '20270111100000' → '2027-01-11'; with time → '2026-12-21 10:00 UTC'. */
+  function day(ts) { return ts.slice(0, 4) + '-' + ts.slice(4, 6) + '-' + ts.slice(6, 8); }
+  function clock(ts) { return day(ts) + ' ' + ts.slice(8, 10) + ':' + ts.slice(10, 12) + ' UTC'; }
+  /** Zone names as shown: the root is '.', the others without the trailing dot except where the record needs it. */
+  function zn(name) { return name; }
+  /** In running text a name loses its final dot (the root stays '.'), so a sentence never ends in 'hr..'. */
+  function pn(name) { return name === '.' ? '.' : name.replace(/\.$/, ''); }
+
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  /** A key glyph (bow, shaft, two teeth); filled for a KSK, hollow for a ZSK (CSS). No text inside, so the viewBox may scale. */
+  function keyIcon() {
+    var svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 34 16');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('stroke-width', '2.4');
+    var c = document.createElementNS(SVGNS, 'circle');
+    c.setAttribute('cx', '8'); c.setAttribute('cy', '8'); c.setAttribute('r', '6');
+    var p = document.createElementNS(SVGNS, 'path');
+    p.setAttribute('d', 'M14 5.5 H32 V10.5 H29 V14 H25 V10.5 H14 Z');
+    svg.append(c, p);
+    return svg;
+  }
+  function key(kind, tag, opts) {
+    opts = opts || {};
+    return h('span', { class: 'dc-key' + (opts.cls || ''), dataset: Object.assign({ k: kind }, opts.isNew ? { new: '' } : {}) },
+      keyIcon(), h('span', { translate: 'no' }, kind.toUpperCase()), h('b', { translate: 'no' }, String(tag)));
+  }
+
+  function checkOf(s, id) { return s.checks.filter(function (c) { return c.id === id; })[0]; }
+  function curCheck(s) { return s.cur >= 0 ? s.checks[s.cur] : null; }
+  function isNow(s, id) { var c = curCheck(s); return !!c && c.id === id; }
+
+  // ── left: resolver and verdict ──
+  function resolverBox(s, c) {
+    return h('section', { class: 'dc-box dc-resolver' },
+      h('h3', null, t('resTitle')),
+      h('div', null, h('span', { class: 'dc-lab' }, t('resAsks'), ' '), data('www.grafo.hr. A ?', 'dc-q')),
+      h('div', { class: 'dc-lab' }, t('anchorLabel')),
+      h('div', null, key('ksk', s.anchor.tag, { cls: mark(isNow(s, 'anchor'), c) }), ' ', data('(.)')),
+      h('div', { class: 'dc-lab' }, t('clockLabel')),
+      data(clock(s.now), 'dc-sm'));
+  }
+  var SYM = { pass: '✓', fail: '✕', insecure: '○', wait: '…', off: '–' };
+  function verdictBox(s, c) {
+    var v = s.verdict || 'pending';
+    var done = s.checks.filter(function (x) { return x.result !== null; }).length;
+    var head = h('h3', null, t('verdictTitle'));
+    if (!s.verdict) {
+      return h('section', { class: 'dc-box dc-verdict', dataset: { v: v } }, head,
+        h('div', { class: 'dc-big', dataset: { v: v } }, t('vPending')),
+        h('div', { class: 'dc-lab' }, t('checksDone', { n: done, all: s.checks.length })));
+    }
+    var r = s.response, sym = { secure: '✓', bogus: '✕', insecure: '○' }[v];
+    var chips = [data(r.rcode, 'dc-chip')];
+    if (r.rcode === 'SERVFAIL') {
+      chips[0] = h('span', { class: 'dc-chip', translate: 'no', dataset: { bad: '' } }, r.rcode);
+      chips.push(h('span', { class: 'dc-chip', dataset: { off: '' } }, t('noData')));
+    } else {
+      chips.push(r.ad ? data('AD', 'dc-chip') : h('span', { class: 'dc-chip', dataset: { off: '' } }, t('noAd')));
+      chips.push(r.data === L.ADDR_TAMPERED ? h('span', { class: 'dc-chip', translate: 'no', dataset: { bad: '' } }, r.data) : data(r.data, 'dc-chip'));
+    }
+    return h('section', { class: 'dc-box dc-verdict' + mark(c.n === c.steps, c), dataset: { v: v } }, head,
+      h('div', { class: 'dc-big', dataset: { v: v } }, h('span', { 'aria-hidden': 'true' }, sym + ' '), t(v === 'secure' ? 'vSecure' : v === 'bogus' ? 'vBogus' : 'vInsecure')),
+      h('div', { class: 'dc-lab' }, t('clientGets')),
+      h('div', { class: 'dc-resp' }, chips),
+      h('div', { class: 'dc-lab' }, t('checksDone', { n: done, all: s.checks.length })));
+  }
+
+  // ── middle: zones ──
+  function sigLine(sg, on, c, bad) {
+    return h('div', { class: 'dc-rr dc-sm' + mark(on, c), dataset: bad ? { bad: '' } : {} },
+      h('span', { class: 'dc-type', translate: 'no' }, 'RRSIG'),
+      h('span', null, t.parts('sigBy', { tag: data(sg.by), exp: data(day(sg.expires)) })));
+  }
+  function failedHere(s, id) { var k = checkOf(s, id); return k && k.result === 'fail'; }
+  function zoneBox(s, z, c) {
+    var dkId = 'dnskey:' + z.name;
+    var dkOn = isNow(s, dkId);
+    var rolled = z.name === 'grafo.hr.' && z.ksk.tag === L.ROLLED_KSK;
+    var rows = [
+      h('h3', null, t('zoneTitle'), data(zn(z.name), 'dc-zname')),
+      h('div', { class: 'dc-rr' + mark(dkOn || (z.name === '.' && isNow(s, 'anchor')), c) },
+        h('span', { class: 'dc-type', translate: 'no' }, 'DNSKEY'), key('ksk', z.ksk.tag, { isNew: rolled }), key('zsk', z.zsk.tag)),
+      sigLine(z.dnskeySig, dkOn, c, failedHere(s, dkId) && checkOf(s, dkId).reason !== 'no-matching-key')
+    ];
+    if (z.ds) {
+      var dsId = 'ds:' + z.ds.forChild, dsOn = isNow(s, dsId);
+      var childDkOn = isNow(s, 'dnskey:' + z.ds.forChild);
+      var dsBad = failedHere(s, 'dnskey:' + z.ds.forChild) && checkOf(s, 'dnskey:' + z.ds.forChild).reason === 'no-matching-key';
+      if (z.ds.present) {
+        rows.push(h('div', { class: 'dc-rr' + mark(dsOn || childDkOn, c), dataset: dsBad ? { bad: '' } : {} },
+          h('span', { class: 'dc-type', translate: 'no' }, 'DS'),
+          h('span', null, t.parts('dsFor', { child: data(z.ds.forChild), tag: h('b', { translate: 'no' }, String(z.ds.keyTag)) }))));
+        rows.push(sigLine(z.ds.sig, dsOn, c, failedHere(s, dsId)));
+      } else {
+        rows.push(h('div', { class: 'dc-rr' + mark(dsOn, c) },
+          h('span', { class: 'dc-type', translate: 'no' }, 'DS'),
+          h('span', { class: 'dc-none' }, t.parts('dsNone', { child: data(z.ds.forChild) }))));
+        rows.push(h('div', { class: 'dc-rr dc-sm' + mark(dsOn, c) }, h('span', null, t(z.ds.proof ? 'proofYes' : 'proofNo'))));
+      }
+    }
+    return h('section', { class: 'dc-box dc-zone' }, rows);
+  }
+  function answerBox(s, c) {
+    var a = s.answer, on = isNow(s, 'answer'), k = checkOf(s, 'answer');
+    var expired = k.result === 'fail' && k.reason === 'expired';
+    var sigRow = h('div', { class: 'dc-rr dc-sm' + mark(on, c) },
+      h('span', { class: 'dc-type', translate: 'no' }, 'RRSIG'),
+      h('span', null, t.parts('sigBy', { tag: data(a.sig.by), exp: data(day(a.sig.expires)) })),
+      expired ? h('span', { class: 'dc-tag' }, t('expiredTag')) : null);
+    return h('section', { class: 'dc-box dc-answer' },
+      h('h3', null, t('answerTitle')),
+      h('div', { class: 'dc-rr' + mark(on, c), dataset: k.result === 'fail' && k.reason === 'sig-invalid' ? { bad: '' } : {} },
+        data(a.rrset.name + ' A', 'dc-type'), data(a.rrset.data, 'dc-data')),
+      a.rrset.tampered ? h('div', { class: 'dc-rr dc-sm' }, h('span', { class: 'dc-tag' }, t('tamperedTag'))) : null,
+      sigRow);
+  }
+
+  // ── the link between a parent and its child, and between the zone and its answer ──
+  function linkState(s, child) {
+    var ds = checkOf(s, 'ds:' + child), dk = checkOf(s, 'dnskey:' + child);
+    if (ds.result === 'insecure') return 'none';
+    if (ds.result === 'fail' || dk.result === 'fail') return 'broken';
+    if (dk.result === 'pass') return 'ok';
+    return s.verdict ? 'off' : 'wait';
+  }
+  var LINK_WORD = { ok: 'linkOk', broken: 'linkBroken', none: 'linkNone', wait: 'linkWait', off: 'linkOff' };
+  var LINK_SYM = { ok: '✓', broken: '✕', none: '○', wait: '…', off: '–' };
+  function link(s, parent, child, c) {
+    var st = linkState(s, child), p = L.zoneOf(s, parent), ch = L.zoneOf(s, child);
+    var on = isNow(s, 'ds:' + child) || isNow(s, 'dnskey:' + child);
+    var what = p.ds.present ? data('DS ' + p.ds.keyTag + ' → KSK ' + ch.ksk.tag) : null;
+    return h('div', { class: 'dc-link' },
+      h('div', { class: 'dc-wire', dataset: { st: st } },
+        h('span', { class: mark(on, c).trim() || null }, what, h('span', { class: 'dc-wst' }, h('span', { 'aria-hidden': 'true' }, LINK_SYM[st] + ' '), t(LINK_WORD[st])))),
+      h('div'));
+  }
+  function answerLink(s, c) {
+    var k = checkOf(s, 'answer');
+    var st = k.result === 'pass' ? 'ok' : k.result === 'fail' ? 'broken' : s.verdict ? 'off' : 'wait';
+    var z = L.zoneOf(s, 'grafo.hr.');
+    return h('div', { class: 'dc-link' },
+      h('div', { class: 'dc-wire', dataset: { st: st } },
+        h('span', { class: mark(isNow(s, 'answer'), c).trim() || null }, data('ZSK ' + z.zsk.tag + ' → RRSIG'),
+          h('span', { class: 'dc-wst' }, h('span', { 'aria-hidden': 'true' }, LINK_SYM[st] + ' '), t(st === 'ok' ? 'signsAnswer' : LINK_WORD[st])))),
+      h('div'));
+  }
+
+  // ── right: the checks beside each zone ──
+  function checkLabel(k) {
+    if (k.kind === 'anchor') return t('kAnchor');
+    if (k.kind === 'dnskey') return k.zone === '.' ? t('kDnskeyRoot') : t('kDnskeyChild');
+    if (k.kind === 'ds') return t.parts('kDs', { child: data(k.child) });
+    return t('kAnswer');
+  }
+  function checkItem(s, k, c) {
+    var r = k.result || (s.verdict ? 'off' : 'wait');
+    var word = { pass: 'rPass', fail: 'rFail', insecure: 'rInsecure', wait: 'rWait', off: 'rOff' }[r];
+    var res = [h('span', { class: 'dc-sym', 'aria-hidden': 'true' }, SYM[r]), ' ', t(word)];
+    if (r === 'fail' || r === 'insecure') res.push(': ', t('why_' + k.reason));
+    var now = s.cur >= 0 && s.checks[s.cur] === k;
+    return h('li', { class: 'dc-check' + mark(now, c), dataset: Object.assign({ r: r }, now ? { now: '' } : {}) },
+      h('span', { class: 'dc-no', 'aria-hidden': 'true' }, String(k.n)),
+      h('span', { class: 'dc-ktext' }, checkLabel(k)),
+      h('span', { class: 'dc-result' }, res));
+  }
+  function checksFor(s, ids, c) {
+    return h('ol', { class: 'dc-checks', start: String(checkOf(s, ids[0]).n) }, ids.map(function (id) { return checkItem(s, checkOf(s, id), c); }));
+  }
+
+  function render(c) {
+    var s = c.state;
+    var z = function (n) { return L.zoneOf(s, n); };
+    c.stage.replaceChildren(h('div', { class: 'dc' },
+      h('div', { class: 'dc-left' }, resolverBox(s, c), verdictBox(s, c)),
+      h('div', { class: 'dc-chain' },
+        h('div', { class: 'dc-row' }, zoneBox(s, z('.'), c), checksFor(s, ['anchor', 'dnskey:.', 'ds:hr.'], c)),
+        link(s, '.', 'hr.', c),
+        h('div', { class: 'dc-row' }, zoneBox(s, z('hr.'), c), checksFor(s, ['dnskey:hr.', 'ds:grafo.hr.'], c)),
+        link(s, 'hr.', 'grafo.hr.', c),
+        h('div', { class: 'dc-row' }, zoneBox(s, z('grafo.hr.'), c), checksFor(s, ['dnskey:grafo.hr.'], c)),
+        answerLink(s, c),
+        h('div', { class: 'dc-row' }, answerBox(s, c), checksFor(s, ['answer'], c)))));
+  }
+
+  // ── captions ──
+  function parentName(child) { return L.NAMES[L.NAMES.indexOf(child) - 1]; }
+  function caption(c) {
+    var s = c.state, k = curCheck(s);
+    if (!k) return parts('c0', { q: code('www.grafo.hr A'), tag: code(s.anchor.tag) });
+    var root = L.zoneOf(s, '.');
+    if (k.kind === 'anchor') return parts(k.result === 'pass' ? 'cAnchor' : 'cAnchorFail', { tag: code(s.anchor.tag) });
+    if (k.result === 'fail' && k.kind !== 'ds') {
+      if (k.kind === 'dnskey' && k.reason === 'no-matching-key') {
+        var pz = L.zoneOf(s, parentName(k.zone)), cz = L.zoneOf(s, k.zone);
+        return parts('cDnskeyMismatch', { n: k.n, parent: code(pn(pz.name)), child: code(pn(cz.name)), old: code(pz.ds.keyTag), tag: code(cz.ksk.tag) });
+      }
+      if (k.kind === 'answer' && k.reason === 'sig-invalid') return parts('cAnswerTampered', { addr: code(s.answer.rrset.data) });
+      if (k.kind === 'answer' && k.reason === 'expired') return parts(s.answer.rrset.tampered ? 'cAnswerExpiredTampered' : 'cAnswerExpired', { exp: code(day(s.answer.sig.expires)), now: code(clock(s.now)) });
+      return parts('cFail', { n: k.n, why: t('why_' + k.reason) });
+    }
+    if (k.kind === 'dnskey') {
+      if (k.zone === '.') return parts('cDnskeyRoot', { ksk: code(root.ksk.tag), zsk: code(root.zsk.tag), exp: code(day(root.dnskeySig.expires)) });
+      var p = L.zoneOf(s, parentName(k.zone));
+      return parts('cDnskeyChild', { n: k.n, parent: code(pn(p.name)), child: code(pn(k.zone)), tag: code(L.zoneOf(s, k.zone).ksk.tag), zsk: code(p.zsk.tag) });
+    }
+    if (k.kind === 'ds') {
+      var pp = L.zoneOf(s, k.zone), v = { n: k.n, parent: code(pn(pp.name)), child: code(pn(k.child)) };
+      if (k.result === 'insecure') {
+        v.addr = code(s.answer.rrset.data);
+        var out = parts('cDsInsecure', v);
+        return s.answer.rrset.tampered ? out.concat(' ', t('cDsInsecureTampered')) : out;
+      }
+      if (k.result === 'fail' && k.reason === 'no-denial-proof') return parts('cDsNoProof', v);
+      if (k.result === 'fail') return parts('cFail', { n: k.n, why: t('why_' + k.reason) });
+      v.tag = code(pp.ds.keyTag);
+      v.zsk = code(pp.zsk.tag);
+      return parts('cDs', v);
+    }
+    var g = L.zoneOf(s, 'grafo.hr.');
+    return parts('cAnswer', { rr: code('www.grafo.hr A'), zone: code('grafo.hr'), zsk: code(g.zsk.tag), exp: code(day(s.answer.sig.expires)), addr: code(s.answer.rrset.data) });
+  }
+
+  Simdeck.mount({
+    steps: L.steps,
+    defaults: L.defaults,
+    initial: L.initial,
+    step: L.step,
+
+    params: [
+      { key: 'tamper', type: 'toggle', label: t('tamper'), hint: t('tamperHint'), resets: true },
+      { key: 'expireSig', type: 'toggle', label: t('expireSig'), resets: true },
+      { key: 'removeDs', type: 'toggle', label: t('removeDs'), resets: true },
+      { key: 'dsProof', type: 'toggle', label: t('dsProof'), resets: true,
+        disabled: function (p) { return p.removeDs ? false : t('dsProofOff'); } },
+      { key: 'dsMismatch', type: 'choice', label: t('dsMismatch'), resets: true,
+        options: [['none', t('dsMatch')], ['after-ksk-rollover', t('dsRolled')]],
+        disabled: function (p) { return p.removeDs ? t('dsMismatchOff') : false; } }
+    ],
+
+    keys: [
+      { key: 't', label: t('keyTamper'), run: function (sim) { sim.set({ tamper: !sim.params.tamper }); } }
+    ],
+
+    presets: [
+      { id: 'secure', label: t('pSecure'), params: {} },
+      { id: 'tampered-answer', label: t('pTampered'), params: { tamper: true } },
+      { id: 'expired-signature', label: t('pExpired'), params: { expireSig: true } },
+      { id: 'unsigned-child', label: t('pUnsigned'), params: { removeDs: true } },
+      { id: 'ksk-rollover-mismatch', label: t('pRollover'), params: { dsMismatch: 'after-ksk-rollover' } }
+    ],
+
+    legend: [
+      { shape: 'dc-ksk', label: t('legKsk') },
+      { shape: 'dc-zsk', label: t('legZsk') },
+      { shape: 'dc-pass', label: t('legPass') },
+      { shape: 'dc-fail', label: t('legFail') },
+      { shape: 'dc-insecure', label: t('legInsecure') },
+      { shape: 'hl', label: t('legChanged') }
+    ],
+
+    render: render,
+    caption: caption
+  });
+})();
+</script>
+</body>
+</html>
