@@ -1,0 +1,595 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- smtp-dialogue: one SMTP session typed by hand from democli1 to demosrv1:25. Step 1 is the 220 greeting; every
+     later step sends one command of the client's script (or the letter with its dot) and shows the reply. Drawn with
+     kit view K1 (message sequence chart, kit/sequence.js): lanes client and server, the server's card with the
+     session badge (greeted, MAIL, RCPT, DATA, closed). Beside the chart: the transcript growing line by line (> client,
+     < server), the reading of the last reply code, and the envelope with the letter. The panel's command buttons queue
+     the client's next command. Model: sim.js; rules: SPEC.md; words: strings.js. -->
+<html lang="hr" data-sim="smtp-dialogue">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMTP sjednica · simdeck</title>
+<meta name="description" content="Upiši naredbe EHLO, MAIL FROM, RCPT TO, DATA i QUIT ručno i čitaj odgovore: 250, 354, 503, 454 ili 554, što znači prva znamenka i gdje pada odluka o prosljeđivanju.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+<script src="../../kit/sequence.js"></script>
+<script src="../../kit/glossary.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "smtp-dialogue",
+  "title": {
+    "hr": "SMTP sjednica",
+    "en": "An SMTP session"
+  },
+  "concept": {
+    "hr": "HELO, MAIL FROM, RCPT TO, DATA i kodovi odgovora",
+    "en": "HELO, MAIL FROM, RCPT TO, DATA and the reply codes"
+  },
+  "summary": {
+    "hr": "Upiši naredbe ručno i čitaj odgovore: 250, 354, 503, 454, 554. Prva znamenka kaže je li gotovo, privremeno ili trajno; prosljeđivanje se odlučuje na RCPT TO.",
+    "en": "Type the commands by hand and read the replies: 250, 354, 503, 454, 554. The first digit says done, temporary or permanent; relaying is decided at RCPT TO."
+  },
+  "tags": [
+    "email"
+  ],
+  "class": "stepper",
+  "steps": 5
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="smtp-dialogue"]; colours only from kit tokens.
+   Layout: three columns. The K1 chart; the transcript; the reply code over the envelope. */
+[data-sim="smtp-dialogue"] .sm {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.85fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 1.2cqw;
+  height: 100%;
+  padding: 1.4cqh 1.2cqw;
+  font-size: 1rem;
+}
+[data-sim="smtp-dialogue"] .sd-seq { --sd-seq-row: 2.3rem; --sd-seq-gap: 0.6rem; }
+/* "new in this step" inside text blocks: a yellow fill with a bar (the kit's halo would cover the next line) */
+[data-sim="smtp-dialogue"] .sm-new { background: var(--hl); color: var(--on-hl); box-shadow: inset 0.3rem 0 0 var(--on-hl); }
+[data-sim="smtp-dialogue"] .sm-new .sm-sub, [data-sim="smtp-dialogue"] .sm-new .sm-who { color: var(--on-hl); }
+[data-sim="smtp-dialogue"] .sm-side { display: flex; flex-direction: column; gap: 1cqh; min-height: 0; }
+[data-sim="smtp-dialogue"] .sm-box {
+  border: var(--line-w) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  padding: 0.4rem 0.7rem 0.5rem;
+  min-height: 0;
+  line-height: 1.3;
+}
+[data-sim="smtp-dialogue"] .sm-box h2 { margin: 0 0 0.25rem; font-size: 1rem; font-weight: 700; }
+[data-sim="smtp-dialogue"] .sm-sub { font-size: var(--fs-sm); color: var(--muted); line-height: 1.25; }
+[data-sim="smtp-dialogue"] .sm-mono { font-family: var(--mono); }
+[data-sim="smtp-dialogue"] .sm-empty { margin: 0; color: var(--muted); }
+
+/* lane cards */
+[data-sim="smtp-dialogue"] .sm-lanebody { font-size: var(--fs-sm); line-height: 1.3; }
+[data-sim="smtp-dialogue"] .sm-badge { display: flex; flex-wrap: wrap; gap: 0.15rem; margin-top: 0.15rem; }
+[data-sim="smtp-dialogue"] .sm-ph {
+  padding: 0 0.2rem; border: var(--line-w) dashed var(--line); border-radius: var(--radius-sm);
+  color: var(--muted); font-size: var(--fs-sm); line-height: 1.3;
+}
+[data-sim="smtp-dialogue"] .sm-ph[data-on="1"] { border: 0.16rem solid var(--ink); color: var(--ink); font-weight: 700; background: var(--bg); }
+[data-sim="smtp-dialogue"] .sm-ph[data-on="1"]::before { content: '▶ '; }
+[data-sim="smtp-dialogue"] .sm-ph.sm-new { border-color: var(--on-hl); box-shadow: none; background: var(--hl); color: var(--on-hl); }
+
+/* reply-code chips, shaped by class: 2 round, 3 arrow, 4 clock, 5 cross */
+[data-sim="smtp-dialogue"] .sm-code { font-family: var(--mono); font-weight: 700; white-space: nowrap; }
+[data-sim="smtp-dialogue"] .sm-code::before { display: inline-block; margin-right: 0.25em; font-family: var(--sans); }
+[data-sim="smtp-dialogue"] .sm-code[data-cls="2"]::before { content: '●'; }
+[data-sim="smtp-dialogue"] .sm-code[data-cls="3"]::before { content: '➜'; }
+[data-sim="smtp-dialogue"] .sm-code[data-cls="4"]::before { content: '◷'; }
+[data-sim="smtp-dialogue"] .sm-code[data-cls="5"]::before { content: '✕'; }
+
+/* transcript */
+[data-sim="smtp-dialogue"] .sm-tr { display: flex; flex-direction: column; min-height: 0; flex: 1 1 0; }
+[data-sim="smtp-dialogue"] .sm-lines { list-style: none; margin: 0; padding: 0; overflow: hidden; flex: 1 1 0; min-height: 0; }
+[data-sim="smtp-dialogue"] .sm-lines li {
+  font-family: var(--mono); font-size: var(--fs-sm); line-height: 1.3; white-space: pre-wrap; overflow-wrap: anywhere;
+  padding: 0 0.3rem 0 1.6em; text-indent: -1.3em; border-left: 0.3rem solid transparent;
+}
+[data-sim="smtp-dialogue"] .sm-lines li.sm-new { box-shadow: none; border-left-color: var(--on-hl); background: var(--hl); color: var(--on-hl); }
+[data-sim="smtp-dialogue"] .sm-lines li[data-who="C"] { font-weight: 700; }
+[data-sim="smtp-dialogue"] .sm-lines .sm-who { display: inline-block; width: 1.3em; text-indent: 0; color: var(--muted); }
+[data-sim="smtp-dialogue"] .sm-lines .sm-word { font-family: var(--sans); font-weight: 400; font-style: italic; }
+[data-sim="smtp-dialogue"] .sm-lines li.sm-more { font-family: var(--sans); color: var(--muted); }
+[data-sim="smtp-dialogue"] .sm-lines li.sm-next {
+  margin-top: 0.2rem; border: var(--line-w) dashed var(--line); color: var(--muted); font-weight: 400;
+}
+[data-sim="smtp-dialogue"] .sm-lines li.sm-next .sm-tag { font-family: var(--sans); font-style: italic; }
+
+/* reply code card */
+[data-sim="smtp-dialogue"] .sm-rc { flex: 0 0 auto; }
+[data-sim="smtp-dialogue"] .sm-big { font-size: 1.4rem; padding: 0.05rem 0.5rem; border: 0.16rem solid var(--ink); background: var(--bg); display: inline-block; }
+[data-sim="smtp-dialogue"] .sm-big[data-cls="2"] { border-radius: 999px; }
+[data-sim="smtp-dialogue"] .sm-big[data-cls="3"] { border-radius: var(--radius-sm) 999px 999px var(--radius-sm); }
+[data-sim="smtp-dialogue"] .sm-big[data-cls="4"] { border-style: dashed; border-radius: var(--radius-sm); }
+[data-sim="smtp-dialogue"] .sm-big[data-cls="5"] { border-style: double; border-width: 0.3rem; border-radius: 0; }
+[data-sim="smtp-dialogue"] .sm-big.sm-new { border-color: var(--on-hl); box-shadow: none; background: var(--hl); color: var(--on-hl); }
+[data-sim="smtp-dialogue"] .sm-rchead { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+[data-sim="smtp-dialogue"] .sm-rctext { font-family: var(--mono); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+[data-sim="smtp-dialogue"] .sm-cls { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0.05rem 0.4rem; margin: 0.3rem 0 0; font-size: var(--fs-sm); }
+[data-sim="smtp-dialogue"] .sm-cls > span { padding: 0 0.25rem; border-radius: var(--radius-sm); color: var(--muted); }
+[data-sim="smtp-dialogue"] .sm-cls > span[data-on="1"] { color: var(--ink); font-weight: 700; background: var(--bg); outline: var(--line-w) solid var(--ink); }
+[data-sim="smtp-dialogue"] .sm-enh { margin: 0.3rem 0 0; font-size: var(--fs-sm); }
+[data-sim="smtp-dialogue"] .sm-enh b { font-family: var(--mono); }
+[data-sim="smtp-dialogue"] .sm-act { margin: 0.3rem 0 0; font-size: var(--fs-sm); font-weight: 700; }
+
+/* the envelope: dashed border with a flap, holding the letter (as sims/email-path draws them) */
+[data-sim="smtp-dialogue"] .sm-msg { flex: 0 0 auto; padding-top: 0.9rem; }
+[data-sim="smtp-dialogue"] .sm-env {
+  position: relative; border: 0.18rem dashed var(--c2); border-radius: var(--radius-sm);
+  padding: 0.65rem 0.5rem 0.4rem; background: var(--bg);
+}
+[data-sim="smtp-dialogue"] .sm-env::before {
+  content: ''; position: absolute; top: 0; left: 94%; width: 1.4rem; height: 1.4rem;
+  border-right: 0.18rem dashed var(--c2); border-bottom: 0.18rem dashed var(--c2);
+  transform: translate(-50%, -55%) rotate(45deg); background: var(--bg);
+}
+[data-sim="smtp-dialogue"] .sm-cap {
+  position: absolute; top: 0; left: 0.6rem; transform: translateY(-55%); max-width: calc(88% - 1rem);
+  padding: 0 0.3rem; background: var(--bg); font-size: var(--fs-sm); color: var(--muted); line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+[data-sim="smtp-dialogue"] .sm-letter {
+  position: relative; margin-top: 0.7rem; border: 0.15rem solid var(--ink); border-radius: 0 0.9rem 0 0;
+  padding: 0.55rem 0.5rem 0.35rem; background: var(--panel);
+}
+[data-sim="smtp-dialogue"] .sm-letter.sm-old > :not(.sm-cap) { opacity: 0.6; }
+[data-sim="smtp-dialogue"] .sm-letter > .sm-cap { background: var(--panel); max-width: calc(100% - 2.4rem); }
+[data-sim="smtp-dialogue"] .sm-letter::after {
+  content: ''; position: absolute; top: -0.15rem; right: -0.15rem; width: 0.9rem; height: 0.9rem;
+  border-left: 0.15rem solid var(--ink); border-bottom: 0.15rem solid var(--ink); background: var(--bg);
+}
+[data-sim="smtp-dialogue"] .sm-eline {
+  display: block; padding: 0 0.3rem; border-radius: var(--radius-sm); font-family: var(--mono); font-size: var(--fs-sm);
+  line-height: 1.3; overflow-wrap: anywhere;
+}
+[data-sim="smtp-dialogue"] .sm-eline b { font-weight: 700; }
+[data-sim="smtp-dialogue"] .sm-eline[data-refused="1"] .sm-addr { text-decoration: line-through; }
+[data-sim="smtp-dialogue"] .sm-eline .sm-word { font-family: var(--sans); }
+[data-sim="smtp-dialogue"] .sm-tagx { display: inline-block; margin-left: 0.3rem; padding: 0 0.25rem; border: var(--line-w) solid currentColor; border-radius: var(--radius-sm); font-family: var(--sans); font-size: var(--fs-sm); }
+[data-sim="smtp-dialogue"] .sm-stamp { display: inline-block; margin-top: 0.2rem; padding: 0 0.35rem; border: 0.15rem solid var(--ink); border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: 700; }
+[data-sim="smtp-dialogue"] .sm-stamp.sm-new { border-color: var(--on-hl); box-shadow: none; background: var(--hl); color: var(--on-hl); }
+
+/* the command menu in the panel */
+[data-sim="smtp-dialogue"] .sm-menu { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; }
+[data-sim="smtp-dialogue"] .sm-menu .sm-wide { grid-column: span 2; }
+[data-sim="smtp-dialogue"] .sm-menu .sm-two { flex-direction: column; gap: 0; line-height: 1.15; padding-top: 0.2rem; padding-bottom: 0.2rem; }
+[data-sim="smtp-dialogue"] .sm-menu .sd-btn { justify-content: center; min-width: 0; padding-left: 0.3rem; padding-right: 0.3rem; white-space: nowrap; }
+[data-sim="smtp-dialogue"] .sm-menu .sd-btn[aria-disabled="true"] { opacity: 0.55; border-style: dashed; }
+[data-sim="smtp-dialogue"] .sm-menu .sm-cmd { font-family: var(--mono); font-weight: 700; }
+[data-sim="smtp-dialogue"] .sm-menu .sm-arg { font-family: var(--mono); font-size: var(--fs-sm); }
+[data-sim="smtp-dialogue"] .sm-menu .sm-word { font-weight: 700; }
+[data-sim="smtp-dialogue"] .sd-presets { grid-template-columns: 1fr 1fr; }
+[data-sim="smtp-dialogue"] .sd-panel [hidden] { display: none; }
+
+/* legend swatches: the four reply classes */
+[data-sim="smtp-dialogue"] .sd-swatch[data-shape^="cls"] { position: relative; background: var(--bg); }
+[data-sim="smtp-dialogue"] .sd-swatch[data-shape^="cls"]::after { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; line-height: 1; color: var(--ink); font-size: 0.8em; }
+[data-sim="smtp-dialogue"] .sd-swatch[data-shape="cls2"] { border-radius: 50%; }
+[data-sim="smtp-dialogue"] .sd-swatch[data-shape="cls2"]::after { content: '●'; }
+[data-sim="smtp-dialogue"] .sd-swatch[data-shape="cls3"]::after { content: '➜'; }
+[data-sim="smtp-dialogue"] .sd-swatch[data-shape="cls4"] { border-style: dashed; }
+[data-sim="smtp-dialogue"] .sd-swatch[data-shape="cls4"]::after { content: '◷'; }
+[data-sim="smtp-dialogue"] .sd-swatch[data-shape="cls5"] { border-style: double; border-width: 0.25rem; }
+[data-sim="smtp-dialogue"] .sd-swatch[data-shape="cls5"]::after { content: '✕'; }
+[data-sim="smtp-dialogue"] .sd-swatch[data-shape="io"] { background: var(--bg); position: relative; border-radius: 0.15rem; }
+[data-sim="smtp-dialogue"] .sd-swatch[data-shape="io"]::after { content: '>'; position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--mono); font-weight: 700; line-height: 1; color: var(--ink); font-size: 0.8em; }
+
+/* Phone and portrait: the stage grows with its content; the columns stack (the kit stacks the lanes). */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="smtp-dialogue"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="smtp-dialogue"] .sd-seq { --sd-seq-row: 3.6rem; --sd-seq-gap: 0.8rem; }
+  [data-sim="smtp-dialogue"] .sm { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 0.4rem; gap: 0.7rem; }
+  [data-sim="smtp-dialogue"] .sm-side, [data-sim="smtp-dialogue"] .sm-tr, [data-sim="smtp-dialogue"] .sm-lines { flex: 0 0 auto; }
+  [data-sim="smtp-dialogue"] .sd-presets { grid-template-columns: 1fr; }
+  [data-sim="smtp-dialogue"] .sm-menu { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">SMTP sjednica</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div class="sd-group" role="group" aria-labelledby="sm-menu-title">
+        <h2 class="sd-group-title" id="sm-menu-title" data-t="menuTitle"></h2>
+        <div class="sm-menu" data-sm-menu></div>
+      </div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+  var SC = L.scene;
+  var COLOUR = { C: '1', S: '6' };
+  var DEFAULT_SCRIPT = L.defaults.script;
+
+  function data(text, cls) { return h('span', { translate: 'no', class: cls === undefined ? 'sm-mono' : cls || null }, String(text)); }
+  function b(text) { return h('b', { translate: 'no' }, String(text)); }
+  function codeChip(code, extra) {
+    return h('span', { class: 'sm-code' + (extra ? ' ' + extra : ''), translate: 'no', dataset: { cls: String(code).charAt(0) } }, String(code));
+  }
+
+  /** Parts with *English term* turned into <em lang="en"> (the Croatian term rule). */
+  function rich(key, vars) {
+    var out = [];
+    t.parts(key, vars).forEach(function (p) {
+      var s = typeof p === 'string' ? p : p.nodeType === 3 ? p.textContent : null;
+      if (s === null) { out.push(p); return; }
+      s.split(/\*([^*]+)\*/).forEach(function (bit, i) {
+        if (!bit) return;
+        out.push(i % 2 ? h('em', { lang: 'en' }, bit) : bit);
+      });
+    });
+    return out;
+  }
+
+  /** A transcript line's text: the model's data, plus the page's word for the letter's subject or body. */
+  function lineNodes(l) {
+    var out = [data(l.line, '')];
+    if (l.text) out.push(h('span', { class: 'sm-word' }, t(l.text === 'subject' ? 'mailSubject' : 'mailBody')));
+    return out;
+  }
+
+  // ── lanes ──
+  var PHASES = ['greeted', 'mail', 'rcpt', 'data', 'done'];
+  function lanes(c) {
+    var s = c.state, p = c.params;
+    var now = s.log.filter(function (r) { return r.n === c.n && c.n > 0; })[0];
+    var badgeChanged = now && now.phaseBefore !== s.phase;
+    var trusted = s.server.trustedNets.some(function (n) { return L.inNet(SC.client.ip, n); });
+    var badge = h('div', { class: 'sm-badge', role: 'list', 'aria-label': t('badge') },
+      s.phase === null || s.phase === 'connected'
+        ? h('span', { class: 'sm-ph', role: 'listitem', dataset: { on: '1' } }, t(s.phase ? 'ph_connected' : 'phNone'))
+        : null,
+      PHASES.map(function (ph) {
+        var on = s.phase === ph;
+        return h('span', { role: 'listitem', class: 'sm-ph' + (on && badgeChanged ? ' sm-new' : ''), dataset: { on: on ? '1' : '0' } }, t('ph_' + ph));
+      }));
+    return [
+      { id: 'C', c: COLOUR.C, shape: 'square', name: t('laneC'), tags: data(SC.client.name, ''), state: now && now.client.length ? 'active' : null,
+        body: [h('div', { class: 'sm-lanebody' }, data(SC.client.ip, '')), h('div', { class: 'sm-sub' }, t(trusted ? 'trustedYes' : 'trustedNo'))] },
+      { id: 'S', c: COLOUR.S, name: t('laneS'), tags: data(SC.server.name + ':' + SC.server.port, ''), state: now && now.reply ? 'active' : null,
+        body: [h('div', { class: 'sm-lanebody' }, data(SC.server.ip, '')), badge] }
+    ];
+  }
+
+  // ── chart rows ──
+  var VERB = { ehlo: 'EHLO', helo: 'HELO', mail: 'MAIL FROM', rcpt: 'RCPT TO', 'rcpt-x': 'RCPT TO', data: 'DATA', dot: '.', quit: 'QUIT' };
+  function rows(c) {
+    var s = c.state, out = [];
+    s.log.forEach(function (r) {
+      var now = r.n === c.n && c.n > 0;
+      var time = String(r.n);
+      if (r.client.length) {
+        var row = { from: 'C', to: 'S', c: COLOUR.C, time: time, changed: now };
+        if (r.cmd === 'dot' && r.event === 'queued') {
+          row.label = h('span', null, t('letterChip'), ' + .');
+          row.fields = h('span', null, t.n('lines', r.client.length));
+        } else {
+          row.label = VERB[r.cmd];
+          var m = /^RCPT TO:<[^@]*@([^>]+)>/.exec(r.client[0]);   // RCPT: the domain decides the relay
+          if (m) row.fields = data('@' + m[1], '');
+        }
+        if (r.event === 'closed') { row.lost = ['S']; row.re = { S: t('reClosed') }; row.fields = null; }
+        if (r.event === 'data-line') { row.re = { S: t('reDataLine') }; row.line = 'dotted'; }
+        out.push(row);
+      }
+      if (r.reply) {
+        var rr = { from: 'S', to: 'C', c: COLOUR.S, time: r.client.length ? '' : time, changed: now, label: codeChip(r.code) };
+        if (r.reply.length > 1) rr.fields = h('span', null, t.n('lines', r.reply.length));
+        else if (r.enhanced) rr.fields = data(r.enhanced, '');
+        out.push(rr);
+      }
+    });
+    return out;
+  }
+  function renderChart(c) {
+    return Simdeck.sequence({
+      dir: c.dir,
+      lanes: lanes(c),
+      rows: rows(c),
+      timeWidth: '2.4rem',
+      empty: t('chartEmpty'),
+      earlier: function (n) { return t.n('earlier', n); }
+    });
+  }
+
+  // ── transcript: > client, < server, and the queued next command ──
+  function nextToken(c) {
+    var list = L.parseScript(c.params.script);
+    return c.n === 0 ? 'connect' : list[c.n - 1] || null;
+  }
+  function renderTranscript(c) {
+    var s = c.state;
+    var list = h('ol', { class: 'sm-lines', 'aria-label': t('trTitle') });
+    var items = s.transcript.map(function (l) {
+      return h('li', { dataset: { who: l.who }, class: l.n === c.n && c.n > 0 ? 'sm-new' : null },
+        h('span', { class: 'sm-who', 'aria-hidden': 'true' }, l.who === 'C' ? '>' : '<'), lineNodes(l));
+    });
+    list.append.apply(list, items);
+    var nx = nextToken(c);
+    if (nx && c.n < c.steps) {
+      var txt = nx === 'connect' ? h('span', { class: 'sm-tag' }, t('trConnect'))
+        : nx === 'dot' && s.session.inData ? h('span', { class: 'sm-tag' }, t('btnLetter'))
+        : data(nx === 'dot' ? '.' : commandText(nx, c.params), '');
+      list.append(h('li', { class: 'sm-next', dataset: { who: 'C' } }, h('span', { class: 'sm-tag' }, t('trNext') + ' › '), txt));
+    }
+    return h('section', { class: 'sm-box sm-tr' }, h('h2', null, t('trTitle')), list);
+  }
+  function commandText(tok, p) {
+    switch (tok) {
+      case 'ehlo': return 'EHLO ' + SC.client.helo;
+      case 'helo': return 'HELO ' + SC.client.helo;
+      case 'mail': return 'MAIL FROM:<' + SC.senders[p.sender] + '>';
+      case 'rcpt': case 'rcpt-x': return 'RCPT TO:<' + SC.rcpt[tok] + '>';
+      case 'data': return 'DATA';
+      case 'quit': return 'QUIT';
+      default: return tok;
+    }
+  }
+  /** Drop the oldest transcript lines that do not fit, keeping at least two, and say how many went. */
+  function fitTranscript(box) {
+    var list = box.querySelector('.sm-lines');
+    if (!list || getComputedStyle(list).overflow !== 'hidden') return;
+    var dropped = 0, more = null;
+    while (list.scrollHeight > list.clientHeight + 1) {
+      var first = list.querySelector('li:not(.sm-more)');
+      if (!first || list.children.length <= 3) break;
+      first.remove();
+      dropped++;
+      if (!more) { more = h('li', { class: 'sm-more' }); list.prepend(more); }
+      more.textContent = t.n('trEarlier', dropped);
+    }
+  }
+
+  // ── reply code card ──
+  function renderReply(c) {
+    var s = c.state, r = s.lastReply;
+    var box = h('section', { class: 'sm-box sm-rc' }, h('h2', null, t('rcTitle')));
+    if (!r) { box.append(h('p', { class: 'sm-empty' }, t('rcNone'))); return box; }
+    var rd = L.readReply(r.code, r.enhanced);
+    var fresh = r.n === c.n && c.n > 0;
+    box.append(h('div', { class: 'sm-rchead' },
+      codeChip(r.code, 'sm-big' + (fresh ? ' sm-new' : '')),
+      r.lines > 1 ? h('span', { class: 'sm-rctext' }, t.n('lines', r.lines)) : h('span', { class: 'sm-rctext', translate: 'no' }, r.line.slice(4))));
+    box.append(h('div', { class: 'sm-cls', role: 'list', 'aria-label': t('rcFirst') },
+      [2, 3, 4, 5].map(function (k) {
+        var on = rd.cls === k ? '1' : '0';
+        return [h('span', { role: 'listitem', dataset: { on: on } }, codeChip(k + 'xx')), h('span', { dataset: { on: on } }, t('cls' + k))];
+      })));
+    var enh = h('p', { class: 'sm-enh' }, t('rcEnh') + ': ');
+    if (!rd.enhanced) enh.append(h('span', { class: 'sm-sub' }, t('rcNoEnh')));
+    else {
+      var e = rd.enhanced.split('.');
+      enh.append(b(rd.enhanced), ' = ', b(e[0]), ' ', t('cls' + e[0]).split(':')[0], ' · ', b(e[1]), ' ', t('subj' + e[1]),
+        ' · ', b(e[2]), ' ', t('det_' + e[1] + '_' + e[2]));
+    }
+    box.append(enh);
+    var act = r.code === '221' ? 'actClosed' : rd.subject === 5 ? 'actProto' : 'act' + rd.cls;
+    box.append(h('p', { class: 'sm-act' }, t(act)));
+    return box;
+  }
+
+  // ── envelope and letter ──
+  function renderEnvelope(c) {
+    var s = c.state, se = s.session;
+    var now = s.log.filter(function (r) { return r.n === c.n && c.n > 0; })[0];
+    function eline(label, value, opts) {
+      var o = opts || {};
+      return h('span', { class: 'sm-eline' + (o.changed ? ' sm-new' : ''), dataset: { refused: o.refused ? '1' : '0' } },
+        b(label), ' ', value);
+    }
+    // the last transaction's envelope stays readable after the dot (it went into the letter's queue entry)
+    var letter = se.letter;                         // the last queued letter, kept while a new transaction runs
+    var from = se.mailFrom || (letter ? letter.from : null);
+    var tos = se.mailFrom ? se.rcpts : letter ? letter.to : [];
+    var env = h('div', { class: 'sm-env' }, h('span', { class: 'sm-cap' }, t('envTitle')),
+      eline('MAIL FROM:', from ? data('<' + from + '>', 'sm-addr') : h('span', { class: 'sm-sub' }, t('envEmptyFrom')),
+        { changed: now && now.event === 'mail-ok' }));
+    if (!tos.length && !(se.refused || []).length) env.append(eline('RCPT TO:', h('span', { class: 'sm-sub' }, t('envEmptyTo'))));
+    tos.forEach(function (a) {
+      env.append(eline('RCPT TO:', data('<' + a + '>', 'sm-addr'), { changed: now && /^rcpt-(local|trusted|auth)$/.test(now.event) && a === se.rcpts[se.rcpts.length - 1] }));
+    });
+    (se.mailFrom ? se.refused || [] : []).forEach(function (x, i, all) {
+      env.append(eline('RCPT TO:', [data('<' + x.to + '>', 'sm-addr'), h('span', { class: 'sm-tagx' }, codeChip(x.code), ' ', t('refusedTag'))],
+        { refused: true, changed: now && /^rcpt-(defer|reject)$/.test(now.event) && i === all.length - 1 }));
+    });
+    var old = letter && (se.mailFrom || se.inData);   // a new transaction has started since that letter
+    var lt = h('div', { class: 'sm-letter' + (old ? ' sm-old' : '') }, h('span', { class: 'sm-cap' }, t(old ? 'letterPrev' : 'letterTitle')));
+    if (!letter) lt.append(h('span', { class: 'sm-eline sm-sub' }, h('span', { class: 'sm-word' }, se.inData ? '…' : t('letterNone'))));
+    else {
+      var fresh = now && now.event === 'queued';
+      lt.append(eline('From:', data('<' + letter.from + '>', ''), { changed: fresh }),
+        eline('To:', data('<' + letter.to[0] + '>', ''), { changed: fresh }),
+        eline('Subject:', h('span', { class: 'sm-word' }, t('mailSubject')), { changed: fresh }),
+        h('span', { class: 'sm-eline sm-sub' }, h('span', { class: 'sm-word' }, t('letterNote'))),
+        h('span', { class: 'sm-stamp' + (fresh ? ' sm-new' : '') }, '✓ ', t.parts('queuedAs', { id: data(letter.queuedId, '') })));
+    }
+    env.append(lt);
+    return h('section', { class: 'sm-box sm-msg' }, env);
+  }
+
+  // ── captions ──
+  var notice = null; // { key, vars, n, script }: a queued or refused command, shown until the step or script changes
+  function caption(c) {
+    if (notice && notice.n === c.n && notice.script === c.params.script) return t.parts(notice.key, notice.vars);
+    var s = c.state, p = c.params;
+    if (c.n === 0) return t.parts('cap_start', { c: b(SC.client.name), s: b(SC.server.name) });
+    var r = s.log[s.log.length - 1];
+    var last = r.reply ? r.reply[r.reply.length - 1] : '';
+    var vars = { cmd: b(r.client[0] || ''), line: b(last) };
+    switch (r.event) {
+      case 'greeting': vars.line = b(r.reply[0]); break;
+      case 'ehlo': vars.dash = b(r.reply[0].slice(0, 4)); vars.last = b(last.slice(0, 3) + '\u2423'); break;
+      case 'mail-ok': vars.from = b(SC.senders[p.sender]); break;
+      case 'rcpt-local': vars.dom = b(SC.ownDomains[0]); break;
+      case 'rcpt-trusted': vars.ip = b(SC.client.ip); vars.dom = b(SC.ownDomains[0]); break;
+      case 'queued': vars.line = b(last); break;
+    }
+    return rich('cap_' + r.event, vars);
+  }
+
+  // ── the command menu: queue the client's next command ──
+  // [token, command (data), argument (data), word (string key), wide]
+  var MENU = [
+    ['ehlo', 'EHLO'], ['helo', 'HELO'], ['data', 'DATA'], ['quit', 'QUIT'],
+    ['mail', 'MAIL FROM', null, null, true], ['dot', null, null, 'btnLetter', true],
+    ['rcpt', 'RCPT TO', '@lab.example', null, true], ['rcpt-x', 'RCPT TO', '@vani.example', null, true]
+  ];
+  function whyNot(c, tok) {
+    var s = c.state, idx = Math.max(0, c.n - 1);
+    if (c.n > 0 && s.session.closed) return 'whyClosed';
+    if (idx + 2 > L.maxSteps) return 'whyFull';
+    if (s.session.inData && tok !== 'dot') return 'whyInData';
+    if (!s.session.inData && tok === 'dot') return 'whyNotData';
+    return null;
+  }
+  var menuEl = document.querySelector('[data-sm-menu]');
+  var menuBtns = MENU.map(function (m) {
+    var btn = h('button', { type: 'button', class: 'sd-btn' + (m[4] ? ' sm-wide' : '') + (m[2] ? ' sm-two' : ''), 'aria-disabled': 'false',
+      onmousedown: function (e) { e.preventDefault(); },
+      onclick: function () { queue(m[0]); } },
+      m[1] ? h('span', { class: 'sm-cmd', translate: 'no' }, m[1]) : null,
+      m[2] ? h('span', { class: 'sm-arg', translate: 'no' }, m[2]) : null,
+      m[3] ? h('span', { class: 'sm-word' }, t(m[3])) : null);
+    menuEl.append(btn);
+    return btn;
+  });
+  function syncMenu(c) {
+    MENU.forEach(function (m, i) {
+      var why = whyNot(c, m[0]);
+      menuBtns[i].setAttribute('aria-disabled', why ? 'true' : 'false');
+      menuBtns[i].title = why ? t(why) : commandText(m[0], c.params);
+    });
+  }
+  function queue(tok) {
+    var c = { n: sim.n, state: sim.state, params: sim.params, steps: sim.steps };
+    var why = whyNot(c, tok);
+    if (why) {
+      notice = { key: 'refused', vars: { why: t(why) }, n: sim.n, script: sim.params.script };
+      sim.render();
+      return;
+    }
+    var idx = Math.max(0, sim.n - 1);
+    var script = L.scriptOf(L.parseScript(sim.params.script).slice(0, idx).concat([tok]));
+    notice = { key: sim.n === 0 ? 'queuedAfterConnect' : 'queued', vars: { cmd: b(tok === 'dot' ? t('btnLetter') : commandText(tok, sim.params)) }, n: sim.n, script: script };
+    sim.set({ script: script });
+  }
+
+  var sim = Simdeck.mount({
+    steps: L.steps,
+    defaults: L.defaults,
+    initial: L.initial,
+    step: L.step,
+
+    params: [
+      { key: 'sender', type: 'choice', label: t('sender'), options: [['own', t('senderOwn')], ['foreign', t('senderForeign')]] },
+      { key: 'clientTrusted', type: 'toggle', label: t('clientTrusted'), hint: t('clientTrustedHint') },
+      { key: 'relayPolicy', type: 'choice', label: t('relayPolicy'), options: [['defer', t('policyDefer')], ['reject', t('policyReject')]] }
+    ],
+
+    presets: [
+      { id: 'book-envelope-only', label: t('presetEnvelope'), hint: t('presetEnvelopeHint'),
+        params: { script: 'ehlo mail rcpt quit', sender: 'own', clientTrusted: false, relayPolicy: 'defer' } },
+      { id: 'book-relay-denied', label: t('presetRelay'), hint: t('presetRelayHint'),
+        params: { script: 'ehlo mail rcpt-x quit', sender: 'foreign', clientTrusted: false, relayPolicy: 'defer' } },
+      { id: 'full-message', label: t('presetFull'), hint: t('presetFullHint'),
+        params: { script: 'ehlo mail rcpt data dot quit', sender: 'own', clientTrusted: false, relayPolicy: 'defer' } },
+      { id: 'out-of-order', label: t('presetOrder'), hint: t('presetOrderHint'),
+        params: { script: 'ehlo rcpt', sender: 'own', clientTrusted: false, relayPolicy: 'defer' } },
+      { id: 'reject-not-defer', label: t('presetReject'), hint: t('presetRejectHint'),
+        params: { script: 'ehlo mail rcpt-x quit', sender: 'foreign', clientTrusted: false, relayPolicy: 'reject' } }
+    ],
+
+    legend: [
+      { shape: 'io', label: t('legLines') },
+      { shape: 'cls2', label: t('leg2') },
+      { shape: 'cls3', label: t('leg3') },
+      { shape: 'cls4', label: t('leg4') },
+      { shape: 'cls5', label: t('leg5') },
+      { shape: 'hl', label: t('legChanged') }
+    ],
+
+    render: function (c) {
+      var chart = renderChart(c);
+      var tr = renderTranscript(c);
+      c.stage.replaceChildren(h('div', { class: 'sm' }, chart, tr,
+        h('div', { class: 'sm-side' }, renderReply(c), renderEnvelope(c))));
+      chart.fit();
+      fitTranscript(tr);
+      syncMenu(c);
+    },
+
+    caption: caption
+  });
+
+  // The script is not a control, so the kit does not keep it in the address: keep it as ?cmds= (dots for spaces)
+  // while it differs from the preset's or the default one. A copied link then opens the same session.
+  (function () {
+    var q = new URLSearchParams(window.location.search);
+    var cmds = q.get('cmds');
+    if (cmds && !q.get('preset')) {
+      var step = parseInt(q.get('step'), 10) || 0;
+      sim.set({ script: L.scriptOf(L.parseScript(cmds.replace(/\./g, ' '))) });
+      sim.go(step);
+    }
+  })();
+  sim.on(function (c) {
+    var u = new URLSearchParams(window.location.search);
+    if (!c.preset && c.params.script !== DEFAULT_SCRIPT) u.set('cmds', c.params.script.replace(/ /g, '.'));
+    else u.delete('cmds');
+    var qs = u.toString();
+    try { window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash); } catch (e) { /* file:// */ }
+  });
+  window.addEventListener('resize', function () {
+    var tr = document.querySelector('[data-sim="smtp-dialogue"] .sm-tr');
+    if (tr) { sim.render(); }
+  });
+})();
+</script>
+</body>
+</html>
