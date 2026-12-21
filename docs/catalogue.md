@@ -327,7 +327,7 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 
 <!-- status:begin (tools/catalogue/status.py) -->
 
-**Status, 2026-12-21** (the Status column after each ID; `python3 tools/catalogue/status.py` rewrites it): **449 of 498 entries are live**, 28 w3, 10 w3 · queued, 5 not adopted, 3 w3 · held, 2 w1 · held, 1 w3 · building.
+**Status, 2026-12-21** (the Status column after each ID; `python3 tools/catalogue/status.py` rewrites it): **451 of 498 entries are live**, 28 w3, 8 w3 · queued, 5 not adopted, 3 w3 · held, 2 w1 · held, 1 w3 · building.
 
 | Area | Entries | Live | To build (wave) |
 |---|---|---:|---|
@@ -342,10 +342,10 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 | §4.4 Linux | 55 | 55 | – |
 | §4.5.1 Active Directory | 21 | 21 | – |
 | §4.5.2 Group Policy | 9 | 9 | – |
-| §4.5.3 DNS on Windows Server | 7 | 6 | 1 w3 · building |
+| §4.5.3 DNS on Windows Server | 7 | 7 | – |
 | §4.5.4 DHCP on Windows Server | 6 | 6 | – |
-| §4.5.5 IPAM | 5 | 4 | 1 w3 · queued |
-| §4.5.6 WSUS and updates | 7 | 5 | 2 w3 · queued |
+| §4.5.5 IPAM | 5 | 5 | – |
+| §4.5.6 WSUS and updates | 7 | 5 | 1 w3 · building, 1 w3 · queued |
 | §4.5.7 Files, identity and the rest | 18 | 18 | – |
 | §4.6 Storage, backup and disaster recovery | 24 | 22 | 2 w3 |
 | §4.7 High availability and distributed systems | 13 | 8 | 5 w3 |
@@ -667,7 +667,7 @@ instead of repeating them.
 | `win-dns-client-order` | live | How a Windows client resolves a name | hosts file, cache, DNS with suffix search, then LLMNR/NetBIOS; why a short name goes wrong | resolve short and full names with different settings | step | S | P2 | WIN1 |  |  |
 | `win-dns-dynamic-update` | live | Secure dynamic updates | clients register their own records; record ownership and why a renamed machine can't update | join, rename, move machines | step | S | P2 | WIN1 | → §5.21 |  |
 | `win-dns-scavenging` | live | Aging and scavenging | timestamps, no-refresh and refresh intervals, which stale records disappear and when | run months of client activity, enable scavenging | step | S | P1 | WIN2 | → §5.21 |  |
-| `win-dns-policies` | w3 · building | DNS policies and zone scopes | split-horizon answers by client subnet | query from inside and outside | step | S | P3 | WIN2 |  |  |
+| `win-dns-policies` | live | DNS policies and zone scopes | split-horizon answers by client subnet | query from inside and outside | step | S | P3 | WIN2 |  |  |
 
 #### 4.5.4 DHCP on Windows Server
 
@@ -688,7 +688,7 @@ instead of repeating them.
 | `win-ipam-discovery` | live | IPAM discovery and provisioning | IPAM finds DHCP, DNS and DC servers and gets access through GPO | add servers, provision access, see what IPAM sees | step | S | P3 | WIN2 |  |  |
 | `win-ipam-utilisation` | live | Utilisation and thresholds | scope fill across servers, alerts before a range runs out | let leases grow over a term | expl | S | P2 | WIN2 |  |  |
 | `win-ipam-audit` | live | Who had this IP at 14:32? | correlating leases and logon events to find a machine and a user | answer an incident question from the audit trail | step | S | P2 | WIN2, SEC |  |  |
-| `win-ipam-reconcile` | w3 · queued | IPAM vs reality | records drift from the DHCP and DNS servers; stale reservations, overlapping ranges | make changes outside IPAM, reconcile | step | S | P3 | WIN2 |  |  |
+| `win-ipam-reconcile` | live | IPAM vs reality | records drift from the DHCP and DNS servers; stale reservations, overlapping ranges | make changes outside IPAM, reconcile | step | S | P3 | WIN2 |  |  |
 
 #### 4.5.6 WSUS and updates
 
@@ -698,7 +698,7 @@ instead of repeating them.
 | `win-wsus-groups` | live | Computer groups and approvals | approve per group, deadlines; server-side vs client-side targeting by GPO | approve for test, then production | step | S | P2 | WIN1 | → §5.22 |  |
 | `win-wsus-client-cycle` | live | The client update cycle | detect, download, install, reboot; scan interval, deadlines, active hours | run days of client time with different settings | step | S | P2 | WIN1 |  |  |
 | `win-wsus-cloned-id` | live | Clients that never report | cloned images share one SusClientId, so many machines show as one | deploy clones, check reporting, fix the id | step | S | P2 | WIN2 |  |  |
-| `win-wsus-supersedence` | w3 · queued | Superseded updates and cleanup | superseded updates pile up; declining and cleanup keep WSUS alive | run a year of releases with and without cleanup | step | S | P3 | WIN2 |  |  |
+| `win-wsus-supersedence` | w3 · building | Superseded updates and cleanup | superseded updates pile up; declining and cleanup keep WSUS alive | run a year of releases with and without cleanup | step | S | P3 | WIN2 |  |  |
 | `win-wsus-delivery` | w3 · queued | Delivering updates over a WAN | express vs full files, BITS, delivery optimization peers at a branch | update a branch over a slow link | expl | S | P3 | WIN2 |  |  |
 | `win-update-rings` | live in `win-wsus-groups` | Update rings | approval rings and deferrals; a bad patch stopped at ring 1 | release patches through rings | step | S | P2 | WIN2 | → §5.22 |  |
 
