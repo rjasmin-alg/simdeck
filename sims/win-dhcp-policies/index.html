@@ -1,0 +1,496 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- win-dhcp-policies: DHCP policies on a Windows DHCP server. Clients (phones, laptops, a guest, a printer) arrive one
+     per step; every policy is evaluated in processing order, the first matching policy with an IP range gives the
+     address (a full range gives none), and every matching policy adds its options.
+     Kit view K4 (rule table, kit/ruletable.js) for the policies, K1 (message sequence chart, kit/sequence.js) for the
+     client's exchange. Model: sim.js; rules: SPEC.md; words: strings.js. -->
+<html lang="hr" data-sim="win-dhcp-policies">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DHCP pravila: adrese i opcije po klasi ili MAC adresi · simdeck</title>
+<meta name="description" content="Telefoni, prijenosnici i gost traže adresu: pravila po klasi ili MAC adresi daju raspon i opcije, a pun raspon znači da nema adrese.">
+<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/kit.js"></script>
+<script src="../../kit/ruletable.js"></script>
+<script src="../../kit/sequence.js"></script>
+<script src="../../kit/glossary.js"></script>
+
+<!-- #simdeck-meta placeholder. sims/<id>/sim.json is the source (docs/site-structure.md §2); the build replaces this
+     block with one generated from it, and new-sim.sh and the admin write it from sim.json. Unbuilt, the kit takes the
+     header title and subtitle (title, concept) from here, and warns when id, class or steps differ from the page. -->
+<script type="application/json" id="simdeck-meta">
+{
+  "id": "win-dhcp-policies",
+  "title": {
+    "hr": "DHCP pravila: adrese i opcije po klasi ili MAC adresi",
+    "en": "DHCP policies: addresses and options by class or MAC"
+  },
+  "concept": {
+    "hr": "Prvo pravilo s rasponom daje adresu, opcije svih pravila se zbrajaju",
+    "en": "The first matching policy with a range gives the address; options add up"
+  },
+  "summary": {
+    "hr": "Telefoni, prijenosnici i gost traže adresu: pravila po klasi ili MAC adresi daju raspon i opcije, a pun raspon znači da nema adrese.",
+    "en": "Phones, laptops and a guest ask for an address: policies by class or MAC address give ranges and options, and a full range means no address."
+  },
+  "tags": [
+    "dhcp"
+  ],
+  "class": "stepper",
+  "steps": 5
+}
+</script>
+<!-- Contract exceptions: [{"rule": "<rule id>", "why": "<reason>"}]. Empty means the page follows every rule. -->
+<script type="application/json" id="simdeck-exceptions">[]</script>
+
+<style>
+/* Page CSS: every selector starts with [data-sim="win-dhcp-policies"]; colours only from kit tokens.
+   Layout: the policy table (K4) on top; under it the client's exchange (K1) and its options on the left, the clients
+   in order of arrival on the right. */
+[data-sim="win-dhcp-policies"] .wp {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1.2cqh 1cqw;
+  height: 100%;
+  padding: 1.2cqh 1cqw;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+/* panel: presets in two columns; the phone and laptop counts side by side, the other controls across both */
+[data-sim="win-dhcp-policies"] .sd-presets { grid-template-columns: 1fr 1fr; }
+[data-sim="win-dhcp-policies"] [data-sd-controls] > .sd-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem 0.8rem; align-items: end; }
+[data-sim="win-dhcp-policies"] [data-sd-controls] > .sd-group > :not(.sd-ctl),
+[data-sim="win-dhcp-policies"] [data-sd-controls] .sd-ctl:not([data-key="phones"]):not([data-key="laptops"]) { grid-column: 1 / -1; }
+/* Workaround: kit.css gives .sd-ctl display: flex, which beats the hidden attribute a param's visible() sets
+   (as in win-dhcp-scope-options; shared request in NOTES.md). */
+[data-sim="win-dhcp-policies"] .sd-ctl[hidden] { display: none; }
+[data-sim="win-dhcp-policies"] .wp-bottom { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 1cqw; min-height: 0; }
+[data-sim="win-dhcp-policies"] .wp-col { display: flex; flex-direction: column; gap: 1.2cqh; min-width: 0; min-height: 0; }
+[data-sim="win-dhcp-policies"] .wp-col > .sd-seq { flex: 1 1 auto; min-height: 0; }
+[data-sim="win-dhcp-policies"] [translate="no"] { font-family: var(--mono); }
+[data-sim="win-dhcp-policies"] h2 { margin: 0 0 0.2rem; font-size: 1em; font-weight: 700; }
+[data-sim="win-dhcp-policies"] .wp-box { border: var(--line-w) solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 0.35rem 0.6rem 0.45rem; min-width: 0; }
+[data-sim="win-dhcp-policies"] .wp-muted { color: var(--muted); }
+[data-sim="win-dhcp-policies"] .wp-sm { font-size: var(--fs-sm); }
+
+/* the policy table (K4): compact rows */
+[data-sim="win-dhcp-policies"] .wp .sd-rt { padding: 0.35rem 0.6rem 0.45rem; }
+[data-sim="win-dhcp-policies"] .wp .sd-rt-title { margin-bottom: 0.2rem; }
+[data-sim="win-dhcp-policies"] .wp .sd-rt-table td { padding-top: 0.12rem; padding-bottom: 0.12rem; }
+[data-sim="win-dhcp-policies"] .wp .sd-rt-act { white-space: normal; }
+[data-sim="win-dhcp-policies"] .wp-cond { display: inline-block; white-space: nowrap; margin-right: 0.6rem; }
+/* what the client sends goes beside the "–" of a row it does not match, not under it */
+[data-sim="win-dhcp-policies"] .wp .sd-rt-mark .sd-rt-tag { display: inline-block; margin: 0 0 0 0.4rem; }
+[data-sim="win-dhcp-policies"] .wp-used { margin-left: 0.4rem; font-size: var(--fs-sm); color: var(--muted); }
+[data-sim="win-dhcp-policies"] .wp-used[data-full] { color: var(--danger); font-weight: 700; }
+[data-sim="win-dhcp-policies"] .wp-optline { display: block; white-space: nowrap; }
+
+/* chips: a policy's name (its range colour and glyph), an address (filled with its range's colour), a level */
+[data-sim="win-dhcp-policies"] .wp-pol { display: inline-flex; align-items: baseline; gap: 0.25rem; padding: 0 0.35rem; border: var(--line-w) solid var(--sw, var(--ink)); border-radius: 1rem; font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
+[data-sim="win-dhcp-policies"] .wp-glyph { color: var(--sw, var(--ink)); }
+[data-sim="win-dhcp-policies"] .wp-addr { display: inline-flex; align-items: baseline; gap: 0.3rem; padding: 0 0.4rem; border: var(--line-w) solid var(--sw); border-radius: var(--radius-sm); font-weight: 700; white-space: nowrap; }
+[data-sim="win-dhcp-policies"] .wp-addr[data-none] { border-style: dashed; border-color: var(--danger); color: var(--danger); }
+[data-sim="win-dhcp-policies"] .wp-lvl { display: inline-flex; align-items: baseline; gap: 0.25rem; padding: 0 0.4rem; border: var(--line-w) solid var(--sw, var(--ink)); border-radius: 1rem; font-weight: 700; white-space: nowrap; }
+[data-sim="win-dhcp-policies"] .wp-lvl[data-k="policy"] { border-width: 0.18rem; }
+
+/* the exchange (K1) */
+[data-sim="win-dhcp-policies"] .wp .sd-seq { --sd-seq-row: 2.1rem; }
+[data-sim="win-dhcp-policies"] .sd-seq-fields { padding: 0 0.2rem; background: var(--bg); }
+
+/* the options of the client just served */
+[data-sim="win-dhcp-policies"] .wp-opts table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+[data-sim="win-dhcp-policies"] .wp-opts th { text-align: left; font-size: var(--fs-sm); color: var(--muted); font-weight: 400; padding: 0 0.4rem 0.1rem; border-bottom: var(--line-w) solid var(--line); white-space: nowrap; }
+[data-sim="win-dhcp-policies"] .wp-opts td { padding: 0.08rem 0.4rem; border-bottom: var(--line-w) solid var(--line); background: var(--bg); vertical-align: top; }
+[data-sim="win-dhcp-policies"] .wp-val { font-weight: 700; white-space: nowrap; }
+[data-sim="win-dhcp-policies"] .wp-none { color: var(--muted); font-style: italic; font-weight: 400; }
+[data-sim="win-dhcp-policies"] .wp-struck { color: var(--muted); font-weight: 400; text-decoration: line-through; text-decoration-thickness: 0.12em; white-space: nowrap; margin-left: 0.5rem; font-size: var(--fs-sm); }
+[data-sim="win-dhcp-policies"] .wp-opts td.wp-pol-src { white-space: nowrap; }
+/* no offer: what it would have got, struck through and muted */
+[data-sim="win-dhcp-policies"] .wp-nooffer h2 { color: var(--danger); }
+[data-sim="win-dhcp-policies"] .wp-nooffer tbody td { color: var(--muted); text-decoration: line-through; border-style: dashed; }
+
+/* clients in order of arrival */
+[data-sim="win-dhcp-policies"] .wp-list { overflow: hidden; }
+[data-sim="win-dhcp-policies"] .wp-clients { display: grid; grid-template-columns: auto auto auto auto minmax(0, 1fr); gap: 0.1rem 0.45rem; align-items: center; font-size: var(--fs-sm); margin: 0; padding: 0; list-style: none; }
+[data-sim="win-dhcp-policies"] .wp-clients > li { display: contents; }
+[data-sim="win-dhcp-policies"] .wp-clients > li > * { padding: 0; line-height: 1.15; white-space: nowrap; }
+[data-sim="win-dhcp-policies"] .wp-clients > li[data-wait] > * { color: var(--muted); }
+[data-sim="win-dhcp-policies"] .wp-clients > li[data-now] > * { background: var(--hl); color: var(--on-hl); }
+[data-sim="win-dhcp-policies"] .wp-clients > li[data-now] .wp-addr { border-color: var(--on-hl); }
+[data-sim="win-dhcp-policies"] .wp-clients > li[data-now] .wp-cls { border-color: var(--on-hl); }
+[data-sim="win-dhcp-policies"] .wp-clients > li[data-now] > :first-child { box-shadow: -0.3rem 0 0 var(--hl); font-weight: 700; }
+[data-sim="win-dhcp-policies"] .wp-clients > li[data-now] > :last-child { box-shadow: 0.3rem 0 0 var(--hl); }
+[data-sim="win-dhcp-policies"] .wp-cls { display: inline-block; padding: 0 0.3rem; margin-right: 0.25rem; border: var(--line-w) solid var(--line); border-radius: var(--radius-sm); }
+[data-sim="win-dhcp-policies"] .wp-cls b { font-weight: 400; color: inherit; opacity: 0.8; margin-right: 0.2rem; }
+
+/* legend swatches of this page: an address chip of a policy range, of the general range, and none */
+[data-sim="win-dhcp-policies"] .sd-swatch[data-shape="wp-range"] { border: 0.15em solid var(--c2); background: var(--bg); border-radius: 0.15em; }
+[data-sim="win-dhcp-policies"] .sd-swatch[data-shape="wp-general"] { border: 0.15em solid var(--c1); background: var(--bg); border-radius: 0.15em; }
+[data-sim="win-dhcp-policies"] .sd-swatch[data-shape="wp-none"] { position: relative; border: 0.15em dashed var(--danger); background: var(--bg); border-radius: 0.15em; }
+[data-sim="win-dhcp-policies"] .sd-swatch[data-shape="wp-none"]::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.75em; font-weight: 700; color: var(--danger); }
+
+/* Phone and portrait: one column, the stage grows with its content; the tables scroll inside their boxes. */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  [data-sim="win-dhcp-policies"] .sd-presets { grid-template-columns: 1fr; }
+  [data-sim="win-dhcp-policies"] .sd-stage { height: auto; container-type: inline-size; }
+  [data-sim="win-dhcp-policies"] .wp { height: auto; grid-template-rows: none; padding: 0.4rem; gap: 0.7rem; }
+  [data-sim="win-dhcp-policies"] .wp-bottom { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
+  [data-sim="win-dhcp-policies"] .wp-col { gap: 0.7rem; }
+  [data-sim="win-dhcp-policies"] .wp .sd-seq { --sd-seq-row: 3.4rem; }
+  [data-sim="win-dhcp-policies"] .wp .sd-seq-fields { display: none; }
+  [data-sim="win-dhcp-policies"] .wp-opts, [data-sim="win-dhcp-policies"] .wp-list { overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+<!-- Text in the page comes from strings.js: [data-t] text, [data-t-html] markup, [data-t-label] aria-label. The kit fills
+     the title and subtitle (from #simdeck-meta), the back link, the "Ideja" summary and its own controls. -->
+<div class="sd-page">
+  <header class="sd-header">
+    <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
+    <div class="sd-titles">
+      <h1 class="sd-title">DHCP pravila: adrese i opcije po klasi ili MAC adresi</h1>
+      <p class="sd-subtitle"></p>
+    </div>
+    <ul class="sd-legend" data-sd-legend></ul>
+    <div class="sd-tools" data-sd-tools></div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-stagecol">
+      <section class="sd-stage" data-sd-stage data-t-label="stage"></section>
+      <p class="sd-caption" data-sd-caption aria-live="polite"></p>
+    </div>
+    <aside class="sd-panel">
+      <div data-sd-presets></div>
+      <div data-sd-controls></div>
+      <details class="sd-explain">
+        <summary></summary>
+        <div data-t-html="explain"></div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="sd-bar" data-sd-transport></footer>
+</div>
+
+<script src="strings.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.SimLogic;
+  var h = Simdeck.h;
+  var t = Simdeck.useStrings(window.SimStrings);
+
+  var PRESET_KEY = { 'phones-by-vendor': 'presetPhones', 'two-policies-order': 'presetTwo', 'range-full': 'presetFull',
+    guests: 'presetGuests', 'no-match': 'presetNoMatch' };
+  /** Each policy's colour and glyph (its range's address chips share them); the general range is c1 ●. */
+  var POL = { Phones: { c: '2', g: '■' }, PhoneMACs: { c: '5', g: '◆' }, Guests: { c: '3', g: '▲' } };
+  var GENERAL = { c: '1', g: '●' };
+  /** Option levels: colour and glyph of the "from" chip. */
+  var LEVEL = { server: { c: '8', g: '□' }, serverPolicy: { c: '6', g: '◇' }, scope: { c: '1', g: '○' }, reservation: { c: '7', g: '◎' } };
+  var FIELD_KEY = { vendorClass: 'fieldVendor', userClass: 'fieldUser', mac: 'fieldMac', clientId: 'fieldClientId', fqdn: 'fieldFqdn', relayAgent: 'fieldRelay' };
+
+  /** Data (addresses, codes, MACs, class values, policy names) is not language: the word check skips translate="no". */
+  function data(text, cls) { return h('span', { translate: 'no', class: cls || null }, String(text)); }
+  /** Parts of a string with *English term* turned into <em lang="en"> (the Croatian term rule). */
+  function rich(key, vars) {
+    var out = [];
+    t.parts(key, vars).forEach(function (p) {
+      var s = typeof p === 'string' ? p : p.nodeType === 3 ? p.textContent : null;
+      if (s === null) { out.push(p); return; }
+      s.split(/\*([^*]+)\*/).forEach(function (bit, i) { if (bit) out.push(i % 2 ? h('em', { lang: 'en' }, bit) : bit); });
+    });
+    return out;
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function nameOf(cl) { return t('nm_' + cl.kind, { n: cl.n }); }
+  function octet(a) { return Number(String(a).split('.')[3]); }
+  function shortRange(r) { return '.' + octet(r[0]) + '–.' + octet(r[1]); }
+  /** "A", "A i B", "A, B i C" from nodes. */
+  function joined(items) {
+    var out = [];
+    items.forEach(function (it, i) { if (i) out.push(i === items.length - 1 ? t('and') : t('listSep')); out.push(it); });
+    return h('span', null, out);
+  }
+  /** A policy by name, the scope's first (a server policy of the same name is found only when the scope has none). */
+  function policyOf(s, name) { return s.scope.policies.concat(s.serverPolicies).filter(function (x) { return x.name === name; })[0]; }
+  function polStyle(name) { return POL[name] || { c: '4', g: '◇' }; }
+  function polChip(name) {
+    var st = polStyle(name);
+    return h('span', { class: 'wp-pol', dataset: { c: st.c } }, h('span', { class: 'wp-glyph', 'aria-hidden': 'true' }, st.g), data(name));
+  }
+  /** The scope range outside every policy range, as ".10–.179, .205–.229". */
+  function generalRanges(s) {
+    var lo = octet(s.scope.range[0]), hi = octet(s.scope.range[1]), out = [], start = null;
+    var inPol = function (o) { return s.scope.policies.some(function (p) { return p.range && o >= octet(p.range[0]) && o <= octet(p.range[1]); }); };
+    for (var o = lo; o <= hi + 1; o++) {
+      var free = o <= hi && !inPol(o);
+      if (free && start === null) start = o;
+      if (!free && start !== null) { out.push('.' + start + '–.' + (o - 1)); start = null; }
+    }
+    return out.join(', ');
+  }
+  function leaseText(v) { return v % L.DAY === 0 ? t.n('days', v / L.DAY) : t('hours', { n: v / L.HOUR }); }
+  function valueNode(code, v) {
+    if (v === null) return h('span', { class: 'wp-none' }, t('notSent'));
+    return code === '051' ? h('span', null, leaseText(v)) : data(v);
+  }
+  function addrChip(ip, by) {
+    if (!ip) return h('span', { class: 'wp-addr', dataset: { none: 'true' } }, '✕ ', t('noAddress'));
+    var st = by === 'general' ? GENERAL : polStyle(by);
+    return h('span', { class: 'wp-addr', dataset: { c: st.c } }, h('span', { class: 'wp-glyph', 'aria-hidden': 'true' }, st.g), data(ip));
+  }
+  function current(s) { return s.cur >= 0 ? { cl: s.clients[s.cur], r: s.result[s.cur] } : null; }
+
+  // ── the policy table (K4) ──
+  function condNode(cd, struck) {
+    var vals = cd.values.join(', ');
+    return h('span', { class: 'wp-cond' }, h('span', null, t(FIELD_KEY[cd.field])), ' ', data(cd.op === 'NE' ? '≠' : '='), ' ', data(vals));
+  }
+  function optsNode(pol) {
+    var codes = Object.keys(pol.options).sort();
+    if (!codes.length) return h('span', { class: 'wp-none' }, '–');
+    return codes.map(function (code) { return h('span', { class: 'wp-optline' }, data(code), ' ', valueNode(code, pol.options[code])); });
+  }
+  function sendsOf(cl, field) {
+    var v = cl[field];
+    return v == null ? t('sendsNothing') : t.parts('sends', { v: data(v) });
+  }
+  function policyTable(c) {
+    var s = c.state, now = current(s);
+    var all = s.scope.policies.map(function (p) { return { pol: p, level: 'scope' }; })
+      .concat(s.serverPolicies.slice().sort(function (a, b) { return a.order - b.order; }).map(function (p) { return { pol: p, level: 'server' }; }));
+    var rows = all.map(function (x) {
+      var p = x.pol, used = 0, size = 0;
+      if (p.range) {
+        size = L.sizeOf(p.range);
+        used = s.leases.filter(function (l) { return L.inRange(l.ip, p.range); }).length;
+      }
+      var row = {
+        no: p.order,
+        tags: [polChip(p.name)].concat(x.level === 'server' ? [{ k: 'muted', text: t('serverLevel') }] : []),
+        cells: {
+          cond: p.conditions.map(function (cd) { return condNode(cd); }),
+          logic: h('span', null, t('logic' + p.logic)),
+          range: p.range ? h('span', null, data(shortRange(p.range)),
+            h('span', { class: 'wp-used', dataset: used >= size ? { full: 'true' } : {} }, used >= size ? t('full') : t('used', { used: used, size: size })))
+            : h('span', { class: 'wp-none' }, t('noRange'))
+        },
+        action: h('span', null, optsNode(p)),
+        hit: null
+      };
+      if (now) {
+        var ev = now.r.rows.filter(function (e) { return e.name === p.name && e.level === x.level; })[0];
+        if (!ev.hit) {
+          row.hit = false;
+          row.miss = ['cond'];
+          row.note = ev.failed.map(function (i) { return { k: 'muted', text: h('span', null, sendsOf(now.cl, p.conditions[i].field)) }; });
+        } else if (x.level === 'scope' && now.r.by === p.name) row.hit = true;
+        else row.mark = 'hit';
+      }
+      return row;
+    });
+    var table = Simdeck.ruleTable({
+      dir: c.dir,
+      mode: 'deny',                 // every row is read; the one matching row given hit: true (the address) wins
+      title: h('span', null, rich('rtTitle', { subnet: data(s.scope.subnet) })),
+      columns: [{ key: 'cond', label: t('colCond') }, { key: 'logic', label: t('colLogic') }, { key: 'range', label: t('colRange') }],
+      actionLabel: t('colOptions'),
+      markLabel: now ? h('span', null, nameOf(now.cl)) : t('markIdle'),
+      rows: rows,
+      implicit: { text: h('span', null, t.parts('implicit', { ranges: data(generalRanges(s)) })) },
+      at: now ? 'all' : -1,
+      done: !!now,
+      outcome: function () {
+        var r = now.r;
+        if (r.ip) return Simdeck.ruleTable.verdict(true, r.ip);
+        return Simdeck.ruleTable.verdict(false, t(r.reason === 'poolFull' ? 'outPoolFull' : 'outFull'));
+      },
+      words: { hit: t('wHit'), skip: t('wSkip') },
+      changed: false
+    });
+    // "changed": the mark cells of the rows that matched the client just served
+    if (now && c.n > 0) {
+      var trs = table.querySelectorAll('tbody tr');
+      now.r.rows.forEach(function (e, i) { if (e.hit && trs[i]) trs[i].querySelector('.sd-rt-mark').classList.add('sd-changed'); });
+      if (now.r.by === 'general' && trs[rows.length]) trs[rows.length].querySelector('.sd-rt-mark').classList.add('sd-changed');
+    }
+    return table;
+  }
+
+  // ── the exchange (K1) ──
+  /** What the DISCOVER carries besides the MAC address (which is on the client's card). */
+  function fieldsOf(cl) {
+    var f = [];
+    if (cl.vendorClass) f.push('60 ' + cl.vendorClass);
+    if (cl.userClass) f.push('77 ' + cl.userClass);
+    return f.join(' · ') || null;
+  }
+  function chart(c) {
+    var s = c.state, now = current(s);
+    var rows = [];
+    if (now) {
+      var r = now.r;
+      rows.push({ from: 'C', to: 'S', label: 'DHCPDISCOVER', c: 1, fields: fieldsOf(now.cl), changed: true });
+      if (r.ip) {
+        rows.push({ from: 'S', to: 'C', label: 'DHCPOFFER', c: 2, fields: r.ip, changed: true });
+      } else {
+        rows.push({ kind: 'note', lane: 'S', k: 'fill', changed: true,
+          text: h('span', null, t(r.reason === 'poolFull' ? 'noteNoPool' : 'noteNoOffer')) });
+      }
+    }
+    var el = Simdeck.sequence({
+      dir: c.dir,
+      lanes: [
+        { id: 'C', mark: null, c: '1', shape: 'square', name: now ? h('span', null, nameOf(now.cl)) : h('span', null, t('markIdle')),
+          tags: now ? data(now.cl.mac, 'wp-sm') : null },
+        { id: 'S', mark: null, c: '2', name: data('DHCP1') }
+      ],
+      rows: rows,
+      empty: t('chartEmpty'),
+      earlier: function (n) { return t.n('earlier', n); }
+    });
+    return el;
+  }
+
+  // ── the options of the client just served ──
+  function levelChip(o) {
+    if (o.level === 'scopePolicy') return h('span', { class: 'wp-lvl', dataset: { c: polStyle(o.policy).c, k: 'policy' } },
+      h('span', { class: 'wp-glyph', 'aria-hidden': 'true' }, polStyle(o.policy).g), h('span', null, t('lvl_scopePolicy')), ' ', data(o.policy));
+    if (o.level === 'serverPolicy') return h('span', { class: 'wp-lvl', dataset: { c: LEVEL.serverPolicy.c, k: 'policy' } },
+      h('span', { class: 'wp-glyph', 'aria-hidden': 'true' }, LEVEL.serverPolicy.g), h('span', null, t('lvl_serverPolicy')), ' ', data(o.policy));
+    var st = LEVEL[o.level];
+    return h('span', { class: 'wp-lvl', dataset: { c: st.c } }, h('span', { class: 'wp-glyph', 'aria-hidden': 'true' }, st.g), h('span', null, rich('lvl_' + o.level)));
+  }
+  function optionsBox(c) {
+    var s = c.state, now = current(s);
+    var head = h('tr', null, h('th', null, t('colOpt')), h('th', null, t('colValue')), h('th', null, t('colFrom')));
+    var rows = L.CODES.map(function (code) {
+      var o = now ? now.r.options.filter(function (x) { return x.code === code; })[0] : null;
+      var fromPolicy = o && (o.level === 'scopePolicy' || o.level === 'serverPolicy');
+      return h('tr', null,
+        h('td', null, data(code), ' ', h('span', null, t('opt' + code))),
+        h('td', { class: 'wp-val' + (fromPolicy && c.n > 0 && now.r.ip ? ' sd-changed' : '') }, o ? valueNode(code, o.value) : h('span', { class: 'wp-none' }, '–'),
+          o ? o.overridden.map(function (x) { return h('span', { class: 'wp-struck' }, valueNode(code, x.value)); }) : null),
+        h('td', { class: 'wp-pol-src' }, o && o.level ? levelChip(o) : null));
+    });
+    return h('section', { class: 'wp-box wp-opts' + (now && !now.r.ip ? ' wp-nooffer' : '') },
+      h('h2', null, !now ? t('optIdle') : now.r.ip ? t('optTitle', { name: nameOf(now.cl) }) : t('optNone', { name: nameOf(now.cl) })),
+      h('table', null, h('thead', null, head), h('tbody', null, rows)));
+  }
+
+  // ── the clients in order of arrival ──
+  function clientList(c) {
+    var s = c.state;
+    var items = s.clients.map(function (cl, i) {
+      var r = s.result[i];
+      var cls = [];
+      if (cl.vendorClass) cls.push(h('span', { class: 'wp-cls' }, h('b', { translate: 'no' }, '60'), data(cl.vendorClass)));
+      if (cl.userClass) cls.push(h('span', { class: 'wp-cls' }, h('b', { translate: 'no' }, '77'), data(cl.userClass)));
+      if (!cls.length) cls.push(h('span', { class: 'wp-muted' }, t('noClass')));
+      var attrs = {};
+      if (!r) attrs.wait = 'true';
+      if (i === s.cur && c.n > 0) attrs.now = 'true';
+      return h('li', { dataset: attrs },
+        h('span', null, nameOf(cl)),
+        data(cl.mac),
+        h('span', null, cls),
+        r ? addrChip(r.ip, r.by) : h('span', null, t('waiting')),
+        h('span', null, r && r.ip ? leaseText(r.lease) : ''));
+    });
+    return h('section', { class: 'wp-box wp-list' }, h('h2', null, t('listTitle')), h('ul', { class: 'wp-clients' }, items));
+  }
+
+  // ── caption ──
+  function caption(c) {
+    var s = c.state;
+    if (!s.clients.length) return [t('capEmpty')];
+    if (s.cur < 0) return t.n('capStart', s.clients.length);
+    var cl = s.clients[s.cur], r = s.result[s.cur], name = cap(nameOf(cl));
+    var macPolicy = s.scope.policies.concat(s.serverPolicies).some(function (p) { return p.conditions.some(function (cd) { return cd.field === 'mac'; }); });
+    var sends = [];
+    if (cl.vendorClass) sends.push(h('span', null, rich('sendVendor', { v: data(cl.vendorClass) })));
+    if (cl.userClass) sends.push(h('span', null, rich('sendUser', { v: data(cl.userClass) })));
+    if (!sends.length) sends.push(h('span', null, t.parts('sendOnlyMac', { v: data(cl.mac) })));
+    else if (macPolicy) sends.push(h('span', null, t.parts('sendMac', { v: data(cl.mac) })));
+    var out = t.parts('capSends', { name: name, sends: joined(sends) });
+    out.push(' ');
+    var refs = r.matched.map(function (n) { return h('span', null, t.parts('polRef', { order: String(policyOf(s, n).order), pol: data(n) })); });
+    out = out.concat(t.parts(refs.length === 0 ? 'capMatch0' : refs.length === 1 ? 'capMatch1' : 'capMatchN', { list: joined(refs) }));
+    if (!r.ip) {
+      if (r.reason === 'rangeFull') out = out.concat(t.parts('capFull', { name: name, pol: data(r.by), free: h('b', null, t.n('freeN', s.free.general)) }));
+      else out = out.concat(t.parts('capPoolFull', { name: nameOf(cl) }));
+      return out;
+    }
+    if (r.by === 'general') out = out.concat(t.parts(refs.length > 1 ? 'capAddrNoRange' : refs.length ? 'capAddrNoRange1' : 'capAddrGeneral', { ip: h('b', { translate: 'no' }, r.ip) }));
+    else out = out.concat(t.parts('capAddrPolicy', { ip: h('b', { translate: 'no' }, r.ip), range: data(shortRange(policyOf(s, r.by).range)) }));
+    var fromPol = r.options.filter(function (o) { return o.level === 'scopePolicy' || o.level === 'serverPolicy'; });
+    if (fromPol.length) {
+      out.push(' ');
+      out = out.concat(t.parts('capOpts', { list: joined(fromPol.map(function (o) {
+        return h('span', null, t.parts('optItem', { code: data(o.code), v: valueNode(o.code, o.value), pol: data(o.policy) }));
+      })) }));
+      fromPol.forEach(function (o) {
+        var other = o.overridden.filter(function (x) { return x.level === o.level; })[0];
+        if (!other) return;
+        out.push(' ');
+        out = out.concat(t.parts('capOrder', { code: data(o.code), a: data(o.policy), b: data(other.policy), win: data(o.policy) }));
+      });
+    } else if (!r.matched.length) {
+      out.push(' ');
+      out = out.concat(rich('capOnlyScope'));
+    }
+    return out;
+  }
+
+  Simdeck.mount({
+    steps: L.steps,
+    defaults: L.defaults,
+    initial: L.initial,
+    step: L.step,
+
+    params: [
+      { key: 'phonesPolicy', type: 'toggle', label: t('phonesPolicy') },
+      { key: 'macPolicy', type: 'toggle', label: t('macPolicy') },
+      { key: 'guestPolicy', type: 'toggle', label: t('guestPolicy') },
+      { key: 'swapOrder', type: 'toggle', label: t('swapOrder'), visible: function (p) { return p.phonesPolicy && p.macPolicy; } },
+      { key: 'phones', type: 'range', label: t('phones'), min: 0, max: 8, resets: true },
+      { key: 'laptops', type: 'range', label: t('laptops'), min: 0, max: 5, resets: true },
+      { key: 'extra', type: 'choice', label: t('extra'), resets: true,
+        options: [['none', t('extraNone')], ['guest', t('extraGuest')], ['printer', t('extraPrinter')]] }
+    ],
+
+    presets: L.presets.map(function (pr) {
+      return { id: pr.id, label: t(PRESET_KEY[pr.id]), hint: t(PRESET_KEY[pr.id] + 'Hint'), params: pr.params };
+    }),
+
+    legend: [
+      { shape: 'rt-win', label: t('legWin') },
+      { shape: 'rt-hit', label: t('legHit') },
+      { shape: 'rt-no', label: t('legNo') },
+      { shape: 'wp-range', label: t('legRange') },
+      { shape: 'wp-general', label: t('legGeneral') },
+      { shape: 'wp-none', label: t('legNone') },
+      { shape: 'hl', label: t('legChanged') }
+    ],
+
+    render: function (c) {
+      var seq = chart(c);
+      c.stage.replaceChildren(h('div', { class: 'wp' },
+        policyTable(c),
+        h('div', { class: 'wp-bottom' },
+          h('div', { class: 'wp-col' }, seq, optionsBox(c)),
+          h('div', { class: 'wp-col' }, clientList(c)))));
+      seq.fit();
+    },
+
+    caption: caption
+  });
+})();
+</script>
+</body>
+</html>
