@@ -22,12 +22,15 @@ here on.
   hear it), MANET in 6 hops with 6 transmissions, the repeater mesh finds no chain. These numbers are tested.
 - **LoRaWAN gateways are extra nodes** (GW1…GW3, the original's count: one per 12 nodes, 1–3, at its positions)
   instead of turning end nodes 1…g into gateways, so node numbers mean the same in every network. The uplink is
-  heard by every gateway in range; the server picks the gateway nearest the destination (ties: lower id). The IP
+  heard by every gateway in range; the server picks the gateway nearest the destination (ties: lower id). A real
+  server knows no distances; it ranks the gateways by how well they received the device's last uplinks (ChirpStack sorts by
+  link margin: https://raw.githubusercontent.com/chirpstack/chirpstack/master/chirpstack/src/downlink/helpers.rs). In this
+  model the nearest gateway stands for that one, and the caption says so. The IP
   step is not counted as a radio transmission (the original counted it).
 - **Repeater roles**: the original's starting repeaters (about n / 8, at nodes 3, 9, 15, …) and its path rule (direct
   link, else the shortest chain through repeaters only). Clicking a node toggles its role (the original's double
   click and button); the toggles are a hidden bit-mask param `flip`, so they survive the URL and the step replay.
-- **One transmission per broadcast** *(check)*. The original counted one "TX event" per neighbour that heard a
+- **One transmission per broadcast**. The original counted one "TX event" per neighbour that heard a
   packet, so a node with five new neighbours "transmitted" five times, and its duty-cycle check fired on that. A
   broadcast is one transmission however many nodes hear it; the counts and the airtime here follow that. Every
   frontier node of the flood transmits once per round, also when no new node hears it (it cannot know).
@@ -64,8 +67,8 @@ here on.
 
 - The original page (models, wording). Its footer names as sources: LoRa Alliance (LoRaWAN), the two mesh firmware
   projects' documentation, IETF RFC 2501 (MANET) and the Reticulum manual.
-- EU868 duty-cycle limits of 0.1 %, 1 % and 10 % per sub-band: ETSI EN 300 220 / ERC Rec 70-03 *(check the exact
-  sub-band list if a lecturer wants it on the page)*.
+- EU868 duty-cycle limits of 0.1 %, 1 % and 10 % per sub-band: ETSI EN 300 220-2 v3.2.1 annex B, https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.02.01_60/en_30022002v030201p.pdf:
+  868.0–868.6 MHz 1 %, 868.7–869.2 MHz 0.1 %, 869.4–869.65 MHz 10 %.
 
 ## Term pairs (missing from kit/glossary.js; written out in strings.js)
 

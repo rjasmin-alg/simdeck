@@ -88,6 +88,9 @@
 [data-sim="lora-mesh"] .lm-node.lm-dst { background: var(--c3); color: var(--on-series); border-color: var(--ink); }
 [data-sim="lora-mesh"] .lm-node.sd-changed { background: var(--hl); color: var(--on-hl); }
 [data-sim="lora-mesh"] .lm-node.lm-blocked { border-style: dashed; border-color: var(--danger); }
+/* legend swatches of the page's own marks: a thick solid ring has heard it, a dashed outer ring is a repeater */
+[data-sim="lora-mesh"] .sd-swatch[data-shape="lm-heard"] { border: 0.24rem solid var(--ink); border-radius: 50%; background: var(--bg); }
+[data-sim="lora-mesh"] .sd-swatch[data-shape="lm-rep"] { border-radius: 50%; outline: 0.12rem dashed var(--c7); outline-offset: 0.1rem; }
 [data-sim="lora-mesh"] .lm-tag { font-size: var(--fs-sm); font-weight: 700; padding: 0 0.25rem; border-radius: var(--radius-sm); background: var(--bg); }
 [data-sim="lora-mesh"] .lm-server { border: var(--line-w) dashed var(--c7); padding: 0.1rem 0.5rem; }
 [data-sim="lora-mesh"] .lm-server.lm-on { background: var(--hl); color: var(--on-hl); border-style: solid; border-color: var(--ink); }
@@ -294,7 +297,8 @@
       var senders = st.active.map(function (e) { return e.from; });
       var fresh = [];
       st.active.forEach(function (e) { fresh = fresh.concat(e.to); });
-      out.push(t.parts('capFlood', { n: c.n, senders: bold(names(p, senders)), count: t.n('nodesTx', senders.length) }));
+      out.push(c.n === 1 ? t.parts('capFloodSrc', { src: bold(p.src) })
+        : t.parts('capFlood', { round: c.n, n: senders.length, senders: bold(names(p, senders)) }));
       out.push(fresh.length ? t.parts('capFresh', { fresh: bold(names(p, fresh)) }) : [t('capNoFresh')]);
     }
     if ((p.mode === 'relay' || p.mode === 'manet') && st.active.length) {
@@ -302,7 +306,7 @@
       out.push(t.parts('capHop', { n: c.n, a: bold(name(p, e.from)), b: bold(name(p, e.to[0])) }));
     }
     if (c.last) {
-      if (st.status === 'delivered') out.push(t.parts('capDelivered', { hops: t.n('hops', st.hops), tx: t.n('transmissions', st.tx), heard: bold(st.heard.length) }));
+      if (st.status === 'delivered') out.push(t.parts('capDelivered', { hops: t.n('hops', st.hops), tx: t.n('transmissions', st.tx), heard: t.n('heardBy', st.heard.length) }));
       else if (st.status === 'noroute') out.push([t('capNoRoute_' + p.mode)]);
       else out.push(t.parts('capLost', { n: t.n('rounds', c.n) }));
     }
@@ -343,8 +347,9 @@
     legend: [
       { c: 1, shape: 'round', label: t('legendSrc') },
       { c: 3, shape: 'round', label: t('legendDst') },
-      { c: 7, label: t('legendRelay') },
-      { shape: 'hollow', label: t('legendHeard') },
+      { c: 7, label: t('legendGw') },
+      { c: 7, shape: 'lm-rep', label: t('legendRep') },
+      { shape: 'lm-heard', label: t('legendHeard') },
       { shape: 'hl', label: t('legendTx') }
     ],
 
