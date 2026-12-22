@@ -162,6 +162,9 @@
     }
   }
 
+  /** Data bytes in the echo request (and so in the reply): the default of each system's ping. */
+  function dataBytes(os) { return os === 'linux' ? 56 : 32; }
+
   // ── console (what ping prints: the OS's own output, data in both page languages) ──
 
   function msText(ms, os) {
@@ -177,11 +180,11 @@
   function lineFor(r, os, seq) {
     if (os === 'linux') {
       if (r.kind === 'timeout') return null;
-      if (r.kind === 'reply') return '64 bytes from ' + r.from + ': icmp_seq=' + seq + ' ttl=' + r.ttl + ' time=' + msText(r.time, os);
+      if (r.kind === 'reply') return (dataBytes(os) + 8) + ' bytes from ' + r.from + ': icmp_seq=' + seq + ' ttl=' + r.ttl + ' time=' + msText(r.time, os);
       return 'From ' + r.from + ' icmp_seq=' + seq + ' ' + LNX[r.kind];
     }
     if (r.kind === 'timeout') return 'Request timed out.';
-    if (r.kind === 'reply') return 'Reply from ' + r.from + ': bytes=32 ' + msText(r.time, os) + ' TTL=' + r.ttl;
+    if (r.kind === 'reply') return 'Reply from ' + r.from + ': bytes=' + dataBytes(os) + ' ' + msText(r.time, os) + ' TTL=' + r.ttl;
     return 'Reply from ' + r.from + ': ' + WIN[r.kind];
   }
 
@@ -195,7 +198,8 @@
 
   /** The console: header, then (once printed) the lines of the 4 requests and the summary. */
   function consoleOf(result, os, dst) {
-    var head = os === 'linux' ? 'PING ' + dst + ' (' + dst + ') 56(84) bytes of data.' : 'Pinging ' + dst + ' with 32 bytes of data:';
+    var n = dataBytes(os);                                  // Linux adds the ICMP (8 B) and IP (20 B) headers in brackets
+    var head = os === 'linux' ? 'PING ' + dst + ' (' + dst + ') ' + n + '(' + (n + 28) + ') bytes of data.' : 'Pinging ' + dst + ' with ' + n + ' bytes of data:';
     if (!result) return { head: head, lines: [], summary: [], tally: null };
     var lines = [];
     for (var k = 1; k <= COUNT; k++) lines.push(lineFor(result, os, k));
@@ -260,6 +264,7 @@
     routesOf: routesOf,
     netOf: netOf,
     inNet: inNet,
+    dataBytes: dataBytes,
     consoleOf: consoleOf,
     lineFor: lineFor,
     tally: tally,

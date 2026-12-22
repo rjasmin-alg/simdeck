@@ -52,7 +52,7 @@ decrement). Step kinds: `hop`, `arp`, `decide`, `wait`, `print` (the last two on
 
 The **ICMP source address** of an error is the router's interface towards the PC (RFC 1812 §4.3.2.4: one of the
 addresses of the interface the ICMP message is sent on): R1 → 192.168.1.1, R2 → **10.0.12.2**. An ICMP error starts
-with TTL 64 and carries the dropped request's IP header and first 8 bytes (RFC 792), which is how the PC matches it
+with TTL 64 and carries the dropped request's IP header and at least its first 8 bytes (RFC 792; RFC 1812 §4.3.2.3 asks for more, up to 576 bytes), which is how the PC matches it
 to its ping.
 
 ### At the target

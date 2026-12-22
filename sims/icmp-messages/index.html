@@ -124,6 +124,11 @@
 [data-sim="icmp-messages"] .im-term .im-note { font-family: var(--sans); color: var(--muted); font-style: italic; }
 [data-sim="icmp-messages"] .im-term .sd-changed { box-shadow: none; outline: var(--line-w) solid var(--ink); outline-offset: 0; background: var(--hl); color: var(--on-hl); }
 
+/* the chip stands clear of its arrow (requests above, answers below), so the arrowhead or the ✕ stays visible */
+[data-sim="icmp-messages"] .sd-topo-chip:has([data-side='n']) { translate: 0 -1.35rem; }
+[data-sim="icmp-messages"] .sd-topo-chip:has([data-side='s']) { translate: 0 1.35rem; }
+[data-sim="icmp-messages"] .sd-topo-chip:has([data-side='sw']) { translate: -22% 3.7rem; }
+
 /* topology: the broken element gets a dashed warn outline; the mark on its own line in narrow columns */
 [data-sim="icmp-messages"] .sd-topo-card .sd-topo-mark { grid-row: auto; }
 [data-sim="icmp-messages"] .sd-topo-card .sd-topo-addr,
@@ -250,6 +255,9 @@
       (id === 'PC' && (s.ev === 'start' || s.ev === 'wait' || !!s.result));
   }
 
+  /** A chip's text, marked with the side of the arrow it stands on. */
+  function chipNode(text, side) { return h('span', { dataset: { side: side } }, text); }
+
   function renderTopo(c) {
     var s = c.state, sc = s.scenario, local = sc === 'local';
     function node(id, kind, col, name, lines) {
@@ -265,7 +273,7 @@
     ];
     var links = [{ id: 'l1', a: 'PC', b: 'R1' }, { id: 'l2', a: 'R1', b: 'R2' }, { id: 'l3', a: 'R2', b: 'S' }];
     if (local) {
-      var x = node('X', 'host', 1, t('nobody'), [{ text: L.LOCAL, kind: 'addr' }]);
+      var x = node('X', 'host', 2, t('nobody'), [{ text: L.LOCAL, kind: 'addr' }]);
       x.row = 1; x.mark = '?';
       nodes.splice(1, 0, x);
       links.push({ id: 'lx', a: 'PC', b: 'X', state: 'off' });
@@ -273,13 +281,13 @@
     var packets = [], p = s.pkt;
     if (s.ev === 'hop') {
       var label = p.kind === 'request' ? t('chipReq', { ttl: p.ttl }) : p.kind === 'reply' ? t('chipReply', { ttl: p.ttl }) : t('chipErr', { tc: tc(p), ttl: p.ttl });
-      packets.push({ from: p.from, to: p.to, label: label, c: KIND_C[p.kind] });
+      packets.push({ from: p.from, to: p.to, label: chipNode(label, p.kind === 'request' ? 'n' : 's'), at: 0.5, c: KIND_C[p.kind] });
       links.forEach(function (l) { if ((l.a === p.from && l.b === p.to) || (l.b === p.from && l.a === p.to)) l.active = true; });
     } else if (s.ev === 'decide' && s.decision.node !== 'S' && s.decision.node !== 'PC') {
       var at = PATH.indexOf(s.decision.node);           // the dropped request, crossed out at the router
-      packets.push({ from: PATH[at - 1], to: s.decision.node, drop: true, move: false, label: t('chipReq', { ttl: s.decision.ttlIn }), c: KIND_C.request });
+      packets.push({ from: PATH[at - 1], to: s.decision.node, drop: true, move: false, label: chipNode(t('chipReq', { ttl: s.decision.ttlIn }), 'n'), at: 0.5, c: KIND_C.request });
     } else if (s.ev === 'arp') {
-      packets.push({ from: s.arp.node, to: s.arp.node === 'PC' ? 'X' : 'S', cast: 'broadcast', drop: true, label: t('chipArp', { ip: s.arp.ip }), c: COLOUR[s.arp.node], at: 0.3 });
+      packets.push({ from: s.arp.node, to: s.arp.node === 'PC' ? 'X' : 'S', cast: 'broadcast', drop: true, label: chipNode(t('chipArp', { ip: s.arp.ip }), s.arp.node === 'PC' ? 'sw' : 'n'), c: COLOUR[s.arp.node], at: s.arp.node === 'PC' ? 0 : 0.5 });
     }
     var broken = BROKEN[sc];
     return Simdeck.topology({ cols: 7, rows: local ? ['auto', 'auto'] : ['auto'], dir: c.dir, nodes: nodes, links: links, packets: packets,
@@ -307,7 +315,7 @@
       row('fSender', [data(who, ''), ' ', data(m.src)]),
       row('fSrcDst', data(m.src + ' → ' + m.dst)),
       row('fTtl', b(m.ttl)),
-      row('fCarries', t(m.kind === 'request' ? 'carriesReq' : m.kind === 'reply' ? 'carriesReply' : 'carriesErr'))));
+      row('fCarries', t(m.kind === 'request' ? 'carriesReq' : m.kind === 'reply' ? 'carriesReply' : 'carriesErr', { n: L.dataBytes(c.params.os) }))));
     return box;
   }
 

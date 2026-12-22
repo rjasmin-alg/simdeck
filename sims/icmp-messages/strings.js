@@ -43,7 +43,7 @@
       // legend
       legReq: 'echo zahtjev (tip 8)',
       legReply: 'echo odgovor (tip 0)',
-      legErr: 'ICMP pogreška, tip/kod',
+      legErr: 'ICMP poruka o pogrešci, tip/kod',
       legDrop: 'odbačeno bez riječi',
       legBroken: 'pokvareni dio',
       legChanged: 'odlučuje sada / novi redak',
@@ -96,9 +96,9 @@
       mean31: 'računalo nije dostupno: ne odgovara na ARP',
       mean313: 'komunikacija administrativno zabranjena: filtar',
       mean110: 'TTL je pao na 0 na putu',
-      carriesReq: '32 B podataka',
-      carriesReply: 'istih 32 B',
-      carriesErr: 'IP zaglavlje i 8 B odbačenog zahtjeva',
+      carriesReq: '{n} B podataka',
+      carriesReply: 'istih {n} B',
+      carriesErr: 'IP zaglavlje i barem 8 B odbačenog zahtjeva',
 
       // decision box
       decTitle: 'Odluka: {who}',
@@ -265,9 +265,9 @@
       mean31: 'host unreachable: no answer to ARP',
       mean313: 'communication administratively prohibited: a filter',
       mean110: 'TTL reached 0 in transit',
-      carriesReq: '32 B of data',
-      carriesReply: 'the same 32 B',
-      carriesErr: 'IP header and 8 B of the dropped request',
+      carriesReq: '{n} B of data',
+      carriesReply: 'the same {n} B',
+      carriesErr: 'IP header and at least 8 B of the dropped request',
 
       decTitle: 'Decision: {who}',
       decFwd: '{who} forwarded',

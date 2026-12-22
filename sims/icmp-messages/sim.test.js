@@ -271,3 +271,15 @@ test('every preset in the page is valid for the model', () => {
   const ids = [...html.matchAll(/\{ id: '([a-z-]+)', label:/g)].map((m) => m[1]);
   assert.deepEqual(ids, Object.keys(PRESETS));
 });
+
+test('the data size on the panel follows the chosen system and agrees with the console', () => {
+  assert.equal(logic.dataBytes('win'), 32);
+  assert.equal(logic.dataBytes('linux'), 56);
+  const reply = { kind: 'reply', from: '192.168.2.50', time: 6, ttl: 62 };
+  for (const os of ['win', 'linux']) {
+    const n = logic.dataBytes(os), c = logic.consoleOf(reply, os, '192.168.2.50');
+    assert.ok(c.head.includes(os === 'linux' ? `${n}(${n + 28}) bytes` : `with ${n} bytes`), c.head);
+    assert.ok(c.lines[0].includes(os === 'linux' ? `${n + 8} bytes from` : `bytes=${n} `), c.lines[0]);
+  }
+  for (const l of ['hr', 'en']) for (const k of ['carriesReq', 'carriesReply']) assert.match(strings[l][k], /\{n\} B/, l + ' ' + k);
+});
