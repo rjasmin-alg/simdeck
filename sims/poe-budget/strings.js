@@ -217,7 +217,7 @@
         'uses; more devices fit, but if one later asks for more, the budget can run short.</p>' +
         '<p>Devices are powered in port order. One that no longer fits stays without power (its data link may still be ' +
         'up). With priorities on, a higher-priority device sheds the lowest-priority ports, highest port number first, ' +
-        'until it fits. An older port type supplies at most its own maximum: a device of a higher class gets that much ' +
+        'until it fits. A port supplies at most what its type allows: a device of a higher class gets that much ' +
         'and may not work fully.</p>'
     }
   };
