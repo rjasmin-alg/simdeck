@@ -108,7 +108,7 @@
 /* legend: a jump of the sequential read (the dotted arc) */
 [data-sim="lnx-cow-filesystem"] .sd-swatch[data-shape="dot"] { height: 0.3rem; border: 0; border-radius: 0; background: repeating-linear-gradient(90deg, var(--ink) 0 0.15em, transparent 0.15em 0.4em); }
 [data-sim="lnx-cow-filesystem"] .cw-foot .sd-bg-meter { flex: 1 1 14rem; align-self: center; }
-[data-sim="lnx-cow-filesystem"][data-mode="cow"] .cw .sd-bg-grid { --bg-row-gap: 0.9rem; }
+[data-sim="lnx-cow-filesystem"][data-mode="cow"] .cw .sd-bg-grid { --bg-row-gap: 0.45rem; }
 
 /* Phone and portrait: the stage grows with its content; the grid scrolls inside its box. */
 @media (max-width: 900px), (max-aspect-ratio: 1/1) {
@@ -571,7 +571,7 @@
     if (!s.dropped.length) return out;
     out = out.concat(sp(rich('capDrop', { names: names(s.dropped) }, s.dropped.length)));
     var fr = s.freed.map(function (x) { return x.id; });
-    if (fr.length) out = out.concat(sp(rich('capDropFreed', { n: t.n('poolOf', fr.length), list: bids(s, fr) }, fr.length)));
+    if (fr.length) out = out.concat(sp(rich('capDropFreed', { blocks: t.n('poolOf', fr.length), list: bids(s, fr) }, fr.length)));
     return out;
   }
   function capDiffNow(s) {

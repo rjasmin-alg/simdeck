@@ -69,9 +69,10 @@ on kit view **K3: block grid** (`kit/blockgrid.js`, kit 0.6.0). Rules and expect
 - NLA `meta/toc.md` T22 (Btrfs: podvolumeni, snimke) and T23 (ZFS: bazeni, `datasets`): read for the words; no
   chapter exists yet, so every preset number is derived from the rules, not from course text.
 - Btrfs documentation "Subvolumes" (snapshots share data with the original by CoW), btrfs-subvolume(8) `snapshot`,
-  "Quota groups" (`rfer`, `excl`): from memory, not re-read *(check)*.
+  "Quota groups" (`rfer`, `excl`; checked 2026-12-22, https://github.com/kdave/btrfs-progs/blob/master/Documentation/ch-quota-intro.rst).
 - OpenZFS zfs-snapshot(8) (a snapshot initially takes no space; it consumes space as the active dataset changes),
-  zfsprops(7) `used`, `referenced`, `usedbysnapshots`, `written`: from memory *(check)*.
+  zfsprops(7) `used`, `referenced`, `usedbysnapshots`, `written`; `used` and `referenced` checked 2026-12-22
+  (https://github.com/openzfs/zfs/blob/master/man/man7/zfsprops.7).
 - Rule 3 (unshared data is not overwritten in place either) and rule 6 (ENOSPC with no free block, although an
   overwrite does not grow the file): derived; real pools keep a reserve (ZFS slop space, Btrfs global reserve), so the
   error comes a little before the last block *(check)*.
@@ -208,9 +209,11 @@ the restore writes only the blocks that differ.
 
 Microsoft documentation *Volume Shadow Copy Service*, *How Volume Shadow Copy Service works* (copy-on-write, the diff
 area), *Previous Versions*, *Shadow copy storage space* (the maximum size; older shadows deleted when it is reached):
-**from memory, not re-read in this session (no network)**: every rule V1–V5 is *(check)*. In particular:
+copy-on-write into the diff area, its place on the same or another volume and the deletion of the oldest shadow were
+checked 2026-12-22 (https://learn.microsoft.com/en-us/windows-server/storage/file-server/volume-shadow-copy-service); the rest is from memory. In particular:
 
-- V3: that the *oldest* shadows are deleted when the diff area reaches its maximum *(check)*; the real limit is in
+- V3: that the *oldest* shadows are deleted when the diff area runs out of space (same page: "deleted, beginning with the
+  oldest shadow copy"); the real limit is in
   bytes or a percentage of the volume, here in blocks.
 - V2: Windows keeps each copy with the newest shadow and older shadows read through the newer ones' diff areas; the
   model points every sharing shadow at the copy, which gives the same space and the same deletions *(check)*.
