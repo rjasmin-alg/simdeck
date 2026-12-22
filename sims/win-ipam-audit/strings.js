@@ -9,7 +9,7 @@
 
   var strings = {
     hr: {
-      stage: 'Revizijski trag: dodjele, prijave i DNS',
+      stage: 'Revizijski trag: zakupi, prijave i DNS',
       hidden: 'Skup dokaza',
       pAt: 'Vrijeme u pitanju',
       pDays: 'Pitanje postavljeno nakon (dana)',
@@ -58,12 +58,12 @@
       dnsTitle: 'DNS sada',
       dnsNote: 'tko ima ime sada; nije dokaz za {at}',
 
-      tlLeases: 'Dodjele',
+      tlLeases: 'Zakupi',
       tlLogons: 'Prijave',
       tlGone: 'prebrisano',
       tlFree: 'slobodno',
 
-      leaseTitle: 'Događaji dodjele za {ip}, čitani unatrag od {at}',
+      leaseTitle: 'Događaji zakupa za {ip}, čitani unatrag od {at}',
       logonTitle: 'Prijave s adrese {ip}',
       viaDhcp: 'iz revizijskog zapisnika DHCP1',
       viaIpam: 'iz IPAM-a (prikupljeno s DHCP1)',
@@ -77,7 +77,7 @@
       colAddr: 'Adresa klijenta',
       colDc: 'DC',
       colMark: 'Za {at}',
-      evNew: 'nova',
+      evNew: 'novi',
       evRenew: 'obnova',
       evRelease: 'otpuštanje',
       evExpire: 'istek',
@@ -85,29 +85,29 @@
       evLogoff: 'odjava',
       noHost: '(bez imena)',
       wSkip: 'ne čita se',
-      wHit: 'u dodjeli',
+      wHit: 'u zakupu',
       wWin: 'kandidat',
       wBeaten: 'odjavljen',
       tagAfter: 'poslije {at}',
-      tagBefore: 'prije dodjele ({t})',
-      tagStart: 'početak dodjele',
+      tagBefore: 'prije zakupa ({t})',
+      tagStart: 'početak zakupa',
       tagLogoff: 'odjava',
       impLease: 'nema događaja u {at} ili prije',
       impLeaseGone: 'DhcpSrvLog-Mon.log prebrisan {date}',
-      impLogon: 'nema prijave unutar dodjele',
+      impLogon: 'nema prijave unutar zakupa',
       impLogonGone: 'događaji prebrisani (zapisnik pun)',
-      impLogonNoLease: 'bez dodjele nema vremenskog okvira',
-      outLease: 'dodjela',
+      impLogonNoLease: 'bez zakupa nema vremenskog okvira',
+      outLease: 'zakup',
       outFree: 'slobodna',
-      outNone: 'nema dodjele',
+      outNone: 'nema zakupa',
       outGone: 'nema zapisa',
       outCand: 'kandidat',
       outNoUser: 'nema korisnika',
 
       chainTitle: 'Lanac',
-      lnLease: 'Dodjela u {at}',
+      lnLease: 'Zakup u {at}',
       lnDevice: 'Uređaj',
-      lnLogons: 'Prijave u dodjeli',
+      lnLogons: 'Prijave u zakupu',
       lnLogoffs: 'Još prijavljeni',
       lnAnswer: 'Odgovor',
       lnPending: '?',
@@ -115,7 +115,7 @@
       evFree: '{t} {ev}: slobodna',
       evNone: 'ništa prije {at}',
       evGone: 'prebrisano',
-      evNoLease: 'nema dodjele',
+      evNoLease: 'nema zakupa',
       evSince: 'od {t}',
       evUsers: ['{n} prijava', '{n} prijave', '{n} prijava'],
       evNoLogon: 'nijedna',
@@ -124,34 +124,34 @@
       ansUnknown: 'ne zna se',
       ansUserUnknown: 'korisnik nepoznat',
 
-      capStart: 'Pitanje: tko je imao {ip} u {at}? Odgovor se slaže iz traga, jedna karika lanca po koraku: adresa → dodjela → uređaj → prijave → korisnik.',
+      capStart: 'Pitanje: tko je imao {ip} u {at}? Odgovor se slaže iz traga, jedna karika lanca po koraku: adresa → zakup → uređaj → prijave → korisnik.',
       capNextQ: 'Ista adresa, drugo vrijeme: tko ju je imao u {at}?',
-      capLeaseNew: 'Korak {n}: u {at} adresu {ip} drži *lease* (dodjela) iz {t} — {host}.',
-      capLeaseRenew: 'Korak {n}: u {at} adresu {ip} drži *lease* (dodjela) uređaja {host}, posljednji put obnovljena u {t}.',
-      capEarlierMorning: 'Jutarnja dodjela za {host} oslobođena je u {t}.',
-      capEarlier: 'Ranija dodjela za {host} završila je u {t}.',
+      capLeaseNew: 'Korak {n}: u {at} adresu {ip} drži *lease* (zakup) iz {t} — {host}.',
+      capLeaseRenew: 'Korak {n}: u {at} adresu {ip} drži *lease* (zakup) uređaja {host}, posljednji put obnovljen u {t}.',
+      capEarlierMorning: 'Jutarnji zakup za {host} otpušten je u {t}.',
+      capEarlier: 'Raniji zakup za {host} završio je u {t}.',
       capLater: ['Događaj poslije {at} ne vrijedi za pitanje.', 'Događaji poslije {at} ne vrijede za pitanje.', 'Događaji poslije {at} ne vrijede za pitanje.'],
       capFree: 'Korak {n}: čitamo unatrag od {at}. Prvi događaj je u {t} ({ev}): u {at} adresu nije imao nitko.',
       capNone: 'Korak {n}: zapisnik nema nijedan događaj za {ip} u {at} ili prije, pa ne znamo tko ju je imao.',
       capGone: 'Korak {n}: DHCP1 piše jednu datoteku po danu u tjednu i istu prepisuje tjedan kasnije. Ponedjeljkova je prebrisana {date}, a IPAM ništa nije prikupio.',
       capIpamHas: 'Datoteka na DHCP1 je prebrisana, ali IPAM je događaje prikupio na vrijeme.',
-      capDevice: 'Korak {n}: uređaj prepoznajemo po MAC adresi {mac} (oznaka klijenta). Ime {host} poslao je klijent sam, pa može biti krivo. Dodjela traje od {start}.',
-      capDeviceNoHost: 'Korak {n}: uređaj prepoznajemo po MAC adresi {mac} (oznaka klijenta). Klijent nije poslao ime. Dodjela traje od {start}.',
-      capNoDevice: 'Korak {n}: bez dodjele nema ni MAC adrese ni imena uređaja.',
+      capDevice: 'Korak {n}: uređaj prepoznajemo po MAC adresi {mac} (oznaka klijenta). Ime {host} poslao je klijent sam, pa može biti krivo. Zakup traje od {start}.',
+      capDeviceNoHost: 'Korak {n}: uređaj prepoznajemo po MAC adresi {mac} (oznaka klijenta). Klijent nije poslao ime. Zakup traje od {start}.',
+      capNoDevice: 'Korak {n}: bez zakupa nema ni MAC adrese ni imena uređaja.',
       capLogons: 'Korak {n}: prijava (zahtjev za TGT, događaj 4768) bilježi korisnika i adresu klijenta. Od {start} do {at} s {ip}: {list}.',
-      capLogonBefore: 'Prijava korisnika {user} u {t} je prije te dodjele: pripada ranijoj dodjeli.',
+      capLogonBefore: 'Prijava korisnika {user} u {t} je prije tog zakupa: pripada ranijem zakupu.',
       capLogonAfter: 'Prijava korisnika {user} u {t} je poslije {at}.',
       capLogonsNone: 'Korak {n}: od {start} do {at} nema nijedne prijave s {ip}. Uređaj znamo, korisnika ne.',
       capLogonsGone: 'Korak {n}: sigurnosni zapisnici DC-ova čuvaju ovdje oko {d} dana i ti su događaji prebrisani. Uređaj znamo, korisnika ne.',
-      capLogonsNoLease: 'Korak {n}: bez dodjele nema vremenskog okvira, pa prijave s te adrese ne vežemo ni uz koga.',
+      capLogonsNoLease: 'Korak {n}: bez zakupa nema vremenskog okvira, pa prijave s te adrese ne vežemo ni uz koga.',
       capOffOne: 'Korak {n}: u tragu nema odjave prije {at}, pa {user} ostaje. DC bilježi zahtjev za kartom, ne i odjavu.',
       capOffMany: ['Korak {s}: u tragu nema odjave prije {at}: ostaje {n} kandidat. DC bilježi zahtjev za kartom, ne i odjavu.', 'Korak {s}: u tragu nema odjave prije {at}: ostaju {n} kandidata. DC bilježi zahtjev za kartom, ne i odjavu.', 'Korak {s}: u tragu nema odjave prije {at}: ostaje {n} kandidata. DC bilježi zahtjev za kartom, ne i odjavu.'],
       capOffDropped: 'Korak {n}: odjava prije {at} uklanja: {gone}. Ostaje: {left}.',
       capOffMissing: 'Korak {n}: nema prijava, pa nema ni odjava za provjeru.',
       capOffGone: 'Korak {n}: prijave su prebrisane, pa nema što provjeriti.',
-      capOffNoLease: 'Korak {n}: nema dodjele, pa nema ni prijava za provjeru.',
+      capOffNoLease: 'Korak {n}: nema zakupa, pa nema ni prijava za provjeru.',
       capAnswerOne: 'Korak {n}: odgovor. U {at} adresu {ip} imao je {host} ({mac}), a na njemu je bio prijavljen korisnik {user}.',
-      capAnswerMany: ['Korak {s}: {n} korisnik prijavio se s istog računala prije {at}. Trag dodjela daje stroj, ne osobu.', 'Korak {s}: {n} korisnika prijavila su se s istog računala prije {at}. Trag dodjela daje stroj, ne osobu.', 'Korak {s}: {n} korisnika prijavilo se s istog računala prije {at}. Trag dodjela daje stroj, ne osobu.'],
+      capAnswerMany: ['Korak {s}: {n} korisnik prijavio se s istog računala prije {at}. Trag zakupa daje stroj, ne osobu.', 'Korak {s}: {n} korisnika prijavila su se s istog računala prije {at}. Trag zakupa daje stroj, ne osobu.', 'Korak {s}: {n} korisnika prijavilo se s istog računala prije {at}. Trag zakupa daje stroj, ne osobu.'],
       capAnswerManyWhy: 'Za osobu trebaju zapisnici prijava samog računala.',
       capAnswerDevice: 'Korak {n}: odgovor je samo uređaj: {host} ({mac}). Korisnik se iz traga ne vidi.',
       capAnswerFree: 'Korak {n}: odgovor: nitko. U {at} adresa {ip} nije bila dodijeljena.',
@@ -165,21 +165,21 @@
         '<p><b>Pitanje iz incidenta:</b> tko je imao <span translate="no">10.0.40.57</span> u ponedjeljak u 14:32? IP adresa nije osoba ' +
         'ni računalo: u jednom danu istu adresu mogu imati različiti uređaji. Odgovor se slaže iz <em lang="en">audit log</em> ' +
         '(revizijski zapisnik) zapisa, korak po korak.</p>' +
-        '<ol><li><b><em lang="en">Lease</em> (dodjela) u to vrijeme.</b> Zapisnik DHCP poslužitelja čita se unatrag od traženog ' +
-        'vremena. Prvi događaj u to vrijeme ili prije odlučuje: nova dodjela (ID 10) ili obnova (11) znači da adresu drži taj uređaj; ' +
+        '<ol><li><b><em lang="en">Lease</em> (zakup) u to vrijeme.</b> Zapisnik DHCP poslužitelja čita se unatrag od traženog ' +
+        'vremena. Prvi događaj u to vrijeme ili prije odlučuje: novi zakup (ID 10) ili obnova (11) znači da adresu drži taj uređaj; ' +
         'otpuštanje (12) ili istek znači da je adresa bila slobodna. Događaj točno u traženoj minuti računa se kao prije nje.</li>' +
-        '<li><b>Uređaj.</b> MAC adresa (oznaka klijenta) prepoznaje uređaj. Ime uređaja u dodjeli poslao je sam klijent, pa može ' +
+        '<li><b>Uređaj.</b> MAC adresa (oznaka klijenta) prepoznaje uređaj. Ime uređaja u zakupu poslao je sam klijent, pa može ' +
         'biti krivo ili prazno.</li>' +
         '<li><b>Prijave.</b> Kad se korisnik prijavi u domenu, DC zabilježi zahtjev za kartom (TGT, sigurnosni događaj 4768) s ' +
-        'korisnikom i adresom klijenta. Prijava veže korisnika uz adresu samo dok traje dodjela tog uređaja: jutarnja prijava ' +
+        'korisnikom i adresom klijenta. Prijava veže korisnika uz adresu samo dok traje zakup tog uređaja: jutarnja prijava ' +
         'prethodnog vlasnika adrese ne vrijedi.</li>' +
         '<li><b>Još prijavljeni.</b> Odjava prije traženog vremena uklanja korisnika. DC odjavu s radne stanice ne bilježi, pa ' +
         'dvije prijave s istog računala daju dva kandidata. Trag daje stroj, ne osobu; za osobu trebaju zapisi samog računala.</li>' +
         '<li><b>Odgovor</b> ili razlog zašto ga nema.</li></ol>' +
         '<p><b>Zapisi ne traju zauvijek.</b> DHCP poslužitelj piše jednu datoteku po danu u tjednu i tjedan kasnije je prepisuje. ' +
         'Sigurnosni zapisnik DC-a ima ograničenu veličinu i prepisuje najstarije događaje (ovdje oko 3 dana). IPAM prikuplja ' +
-        'događaje dodjele s DHCP poslužitelja i događaje prijave s DC-ova i NPS poslužitelja i čuva ih dok ih administrator ne ' +
-        'obriše. Pitanje starije od razdoblja čuvanja svakog izvora nema odgovora.</p>' +
+        'događaje zakupa s DHCP poslužitelja i događaje prijave s DC-ova i NPS poslužitelja i čuva ih dok ih administrator ne ' +
+        'obriše. Prikuplja ih jednom dnevno, pa današnji događaji mogu još nedostajati. Pitanje starije od razdoblja čuvanja svakog izvora nema odgovora.</p>' +
         '<p><b>DNS nije dokaz.</b> Zapis u DNS-u pokazuje tko ima ime <i>sada</i>, a ne tko je imao adresu tada.</p>' +
         '<p><b>Izvan opsega:</b> NAT i posrednici, VPN adrese, razlike satova među poslužiteljima, detalji bežičnih prijava preko ' +
         'NPS-a i pravno postupanje s dokazima.</p>'
@@ -355,7 +355,8 @@
         '<li><b>The answer</b>, or why there is none.</li></ol>' +
         '<p><b>Logs do not last.</b> The DHCP server writes one file per weekday and starts it again a week later. A DC\'s Security ' +
         'log has a size limit and overwrites the oldest events (about 3 days here). IPAM collects lease events from the DHCP ' +
-        'servers and logon events from the DCs and NPS servers, and keeps them until an administrator purges them. A question ' +
+        'servers and logon events from the DCs and NPS servers, and keeps them until an administrator purges them. It ' +
+        'collects them once a day, so today\'s events may not be there yet. A question ' +
         'older than every source\'s retention has no answer.</p>' +
         '<p><b>DNS is not evidence.</b> A DNS record shows who has the name <i>now</i>, not who had the address then.</p>' +
         '<p><b>Out of scope:</b> NAT and proxies, VPN address pools, clock differences between servers, wireless logons through ' +

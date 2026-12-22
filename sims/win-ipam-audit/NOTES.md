@@ -56,7 +56,7 @@ day 08:00–18:00 as one time axis with the leases as bars and the logons as mar
   address-reused 14:32 LAPTOP-IVAN/ivan and 09:10 PC-LAB07/ana; two-users two candidates; too-old none / IPAM has it;
   dns-trap PC-LAB07 although DNS says pc-lab12.
 - **Captions:** the task's two captions are used with "Korak n:" in front and the count as a digit ("2 korisnika
-  prijavila su se …"); the address-reused one says "Jutarnja dodjela" when the earlier lease ended before noon, "Ranija"
+  prijavila su se …"); the address-reused one says "Jutarnji zakup" when the earlier lease ended before noon, "Raniji"
   otherwise.
 
 ## Reuse
@@ -78,6 +78,11 @@ day 08:00–18:00 as one time axis with the leases as bars and the logons as mar
 - Security event 4768, "A Kerberos authentication ticket (TGT) was requested" (from memory).
 - UL ch. 18 "Tko dijeli adrese" → "Što poslužitelj pamti" (lease record fields), through the task file.
 
+## Checked
+
+- IPAM keeps collected events until they are purged ("There is no database purge policy provided"), and its Audit task
+  runs once a day, so the page says that today's events may be missing (https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh831622(v=ws.11)).
+
 ## Unchecked *(check)*
 
 - Event ID 17 for "expired" on the page (17 = expired, DNS records not deleted; 18 = expired and deleted).
@@ -85,14 +90,13 @@ day 08:00–18:00 as one time axis with the leases as bars and the logons as mar
   (`DhcpLogFilesMaxSize`) that can stop logging earlier is left out.
 - 4768's title and its "Client Address" field; that the DCs record no workstation logoff (4634/4647 are on the
   workstation).
-- IPAM keeps collected events until they are purged (no automatic retention).
 - The DCs' ~3-day Security log retention is a scenario value, not a default.
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
 
 | English | Croatian | Source |
 |---|---|---|
-| lease | dodjela | task file (UL ch. 18) |
+| lease | zakup | as in the other DHCP sims (the task file had "dodjela") |
 | audit log | revizijski zapisnik | task file |
 | client identifier | oznaka klijenta | task file |
 | logon event | događaj prijave | task file |

@@ -43,7 +43,7 @@ midnight on 28 Sep (28 Sep is a Monday in the scenario, so the DHCP server's fil
    - The DCs' Security logs keep about 3 days in this scenario: the log has a size limit and overwrites the oldest
      events, so how long it lasts depends on the load. 3 is a scenario value, not a default. They have the events while
      `d < 3`.
-   - IPAM (when it collects) keeps what it collected until an administrator purges it *(check)*: it has both kinds
+   - IPAM (when it collects) keeps what it collected until an administrator purges it (hh831622, NOTES.md): it has both kinds
      for any `d` on the page.
    - No source for the leases → no answer. Leases but no logons → the device, user unknown.
 6. **DNS now is never evidence.** The record shows who has the name now; the answer never reads it. The page shows it
