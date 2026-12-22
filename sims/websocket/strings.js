@@ -150,7 +150,7 @@
       why_full: 'najviše 20 koraka po prikazu.',
 
       // captions
-      cap_start: 'Preglednik želi razgovarati s {host} u oba smjera. Korak 1: šalje običan HTTP zahtjev, na istoj TCP vezi kojom bi tražio stranicu.',
+      cap_start: 'Preglednik želi razgovarati s {host} u oba smjera. Korak 1: šalje običan HTTP zahtjev, na vlastitoj TCP vezi prema istom priključku na kojem je i stranica.',
       cap_request: 'Preglednik šalje GET {target} s {upgrade} i {conn}: traži *upgrade* (nadogradnju protokola) ove veze na WebSocket. {key} je 16 slučajnih bajtova u base64.',
       cap_requestPlain: 'Ovaj zahtjev nema polja {upgrade}. Ostala su polja tu, ali bez njega preglednik ne traži promjenu protokola: ovo je običan GET.',
       'cap_validate-upgrade': 'Poslužitelj provjerava polja, sva su ispravna. Spaja ključ s fiksnim nizom 258EAFA5-…, računa SHA-1 i vraća ga u base64: {accept}. Time dokazuje da je razumio rukovanje, a ne tko je tko.',
@@ -169,7 +169,7 @@
 
       explain:
         '<p>WebSocket je <em lang="en">persistent connection</em> (trajna veza) u oba smjera, ali ne počinje kao zaseban protokol. ' +
-        'Počinje kao obična HTTP/1.1 razmjena, [[request and response]], na istoj TCP vezi i istom priključku (80, ili 443 za ' +
+        'Počinje kao obična HTTP/1.1 razmjena, [[request and response]], na vlastitoj TCP vezi i istom priključku (80, ili 443 za ' +
         '<code>wss://</code> preko TLS-a). Zahtjev GET nosi polja <code>Upgrade: websocket</code> i ' +
         '<code>Connection: Upgrade</code>: preglednik traži <em lang="en">upgrade</em> (nadogradnju protokola).</p>' +
         '<p>To je [[handshake]]. Poslužitelj provjerava polja redom i prva provjera koja ne prođe odlučuje. ' +
@@ -184,7 +184,7 @@
         '<p>Bez WebSocketa preglednik mora pitati: [[polling]]. Poruka koja nastane između dva pitanja čeka sljedeće, ' +
         'u prosjeku pola razmaka (pojednostavnjenje: poruke stižu jednoliko). Kraći razmak znači manje čekanja, ali ' +
         'više zahtjeva, većinom praznih.</p>' +
-        '<p>Izvan teme: proširenja i podprotokoli, sažimanje, WebSocket preko HTTP/2, dijeljenje poruke na više okvira.</p>'
+        '<p>Izvan teme: proširenja i potprotokoli, sažimanje, WebSocket preko HTTP/2, dijeljenje poruke na više okvira.</p>'
     },
 
     en: {
@@ -327,7 +327,7 @@
       why_full: 'at most 20 steps per run.',
 
       // captions
-      cap_start: 'The browser wants a two-way conversation with {host}. Step 1: it sends an ordinary HTTP request, on the same TCP connection it would use to fetch a page.',
+      cap_start: 'The browser wants a two-way conversation with {host}. Step 1: it sends an ordinary HTTP request, on a TCP connection of its own, to the same port the page uses.',
       cap_request: 'The browser sends GET {target} with {upgrade} and {conn}: it asks to upgrade this connection to WebSocket. {key} is 16 random bytes in base64.',
       cap_requestPlain: 'This request has no {upgrade} field. The other fields are there, but without it the browser is not asking to switch protocols: this is an ordinary GET.',
       'cap_validate-upgrade': 'The server checks the fields; all are valid. It appends the fixed string 258EAFA5-… to the key, takes SHA-1 and returns it in base64: {accept}. This proves it understood the handshake, not who anyone is.',
@@ -346,7 +346,7 @@
 
       explain:
         '<p>A WebSocket is a persistent connection both ways, but it does not start as a separate protocol. It starts ' +
-        'as an ordinary HTTP/1.1 [[request and response]] on the same TCP connection and the same port (80, or 443 ' +
+        'as an ordinary HTTP/1.1 [[request and response]] on a TCP connection of its own and the same port (80, or 443 ' +
         'for <code>wss://</code> over TLS). The GET carries <code>Upgrade: websocket</code> and ' +
         '<code>Connection: Upgrade</code>: the browser asks for an upgrade.</p>' +
         '<p>This is the [[handshake]]. The server checks the fields in order, and the first check that fails decides. ' +

@@ -7,14 +7,14 @@ same server messages delivered by polling.
 
 Sources: RFC 6455 (§1.2, §1.3, §4.1, §4.2.1, §4.2.2, §4.4, §5.1–5.5, §5.7, §7.4.1), RFC 9110 (§7.6.1, §7.8,
 §15.2.2, §15.5.22). No local course book covers WebSocket; URM ch14 "HTTP i HTTPS" and UL ch21 "Kako web-poslužitelj
-dolazi do odgovora" give the request/response form the page reuses from `sims/http-exchange`. Every section number
-below was written from memory (no network in this session): marked *(check)* in NOTES.md.
+dolazi do odgovora" give the request/response form the page reuses from `sims/http-exchange`. The section
+numbers below are checked against https://www.rfc-editor.org/rfc/rfc6455.txt and rfc9110.txt.
 
 ## Scene
 
 - Browser (lane K) and server `chat.example` (lane P), port 80, `ws://chat.example/chat`. `wss://` (TLS) only
   mentioned in the explanation.
-- One TCP connection throughout: the chart's connection band reads "HTTP/1.1: one request, one response" until 101,
+- One TCP connection throughout, the WebSocket's own (WHATWG WebSockets §2.1: "not shareable" with page requests): the chart's connection band reads "HTTP/1.1: one request, one response" until 101,
   then "WebSocket: frames both ways, at any time".
 - Time `t` is seconds after the 101 response; every handshake message is at t = 0.
 
@@ -28,12 +28,14 @@ below was written from memory (no network in this session): marked *(check)* in 
    Upgrade: websocket                         (left out when missingUpgrade)
    Connection: Upgrade
    Sec-WebSocket-Key: <key>
+   Origin: http://chat.example
    Sec-WebSocket-Version: <version>
    ```
 
    The key is the base64 of 16 bytes (RFC 6455 §4.1). Two keys: `rfc` = `dGhlIHNhbXBsZSBub25jZQ==` (RFC 6455 §1.3,
-   the bytes of "the sample nonce"), `other` = `nEEH4lvTGGrwLpNMcagNNQ==` (16 bytes made up for the sim). No
-   `Origin` or `Sec-WebSocket-Protocol` (subprotocols are out of scope).
+   the bytes of "the sample nonce"), `other` = `nEEH4lvTGGrwLpNMcagNNQ==` (16 bytes made up for the sim).
+   `Origin` is the page's own: a browser must send it (RFC 6455 §4.1 item 8). No `Sec-WebSocket-Protocol`
+   (subprotocols are out of scope).
 
 2. **Validation** (step 2, a note on the server's lane, nothing on the wire). The server checks, **in this order,
    and the first failing check decides** (tie-break T1):

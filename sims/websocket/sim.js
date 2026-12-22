@@ -108,11 +108,11 @@
 
   // ── the handshake (rules 1–3) ──
 
-  /** Rule 1: the opening handshake the client sends. */
+  /** Rule 1: the opening handshake a browser sends; Origin is the page's own (RFC 6455 §4.1 item 8). */
   function buildRequest(p) {
     var headers = [['Host', HOST]];
     if (!p.missingUpgrade) headers.push(['Upgrade', 'websocket']);
-    headers.push(['Connection', 'Upgrade'], ['Sec-WebSocket-Key', KEYS[p.key] || KEYS.rfc], ['Sec-WebSocket-Version', String(p.version)]);
+    headers.push(['Connection', 'Upgrade'], ['Sec-WebSocket-Key', KEYS[p.key] || KEYS.rfc], ['Origin', 'http://' + HOST], ['Sec-WebSocket-Version', String(p.version)]);
     return { dir: 'req', method: 'GET', target: TARGET, version: 'HTTP/1.1', headers: headers, body: '' };
   }
 

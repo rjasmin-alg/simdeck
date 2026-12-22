@@ -55,7 +55,8 @@ page panels around it.
 - Added params: `key` (choice) and the S button (browser sends a text frame), so frames go both ways by hand too.
 - Presets other than `rfc-handshake` use the second key; their numbers and step counts are the task's.
 - The missing-Upgrade toggle has no hint line (the English panel was 17 px too tall with it).
-- No `Origin` header (the RFC example has one; it is about browsers and cross-origin checks, out of this concept).
+- `Origin: http://chat.example` is in the request (RFC 6455 §4.1 item 8: a browser MUST send it); the server's cross-origin
+  check is out of this concept.
 
 ## Sources
 
@@ -72,7 +73,9 @@ page panels around it.
 
 ## Unchecked *(check)*
 
-- Every RFC section number above (written from memory; no network in this session).
+- Checked: every RFC section number above (https://www.rfc-editor.org/rfc/rfc6455.txt, rfc9110.txt); a WebSocket gets a
+  connection of its own (https://websockets.spec.whatwg.org/ §2.1: "carrying different properties, and therefore not
+  shareable").
 - That a 426 to a WebSocket handshake carries `Upgrade: websocket` and `Connection: Upgrade` (RFC 9110 §15.5.22 says
   a 426 sends Upgrade; RFC 6455's own example in §4.4 is a 400 with `Sec-WebSocket-Version: 13, 8, 7`).
 - That a request without `Upgrade` gets the page (200): the task says so ("Derived"); a WebSocket-only endpoint may

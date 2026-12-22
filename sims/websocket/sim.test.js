@@ -18,7 +18,7 @@ const at = (over, n) => kit.stateAt(logic, P(over), n);
 const hexs = (bytes) => logic.hex(bytes).replace(/(..)(?!$)/g, '$1 ');
 const REQ = (headers, extra) => Object.assign({ dir: 'req', method: 'GET', target: '/chat', version: 'HTTP/1.1', headers, body: '' }, extra);
 const GOOD = [['Host', 'chat.example'], ['Upgrade', 'websocket'], ['Connection', 'Upgrade'],
-  ['Sec-WebSocket-Key', 'dGhlIHNhbXBsZSBub25jZQ=='], ['Sec-WebSocket-Version', '13']];
+  ['Sec-WebSocket-Key', 'dGhlIHNhbXBsZSBub25jZQ=='], ['Origin', 'http://chat.example'], ['Sec-WebSocket-Version', '13']];
 const without = (name) => GOOD.filter((f) => f[0] !== name);
 const swap = (name, value) => GOOD.map((f) => (f[0] === name ? [name, value] : f));
 
@@ -102,7 +102,9 @@ test('rule 1: GET /chat HTTP/1.1 with Upgrade, Connection, a 16-byte key and ver
   assert.deepEqual(r.headers, GOOD);
   assert.equal(logic.unbase64(logic.KEYS.rfc).length, 16);
   assert.equal(logic.unbase64(logic.KEYS.other).length, 16);
-  assert.deepEqual(at({ missingUpgrade: true }, 1).request.headers.map((f) => f[0]), ['Host', 'Connection', 'Sec-WebSocket-Key', 'Sec-WebSocket-Version']);
+  assert.deepEqual(at({ missingUpgrade: true }, 1).request.headers.map((f) => f[0]), ['Host', 'Connection', 'Sec-WebSocket-Key', 'Origin', 'Sec-WebSocket-Version']);
+  // RFC 6455 §4.1 item 8: a browser always sends the page's Origin
+  for (const k of Object.keys(PRESETS)) assert.deepEqual(logic.fieldValues(at(PRESETS[k], 1).request.headers, 'Origin'), ['http://chat.example'], k);
   assert.equal(logic.fieldValues(at({ version: '8' }, 1).request.headers, 'sec-websocket-version')[0], '8');
   assert.equal(at({}, 1).response, null);
   assert.equal(at({}, 1).phase, 'http');
