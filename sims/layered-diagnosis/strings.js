@@ -45,14 +45,14 @@
       legendFault: 'kvar pronađen',
       legendOut: 'isključen testom dostupnosti',
       legendNow: 'provjera u ovom koraku',
-      captionStart: 'Korisnik kaže samo „ne radi mi“. Kvar je u {layer}. Svaki korak svaki pristup napravi jednu provjeru. Pritisni →.',
+      captionStart: 'Korisnik kaže samo „ne radi mi”. Kvar je u {layer}. Svaki korak svaki pristup napravi jednu provjeru. Pritisni →.',
       evCheck: '{ap}: {layer} radi.',
       evTestOk: '{ap}: test dostupnosti uspio, pa fizički, podatkovni i mrežni sloj rade; nastavlja se naviše.',
       evTestFail: '{ap}: test dostupnosti nije uspio, pa je kvar u mrežnom sloju ili niže; nastavlja se naniže.',
       evFound: '{ap}: kvar u {layer}, nakon {checks}.',
       evElim: '{ap}: i fizički sloj radi, pa je kvar u {layer}, nakon {checks}.',
-      evDone: 'Sva tri pristupa su pronašla kvar: {bu}, {td} i {dc} provjera.',
-      explain: '<p>Kad korisnik kaže samo „ne radi mi“, preostaje <strong>dijagnostika po slojevima</strong>: sustavan, ' +
+      evDone: 'Sva tri pristupa su pronašla kvar. Broj provjera: {bu}, {td} i {dc}.',
+      explain: '<p>Kad korisnik kaže samo „ne radi mi”, preostaje <strong>dijagnostika po slojevima</strong>: sustavan, ' +
         'ponovljiv redoslijed provjera kroz slojeve, umjesto nasumičnog pogađanja. Bit nije koji se sloj provjerava ' +
         'prvi, nego da se provjerava dosljednim redoslijedom, tako da se nijedan sloj ne preskoči.</p>' +
         '<p><em>Bottom-up</em> (odozdo prema gore) kreće od fizičkog sloja; sav rad je u mreži, a pristup klijentu ili ' +
@@ -62,7 +62,7 @@
         'napola) kreće od sredine, obično mrežnog sloja, testom dostupnosti (ICMP <em>echo</em>). Ako test uspije, ' +
         'pretpostavlja se da su svi niži slojevi u redu, pa se nastavlja naviše; ako ne uspije, nastavlja se naniže. ' +
         'Jedan test odmah prepolovi prostor sumnjivih slojeva, umjesto da ih se provjerava jedan po jedan.</p>' +
-        '<p>„Obično“, a ne uvijek: kvar u aplikaciji <em>top-down</em> nađe prvom provjerom. U prosjeku po svih sedam ' +
+        '<p>„Obično”, a ne uvijek: kvar u aplikaciji <em>top-down</em> nađe prvom provjerom. U prosjeku po svih sedam ' +
         'slojeva podjela napola treba najmanje provjera. Pojednostavljeno: ovdje svaka provjera stoji jednako, a ' +
         'provjera jednog sloja otkriva samo kvar u tom sloju.</p>'
     },
