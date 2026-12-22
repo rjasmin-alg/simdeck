@@ -63,12 +63,17 @@ New stepper (task `docs/tasks/w3/bgp-hijack.md`, catalogue `inet-bgp-hijack`, §
   `forwarding`. Until then this sim carries its own copy (header of `sim.js`).
 - **K2:** none needed; the forwarding badge is a card badge with a node as its text.
 
+## Checked 2026-12-22
+
+- IPv4 prefixes longer than /24 are "generally neither announced nor accepted in the Internet": RFC 7454 §6.1.3,
+  https://www.rfc-editor.org/rfc/rfc7454.txt
+- ROA fields (asID, prefixes, maxLength): RFC 9582 §4, the current ROA profile, https://www.rfc-editor.org/rfc/rfc9582.txt
+- Documentation ranges: https://www.rfc-editor.org/rfc/rfc5398.txt (64496-64511), https://www.rfc-editor.org/rfc/rfc5737.txt
+
 ## Unchecked *(check)*
 
-- "Many networks do not accept IPv4 prefixes longer than /24" (task rule 6): stated in the explanation, not sourced.
-- RFC 6480 and RFC 6482: not read; the ROA fields used are the ones RFC 6811 §2 names.
+- RFC 6480: not read.
 - Term pairs below marked *(check)*.
-- RFC 5398 and RFC 5737 ranges: from the task, not reread.
 
 ## Term pairs (not in `kit/glossary.js`; written out in the explanation until added)
 

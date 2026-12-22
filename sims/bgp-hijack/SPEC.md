@@ -55,7 +55,7 @@ validating AS (C) is drawn in through a non-validating neighbour (A), which rule
    decision (local policy: RFC 6811 §5 "Considering invalid routes for BGP decision process is a purely local policy
    matter"). The dropped message still replaces what that neighbour sent before (rule 1). An AS without validation
    keeps everything and labels nothing. A locally originated route is never dropped by its own AS.
-6. **Many networks do not accept IPv4 prefixes longer than /24** *(check)*: stated in the explanation only; the
+6. **Many networks do not accept IPv4 prefixes longer than /24** (RFC 7454 §6.1.3): stated in the explanation only; the
    model accepts the /25 as an illustration of rule 2.
 7. **Validation reads the origin only**, never the rest of the path (RFC 6811 §1 "complete path attestation against
    the AS_PATH attribute of a route is outside the scope of this document", §6 "It only attempts to verify the
@@ -105,8 +105,8 @@ combinations converges, at most 6 steps (tested). `sim.json` `steps` is the defa
   `bgp-path-selection`'s SPEC.md.
 - RFC 6811, read online (rfc-editor.org) for this task: §1, §2 (definitions, states, origin AS of an empty path), §5,
   §6.
-- RFC 6480 (RPKI architecture), RFC 6482 (ROA profile): not read *(check)*; the ROA fields used are the ones RFC 6811
-  §2 names (prefix, maximum length, AS).
+- RFC 6480 (RPKI architecture): not read *(check)*. RFC 9582 (ROA profile, obsoletes RFC 6482) §4: prefixes, maxLength,
+  asID, the fields RFC 6811 §2 uses (prefix, maximum length, AS).
 - URM `book/chapters/11-usmjeravanje.md`: "Usmjeravanje: kako paket pronalazi put kroz mrežu" (najspecifičniji,
   najdulji podudarajući) and Primjer 2.
 - RFC 5398, RFC 5737 (documentation ASNs and addresses).
