@@ -17,7 +17,10 @@ t-0446). Rules and expected numbers: `SPEC.md`.
   the stage's − / + move 4 steps, about ×3, and "Cijeli predmet" fits the chosen thing). The marks are drawn by their
   size on the screen, numbered in the finest unit that has room, with the next unit up boxed (1 dm, 2 dm under a
   ruler numbered in cm), which is the "10 cm = 1 dm" of the concept on the ruler itself. 10 m and 100 m are steps
-  of the ruler, never called units; the teacher caption says there is no unit between m and km.
+  of the ruler, never called units; the teacher caption says that the units of 10 m
+  (dekametar) and 100 m (hektometar) exist but are rarely used, so the table leaves them out (SI Brochure, 9th ed.,
+  Table 7: deca, hecto, https://www.bipm.org/documents/20126/41483022/SI-Brochure-9-EN.pdf; NN 88/2015,
+  https://narodne-novine.nn.hr/clanci/sluzbeni/2015_08_88_1737.html).
 - **Measuring shows the count, then the rest.** The chosen unit is laid along the thing as numbered bands; a unit
   longer than the thing is one dashed band past its end ("does not fit even once"), and units too small to see at the
   zoom are not drawn (the caption says zoom in). The reading is written with the measuring number and the unit sign,

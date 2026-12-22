@@ -91,7 +91,7 @@
       cSmaller: 'Manja jedinica, veći broj: {r1} = {r2}. Jedan {u1} je {k} {u2}, pa je broj {k} puta veći.',
       cBigger: 'Veća jedinica, manji broj: {r1} = {r2}.',
       cMistBig: 'Tipična pogreška: misliti da veća jedinica daje veći broj. Obrnuto je.',
-      cMistKm: 'Pazi: 1 km nije 10 m nego 1000 m; između metra i kilometra nema jedinice od 10 ni od 100 m.',
+      cMistKm: 'Pazi: 1 km nije 10 m nego 1000 m; jedinice od 10 m (dekametar) i 100 m (hektometar) postoje, ali se rijetko rabe, pa ih u tablici nema.',
       cZoom: 'Najmanje crtice na ravnalu: {mark}.',
       rel_mm: '10 mm = 1 cm.',
       rel_cm: '10 cm = 1 dm.',
@@ -195,7 +195,7 @@
     en: {
       stage: 'Measuring: a ruler that zooms, a balance with weights and a table of units',
 
-      audLabel: 'For',
+      audLabel: 'For whom',
       audGroup: 'Show for',
       audTeacher: 'Teacher',
       audAdult: 'Adult',
@@ -270,7 +270,7 @@
       cSmaller: 'A smaller unit, a bigger number: {r1} = {r2}. One {u1} is {k} {u2}, so the number is {k} times bigger.',
       cBigger: 'A bigger unit, a smaller number: {r1} = {r2}.',
       cMistBig: 'Typical mistake: thinking a bigger unit gives a bigger number. It is the other way round.',
-      cMistKm: 'Careful: 1 km is not 10 m but 1000 m; there is no unit of 10 m or 100 m between the metre and the kilometre.',
+      cMistKm: 'Careful: 1 km is not 10 m but 1000 m; units of 10 m (decametre) and 100 m (hectometre) exist but are rarely used, so the table leaves them out.',
       cZoom: 'The smallest marks on the ruler: {mark}.',
       rel_mm: '10 mm = 1 cm.',
       rel_cm: '10 cm = 1 dm.',
