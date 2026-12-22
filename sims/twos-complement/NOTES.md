@@ -113,3 +113,8 @@ Topic `architecture`, tag `number-representation`, level `core`: all in `tags.js
 
 2026-11-15, 12:02 to 12:25 by the wall clock (about 25 minutes, one session), including the fresh review (about 6
 minutes) and its fixes.
+
+## Audit fixes (2026-12-22)
+
+- The label column is 6rem wide: at 5.4rem the b row's "± + b" pushed its bits 6 px out of line. The C and V tags stand
+  17° (16 bits) or 13° (8 bits) beside the seam, so they do not cover 32768 or 128, also on a phone.

@@ -81,7 +81,7 @@
 
 /* ── rows ── */
 [data-sim="twos-complement"] .tc-rows {
-  --lbl: 5.4rem;
+  --lbl: 6rem;   /* room for "± + b": a wider label would push the b row out of its columns */
   --gap: 0.22rem;
   --nib: 0.6rem;
   --cell: min(4.2rem, calc((100cqw - var(--lbl) - (var(--n) + 1) * var(--gap) - var(--nibs) * var(--nib)) / (var(--n) + 1)));
@@ -524,7 +524,7 @@
     seams.forEach(function (sm) {
       var on = s.flags[sm.f];
       labels.push(at(h('span', { class: 'tc-wl tc-seamlbl', dataset: { on: String(on) }, translate: 'no', title: t(sm.f === 'C' ? 'seamC' : 'seamV') },
-        sm.f), RS, sm.deg + (n === 4 ? 0 : sm.f === 'C' ? -9 : 9)));   // 4 bits: the seam is half a step off the 0 label, room enough
+        sm.f), RS, sm.deg + (sm.f === 'C' ? -1 : 1) * (n === 4 ? 0 : n === 8 ? 13 : 17)));   // beside the seam's number: 32768 is wide; 4 bits: the seam is half a step off the 0 label, room enough
     });
     // a and r sit on the ring; when they are close (b small) a moves inwards and r outwards so both stay readable
     var gap = Math.abs(deg(s.unsigned.a) - deg(s.unsigned.r)), close = Math.min(gap, 360 - gap) < 12;
