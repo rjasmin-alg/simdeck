@@ -237,9 +237,24 @@ test('rule 8: under chargeback nobody still in is over at the end', () => {
   }
 });
 
-test('rule 8: a smaller fixed cost stops the spiral before it starts', () => {
-  assert.equal(S({ mode: 'charge', fixed: 20000 }).outcome, 'stable');
-  assert.equal(S({ mode: 'charge', fixed: 25000 }).outcome, 'spiral');
+test('rule 8: only a small enough fixed cost stops the spiral before it starts; how small depends on the key', () => {
+  const run = (key, fixed) => { const s = S({ key, mode: 'charge', fixed }); return [s.outcome, s.departed.join(' '), s.company, s.baseline]; };
+  assert.deepEqual(run('users', 25000), ['spiral', 'sup sales acct mkt', 65060, 34480], 'smaller is not yet small enough');
+  assert.deepEqual(run('users', 20000), ['stable', '', 29480, 29480]);
+  assert.deepEqual(run('tickets', 20000), ['spiral', 'sup', 40080, 29480], 'by tickets 20 000 is still too much');
+  for (const key of ['users', 'tickets']) {
+    for (let f = 0; f <= 15000; f += 5000) assert.equal(run(key, f)[0], 'stable', `${key} ${f}`);
+  }
+});
+
+test('rule 7: every offer is above the variable cost that leaves with the department, at every usage', () => {
+  const [lo, hi, step] = logic.RANGES.use_sales;
+  for (const id of logic.IDS) {
+    for (let u = lo; u <= hi; u += step) {
+      const x = S({ ['use_' + id]: u }).rows.find((r) => r.id === id);
+      if (u > 0) assert.ok(x.quote > x.variable, `${id} at ${u} %`);
+    }
+  }
 });
 
 test('rule 9: the changed mark follows a status or the result', () => {

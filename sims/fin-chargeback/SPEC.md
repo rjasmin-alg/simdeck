@@ -108,8 +108,10 @@ Preset 5's forced departure: Marketing's bill with everyone in was 7 896; the co
 
 The default is preset 1.
 
-Also checked: by users, charged, F = 20 000 → stable (sup pays 11 887 ≤ 13 000): with a smaller fixed part the spiral
-never starts; F = 40 000 → collapse, all five leave (sup, sales, acct, mkt, dev), the company pays 40 000 + 70 500 =
+Also checked: by users, charged, F = 20 000 → stable (sup pays 11 887 ≤ 13 000), but F = 25 000 → still the
+spiral (sup, sales, acct, mkt leave; the company pays 65 060 instead of 34 480). By tickets F = 20 000 still loses sup
+(40 080 instead of 29 480) and F = 15 000 is stable. So a *small enough* fixed part never starts the spiral, and how
+small depends on the key; F = 40 000 → collapse, all five leave (sup, sales, acct, mkt, dev), the company pays 40 000 + 70 500 =
 110 500; everyone out by hand → T = 30 000, company 100 500, no unit price; no fixed cost, by users, dev out by hand →
 dev's bill had been 1 529, below its V of 3 560, so the others now pay less (2 031 less in all).
 
@@ -119,7 +121,7 @@ Bill charged (solid `--c1` bar), bill shown only (hollow dashed `--c1` bar), own
 outside offer (`--c2` ▼ with a dashed line), out: spent outside (hatched `--c2`, also the outside part of the company's
 bar; the bill that pushed a department out is the thin `--c1` outline behind it), everyone in (ink line on the company's
 bars), changed: the outcome or a department's status (highlight). The company's
-bars: the shared cost (solid `--c1`), spent outside (hatched `--c2`).
+bars: the shared cost (striped `--c3`, not a bill: it is there in showback too), spent outside (hatched `--c2`).
 
 ## Captions (built from the state)
 

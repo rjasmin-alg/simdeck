@@ -38,7 +38,7 @@
       byTb: 'po pohrani (TB)',
       byTickets: 'po broju zahtjeva',
       eur: '{n} €',
-      pct: '{n} %',
+      pct: '{n} %',
       perMonth: '{v} mjesečno',
       less: 'manje',
       more: 'više',
@@ -76,9 +76,9 @@
       foot: 'Varijabilni trošak mjesečno: {u} po korisniku, {m} po VM-u, {t} po TB, {k} po zahtjevu.',
       illustrative: 'Iznosi su izmišljeni, ali uvjerljivi.',
       pByUsers: 'Po korisnicima',
-      pByUsersHint: 'Podrška korisnicima ima najviše ljudi pa nosi najveći dio: 15 919 € od 39 480 €.',
+      pByUsersHint: 'Podrška korisnicima ima najviše ljudi pa nosi najveći dio: 15 919 € od 39 480 €.',
       pByVms: 'Po VM-ovima',
-      pByVmsHint: 'Isti trošak, drugi ključ: Razvoj sada nosi 60 %, a Podrška samo 3 158 €.',
+      pByVmsHint: 'Isti trošak, drugi ključ: Razvoj sada nosi 60 %, a Podrška samo 3 158 €.',
       pDevGrows: 'Razvoj raste',
       pDevGrowsHint: 'Razvoj udvostručuje potrošnju, a računi svih ostalih padaju: fiksni dio dijeli se na više VM-ova.',
       pCharged: 'Naplata po pohrani',
@@ -90,6 +90,7 @@
       pSpiralHint: 'Naplata po korisnicima: Podrška izlazi, cijena po korisniku raste i izlaze još tri odjela.',
       legCharged: 'račun (naplaćen)',
       legShown: 'račun (prikazan)',
+      legShared: 'zajednički trošak',
       legOwn: 'vlastiti varijabilni trošak',
       legOffer: 'vanjska ponuda',
       legOut: 'izvan, plaća vani',
@@ -139,8 +140,9 @@
         's vanjskom ponudom i, ako je skuplji, kupuje vani.</p>' +
         '<p>Odjel koji izađe štedi tvrtki samo svoj varijabilni trošak. Fiksni dio njegova računa ostaje i dijeli ' +
         'se na ostale, pa njihova <b>jedinična cijena</b> raste i sljedeći odjel prelazi svoju ponudu: ' +
-        '<b>spirala</b>. Tvrtka na kraju plaća više nego da su svi ostali. Spirala staje kad nitko ne prelazi ' +
-        'ponudu, a s manjim fiksnim dijelom ne počinje.</p>' +
+        '<b>spirala</b>. Tvrtka na kraju plaća više nego da su svi ostali, jer je svaka vanjska ponuda ovdje ' +
+        'viša od troška koji odlaskom odjela nestaje. Spirala staje kad nitko ne prelazi ponudu, a s dovoljno malim ' +
+        'fiksnim dijelom i ne počinje (koliko malim, ovisi o ključu).</p>' +
         '<p>U svakom krugu izlazi jedan odjel, onaj čiji račun najviše prelazi ponudu. Iznosi su mjesečni; ' +
         'fiksni trošak ne može se smanjiti u kratkom roku, a vanjske ponude ne ovise o tome tko je ostao.</p>'
     },
@@ -225,6 +227,7 @@
       pSpiralHint: 'Charged by users: Customer support leaves, the price per user rises, and three more departments leave.',
       legCharged: 'bill (charged)',
       legShown: 'bill (shown)',
+      legShared: 'shared cost',
       legOwn: 'own variable cost',
       legOffer: 'outside offer',
       legOut: 'out: spent outside',
@@ -271,8 +274,9 @@
         'an outside offer and, if the bill is dearer, buys outside.</p>' +
         '<p>A department that leaves saves the company only its variable cost. The fixed part of its bill stays and ' +
         'is split among the rest, so their <b>unit price</b> rises and the next department passes its offer: the ' +
-        '<b>spiral</b>. In the end the company pays more than if everyone had stayed. The spiral stops when nobody ' +
-        'passes their offer, and with a smaller fixed part it never starts.</p>' +
+        '<b>spiral</b>. In the end the company pays more than if everyone had stayed, because every outside offer ' +
+        'here is above the cost that goes away with the department. The spiral stops when nobody passes their offer, and ' +
+        'with a small enough fixed part it never starts (how small depends on the key).</p>' +
         '<p>In each round one department leaves, the one whose bill passes its offer by the most. Amounts are ' +
         'monthly; the fixed cost cannot be cut in the short run, and the outside offers do not depend on who ' +
         'stayed.</p>'

@@ -112,6 +112,7 @@
 }
 [data-sim="fin-chargeback"] .cb-bar { position: absolute; top: 0.15rem; bottom: 0.15rem; left: 0; max-width: 100%; }
 [data-sim="fin-chargeback"] .cb-bar[data-k="charged"] { background: var(--c1); }
+[data-sim="fin-chargeback"] .cb-bar[data-k="shared"] { border: 0.12rem solid var(--c3); background: repeating-linear-gradient(0deg, var(--c3) 0 0.25rem, color-mix(in srgb, var(--c3) 35%, var(--bg)) 0.25rem 0.4rem); }
 [data-sim="fin-chargeback"] .cb-bar[data-k="shown"] { border: 0.18rem dashed var(--c1); background: color-mix(in srgb, var(--c1) 14%, transparent); }
 [data-sim="fin-chargeback"] .cb-bar[data-k="outside"] {
   border: 0.12rem solid var(--c2);
@@ -171,6 +172,7 @@
 [data-sim="fin-chargeback"] .sd-swatch[data-shape^="cb-"] { border-radius: 0; }
 [data-sim="fin-chargeback"] .sd-swatch[data-shape="cb-charged"] { background: var(--c1); border-color: var(--c1); }
 [data-sim="fin-chargeback"] .sd-swatch[data-shape="cb-shown"] { border: 0.15em dashed var(--c1); background: color-mix(in srgb, var(--c1) 14%, transparent); }
+[data-sim="fin-chargeback"] .sd-swatch[data-shape="cb-shared"] { border-color: var(--c3); background: repeating-linear-gradient(0deg, var(--c3) 0 0.2em, color-mix(in srgb, var(--c3) 35%, var(--bg)) 0.2em 0.32em); }
 [data-sim="fin-chargeback"] .sd-swatch[data-shape="cb-own"] { width: 0; border-width: 0 0 0 0.25em; border-style: dotted; border-color: var(--c4); background: transparent; }
 [data-sim="fin-chargeback"] .sd-swatch[data-shape="cb-offer"] {
   width: 0;
@@ -339,7 +341,7 @@
           h('span', null, perUnit(s.key, r.unit)),
           h('b', null, money(r.company))),
         h('div', { class: 'cb-rtrack', 'aria-hidden': 'true' },
-          h('div', { class: 'cb-bar', dataset: { k: 'charged' }, style: { width: pct(r.total, s.cscale) } }),
+          h('div', { class: 'cb-bar', dataset: { k: 'shared' }, style: { width: pct(r.total, s.cscale) } }),
           h('div', { class: 'cb-bar', dataset: { k: 'outside' }, style: { left: pct(r.total, s.cscale), width: pct(r.company - r.total, s.cscale) } }),
           h('div', { class: 'cb-base', style: { left: pct(s.baseline, s.cscale) } })),
         h('div', { class: 'cb-rnote', dataset: go ? { go: '' } : {} }, note));
@@ -453,6 +455,7 @@
     legend: [
       { shape: 'cb-charged', label: t('legCharged') },
       { shape: 'cb-shown', label: t('legShown') },
+      { shape: 'cb-shared', label: t('legShared') },
       { shape: 'cb-own', label: t('legOwn') },
       { shape: 'cb-offer', label: t('legOffer') },
       { shape: 'cb-out', label: t('legOut') },
