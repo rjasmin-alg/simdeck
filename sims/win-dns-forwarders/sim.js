@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
-   Model for win-dns-forwarders: PC-07 asks DC1 once (rd); DC1 decides, once per query, along cache → hosted zone →
+   Model for win-dns-forwarders: PC-07 asks DC1 once (rd); DC1 decides, once per query, along hosted zone → cache →
    conditional forwarder (longest domain) → server forwarders (list order, 3 s each) → root hints (if forwarders all
    timed out and fallback is on) → SERVFAIL. An answer, NXDOMAIN included, ends the search. One step = one message.
    Rules and numbers: SPEC.md.
@@ -153,8 +153,8 @@
    * list order; `on: false` is a row that is configured off (shown, never matches).
    */
   function tableRows(dc) {
-    var rows = [{ kind: 'cache' }];
-    dc.zones.forEach(function (z) { rows.push({ kind: 'zone', domain: z.name }); });
+    var rows = dc.zones.map(function (z) { return { kind: 'zone', domain: z.name }; });
+    rows.push({ kind: 'cache' });
     dc.condForwarders.forEach(function (c) { rows.push({ kind: 'cond', domain: c.domain, targets: c.targets.slice(), on: c.on !== false }); });
     dc.forwarders.forEach(function (ip) { rows.push({ kind: 'fwd', ip: ip }); });
     rows.push({ kind: 'hints', on: !!dc.useRootHints });

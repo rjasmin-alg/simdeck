@@ -43,7 +43,7 @@ test('rule 2 tie-break: the longest matching conditional domain wins, wherever i
   });
   const ev = logic.evaluate(sc.dc, logic.hints(), sc.name, 0, []);
   const kinds = ev.rows.map((r) => r.kind);
-  assert.deepEqual(kinds, ['cache', 'zone', 'cond', 'cond', 'fwd', 'hints']);
+  assert.deepEqual(kinds, ['zone', 'cache', 'cond', 'cond', 'fwd', 'hints']);
   assert.equal(ev.win, 3, 'eu.partner.example (listed second) wins');
   assert.equal(ev.rows[2].hit, false);
   assert.equal(ev.rows[2].note, 'shorter');
@@ -208,7 +208,8 @@ test('rule 7: answers are cached for their TTL; the repeat 60 s later comes from
   assert.equal(s.msgs[5].fromCache, true);
   assert.equal(s.msgs[5].ttl, 3540);
   assert.equal(s.outcome[1].rule, 'cache');
-  assert.equal(s.table.rows[0].hit, true);
+  assert.equal(s.table.rows[1].kind, 'cache');
+  assert.equal(s.table.rows[1].hit, true);
 });
 
 test('rule 7: NXDOMAIN is cached for min(SOA TTL, MINIMUM) capped at 900 s, and the repeat is answered from it', () => {
@@ -222,11 +223,31 @@ test('rule 7: NXDOMAIN is cached for min(SOA TTL, MINIMUM) capped at 900 s, and 
   assert.equal(logic.negTtl({ ttl: 3600, minimum: 300 }), 300);
 });
 
-test('rule 7: the cache comes before the zone, the conditional forwarder and the forwarders', () => {
+test('rule 1: a hosted zone wins over a cached entry for the same name', () => {
+  const sc = scene({ name: 'fs1' });
+  const stale = (over) => logic.hints().concat([Object.assign({ name: 'fs1.corp.example', type: 'A', data: ['10.0.0.99'], ttl: 3600, expiresAt: 3600, negative: false }, over)]);
+  [stale(), stale({ type: 'NXDOMAIN', data: [], negative: true })].forEach((cache) => {
+    const ev = logic.evaluate(sc.dc, cache, sc.name, 0, []);
+    assert.equal(ev.rows[ev.win].kind, 'zone');
+    assert.equal(ev.rows[1].kind, 'cache');
+    assert.equal(ev.rows[1].hit, true, 'the cache has the name too, but its row is not read');
+    // the whole run: the reply is the zone's address with aa, not the cached one
+    const s0 = Object.assign(logic.initialFrom(sc), { cache });
+    let s = s0;
+    for (let n = 1; !s.done && n < 20; n++) s = logic.step(s, n);
+    const reply = s.msgs[s.msgs.length - 1];
+    assert.equal(reply.source, 'zone');
+    assert.equal(reply.aa, true);
+    assert.deepEqual(reply.rr.data, ['10.0.0.21']);
+  });
+});
+
+test('rule 7: the cache comes after the hosted zones and before the conditional forwarder and the forwarders', () => {
   const sc = scene({ name: 'crm' });
   const cache = logic.hints().concat([{ name: 'crm.partner.example', type: 'A', data: ['10.20.5.8'], ttl: 3600, expiresAt: 3600, negative: false }]);
   const ev = logic.evaluate(sc.dc, cache, sc.name, 0, []);
-  assert.equal(ev.win, 0);
+  assert.equal(ev.win, 1);
+  assert.equal(ev.rows[0].hit, false, 'crm is not in the hosted zone');
   assert.equal(logic.evaluate(sc.dc, cache, sc.name, 3600, []).win, 2, 'expired: the conditional forwarder again');
 });
 
@@ -291,10 +312,10 @@ test('outcome: message counts and cache use per lookup (they feed the comparison
   assert.deepEqual(d.outcome.map((o) => [o.msgs, o.out, o.rule]), [[9, 4, 'hints'], [2, 0, 'cache']]);
 });
 
-test('rule 6: with recursion off a valid cached answer still answers (the cache row comes first)', () => {
+test('rule 6: with recursion off a valid cached answer still answers (only the zones come before it)', () => {
   const sc = scene({ name: 'www', recursion: false });
   const cache = logic.hints().concat([{ name: 'www.example.org', type: 'A', data: ['203.0.113.80'], ttl: 3600, expiresAt: 3600, negative: false }]);
-  assert.equal(logic.evaluate(sc.dc, cache, sc.name, 0, []).win, 0);
+  assert.equal(logic.evaluate(sc.dc, cache, sc.name, 0, []).win, 1);
   assert.equal(logic.evaluate(sc.dc, logic.hints(), sc.name, 0, []).win, -1);
 });
 
@@ -304,7 +325,7 @@ test('rule 8: a lost conditional target waits 5 s; the rows under the failed con
   assert.equal(r[2].msgs[1].wait, 5);
   const s = last(r);
   const kinds = s.table.rows.map((x) => [x.kind, x.mark, x.hit]);
-  assert.deepEqual(kinds, [['cache', null, false], ['zone', null, false], ['cond', 'beaten', false], ['fwd', 'skip', false], ['hints', 'skip', false]]);
+  assert.deepEqual(kinds, [['zone', null, false], ['cache', null, false], ['cond', 'beaten', false], ['fwd', 'skip', false], ['hints', 'skip', false]]);
   assert.equal(s.table.at, s.table.rows.length);
 });
 

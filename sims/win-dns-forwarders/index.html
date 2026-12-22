@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- win-dns-forwarders: PC-07 asks DC1 for a name; DC1 decides once per query along cache → hosted zone → conditional
+<!-- win-dns-forwarders: PC-07 asks DC1 for a name; DC1 decides once per query along hosted zone → cache → conditional
      forwarder → server forwarders → root hints → SERVFAIL, and the chosen server answers, times out or refers. A
      stepper, one message per step. Drawn with kit view K1 (message sequence chart, kit/sequence.js; five or six lanes
      by the name asked) and kit view K4 (rule table, kit/ruletable.js) for DC1's decision order, with DC1's cache under
@@ -63,10 +63,10 @@
   border: var(--line-w) solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
-  padding: 0.45rem 0.7rem 0.55rem;
+  padding: 0.35rem 0.7rem 0.4rem;
   min-height: 0;
 }
-[data-sim="win-dns-forwarders"] .fw-box h2 { margin: 0 0 0.3rem; font-size: 1em; font-weight: 700; display: flex; flex-wrap: wrap; gap: 0 0.5rem; align-items: baseline; }
+[data-sim="win-dns-forwarders"] .fw-box h2 { margin: 0 0 0.15rem; font-size: 1em; font-weight: 700; display: flex; flex-wrap: wrap; gap: 0 0.5rem; align-items: baseline; }
 [data-sim="win-dns-forwarders"] .fw-muted { color: var(--muted); font-weight: 400; }
 [data-sim="win-dns-forwarders"] .fw-sub { font-size: var(--fs-sm); color: var(--muted); line-height: 1.25; }
 [data-sim="win-dns-forwarders"] .sd-presets { grid-template-columns: 1fr 1fr; }
@@ -103,7 +103,7 @@
   line-height: 1.3;
 }
 [data-sim="win-dns-forwarders"] .fw-badge[data-k="fail"], [data-sim="win-dns-forwarders"] .fw-badge[data-k="down"] { border-style: dashed; }
-[data-sim="win-dns-forwarders"] .sd-seq .fw-badge { margin-bottom: 0.2rem; }
+[data-sim="win-dns-forwarders"] .sd-seq .fw-badge { margin-bottom: 0.2rem; padding: 0 0.15rem; }
 [data-sim="win-dns-forwarders"] .fw-badge.sd-changed { background: var(--hl); color: var(--on-hl); }
 /* legend swatches the kit lacks: dotted (referral), bold (answer), timeout (⏱ ✕) */
 [data-sim="win-dns-forwarders"] .sd-swatch[data-shape="dot"] { height: 0.3rem; border: 0; border-radius: 0; background: repeating-linear-gradient(90deg, var(--ink) 0 0.3rem, transparent 0.3rem 0.55rem); }
@@ -113,7 +113,10 @@
 
 /* decision table: the deciding row's outcome; a waiting row */
 [data-sim="win-dns-forwarders"] .fw-wait { font-style: italic; color: var(--muted); }
-[data-sim="win-dns-forwarders"] .fw > .sd-rt { font-size: 0.92rem; }
+[data-sim="win-dns-forwarders"] .fw > .sd-rt { padding: 0.35rem 0.6rem 0.4rem; font-size: 0.92rem; }
+/* tight cells: under the table the cache needs room for four entries (forwarder-down, last step) */
+[data-sim="win-dns-forwarders"] .sd-rt-table td { padding: 0.15rem 0.3rem; }
+[data-sim="win-dns-forwarders"] .sd-rt-table th { padding-left: 0.3rem; padding-right: 0.3rem; }
 /* the row names and actions wrap, so the mark column stays inside the box */
 [data-sim="win-dns-forwarders"] .sd-rt-table td.sd-rt-no, [data-sim="win-dns-forwarders"] .sd-rt-table td.sd-rt-act { white-space: normal; }
 [data-sim="win-dns-forwarders"] .sd-rt-table .sd-rt-ptr { width: 2.2rem; }
@@ -121,7 +124,11 @@
 [data-sim="win-dns-forwarders"] .sd-rt-table tr.sd-rt-implicit td { white-space: normal; }
 [data-sim="win-dns-forwarders"] .sd-rt-table td.sd-rt-mark { min-width: 5.5rem; }
 /* six lanes beside the table: lane names a little smaller than the kit's 1.05rem (still above the 16 px floor) */
-[data-sim="win-dns-forwarders"] .sd-seq-name { font-size: 0.88rem; }
+[data-sim="win-dns-forwarders"] .sd-seq { --sd-seq-gap: 0.45rem; }
+[data-sim="win-dns-forwarders"] .sd-seq-head { padding-left: 0.35rem; padding-right: 0.25rem; }
+[data-sim="win-dns-forwarders"] .sd-seq-name { font-size: 0.82rem; }
+/* the lifelines pass behind the text of a message, not through it (K1 leaves that text without a background) */
+[data-sim="win-dns-forwarders"] .sd-seq-fields { padding: 0 0.2rem; background: var(--bg); }
 [data-sim="win-dns-forwarders"] .sd-rt-table .fw-scope { font-weight: 400; white-space: normal; }
 [data-sim="win-dns-forwarders"] .sd-rt-table .fw-scope [translate='no'], [data-sim="win-dns-forwarders"] .sd-rt-table td[data-col="to"] [translate='no'] { font-family: var(--sans); }
 
@@ -132,7 +139,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0 0.5rem;
-  padding: 0.05rem 0.4rem 0.2rem;
+  padding: 0 0.4rem 0.15rem;
   border: var(--line-w) solid var(--line);
   border-left-width: 0.4rem;
   border-radius: var(--radius-sm);
@@ -145,10 +152,10 @@
 [data-sim="win-dns-forwarders"] .fw-row-ttl { font-family: var(--mono); text-align: right; white-space: nowrap; }
 [data-sim="win-dns-forwarders"] .fw-row-data { grid-column: 1 / 3; font-family: var(--mono); color: var(--muted); overflow-wrap: anywhere; }
 [data-sim="win-dns-forwarders"] .fw-row-data .fw-sans { font-family: var(--sans); }
-[data-sim="win-dns-forwarders"] .fw-bar { grid-column: 1 / 3; height: 0.4rem; margin-top: 0.15rem; border: 1px solid var(--line); background: var(--bg); }
+[data-sim="win-dns-forwarders"] .fw-bar { grid-column: 1 / 3; height: 0.4rem; margin-top: 0.05rem; border: 1px solid var(--line); background: var(--bg); }
 [data-sim="win-dns-forwarders"] .fw-bar > span { display: block; height: 100%; background: var(--c2); }
 [data-sim="win-dns-forwarders"] .fw-row[data-hint] { border-style: dashed; }
-[data-sim="win-dns-forwarders"] .fw-row[data-hint] .fw-row-data { font-family: var(--sans); }
+[data-sim="win-dns-forwarders"] .fw-row-hint { color: var(--muted); }
 [data-sim="win-dns-forwarders"] .fw-row[data-neg] .fw-bar > span { background: repeating-linear-gradient(45deg, var(--ink) 0 0.2rem, var(--bg) 0.2rem 0.4rem); }
 [data-sim="win-dns-forwarders"] .fw-row.sd-changed { background: var(--hl); color: var(--on-hl); outline: var(--line-w) solid var(--ink); }
 [data-sim="win-dns-forwarders"] .fw-row.sd-changed .fw-row-data, [data-sim="win-dns-forwarders"] .fw-row.sd-changed .fw-row-ttl { color: var(--on-hl); }
@@ -162,6 +169,7 @@
   [data-sim="win-dns-forwarders"] .fw > .sd-seq, [data-sim="win-dns-forwarders"] .fw > .sd-rt, [data-sim="win-dns-forwarders"] .fw-cache { grid-column: 1; grid-row: auto; }
   [data-sim="win-dns-forwarders"] .sd-presets { grid-template-columns: 1fr; }
   [data-sim="win-dns-forwarders"] .fw > .sd-rt { font-size: 1rem; }
+  [data-sim="win-dns-forwarders"] .sd-seq-name { font-size: 1.05rem; }
 }
 </style>
 </head>
@@ -361,8 +369,7 @@
     var list = h('ul', { class: 'fw-rows' });
     // the root hints: one row for the NS set and its addresses
     list.append(h('li', { class: 'fw-row', dataset: { hint: '' } },
-      h('span', { class: 'fw-row-name' }, data('.'), data('NS', 'fw-type')), h('span', { class: 'fw-row-ttl' }),
-      h('span', { class: 'fw-row-data' }, rich('cacheHint'))));
+      h('span', { class: 'fw-row-name' }, data('.'), data('NS', 'fw-type')), h('span', { class: 'fw-row-hint' }, rich('cacheHint'))));
     s.cache.forEach(function (e) {
       if (e.hint || (e.type === 'A' && e.glue)) return;
       var key = L.keyOf(e.name, e.type), how = touched[key], leftNow = L.left(e, s.t);

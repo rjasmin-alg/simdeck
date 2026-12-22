@@ -13,7 +13,7 @@ decision panel. Rules and expected numbers: `SPEC.md`.
 - **Lanes by name** (K1 has at most six): `www.example.org` → PC-07, DC1, forwarder, root, `.org`, `example.org`;
   `fs1` and `crm` → PC-07, DC1, partner, forwarder, root. No run of those names reaches a lane that is left out (a
   test checks every message of all 96 param combinations against the lanes).
-- **Decision panel = K4 in first-match mode.** Rows: cache, zone `corp.example`, conditional forwarder
+- **Decision panel = K4 in first-match mode.** Rows: zone `corp.example`, cache, conditional forwarder
   `partner.example → 10.20.0.53`, forwarder 1 `198.51.100.53`, root hints, implicit SERVFAIL. The model gives every
   row hit/false and a note (off, no recursion, a longer domain wins, ⏱ no answer); a timed-out forwarder row is
   marked `beaten` ("silent") and the next row decides. Rows configured off stay in the table with a tag, so the
@@ -23,7 +23,7 @@ decision panel. Rules and expected numbers: `SPEC.md`.
   K4 action column left empty. With a separate "applies to" column the table did not fit beside six lanes at
   1920×1080 (the mark column scrolled out of view).
 - **"Rule that matched" badge** on DC1's card (zone / conditional / forwarder / root hints / cache / fail), marked
-  changed when it changes; "down" badge and dashed card on the forwarder when it is down.
+  changed when it changes (Croatian "zapamćeno" for the cache: "predmemorija" does not fit the card); "down" badge and dashed card on the forwarder when it is down.
 - **`repeat` param** (default off): the same name again 60 s after the first lookup ends, cache kept. The task's
   "internet 4 (+2 warm)" is the `internet` preset with repeat on (6 steps).
 - **`no-recursion` preset added** (task rule 6 had a param but no preset): `crm` with recursion off → SERVFAIL at once
@@ -37,8 +37,8 @@ decision panel. Rules and expected numbers: `SPEC.md`.
 - **Addresses** match `win-dns-client-order` (PC-07 10.0.0.57, DC1 10.0.0.10, fs1 10.0.0.21). The forwarder
   198.51.100.53 and the partner 10.20.0.53 / 10.20.5.8 are the task's; `.org` and `example.org` servers and
   `www.example.org` 203.0.113.80 are invented (documentation ranges).
-- **Croatian terms:** "autoritativni" (task file, glossary `authoritative server`), not URM's "mjerodavni" that
-  `dns-resolution` uses.
+- **Croatian terms:** "autoritativni" (task file, glossary `authoritative server`), as in
+  every DNS sim.
 - **Names on the page:** Windows Server DNS features are the topic (forwarders, conditional forwarders, root hints,
   recursion); no command or cmdlet appears. The ISP's resolver is "the ISP's resolver", unnamed.
 - **Tags:** `dns` (task); topic `windows-admin`, level `intro`, both in `tags.json`. Related: `dns-resolution`,
@@ -101,8 +101,7 @@ decision panel. Rules and expected numbers: `SPEC.md`.
 - Fresh review (a separate agent read the code against SPEC.md, tried 36 further mutations and swept the captions in
   both languages): no logic bug; numbers and flags confirmed. Fixed from it: the Croatian plural in the comparison
   caption ("9 poruka", not "9 poruke"), "not in DC1's zone" instead of "its zone", "čekao odgovor prosljeđivača",
-  *root hints* in italics in every Croatian caption, "autoritativni" (the task's and the glossary's term) instead of
-  "mjerodavni", a note of its own for an equal conditional domain listed later, and a caption for a conditional
+  *root hints* in italics in every Croatian caption, "autoritativni" (the task's and the glossary's term), a note of its own for an equal conditional domain listed later, and a caption for a conditional
   forwarder's NXDOMAIN (unreachable from the page; it would have thrown). Its surviving mutations that change
   something visible now have tests (first NS asked, referral TTLs and expiry, `ra` on SERVFAIL and on the partner's
   answer, `aa` on the forwarder's NXDOMAIN, zone TTLs, outcome counts, the cache with recursion off, rule 8's
@@ -115,19 +114,26 @@ decision panel. Rules and expected numbers: `SPEC.md`.
   languages reviewed, plus `forwarder-down` steps 3 and 9, `no-fallback` 3, `internet` 6, `no-recursion` 2,
   `partner` 2 and 4, `no-cond-fwd` 3.
 
+## Checked
+
+- The hosted zone comes before the cache: "The server evaluates the authoritative zones that it hosts and its cache. If
+  a hosted authoritative zone covers the query, that zone determines the result" (https://learn.microsoft.com/en-us/windows-server/networking/dns/forwarding);
+  "it first checks if it can answer the query authoritatively", then the cache
+  (https://learn.microsoft.com/en-us/windows-server/networking/dns/queries-lookups); RFC 1034 §4.3.2 (zones in steps
+  2–3, cache in step 4); RFC 1035 §7.4. The first version had the cache first.
+- With no server-level forwarders the root hints are used (the same forwarding page).
+- The longest matching domain wins among conditional forwarders, and recursion off disables forwarders
+  (https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc757172(v=ws.10)).
+- The b-root address 170.247.170.2 (https://www.internic.net/domain/named.root).
+
 ## Unchecked *(check)*
 
 - The rcode with recursion off: SERVFAIL comes from Microsoft's teamdhcp blog (Windows Server 2016 default), not
-  from a capture; the reviewer half-remembered REFUSED.
-- Conditional forwarders are also disabled when recursion is off (rule 6).
+  from a capture. Microsoft Learn says otherwise: "If the server configuration disables recursion, the server normally
+  returns REFUSED for a query that requires recursion" (https://learn.microsoft.com/en-us/windows-server/networking/dns/forwarding). One query to a real server decides it.
 - A conditional forwarder whose targets all time out ends in SERVFAIL, no root-hint fallback (rule 8; from KB
   2834250's timeline, not stated outright). The per-zone setting that decides it is the conditional forwarder zone's
   `UseRecursion` ("Do not use recursion for this domain" in older consoles); its default is not checked.
-- With no forwarders configured, root hints are used whatever the fallback box says (rule 4; the page always has a
-  forwarder).
-- The longest-domain tie-break for conditional forwarders (rule 2; standard DNS server behaviour, Microsoft's
-  page not re-read).
-- The b-root address 170.247.170.2 (carried over from `dns-resolution`).
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
 
@@ -137,7 +143,7 @@ decision panel. Rules and expected numbers: `SPEC.md`.
 | root hints | popis korijenskih poslužitelja (*root hints*) | task file, UL ch19 |
 | recursion (on a DNS server) | rekurzija | task file |
 | timeout | istek vremena čekanja | task file |
-| stub zone | zona-zametak (*stub zone*) | simdeck *(check)*; `win-dns-zone-types` should settle it |
+| stub zone | stub zona (*stub zone*) | as in `win-dns-zone-types` |
 
 `forwarder` (prosljeđivač) is in the glossary and used as `[[forwarder]]`.
 
@@ -148,7 +154,9 @@ decision panel. Rules and expected numbers: `SPEC.md`.
 - **Kit legend swatches** `dot` (dotted line), `bold` (thick line) and a timeout swatch (dashed box with ✕): defined
   in the page CSS.
 - **K1: seven lanes**, or a narrower lane mode: the task wanted seven lanes; the page picks five or six by name and
-  sets lane names to 0.88rem so "Prosljeđivač" and "example.org" fit beside the decision table.
+  sets lane names to 0.82rem, with a narrower lane gap and card padding, so "Prosljeđivač" and "example.org" fit beside the decision table.
+- **K1: a background under the message text** (`.sd-seq-fields` in kit.css has none): the page sets it, as
+  `dns-resolution` does.
 - **K4: no action column** (or a "merge action into the match columns" option): the page leaves the action column
   empty and zero-padded to fit at 1920×1080.
 

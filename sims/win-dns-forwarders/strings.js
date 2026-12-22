@@ -30,7 +30,7 @@
       badgeCond: 'uvjetni',
       badgeFwd: 'prosljeđivač',
       badgeHints: '*root hints*',
-      badgeCache: 'predmemorija',
+      badgeCache: 'zapamćeno',
       badgeFail: 'neuspjeh',
       down: 'ne radi',
 
@@ -51,8 +51,8 @@
       rCond: 'uvjetni prosljeđivač',
       rFwd: 'prosljeđivač {i}',
       rHints: '*root hints*',
-      mCacheName: 'zapamćeni odgovori',
-      mAny: 'sva ostala imena',
+      mCacheName: 'zapamćeno',
+      mAny: 'ostala imena',
       mAfterFwd: 'rezerva',
       aCache: 'odgovara',
       aZone: 'odgovara (aa)',
@@ -73,7 +73,7 @@
       cacheAt: 'u t = {t}',
       cacheHint: 'popis korijenskih poslužitelja, ne istječe',
       cacheNx: 'ime ne postoji',
-      cacheGlue: '+ adrese poslužitelja',
+      cacheGlue: '+ adrese',
       cacheEmpty: 'Ništa naučeno.',
 
       // params
@@ -116,12 +116,12 @@
       capStart: 'PC-07 će pitati DC1 za {name}. DC1 sam drži samo zonu corp.example; za svako drugo ime mora znati kamo ga poslati.',
       capQuery: '{n}. PC-07 pita DC1 za {name}, sa zastavicom rd: neka DC1 sam nađe odgovor.',
       capQueryAgain: '{n}. {adv} kasnije PC-07 opet pita za {name}.',
-      decCache: 'DC1 ima odgovor u predmemoriji (preostalo {left}): prvi redak odlučuje i nitko se ne pita.',
+      decCache: 'DC1 ima odgovor u predmemoriji (preostalo {left}): taj redak odlučuje i nitko se ne pita.',
       decZone: 'Ime je u zoni corp.example koju DC1 drži: odgovara sam, ništa ne prosljeđuje.',
-      decCond: 'Nije u predmemoriji ni u zoni DC1, ali pripada domeni partner.example za koju postoji uvjetni prosljeđivač.',
-      decFwd: 'Nije u predmemoriji ni u zoni DC1, a uvjetni prosljeđivač za njega ne postoji: ide prosljeđivaču.',
+      decCond: 'Nije u zoni DC1 ni u predmemoriji, ali pripada domeni partner.example za koju postoji uvjetni prosljeđivač.',
+      decFwd: 'Nije u zoni DC1 ni u predmemoriji, a uvjetni prosljeđivač za njega ne postoji: ide prosljeđivaču.',
       decFwdCondOff: 'Uvjetni prosljeđivač za partner.example je isključen, pa ime ide običnom prosljeđivaču kao i svako drugo.',
-      decHints: 'Nije u predmemoriji ni u zoni DC1, a prosljeđivača nema: DC1 kreće od korijena.',
+      decHints: 'Nije u zoni DC1 ni u predmemoriji, a prosljeđivača nema: DC1 kreće od korijena.',
       decNorec: 'Na DC1 je isključena rekurzija: odgovara samo iz svojih zona, nikamo ne prosljeđuje.',
       decFail: 'Nijedan redak ne odgovara.',
       capCondSend: '{n}. Ime {name} pripada partneru: DC1 ga šalje *conditional forwarder*-u (uvjetnom prosljeđivaču) {ip}.',
@@ -151,8 +151,8 @@
 
       explain: '<p>Klijent pita svoj DNS poslužitelj, DC1, i očekuje gotov odgovor. DC1 za svaki upit jednom prolazi isti ' +
         'popis, odozgo prema dolje, i prvi redak koji vrijedi odlučuje:</p>' +
-        '<ol><li><b>predmemorija</b>: zapamćeni odgovor dok mu TTL traje (i „ne postoji”, najviše 900 s);</li>' +
-        '<li><b>zona koju drži</b> (<code>corp.example</code>): odgovor sa zastavicom <code>aa</code>; NXDOMAIN iz vlastite zone je konačan;</li>' +
+        '<ol><li><b>zona koju drži</b> (<code>corp.example</code>): odgovor sa zastavicom <code>aa</code>; NXDOMAIN iz vlastite zone je konačan;</li>' +
+        '<li><b>predmemorija</b>: zapamćeni odgovor dok mu TTL traje (i „ne postoji”, najviše 900 s);</li>' +
         '<li><em lang="en">conditional forwarder</em> (uvjetni prosljeđivač): za imena jedne domene, ovdje <code>partner.example</code> → ' +
         '<code>10.20.0.53</code>; ako se poklapa više domena, vrijedi najduža;</li>' +
         '<li>[[forwarder]] na razini poslužitelja (<code>198.51.100.53</code>): svako drugo ime, redom s popisa, svaki čeka 3 s;</li>' +
@@ -167,7 +167,7 @@
         '<p><b>Rekurzija</b>: kad je isključena, isključeni su i prosljeđivači; DC1 tada odgovara samo iz ' +
         'svojih zona, sve ostalo dobiva SERVFAIL. To je postavka za poslužitelj koji samo objavljuje zone, ne za DC.</p>' +
         '<p><b>Uvjetni prosljeđivač nije <em lang="en">stub zone</em>.</b> Uvjetni prosljeđivač je ručno upisana adresa; ' +
-        '<em lang="en">stub zone</em> (zona-zametak) sama povlači i osvježava NS zapise te domene od njezinih poslužitelja, ' +
+        '<em lang="en">stub zone</em> (stub zona) sama povlači i osvježava NS zapise te domene od njezinih poslužitelja, ' +
         'pa prati promjene adresa.</p>' +
         '<p>Vremena su zadana na Windows Serveru: 3 s po prosljeđivaču, 5 s po cilju uvjetnog prosljeđivača. Poruke u ' +
         'simulaciji ne traju ništa, a ponovne pokušaje klijenta dok čeka ne prikazujemo.</p>'
@@ -233,7 +233,7 @@
       cacheAt: 'at t = {t}',
       cacheHint: 'the root server list, never expires',
       cacheNx: 'no such name',
-      cacheGlue: '+ server addresses',
+      cacheGlue: '+ addresses',
       cacheEmpty: 'Nothing learned.',
 
       pName: 'Name',
@@ -272,12 +272,12 @@
       capStart: 'PC-07 will ask DC1 for {name}. DC1 itself holds only the corp.example zone; for any other name it has to know where to send it.',
       capQuery: '{n}. PC-07 asks DC1 for {name}, with the rd flag: DC1 should find the answer itself.',
       capQueryAgain: '{n}. {adv} later PC-07 asks for {name} again.',
-      decCache: 'DC1 has the answer in its cache ({left} left): the first row decides and nobody is asked.',
+      decCache: 'DC1 has the answer in its cache ({left} left): that row decides and nobody is asked.',
       decZone: 'The name is in corp.example, a zone DC1 hosts: it answers itself and forwards nothing.',
-      decCond: 'Not cached, not in DC1\'s zone, but it belongs to partner.example, which has a conditional forwarder.',
-      decFwd: 'Not cached, not in DC1\'s zone, and no conditional forwarder covers it: it goes to the forwarder.',
+      decCond: 'Not in DC1\'s zone, not cached, but it belongs to partner.example, which has a conditional forwarder.',
+      decFwd: 'Not in DC1\'s zone, not cached, and no conditional forwarder covers it: it goes to the forwarder.',
       decFwdCondOff: 'The conditional forwarder for partner.example is off, so the name goes to the ordinary forwarder like any other.',
-      decHints: 'Not cached, not in DC1\'s zone, and there are no forwarders: DC1 starts at the root.',
+      decHints: 'Not in DC1\'s zone, not cached, and there are no forwarders: DC1 starts at the root.',
       decNorec: 'Recursion is off on DC1: it answers only from its own zones and forwards nothing.',
       decFail: 'No row applies.',
       capCondSend: '{n}. {name} belongs to the partner: DC1 sends it to the conditional forwarder {ip}.',
@@ -307,8 +307,8 @@
 
       explain: '<p>The client asks its DNS server, DC1, and expects a complete answer. For every query DC1 goes through the same ' +
         'list once, top down, and the first row that applies decides:</p>' +
-        '<ol><li><b>the cache</b>: a remembered answer while its TTL lasts ("no such name" too, 900 s at most);</li>' +
-        '<li><b>a zone it hosts</b> (<code>corp.example</code>): an answer with the <code>aa</code> flag; NXDOMAIN from its own zone is final;</li>' +
+        '<ol><li><b>a zone it hosts</b> (<code>corp.example</code>): an answer with the <code>aa</code> flag; NXDOMAIN from its own zone is final;</li>' +
+        '<li><b>the cache</b>: a remembered answer while its TTL lasts ("no such name" too, 900 s at most);</li>' +
         '<li>a <b>conditional forwarder</b>: for the names of one domain, here <code>partner.example</code> → <code>10.20.0.53</code>; ' +
         'when several domains match, the longest wins;</li>' +
         '<li>the server-level [[forwarder]] (<code>198.51.100.53</code>): any other name, in list order, 3 s each;</li>' +

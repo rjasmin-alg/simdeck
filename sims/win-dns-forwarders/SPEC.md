@@ -2,7 +2,7 @@
 # win-dns-forwarders: spec
 
 One concept: **where a DC sends names it doesn't own.** PC-07 asks its DNS server DC1 for a name; DC1 decides, once
-per query, along a fixed order (cache → hosted zone → conditional forwarder → server forwarders → root hints →
+per query, along a fixed order (hosted zone → cache → conditional forwarder → server forwarders → root hints →
 SERVFAIL), and the chosen server answers, times out or refers. One step = one message. Task:
 `docs/tasks/w3/win-dns-forwarders.md`. Kit views: K1 (message sequence chart) for the messages, K4 (rule table) for
 DC1's decision panel.
@@ -31,8 +31,8 @@ reaches the partner (the partner's row in DC1's table says why). The task's seve
 
 | # | Row | Applies when | Action |
 |---|---|---|---|
-| 1 | cache | a valid cached answer (positive or negative) for the name | reply from the cache, TTL = what is left |
-| 2 | zone `corp.example` | the name is the zone or ends in `.corp.example` | reply from the zone with `aa`; NXDOMAIN there is final |
+| 1 | zone `corp.example` | the name is the zone or ends in `.corp.example` | reply from the zone with `aa`; NXDOMAIN there is final |
+| 2 | cache | a valid cached answer (positive or negative) for the name | reply from the cache, TTL = what is left |
 | 3 | conditional forwarder `partner.example → 10.20.0.53` | the name is in the domain; **longest matching domain wins** | send the query (`rd`) to its targets, in order |
 | 4 | forwarder 1 `198.51.100.53` (one row per forwarder) | any other name | send the query (`rd`), first in the list first |
 | 5 | root hints | forwarders all timed out (or none configured), and root-hint fallback is on | resolve iteratively from the root, as in `dns-resolution` |
@@ -41,11 +41,13 @@ reaches the partner (the partner's row in DC1's table says why). The task's seve
 Rules (sources in NOTES.md; *(check)* = not confirmed):
 
 1. **Hosted zone.** A name in a zone DC1 hosts is answered from that zone with `aa`, nothing is forwarded; NXDOMAIN
-   there is final (Microsoft, "DNS queries and lookups"; RFC 1034 §4.3.2 step 3). DC1's own zone data is never put
-   in its cache, so rule 1 (cache) can never shadow rule 2 here.
+   there is final (Microsoft, "DNS queries and lookups"; RFC 1034 §4.3.2 step 3). The hosted
+   zone comes **before the cache**: "If a hosted authoritative zone covers the query, that zone determines the result"
+   (Microsoft, "DNS forwarding"; RFC 1035 §7.4: cached data is never used in preference to authoritative data). DC1's
+   own zone data is never put in its cache, so no run of the page has both.
 2. **Conditional forwarder.** Applies to the domain and every name under it (`partner.example`,
    `crm.partner.example`; not `xpartner.example`). **Tie-break:** with several matching domains the longest (most
-   labels) wins, wherever it stands in the list (Microsoft, "Conditional forwarders" *(check)*). Equal domains twice:
+   labels) wins, wherever it stands in the list (Microsoft, cc757172, checked). Equal domains twice:
    the first in the list (the later one is noted "same domain listed earlier wins").
 3. **Server forwarders** are tried in list order; each gets **3 s** (`ForwardingTimeout`, default 3 s, Microsoft KB
    2834250, checked 2026-11-04) before the next is tried. A conditional forwarder's targets get **5 s** each
@@ -53,18 +55,18 @@ Rules (sources in NOTES.md; *(check)* = not confirmed):
 4. **Root-hint fallback.** If every forwarder times out and "Use root hints if no forwarders are available" is on
    (default on), DC1 resolves iteratively from the root hints; off → SERVFAIL (KB 2834250; Microsoft, "DNS: The DNS
    server must have root hints or forwarders configured"). With **no** forwarders configured DC1 uses the root hints
-   whatever the box says (the box is about fallback) *(check)*. The page always has one forwarder.
+   whatever the box says (the box is about fallback; Microsoft, "DNS forwarding", checked). The page always has one forwarder.
 5. **An answer ends the search.** A forwarder (or conditional forwarder target, or the walk) that *answers* —
    an address or NXDOMAIN — ends the decision: no next forwarder, no root hints. Only no answer (timeout) moves on.
 6. **Recursion off** ("Disable recursion (also disables forwarders)"): only hosted zones (and the cache, empty then)
-   answer; every other name gets **SERVFAIL** at once *(check: from a Microsoft blog, not a capture)* (Windows Server 2016 and later; earlier versions sent an upward
+   answer; every other name gets **SERVFAIL** at once *(check: Microsoft's sources disagree, SERVFAIL or REFUSED, NOTES.md)* (Windows Server 2016 and later; earlier versions sent an upward
    referral to the root; Microsoft, "Upward referral responses from authoritative DNS servers"). Conditional
-   forwarders are disabled too *(check)*. `ra` is clear in DC1's replies.
+   forwarders are disabled too (cc757172, checked). `ra` is clear in DC1's replies.
 7. **Cache.** Answers DC1 receives are cached for their TTL (RFC 1035 §7.4; `dns-resolution` rule 5); an entry with
    0 s left is expired. Negative answers (NXDOMAIN) are cached for min(SOA TTL, SOA MINIMUM) (RFC 2308 §5), capped
    at **900 s** (`MaxNegativeCacheTtl`, default 900 s, Microsoft "Set-DnsServerCache", checked 2026-11-04); positive
    ones capped at 86400 s (`MaxCacheTtl` default) — no answer here reaches that. SERVFAIL is not cached. A cached
-   answer is used before rules 1–5.
+   answer is used after rule 1 and before rules 2–5.
 8. **Conditional forwarder with every target down:** SERVFAIL; the rows under it are not read. KB 2834250's
    conditional-forwarder timeline ends in Server Failure and, unlike its forwarder timeline, names no root-hint
    fallback *(check)*. No param of the page reaches it (the partner is always up).
