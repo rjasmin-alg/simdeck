@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Model for win-ipam-reconcile: IPAM's records of one range, 10.0.10.0/24, drift from what the DHCP and DNS servers
-   hold. Changes made directly on a server reach IPAM only at its next data collection run; the run compares and flags
+   hold. Changes made directly on a server reach IPAM only at its next data collection run; the page compares and flags
    (consistent, mismatch, not found, overlap); reconcile copies one side onto the other, the side the admin picks.
    One step = one event: a change made outside IPAM, something a client does, an IPAM collection run, the admin's
    reconcile, or the admin's comparison of reservations with lease history (SPEC.md "One step"). Rules and numbers:

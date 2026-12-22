@@ -89,8 +89,9 @@ ends (at most 20 steps).
    overlap" (**checked**); failover as one range *(check)*.
    A run adds what IPAM has no record of: a new scope becomes a range (Microsoft, "Managing IP Address Space": "IP
    address ranges are automatically entered into the IPAM database when DHCP scopes are discovered", **checked**), a new
-   reservation becomes a reserved address (in IPAM that is the DHCP lease import task's job, every 6 h; folded into the
-   run here, *check*).
+   reservation becomes a reserved address (not by IPAM itself: jj878303, "IP address blocks and individual IP addresses are not
+   automatically added to the IPAM database"; a script the admin has scheduled imports it, folded into the run here,
+   and the page says so).
 5. **Reconcile** copies one side onto the other for every flagged address, the side the admin picks:
    - reservation, server → IPAM: IPAM takes the server's reservation (reserved, MAC, name) or, with none, becomes
      static; IPAM → server: the server's reservation at that address is deleted, and IPAM's is created if IPAM records

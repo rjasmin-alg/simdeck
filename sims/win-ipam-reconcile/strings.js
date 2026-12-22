@@ -24,7 +24,7 @@
       // table
       thAddr: 'adresa',
       thIpam: 'IPAM bilježi',
-      thCheck: 'IPAM-ova usporedba',
+      thCheck: 'usporedba',
       thDhcp: 'DHCP poslužitelji',
       thDns: 'DNS',
       thNet: 'na mreži',
@@ -109,14 +109,14 @@
       capPrintOkNew: '{time}: korisnik ispisuje na prn-2: DNS vraća {ip}, pisač odgovara.',
       capPrintStillFailNew: '{time}: korisnik ispisuje na prn-2: DNS vraća {ip}, a tamo nitko ne odgovara. IPAM i DNS se slažu i sve je ✓, a pisač je po imenu nedostupan posvuda.',
       capPrintStillFail: '{time}: korisnik ponovno ispisuje na prn-2: DNS vraća {ip}, a tamo nitko ne odgovara. IPAM i DNS se slažu i sve je ✓, a pisač je po imenu nedostupan posvuda.',
-      capDays: 'Prošlo je 60 dana. Ostali klijenti su obnovili zakupe; PRN-9 se zadnji put javio na dan 0, a njegov je zakup istekao nakon 8 dana. IPAM je prikupljao podatke svakih 6 sati i ništa nije označio.',
-      capCollect: '{time}: *data collection* (prikupljanje podataka). IPAM čita DHCP i DNS poslužitelje i uspoređuje ih sa svojim zapisima.',
-      capCollectManual: '{time}: administrator ručno pokreće *data collection* (prikupljanje podataka). IPAM čita DHCP i DNS poslužitelje i uspoređuje ih sa svojim zapisima.',
+      capDays: 'Prošlo je 60 dana. Ostali klijenti su obnovili zakupe; PRN-9 se zadnji put javio na dan 0, a njegov je zakup istekao nakon 8 dana. IPAM je prikupljao podatke svakih 6 sati, a usporedba ne pokazuje nijednu razliku.',
+      capCollect: '{time}: *data collection* (prikupljanje podataka). IPAM čita DHCP i DNS poslužitelje, a stupac s usporedbom stavlja ih uz njegove zapise.',
+      capCollectManual: '{time}: administrator ručno pokreće *data collection* (prikupljanje podataka). IPAM čita DHCP i DNS poslužitelje, a stupac s usporedbom stavlja ih uz njegove zapise.',
       capAddedRange: 'Opseg {range} na {srv} IPAM nema pa ga sam dodaje kao raspon.',
-      capAddedAddr: 'Rezervaciju {ip} IPAM nema pa je sam dodaje kao rezerviranu adresu.',
+      capAddedAddr: 'Rezervaciju {ip} IPAM nema. Zakazana skripta administratora uvozi je kao rezerviranu adresu.',
       capFlag: '{ip}: {list}.',
       capFlagOverlap: 'Rasponi {a} i {b} se preklapaju: dva poslužitelja mogu dati istu adresu.',
-      capBoth: '{ip} su od prošlog prikupljanja promijenili i IPAM i DHCP1. IPAM označava neslaganje i ne mijenja ništa dok administrator ne odabere stranu.',
+      capBoth: '{ip} su od prošlog prikupljanja promijenili i IPAM i DHCP1. Usporedba pokazuje neslaganje, a IPAM ne mijenja ništa dok administrator ne odabere stranu.',
       capAllOk: 'Sve se slaže.',
       capUsed: ['IPAM broji {count} zauzetu adresu, i to {ip}.', 'IPAM broji {count} zauzete adrese, među njima i {ip}.', 'IPAM broji {count} zauzetih adresa, među njima i {ip}.'],
       capReconcile: '*Reconcile* (usklađivanje) ne zna što je točno: kopira jednu stranu na drugu, a stranu bira administrator.',
@@ -129,16 +129,16 @@
       capRecNothing: 'DNS nema zapisa za {ip} koji bi IPAM mogao kopirati: ? ostaje.',
       capRecWrote: 'IPAM upisuje zapise A i PTR za {host} na {ip}.',
       capCompare: ['{time}: administrator uspoređuje rezervacije s poviješću zakupa. MAC adresa rezervacije {ip} nije viđena {days} dan.', '{time}: administrator uspoređuje rezervacije s poviješću zakupa. MAC adresa rezervacije {ip} nije viđena {days} dana.', '{time}: administrator uspoređuje rezervacije s poviješću zakupa. MAC adresa rezervacije {ip} nije viđena {days} dana.'],
-      capCompare2: 'To je *stale reservation* (zastarjela rezervacija). IPAM je nije označio jer se sve strane slažu: problem je vidljiv tek usporedbom.',
+      capCompare2: 'To je *stale reservation* (zastarjela rezervacija). Stupac s usporedbom je ne označava jer se sve strane slažu: vidi se tek iz povijesti zakupa.',
       capCompareNone: '{time}: administrator uspoređuje rezervacije s poviješću zakupa: nijedna nije zastarjela.',
 
       explain:
         '<p><b>IPAM nije živ.</b> On je periodična kopija: podatke s DHCP i DNS poslužitelja prikuplja po rasporedu ' +
         '(ovdje svakih 6 sati). Promjena napravljena izravno na poslužitelju do sljedećeg prikupljanja za IPAM ne postoji, a IPAM ' +
         'pokazuje staro stanje kao da je točno.</p>' +
-        '<p><b>Nakon prikupljanja IPAM uspoređuje.</b> Novi DHCP opseg sam dodaje kao raspon, a novu rezervaciju kao ' +
-        'rezerviranu adresu. Zapis koji već ima nikad ne ' +
-        'mijenja prema poslužitelju, bez obzira na to koja ga je strana promijenila. Samo ga označava: DNS ili rezervacija ' +
+        '<p><b>Nakon prikupljanja.</b> Novi DHCP opseg IPAM sam dodaje kao raspon; pojedine adrese i rezervacije ne ' +
+        'dodaje sam, nego ih uvozi skripta koju je administrator zakazao. Zapis koji već ima nikad ne ' +
+        'mijenja prema poslužitelju, bez obzira na to koja ga je strana promijenila. Stupac s usporedbom je simulatorov: DNS ili rezervacija ' +
         '≠ (neslaganje) ili ? (nije nađeno), a rasponi koji se preklapaju ⧉.</p>' +
         '<p><b>Usklađivanje ne popravlja grešku.</b> Ono kopira jednu stranu na drugu, a koja je strana točna zna samo ' +
         'administrator. Smjer IPAM → poslužitelj poništava i ispravnu promjenu na poslužitelju. Smjer poslužitelj → IPAM ' +
@@ -160,7 +160,7 @@
 
       thAddr: 'address',
       thIpam: 'IPAM records',
-      thCheck: 'IPAM\'s comparison',
+      thCheck: 'comparison',
       thDhcp: 'DHCP servers',
       thDns: 'DNS',
       thNet: 'on the network',
@@ -241,14 +241,14 @@
       capPrintOkNew: '{time}: a user prints to prn-2: DNS answers {ip}, and the printer answers.',
       capPrintStillFailNew: '{time}: a user prints to prn-2: DNS answers {ip}, and nothing answers there. IPAM and DNS agree and everything is ✓, yet the printer is unreachable by name everywhere.',
       capPrintStillFail: '{time}: the user prints to prn-2 again: DNS answers {ip}, and nothing answers there. IPAM and DNS agree and everything is ✓, yet the printer is unreachable by name everywhere.',
-      capDays: '60 days later. The other clients have renewed their leases; PRN-9 was last seen on day 0, and its lease expired after 8 days. IPAM collected every 6 hours and flagged nothing.',
-      capCollect: '{time}: data collection. IPAM reads the DHCP and DNS servers and compares them with its records.',
-      capCollectManual: '{time}: the admin starts a data collection run by hand. IPAM reads the DHCP and DNS servers and compares them with its records.',
+      capDays: '60 days later. The other clients have renewed their leases; PRN-9 was last seen on day 0, and its lease expired after 8 days. IPAM collected every 6 hours, and the comparison shows no difference.',
+      capCollect: '{time}: data collection. IPAM reads the DHCP and DNS servers; the comparison column sets them against its records.',
+      capCollectManual: '{time}: the admin starts a data collection run by hand. IPAM reads the DHCP and DNS servers; the comparison column sets them against its records.',
       capAddedRange: 'IPAM has no record of scope {range} on {srv}, so it adds it as a range by itself.',
-      capAddedAddr: 'IPAM has no record of reservation {ip}, so it adds it as a reserved address by itself.',
+      capAddedAddr: 'IPAM has no record of reservation {ip}. The admin\'s scheduled script imports it as a reserved address.',
       capFlag: '{ip}: {list}.',
       capFlagOverlap: 'Ranges {a} and {b} overlap: two servers may hand out the same address.',
-      capBoth: 'Both IPAM and DHCP1 changed {ip} since the last run. IPAM flags a mismatch and changes nothing until the admin picks a side.',
+      capBoth: 'Both IPAM and DHCP1 changed {ip} since the last run. The comparison shows a mismatch, and IPAM changes nothing until the admin picks a side.',
       capAllOk: 'Everything is consistent.',
       capUsed: ['IPAM counts {count} address in use: {ip}.', 'IPAM counts {count} addresses in use, {ip} among them.'],
       capReconcile: 'Reconcile doesn\'t know which side is right: it copies one side onto the other, and the admin picks the side.',
@@ -261,16 +261,16 @@
       capRecNothing: 'DNS has no record for {ip} that IPAM could copy: ? stays.',
       capRecWrote: 'IPAM writes the A and PTR records for {host} at {ip}.',
       capCompare: ['{time}: the admin compares the reservations with the lease history. The MAC address of reservation {ip} has not been seen for {days} day.', '{time}: the admin compares the reservations with the lease history. The MAC address of reservation {ip} has not been seen for {days} days.'],
-      capCompare2: 'That is a stale reservation. IPAM didn\'t flag it because every side agrees: only the comparison shows it.',
+      capCompare2: 'That is a stale reservation. The comparison column doesn\'t flag it because every side agrees: only the lease history shows it.',
       capCompareNone: '{time}: the admin compares the reservations with the lease history: none is stale.',
 
       explain:
         '<p><b>IPAM is not live.</b> It is a periodic copy: it collects data from the DHCP and DNS servers on a schedule ' +
         '(here every 6 hours). A change made directly on a server does not exist for IPAM until the next run, and IPAM ' +
         'shows the old state as if it were true.</p>' +
-        '<p><b>After a run IPAM compares.</b> A new DHCP scope it adds as a range by itself, and a new reservation as a ' +
-        'reserved address. A record it already has it ' +
-        'never changes to match a server, whichever side changed it. It only flags it: DNS or reservation ≠ (mismatch) ' +
+        '<p><b>After a run.</b> A new DHCP scope IPAM adds as a range by itself; single addresses and reservations it ' +
+        'does not: a script the admin has scheduled imports them. A record it already has it ' +
+        'never changes to match a server, whichever side changed it. The comparison column is the simulator\'s own: DNS or reservation ≠ (mismatch) ' +
         'or ? (not found), and overlapping ranges ⧉.</p>' +
         '<p><b>Reconcile doesn\'t fix the error.</b> It copies one side onto the other, and only the admin knows which ' +
         'side is right. IPAM → server also undoes a correct change on the server. Server → IPAM also records a wrong ' +

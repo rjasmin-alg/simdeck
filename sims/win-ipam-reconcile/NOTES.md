@@ -6,7 +6,7 @@ Built in thread t-0476 from `docs/tasks/w3/win-ipam-reconcile.md`. Rules and exp
 ## What it shows
 
 One table for the range 10.0.10.0/24. Rows are ranges, then every address any side knows of. Columns show what IPAM
-records, IPAM's comparison (✓ ≠ ? ⧉), the DHCP servers, DNS, and what is really on the network. Above the table are
+records, the simulator's comparison (✓ ≠ ? ⧉), the DHCP servers, DNS, and what is really on the network. Above the table are
 the clock, IPAM's last and next run, IPAM's in-use count and the reconcile direction. ⌛ marks a server item IPAM hasn't
 collected yet. A step is one event: a change made outside IPAM, something a client does, a collection run, the admin's
 reconcile, or the admin's comparison with lease history. There are six presets: the task's five, plus `both-changed`
@@ -23,11 +23,13 @@ reconcile, or the admin's comparison with lease history. There are six presets: 
    whether IPAM's own pushes worked. Microsoft's remedy for drift is manual: edit the IPAM record, or use Create DHCP
    Reservation / Create DNS records. The concept is the task's, and the page keeps it: one "reconcile" action, the
    admin picking the source of truth, and the verdicts ✓ ≠ ? ⧉ (overlap is IPAM's real `Overlapping` flag). The
-   explanation says in both languages that IPAM does this by hand and that the status names are the simulator's.
+   explanation says in both languages that IPAM does this by hand and that the comparison column and the status names
+   are the simulator's own.
    The captions call it *reconcile* (usklađivanje), as the task does, without naming a product action.
 3. **What a run adds by itself.** New scopes become ranges (Microsoft: automatic). New reservations become reserved
-   addresses: in IPAM that is the DHCP lease import task's job (Invoke-IpamDhcpLease, every 6 h). It is folded into
-   the run here, because the task's preset 1 says the reservation is "then listed as reserved". Leases never become
+   addresses, but not by IPAM itself ("IP address blocks and individual IP addresses are not automatically added to the
+   IPAM database", https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/jj878303(v=ws.11)): a script the admin has scheduled (Invoke-IpamDhcpLease) imports them. It is
+   folded into the run here, and the page names the script, because the task's preset 1 says the reservation is "then listed as reserved". Leases never become
    records (Microsoft: "IPAM does not automatically add DHCP leases"), so the `dynamic` assignment of the task's state
    is never used. IPAM keeps the collected leases only for its in-use count.
 4. **The overlap preset reconciles too (4 steps).** Its fourth step is the admin trying reconcile: nothing is copied,
@@ -131,7 +133,7 @@ Read 2026-12-21 (Microsoft Learn and archived TechNet, through a research agent)
   on both" servers; the range view isn't stated). The model treats a failover pair as one range (rule 4); no preset
   uses it.
 - The status names (consistent, mismatch, not found): the simulator's (deviation 2).
-- Importing new reservations at the run (deviation 3), and the DHCP server registering names for leases (deviation 8).
+- The DHCP server registering names for leases (deviation 8).
 - The 8-day lease as the default for this scope; the 30-day stale threshold; the 5-min manual start and the 15-min
   admin actions (the model's choices).
 - "preuzimanje" as the Croatian for DHCP *failover*.
