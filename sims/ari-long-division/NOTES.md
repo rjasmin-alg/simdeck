@@ -106,10 +106,16 @@ on paper", drawn with kit view **K5, paper columns**. Rules and expected numbers
 - Two layouts and the estimate (t-0435): the national curriculum for mathematics, Narodne novine 7/2019
   (https://narodne-novine.nn.hr/clanci/sluzbeni/2019_01_7_146.html), outcomes MAT OŠ A.3.4 and A.4.3, as quoted in the
   task file (the page was not opened in this session). The rounding rule and the order of tries are general knowledge
-  of how the estimate is taught *(check against a grade-4 textbook)*.
+  of how the estimate is taught *(check: the rounding rule)*; that the partial quotient is estimated and corrected is on
+  a Croatian class page, https://sites.google.com/view/4arazrediiovaradin/matematika/4-6 , and in A.4.3 ("Procjenjuje djelomični količnik").
 
 - Phrasing and layout: the owner (s-002), the task file and the K5 sketch. Croatian textbooks for grades 3–4 and the
-  curriculum (NN 7/2019) were not read (not available offline): the layout (only remainders, the 0 remainder written,
+  curriculum (NN 7/2019) were not read for the first version. Read on 2026-12-22, A.3.4 has both ways as ways to
+  introduce it, "na dulji način (s potpisivanjem djelomičnoga umnoška) ili na kraći način", and recommends the shorter
+  one for pupils who can move to it (https://narodne-novine.nn.hr/clanci/sluzbeni/2019_01_7_146.html). Croatian sources say
+  "pripisujem 3 J" (https://sites.google.com/view/4arazrediiovaradin/matematika/4-6) and "pripisujemo 8"
+  (https://www.profil-klett.hr/sites/default/files/metodicki-kutak/super_matematika_4_prir_2021_-_low.pdf) where
+  the page says "spuštam". Still from general knowledge: the layout (only remainders, the 0 remainder written,
   a new row for a 0 quotient digit), "spuštam", "koliko puta 3 stane u 8", "od 6 do 8 je 2", "ostatak" in the end
   caption are general knowledge of Croatian school practice *(check)*.
 - The typical mistakes (a forgotten 0 in the quotient; dividing each digit on its own without the remainder) are the

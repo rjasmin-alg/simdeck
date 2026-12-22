@@ -13,8 +13,8 @@
       stage: 'Pisano dijeljenje',
 
       // audience switch (header)
-      audLabel: 'Prikaz',
-      audGroup: 'Za koga je prikaz',
+      audLabel: 'Za koga',
+      audGroup: 'Prikaz za',
       audTeacher: 'Učitelj',
       audAdult: 'Odrasli',
       audChild: 'Dijete',
@@ -84,8 +84,8 @@
       placeName1: 'desetice',
       placeName2: 'stotice',
       placeName3: 'tisućice',
-      placeName4: 'desetice tisuća',
-      placeName5: 'stotice tisuća',
+      placeName4: 'desettisućice',
+      placeName5: 'stotisućice',
       placeName: 'mjesto vrijednosti {v}',
       cellRest: 'ostatak {v}',
       cellDown: 'spuštena znamenka {v}',
@@ -97,17 +97,17 @@
       u1: ['{n} desetica', '{n} desetice', '{n} desetica'],
       u2: ['{n} stotica', '{n} stotice', '{n} stotica'],
       u3: ['{n} tisućica', '{n} tisućice', '{n} tisućica'],
-      u4: ['{n} desetica tisuća', '{n} desetice tisuća', '{n} desetica tisuća'],
-      u5: ['{n} stotica tisuća', '{n} stotice tisuća', '{n} stotica tisuća'],
-      uGen: ['{n} jedinica mjesta ×{v}', '{n} jedinice mjesta ×{v}', '{n} jedinica mjesta ×{v}'],
+      u4: ['{n} desettisućica', '{n} desettisućice', '{n} desettisućica'],
+      u5: ['{n} stotisućica', '{n} stotisućice', '{n} stotisućica'],
+      uGen: ['{n} jedinica mjesta {v}', '{n} jedinice mjesta {v}', '{n} jedinica mjesta {v}'],
       // which digit of the quotient (adult)
       qPlace0: 'znamenku jedinica',
       qPlace1: 'znamenku desetica',
       qPlace2: 'znamenku stotica',
       qPlace3: 'znamenku tisućica',
-      qPlace4: 'znamenku desetica tisuća',
-      qPlace5: 'znamenku stotica tisuća',
-      qPlaceGen: 'znamenku mjesta ×{v}',
+      qPlace4: 'znamenku desettisućica',
+      qPlace5: 'znamenku stotisućica',
+      qPlaceGen: 'znamenku mjesta {v}',
 
       // the "how many times" box
       boxTitle: 'Koliko puta {d} stane u {n}?',
@@ -143,7 +143,7 @@
       wrongCell: 'pogrešno: {w}',
 
       // captions: start
-      cStartT: 'Pišemo {expr} = i dijelimo slijeva. Uzimam onoliko prvih znamenki djeljenika koliko treba da {d} stane barem jednom.',
+      cStartT: 'Pišemo {expr} = i dijelimo slijeva. Uzimam onoliko prvih znamenaka djeljenika koliko treba da {d} stane barem jednom.',
       cStartA: 'Dijelimo od najvećeg mjesta. Što na nekom mjestu ostane, vrijedi {b} puta više na mjestu desno, pa ide zajedno sa sljedećom znamenkom.',
       cStartC: 'Dijelimo {expr}.',
 
@@ -208,7 +208,7 @@
         'za svako mjesto, pa pišem 0. Bez nje bi 2 stotice postale 2 desetice: 26 umjesto 206.</p>' +
         '<p><b>Ostatak</b> je uvijek manji od djelitelja; da nije, djelitelj bi stao još jednom. Provjera: količnik · ' +
         'djelitelj + ostatak = djeljenik.</p>' +
-        '<p><b>Dva zapisa.</b> Pisano dijeljenje uvodi se na dulji način, s potpisivanjem djelomičnoga umnoška: ispod ' +
+        '<p><b>Dva zapisa.</b> Pisano dijeljenje uvodi se na dulji ili na kraći način. Dulji potpisuje djelomični umnožak: ispod ' +
         'broja koji dijelim pišem umnožak s minusom, povučem crtu i oduzmem. Kraći način umnožak ne piše: oduzimanje se ' +
         'radi u glavi i piše se samo ostatak. Koraci su isti; kraći način preporučuje se kad ga učenik svlada.</p>' +
         '<p><b>Dvoznamenkasti djelitelj:</b> djelomični količnik procjenjujem. 98 : 12: zaokružim na desetice, 100 : 10 = 10; ' +
@@ -221,8 +221,8 @@
       stage: 'Long division',
 
       // audience switch (header)
-      audLabel: 'View',
-      audGroup: 'Who the view is for',
+      audLabel: 'For',
+      audGroup: 'View for',
       audTeacher: 'Teacher',
       audAdult: 'Adult',
       audChild: 'Child',
@@ -307,7 +307,7 @@
       u3: ['{n} thousand', '{n} thousands'],
       u4: ['{n} ten thousand', '{n} ten thousands'],
       u5: ['{n} hundred thousand', '{n} hundred thousands'],
-      uGen: ['{n} unit of the place ×{v}', '{n} units of the place ×{v}'],
+      uGen: ['{n} unit of the {v}s place', '{n} units of the {v}s place'],
       // which digit of the quotient (adult)
       qPlace0: 'a ones digit',
       qPlace1: 'a tens digit',
@@ -315,7 +315,7 @@
       qPlace3: 'a thousands digit',
       qPlace4: 'a ten-thousands digit',
       qPlace5: 'a hundred-thousands digit',
-      qPlaceGen: 'a digit for the place ×{v}',
+      qPlaceGen: 'a digit for the {v}s place',
 
       // the "how many times" box
       boxTitle: 'How many times does {d} go into {n}?',
@@ -416,7 +416,7 @@
         'digit for every place, so write 0. Without it the 2 hundreds would become 2 tens: 26 instead of 206.</p>' +
         '<p><b>The remainder</b> is always less than the divisor; otherwise the divisor would go in once more. Check: ' +
         'quotient · divisor + remainder = dividend.</p>' +
-        '<p><b>Two layouts.</b> Croatian schools introduce long division the longer way, with the partial product written: ' +
+        '<p><b>Two layouts.</b> Croatian schools introduce long division either the longer or the shorter way. The longer writes the partial product: ' +
         'under the number being divided goes the product with a minus sign, a rule, and the subtraction. The shorter way ' +
         'leaves the product out: the subtraction is done in the head and only the remainder is written. The steps are ' +
         'the same; the shorter way is recommended once a pupil can do it.</p>' +
