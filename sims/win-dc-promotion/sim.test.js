@@ -137,7 +137,7 @@ test('rule 3: DNS brings two AD-integrated zones in DomainDnsZones / ForestDnsZo
   assert.equal(d.dnsClient, '127.0.0.1');
 });
 
-test('rule 4: Netlogon registers 10 records for DC01 (7 + 3), only after the restart', () => {
+test('rule 4: 10 records are registered for DC01 (7 + 3), only after the restart', () => {
   assert.equal(logic.recordCount(atPhase(FIRST, 'reboot').servers.DC01), 0);
   const { s } = run(FIRST);
   const d = s.servers.DC01;
@@ -159,6 +159,12 @@ test('rule 4: Netlogon registers 10 records for DC01 (7 + 3), only after the res
   assert.deepEqual([ports['_ldap._tcp'], ports['_kerberos._tcp'], ports['_kpasswd._tcp'], ports['_gc._tcp']], [389, 88, 464, 3268]);
 });
 
+test('rule 4: the DNS client writes the host A record, Netlogon the other 9', () => {
+  const recs = logic.dcRecords('DC01', { gc: true, pdc: true });
+  assert.deepEqual(recs.filter((r) => r.by === 'dnsClient').map((r) => r.name + ' ' + r.type), ['dc01 A']);
+  assert.equal(recs.filter((r) => r.by !== 'dnsClient').length, 9);
+});
+
 test('rule 4: without a zone every registration fails (10), nothing is written', () => {
   const { s } = run(NODNS);
   assert.equal(s.servers.DC01.failed.length, 10);
@@ -169,7 +175,9 @@ test('rule 4: without a zone every registration fails (10), nothing is written',
 
 test('rule 5: SYSVOL, NETLOGON, the two default GPOs, DFSR', () => {
   const d = atPhase(FIRST, 'sysvol').servers.DC01;
-  assert.deepEqual(d.shares, ['SYSVOL', 'NETLOGON']);
+  assert.deepEqual(d.shares, [], 'the folder is there, but not shared before the restart');
+  assert.deepEqual(atPhase(FIRST, 'reboot').servers.DC01.shares, ['SYSVOL', 'NETLOGON']);
+  assert.deepEqual(atPhase(NODNS, 'reboot').servers.DC01.shares, ['SYSVOL', 'NETLOGON']);
   assert.deepEqual(d.sysvol, ['{31B2F340-016D-11D2-945F-00C04FB984F9}', '{6AC1786C-016F-11D2-945F-00C04FB984F9}']);
   assert.equal(d.dfsr, true);
   assert.equal(d.role, 'promoting');

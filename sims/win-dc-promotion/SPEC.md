@@ -69,9 +69,9 @@ DC01, new forest (`server: dc01`):
 | 2 | `forest` | domain `quillmoor.example`, NetBIOS `QUILLMOOR`, forest and domain functional level, DSRM password | 2 |
 | 3 | `database` | `NTDS.dit` with schema, configuration, domain | 2 |
 | 4 | `dns` (only with `dns`) | DNS server; partitions `DomainDnsZones`, `ForestDnsZones`; zones `quillmoor.example` (in DomainDnsZones) and `_msdcs.quillmoor.example` (in ForestDnsZones), empty; DNS client → 127.0.0.1 | 3 |
-| 5 | `sysvol` | `C:\Windows\SYSVOL`, shares SYSVOL and NETLOGON, the two default GPOs, DFSR | 5 |
-| 6 | `reboot` | the server restarts as a DC: all five FSMO roles, GC | 6 |
-| 7 | `register` | Netlogon (and the DNS client, for the host's A) registers 10 records — or, without a zone, none: 10 failures, event 5774 | 4 |
+| 5 | `sysvol` | the folder `C:\Windows\SYSVOL` with the two default GPOs, DFSR; not shared yet | 5 |
+| 6 | `reboot` | the server restarts as a DC: Netlogon shares SYSVOL and NETLOGON; all five FSMO roles, GC | 6 |
+| 7 | `register` | Netlogon registers 9 records and the DNS client the host's A, 10 in all — or, without a zone, none: 10 failures, event 5774 for Netlogon's 9 | 4 |
 
 So `first-dc` has 7 steps and `no-dns-role` 6.
 
@@ -101,7 +101,9 @@ So `second-dc` has 6 steps and `wrong-dns` 3.
    `quillmoor.example` and `_msdcs.quillmoor.example` are created and stored in the application partitions
    `DomainDnsZones` and `ForestDnsZones` respectively; the partitions are created with them. The DC's DNS client is
    pointed at itself (127.0.0.1) *(check)*. Without DNS neither partition nor zone exists.
-4. **Netlogon registers the DC's records** after the restart ([MS-ADTS] §6.3.2, "DNS records registered by a DC").
+4. **Netlogon registers the DC's records** after the restart ([MS-ADTS] §6.3.2, "DNS records registered by a DC"),
+   except the host's own A record, which the DNS client registers (Microsoft support, "How to configure DNS dynamic
+   updates in Windows Server 2003"; `by: 'dnsClient'`).
    The page shows 10 of them for DC01 (the real list is longer; the full list and what each is for are
    `win-dns-srv-records`):
 
@@ -127,7 +129,10 @@ So `second-dc` has 6 steps and `wrong-dns` 3.
    the zone. Otherwise every record fails and Netlogon logs event 5774 (Microsoft support, "A DNS update is recorded
    as failed: Event ID 5774, 1196, or 1578"). In `no-dns-role` DC01's DNS client still asks the public resolver,
    which holds no `quillmoor.example`: 10 failures, no records, clients cannot find the domain.
-5. **SYSVOL.** `C:\Windows\SYSVOL` is created, shared as `SYSVOL`, and its `scripts` folder as `NETLOGON`. It holds
+5. **SYSVOL.** `C:\Windows\SYSVOL` is created during promotion; after the restart Netlogon shares it as `SYSVOL`
+   and its `scripts` folder as `NETLOGON` (Netlogon creates the shares once SysvolReady is set, Microsoft support,
+   "Netlogon share is not present after you install AD DS"; that this comes after the first DC's restart follows from
+   Netlogon's start as a DC). It holds
    the Default Domain Policy `{31B2F340-016D-11D2-945F-00C04FB984F9}` and the Default Domain Controllers Policy
    `{6AC1786C-016F-11D2-945F-00C04FB984F9}` (well-known GUIDs). SYSVOL is replicated by DFSR; a server from Windows
    Server 2019 on cannot be promoted into a domain that still uses FRS (Microsoft support KB 4493934) *(check:
@@ -144,8 +149,7 @@ So `second-dc` has 6 steps and `wrong-dns` 3.
    its next KCC run (every 15 minutes), the page shows both at DC02's restart. SYSVOL arrives by an initial,
    non-authoritative DFSR sync from DC01 **after the restart** (DFSR events 4614, 4604); only when it is done is
    SYSVOL shared and does the DC register (advertise) itself: DC02 ends with the same two GPOs (same GUIDs).
-   For the first DC the page keeps the task's order (SYSVOL created during promotion, before the restart); that it
-   is shared only after the restart is not drawn *(check)*.
+   For the first DC the folder is created during promotion and shared after the restart (rule 5).
 9. **DC02 registers its own records** as in rule 4, minus the PDC record (the FSMO roles stay on DC01) and minus
    `_gc._tcp` without GC: 9, or 8. It becomes a GC and a DNS server by default (GC always selected by default since
    Windows Server 2012; DNS selected by default when the domain's DCs already run DNS: Microsoft Learn, "Install a

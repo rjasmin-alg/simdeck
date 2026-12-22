@@ -422,8 +422,9 @@
         if (dc === 'DC02') return rich(d.gc ? 'capReboot2Gc' : 'capReboot2NoGc', { dc: dcEl });
         return rich('capReboot1', { dc: dcEl });
       case 'register': {
-        var mine = L.dcRecords(dc, { gc: d.gc, pdc: has(d.fsmo, 'pdc') }).length;
-        if (s.result === 'unregistered') return rich('capRegisterFail', { n: t.n('nRec', mine), dns: data(d.dnsClient, 'dp-mono'), domain: dom });
+        var all = L.dcRecords(dc, { gc: d.gc, pdc: has(d.fsmo, 'pdc') }), mine = all.length;
+        var netlogon = all.filter(function (r) { return r.by !== 'dnsClient'; }).length;
+        if (s.result === 'unregistered') return rich('capRegisterFail', { n: t.n('nRec', netlogon), dns: data(d.dnsClient, 'dp-mono'), domain: dom });
         if (dc === 'DC02') return rich('capRegister2', { dc: dcEl, n: t.n('nRec', mine), total: t.n('nRec', L.recordCount(s.servers.DC01)), locator: dnsName(L.LOCATOR) });
         return rich('capRegister', { dc: dcEl, n: t.n('nRec', mine), locator: dnsName(L.LOCATOR) });
       }

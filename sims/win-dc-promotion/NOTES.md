@@ -20,7 +20,9 @@ Drawn in the page (no kit view fits: two server boxes with panels). Rules and ex
 - **Ten records per DC, not the full list** (rule 4): `@` A, the host A, `_ldap._tcp`, `_kerberos._tcp`,
   `_kpasswd._tcp`, `_gc._tcp`, the site `_ldap`, `_ldap._tcp.dc._msdcs`, `_ldap._tcp.pdc._msdcs`, the DSA-GUID
   CNAME. The task asks for "~10" and names most of them; a real DC registers about 25 ([MS-ADTS] §6.3.2), which is
-  `win-dns-srv-records`' subject. The host's A record is registered by the DNS client, not Netlogon; SPEC says so.
+  `win-dns-srv-records`' subject. The host's A record is registered by the DNS client, not Netlogon
+  (https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/configure-dns-dynamic-updates-windows-server-2003);
+  the captions say so.
 - **Failed registrations are drawn**, struck through with ✕ chips in dashed zone boxes, under "Netlogon cannot
   register (event 5774)", so `no-dns-role` shows what is missing rather than an empty table.
 - **One step = one phase on one server.** first-dc 7 (role, forest, database, DNS, SYSVOL, restart, register),
@@ -31,7 +33,8 @@ Drawn in the page (no kit view fits: two server boxes with panels). Rules and ex
 - **DC02's DNS server and zones appear at its restart** (the DNS service loads the zones from the DNS partitions it
   replicated at step 3), with the GC; the KCC's two connection objects appear in the same step. **DC02's SYSVOL
   comes after the restart**: DFSR's initial sync runs then, and only once it is done are the shares there and does
-  DC02 register itself (fresh review). DC01 keeps the task's order (SYSVOL before the restart).
+  DC02 register itself (fresh review). DC01 creates the folder before the restart (the task's order)
+  and shares it after it.
 - **DC02's records are written on DC01** (its DNS client asks DC01) and reach DC02's copy by AD replication; the
   caption says so. The initial
   replication and the SYSVOL sync are dashed one-step arrows, not connection objects (T5).
@@ -116,7 +119,7 @@ Drawn in the page (no kit view fits: two server boxes with panels). Rules and ex
 | connection object | objekt veze | simdeck *(check)* |
 | application partition (DomainDnsZones) | particija (DNS particija) | simdeck |
 | shared folder | dijeljena mapa | simdeck |
-| functional level | funkcijska razina | simdeck *(check)* |
+| functional level | funkcionalna razina | as in win-functional-levels |
 
 Used from the glossary: `[[zone]]` (zona), `[[resource record]]` (zapis zone; the task's "resursni zapis" from URM
 ch. 14 differs, the glossary wins).

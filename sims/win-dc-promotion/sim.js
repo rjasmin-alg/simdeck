@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Model for win-dc-promotion: DC01 becomes the first domain controller of the forest quillmoor.example, or DC02
    becomes a second one. One step = one promotion phase on one server: the role's binaries, the forest, the database,
-   DNS, SYSVOL, the restart (FSMO roles, GC, connection objects), Netlogon's records; for DC02 the DNS lookup that
+   DNS, SYSVOL, the restart (shares, FSMO roles, GC, connection objects), the DC's records; for DC02 the DNS lookup that
    finds the domain, and the replication from DC01. Rules and numbers: SPEC.md.
    Pure: no DOM, no Math.random, no Date, no timers. State is plain JSON. The page loads this as a classic script
    (window.SimLogic); node tests require() it. */
@@ -47,7 +47,7 @@
   function dcRecords(dc, opts) {
     var out = [
       { zone: DOMAIN, name: '@', type: 'A', dc: dc, data: IP[dc] },
-      { zone: DOMAIN, name: dc.toLowerCase(), type: 'A', dc: dc, data: IP[dc] },
+      { zone: DOMAIN, name: dc.toLowerCase(), type: 'A', dc: dc, data: IP[dc], by: 'dnsClient' },   // the host record; the rest are Netlogon's
       srv(DOMAIN, '_ldap._tcp', 389, dc),
       srv(DOMAIN, '_kerberos._tcp', 88, dc),
       srv(DOMAIN, '_kpasswd._tcp', 464, dc),
@@ -136,12 +136,12 @@
         d.dnsClient = LOOPBACK;
         break;
       case 'sysvol':
-        d.shares = ['SYSVOL', 'NETLOGON'];
         d.sysvol = GPOS.map(function (g) { return g.id; });
         d.dfsr = true;
         break;
       case 'reboot':
         d.role = 'dc';
+        d.shares = ['SYSVOL', 'NETLOGON'];   // rule 5: Netlogon shares the folder once the server runs as a DC
         d.fsmo = FSMO.slice();
         d.gc = true;
         break;
