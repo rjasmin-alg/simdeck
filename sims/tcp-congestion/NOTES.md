@@ -15,8 +15,8 @@ expected numbers with their sources: `SPEC.md`.
   shows in the seconds while Reno's teeth stay 21 rounds wide).
 - **Loss model:** a round sends ⌊cwnd⌋ segments; a loss happens when that exceeds the capacity. CUBIC's window is
   real-valued, so 40.9 MSS is 40 segments and no loss, and at a loss **Wmax = ⌊cwnd⌋**, the whole segments (as
-  implementations count). This makes the CUBIC sawtooth settle at 41 → 28.7 and climb back in ≈ K = 3.13 s (31 rounds
-  at 100 ms, 16 at 200 ms): the task's numbers, on the chart as well as in the caption. Reno's integer window is not
+  implementations count). This makes the CUBIC sawtooth settle at 41 → 28.7 and the bare cubic climb back in ≈ K = 3.13 s
+  (31 rounds at 100 ms, 16 at 200 ms), on the chart as well as in the caption. Reno's integer window is not
   affected.
 - **Too small for three duplicate ACKs:** a random loss with fewer than 4 segments in flight is a timeout (the lost
   segment needs three after it). Found in review: without it a "loss" at cwnd 1 grew the window to 2.
@@ -62,10 +62,13 @@ expected numbers with their sources: `SPEC.md`.
 - **Random losses per segment**, not per round (above).
 - **Rounds per tooth:** the task says "each tooth 21 RTTs". The climb 20 → 41 is 21 RTTs (2.1 s) and the page shows
   that; the loss marks are 22 rounds apart (the loss round plus the climb). Written so in SPEC.md.
-- **Reno-friendly region (rule 7), "check whether the page needs it at the default RTTs":** at 100 ms it changes only
+- **Reno-friendly region (rule 7), "check whether the page needs it at the default RTTs":** at 100 ms it changes
   the top of a CUBIC tooth (W_est reaches 41 after ≈ 23 rounds = 2.3 s, before K = 3.13 s, so the tooth is ≈ 24
-  rounds instead of ≈ 31); at 200 ms never; at 10–30 ms it decides the whole climb. Kept as an option, off by default,
-  so presets 4 and 5 show the pure cubic the task's numbers describe.
+  rounds instead of ≈ 31); at 200 ms never; at 10–30 ms it decides the whole climb. **On by default** since the audit of 2026-12:
+  RFC 9438 §4.3 says cwnd SHOULD follow the estimate when it is higher (<https://www.rfc-editor.org/rfc/rfc9438.txt>),
+  so a page without it showed 3.13 s where the standard gives 2.32 s. Presets 4 and 5 are now a pair: at 100 ms
+  the estimate reaches Wmax first, at 200 ms the cubic does. The captions say "the higher of two curves", because at
+  100 ms most of the climb is still the cubic. The switch shows the bare cubic.
 - **Not built:** CUBIC fast convergence (§4.7) and the 1.5·cwnd per-RTT cap (§4.4); out of scope, listed in SPEC.md.
 - **Legend:** all eight entries as the task lists them; in the header the legend wraps in its own box (two rows) so
   the tools stay on the first row.
@@ -75,7 +78,7 @@ expected numbers with their sources: `SPEC.md`.
 - RFC 5681 §3.1, §3.2; RFC 6582; RFC 9438 §4.2, §4.3, §4.6, §4.8, §5; RFC 6928. Every number on the page comes from
   these (the course book has no congestion window mechanics); checked in `sim.test.js`.
 - `uvod-u-racunalne-mreze` book ch. 13 "TCP: pouzdanost, kontrola toka i kontrola zagušenja" (congestion control vs
-  flow control, *vrijeme kruženja*, *izbjegavanje zagušenja*) and ch. 6 (congestion as delay rising near capacity).
+  flow control, *izbjegavanje zagušenja*) and ch. 6 (congestion as delay rising near capacity; *kružno vrijeme*).
 - `napredna-linux-administracija/meta/toc.md` T44 (where the algorithm is chosen with `sysctl`); not shown on the
   page (concepts, not tools).
 
@@ -97,7 +100,7 @@ expected numbers with their sources: `SPEC.md`.
 | congestion avoidance | izbjegavanje zagušenja | URM ch. 13 |
 | slow-start threshold (ssthresh) | prag sporog početka | simdeck *(check)* |
 | additive increase, multiplicative decrease (AIMD) | aditivno povećanje, multiplikativno smanjenje | simdeck *(check)* |
-| round-trip time (RTT) | vrijeme kruženja | URM ch. 13 (ch. 6 and `tcp-window` say *kružno vrijeme*) |
+| round-trip time (RTT) | kružno vrijeme | URM ch. 6 (ch. 13 says *vrijeme kruženja*); the same in the other transport sims |
 | duplicate ACK | dupla potvrda | simdeck *(check)* |
 | timeout (retransmission timeout) | istek vremena | ossimulator's glossary line for process states; URM ch. 13 says *rok za ponovni prijenos (RTO)* |
 | fast recovery | brzi oporavak | simdeck *(check)* |

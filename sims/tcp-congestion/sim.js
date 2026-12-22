@@ -155,8 +155,9 @@
   function algosOf(p) { return p.algo === 'both' ? ['reno', 'cubic'] : [p.algo]; }
 
   var logic = {
-    /** Parameter defaults. The page's controls describe how each one is shown. */
-    defaults: { algo: 'reno', rtt: 100, capacity: 40, lossMode: 'capacity', p: 1, iw: 1, timeoutAt: 0, friendly: false, seed: 4 },
+    /** Parameter defaults. The page's controls describe how each one is shown. friendly is on, as in the standard
+        (RFC 9438 §4.3); off shows the bare cubic. */
+    defaults: { algo: 'reno', rtt: 100, capacity: 40, lossMode: 'capacity', p: 1, iw: 1, timeoutAt: 0, friendly: true, seed: 4 },
 
     /** The whole picture, recomputed from the params: { series: { reno?, cubic? }, summary: { reno?, cubic? } }. */
     initial: function (p) {

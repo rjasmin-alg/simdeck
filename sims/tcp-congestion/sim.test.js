@@ -145,7 +145,7 @@ test('rule 5: a timeout sets ssthresh to half and cwnd to 1, then slow start aga
 });
 
 test('rule 5 for CUBIC: ssthresh by β after a timeout, then a new epoch with K = 0 (RFC 9438 §4.8)', () => {
-  const p = P({ algo: 'cubic', capacity: 40, timeoutAt: 30 });
+  const p = P({ algo: 'cubic', capacity: 40, timeoutAt: 30, friendly: false });
   const s = logic.run('cubic', p);
   const w = s[30].cwnd;
   assert.equal(s[30].event, 'timeout');
@@ -157,12 +157,12 @@ test('rule 5 for CUBIC: ssthresh by β after a timeout, then a new epoch with K 
   near(s[ca + 5].cwnd, logic.cubicW(0.5, s[ca].cwnd, 0), 1e-3);
 });
 
-test('rule 6: CUBIC keeps β·Wmax and climbs back to Wmax after K seconds (preset reno-vs-cubic)', () => {
+test('rule 6: CUBIC keeps β·Wmax and climbs back to Wmax after K seconds (the bare cubic, friendly off)', () => {
   near(logic.cubicK(41, 41 * 0.7), Math.cbrt(41 * 0.3 / 0.4), 1e-9);
   near(logic.cubicK(41, 41 * 0.7), 3.1329, 1e-4);
   near(logic.cubicW(0, 41, logic.cubicK(41, 28.7)), 28.7, 1e-9, 'W(0) = β·Wmax');
   near(logic.cubicW(3.1329, 41, 3.1329), 41, 1e-9, 'W(K) = Wmax');
-  const p = P({ algo: 'both', capacity: 40, rtt: 100 });
+  const p = P({ algo: 'both', capacity: 40, rtt: 100, friendly: false });
   const st = logic.initial(p);
   const c = st.summary.cubic;
   near(c.last.from, 41, 0.05, 'loss near 41');
@@ -174,20 +174,20 @@ test('rule 6: CUBIC keeps β·Wmax and climbs back to Wmax after K seconds (pres
   assert.ok(cub[i + 1].cwnd - cub[i].cwnd > cub[i + 15].cwnd - cub[i + 14].cwnd);
 });
 
-test('rule 6: CUBIC grows with time, not with round trips (preset long-rtt)', () => {
-  const s100 = logic.initial(P({ algo: 'both', rtt: 100 })), s200 = logic.initial(P({ algo: 'both', rtt: 200 }));
+test('rule 6: CUBIC grows with time, not with round trips (friendly off)', () => {
+  const s100 = logic.initial(P({ algo: 'both', rtt: 100, friendly: false })), s200 = logic.initial(P({ algo: 'both', rtt: 200, friendly: false }));
   assert.deepEqual(s200.summary.reno.recover, { s: 4.2, rounds: 21, by: 'reno' }, 'Reno: the same 21 RTTs, twice the seconds');
   near(s200.summary.cubic.recover.s, s100.summary.cubic.recover.s, 0.01, 'CUBIC: the same seconds');
   near(s200.summary.cubic.recover.s, 3.13, 0.01);
   // Inside one epoch, round 2k at 100 ms and round k at 200 ms are the same instant and the same window.
-  const a = logic.run('cubic', P({ rtt: 100, capacity: 100 })), b = logic.run('cubic', P({ rtt: 200, capacity: 100 }));
+  const a = logic.run('cubic', P({ rtt: 100, capacity: 100, friendly: false })), b = logic.run('cubic', P({ rtt: 200, capacity: 100, friendly: false }));
   for (let k = 0; k <= 10; k++) near(a[6 + 2 * k].cwnd, b[6 + k].cwnd, 1e-3, `k ${k}`);
   // Reno in rounds does not depend on the RTT at all.
   assert.deepEqual(cw(logic.run('reno', P({ rtt: 30 }))), cw(logic.run('reno', P({ rtt: 300 }))));
 });
 
 test('rule 7: the Reno-friendly region lifts CUBIC to the Reno estimate when that is higher', () => {
-  const off = logic.run('cubic', P({ rtt: 10 })), on = logic.run('cubic', P({ rtt: 10, friendly: true }));
+  const off = logic.run('cubic', P({ rtt: 10, friendly: false })), on = logic.run('cubic', P({ rtt: 10, friendly: true }));
   near(logic.ALPHA, 3 * 0.3 / 1.7, 1e-12);
   near(logic.ALPHA, 0.53, 0.005);
   // After the second loss (44.8 → 31.36), the friendly window grows by α per round at least.
@@ -195,9 +195,9 @@ test('rule 7: the Reno-friendly region lifts CUBIC to the Reno estimate when tha
   for (let k = 1; k <= 10 && !on[r0 + k - 1].event; k++) assert.ok(on[r0 + k].cwnd >= w0 + logic.ALPHA * k - 1e-3, `round ${r0 + k}`);
   assert.ok(off.some((x, i) => x.cwnd < on[i].cwnd), 'at 10 ms the cubic alone is below the estimate');
   // At 200 ms the cubic is above the estimate all the time: the toggle changes nothing.
-  assert.deepEqual(logic.run('cubic', P({ rtt: 200 })), logic.run('cubic', P({ rtt: 200, friendly: true })));
+  assert.deepEqual(logic.run('cubic', P({ rtt: 200, friendly: false })), logic.run('cubic', P({ rtt: 200, friendly: true })));
   // Reno ignores it.
-  assert.deepEqual(series('reno', { friendly: true }), series('reno', {}));
+  assert.deepEqual(series('reno', { friendly: true }), series('reno', { friendly: false }));
 });
 
 test('tie: once in congestion avoidance, CUBIC stays there until a timeout (W(0) = ssthresh exactly)', () => {
@@ -235,8 +235,8 @@ test('rule 3: a random loss with fewer than four segments in flight is a timeout
   assert.equal(logic.DUP_MIN, 4);
 });
 
-test('rule 6: CUBIC counts Wmax in whole segments and follows W(t) round by round (preset reno-vs-cubic)', () => {
-  const s = series('cubic', { capacity: 40, rtt: 100 });
+test('rule 6: CUBIC counts Wmax in whole segments and follows W(t) round by round (friendly off)', () => {
+  const s = series('cubic', { capacity: 40, rtt: 100, friendly: false });
   assert.deepEqual(events(s).map((e) => e[0]), [6, 7, 21, 53]);
   assert.equal(s[7].cwnd, 44.8, '64 → β·64');
   near(s[21].cwnd, 41.22, 0.01);
@@ -246,7 +246,7 @@ test('rule 6: CUBIC counts Wmax in whole segments and follows W(t) round by roun
   for (let k = 0; k <= 30; k++) near(s[22 + k].cwnd, logic.cubicW(k * 0.1, 41, K), 1e-4, `k ${k}`);
   // The tooth: 31 rounds back to 41 (t = 3.1 s, K = 3.13 s), the loss in the round that reaches it.
   assert.equal(s[53].cwnd, 41);
-  const l = series('cubic', { capacity: 40, rtt: 200 });
+  const l = series('cubic', { capacity: 40, rtt: 200, friendly: false });
   assert.deepEqual(events(l).map((e) => e[0]), [6, 7, 15, 32, 49], 'at 200 ms: 16 rounds = 3.2 s per climb');
 });
 
@@ -275,9 +275,22 @@ test('rule 7: the Reno estimate grows by α up to Wmax, then by 1 per RTT; with 
   assert.deepEqual(events(st.series.cubic).map((e) => e[0]), [6, 7, 21, 46], 'teeth of ≈ 24 rounds instead of 31');
   assert.equal(st.summary.cubic.recover.by, 'friendly');
   near(st.summary.cubic.recover.s, kStar * 0.1, 1e-3);
-  const off = logic.initial(P({ algo: 'cubic', capacity: 40, rtt: 100 })).summary.cubic.recover;
+  const off = logic.initial(P({ algo: 'cubic', capacity: 40, rtt: 100, friendly: false })).summary.cubic.recover;
   assert.equal(off.by, 'cubic');
   near(off.s, 3.1329, 1e-4);
+});
+
+test('presets reno-vs-cubic and long-rtt run the standard CUBIC: the Reno estimate decides at 100 ms, the cubic at 200 ms', () => {
+  const preset = (id) => logic.initial(P(logic.presets.find((x) => x.id === id).params));
+  const vs = preset('reno-vs-cubic'), long = preset('long-rtt');
+  assert.deepEqual(events(vs.series.cubic).map((e) => e[0]), [6, 7, 21, 46]);
+  assert.equal(vs.summary.cubic.recover.by, 'friendly');
+  near(vs.summary.cubic.recover.s, 2.32, 0.01, '23.2 RTT at 100 ms');
+  assert.deepEqual(vs.summary.reno.recover, { s: 2.1, rounds: 21, by: 'reno' });
+  assert.deepEqual(events(long.series.cubic).map((e) => e[0]), [6, 7, 15, 32, 49]);
+  assert.equal(long.summary.cubic.recover.by, 'cubic');
+  near(long.summary.cubic.recover.s, 3.13, 0.01, 'K');
+  assert.equal(long.summary.reno.recover.s, 4.2);
 });
 
 test('rule 8: initial window 1 by default, 10 as an option; initial ssthresh 64', () => {

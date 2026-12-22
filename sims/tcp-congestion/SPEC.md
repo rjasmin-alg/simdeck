@@ -42,7 +42,7 @@ Every number below is derived from the rules and checked in `sim.test.js` (test 
 | `p` | 0–5 %, step 0.5: the chance that one segment is lost (shown with `random`) | 1 |
 | `iw` | 1, 10 | 1 |
 | `timeoutAt` | 0 (none), 30 (a timeout in round 30) | 0 |
-| `friendly` | CUBIC's Reno-friendly region on or off (shown with `cubic`, `both`) | off |
+| `friendly` | CUBIC's Reno-friendly region on or off (shown with `cubic`, `both`) | on |
 | `seed` | integer; the button "new random losses" adds 1 (shown with `random`) | 4 |
 
 ## Rules (per RTT round)
@@ -74,7 +74,7 @@ Every number below is derived from the rules and checked in `sim.test.js` (test 
    Entering congestion avoidance from slow start (the first time, or after a timeout) starts an epoch with K = 0 and
    Wmax = cwnd: RFC 9438 §4.8 says so for the stage after a timeout; the first exit from slow start, which has no
    Wmax yet, is treated the same [rule 6 tests, tie: CUBIC never slips back].
-7. **Reno-friendly region** (option, off by default): W_est starts at the epoch's cwnd and grows by
+7. **Reno-friendly region** (on, as in the standard, which says cwnd SHOULD follow W_est when that is higher; a switch turns it off to show the bare cubic): W_est starts at the epoch's cwnd and grows by
    α = 3(1 − β)/(1 + β) ≈ 0.529 MSS per RTT until it reaches Wmax, then by 1 MSS per RTT; cwnd = max(W(t), W_est)
    (RFC 9438 §4.3) [rule 7].
 8. **Initial values:** cwnd = 1 MSS (option 10, RFC 6928); ssthresh = 64 MSS [rule 8]. ssthresh never goes below 2.
@@ -94,8 +94,8 @@ rounds × RTT; CUBIC K seconds, or (from − to)/α rounds when the Reno-friendl
 | 1 | `slow-start` | Reno, capacity 100 | 1, 2, 4, 8, 16, 32, 64 (= ssthresh, rounds 0–6), then +1 per RTT to 101 in round 43 → loss → 50 | rule 1, rule 2 |
 | 2 | `sawtooth` | Reno, capacity 40 | 1 … 64 (round 6) → loss → 32, 33 … 41 (round 16) → loss → 20 … 41 (round 38) → loss → 20 … 41 (round 60). Each tooth climbs 20 → 41 in 21 RTTs, 2.1 s at 100 ms; losses are 22 rounds apart (the loss round plus the climb) | rule 4 |
 | 3 | `timeout` | `sawtooth` + timeout in round 30 | cwnd 33 in round 30 → ssthresh 16, cwnd 1 → 1, 2, 4, 8, 16 (slow start lands exactly on ssthresh), 17, … 41 (round 60) | rule 5 |
-| 4 | `reno-vs-cubic` | both, capacity 40, RTT 100 ms | Reno as `sawtooth`: 41 → 20, 21 RTTs = 2.1 s back. CUBIC: 64 → 44.8 (round 6), 44.8 → 30.8 (round 7, still over 40), 41.2 → 28.7 (round 21, Wmax = 41), then W(t) back to 41 in 31 rounds (t = 3.1 s; K = ∛(41·0.3/0.4) ≈ 3.13 s), loss in round 53; its steps shrink near Wmax (concave), six rounds at 41.0 | rule 6 (whole segments) |
-| 5 | `long-rtt` | the same at RTT 200 ms | Reno: the same 21 RTTs, now 4.2 s. CUBIC: losses in rounds 6, 7, 15, 32, 49: 16 rounds = 3.2 s per climb, still ≈ K | rule 6: grows with time |
+| 4 | `reno-vs-cubic` | both, capacity 40, RTT 100 ms | Reno as `sawtooth`: 41 → 20, 21 RTTs = 2.1 s back. CUBIC: 64 → 44.8 (round 6), 44.8 → 30.8 (round 7, still over 40), 41.2 → 28.7 (round 21, Wmax = 41), then by the cubic until the Reno estimate (0.529 MSS per RTT) passes it in round 23 of the climb and reaches 41 after 23.2 rounds = 2.32 s, before K = ∛(41·0.3/0.4) ≈ 3.13 s; loss in round 46. With the switch off: W(t) back to 41 in 31 rounds (t = 3.1 s), loss in round 53, its steps shrinking near Wmax (concave), six rounds at 41.0 | presets reno-vs-cubic and long-rtt; rule 6 (whole segments) |
+| 5 | `long-rtt` | the same at RTT 200 ms | Reno: the same 21 RTTs, now 4.2 s. CUBIC: losses in rounds 6, 7, 15, 32, 49: 16 rounds = 3.2 s per climb, ≈ K: the cubic is above the estimate, so the switch changes nothing | presets reno-vs-cubic and long-rtt; rule 6: grows with time |
 | 6 | `random-loss` | Reno, random, p = 1 %, seed 4 | capacity losses in rounds 6 (64) and 16 (41), random ones in 29, 33, 38, 50, 53: losses 10, 13, 4, 5, 12 and 3 rounds apart; average cwnd ≈ 19.3 MSS against ≈ 30.1 for `sawtooth` | preset random-loss |
 
 Checked against a script before coding (the model's own output printed per preset). Counting Wmax in whole segments
@@ -103,9 +103,10 @@ is what makes the chart agree with K: with a real-valued Wmax (41.47, 41.01 …)
 second or more before K, and the teeth came out 2.2–2.8 s while the caption said 3.13 s (found in review).
 
 At the default RTT (100 ms) the Reno-friendly region matters only near the top of a CUBIC tooth: W_est reaches 41 after
-(41 − 28.7)/0.529 ≈ 23 rounds = 2.3 s, before K = 3.13 s, so with the option on CUBIC loses in rounds 21 and 46 (teeth
-of ≈ 24 rounds instead of 31). At 200 ms it never applies (23 rounds = 4.6 s > K); at 10–30 ms it decides the whole
-climb. Off by default, so presets 4 and 5 show the pure cubic the task's numbers describe.
+(41 − 28.7)/0.529 ≈ 23 rounds = 2.3 s, before K = 3.13 s, so CUBIC loses in rounds 21 and 46 (teeth
+of ≈ 24 rounds; 31 with the switch off). At 200 ms it never applies (23 rounds = 4.6 s > K); at 10–30 ms it decides the whole
+climb. So presets 4 and 5 are a pair: at 100 ms the Reno estimate brings CUBIC back before K (2.32 s; Reno 2.1 s), at 200 ms by the clock
+(3.13 s against 4.2 s).
 
 ## Misconceptions the page answers
 

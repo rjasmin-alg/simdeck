@@ -268,8 +268,8 @@
       svg.append(s('text', { class: 'tc-title', x: pad.l + cw, y: pad.t - 1.95 * fs, 'text-anchor': 'end' }, t('axisSeconds')));
       svg.append(s('text', { class: 'tc-title', x: pad.l + cw / 2, y: pad.t + ch + 2.5 * fs, 'text-anchor': 'middle' }, t('axisRounds')));
     } else {
-      svg.append(s('text', { class: 'tc-title', x: pad.l + cw + 0.6 * rem, y: pad.t - 0.55 * rem }, t('axisSeconds')));
-      svg.append(s('text', { class: 'tc-title', x: pad.l + cw + 0.6 * rem, y: pad.t + ch + 1.25 * fs }, t('axisRounds')));
+      svg.append(s('text', { class: 'tc-title', x: pad.l + cw + 1.2 * rem, y: pad.t - 0.55 * rem }, t('axisSeconds')));
+      svg.append(s('text', { class: 'tc-title', x: pad.l + cw + 1.2 * rem, y: pad.t + ch + 1.25 * fs }, t('axisRounds')));
     }
 
     // phase labels: slow start in its first band that is wide enough, congestion avoidance in the widest other stretch
@@ -363,7 +363,7 @@
     }
     if (algos.length === 2 && S.reno.recover && S.cubic.recover) {
       var both = { rtt: ms(p.rtt), rfrom: win(S.reno.last.from), rto: win(S.reno.last.to), rs: b(sec(S.reno.recover.s)),
-        cfrom: win(S.cubic.last.from), cto: win(S.cubic.last.to), cs: b(sec(S.cubic.recover.s)) };
+        cfrom: win(S.cubic.last.from), cto: win(S.cubic.last.to), cs: b(sec(S.cubic.recover.s)), K: sec(L.cubicK(S.cubic.last.from, S.cubic.last.to)) };
       return t.parts(S.cubic.recover.by === 'friendly' ? 'captionBothFriendly' : 'captionBoth', both);
     }
     var ser0 = st.series[a0], kCa = -1;

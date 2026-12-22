@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Every visible string of the TCP congestion control page, in both languages (docs/sim-ui.md §9). Same keys in hr and
    en; the page looks them up with t(key). The title and subtitle come from sim.json (title, concept).
-   Terms follow the URM book (kontrola zagušenja, izbjegavanje zagušenja, vrijeme kruženja, kontrola toka); the rest
+   Terms follow the URM book (kontrola zagušenja, izbjegavanje zagušenja, kružno vrijeme, kontrola toka); the rest
    are simdeck's pairs, written out on first mention because kit/glossary.js lacks them (NOTES.md, "Term pairs"). */
 (function (root) {
   'use strict';
@@ -36,7 +36,7 @@
       presetVs: 'Reno ili CUBIC',
       presetVsHint: 'Oba, RTT 100 ms. Tko se brže vraća nakon gubitka?',
       presetLong: 'RTT 200 ms',
-      presetLongHint: 'Isto uz RTT 200 ms. Koji se algoritam usporio, a koji nije?',
+      presetLongHint: 'Isto uz RTT 200 ms. Tko se sada brže vraća i zašto?',
       presetRandom: 'Gubici 1 %',
       presetRandomHint: '1 % segmenata gubi se nasumično. Što se dogodi s prosječnim prozorom?',
       // legend
@@ -80,15 +80,15 @@
         'Do {from} treba mu {k} RTT, {s}.',
       captionCubicDup: 'Tri duple potvrde pri cwnd = {from}: CUBIC zadrži 70 % prozora ({to}) i vrati se do Wmax = {from} ' +
         'za K = {s}, sve sporije što je bliže.',
-      captionCubicFriendly: 'Tri duple potvrde pri cwnd = {from}: CUBIC zadrži 70 % prozora ({to}). Renova procjena ' +
-        '(0,53 MSS po RTT-u) ovdje je iznad kubne funkcije, pa raste ravno i do {from} dođe za {k} RTT, {s}, prije K = {K}.',
-      captionBothFriendly: 'Uz RTT {rtt} Reno nakon pada {rfrom} → {rto} treba {rs} da se vrati. CUBIC je u Reno-friendly ' +
-        'regionu: raste po Renovoj procjeni, 0,53 MSS po RTT-u, i do Wmax mu treba {cs}.',
+      captionCubicFriendly: 'Tri duple potvrde pri cwnd = {from}: CUBIC zadrži 70 % prozora ({to}) i raste po višoj od dviju ' +
+        'krivulja: kubnoj ili Renovoj procjeni (0,53 MSS po RTT-u). Procjena prva dođe do {from}: za {k} RTT, {s}, prije K = {K}.',
+      captionBothFriendly: 'Uz RTT {rtt} Reno nakon pada {rfrom} → {rto} treba {rs} da se vrati, a CUBIC {cs} nakon pada ' +
+        '{cfrom} → {cto}. CUBIC raste po višoj od dviju krivulja, a ovdje Renova procjena (0,53 MSS po RTT-u) dođe do Wmax prije kubne (K = {K}).',
       captionNoLoss: 'Nema gubitaka: cwnd raste do kraja grafa i nikad ne prijeđe kapacitet od {cap} MSS.',
       explain: '<p><strong>Mreža, ne primatelj.</strong> <i lang="en">Flow control</i> (kontrola toka) štiti primatelja ' +
         'njegovim prozorom. <i lang="en">Congestion control</i> (kontrola zagušenja) štiti mrežu između njih: pošiljatelj ' +
         'drži vlastiti <i lang="en">congestion window</i> (prozor zagušenja, cwnd), broj segmenata (MSS) koje smije imati ' +
-        'u letu tijekom jednog <i lang="en">round-trip time</i> (vrijeme kruženja, RTT).</p>' +
+        'u letu tijekom jednog <i lang="en">round-trip time</i> (kružno vrijeme, RTT).</p>' +
         '<p><strong><i lang="en">Slow start</i> (spori početak) nije spor.</strong> Svaka potvrda dodaje jedan MSS, pa se ' +
         'cwnd udvostruči svaki RTT: 1, 2, 4, … 64. Raste tako do praga <i lang="en">slow-start threshold</i> (prag sporog ' +
         'početka, ssthresh); dalje vrijedi <i lang="en">congestion avoidance</i> (izbjegavanje zagušenja): jedan MSS po ' +
@@ -103,10 +103,12 @@
         'W(t) = C·(t − K)³ + Wmax, C = 0,4. Raste brzo, uspori blizu Wmax (prozora pri gubitku), pa opet ubrza. Do Wmax ' +
         'dođe za K = ∛(0,3·Wmax / 0,4) sekundi, koliko god RTT bio, a Reno treba (Wmax − Wmax/2) RTT-ova: dvostruko dulji ' +
         'RTT, dvostruko dulji zub. Uz kratak RTT <i lang="en">Reno-friendly region</i> (područje prijateljsko Renu) ' +
-        'pazi da CUBIC ne raste sporije od Renove procjene (0,53 MSS po RTT-u).</p>' +
+        'pazi da CUBIC ne raste sporije od Renove procjene (0,53 MSS po RTT-u), pa se tada vraća i prije K. Pravi CUBIC to ' +
+        'uvijek radi; prekidač to isključuje da se vidi sama kubna krivulja.</p>' +
         '<p><strong>Što je ovdje pojednostavljeno.</strong> Jedna točka po RTT-u; <i lang="en">fast recovery</i> (brzi ' +
         'oporavak) traje jednu rundu; gubitak nastaje kad prozor prijeđe kapacitet ili, uz nasumične gubitke, sa zadanom ' +
-        'vjerojatnošću po segmentu; s manje od četiri segmenta u letu nema tri duple potvrde, pa je to timeout.</p>'
+        'vjerojatnošću po segmentu; s manje od četiri segmenta u letu nema tri duple potvrde, pa je to timeout. Početni prozor je ovdje 1 MSS radi ' +
+        'preglednosti, a stvarne veze počinju s više, danas obično do 10.</p>'
     },
     en: {
       stage: 'Congestion window over time',
@@ -135,7 +137,7 @@
       presetVs: 'Reno vs CUBIC',
       presetVsHint: 'Both, RTT 100 ms. Which one is back sooner after a loss?',
       presetLong: 'RTT 200 ms',
-      presetLongHint: 'The same at RTT 200 ms. Which algorithm slowed down, and which did not?',
+      presetLongHint: 'The same at RTT 200 ms. Which one is back sooner now, and why?',
       presetRandom: 'Losses 1 %',
       presetRandomHint: '1 % of segments are lost at random. What happens to the average window?',
       legendReno: 'Reno',
@@ -175,11 +177,12 @@
         'again. It takes {k} RTT, {s}, to get back to {from}.',
       captionCubicDup: 'Three duplicate ACKs at cwnd = {from}: CUBIC keeps 70 % of the window ({to}) and is back at ' +
         'Wmax = {from} after K = {s}, slower the closer it gets.',
-      captionCubicFriendly: 'Three duplicate ACKs at cwnd = {from}: CUBIC keeps 70 % of the window ({to}). The Reno ' +
-        'estimate (0.53 MSS per RTT) is above the cubic here, so it grows in a straight line and is back at {from} after ' +
+      captionCubicFriendly: 'Three duplicate ACKs at cwnd = {from}: CUBIC keeps 70 % of the window ({to}) and grows by the ' +
+        'higher of two curves: the cubic or the Reno estimate (0.53 MSS per RTT). The estimate reaches {from} first: after ' +
         '{k} RTT, {s}, before K = {K}.',
-      captionBothFriendly: 'At RTT {rtt}, Reno takes {rs} to climb back after {rfrom} → {rto}. CUBIC is in the ' +
-        'Reno-friendly region: it grows by the Reno estimate, 0.53 MSS per RTT, and needs {cs} to reach Wmax.',
+      captionBothFriendly: 'At RTT {rtt}, Reno takes {rs} to climb back after {rfrom} → {rto}, and CUBIC {cs} after ' +
+        '{cfrom} → {cto}. CUBIC grows by the higher of two curves, and here the Reno estimate (0.53 MSS per RTT) reaches ' +
+        'Wmax before the cubic (K = {K}).',
       captionNoLoss: 'No losses: cwnd grows to the end of the chart and never passes the capacity of {cap} MSS.',
       explain: '<p><strong>The network, not the receiver.</strong> Flow control protects the receiver with its window. ' +
         'Congestion control protects the network in between: the sender keeps its own congestion window (cwnd), the ' +
@@ -196,10 +199,12 @@
         'since the loss: W(t) = C·(t − K)³ + Wmax, C = 0.4. It grows fast, slows down near Wmax (the window at the loss), ' +
         'then speeds up again. It is back at Wmax after K = ∛(0.3·Wmax / 0.4) seconds whatever the RTT, while Reno needs ' +
         '(Wmax − Wmax/2) RTTs: twice the RTT, twice as long a tooth. With a short RTT, the Reno-friendly region keeps ' +
-        'CUBIC from growing slower than the Reno estimate (0.53 MSS per RTT).</p>' +
+        'CUBIC from growing slower than the Reno estimate (0.53 MSS per RTT), so it is then back even before K. Real CUBIC ' +
+        'always does this; the switch turns it off to show the bare cubic curve.</p>' +
         '<p><strong>What is simplified here.</strong> One point per RTT; fast recovery takes one round; a loss happens ' +
         'when the window passes the capacity or, with random losses, with the given chance per segment; with fewer ' +
-        'than four segments in flight there are no three duplicate ACKs, so that is a timeout.</p>'
+        'than four segments in flight there are no three duplicate ACKs, so that is a timeout. The initial window is 1 MSS ' +
+        'here for clarity; real connections start higher, today usually up to 10.</p>'
     }
   };
 
