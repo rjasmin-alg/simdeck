@@ -113,6 +113,15 @@
   /** Rule 9: the limit at the ear: 'over' only above 87 (87 itself is not over). */
   function limitBand(lex) { return lex != null && lex > LIMIT ? 'over' : 'under'; }
 
+  /** Rule 12: the peak pressure of the shots is not computed, and the page says so: 'open' when shots are fired beside
+   *  unprotected ears (one can pass the 140 dB(C) peak limit by itself), 'worn' when every blank-firing block has
+   *  defenders on, 'none' without shots. */
+  function peakNote(bs) {
+    var shots = bs.filter(function (b) { return b.shots > 0; });
+    if (!shots.length) return 'none';
+    return shots.some(function (b) { return !b.ear; }) ? 'open' : 'worn';
+  }
+
   /** Rule 10: the cumulative dose through the day, [{ m, u, e }] (minutes from the call; % without and at the ear).
    *  A blank-firing block rises with its background and jumps by each take's shots in the take's middle. */
   function curve(bs) {
@@ -149,7 +158,7 @@
     return {
       blocks: bs, len: bs.length ? bs[bs.length - 1].end : 0, dist: dist, lift: lift, genLevel: genLevel(dist),
       dose: dose, doseEar: doseEar, lex: lex, lexEar: lexEar,
-      action: actionBand(lex), limit: limitBand(lexEar), top: top, curve: curve(bs),
+      action: actionBand(lex), limit: limitBand(lexEar), peak: peakNote(bs), top: top, curve: curve(bs),
       full: bs.length >= day.SLOTS
     };
   }

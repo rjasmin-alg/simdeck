@@ -55,7 +55,7 @@
 
 [data-sim="set-hearing"] .hh {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
   gap: 0.5cqh;
   height: 100%;
   padding: 1cqh 1.2cqw;
@@ -63,7 +63,7 @@
 }
 [data-sim="set-hearing"] .hh-muted { color: var(--muted); font-size: var(--fs-sm); }
 [data-sim="set-hearing"] .hh-num { font-family: var(--mono); white-space: nowrap; }
-[data-sim="set-hearing"] .hh-foot { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
+[data-sim="set-hearing"] .hh-foot { flex: 1 1 20rem; margin: 0; color: var(--muted); font-size: var(--fs-sm); }
 
 /* the totals */
 [data-sim="set-hearing"] .hh-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.2rem; }
@@ -82,6 +82,10 @@
 [data-sim="set-hearing"] .hh-band[data-b='under']::before { content: '✓'; color: var(--ok); }
 [data-sim="set-hearing"] .hh-band[data-b='over'] { border-color: var(--danger); background: var(--danger); color: var(--bg); }
 [data-sim="set-hearing"] .hh-band[data-b='over']::before { content: '✕'; }
+[data-sim="set-hearing"] .hh-band[data-b='peak-open'] { border: 0.2rem dashed var(--warn); background: color-mix(in srgb, var(--warn) 16%, var(--bg)); }
+[data-sim="set-hearing"] .hh-band[data-b='peak-open']::before { content: '⚠'; color: var(--warn); }
+[data-sim="set-hearing"] .hh-band[data-b='peak-worn'] { border-color: var(--line); border-style: dashed; font-weight: 400; }
+[data-sim="set-hearing"] .hh-band[data-b='peak-worn']::before { content: 'i'; }
 
 /* the chart: y labels | plot | line names */
 [data-sim="set-hearing"] .hh-chart,
@@ -260,6 +264,13 @@
     return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
   }
   function data(text, cls) { return h('span', { translate: 'no', class: cls || null }, String(text)); }
+  /** The limit's badges. Shots beside unprotected ears: a warning in place of the green tick, since one shot can pass
+   *  the peak limit, which the page does not compute (SPEC.md rule 12); with defenders, the tick and a note. */
+  function limitBands(s) {
+    var out = s.peak === 'open' && s.limit === 'under' ? [] : [band(s.limit)];
+    if (s.peak !== 'none') out.push(h('span', { class: 'hh-band', dataset: { b: 'peak-' + s.peak } }, t('peak_' + s.peak)));
+    return out;
+  }
   function band(b) { return h('span', { class: 'hh-band', dataset: { b: b } }, t((b === 'under' || b === 'over' ? 'lim_' : 'act_') + b)); }
   /** Dose % that matches a day level (dB(A)): 80 → 31.6 %, 85 → 100 %, 87 → 158.5 %. */
   function doseAt(level) { return 100 * Math.pow(10, (level - L.REF_LEVEL) / 10); }
@@ -283,16 +294,16 @@
   // ── the totals ──
   function totals(s) {
     if (!s.blocks.length) return h('div', { class: 'hh-top' }, h('span', null, t('emptyDay')));
-    function tot(k, lex, dose, b) {
+    function tot(k, lex, dose, bands) {
       return h('div', { class: 'hh-tot', dataset: { k: k } },
         h('span', null, t(k === 'u' ? 'totU' : 'totE')),
         h('b', { translate: 'no' }, db(lex) + ' dB(A)'),
         h('span', null, t('doseOf', { p: pct(dose) })),
-        band(b));
+        bands);
     }
     return h('div', { class: 'hh-top' },
-      tot('u', s.lex, s.dose, s.action),
-      tot('e', s.lexEar, s.doseEar, s.limit));
+      tot('u', s.lex, s.dose, [band(s.action)]),
+      tot('e', s.lexEar, s.doseEar, limitBands(s)));
   }
 
   // ── the chart ──
@@ -397,6 +408,7 @@
         t('add_' + k)));
     });
     if (s.full) adds.push(h('span', { class: 'hh-muted' }, t('fullDay')));
+    adds.push(h('p', { class: 'hh-foot' }, t('foot')));   // in the same line: six blocks leave the chart little height
     return [h('div', { class: 'hh-table' }, kids), h('div', { class: 'hh-add' }, adds)];
   }
 
@@ -416,7 +428,8 @@
       out.push(t(key, {
         kind: t('kind_' + top.kind), base: db(top.base), level: db(top.levelEar), d: s.dist, allowed: allowed(top.allowed), share: share(top.doseEar)
       }));
-      if (openShots) out.push(shotsLine(openShots));
+      if (openShots) out.push(t('capShotsMore', { shots: t.n('shotsN', openShots.shots), share: share(openShots.shotsEar) }));
+      else if (s.peak === 'worn' && !s.lift) out.push(t('capPeakWorn'));
       else if (s.lift && s.blocks.some(function (b) { return b.ear; })) out.push(t('capLift', { lift: s.lift, cut: num(L.cutOf(s.lift), 0) }));
     }
     return out.join(' ');
@@ -451,8 +464,7 @@
         totals(s),
         chart(s, A, Y),
         h('div', null, lane(s, A)),
-        h('div', null, table(s)),
-        h('p', { class: 'hh-foot' }, t('foot'))));
+        h('div', null, table(s))));
       if (refocus) {
         var b = c.stage.querySelector(refocus);
         if (b) b.focus();

@@ -35,7 +35,7 @@ says so once); only the 80 / 85 / 87 dB(A) values come from a source (Directive 
 
 ```
 { blocks: [{ i, kind, len, ear, start, end, base, level, levelEar, allowed, dose, doseEar, shots, shotsDose, shotsEar }],
-  len, dist, lift, genLevel, dose, doseEar, lex, lexEar, action, limit, top, curve: [{ m, u, e }], full }
+  len, dist, lift, genLevel, dose, doseEar, lex, lexEar, action, limit, top, peak, curve: [{ m, u, e }], full }
 ```
 
 Doses are in % of a full daily dose, 8 h at 85 dB(A) = 100 %. `level`/`lex` without defenders, `levelEar`/`lexEar`
@@ -50,15 +50,16 @@ at the ear.
 | 3 | **Edits** (page): *add* puts a 60-min block of a kind, defenders off, after the last block (null when six blocks are there); *remove* takes block i out and the later blocks move up; − / + changes block i's length by 15 min within 15 … 240 (null at a bound: the button is `aria-disabled` and says why); the defenders button switches block i's defenders. Each edit rewrites all six slots packed. | interaction |
 | 4 | **Equal energy:** a block of `t` min at `L` dB(A) is a dose `100 · (t/480) · 10^((L − 85)/10)` %. So 3 dB more (exactly 10·log₁₀2 ≈ 3.01 dB) doubles the dose, and the time to a full dose, `480 · 10^((85 − L)/10)` min, halves: 8 h at 85, 4 h at 88, 2 h at 91, 1 h at 94, 30 min at 97, 15 min at 100. A block's level is the level of its dose over its length. | ISO 1999 / Directive 2003/10/EC art. 2(b) (LEX,8h a time-weighted average, impulsive noise included) |
 | 5 | **The day:** the doses add up. LEX,8h = `85 + 10·log₁₀(dose/100)` (the day's energy over a nominal 8 h; a 10-hour day at 85 is over 100 %). An empty day has no level (null). | Directive 2003/10/EC art. 2(b) |
-| 6 | **Distance:** the generator's level at `d` m is `91 − 20·log₁₀(d/5)` (free field, outdoors): 5 m 91, 10 m 85.0, 20 m 79.0, 40 m 72.9 dB(A). Each doubling of the distance takes about 6 dB, a quarter of the energy. `dist` ∈ {5, 10, 20, 40}; anything else → 5. | inverse square law; indoors reflections make the fall smaller (out of scope) |
+| 6 | **Distance:** the generator's level at `d` m is `91 − 20·log₁₀(d/5)` (free field, outdoors): 5 m 91, 10 m 85.0, 20 m 79.0, 40 m 72.9 dB(A). Each doubling of the distance takes about 6 dB: a quarter of the energy is left. `dist` ∈ {5, 10, 20, 40}; anything else → 5. | inverse square law; indoors reflections make the fall smaller (out of scope) |
 | 7 | **Ear defenders, only while worn:** a block with defenders on cuts its level at the ear by 20 dB (energy × 0.01), except for the `lift` minutes of every hour they are off (to talk, to hear the radio): energy at the ear `× (lift/60 + (1 − lift/60) · 0.01)`. Lift 0: 20 dB; 5 min an hour: 10.3 dB; 15 min: 5.9 dB. `lift` ∈ {0, 5, 15}; anything else → 0. Blocks without defenders reach the ear in full. | the 20 dB is illustrative (real cut on set depends on the protector and its fit) |
 | 8 | **Announced shots:** in a blank-firing block with defenders on, every shot is cut the full 20 dB, whatever the lift: the armourer announces each take in the briefing and before it, so the defenders go on before the shots; the lift applies to the background between takes. Shots per block `6 · t/15`. | the task's "announce loud events in their briefing" |
 | 9 | **Values:** without defenders (the action values do not count protectors): `upper` when LEX,8h ≥ 85, `lower` when > 80, else `below` (**tie-break**, the directive's words: 85 "matches or exceeds" is upper; 80 itself does not exceed the lower value). At the ear (the limit counts protectors): `over` when LEX,8h > 87 (**tie-break:** exactly 87 does not exceed it). An empty day is `below` and `under`. | Directive 2003/10/EC art. 3(1), 3(2), 6(1)(a)(b) |
 | 10 | **The curve:** the cumulative dose at each block's end, without and at the ear; a blank-firing block rises with its background and jumps by each take's shots in the middle of the take (two points at the same minute). | display |
 | 11 | **Top block** (caption): the block with the most dose at the ear; **tie-break:** the earliest; −1 when nothing reaches the ear (an empty day). | caption |
+| 12 | **Peak pressure is not computed, and the page says so:** `peak` is `open` when any blank-firing block has no defenders: the limit's green badge gives way to a warning (⚠, dashed; when the dose is over the limit both show); `worn` when every blank-firing block has them on: the badge stays, with a note that the shots' peak is not computed; `none` without shots. | limit value 200 Pa, 140 dB(C): Directive 2003/10/EC art. 3(1), Pravilnik NN 148/2023 čl. 4; "Starter pistols produce peak SPLs above 140 dB": https://pmc.ncbi.nlm.nih.gov/articles/PMC4617326/ |
 
-Out of scope: peak sound pressure (the directive's 135 / 137 / 140 dB(C) peak values, which a single shot can reach
-on its own: named once in the explanation), explosions and other pyrotechnics, reflections and indoor sound, adding
+Out of scope: peak sound pressure (the directive's 135 / 137 / 140 dB(C) peak values, which a single shot can pass
+on its own: rule 12 says so, nothing is computed), explosions and other pyrotechnics, reflections and indoor sound, adding
 two sources running at once, frequency and A-weighting, the protector's rating and fit, hearing tests and the employer's
 other duties, recovery and tinnitus. No weapon handling, no charge, no effect method: the shots are only a number.
 
@@ -85,7 +86,8 @@ other duties, recovery and tinnitus. No weapon handling, no charge, no effect me
 ## Legend and captions
 
 Stage, top to bottom: two totals (without defenders, with its action band ○ 80 or less · ◐ over 80 · ● 85 and over;
-at the ear, with the limit ✓ not over 87 · ✕ over 87); the chart of the cumulative dose over the day's clock, a dashed
+at the ear, with the limit ✓ not over 87 · ✕ over 87 and rule 12's
+warning or note); the chart of the cumulative dose over the day's clock, a dashed
 line without defenders and a solid line at the ear, with the 80 / 85 / 87 dB(A) day levels as horizontal lines
 (31.6 %, 100 %, 158.5 %; their names pushed apart where the lines are closer than a name is tall, and listed under
 the chart on a phone); under it the blocks as bands on the same time axis (colour and a letter by kind, a solid top
@@ -96,10 +98,13 @@ have the final word.
 
 Caption: an empty day says so. Otherwise the day's two totals in one sentence; then the top block (rule 11): if it is a
 blank-firing block without defenders, the shots sentence (n shots, each a fraction of a second, carry x % of today's
-dose at the ear; the armourer announces them in the briefing and before every take); else its level at the ear, the
+dose at the ear; the armourer announces them in the briefing and before every take; one shot can pass the peak limit,
+which the page does not compute); else its level at the ear, the
 time to a full dose at it and its share (for the generator: its level at the distance, the level at the ear when
 defenders are on, and "each doubling takes about 6 dB"), followed by at most one more sentence, the first that
-applies: the shots sentence for the first blank-firing block without defenders; the lift (defenders lifted on some
+applies: a shorter shots sentence for the first blank-firing block without defenders (the long one would squeeze the
+chart); with no lift and defenders on every
+blank-firing block, that the peak is not computed; the lift (defenders lifted on some
 block: of the 20 dB about y dB is left).
 
 ## Misconceptions targeted
@@ -119,8 +124,10 @@ block: of the 20 dB about y dB is left).
   112 Pa (140 / 137 / 135 dB(C)); art. 3(2) the limit takes account of hearing protectors, the action values do not;
   art. 6(1)(a) protectors made available where exposure *exceeds* the lower action values, (b) used where it *matches or
   exceeds* the upper. Named on the page with the article, as the task allows; no text copied.
-- The Croatian rulebook that carries the directive (Pravilnik o zaštiti radnika od rizika zbog izloženosti buci na
-  radu, NN 46/2008, from memory) and its terms *(check)*: not on the page.
+- The Croatian rulebook that carries the directive: Pravilnik o zaštiti radnika od izloženosti buci na radu, NN
+  148/2023, https://narodne-novine.nn.hr/clanci/sluzbeni/2023_12_148_2096.html (read 2026-12-22): čl. 4 has the
+  same values and the terms *granična vrijednost izloženosti* and *donja / gornja upozoravajuća vrijednost
+  izloženosti*; čl. 16 repeals the earlier NN 46/08. Not on the page.
 - Inverse square law, free field: −20·log₁₀(r₂/r₁) dB, 6.02 dB per doubling (any acoustics textbook).
 - Equal-energy rule, 3 dB exchange rate: ISO 1999; NIOSH Criteria for a Recommended Standard: Occupational Noise
   Exposure (1998) uses the same 85 dB(A) / 3 dB *(check: not read)*.

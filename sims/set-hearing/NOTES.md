@@ -23,7 +23,9 @@ Task `docs/tasks/w3/set-hearing.md` (catalogue §4.14). Rules, tie-breaks and nu
   "matches or exceeds" the upper (85 is upper), the limit "shall not be exceeded" (87 itself is not over).
 - **Blank-firing shots as sound energy only**: 6 shots per 15-minute take, each 1 s at 115 dB(A) (a sound exposure
   level). The shots are only a number; nothing about the weapons. Peak pressure (the directive's 135 / 137 / 140 dB(C))
-  is out of scope and the explanation says the directive also limits it.
+  is not computed. Since the audit of 2026-12-22 a warning replaces the green "not over
+  the limit" badge when shots are fired without defenders (SPEC.md rule 12): the badge read as "safe" while one shot
+  can pass the peak limit (https://pmc.ncbi.nlm.nih.gov/articles/PMC4617326/).
 - **"Only while worn" twice:** per block (the defenders button) and per hour (`lift`: off 0, 5 or 15 min of every hour
   on the blocks where they are worn). Lifted 5 min an hour, 20 dB becomes about 10 dB.
 - **The briefing has a role in the model** (rule 8): in a blank-firing block with defenders on, the shots are cut in
@@ -44,16 +46,16 @@ Task `docs/tasks/w3/set-hearing.md` (catalogue §4.14). Rules, tie-breaks and nu
 - *agregat* for the generator; *ventilator za vjetar* for the wind machine (or crews say "wind machine") *(check)*
 - *ćorci*, *scena s ćorcima*, *pucanj ćorkom* for blank-firing weapons and shots (formal: *manevarsko streljivo*) *(check)*
 - *oružar* for the armourer; *ekipa specijalnih efekata* for the effects crew *(check)*
-- *donja / gornja upozoravajuća vrijednost (izloženosti)* (80 / 85) and *granična vrijednost (izloženosti)* (87), from memory of the Croatian
-  rulebook *(check against the Pravilnik)*
+- *donja / gornja upozoravajuća vrijednost (izloženosti)* (80 / 85) and *granična vrijednost (izloženosti)* (87): the
+  terms of the Pravilnik, NN 148/2023, čl. 4 (https://narodne-novine.nn.hr/clanci/sluzbeni/2023_12_148_2096.html)
 - *take* (takea), *brifing*: loanwords as on `set-chain-of-command` *(check)*
 - *doza*, *dnevna doza* for the daily dose *(check)*
 - No calls (Tišina!, Akcija! …) appear on this page.
 
 ## Unchecked (*(check)*)
 
-- **The Croatian rulebook** that carries Directive 2003/10/EC: Pravilnik o zaštiti radnika od rizika zbog izloženosti
-  buci na radu, NN 46/2008 (from memory), its terms and any later amendment. Not on the page.
+- Checked 2026-12-22: **the Croatian rulebook** that carries Directive 2003/10/EC is NN 148/2023 (the earlier NN 46/08
+  is repealed): https://narodne-novine.nn.hr/clanci/sluzbeni/2023_12_148_2096.html. Not on the page.
 - **NIOSH 1998** (85 dB(A), 3 dB exchange rate): from memory, not read; nothing from it is on the page.
 - **Film and TV guidance on noise, weapons and effects** (industry safety committees, broadcasters' pages): not read;
   the announcement of loud events in the briefing is from the task text.

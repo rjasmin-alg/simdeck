@@ -194,6 +194,17 @@ test('rule 9: the action values read the day without defenders; the limit reads 
   assert.equal(D({}).limit, 'over');
 });
 
+test('rule 12: shots beside unprotected ears are flagged whatever the dose; with defenders the peak is still not computed', () => {
+  const blanks = D(preset('blanks'));
+  assert.equal(blanks.limit, 'under', 'the dose alone would show the green tick');
+  assert.equal(blanks.peak, 'open');
+  assert.deepEqual(logic.presets.map((x) => [x.id, D(preset(x.id)).peak]), [
+    ['noisy', 'open'], ['blanks', 'open'], ['defenders', 'worn'], ['lifted', 'worn'], ['far', 'open'], ['practice', 'worn']
+  ]);
+  assert.equal(D({ k4: 'none' }).peak, 'none', 'no shots');
+  assert.equal(D({ e4: true, k6: 'blanks', e6: false }).peak, 'open', 'one open block is enough');
+});
+
 test('rule 10: the curve climbs to the day\'s totals, a point at each block end and a jump in each take', () => {
   const s = D({});
   const last = s.curve[s.curve.length - 1];
