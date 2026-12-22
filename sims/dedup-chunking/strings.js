@@ -69,7 +69,7 @@
       cntNone: 'nije još odsječeno',
 
       // captions
-      capStart: 'Datoteka od {n} bajtova, jedan znak je jedan bajt. Sigurnosna kopija je dijeli na *chunks* (odsječke) ' +
+      capStart: 'Datoteka od {n} bajtova, jedan znak je jedan bajt. Sigurnosna kopija s deduplikacijom dijeli je na *chunks* (odsječke) ' +
         'i sprema svaki samo jednom: to je *deduplication* (deduplikacija). Gore se reže na stalnu duljinu, dolje po sadržaju.',
       capOriginal: 'Prva kopija: na stalnu duljinu {nf}, po sadržaju {nc}. Spremište je prazno, pa se *hash* ' +
         '(sažetak) i bajtovi svakog odsječka kojeg još nema spremaju: {bf} B i {bc} B.',
@@ -165,7 +165,7 @@
       cntReuse: 'reused {k} of {n}, new bytes {b} B',
       cntNone: 'not cut yet',
 
-      capStart: 'A file of {n} bytes, one character is one byte. A backup splits it into chunks and stores each one ' +
+      capStart: 'A file of {n} bytes, one character is one byte. A deduplicating backup splits it into chunks and stores each one ' +
         'only once: that is deduplication. The top row cuts at a fixed size, the bottom row by content.',
       capOriginal: 'First backup: fixed size gives {nf}, content-defined {nc}. The store is empty, so the hash and bytes ' +
         'of every chunk not yet in it are stored: {bf} B and {bc} B.',

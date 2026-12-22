@@ -97,7 +97,8 @@
   /** Plural forms per language: hr 1 / 2–4 / 5+ (11–14 take the third), en 1 / other. */
   var PLURALS = { hr: 3, en: 2 };
   function pluralIndex(lang, n) {
-    var a = Math.abs(Math.trunc(Number(n)) || 0);
+    // a formatted count keeps its value without the digit grouping: "26 384" is 26384
+    var a = Math.abs(Math.trunc(Number(typeof n === 'string' ? n.replace(/\s/g, '') : n)) || 0);
     if (lang !== 'hr') return a === 1 ? 0 : 1;
     if (a % 10 === 1 && a % 100 !== 11) return 0;
     if (a % 10 >= 2 && a % 10 <= 4 && (a % 100 < 12 || a % 100 > 14)) return 1;

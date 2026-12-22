@@ -83,9 +83,9 @@ test('t.n picks the plural form by its count, not by a formatted or different va
       const f = ['{n} jedan', '{n} dva', '{n} pet'];
       const t = window.Simdeck.useStrings({ hr: { k: f }, en: { k: ['{n} one', '{n} many'] } });
       const hr = window.Simdeck.lang === 'hr';
-      return { hr, out: [t.n('k', 1234, { n: '1 234' }), t.n('k', 26381, { n: '26 381' }), t.n('k', 3, { n: 7 }), t.n('k', 5)] };
+      return { hr, out: [t.n('k', 1234, { n: '1 234' }), t.n('k', 26381, { n: '26 381' }), t.n('k', 3, { n: 7 }), t.n('k', 5), t('k', { n: '26\u202f381' })] };
     });
     assert.equal(got.hr, true, 'the default language is Croatian');
-    assert.deepEqual(got.out, ['1 234 dva', '26 381 jedan', '7 dva', '5 pet']);
+    assert.deepEqual(got.out, ['1 234 dva', '26 381 jedan', '7 dva', '5 pet', '26\u202f381 jedan']);
   } finally { await b.close(); }
 });
