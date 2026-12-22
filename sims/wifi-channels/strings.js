@@ -108,7 +108,8 @@
         'AP dobiva širi kanal, ali ih je manje: 9 od 40 MHz, 4 od 80 i samo 2 od 160. Šire nije uvijek brže: na gustom ' +
         'katu četiri AP-a na dva kanala dijele vrijeme. Potpojasevi 5250–5350 i 5470–5725 MHz traže dinamičku selekciju ' +
         'frekvencije (DFS): AP mora otići s kanala čim čuje radar. Pojas 6 GHz (razredi LPI i VLP) ovdje nije prikazan.</p>' +
-        '<p>Domet ovdje je jedan broj; stvarni ovisi o zidovima i snazi. Veća snaga ne rješava pokrivenost: širi i ' +
+        '<p>Udio vremena u eteru ovdje je 1 / (1 + broj susjeda na istom kanalu); stvarna podjela ovisi o prometu, a AP u ' +
+        'sredini često dobije i manje. Domet je ovdje jedan broj; stvarni ovisi o zidovima i snazi. Veća snaga ne rješava pokrivenost: širi i ' +
         'smetnje na istom kanalu (primjer 4).</p>'
     },
     en: {
@@ -205,7 +206,8 @@
         'floor four APs on two channels share the airtime. The sub-bands 5250–5350 and 5470–5725 MHz require dynamic ' +
         'frequency selection (DFS): the AP must leave the channel as soon as it hears radar. The 6 GHz band (LPI and VLP ' +
         'classes) is not shown here.</p>' +
-        '<p>Range here is one number; the real one depends on walls and power. More power does not fix coverage: it ' +
+        '<p>The airtime share here is 1 / (1 + the number of neighbours on the same channel); the real split depends on ' +
+        'traffic, and the AP in the middle often gets less. Range here is one number; the real one depends on walls and power. More power does not fix coverage: it ' +
         'widens co-channel interference too (preset 4).</p>'
     }
   };

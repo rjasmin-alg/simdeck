@@ -65,7 +65,7 @@ sources are in `SPEC.md`; this file holds the decisions around them.
   kanala" as the cure for interference.
 - `sims/hidden-node/` (the URM Wi-Fi page's vocabulary: *access point*, stanica, CSMA/CA).
 - IEEE Std 802.11-2020: 2.4 GHz centre 2407 + 5n, 5 GHz centre 5000 + 5n, DSSS 22 MHz *(check: clause numbers
-  not checked offline; the task names 17.3.8.4, 19.3.15, 15.4.4.3)*. ETSI EN 300 328: 2400–2483.5 MHz *(check)*.
+  not checked offline; the task names 17.3.8.4, 19.3.15, 15.4.4.3)*. 2400–2483.5 MHz: ETSI EN 300 328 v2.2.2, https://www.etsi.org/deliver/etsi_en/300300_300399/300328/02.02.02_60/en_300328v020202p.pdf.
 - Every number derived; checked by an independent python script before coding (channel lists built from aligned
   20 MHz channels, all six presets), then by `sim.test.js`.
 
