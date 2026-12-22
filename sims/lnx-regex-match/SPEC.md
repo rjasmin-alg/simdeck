@@ -79,12 +79,15 @@ the first 19, and step 20 jumps to the end of the walk (`jumped` = the actions s
 Literals, `.`, `[…]`, `[^…]` (ranges, `[:alpha:]`, `[:digit:]`, `[:alnum:]`, `[:upper:]`, `[:lower:]`, `[:space:]`,
 `[:punct:]`), `*`, `+`, `?`, `|`, `( )`, `^`, `$`, `\` before a special character. Anything else is refused with a reason (the
 pattern box turns dashed red), in two kinds, checked with GNU grep 3.11:
-- **invalid for grep too** ("pattern error", exit status 2): an unclosed `(` or `[`, a backwards range (also
-  `[[:alpha:]-z]`), an unknown `[:class:]`, a trailing `\`; in PCRE also a lone `)`, a quantifier with nothing before
-  it, two quantifiers in a row;
-- **accepted by grep, not covered here** ("not covered here", no exit status): `{m,n}` in ERE, BRE's `\( \) \{ \}
-  \| \+ \?`, other escapes (`\d`), `\` inside brackets in PCRE, `[. .]` and `[= =]`, and in ERE a lone `)`, a
-  leading quantifier, two quantifiers in a row, an empty alternative or group. Pattern ≤ 24 characters, line ≤ 32 (task: 24; see NOTES.md).
+- **invalid** ("pattern error", exit status 2: grep refuses it too): an unclosed `(` or `[`, a backwards range (also
+  one with a class at an end, `[[:alpha:]-z]`), an unknown `[:class:]`, a class without the outer brackets (`[:alpha:]`),
+  a trailing `\`; in PCRE also a lone `)`, a quantifier with nothing before it, two quantifiers in a row (`a**`);
+- **not covered here** ("not covered here", no exit status): syntax the page does not read. It says nothing about what
+  grep would do, because grep takes some of these (`a{2}`) and refuses others (`a{2,1}`). `{m,n}` in ERE and PCRE,
+  BRE's `\( \) \{ \} \| \+ \?`, other escapes (`\d`), `\` inside brackets in PCRE, `[. .]` and `[= =]`, the other classes
+  (`[:blank:]`, `[:xdigit:]` …; in PCRE also `[:word:]`, `[:^alpha:]`), an empty alternative or group; in PCRE lazy and
+  possessive quantifiers (`*?`, `*+`), groups that start with `(?` or `(*`, a `[:` without a class; in ERE a lone `)`,
+  a leading quantifier, two quantifiers in a row. Pattern ≤ 24 characters, line ≤ 32 (task: 24; see NOTES.md).
 
 ## Presets (checked: `node` run of the model, the grep cross-check, `sim.test.js`)
 

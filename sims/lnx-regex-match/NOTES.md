@@ -113,10 +113,13 @@ Run: `node xcheck.js "$PWD/sims/lnx-regex-match/sim.js"` (from the repo root).
 
 ## Refused patterns
 
-GNU grep 3.11, exit status for `echo a | grep <form> -- <pattern>`: 2 for ERE `(a`, `[ab`, `[z-a]`, `[[:foo:]]`,
-`a\`, `[[:alpha:]-z]`; BRE `\(a`, `[ab`, `a\`, `[z-a]`; PCRE `(a`, `a)`, `[ab`, `*a`, `a**`, `[z-a]`, `a\`. 0 or 1
-(accepted) for ERE `a)`, `)`, `*a`, `a**`, `a|`, `()`, `a{2}`, `a{`, `\d`, `^*`, `[[.a.]]`. The model marks each
-refusal `invalid` (grep exit 2) or not (not covered here, no exit status shown); `sim.test.js` pins the split.
+Three outcomes: valid, invalid (grep refuses it too, exit 2), not covered here (syntax the page does not read; the page
+says nothing about grep, which takes some of these and refuses others). The table `SPLIT` in `sim.test.js` pins 61
+patterns with the exit status of GNU grep 3.11 on the line `aXb`; every row was compared with `/usr/bin/grep`
+(2026-12-22). Beside it, about 40 000 random patterns in the three forms were compared: no "valid" one that grep
+refuses, no "invalid" one that grep accepts, and the same exit status on the valid ones. That run found, and the model now
+handles: `[:alpha:]` without the outer brackets (grep: "character class syntax is [[:space:]], not [:space:]"), a class
+as the end of a range, and `[[:` without a class name in PCRE.
 
 ## Review
 
@@ -128,7 +131,8 @@ defects, all fixed:
 - `?step=` of a typed walk was clamped to the default walk's 6 steps on reload, link and language switch (the page
   applies it again after the typed params);
 - PCRE `\` inside brackets was read as an ordinary character (now refused as not covered);
-- exit status 2 was shown for patterns grep accepts (now the split above);
+- exit status 2 was shown for patterns grep accepts (now the split above; the audit of 2026-12-22 found PCRE's `*?`, `*+`,
+  `(?…)` and `[[:word:]]` still among them);
 - `[[.a.]]`, `[[=a=]]` were parsed silently, `[[:alpha:]-z]` accepted (now refused);
 - minor: a lone `)` in ERE reported "empty alternative"; "stops after repetition 0"; "the left side failed" for a
   middle branch; the exit field at the give-up limit now hedges like the caption.

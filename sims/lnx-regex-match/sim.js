@@ -32,6 +32,11 @@
     punct: function (c) { return /[!-\/:-@\[-`{-~]/.test(c); }
   };
 
+  /** Class names grep knows in this form but the page does not read: the rest of POSIX's, and PCRE's own. */
+  function otherClass(name, mode) {
+    return /^(blank|cntrl|graph|print|xdigit)$/.test(name) || (mode === 'PCRE' && /^(\^?(alnum|alpha|ascii|blank|cntrl|digit|graph|lower|print|punct|space|upper|word|xdigit))$/.test(name));
+  }
+
   function ParseError(code, at) { this.code = code; this.at = at; }
 
   /**
@@ -68,9 +73,11 @@
         if (src[i] === '\\' && mode === 'PCRE') throw new ParseError('unsupported-escape', i);   // PCRE escapes inside [ ]
         if (src[i] === '[' && src[i + 1] === ':') {
           var end = src.indexOf(':]', i + 2);
+          // PCRE reads [: as two ordinary characters unless a class name follows; that reading is not covered here
+          if (mode === 'PCRE' && (end < 0 || !/^\^?[A-Za-z]+$/.test(src.slice(i + 2, end)))) throw new ParseError('loose-class', i);
           if (end < 0) throw new ParseError('unclosed-set', from);
           var name = src.slice(i + 2, end);
-          if (!CLASSES[name]) throw new ParseError('unknown-class', i);
+          if (!CLASSES[name]) throw new ParseError(otherClass(name, mode) ? 'other-class' : 'unknown-class', i);
           items.push({ cls: name });
           i = end + 2;
           if (src[i] === '-' && src[i + 1] !== undefined && src[i + 1] !== ']') throw new ParseError('bad-range', i);
@@ -79,6 +86,9 @@
         var lo = src[i];
         if (src[i + 1] === '-' && src[i + 2] !== undefined && src[i + 2] !== ']') {
           var hi = src[i + 2];
+          if (hi === '[' && /[:.=]/.test(src[i + 3] || '')) {    // the end is a class, not the character [
+            throw new ParseError(mode === 'PCRE' ? 'loose-class' : src[i + 3] === ':' ? 'bad-range' : 'unsupported-class', i);
+          }
           if (hi < lo) throw new ParseError('bad-range', i);
           items.push({ lo: lo, hi: hi });
           i += 3;
@@ -89,6 +99,10 @@
       }
       if (i >= src.length) throw new ParseError('unclosed-set', from);
       i++; // ]
+      // [:alpha:] without the outer [ ]: grep takes it for a mistake (GNU: single characters between two colons)
+      var body = src.slice(from + (neg ? 2 : 1), i - 1);
+      var plain = items.length === body.length;   // no range and no class among them
+      if (mode === 'PCRE' ? !neg && /^:.*:$/.test(body) : plain && /^:.*[^:].*:$/.test(body)) throw new ParseError('bare-class', from);
       var ti = tok('set', src.slice(from, i), from);
       return { t: 'set', neg: neg, items: items, tok: ti };
     }
@@ -159,6 +173,7 @@
         if (quantOf(c)) throw new ParseError('nothing-to-repeat', i);
         if (c === '{' || c === '}') throw new ParseError('unsupported-brace', i);
         if (c === '(') {
+          if (mode === 'PCRE' && (src[i + 1] === '?' || src[i + 1] === '*')) throw new ParseError('special-group', i);
           i++;
           var g = groups++;
           var open = tok('open', '(', from, { g: g });
@@ -187,7 +202,9 @@
           tokens[badge].q = q;
           i++;
           tokens[badge].to = i;
-          if (quantOf(src[i]) || src[i] === '{') throw new ParseError('double-quantifier', i);
+          if (src[i] === '{') throw new ParseError('unsupported-brace', i);
+          if (mode === 'PCRE' && (src[i] === '?' || src[i] === '+')) throw new ParseError('lazy-possessive', i);
+          if (quantOf(src[i])) throw new ParseError('double-quantifier', i);
           node = { t: 'rep', atom: node, min: q === '+' ? 1 : 0, max: q === '?' ? 1 : Infinity, q: q, tok: badge };
         }
         items.push(node);
@@ -212,10 +229,11 @@
   }
 
   /**
-   * Is a refused pattern also an error for grep in this form (exit status 2), or one grep accepts that this page does
-   * not cover? Checked with GNU grep 3.11 (NOTES.md, "Refused patterns").
+   * A refused pattern is either invalid (grep in this form stops with exit status 2) or not covered here: it uses syntax
+   * this page does not read, so the page says nothing about what grep would do with it (it may accept or refuse it).
+   * Checked with GNU grep 3.11 (NOTES.md, "Refused patterns").
    */
-  var INVALID = { 'unclosed-group': 1, 'unclosed-set': 1, 'bad-range': 1, 'unknown-class': 1, 'trailing-backslash': 1 };
+  var INVALID = { 'unclosed-group': 1, 'unclosed-set': 1, 'bad-range': 1, 'unknown-class': 1, 'bare-class': 1, 'trailing-backslash': 1 };
   var INVALID_PCRE = { 'unmatched-close': 1, 'nothing-to-repeat': 1, 'double-quantifier': 1 };
   function invalidInGrep(code, mode) { return !!(INVALID[code] || (mode === 'PCRE' && INVALID_PCRE[code])); }
 

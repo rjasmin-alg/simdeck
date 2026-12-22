@@ -304,31 +304,61 @@ test('patterns outside the subset or invalid in their form are refused with a re
   assert.deepEqual([s.error.code, s.exit, s.done, logic.steps(P({ pattern: '(a' }))], ['unclosed-group', 2, true, 1]);
 });
 
-test('a refused pattern is a grep error (exit 2) only where GNU grep refuses it too; otherwise "not covered", no exit', () => {
-  // checked with /usr/bin/grep 3.11 (NOTES.md, "Refused patterns")
-  const err = (p, m = 'ERE') => { const s = at({ pattern: p, mode: m }, 0); return [s.error.code, s.error.invalid, s.exit]; };
-  assert.deepEqual(err('(a'), ['unclosed-group', true, 2]);
-  assert.deepEqual(err('[ab', 'BRE'), ['unclosed-set', true, 2]);
-  assert.deepEqual(err('[z-a]'), ['bad-range', true, 2]);
-  assert.deepEqual(err('[[:alpha:]-z]'), ['bad-range', true, 2]);
-  assert.deepEqual(err('a\\'), ['trailing-backslash', true, 2]);
-  assert.deepEqual(err('a)'), ['unmatched-close', false, null]);
-  assert.deepEqual(err(')'), ['unmatched-close', false, null]);
-  assert.deepEqual(err('a)', 'PCRE'), ['unmatched-close', true, 2]);
-  assert.deepEqual(err('*a'), ['nothing-to-repeat', false, null]);
-  assert.deepEqual(err('*a', 'PCRE'), ['nothing-to-repeat', true, 2]);
-  assert.deepEqual(err('a**'), ['double-quantifier', false, null]);
-  assert.deepEqual(err('()'), ['empty-group', false, null]);
-  assert.deepEqual(err('a|'), ['empty-alt', false, null]);
-  assert.deepEqual(err('a{2}'), ['unsupported-brace', false, null]);
-  assert.deepEqual(err('\\(a\\)', 'BRE'), ['bre-operator', false, null]);
-  assert.deepEqual(err('[[.a.]]'), ['unsupported-class', false, null]);
-  assert.deepEqual(err('[[=a=]]'), ['unsupported-class', false, null]);
+// [form, pattern, 'valid' | 'invalid' | 'other' (not covered here), the refusal's code, exit status of
+//  printf 'aXb\n' | grep <form> -- <pattern>, GNU grep 3.11 (2 = error)]. NOTES.md, "Refused patterns", says how it was checked.
+const SPLIT = [
+  ['BRE', 'a', 'valid', null, 0], ['BRE', '*a', 'valid', null, 1], ['BRE', 'a{2}', 'valid', null, 1], ['BRE', '[:a]', 'valid', null, 0],
+  ['BRE', '[ab', 'invalid', 'unclosed-set', 2], ['BRE', 'a\\', 'invalid', 'trailing-backslash', 2],
+  ['BRE', '[z-a]', 'invalid', 'bad-range', 2], ['BRE', '[:digit:]', 'invalid', 'bare-class', 2],
+  ['BRE', '\\(a\\)', 'other', 'bre-operator', 0], ['BRE', '\\(a', 'other', 'bre-operator', 2],
+  ['BRE', 'a\\{2', 'other', 'bre-operator', 2], ['BRE', 'a**', 'other', 'double-quantifier', 0],
+  ['BRE', '[[:xdigit:]]', 'other', 'other-class', 0],
+  ['ERE', '(a|b)+', 'valid', null, 0], ['ERE', '[[:alpha:]]', 'valid', null, 0], ['ERE', '[\\]', 'valid', null, 1],
+  ['ERE', '[:-:]', 'valid', null, 1],
+  ['ERE', '(a', 'invalid', 'unclosed-group', 2], ['ERE', '[ab', 'invalid', 'unclosed-set', 2],
+  ['ERE', '[[:alpha:]-z]', 'invalid', 'bad-range', 2], ['ERE', '[+-[:alpha:]]', 'invalid', 'bad-range', 2],
+  ['ERE', '[[:foo:]]', 'invalid', 'unknown-class', 2], ['ERE', '[[:word:]]', 'invalid', 'unknown-class', 2],
+  ['ERE', '[:alpha:]', 'invalid', 'bare-class', 2], ['ERE', '[^:a:]', 'invalid', 'bare-class', 2],
+  ['ERE', 'a\\', 'invalid', 'trailing-backslash', 2],
+  ['ERE', 'a)', 'other', 'unmatched-close', 1], ['ERE', '*a', 'other', 'nothing-to-repeat', 0],
+  ['ERE', 'a**', 'other', 'double-quantifier', 0], ['ERE', 'a*?', 'other', 'double-quantifier', 0],
+  ['ERE', '()', 'other', 'empty-group', 0], ['ERE', 'a|', 'other', 'empty-alt', 0],
+  ['ERE', 'a{2}', 'other', 'unsupported-brace', 1], ['ERE', 'a{2,1}', 'other', 'unsupported-brace', 2],
+  ['ERE', '[[.a.]]', 'other', 'unsupported-class', 0], ['ERE', '[[=a=]]', 'other', 'unsupported-class', 0],
+  ['ERE', '[[:blank:]]', 'other', 'other-class', 1],
+  ['PCRE', 'a.*b', 'valid', null, 0], ['PCRE', '[^:a:]', 'valid', null, 0],
+  ['PCRE', '(a', 'invalid', 'unclosed-group', 2], ['PCRE', 'a)', 'invalid', 'unmatched-close', 2],
+  ['PCRE', '*a', 'invalid', 'nothing-to-repeat', 2], ['PCRE', 'a**', 'invalid', 'double-quantifier', 2],
+  ['PCRE', '[[:foo:]]', 'invalid', 'unknown-class', 2], ['PCRE', '[:alpha:]', 'invalid', 'bare-class', 2],
+  ['PCRE', 'a.*?b', 'other', 'lazy-possessive', 0], ['PCRE', 'a+?', 'other', 'lazy-possessive', 0],
+  ['PCRE', 'a??', 'other', 'lazy-possessive', 0], ['PCRE', 'a*+', 'other', 'lazy-possessive', 0],
+  ['PCRE', 'a++', 'other', 'lazy-possessive', 0], ['PCRE', '(a|b)+?', 'other', 'lazy-possessive', 0],
+  ['PCRE', '(?:a|b)X', 'other', 'special-group', 0], ['PCRE', '(?i)A', 'other', 'special-group', 0],
+  ['PCRE', 'a(?=X)', 'other', 'special-group', 0], ['PCRE', '(?a', 'other', 'special-group', 2],
+  ['PCRE', '[[:word:]]', 'other', 'other-class', 0], ['PCRE', '[[:^alpha:]]', 'other', 'other-class', 1],
+  ['PCRE', '[[:a]', 'other', 'loose-class', 0], ['PCRE', '[\\]]', 'other', 'unsupported-escape', 1],
+  ['PCRE', 'a{2,1}', 'other', 'unsupported-brace', 2], ['PCRE', '[[.a.]]', 'other', 'unsupported-class', 2]
+];
+
+test('valid, invalid, not covered here: an exit status 2 is claimed only where grep gives it', () => {
+  for (const [mode, pattern, kind, code, exit] of SPLIT) {
+    const s = at({ pattern, mode, text: 'aXb' }, 99), who = `${mode} ${pattern}`;
+    if (kind === 'valid') {
+      assert.equal(s.error, null, who);
+      assert.equal(s.exit, exit, who);
+      continue;
+    }
+    assert.deepEqual([s.error.code, s.error.invalid], [code, kind === 'invalid'], who);
+    if (kind === 'invalid') assert.equal(exit, 2, who);
+    assert.equal(s.exit, kind === 'invalid' ? 2 : null, who);
+    assert.equal(logic.captionOf(s).key, kind === 'invalid' ? 'cError' : 'cNotCovered', who);
+  }
   // in PCRE \ escapes inside brackets (not covered); in POSIX forms it is an ordinary character there
-  assert.deepEqual(err('[\\]]', 'PCRE'), ['unsupported-escape', false, null]);
   assert.deepEqual(bt('[\\]x', 'a\\x'), [1, 3]);
-  assert.equal(logic.captionOf(at({ pattern: '(a' }, 0)).key, 'cError');
-  assert.equal(logic.captionOf(at({ pattern: 'a{2}' }, 0)).key, 'cNotCovered');
+});
+
+test('the "not covered" caption says nothing about grep, in either language', () => {
+  for (const lang of ['hr', 'en']) assert.ok(!/grep|\{tool\}/.test(strings[lang].cNotCovered), lang);
 });
 
 test('caption: a group that takes no repetition, and a third branch after the second failed', () => {
