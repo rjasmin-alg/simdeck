@@ -106,10 +106,13 @@
 [data-sim="packet-journey"] .pj-chain a.sd-changed small, [data-sim="packet-journey"] .pj-chain a.sd-changed b { color: var(--on-hl); }
 
 /* headers: each layer one line, the title before its fields */
+/* the fields of a layer wrap with its title; the row gap keeps a changed field's ring off the line above */
+[data-sim="packet-journey"] .pj-pkt .sd-topo-hdr, [data-sim="packet-journey"] .pj-pkt .sd-topo-layer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem 0.9rem; }
 [data-sim="packet-journey"] .pj-pkt .sd-topo-hdr { padding: 0.15rem 0.45rem 0.3rem; }
-[data-sim="packet-journey"] .pj-pkt .sd-topo-layer { margin-top: 0.2rem; padding: 0.1rem 0.45rem 0.15rem; }
-[data-sim="packet-journey"] .pj-pkt .sd-topo-hdr > b, [data-sim="packet-journey"] .pj-pkt .sd-topo-layer > b { display: inline; margin-right: 0.6rem; font-size: var(--fs-sm); }
-[data-sim="packet-journey"] .pj-pkt .sd-topo-kv { display: inline-flex; flex-wrap: wrap; gap: 0 0.9rem; font-size: var(--fs-sm); }
+[data-sim="packet-journey"] .pj-pkt .sd-topo-layer { flex: 0 0 100%; box-sizing: border-box; }
+[data-sim="packet-journey"] .pj-pkt .sd-topo-layer { margin-top: 0; padding: 0.1rem 0.45rem 0.15rem; }
+[data-sim="packet-journey"] .pj-pkt .sd-topo-hdr > b, [data-sim="packet-journey"] .pj-pkt .sd-topo-layer > b { display: inline; margin-right: 0; font-size: var(--fs-sm); }
+[data-sim="packet-journey"] .pj-pkt .sd-topo-kv { display: contents; font-size: var(--fs-sm); }
 [data-sim="packet-journey"] .pj-pkt .sd-topo-kv dt { display: none; }
 [data-sim="packet-journey"] .pj-pkt .pj-f { display: inline-flex; gap: 0.3rem; align-items: baseline; }
 [data-sim="packet-journey"] .pj-pkt .pj-f > span:first-child { color: var(--muted); font-family: var(--sans); font-weight: 400; }

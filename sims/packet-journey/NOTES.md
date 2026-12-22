@@ -95,7 +95,7 @@ kit view K2 (`kit/topology.js`). Rules and expected numbers: `SPEC.md`.
 ## Unchecked *(check)*
 
 - Public address 198.51.100.7, ports 51000 → 40001, DNS query port 50500, DNS TTL 300 s, 10 Internet routers, the
-  second object `/logo.png`: derived, not in the book *(check)*.
+  second object `/logo.png`: derived, not in the book; the explanation says they are made up.
 - `novo-spajanje` is derived (no book example) *(check)*.
 
 ## Term pairs (missing from kit/glossary.js; written out in strings.js)

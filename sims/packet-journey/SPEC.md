@@ -13,7 +13,7 @@ right:
 | Node | Kind | Address | MAC (short label) |
 |---|---|---|---|
 | `PC` Računalo / Computer | host, on Wi-Fi | 192.168.1.23/24, gateway 192.168.1.1, DNS 192.168.1.1 | `aa:23` |
-| `AP` *access point* | AP | none (bridges the frame unchanged) | none |
+| `AP` *access point* | AP | none (turns the Wi-Fi frame into Ethernet, same MACs) | none |
 | `SW` Preklopnik / Switch | switch | none (forwards the frame unchanged) | none |
 | `R` Usmjernik / Router | router: default gateway, NAT, DNS resolver, DHCP server | LAN 192.168.1.1, public 198.51.100.7 | LAN `bb:01`, WAN `bb:02` |
 | `NET` Internet | cloud: collapsed hops | 10 routers *(derived)* | first hop `cc:01` |
@@ -97,7 +97,7 @@ local/remote decision are steps with nothing on the wire. The first packet of a 
 6. **The switch and AP change nothing.** They forward by the MAC table (unicast to one port) or flood (broadcast,
    unknown destination), create no packets and never change the frame: the frame on the router's port equals the
    frame the host sent. (ch16 "Lokalno ili udaljeno", Šire o temi; ch07)
-7. **At the router: IP addresses unchanged, TTL − 1, both MACs new.** src `aa:23` dst `bb:01` → src `bb:02` dst
+7. **At the router: IP addresses unchanged (NAT apart, rule 8), TTL − 1, both MACs new.** src `aa:23` dst `bb:01` → src `bb:02` dst
    `cc:01`; TTL 64 → 63. (ch16 "Kroz usmjernike"; Primjer 4; ch11)
 8. **NAPT once, at the edge, reversed on the way back.** The first packet of a connection rewrites the source
    192.168.1.23:51000 → 198.51.100.7:40001 and stores the mapping; a later packet of the same connection reuses
@@ -183,7 +183,7 @@ a summary. The router hop adds no line (the client's link did not see it).
 | 12 | req | PC → … → SRV | GET / | | |
 | 13 | resp | SRV → … → PC | 200 OK | | HTTP done, close absent |
 
-Step 9 is the task's caption: "the router forwards the packet: IP addresses unchanged, TTL 64 → 63, both MACs new,
+Step 9 is the task's caption: "the router forwards the packet: destination IP unchanged, TTL 64 → 63, both MACs new,
 and NAT rewrites the source to 198.51.100.7:40001". drugi-student step 2 is the other: "the ARP table already
 knows the gateway, so there is no ARP on the wire".
 
