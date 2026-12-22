@@ -87,7 +87,8 @@
         '<p><b>M</b> (<i>Modified</i>): jedina kopija, izmijenjena, RAM je zastario. <b>E</b> (<i>Exclusive</i>): ' +
         'jedina kopija, jednaka RAM-u. <b>S</b> (<i>Shared</i>): jedna od više jednakih kopija. <b>I</b> (<i>Invalid</i>): ' +
         'kopije nema.</p>' +
-        '<p>Čitanje bez kopije šalje <i>BusRd</i>; jezgra u M prvo radi [[write-back]], pa svi prelaze u S. Pisanje u S ' +
+        '<p>Čitanje bez kopije šalje <i>BusRd</i>; jezgra u M prvo radi [[write-back]], pa svi prelaze u S (u stvarnim ' +
+        'protokolima podatak često ide izravno drugoj jezgri, a RAM se ažurira usput). Pisanje u S ' +
         'šalje <i>BusUpgr</i>, a pisanje bez kopije <i>BusRdX</i>: sve ostale kopije postaju I. To je <i>invalidation</i> ' +
         '(poništavanje). Prijelaz M ili E u S je samo snižavanje: kopija ostaje valjana.</p>' +
         '<p><b>Česte zablude.</b> Pisanje ne osvježava kopije drugih jezgri, nego ih poništava. RAM nije uvijek ' +
@@ -175,7 +176,8 @@
         '<p><b>M</b> (<i>Modified</i>): the only copy, changed, RAM is stale. <b>E</b> (<i>Exclusive</i>): the only ' +
         'copy, equal to RAM. <b>S</b> (<i>Shared</i>): one of several equal copies. <b>I</b> (<i>Invalid</i>): no ' +
         'copy.</p>' +
-        '<p>A read without a copy sends <i>BusRd</i>; a core in M first does a [[write-back]], and all end in S. A ' +
+        '<p>A read without a copy sends <i>BusRd</i>; a core in M first does a [[write-back]], and all end in S (in ' +
+        'real protocols the data often goes straight to the other core and RAM is updated on the way). A ' +
         'write in S sends <i>BusUpgr</i>, a write without a copy <i>BusRdX</i>: every other copy becomes I. That is ' +
         'an <i>invalidation</i>. M or E going to S is only a downgrade: the copy stays valid.</p>' +
         '<p><b>Common mistakes.</b> A write does not update the other cores\' copies; it invalidates them. RAM is not ' +

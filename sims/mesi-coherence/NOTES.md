@@ -21,8 +21,9 @@ is). Rules and numbers: `SPEC.md`.
 - **Read / write buttons sit under each core on the stage**, not in the panel: with 4 cores that is 8 buttons, which
   the panel cannot hold beside the presets, and on the stage each button is next to the cache it acts on. They are
   kit buttons (`.sd-btn`), take no focus on click (so → still steps), and are `aria-disabled` at the cap with the
-  reason in the caption. Keys: C0 `Q`/`W`, C1 `U`/`I`, C2 `A`/`S`, C3 `J`/`K` (read/write; not
-  `multicore-mesi`'s `O`/`P` for C1, because the key cap "O" under "C1" reads as a zero); a key for a core that does not exist does nothing. They are in the `?` overlay.
+  reason in the caption. Keys: C0 `Q`/`W`, C1 `O`/`P`, C2 `A`/`S`, C3 `J`/`K` (read/write). C1 had
+  `U`/`I` until 2026-12-22, because the key cap "O" can read as a zero; it now has `multicore-mesi`'s keys, where `U` is
+  undo, so that one key does one thing on both pages; a key for a core that does not exist does nothing. They are in the `?` overlay.
 - **Appending = branching.** A button at step n keeps operations 1 … n, adds the new one and shows it (step n + 1);
   the rest of the old sequence is dropped. "Append after the current step" read this way answers "what if C1 writes
   now?"; inserting and keeping the tail would change the outcome of every later step without the lecturer seeing it.
@@ -30,7 +31,10 @@ is). Rules and numbers: `SPEC.md`.
 - **Changing the number of cores keeps the step** and leaves out operations on cores that no longer exist (the hint
   says so); the sequence is not edited, so switching back restores them.
 - **Write-back on a read is to RAM, then RAM to the requester** (as the original page and `multicore-mesi`), not a
-  cache-to-cache transfer; both end in S S. Out of scope per the task; *(check)* against what the course (ARH) teaches.
+  cache-to-cache transfer; both end in S S. Out of scope per the task. The Illinois paper
+  (https://www.csl.cornell.edu/courses/ece5750/papamarcos.isca84.pdf) has the holder put the block on the bus while "the
+  block is written back to main memory concurrently"; the explanation names this simplification. *(check)* Which of the
+  two the course (ARH) teaches.
 - **Write in E counts as a hit**, as in `multicore-mesi` (no bus traffic). Task rule 3 calls it a silent upgrade without
   saying whether it is a hit; the silent-upgrade preset then has 2 hits (steps 2 and 3).
 - **`busTx` does not count the Flush** that answers a request; write-backs have their own counter. This gives the
