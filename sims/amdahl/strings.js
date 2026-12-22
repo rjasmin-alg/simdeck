@@ -95,7 +95,7 @@
         'Uz <i>s</i> = 0,05 i <i>n</i> = 100: Amdahl daje 16,8×, Gustafson 95,1×.</p>' +
         '<p>Amdahl vrijedi kad je problem fiksan i važno je vrijeme odziva; Gustafson kad problem raste s brojem procesora i važna je propusnost.</p>' +
         '<h3>Primjeri iz prakse</h3>' +
-        '<p>Procesor: predviđanje grananja uzima oko 1 % ciklusa, priručna memorija oko 15 %. Dvostruko bolje predviđanje skraćuje vrijeme ' +
+        '<p>Procesor: neka predviđanje grananja uzima 1 % ciklusa, a priručna memorija 15 %. Dvostruko bolje predviđanje skraćuje vrijeme ' +
         'za 0,5 %, dvostruko bolja priručna memorija za 7,5 %.</p>' +
         '<p>Zid memorije: procesori su desetljećima ubrzavali puno brže od memorije, pa je čekanje na memoriju postalo usko grlo i ' +
         'dodatne jezgre pomažu manje.</p>' +
@@ -183,7 +183,7 @@
         'With <i>s</i> = 0.05 and <i>n</i> = 100: Amdahl gives 16.8×, Gustafson 95.1×.</p>' +
         '<p>Amdahl holds when the problem size is fixed and response time matters; Gustafson when the problem grows with the processors and throughput matters.</p>' +
         '<h3>Real-world examples</h3>' +
-        '<p>A processor: branch prediction takes about 1% of cycles, the cache about 15%. Twice better prediction cuts the time ' +
+        '<p>A processor: say branch prediction takes 1% of the cycles and the cache 15%. Twice better prediction cuts the time ' +
         'by 0.5%, a twice better cache by 7.5%.</p>' +
         '<p>The memory wall: for decades processors got faster much quicker than memory, so waiting for memory became the bottleneck ' +
         'and extra cores help less.</p>' +

@@ -60,7 +60,8 @@ The simdeck copy is canonical from here on.
   explanation are checked in `sim.test.js`.
 - *(check)* The memory-wall paragraph is qualitative on purpose; the original's figures ("CPU doubled every 18 months,
   memory latency ~10 % per year") were dropped rather than verified.
-- *(check)* Branch prediction ~1 % and cache ~15 % of cycles are the original's illustrative figures, not measured.
+- Branch prediction 1 % and cache 15 % of cycles are the original's illustrative figures, not measured; the explanation
+  gives them as assumed ("neka …", "say …").
 
 ## Term pairs (missing from kit/glossary.js; written out in strings.js)
 
@@ -94,3 +95,8 @@ The simdeck copy is canonical from here on.
 ## Time
 
 Start 2026-10-02 01:54, done 02:15 (about 25 minutes, one session).
+
+## Audit fixes (2026-12-22)
+
+- The Total bar's stack is stretched to the track (`right: 0`): without a width its percentage parts collapsed to 15 px
+  instead of, for example, 70 % of the bar.
