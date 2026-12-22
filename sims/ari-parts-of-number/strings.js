@@ -89,7 +89,7 @@
       vEqual: 'jednaki dijelovi',
       vWhole: 'svi dijelovi: cjelina',
       vUnequal: 'dijelovi nisu jednaki',
-      vRem: 'nema jednakih dijelova',
+      vRem: 'dijeli se s ostatkom',
       vEqualC: 'jednako',
       vUnequalC: 'nije jednako',
       vRemC: 'ne ide',
@@ -109,7 +109,7 @@
       cHand: 'Minutna kazaljka pokazuje {num}.',
       cHalfHour: 'To je pola sata.',
       cQuarterHour: 'To je četvrt sata.',
-      cRem: '{N} se ne može podijeliti na {parts}: {div}. U svakom bi dijelu bilo {q}, a {left}.',
+      cRem: '{N} se ne može podijeliti na {parts} bez ostatka: {div}. U svakom bi dijelu bilo {q}, a {left}.',
       cRemObj: '{Phrase} nije cijeli broj predmeta.',
       cRemMin: '{Phrase} nije cijeli broj minuta.',
       cWayIgn: 'Pogreška s nejednakim dijelovima traži broj koji se dijeli na jednake dijelove.',
@@ -132,13 +132,13 @@
       cRemC: 'Ne ide: {left}.',
       cBadC: 'Dijelovi nisu jednaki!',
 
-      explain: '<p><b>Trećina</b> broja 12 je jedan od <b>tri jednaka dijela</b> broja 12. Dvanaest predmeta podijeli se na tri jednaka dijela; u svakom je 12 : 3 = 4. <b>Dvije trećine</b> su dva takva dijela: 2 · 4 = 8.</p><p>Dijelovi moraju biti <b>jednaki</b>. Dijelovi od 6, 4 i 2 predmeta jesu tri dijela, ali nisu trećine. A 10 predmeta ne dijeli se na tri jednaka dijela: 10 : 3 = 3, ostatak 1.</p><p>Sat ima 60 minuta, pa je četvrtina sata 60 : 4 = 15 minuta, a tri četvrtine sata 3 · 15 = 45 minuta.</p>'
+      explain: '<p><b>Trećina</b> broja 12 je jedan od <b>tri jednaka dijela</b> broja 12. Dvanaest predmeta podijeli se na tri jednaka dijela; u svakom je 12 : 3 = 4. <b>Dvije trećine</b> su dva takva dijela: 2 · 4 = 8.</p><p>Dijelovi moraju biti <b>jednaki</b>. Dijelovi od 6, 4 i 2 predmeta jesu tri dijela, ali nisu trećine. A 10 predmeta ne dijeli se na tri jednaka dijela bez ostatka: 10 : 3 = 3, ostatak 1.</p><p>Sat ima 60 minuta, pa je četvrtina sata 60 : 4 = 15 minuta, a tri četvrtine sata 3 · 15 = 45 minuta.</p>'
     },
 
     en: {
       stage: 'A whole split into parts: in words, as a calculation and as a picture',
 
-      audLabel: 'For',
+      audLabel: 'For whom',
       audGroup: 'View for',
       audTeacher: 'Teacher',
       audAdult: 'Adult',
@@ -211,7 +211,7 @@
       vEqual: 'equal parts',
       vWhole: 'all the parts: the whole',
       vUnequal: 'the parts are not equal',
-      vRem: 'no equal parts',
+      vRem: 'something is left over',
       vEqualC: 'equal',
       vUnequalC: 'not equal',
       vRemC: 'does not work',
@@ -230,7 +230,7 @@
       cHand: 'The minute hand points at {num}.',
       cHalfHour: 'That is half an hour.',
       cQuarterHour: 'That is a quarter of an hour.',
-      cRem: '{N} cannot be split into {parts}: {div}. Each part would have {q}, with {left}.',
+      cRem: '{N} cannot be split into {parts} with none left over: {div}. Each part would have {q}, with {left}.',
       cRemObj: '{Phrase} is not a whole number of objects.',
       cRemMin: '{Phrase} is not a whole number of minutes.',
       cWayIgn: 'The mistake with unequal parts needs a number that splits into equal parts.',
@@ -251,7 +251,7 @@
       cRemC: 'It does not work: {left}.',
       cBadC: 'The parts are not equal!',
 
-      explain: '<p><b>One third</b> of 12 is one of <b>three equal parts</b> of 12. Twelve objects are split into three equal parts; each has 12 : 3 = 4. <b>Two thirds</b> are two such parts: 2 · 4 = 8.</p><p>The parts must be <b>equal</b>. Parts of 6, 4 and 2 objects are three parts, but they are not thirds. And 10 objects do not split into three equal parts: 10 : 3 = 3, remainder 1.</p><p>An hour has 60 minutes, so a quarter of an hour is 60 : 4 = 15 minutes, and three quarters of an hour are 3 · 15 = 45 minutes.</p>'
+      explain: '<p><b>One third</b> of 12 is one of <b>three equal parts</b> of 12. Twelve objects are split into three equal parts; each has 12 : 3 = 4. <b>Two thirds</b> are two such parts: 2 · 4 = 8.</p><p>The parts must be <b>equal</b>. Parts of 6, 4 and 2 objects are three parts, but they are not thirds. And 10 objects do not split into three equal parts with none left over: 10 : 3 = 3, remainder 1.</p><p>An hour has 60 minutes, so a quarter of an hour is 60 : 4 = 15 minutes, and three quarters of an hour are 3 · 15 = 45 minutes.</p>'
     }
   };
 

@@ -23,8 +23,8 @@ Rules and expected numbers: `SPEC.md`.
   to it, the wrong-sized parts are dashed red, and for k = 1 the caption checks by multiplying (3 · 6 = 18, not 12).
   A whole where q = 1 has no unequal split with an object in every part: the parts stay equal and the caption says so.
 - **A whole that does not divide** is drawn, not refused: d parts of ⌊N/d⌋ and the rest left over in a dashed box
-  ("ostaje 1"), the calculation "10 : 3 = 3, ostatak 1" (the wording of `ari-remainder`), and the verdict "nema
-  jednakih dijelova". It comes before the mistake (SPEC rule 4, tie-break). The clock does the same for d = 7, 8, 9, 11
+  ("ostaje 1"), the calculation "10 : 3 = 3, ostatak 1" (the wording of `ari-remainder`), and the verdict "dijeli
+  se s ostatkom" (equal parts of 10 exist, but not of whole objects: a third of 10 is met in grade 5). It comes before the mistake (SPEC rule 4, tie-break). The clock does the same for d = 7, 8, 9, 11
   (60 : 7 = 8, ostatak 4), which is why the hour is usually split in 2, 3, 4, 5, 6, 10 or 12.
 - **The row's layout** is computed in the page: each part is a box with a small grid of counters; the page picks the
   fewest rows whose counters are at least 80 % of the biggest that fit, so 12 in three reads as a row of boxes and 100

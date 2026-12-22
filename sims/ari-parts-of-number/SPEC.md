@@ -53,7 +53,8 @@ asserted in `sim.test.js`.
    check `d · q = N` (3 · 4 = 12).
 4. **Does not divide** (tie-break, first of all): when r = N mod d > 0, N cannot be split into d equal parts of whole
    objects (or whole minutes). The picture shows d parts of q = ⌊N / d⌋ and r objects left over; the calculation is
-   `N : d = q, ostatak r`; there is no value, and the verdict says the parts would not be whole objects. `unequal` is
+   `N : d = q, ostatak r`; there is no value, and the verdict says that something is left over
+   (not "no equal parts": 10 can be split into three equal parts, only not of whole objects). `unequal` is
    ignored (`wayIgnored`). 10, d = 3: q = 3, r = 1. Clock, d = 7: q = 8, r = 4; d = 8: q = 7, r = 4. d > N: q = 0,
    every object is left over (2, d = 3: q = 0, r = 2). The words then name one part ("trećina broja 10"), whatever k
    is, because there is no d-th to count; k parts that happen to make a whole number (10, d = 4, k = 2 → 5) are not
@@ -84,7 +85,7 @@ asserted in `sim.test.js`.
 | 3 | `fourFifths` | row, 20, d 5, k 4 | četiri petine broja 20 su 16; 20 : 5 = 4, 4 · 4 = 16 (A.4.4's words) |
 | 4 | `hour` | clock, d 4, k 3 | tri četvrtine sata su 45 minuta; 60 : 4 = 15, 3 · 15 = 45 (A.4.4's example) |
 | 5 | `unequal` | row, 12, d 3, k 1, unequal, asked first | parts 6, 4, 2: the coloured 6 is not a third; a third is 4; 3 · 6 = 18 ≠ 12 |
-| 6 | `leftover` | row, 10, d 3, k 1 | 10 : 3 = 3, ostatak 1: no three equal parts of whole objects |
+| 6 | `leftover` | row, 10, d 3, k 1 | 10 : 3 = 3, ostatak 1: three equal parts of 3 and 1 left over |
 
 ## Legend and captions
 
