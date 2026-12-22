@@ -6,7 +6,7 @@ explorer; nothing copied from outside simdeck, so `sim.json` has no `credits`. T
 
 ## Decisions
 
-- **Two identical short dipoles, A and B, 1 km apart**, both λ/50 (0.60 m) at 10 MHz with uniform current (Hertzian, as
+- **Two identical Hertzian dipoles, A and B, 1 km apart**, both λ/50 (0.60 m) at 10 MHz with uniform current (Hertzian, as
   in `dipole-field`), the sender carrying 1 A. The readout is then real: 3.767 mV/m broadside and 2.259 mV open circuit
   for a matched receiver. Everything else (sin θ, cos ψ, dB) does not depend on this choice.
 - **Geometry kept to three angles and a switch**, so it stays "the simple, linear page": A turns about the horizontal

@@ -9,7 +9,7 @@
 
   var strings = {
     hr: {
-      stage: 'Dva kratka dipola, A i B, val između njih i pogled duž spojnice',
+      stage: 'Dva Hertzova dipola, A i B, val između njih i pogled duž spojnice',
       credit: 'Ideja: objašnjenje zračenja lomom silnica, s predavanja iz Antena na FER-u',
 
       from: 'Odašilje',
@@ -84,7 +84,7 @@
       mv: '{v} mV',
       mvPct: '{v} mV, {p}',
       anti: 'protufazno',
-      units: 'Dva kratka dipola λ/50 (0,6 m), 1 A, 10 MHz, 1 km razmaka. Napon: napon praznog hoda, vršni.',
+      units: 'Dva Hertzova dipola λ/50 (0,6 m), 1 A duž cijele žice, 10 MHz, 1 km razmaka. Napon: napon praznog hoda, vršni.',
 
       plotTitle: 'Napon i snaga na prijamniku dok se B okreće',
       seriesV: 'napon',
@@ -113,7 +113,9 @@
         'postavljen poprijeko zrači gore jednako kao prema B, u svim smjerovima okomitima na njega.</p>' +
         '<p><b>Zakon kosinusa.</b> Prijamni dipol pod kutom ψ prema E dobiva napon razmjeran cos ψ (napon praznog hoda je ' +
         'umnožak polja i duljine žice duž polja), a snagu razmjernu cos² ψ: faktor gubitka zbog polarizacije. Pri 45° ostaje ' +
-        'pola snage (−3 dB), pri 90° (križna polarizacija) u teoriji ništa. Dipol okrenut za 180° daje istu snagu, ali u protufazi.</p>' +
+        'pola snage (−3 dB), pri 90° (križna polarizacija) u teoriji ništa. Dipol okrenut za 180° daje istu snagu, ali u protufazi. ' +
+        'Ovdje su to Hertzovi dipoli, s istom strujom duž cijele žice. Stvarnom kratkom dipolu struja prema krajevima pada na nulu, ' +
+        'pa uz istu struju napajanja daje upola slabije polje (četvrtinu snage), a u prijamu upola manji napon; kutovi vrijede isto.</p>' +
         '<p><b>Recipročnost.</b> Ista antena najbolje prima ono što bi najbolje odaslala: u istom smjeru i s istom polarizacijom. ' +
         'Kad odašilje B, polje stiže do A puno, ali A od njega uzima samo svoj poprečni dio; kad odašilje A, polje je slabije, ' +
         'a B, uvijek okomit na spojnicu, nije skraćen. Napon je u oba slučaja isti.</p>' +
@@ -121,7 +123,7 @@
         'Purcell i Morin, <em>Electricity and Magnetism</em>, dodatak H.</p>'
     },
     en: {
-      stage: 'Two short dipoles, A and B, the wave between them and a view along the line of sight',
+      stage: 'Two Hertzian dipoles, A and B, the wave between them and a view along the line of sight',
       credit: 'Idea: explaining radiation by kinking field lines, from the antenna lectures at FER',
 
       from: 'Sends',
@@ -196,7 +198,7 @@
       mv: '{v} mV',
       mvPct: '{v} mV, {p}',
       anti: 'in antiphase',
-      units: 'Two short dipoles λ/50 (0.6 m), 1 A, 10 MHz, 1 km apart. Voltage: open circuit, peak.',
+      units: 'Two Hertzian dipoles λ/50 (0.6 m), 1 A all along the wire, 10 MHz, 1 km apart. Voltage: open circuit, peak.',
 
       plotTitle: 'Voltage and power at the receiver as B turns',
       seriesV: 'voltage',
@@ -227,7 +229,9 @@
         '<p><b>The cos law.</b> A receiving dipole at an angle ψ to E picks up a voltage proportional to cos ψ (the open-circuit ' +
         'voltage is the field times the length of wire along it), and a power proportional to cos² ψ: the polarization loss factor. ' +
         'At 45° half the power is left (−3 dB), at 90° (cross-polarized) in theory nothing. A dipole turned through 180° gets the ' +
-        'same power in antiphase.</p>' +
+        'same power in antiphase. These are Hertzian dipoles, with the same current along the whole wire. In a real short dipole the ' +
+        'current falls to zero at the ends, so for the same feed current it gives half the field (a quarter of the power), and ' +
+        'receiving it gives half the voltage; the angles work the same.</p>' +
         '<p><b>Reciprocity.</b> The same antenna receives best what it would send best: from the same direction and with the same ' +
         'polarization. When B sends, its field reaches A in full, but A takes only its own transverse part of it; when A sends, the ' +
         'field is weaker and B, always across the line of sight, is not foreshortened. The voltage is the same either way.</p>' +

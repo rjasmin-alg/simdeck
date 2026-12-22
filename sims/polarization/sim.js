@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Model for polarization: the wave carries the antenna's direction (SPEC.md).
    The vector physics is polarization.js (pure, promotable: catalogue §5.26, model 4). This file adds the page's
-   situation: two identical short dipoles A and B 1 km apart, A at the origin, B on an arc in the vertical plane x–z;
+   situation: two identical Hertzian dipoles A and B 1 km apart, A at the origin, B on an arc in the vertical plane x–z;
    the params (A's rotation, B's place on the arc, B's rotation about the line of sight, which one sends, time), the
    readout in degrees, per cent, dB, V/m and V, the wave along the path, A's pattern in that plane, the presets.
    Pure: no DOM, no Math.random, no Date, no timers. State is plain JSON.
@@ -18,7 +18,7 @@
   var ETA0 = 376.730313668;                 // Ω, the wave impedance of free space, μ0·c (CODATA 2018)
   var FREQ = 10e6;                          // Hz
   var LAMBDA = C0 / FREQ;                   // m, 29.98 m
-  var LEN = LAMBDA / 50;                    // m: both dipoles are short, λ/50 (0.60 m), uniform current (Hertzian)
+  var LEN = LAMBDA / 50;                    // m: both dipoles are Hertzian (uniform current), λ/50 (0.60 m)
   var I0 = 1;                               // A: the sending dipole's current (peak)
   var DIST = 1000;                          // m: A to B (kr = 210: the far field)
   var E_MAX = ETA0 * I0 * LEN / (2 * LAMBDA * DIST);   // V/m: |E_θ| broadside, η·I·l/(2λr) (Balanis 4-26a)

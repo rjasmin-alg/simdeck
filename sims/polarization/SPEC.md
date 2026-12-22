@@ -75,7 +75,7 @@ The module (pure, promotable) works with complex 3-vectors so `ant-tx-rx-polariz
 6. **Reciprocity.** When B sends, its field at A has full amplitude (B is always across the line of sight) and polarization
    b̂; A picks up â·b̂, the same v as before. The field at the receiver differs (A's pattern acts on sending in one case,
    on receiving in the other), the voltage does not. The page draws A's pattern as "sending and receiving".
-7. **Real numbers.** Both dipoles are short (Hertzian, uniform current), l = λ/50 = 0.600 m at 10 MHz (λ = 29.98 m), the
+7. **Real numbers.** Both dipoles are Hertzian (uniform current; a real short dipole gives half the field and half the voltage), l = λ/50 = 0.600 m at 10 MHz (λ = 29.98 m), the
    sender carries 1 A peak, they are 1 km apart (kr = 209.6, far field). Broadside |E| = η0·I·l/(2λr) = 3.767 mV/m
    (Balanis 4-26a: η k I l sin θ/(4πr)), and a matched receiving dipole's open-circuit voltage |l·E| = 2.259 mV peak.
    The voltage is the same whichever one sends (rule 6).
