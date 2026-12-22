@@ -97,6 +97,11 @@
 [data-sim="ec-vs-replication"] .sd-bg-cell { cursor: pointer; }
 [data-sim="ec-vs-replication"] .sd-bg-colhead { justify-self: stretch; text-align: center; }
 [data-sim="ec-vs-replication"] .ev-rebuild { color: var(--muted); font-size: var(--fs-sm); white-space: nowrap; }
+/* ten hosts or more: the words on the right wrap, so h10–h12 and the piece names fit their boxes */
+[data-sim="ec-vs-replication"] .ev-many .sd-bg-aside { width: 6.2rem; white-space: normal; line-height: 1.2; }
+[data-sim="ec-vs-replication"] .ev-many .ev-rebuild { white-space: normal; }
+[data-sim="ec-vs-replication"] .ev-many .ev-host { padding: 0; letter-spacing: -0.03em; }
+[data-sim="ec-vs-replication"] .ev-many .sd-bg-cell { font-size: 1rem; }
 
 /* the comparison table */
 [data-sim="ec-vs-replication"] .ev-table-box {
@@ -270,11 +275,11 @@
       colLabels: hostButtons(s, chg),
       rows: [
         { id: 'pieces', label: h('span', null, t('rowPieces')), aside: aside, cells: pieceCells },
-        { id: 'rebuild', label: h('span', null, t('rowRebuild')), aside: h('span', { class: 'ev-rebuild' }, rebuildAside), cells: rebuildCells }
+        { id: 'rebuild', label: h('span', null, t('rowRebuild')), aside: h('span', { class: 'ev-rebuild' }, rebuildAside.replace(/ MiB/g, '\u00a0MiB')), cells: rebuildCells }
       ],
       links: links
     };
-    return h('div', { class: 'ev-' + role }, Simdeck.blockGrid(spec));
+    return h('div', { class: 'ev-' + role + (hosts > 9 ? ' ev-many' : '') }, Simdeck.blockGrid(spec));
   }
 
   // ── the comparison table ──

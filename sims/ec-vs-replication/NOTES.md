@@ -13,7 +13,8 @@ New explorer (task `docs/tasks/w3/ec-vs-replication.md`, catalogue `sto-ec-vs-re
 - **Rebuild row.** Under each scheme's pieces, the replacement piece (K3 `ghost`, dashed) on the first free host, with
   one K3 link per piece it reads: one arrow for a replica, k arrows for a shard. This is rule 4 on the stage; the row's
   aside says "reads 4 MiB for 1 MiB". Recovery below min_size is drawn too (the plan exists whenever the data is
-  intact); Ceph can recover an EC PG below min_size in recent releases *(check)*. No timing: `ceph-down-out` owns it.
+  intact); Ceph recovers an EC PG below min_size as long as k shards
+  are there, since Octopus (https://github.com/ceph/ceph/blob/squid/doc/rados/operations/erasure-code.rst). No timing: `ceph-down-out` owns it.
 - **Twins in the table** (rule 6). The task's tie-break ("4+2 and 2+1 both 67 % → the one tolerating more failures
   first") needs two schemes of equal efficiency in the table; with only current + alternative (always of different
   kinds) it could never apply. So the table adds every in-range scheme with exactly the current efficiency ("same
@@ -66,8 +67,8 @@ New explorer (task `docs/tasks/w3/ec-vs-replication.md`, catalogue `sto-ec-vs-re
 
 - cephsim `js/engine/pgmap.js` (`poolWidth`, `poolMinSize`, `poolEfficiency`, `pgState`, `evaluatePool`) and
   `js/samples.js` `threeRacks`, in `sims/cephsim/` (copied from `~/projects/cephsim`). Read and run (script below).
-  cephsim's `poolMinSize` defaults EC to k; Ceph's default is k + 1, or k when m = 1 *(check)*; the page uses that. A note
-  for cephsim's owner, not fixed here.
+  The default min_size, k + min(1, m − 1), is Ceph's (`prepare_pool_size` in
+  https://github.com/ceph/ceph/blob/squid/src/mon/OSDMonitor.cc); cephsim uses it too since the fact check of 2026-12.
 - Ceph documentation "Erasure code" and "Pools" (`size`, `min_size`, defaults size − size/2 and k + min(1, m − 1), EC min_size
   range k…k+m) *(check: from memory, no network)*.
 - Rebuild read k × D for EC vs D for replication: derived, the standard result *(check)*.
@@ -98,8 +99,7 @@ evaluatePool(map, { ...ec, min_size: 5 }, rw, { down: new Set([0, 12]) }); // 89
 - `npm run gate -- ec-vs-replication`, screenshots reviewed (light, dark, grayscale, phone, both languages), plus a
   local Playwright run: clicks on a host button and on a cell, every preset by key, 5 hosts, a lost object, 8+2.
 - **Fresh review** (a separate agent: re-derived every number and the cephsim counts, about 60 mutations on a copy,
-  read the page). Fixed from it: the EC default min_size for m = 1 (k, not k + 1: Ceph uses k + min(1, m − 1)
-  *(check)*); captions that counted down hosts holding no piece, and "0 hosts are down" when only holes were missing
+  read the page). Fixed from it: the EC default min_size for m = 1 (k, not k + 1: Ceph uses k + min(1, m − 1)); captions that counted down hosts holding no piece, and "0 hosts are down" when only holes were missing
   (new `cHoles` + status sentences, rule 8); Croatian agreement in the grid header ("3 dijela", plural forms); the
   compared grid's column heads were plain text (now host buttons, from the strings table); the twin note naming a
   twin that does not fit on the hosts; `nNoMargin` overstating ("unreadable until the disk returns, lost if it does

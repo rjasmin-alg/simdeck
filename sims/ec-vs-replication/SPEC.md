@@ -47,8 +47,8 @@ Ceph documentation "Erasure code" and "Pools" (`size`, `min_size`) *(check: from
    (n − 1, or m). Width = n or k + m (`poolWidth`).
 3. **I/O continues** while live pieces ≥ `min_size` (`pgState`: active iff up ≥ min_size); below it the object is
    still there (rule 2) but reads and writes wait. Defaults: replication size − ⌊size/2⌋ (2 → 1, 3 → 2, 4 → 2), EC
-   k + min(1, m − 1), i.e. k + 1, but k when m = 1 (Ceph's monitor, `prepare_pool_size` *(check: from memory)*;
-   cephsim's `poolMinSize` uses k, see NOTES.md). Custom: replication 1–n, EC k–k+m (Ceph refuses an
+   k + min(1, m − 1), i.e. k + 1, but k when m = 1 (Ceph's monitor, `prepare_pool_size`;
+   source in NOTES.md). Custom: replication 1–n, EC k–k+m (Ceph refuses an
    EC min_size below k *(check)*). Failures with I/O continuing = width − min_size.
    Status of a scheme: `ok` (every piece live), `degraded` (some missing, I/O continues), `stopped` (data intact,
    below min_size), `lost` (fewer than `need`).

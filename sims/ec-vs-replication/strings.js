@@ -220,8 +220,8 @@
       pct: '{n} %',
 
       // captions
-      cOkEc: 'Erasure coding {cur} uses {curPct} of raw space instead of {altPct} ({curPool} instead of {altPool} of disk for 60 TiB of data), but rebuilding one lost disk reads {times} as much data.',
-      cOkRep: '{cur} replication uses {curPct} of raw space, {alt} uses {altPct}: for 60 TiB of data that is {curPool} instead of {altPool} of disk. Rebuilding an 8 TB disk reads {curRead} instead of {altRead}.',
+      cOkEc: 'Erasure coding {cur} takes raw space equal to {curPct} of the data instead of {altPct} ({curPool} instead of {altPool} of disk for 60 TiB of data), but rebuilding one lost disk reads {times} as much data.',
+      cOkRep: '{cur} replication takes raw space equal to {curPct} of the data, {alt} takes {altPct}: for 60 TiB of data that is {curPool} instead of {altPool} of disk. Rebuilding an 8 TB disk reads {curRead} instead of {altRead}.',
       cDegraded: ['{f} host holding a piece is down: {name} has {live} of {w} pieces and I/O continues (min_size {min}).',
         '{f} hosts holding pieces are down: {name} has {live} of {w} pieces and I/O continues (min_size {min}).'],
       nRebuild: ['Rebuilding one piece reads {read} from {src} host to write {write}.',
