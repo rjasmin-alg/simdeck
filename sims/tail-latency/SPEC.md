@@ -30,7 +30,8 @@ Units: rates in requests per second, times in seconds.
 1. **Mean and p99 of one node** (dc-sim; `utilisation-latency` rules 2–3). With vf = (1 + cv²)/2:
    W = ρ/(1 − ρ) × vf × 1/C + 1/C (Pollaczek–Khinchine mean wait plus service), p99 = ln 100 × vf / (C × (1 − ρ)).
    At low ρ the mean is dominated by 1/C, which does not depend on cv²; p99 scales with vf at every ρ (dc-sim
-   `p99_latency` docstring: the cv² scaling is dc-sim's modelling choice, exact only at cv² = 1). ρ ≤ 0.8 here, so
+   `p99_latency` docstring: the cv² scaling is dc-sim's modelling choice, exact only at cv² = 1; the page writes "≈" before p99 and p99.9, and before the p99
+   ratio in the captions, at any other cv²). ρ ≤ 0.8 here, so
    the clamp at 0.999 is never reached (kept in the copied function).
    - `ratioMean` = W / W(cv² 1) and `ratioP99` = p99 / p99(cv² 1), at the same ρ: how far cv² moved each from the
      exponential reference. The p99 ratio is vf at every ρ.

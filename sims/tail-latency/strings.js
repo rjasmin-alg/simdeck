@@ -76,7 +76,7 @@
       cCv2Up: 'Varijabilnost cv² s 1 na {b}: prosjek raste {kw} puta, a 99. percentil {kp} puta.',
       cCv2Load: 'Varijabilnost cv² s 1 na {b} uz ρ {rho}: prosjek raste {kw} puta, a 99. percentil {kp} puta. Pod opterećenjem i čekanje u redu raste s cv², pa se i prosjek diže.',
       cCv2Ref: 'cv² 1, eksponencijalno vrijeme (polazište): prosjek {w}, 99. percentil {p}, {k} puta prosjek.',
-      cCv2Down: 'cv² 0, svako posluživanje jednako dugo: prosjek ×{kw}, 99. percentil ×{kp} prema cv² 1. Manje varijabilnosti, kraći rep.',
+      cCv2Down: 'cv² 0, svako posluživanje jednako dugo: prosjek ×{kw}, 99. percentil × {kp} prema cv² 1. Manje varijabilnosti, kraći rep.',
       cFanOne: 'Jedan poziv po korisničkom zahtjevu: zahtjev je spor kad je spor taj poziv, {p} zahtjeva, koliko i na poslužitelju.',
       cFanout: 'Jedan korisnički zahtjev zove {servers} i čeka najsporiji: {p} korisničkih zahtjeva sad naleti na rijedak spori slučaj poslužitelja ({one}).',
 
@@ -90,7 +90,7 @@
         'opterećenje prosjek je uglavnom samo posluživanje 1/<var>C</var>, koje ne ovisi o cv², a p99 raste s (1 + cv²)/2: ' +
         'cv² s 1 na 9 diže prosjek 1,4 puta, a p99 5 puta. To je <em lang="en">tail latency</em> (kašnjenje u repu, ' +
         'repna latencija). Prosjek ne kaže kako je najsporijima. Skaliranje p99 s cv² je pojednostavljenje modela, točno ' +
-        'samo za cv² = 1; p99,9 se računa istim oblikom repa, s ln 1000.</p>' +
+        'samo za cv² = 1; za ostale cv² uz broj stoji „≈”. p99,9 se računa istim oblikom repa, s ln 1000.</p>' +
         '<p>Stupci su skica, ne mjerenje: 100 zahtjeva iz glatke razdiobe (gama) koja ima baš prosjek i p99 modela; uz cv² 0 ' +
         'nijedan nije kraći od posluživanja 1/<var>C</var>. ' +
         'Najdulji stupac je uvijek iza crte p99: jedan od sto.</p>' +
@@ -172,7 +172,7 @@
       cCv2Up: 'Variability cv² from 1 to {b}: the mean grows {kw} times, the 99th percentile {kp} times.',
       cCv2Load: 'Variability cv² from 1 to {b} at ρ {rho}: the mean grows {kw} times, the 99th percentile {kp} times. Under load the wait in the queue grows with cv² too, so the mean rises as well.',
       cCv2Ref: 'cv² 1, an exponential time (the reference): mean {w}, 99th percentile {p}, {k} times the mean.',
-      cCv2Down: 'cv² 0, every service takes the same time: mean ×{kw}, 99th percentile ×{kp} against cv² 1. Less variability, a shorter tail.',
+      cCv2Down: 'cv² 0, every service takes the same time: mean ×{kw}, 99th percentile × {kp} against cv² 1. Less variability, a shorter tail.',
       cFanOne: 'One call per user request: the request is slow when that call is, {p} of requests, the backend\'s own share.',
       cFanout: 'One user request calls {servers} and waits for the slowest: {p} of user requests now see a backend\'s {one} slow case.',
 
@@ -184,7 +184,7 @@
         '<p>The variability cv² says how much service times differ. At low load the mean is mostly the service 1/<var>C</var>, ' +
         'which does not depend on cv², while p99 grows with (1 + cv²)/2: cv² from 1 to 9 lifts the mean 1.4 times and ' +
         'p99 5 times. That is tail latency. The mean does not tell you how the slowest requests fare. Scaling p99 with ' +
-        'cv² is the model\'s simplification, exact only for cv² = 1; p99.9 uses the same tail form, with ln 1000.</p>' +
+        'cv² is the model\'s simplification, exact only for cv² = 1; for other cv² it is an approximation marked “≈”. p99.9 uses the same tail form, with ln 1000.</p>' +
         '<p>The bars are a sketch, not a measurement: 100 requests from a smooth (gamma) distribution with exactly the ' +
         'model\'s mean and p99; at cv² 0 none is shorter than the service 1/<var>C</var>. The longest bar is always past the ' +
         'p99 line: one in a hundred.</p>' +

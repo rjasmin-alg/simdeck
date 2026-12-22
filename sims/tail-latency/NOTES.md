@@ -28,7 +28,8 @@ bar are HTML. Rules and expected numbers: `SPEC.md`.
   an adaptive axis would hide the movement. At ρ 0.1 cv² 15–16 run past the edge (arrow, value in the label); a wider
   axis made cv² 1 unreadable (everything in the first tenth).
 - **Fan-out drawing:** the user request on the left, N backends as a grid filled column by column, cells as large as
-  fit; a thin line per call (with an arrowhead up to 24 calls), and one thick arrow to the middle cell of the first
+  fit, and in one column while a cell keeps 1.1 rem (N up to about 20): a line that passes behind the first column
+  read as one server calling another; a thin line per call (with an arrowhead up to 24 calls in one column), and one thick arrow to the middle cell of the first
   column (its arrow crosses no other cell), hatched, labelled "slowest". Which call is slowest is schematic; the page
   says the request "answers when the slowest arrives". N = 1 has no "slowest" label.
 - **The share bar** is hatched to pSlow, with a tick at q ("one call: 1 %"), the formula 1 − 0.99ᴺ with its value, the

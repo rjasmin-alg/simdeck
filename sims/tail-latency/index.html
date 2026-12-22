@@ -171,6 +171,8 @@
   /** A share in percent with one decimal (63.4 %, 9.6 %, 0.1 %). */
   function pct(v) { return t('pct', { v: short(v * 100, 1) }); }
   /** A ratio in two significant digits (0.95, 1.4, 5). */
+  /** A p99, p99.9 or their ratio to cv² 1: "≈" in front when the tail formula is only an approximation (cv² not 1). */
+  function approx(st, x) { return (st.cv2 === 1 ? '' : '≈ ') + x; }
   function ratio(v) { return String(parseFloat(v.toPrecision(2))).replace('.', t('dec')); }
   /** Parts of a string with *English term* turned into <em lang="en"> (the Croatian term rule). */
   function rich(key, vars) {
@@ -264,7 +266,7 @@
       var off = r[1] > tmax, xx = X(r[1]), yl = (i + 1) * 1.2 * fs;
       svg.append(s('line', { class: r[2], x1: xx, x2: xx, y1: m.t - 0.2 * fs, y2: m.t + ph }));   // from the plot's top, so no label row is crossed
       var right = xx > m.l + 0.6 * pw;
-      var label = t(r[3], { v: sec(r[1]) }) + (off ? ' →' : '');
+      var label = t(r[3], { v: r[0] === 'mean' ? sec(r[1]) : approx(st, sec(r[1])) }) + (off ? ' →' : '');
       svg.append(s('text', { x: xx + (right ? -0.4 : 0.4) * rem, y: yl, 'text-anchor': right ? 'end' : 'start', class: 'tl-big ' + r[4] }, label));
     });
     // the slowest of the hundred: a label beside the longest bar (past p99; past p99.9 none of the 100 is)
@@ -301,12 +303,13 @@
     var gx0 = ux + uw + Math.max(4 * rem, 0.25 * W), gw = W - gx0 - 0.4 * rem, gh = H - top - bot;
     var size = Math.min(2.6 * rem, gh);
     while (size > 6 && Math.floor(gw / size) * Math.floor(gh / size) < n) size *= 0.96;
-    var rowsMax = Math.max(1, Math.floor(gh / size)), cols = Math.ceil(n / rowsMax), rows = Math.ceil(n / cols);
+    if (gh / n >= 1.1 * rem) size = Math.min(size, gh / n);   // one column while the cells stay readable: no call passes behind a cell
+    var rowsMax = Math.max(1, Math.floor(gh / size + 1e-6)), cols = Math.ceil(n / rowsMax), rows = Math.ceil(n / cols);
     var gy0 = top + (gh - rows * size) / 2, cell = size * 0.78;
     var cx = function (i) { return gx0 + Math.floor(i / rows) * size; };
     var cy = function (i) { return gy0 + (i % rows) * size; };
     var slow = Math.floor((Math.min(n, rows) - 1) / 2);   // the middle cell of the first column: its arrow crosses no cell
-    var sx = ux + uw, sy = uy + uh / 2, few = n <= FEW;
+    var sx = ux + uw, sy = uy + uh / 2, few = n <= FEW && cols === 1;   // arrowheads between columns would read as server calling server
 
     var calls = s('g');
     for (var i = 0; i < n; i++) {
@@ -335,7 +338,7 @@
   function gauges(st, moved) {
     return [
       gauge('wMean', t('gMean'), sec(st.wMean), t('gRatio', { k: ratio(st.ratioMean) }), moved.indexOf('wMean') >= 0),
-      gauge('p99', t('gP99'), sec(st.p99), [t('gRatio', { k: ratio(st.ratioP99) })].concat(st.slowP === 'p999' ? [' · ', t('gP999', { v: sec(st.p999) })] : []),
+      gauge('p99', t('gP99'), approx(st, sec(st.p99)), [t('gRatio', { k: ratio(st.ratioP99) })].concat(st.slowP === 'p999' ? [' · ', t('gP999', { v: approx(st, sec(st.p999)) })] : []),
         moved.indexOf('p99') >= 0)
     ];
   }
@@ -362,11 +365,11 @@
     var st = c.state, p = c.params;
     var b = function (x) { return h('b', null, x); };
     switch (L.captionKey(st, p, prevP)) {
-      case 'tail': return rich('cTail', { b: String(st.cv2), kw: b(ratio(st.ratioMean)), kp: b(ratio(st.ratioP99)) });
-      case 'cv2Up': return rich('cCv2Up', { b: String(st.cv2), kw: b(ratio(st.ratioMean)), kp: b(ratio(st.ratioP99)) });
-      case 'cv2Load': return rich('cCv2Load', { b: String(st.cv2), rho: short(st.rho, 1), kw: b(ratio(st.ratioMean)), kp: b(ratio(st.ratioP99)) });
+      case 'tail': return rich('cTail', { b: String(st.cv2), kw: b(ratio(st.ratioMean)), kp: b(approx(st, ratio(st.ratioP99))) });
+      case 'cv2Up': return rich('cCv2Up', { b: String(st.cv2), kw: b(ratio(st.ratioMean)), kp: b(approx(st, ratio(st.ratioP99))) });
+      case 'cv2Load': return rich('cCv2Load', { b: String(st.cv2), rho: short(st.rho, 1), kw: b(ratio(st.ratioMean)), kp: b(approx(st, ratio(st.ratioP99))) });
       case 'cv2Ref': return rich('cCv2Ref', { w: b(sec(st.wMean)), p: b(sec(st.p99)), k: ratio(st.p99 / st.wMean) });
-      case 'cv2Down': return rich('cCv2Down', { kw: b(ratio(st.ratioMean)), kp: b(ratio(st.ratioP99)) });
+      case 'cv2Down': return rich('cCv2Down', { kw: b(ratio(st.ratioMean)), kp: b(approx(st, ratio(st.ratioP99))) });
       case 'fanOne': return rich('cFanOne', { p: b(pct(st.pSlow)) });
       default: return rich('cFanout', { servers: t.n('servers', st.fanout), p: b(pct(st.pSlow)), one: t(st.slowP === 'p999' ? 'oneIn1000' : 'oneIn100') });
     }
