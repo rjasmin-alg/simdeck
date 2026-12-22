@@ -70,7 +70,7 @@ hidden in it (kept for the URL and the reset), because their buttons are on the 
    | `annex1` | sector in Annex I (high criticality) | – | – | important | essential | art. 2(1), 3(1)(a), 3(2) |
    | `annex2` | sector in Annex II (other critical) | – | – | important | important | art. 2(1), 3(2) |
    | `central` | central government body | essential | essential | essential | essential | art. 2(2)(f)(i), 3(1)(d) |
-   | `local` | local government | – | – | – | – | art. 2(5)(a): only if national law adds it |
+   | `local` | local government | – | – | – | – | art. 2(5)(a): only if national law adds it (Croatia's does: Zakon art. 12(3), important, by assessment; the row keeps the directive) |
    | `unlisted` | sector in neither annex | – | – | – | – | art. 2(1) |
    | `telecom` | role: public electronic communications network or service | important | important | essential | essential | art. 2(2)(a)(i), 3(1)(c) (medium), 3(1)(a) (large, Annex I), 3(2) |
    | `dns` | role: DNS service provider or TLD name registry | essential ×4 | | | | art. 2(2)(a)(iii), 3(1)(b) |
@@ -165,7 +165,8 @@ ukupna godišnja bilanca, mikro, malo i srednje poduzeće); every other choice i
 ## Out of scope
 
 Partner and linked enterprises (a group's figures are added, Recommendation Annex art. 3 and 6), the two-year rule for
-a change of size (Annex art. 4(2)), non-qualified trust service providers (in at any size, essential only when large),
+a change of size (Annex art. 4(2)), an entity the state identifies as *important* under art. 2(2)(b)–(e) (art. 3(2);
+the `named` row is always essential), non-qualified trust service providers (in at any size, essential only when large),
 regional government (in after a national risk assessment), critical entities under Directive (EU) 2022/2557 (merged
 into `named`), financial entities under DORA (art. 4: sector-specific law prevails), which national authority
 supervises which sector, and the Croatian fine amounts. Each is named in the explanation or `NOTES.md`.

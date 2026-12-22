@@ -100,14 +100,14 @@
       decidedBy: 'Odlučuje redak „{row}”, stupac „{size}”.',
       outBy_small: 'Sektor je na popisu, ali organizacija je ispod granice veličine.',
       outBy_unlisted: 'Sektor nije na popisima direktive; veličina tu ništa ne mijenja.',
-      outBy_local: 'Lokalna razina ulazi samo ako je doda nacionalni zakon.',
+      outBy_local: 'Po direktivi lokalna razina ulazi samo ako je doda nacionalni zakon; hrvatski je dodaje, ovisno o procjeni važnosti.',
 
       youHere: '▼ ova organizacija',
       fSup: 'Nadzor',
       supE: 'Unaprijed i naknadno: inspekcije, redovite i ciljane revizije, sigurnosna skeniranja, i bez povoda',
       supI: 'Naknadno: kad postoje dokazi, naznake ili informacije o nesukladnosti',
       fObl: 'Obveze',
-      oblBoth: 'Iste za oba razreda: mjere upravljanja rizikom, prijava značajnog incidenta u 24 h, 72 h i mjesec dana, uprava odobrava mjere i odgovara za njih',
+      oblBoth: 'Iste za oba razreda: mjere upravljanja rizikom, prijava značajnog incidenta u 24 h, 72 h i mjesec dana (u Hrvatskoj 30 dana), uprava odobrava mjere i odgovara za njih',
       fFine: 'Najviša kazna barem',
       fineE: '10 mil. € ili 2 % svjetskog prometa, što je više',
       fineI: '7 mil. € ili 1,4 % svjetskog prometa, što je više',
@@ -134,7 +134,7 @@
       cap_named_essential: 'Država ju je odredila, bez obzira na veličinu: {cls}.',
       capOut_small: '{size} u sektoru s popisa, ispod granice veličine: {cls}.',
       capOut_unlisted: 'Sektor nije na popisima direktive: {cls}, ma koliko velika bila organizacija.',
-      capOut_local: 'Lokalna samouprava: {cls}, osim ako je nacionalni zakon uključi.',
+      capOut_local: 'Lokalna samouprava po samoj direktivi: {cls}.',
       nUp2: 'S 50 ili više zaposlenih, ili s prometom i bilancom iznad 10 mil. €, postala bi {cls}.',
       nUp3: 'S 250 ili više zaposlenih, ili s prometom iznad 50 mil. € i bilancom iznad 43 mil. €, postala bi {cls}.',
       nDown1: 'S manje od 50 zaposlenih i prometom ili bilancom do 10 mil. € bila bi {cls}.',
@@ -167,7 +167,7 @@
       explain:
         '<p><b>Tko je obveznik.</b> Direktiva NIS2 (Direktiva (EU) 2022/2555, čl. 2. st. 1.) obuhvaća subjekte vrste ' +
         'navedene u Prilogu I (<b>sektori visoke kritičnosti</b>, <i>sectors of high criticality</i>: energetika, promet, ' +
-        'bankarstvo, zdravstvo, voda, digitalna infrastruktura, upravljanje uslugama IKT-a, javna uprava, svemir) ili u ' +
+        'bankarstvo, infrastruktura financijskog tržišta, zdravstvo, voda za piće, otpadne vode, digitalna infrastruktura, upravljanje uslugama IKT-a, javna uprava, svemir) ili u ' +
         'Prilogu II (<b>ostali kritični sektori</b>, <i>other critical sectors</i>: pošta, otpad, kemikalije, hrana, ' +
         'proizvodnja, digitalni pružatelji, istraživanje) koji su barem <b>srednja poduzeća</b> (<i>medium-sized ' +
         'enterprises</i>) prema Preporuci 2003/361/EZ: srednje poduzeće ima manje od 250 zaposlenih i godišnji promet do ' +
@@ -176,10 +176,11 @@
         '<p><b>Ključni i važni subjekti</b> (<i>essential and important entities</i>, čl. 3.). Ključni su velika poduzeća ' +
         'iz Priloga I, kvalificirani pružatelji usluga povjerenja, registri naziva vršnih domena i pružatelji usluga DNS-a ' +
         'bez obzira na veličinu, pružatelji javnih elektroničkih komunikacijskih mreža ili usluga od srednje veličine, ' +
-        'subjekti javne uprave središnje države te subjekti koje država odredi (jedini pružatelj bitne usluge, kritični ' +
+        'subjekti javne uprave središnje države te subjekti koje država odredi kao ključne (jedini pružatelj bitne usluge, kritični ' +
         'subjekti; čl. 2. st. 2. t. (b)–(e) i st. 3.). Svi ostali obveznici su važni (čl. 3. st. 2.).</p>' +
         '<p><b>Što razred mijenja.</b> Obveze su iste: uprava odobrava mjere upravljanja kibernetičkim rizikom i odgovara ' +
-        'za njih (čl. 20.), mjere (čl. 21.), prijava značajnog incidenta u 24 sata, 72 sata i mjesec dana (čl. 23.). ' +
+        'za njih (čl. 20.), mjere (čl. 21.), prijava značajnog incidenta u 24 sata, 72 sata i mjesec dana (čl. 23.). U Hrvatskoj je rok za završno izvješće 30 dana od dostave ' +
+        'obavijesti (Uredba o kibernetičkoj sigurnosti, NN 135/2024, čl. 70. st. 1.). ' +
         'Razlikuje se nadzor: ključne subjekte nadzorno tijelo provjerava unaprijed i naknadno (<i>ex ante</i> i <i>ex ' +
         'post</i>: inspekcije, nasumične provjere, redovite i ciljane revizije, sigurnosna skeniranja; čl. 32.), važne ' +
         'tek naknadno, kad dobije dokaze ili naznake (čl. 33.). Privremena zabrana obavljanja upravljačke funkcije postoji ' +
@@ -189,11 +190,13 @@
         'st. 7.).</p>' +
         '<p><b>Konačnu riječ ima država.</b> Država sastavlja popis ključnih i važnih subjekata i redovito ga preispituje ' +
         '(čl. 3. st. 3.) te može obuhvatiti i lokalnu javnu upravu i obrazovne ustanove (čl. 2. st. 5.). U Hrvatskoj je ' +
-        'direktiva prenesena Zakonom o kibernetičkoj sigurnosti (NN 14/2024) i uredbom Vlade donesenom na temelju ' +
-        'njega; i zakon govori o ključnim i važnim subjektima. Subjekte razvrstavaju nadležna tijela i o tome ih ' +
+        'direktiva prenesena Zakonom o kibernetičkoj sigurnosti (NN 14/2024) i Uredbom o kibernetičkoj sigurnosti ' +
+        '(NN 135/2024). Zakon uključuje i jedinice lokalne i područne (regionalne) samouprave te subjekte iz sustava ' +
+        'obrazovanja, kao važne subjekte, ovisno o procjeni njihove važnosti (čl. 12. st. 3. i čl. 13.). I zakon govori o ključnim i važnim subjektima. Subjekte razvrstavaju nadležna tijela i o tome ih ' +
         'obavješćuju; subjekt to ne odlučuje sam.</p>' +
         '<p><b>Pojednostavljeno:</b> brojke povezanih i partnerskih poduzeća (grupe) se zbrajaju, a veličina se mijenja tek ' +
-        'nakon dvije uzastopne godine iznad ili ispod granice; financijski subjekti slijede DORA-u (čl. 4.); nekvalificirani ' +
+        'nakon dvije uzastopne godine iznad ili ispod granice; subjekt koji država odredi prema čl. 2. st. 2. t. (b)–(e) ' +
+        'može biti i važan (čl. 3. st. 2.), a ovdje je uvijek ključan; financijski subjekti slijede DORA-u (čl. 4.); nekvalificirani ' +
         'pružatelji usluga povjerenja i regionalna uprava nisu prikazani.</p>'
     },
     en: {
@@ -290,14 +293,14 @@
       decidedBy: 'Decided by the row "{row}", column "{size}".',
       outBy_small: 'The sector is listed, but the organisation is under the size cap.',
       outBy_unlisted: 'The sector is not in the directive\'s lists; size changes nothing.',
-      outBy_local: 'The local level is in only if national law adds it.',
+      outBy_local: 'By the directive the local level is in only if national law adds it; Croatian law does, depending on an assessment of importance.',
 
       youHere: '▼ this organisation',
       fSup: 'Supervision',
       supE: 'Before and after: inspections, regular and targeted audits, security scans, even without a cause',
       supI: 'After the fact: when there is evidence, an indication or information of non-compliance',
       fObl: 'Obligations',
-      oblBoth: 'The same for both classes: risk-management measures, significant-incident reports at 24 h, 72 h and one month, management approves the measures and answers for them',
+      oblBoth: 'The same for both classes: risk-management measures, significant-incident reports at 24 h, 72 h and one month (30 days in Croatia), management approves the measures and answers for them',
       fFine: 'Maximum fine at least',
       fineE: '€10M or 2% of worldwide turnover, whichever is higher',
       fineI: '€7M or 1.4% of worldwide turnover, whichever is higher',
@@ -324,7 +327,7 @@
       cap_named_essential: 'Named by the state, whatever its size: {cls}.',
       capOut_small: 'A {size} in a listed sector, under the size cap: {cls}.',
       capOut_unlisted: 'The sector is not in the directive\'s lists: {cls}, however big.',
-      capOut_local: 'Local government: {cls}, unless national law brings it in.',
+      capOut_local: 'Local government, by the directive alone: {cls}.',
       nUp2: 'With 50 staff or more, or turnover and balance sheet both above €10M, it would become an {cls}.',
       nUp3: 'With 250 staff or more, or turnover above €50M and balance sheet above €43M, it would become an {cls}.',
       nDown1: 'With fewer than 50 staff and turnover or balance sheet up to €10M it would be an {cls}.',
@@ -356,7 +359,7 @@
 
       explain:
         '<p><b>Who is in.</b> The NIS2 Directive (Directive (EU) 2022/2555, art. 2(1)) covers entities of a type listed ' +
-        'in Annex I (<i>sectors of high criticality</i>: energy, transport, banking, health, water, digital ' +
+        'in Annex I (<i>sectors of high criticality</i>: energy, transport, banking, financial market infrastructures, health, drinking water, waste water, digital ' +
         'infrastructure, ICT service management, public administration, space) or Annex II (<i>other critical ' +
         'sectors</i>: postal, waste, chemicals, food, manufacturing, digital providers, research) that are at least ' +
         '<i>medium-sized enterprises</i> under Recommendation 2003/361/EC: a medium enterprise has fewer than 250 staff ' +
@@ -366,11 +369,12 @@
         '<p><b>Essential and important entities</b> (art. 3). Essential are large enterprises in Annex I; qualified trust ' +
         'service providers, top-level-domain name registries and DNS service providers of any size; providers of public ' +
         'electronic communications networks or services from medium size; central government bodies; and entities the ' +
-        'state names (the sole provider of an essential service, critical entities; art. 2(2)(b)–(e) and 2(3)). Every ' +
+        'state names as essential (the sole provider of an essential service, critical entities; art. 2(2)(b)–(e) and 2(3)). Every ' +
         'other entity in scope is important (art. 3(2)).</p>' +
         '<p><b>What the class changes.</b> The obligations are the same: management approves the cybersecurity ' +
         'risk-management measures and answers for them (art. 20), the measures (art. 21), reporting a significant ' +
-        'incident at 24 hours, 72 hours and one month (art. 23). Supervision differs: essential entities are checked ' +
+        'incident at 24 hours, 72 hours and one month (art. 23). In Croatia the final report is due within 30 days of ' +
+        'submitting the notification (Uredba o kibernetičkoj sigurnosti, NN 135/2024, art. 70(1)). Supervision differs: essential entities are checked ' +
         'before and after the fact (<i>ex ante</i> and <i>ex post</i>: inspections, random checks, regular and targeted ' +
         'audits, security scans; art. 32), important ones only after the fact, on evidence or an indication (art. 33). A ' +
         'temporary ban from managerial functions exists for essential entities only (art. 32(5)). The maximum fine must ' +
@@ -380,11 +384,14 @@
         '<p><b>The state has the final word.</b> It draws up the list of essential and important entities and reviews it ' +
         'regularly (art. 3(3)), and may add local public administration and education institutions (art. 2(5)). In ' +
         'Croatia the directive is implemented by the Zakon o kibernetičkoj sigurnosti (Cybersecurity Act, NN 14/2024) ' +
-        'and a government regulation under it; the law, too, speaks of essential and important entities (ključni i ' +
+        'and the Uredba o kibernetičkoj sigurnosti (NN 135/2024). The law also brings in local and regional government and ' +
+        'education bodies, as important entities, depending on an assessment of their importance (arts 12(3) and 13). The ' +
+        'law, too, speaks of essential and important entities (ključni i ' +
         'važni subjekti). The competent authorities categorise entities and notify them; an entity does not decide ' +
         'this itself.</p>' +
         '<p><b>Simplified:</b> the figures of linked and partner enterprises (a group) are added, and the size class ' +
-        'changes only after two consecutive years over or under a ceiling; financial entities follow DORA (art. 4); ' +
+        'changes only after two consecutive years over or under a ceiling; an entity the state names under ' +
+        'art. 2(2)(b)–(e) can also be important (art. 3(2)), here it is always essential; financial entities follow DORA (art. 4); ' +
         'non-qualified trust service providers and regional government are not shown.</p>'
     }
   };

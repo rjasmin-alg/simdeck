@@ -29,7 +29,8 @@ New explorer (task `docs/tasks/w3/cmp-nis2-scope.md`, catalogue `cmp-nis2-scope`
 - **"Named by the authority"** stands for art. 2(2)(b)–(e) and 2(3) (sole provider, critical for society, critical
   entities under Directive (EU) 2022/2557) and gives essential (art. 3(1)(e), (f)). The state can name only an entity
   of a type in Annex I or II, so the switch is idle for an unlisted sector or local government (the caption says so).
-  Simplification: the state can also identify such entities as *important* (art. 3(2)); not modelled.
+  Simplification: the state can also identify such entities as *important* (art. 3(2); Zakon, art. 11); not modelled,
+  and the explanation says so.
 - **Telecom row** follows art. 3(1)(c): essential from medium size, important when micro or small (in at any size by
   art. 2(2)(a)(i)).
 - **Fines**: the directive's numbers are "a maximum of at least", so the page says "Maximum fine at least" and shows
@@ -61,14 +62,16 @@ New explorer (task `docs/tasks/w3/cmp-nis2-scope.md`, catalogue `cmp-nis2-scope`
   (identified by the state), 2(2)(f) (public administration), 2(3) (critical entities), 2(5) (local administration,
   education optional), 3(1)(a)–(f) and 3(2) (essential, important), 3(3) (the list), 4 (sector-specific acts such as
   DORA), 20, 21, 23 (governance, measures, reporting), 32 and 33 (supervision ex ante and ex post; 32(5) temporary
-  ban), 34(4), (5), (7) (fines), Annexes I and II (sectors). *(check: article and point numbers against EUR-Lex; read
-  from memory of the text, not re-fetched in this session)*
+  ban), 34(4), (5), (7) (fines), Annexes I and II (sectors). Article and point
+  numbers checked 2026-12-22 against http://publications.europa.eu/resource/celex/32022L2555.
 - Commission Recommendation 2003/361/EC, Annex art. 2 (ceilings: < 250 staff and ≤ €50M turnover or ≤ €43M balance;
   < 50 and ≤ €10M; < 10 and ≤ €2M), art. 3 and 6 (partner and linked enterprises), art. 4(2) (two consecutive
-  periods). *(check: same)*
+  periods). Checked 2026-12-22:
+  http://publications.europa.eu/resource/celex/32003H0361.
 - The Croatian terms of the official Croatian text of NIS2 (ključni subjekt, važni subjekt, sektori visoke
   kritičnosti, ostali kritični sektori) and of the Recommendation (godišnje jedinice rada, godišnji promet, ukupna
-  godišnja bilanca). *(check: against the HR versions on EUR-Lex)*
+  godišnja bilanca). The NIS2 terms were read 2026-12-22 in the Croatian version;
+  the Recommendation's *(check: its Croatian version could not be fetched)*.
 - Numbers checked by the script quoted in `SPEC.md` and by `sim.test.js` (every sector × staff × money corner ×
   role combination for the caption keys).
 
@@ -76,17 +79,20 @@ New explorer (task `docs/tasks/w3/cmp-nis2-scope.md`, catalogue `cmp-nis2-scope`
 
 From catalogue §4.13, "Where Croatian and EU practice matters":
 
-- The name and number of the government regulation under the Zakon o kibernetičkoj sigurnosti *(open: not stated by the owner; source:
-  Narodne novine)*.
-- Whether the Croatian law adds local and regional self-government units and education institutions (art. 2(5))
-  *(open: not stated by the owner; source: the Zakon's annexes)*. The page shows local government as out "unless national law brings it in";
-  if the Zakon does include them, that is already the Croatian reality and a Croatian IT manager in a municipality is
-  in scope: the owner may want a line in the explanation or a preset once this is stated.
-- Which body supervises which sector, the national fine amounts and whether public bodies are fined (art. 34(7))
-  *(open: not stated by the owner; source: the Zakon)*. The page keeps the directive's minimum ceilings and says so in the foot.
+- Whether public bodies are fined in Croatia (art. 34(7)) *(open: not stated by the owner; source: the Zakon)*. The page keeps the directive's minimum ceilings and says so in the foot.
 
 ## Settled
 
+- The government regulation is the Uredba o kibernetičkoj sigurnosti, NN 135/2024
+  (https://narodne-novine.nn.hr/clanci/sluzbeni/2024_11_135_2217.html). Its art. 70(1) sets 30 days for the final report,
+  where the directive says one month: on the page in the obligations box and the explanation, in the words of
+  `cmp-incident-clocks` (audit, 2026-12-22).
+- The Croatian law adds local and regional self-government (art. 12(3)) and education (art. 13) as važni subjekti, of any
+  size, depending on an assessment of their importance (https://narodne-novine.nn.hr/clanci/sluzbeni/2024_02_14_254.html;
+  audit, 2026-12-22). The table keeps the directive; the caption says "by the directive alone", and
+  the verdict box and the explanation say what Croatia does.
+- Croatian fines (Zakon, arts 101 and 102): €10,000 to €10M or 0.5–2% for ključni, €5,000 to €7M or 0.2–1.4% for važni;
+  Annex III of the Zakon lists the competent authorities by sector. Not on the page.
 - NIS2 is implemented by the Zakon o kibernetičkoj sigurnosti (NN 14/2024) and a government regulation under it, and
   the law speaks of ključni i važni subjekti: owner confirmed 2026-11-08. On the page: the explanation's "The state has the final word"
   paragraph.
@@ -109,7 +115,7 @@ važni subjekti, nadzorno tijelo.
   državna uprava), *local government* (lokalna samouprava), *managed (security) service provider* (pružatelj
   upravljanih (sigurnosnih) usluga), *competent authority* (nadležno tijelo).
 - *ex ante / ex post supervision* (nadzor unaprijed i naknadno), *management body* (uprava; the directive says
-  upravljačko tijelo *(check)*), *temporary ban from managerial functions* (privremena zabrana obavljanja upravljačke
+  upravljačko tijelo, http://publications.europa.eu/resource/celex/32022L2555), *temporary ban from managerial functions* (privremena zabrana obavljanja upravljačke
   funkcije).
 
 ## Shared requests
