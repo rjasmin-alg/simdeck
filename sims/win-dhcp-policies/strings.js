@@ -141,11 +141,12 @@
         'smije završiti zamjenskim znakom <code translate="no">*</code>. Uvjeti se spajaju s I ili ILI. Pravilo može imati ' +
         'svoj podraspon adresa i svoje opcije.</p>' +
         '<p>Poslužitelj provjerava <b>sva</b> pravila <em lang="en">scope</em>-a (opsega adresa) redoslijedom obrade, zatim pravila ' +
-        'poslužitelja. <b>Adresu</b> daje prvo pravilo koje odgovara i ima raspon; ako je taj raspon pun, klijent ne dobiva ' +
-        'adresu i ne prelazi u opći raspon. Klijent kojemu ne odgovara nijedno pravilo s rasponom dobiva adresu iz općeg ' +
+        'poslužitelja. <b>Adresu</b> daje prvo pravilo koje odgovara i ima raspon; ako je taj raspon pun, poslužitelj ' +
+        'prelazi na sljedeće pravilo koje odgovara i ima raspon. Ako nijedno nema slobodnu adresu, klijent je ne dobiva i ne ' +
+        'prelazi u opći raspon. Klijent kojemu ne odgovara nijedno pravilo s rasponom dobiva adresu iz općeg ' +
         'raspona, izvan svih raspona pravila.</p>' +
         '<p><b>Opcije</b> se zbrajaju: klijent dobiva opcije svih pravila koja mu odgovaraju. Za istu opciju vrijedi ' +
-        'prednost poslužitelj → pravilo poslužitelja → <em lang="en">scope</em> → pravilo <em lang="en">scope</em>-a → ' +
+        'zadnja postavljena razina: poslužitelj → <em lang="en">scope</em> → pravilo poslužitelja → pravilo <em lang="en">scope</em>-a → ' +
         'rezervacija; između dvaju pravila iste razine pobjeđuje ono koje je ranije po redoslijedu obrade, a ne ono s ' +
         'specifičnijim uvjetom. Isti redoslijed dvaju pravila nije dopušten.</p>' +
         '<p>Usporedi s <em translate="no">win-dhcp-scope-options</em> (prednost razina opcija bez pravila) i <em translate="no">rule-first-match</em> ' +
@@ -284,11 +285,12 @@
         'and a MAC address may end in the wildcard <code translate="no">*</code>. Conditions are joined with AND or OR. A ' +
         'policy may have its own sub-range of addresses and its own options.</p>' +
         '<p>The server evaluates <b>every</b> policy of the scope in processing order, then the server\'s policies. The ' +
-        '<b>address</b> comes from the first matching policy that has a range; if that range is full, the client gets no ' +
-        'address and does not fall back to the general range. A client that matches no policy with a range gets an address ' +
+        '<b>address</b> comes from the first matching policy that has a range; if that range is full, the server goes ' +
+        'on to the next matching policy that has a range. If none has a free address, the client gets none and does not ' +
+        'fall back to the general range. A client that matches no policy with a range gets an address ' +
         'from the general range, outside every policy range.</p>' +
-        '<p><b>Options</b> add up: the client gets the options of every policy it matches. For the same option the order ' +
-        'is server → server policy → scope → scope policy → reservation; between two policies of one level the one earlier ' +
+        '<p><b>Options</b> add up: the client gets the options of every policy it matches. For the same option the last ' +
+        'level that sets it wins: server → scope → server policy → scope policy → reservation; between two policies of one level the one earlier ' +
         'in processing order wins, not the one with the more specific condition. Two policies may not share an order.</p>' +
         '<p>Compare <em translate="no">win-dhcp-scope-options</em> (option levels without policies) and <em translate="no">rule-first-match</em> (the ' +
         'first matching rule decides everything).</p>'

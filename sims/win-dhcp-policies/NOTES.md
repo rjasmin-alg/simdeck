@@ -34,7 +34,7 @@ DISCOVER/OFFER. Rules and numbers: `SPEC.md`.
   the phone and laptop counts sit side by side: the panel did not fit 800 px at 1920×1080 otherwise (966 px first).
   Same `.sd-ctl[hidden]` workaround as `win-dhcp-scope-options`.
 - **No server-level policies in the presets.** The params create none; the model evaluates them after the scope's
-  (rule 2), gives them rank 2 for options (rule 6) and never takes an address from them (they have no range); tests
+  (rule 2), gives them rank 3 for options (rule 6) and never takes an address from them (they have no range); tests
   cover all three with hand-made configurations. Reservations likewise: in the model and tests only.
 - **Conditions on client ID, FQDN and relay agent** are read like any other field (the state's `field` list); no
   client sends them.
@@ -59,7 +59,7 @@ DISCOVER/OFFER. Rules and numbers: `SPEC.md`.
 
 `models/` has no DHCP model yet. The address helpers (`ip`, `octetOf`, `toInt`, `inSubnet`, the lowest-free loop) and
 the per-option precedence ladder are copied from `sims/win-dhcp-scope-options/sim.js @ 5a1c902` and extended with
-the two policy levels (ranks 2 and 4 replace scope-options' class levels). The reusable part is pure (no strings, no
+the two policy levels (ranks 3 and 4 replace scope-options' class levels). The reusable part is pure (no strings, no
 page code): `matchPolicy`, `evaluate(cfg, client, leases)`, `optionsOf`, `orderErrors`. A
 `dhcp-scope` model with ranges, exclusions, reservations, levels and policies could serve both sims.
 
@@ -68,23 +68,25 @@ page code): `matchPolicy`, `evaluate(cfg, client, leases)`, `optionsOf`, `orderE
 - RFC 2131 (DISCOVER/OFFER); RFC 2132 §3.5 (003), §3.8 (006), §3.17 (015), §9.2 (051), §9.4 (066), §9.13 (060);
   RFC 3004 (077, user class).
 - `sims/win-dhcp-scope-options` (scope, range, lease, option precedence, its *(check)* items).
-- Microsoft documentation, cited from memory without access in this session (all *(check)* below): "DHCP Policies" /
+- Microsoft documentation read later is under "Checked"; cited from memory (*(check)* below): "DHCP Policies" /
   "Introduction to DHCP Policies" (Windows Server 2012 and later), "Add-DhcpServerv4Policy",
   "Add-DhcpServerv4PolicyIPRange", `ipconfig /setclassid`.
 
+## Checked
+
+- https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh831538(v=ws.11): every policy is evaluated, the scope's before the server's, each in
+  processing order; options of all matches add up and the lower order wins for the same option; the trailing `*`
+  wildcard; a client that matches no policy with a range gets an address outside every policy range; a full range
+  passes the client on to the next matching policy, and with none free there is no address (rule 4; the first version
+  of the model stopped at the first full range).
+- https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn425039(v=ws.11): "The priority for options settings is reservation > scope policy >
+  server policy > scope-level > server-level" (rule 6; the first version had the scope above the server policy).
+
 ## Unchecked *(check)*
 
-- Every policy is evaluated, scope-level ones before server-level ones, each in processing order.
-- The address comes from the first matching scope policy with a range; a full range gives no address, with no
-  fallback to the general range **nor to a later matching policy with a range**. (The task states the first; the
-  second is this model's reading of the same rule. If Windows tries the next matching policy's range, rule 4 and its
-  test change.)
-- Clients matching no policy with a range get an address outside **every** policy range of the scope.
 - A client that does not send a field fails `EQ` and passes `NE`.
-- A trailing `*` wildcard is allowed on vendor and user class values too, not only MAC; MAC compares without case or
+- MAC compares without case or
   separator; class values compare with case.
-- For an option set by two matching policies of one level, the lower processing order wins.
-- Precedence server → server policy → scope → scope policy → reservation.
 - Equal processing order is refused (the model throws; Windows renumbers on insert *(check)*).
 - Windows clients send `MSFT 5.0` as vendor class.
 - The lowest free address is handed out (inherited from `win-dhcp-scope-options`).

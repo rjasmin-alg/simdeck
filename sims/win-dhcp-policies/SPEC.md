@@ -3,7 +3,7 @@
 
 One concept: **DHCP policies give addresses and options by vendor class, user class or MAC address.** Every policy a
 client matches adds its options; the first matching policy (by processing order) that has an IP range decides the
-address, and a full range means no address. Class: stepper, one client per step. Task:
+address, and a full range never falls back to the general one. Class: stepper, one client per step. Task:
 `docs/tasks/w3/win-dhcp-policies.md`; catalogue `docs/catalogue.md` §4.5.4.
 
 Every number and rule below is checked by `sim.test.js` (and was computed first with the model before the page was
@@ -38,23 +38,25 @@ Options shown: 003 Router, 006 DNS servers, 015 DNS domain name, 051 lease time,
    them. A value ending in `*` matches by prefix (`02-AB-CD*`); MAC addresses compare without case and with `-` or `:`
    alike; class values compare with case, and an empty value counts as not sent. A client that does not send a field (no user class) fails `EQ` and passes `NE` *(check)*. The policy
    matches when its conditions hold under its logic: `AND` all, `OR` any. A policy without conditions matches nothing
-   (Microsoft, "DHCP Policies" *(check)*). The wildcard is allowed on every field, not only MAC *(check)*.
+   (Microsoft, "DHCP Policies" *(check)*). The wildcard is allowed on every field, not only MAC (hh831538).
 2. **Order of evaluation.** Every scope-level policy is evaluated in processing order, then every server-level policy
-   in processing order (*(check)*). Every policy is evaluated: matching one does not stop the others (their options
+   in processing order (hh831538, NOTES.md). Every policy is evaluated: matching one does not stop the others (their options
    add up, rule 5). The presets have no server-level policy; the model has them (tested).
 3. **Address.** A client with a reservation gets its reserved address (out of scope; tested only). Otherwise the
-   first matching **scope-level** policy, by processing order, that has an IP range decides: the lowest free address
+   first matching **scope-level** policy, by processing order, that has an IP range is tried first: the lowest free address
    of that range. A client that matches no policy with a range gets the lowest free address of the scope's range
-   outside **every** policy range of the scope (the *general range*: `.10–.179` and `.205–.229` with both ranges set)
-   *(check)*. Server-level policies have no range. The lowest free address is the model's choice, as in
+   outside **every** policy range of the scope (the *general range*: `.10–.179` and `.205–.229` with both ranges set). Server-level policies have no range. The lowest free address is the model's choice, as in
    `win-dhcp-scope-options` *(check)*.
-4. **Full range, no address.** When that policy's range has no free address, the client gets **no** offer. It does
-   not fall back to the general range, nor to a later matching policy with a range *(check)*.
+4. **Full range: the next matching policy.** When that policy's range has no free address, the next matching
+   scope-level policy with a range is tried, in processing order. When none has a free address, the client gets
+   **no** offer. It never falls back to the general range (hh831538: "If no IP addresses are free from any of the address
+   ranges associated with the policy, the server will process the next matched policy as defined by the processing
+   order. If none of the matched policies has a free IP address, the server will drop the client packet").
 5. **Options add up.** The client gets the options of every policy it matches. For an option set by two matching
-   policies of the same level, the lower processing order wins *(check)*.
-6. **Precedence, per option,** lowest to highest: server (rank 1) → server-level policy (2) → scope (3) → scope-level
+   policies of the same level, the lower processing order wins (hh831538).
+6. **Precedence, per option,** lowest to highest: server (rank 1) → scope (2) → server-level policy (3) → scope-level
    policy (4) → reservation (5). For each option separately the highest rank that sets it wins; the values it beat are
-   listed as overridden (Microsoft *(check)*; extends `win-dhcp-scope-options` rule 3).
+   listed as overridden (dn425039: "reservation > scope policy > server policy > scope-level > server-level"; extends `win-dhcp-scope-options` rule 3).
 7. **Who sets the classes.** The vendor class is sent by the device's DHCP client (option 60); the user class is set
    on the client by its administrator and sent in option 77. The server only reads them: serving a client never changes
    its classes, and a policy on the server cannot give a client a class.
@@ -70,7 +72,7 @@ Options shown: 003 Router, 006 DNS servers, 015 DNS domain name, 051 lease time,
 value, level, policy, overridden: [{ level, policy, value }] }], lease }]` (one per client, null until it arrives),
 `cur` (index of the client served in the last step, −1 at step 0), `free: { general, policies: { name: n } }`.
 
-`by` is the policy that decided the address, `'general'` or `'reservation'`; `reason` is `null`, `'rangeFull'`
+`by` is the policy that gave the address (with none free, the first one tried), `'general'` or `'reservation'`; `reason` is `null`, `'rangeFull'`
 or `'poolFull'` when `ip` is null.
 
 ## 4. Params and presets

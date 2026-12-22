@@ -161,7 +161,7 @@ test('rule 3: server-level policies never give an address (they have no range); 
   assert.equal(other.ip, '10.0.10.41');
 });
 
-test('rule 4: a full policy range gives no address; no fallback to the general range or a later policy', () => {
+test('rule 4: a full policy range passes on to the next matching policy, never to the general range', () => {
   const s = end({ phones: 6, laptops: 0 });
   assert.deepEqual(s.clients.slice(0, 5).map((c, i) => s.result[i].ip), ['10.0.10.200', '10.0.10.201', '10.0.10.202', '10.0.10.203', '10.0.10.204']);
   const r6 = by(s, 'phone6');
@@ -172,12 +172,15 @@ test('rule 4: a full policy range gives no address; no fallback to the general r
   assert.equal(s.leases.length, 5, 'no lease recorded');
   assert.equal(s.free.general, 215);
   assert.equal(s.free.policies.Phones, 0);
-  // a later matching policy with free addresses is not used either
+  // the next matching policy with a range is tried
   const v = [cond('vendorClass', 'EQ', 'V')];
   const c = cfgWith([pol('A', 1, { conditions: v, range: ['10.0.10.150', '10.0.10.150'] }), pol('B', 2, { conditions: v, range: ['10.0.10.160', '10.0.10.169'] })]);
   const r = L.evaluate(c, client({ vendorClass: 'V' }), [{ ip: '10.0.10.150' }]);
-  assert.equal(r.ip, null);
-  assert.equal(r.by, 'A');
+  assert.deepEqual([r.ip, r.by, r.reason], ['10.0.10.160', 'B', null]);
+  // all of them full: no address, although the general range has free ones
+  const all = [{ ip: '10.0.10.150' }].concat(Array.from({ length: 10 }, (_, i) => ({ ip: '10.0.10.' + (160 + i) })));
+  const rf = L.evaluate(c, client({ vendorClass: 'V' }), all);
+  assert.deepEqual([rf.ip, rf.by, rf.reason], [null, 'A', 'rangeFull']);
   // the general range can run out too
   const g = cfgWith([], [], {});
   g.scope.range = ['10.0.10.10', '10.0.10.11'];
@@ -197,19 +200,19 @@ test('rule 5: a client gets the options of every policy it matches', () => {
   assert.equal(r.lease, L.DAY);
 });
 
-test('rule 6: precedence per option, server < server policy < scope < scope policy < reservation', () => {
+test('rule 6: precedence per option, server < scope < server policy < scope policy < reservation', () => {
   const v = [cond('vendorClass', 'EQ', 'V')];
   const c = cfgWith([pol('SP', 1, { conditions: v, options: { '003': 'sp', '006': 'sp', '015': 'sp' } })],
     [pol('GP', 1, { conditions: v, options: { '003': 'gp', '006': 'gp', '015': 'gp', '066': 'gp' } })]);
   c.serverOptions = { '003': 'server', '006': 'server', '015': 'server', '066': 'server', '051': 1 };
-  c.scope.options = { '003': 'scope', '006': 'scope', '051': 2 };
+  c.scope.options = { '003': 'scope', '006': 'scope', '066': 'scope', '051': 2 };
   c.scope.reservations = [{ mac: '02-00-00-00-00-01', ip: '10.0.10.40', options: { '003': 'res' } }];
   const r = L.evaluate(c, client({ vendorClass: 'V' }), []);
   assert.deepEqual([opt(r, '003').value, opt(r, '003').level], ['res', 'reservation']);
-  assert.deepEqual(opt(r, '003').overridden.map((o) => o.value), ['sp', 'scope', 'gp', 'server']);
+  assert.deepEqual(opt(r, '003').overridden.map((o) => o.value), ['sp', 'gp', 'scope', 'server']);
   assert.deepEqual([opt(r, '006').value, opt(r, '006').level, opt(r, '006').policy], ['sp', 'scopePolicy', 'SP']);
   assert.deepEqual([opt(r, '015').value, opt(r, '015').level], ['sp', 'scopePolicy'], 'a scope policy beats the server policy');
-  assert.deepEqual([opt(r, '066').value, opt(r, '066').level, opt(r, '066').policy], ['gp', 'serverPolicy', 'GP'], 'a server policy beats the server');
+  assert.deepEqual([opt(r, '066').value, opt(r, '066').level, opt(r, '066').policy], ['gp', 'serverPolicy', 'GP'], 'a server policy beats the scope and the server');
   assert.deepEqual([opt(r, '051').value, opt(r, '051').level], [2, 'scope'], 'scope beats server');
   // an option set nowhere is not sent
   c.serverOptions = {};

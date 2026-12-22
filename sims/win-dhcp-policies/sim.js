@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Model for win-dhcp-policies: one DHCP server, one scope with DHCP policies (conditions on vendor class, user class
    or MAC address, AND/OR, an optional IP sub-range, options). One step: one client arrives; every policy is evaluated
-   in processing order (scope level, then server level), the first matching scope policy with a range decides the
-   address (a full range means no address), and every matching policy adds its options, per option by precedence.
+   in processing order (scope level, then server level), the matching scope policies with a range are tried
+   in that order and the first one with a free address gives it (none free means no address), and every matching policy adds its options, per option by precedence.
    Rules and expected numbers: SPEC.md.
    The address helpers and the per-option precedence ladder are from sims/win-dhcp-scope-options/sim.js @ 5a1c902,
    extended by the two policy levels; models/ has no DHCP model yet (COMMON.md §6).
@@ -22,8 +22,8 @@
   /** Option levels, least to most specific (SPEC rule 6). */
   var LEVELS = [
     { id: 'server', rank: 1 },
-    { id: 'serverPolicy', rank: 2 },
-    { id: 'scope', rank: 3 },
+    { id: 'scope', rank: 2 },
+    { id: 'serverPolicy', rank: 3 },
     { id: 'scopePolicy', rank: 4 },
     { id: 'reservation', rank: 5 }
   ];
@@ -200,8 +200,13 @@
     var by, addr, reason = null;
     if (reservation) { by = 'reservation'; addr = reservation.ip; }
     else {
-      var decider = matched.filter(function (m) { return m.level === 'scope' && m.range; })[0] || null;
-      if (decider) { by = decider.name; addr = lowestFree(cfg, decider.range, leases); if (!addr) reason = 'rangeFull'; }
+      // a full range passes the client on to the next matching policy with a range, never to the general range
+      var ranged = matched.filter(function (m) { return m.level === 'scope' && m.range; });
+      if (ranged.length) {
+        addr = null;
+        for (var i = 0; i < ranged.length && !addr; i++) { by = ranged[i].name; addr = lowestFree(cfg, ranged[i].range, leases); }
+        if (!addr) { by = ranged[0].name; reason = 'rangeFull'; }
+      }
       else { by = 'general'; addr = lowestFree(cfg, cfg.scope.range, leases, policyRanges(cfg)); if (!addr) reason = 'poolFull'; }
     }
     // (3) the options

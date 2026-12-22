@@ -10,7 +10,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DHCP pravila: adrese i opcije po klasi ili MAC adresi · simdeck</title>
-<meta name="description" content="Telefoni, prijenosnici i gost traže adresu: pravila po klasi ili MAC adresi daju raspon i opcije, a pun raspon znači da nema adrese.">
+<meta name="description" content="Telefoni, prijenosnici i gost traže adresu: pravila po klasi ili MAC adresi daju raspon i opcije, a iz punog raspona klijent ne prelazi u opći.">
 <link rel="stylesheet" href="../../kit/kit.css">
 <script src="../../kit/kit.js"></script>
 <script src="../../kit/ruletable.js"></script>
@@ -28,12 +28,12 @@
     "en": "DHCP policies: addresses and options by class or MAC"
   },
   "concept": {
-    "hr": "Prvo pravilo s rasponom daje adresu, opcije svih pravila se zbrajaju",
-    "en": "The first matching policy with a range gives the address; options add up"
+    "hr": "Adresu daje prvo pravilo sa slobodnom adresom, opcije se zbrajaju",
+    "en": "The first matching policy with a free address gives it; options add up"
   },
   "summary": {
-    "hr": "Telefoni, prijenosnici i gost traže adresu: pravila po klasi ili MAC adresi daju raspon i opcije, a pun raspon znači da nema adrese.",
-    "en": "Phones, laptops and a guest ask for an address: policies by class or MAC address give ranges and options, and a full range means no address."
+    "hr": "Telefoni, prijenosnici i gost traže adresu: pravila po klasi ili MAC adresi daju raspon i opcije, a iz punog raspona klijent ne prelazi u opći.",
+    "en": "Phones, laptops and a guest ask for an address: policies by class or MAC address give ranges and options, and a full range never falls back to the general one."
   },
   "tags": [
     "dhcp"
@@ -96,7 +96,9 @@
 [data-sim="win-dhcp-policies"] .wp-lvl[data-k="policy"] { border-width: 0.18rem; }
 
 /* the exchange (K1) */
-[data-sim="win-dhcp-policies"] .wp .sd-seq { --sd-seq-row: 2.1rem; }
+/* no times here, so the time column goes to the lanes; the row keeps the kit's height */
+[data-sim="win-dhcp-policies"] .wp .sd-seq { --sd-seq-tcol: 0.1rem; }
+[data-sim="win-dhcp-policies"] .wp .sd-seq-list { margin-top: 0; padding-top: 0.4rem; }
 [data-sim="win-dhcp-policies"] .sd-seq-fields { padding: 0 0.2rem; background: var(--bg); }
 
 /* the options of the client just served */
@@ -326,6 +328,7 @@
   /** What the DISCOVER carries besides the MAC address (which is on the client's card). */
   function fieldsOf(cl) {
     var f = [];
+    if (cl.vendorClass && cl.userClass) return '60 · 77';   // both values would run over the lifeline; they are in the client list
     if (cl.vendorClass) f.push('60 ' + cl.vendorClass);
     if (cl.userClass) f.push('77 ' + cl.userClass);
     return f.join(' · ') || null;
