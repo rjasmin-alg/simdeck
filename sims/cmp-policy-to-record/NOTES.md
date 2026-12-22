@@ -61,9 +61,10 @@ the client audit; hub of the evidence-trail model, §5.24). Rules and expected n
 ## Sources
 
 - ISO/IEC 27001:2022 by clause number only (never quoted): 5.2, 7.5, 9.2, 10.2; Annex A 5.1, 5.18, 5.37, 8.8, 8.13.
-  *(check: numbers from the 2022 edition's clause list, not checked against a copy)*
-- NIS2, Directive (EU) 2022/2555, art. 21(2)(a) and (f) (EUR-Lex). *(check: wording of (f) from memory; the
-  explanation paraphrases it)*
+  Annex A numbers checked 2026-12-22 against https://opensecurityarchitecture.org/frameworks/iso-27001-2022 (a
+  secondary list). *(check: the clause numbers against a copy)*
+- NIS2, Directive (EU) 2022/2555, art. 21(2)(a) and (f); wording checked 2026-12-22 in Croatian and English,
+  http://publications.europa.eu/resource/celex/32022L2555 (the explanation paraphrases it).
 - Design vs operating effectiveness of controls: standard audit practice (e.g. ISA 330 on tests of controls).
   *(check: paragraph numbers not checked)*
 - DR estate `student/scenarios/S9.md`, `student/handbook/constraints.md` (an audit date and what failing it costs);
@@ -93,7 +94,9 @@ check in one place:
 
 - *policy* (politika), *standard* (standard), *procedure* (procedura), *record* (zapis): as in the catalogue's
   Croatian title.
-- *auditor* (revizor), *audit trail* (revizijski trag), *audit period* (razdoblje revizije), *finding* (nalaz).
+- *auditor* (revizor), *the trail from the requirement to the record* (trag od zahtjeva do zapisa; not
+  *audit trail* / *revizijski trag*, which means the chronological record of activity, NIST SP 800-53r5 glossary; it
+  stays only as a search alias), *audit period* (razdoblje revizije), *finding* (nalaz).
 - *design finding* (nalaz o oblikovanju) and *operating finding* (nalaz o provedbi); auditors also say design and
   operating deficiency. *(check: Croatian ISA translations may use "operativna učinkovitost";
   "provedba" was chosen as plainer for IT managers)*

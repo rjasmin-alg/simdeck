@@ -109,7 +109,7 @@
   function captionKey(s) {
     var cur = s.cursor;
     if (cur.kind === 'start') return { key: 'cStart' };
-    if (cur.kind === 'report') return { key: 'cReport' };
+    if (cur.kind === 'report') return { key: s.counts.design + s.counts.operation === 0 ? 'cReportWhole' : 'cReport' };
     var r = s.reqs[cur.req];
     var f = r.finding;
     if (cur.stage === 'finding') {

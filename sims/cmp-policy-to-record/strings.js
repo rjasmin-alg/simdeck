@@ -7,7 +7,7 @@
 
   var strings = {
     hr: {
-      stage: 'Revizijski trag za tri zahtjeva',
+      stage: 'Od zahtjeva do zapisa, za tri zahtjeva',
 
       // requirements and their layers
       reqNo: 'Zahtjev {i}',
@@ -139,13 +139,14 @@
       cFindGaps: '{req}: nalaz o provedbi, {missing}. Procedura postoji, ali se više ne slijedi.',
       cReport: 'Izvješće revizije: {d}, {o}, {z}. Ono što nedostaje u oblikovanju dopisuje se; nalaz o provedbi ' +
         'zatvara se tek mjesecima novih zapisa, jer se propušteni mjeseci ne mogu nadoknaditi.',
+      cReportWhole: 'Izvješće revizije: {d}, {o}, {z}. Svaki zahtjev ima cijeli trag, od politike do zapisa.',
 
       explain: '<p>Četiri sloja, svaki odgovara na drugo pitanje. <b>Politika</b> (<i>policy</i>) kaže što se želi ' +
         '(„sigurnosne kopije se testiraju”) i odobrava je uprava. <b>Standard</b> (<i>standard</i>) to čini mjerljivim: ' +
         'što, koliko često i tko („svaki kritični sustav jednom u tromjesečju”). <b>Procedura</b> (<i>procedure</i>) ' +
         'kaže kako se to radi i što zapis mora sadržavati. <b>Zapis</b> (<i>record</i>) dokazuje da se dogodilo.</p>' +
         '<p><b>Revizor</b> (<i>auditor</i>) ide od zahtjeva prema dolje i traži zapise za <b>cijelo razdoblje</b> ' +
-        'revizije, ne samo posljednji. Prvi sloj koji nedostaje prekida <b>revizijski trag</b> (<i>audit trail</i>); ' +
+        'revizije, ne samo posljednji. Prvi sloj koji nedostaje prekida <b>trag od zahtjeva do zapisa</b>; ' +
         'ono što je ispod prekida može postojati, ali se ne može povezati sa zahtjevom.</p>' +
         '<p>Zato postoje dvije vrste nalaza. <b>Nalaz o oblikovanju</b> (<i>design finding</i>): pravila nema ili se ' +
         'ne mogu ispitati (nema politike, standard kaže „redovito”, nema procedure). Pravilo se može ' +
@@ -157,9 +158,9 @@
         '<p>Zapisi bez politike nemaju <b>uporište</b> (<i>mandate</i>): posao se radi jer ga netko radi, i prestat će ' +
         'kad taj netko ode, a da nitko ne primijeti.</p>' +
         '<p>Izvori: ISO/IEC 27001:2022, točke 5.2 (politika), 7.5 (dokumentirane informacije), 9.2 (interni audit) i ' +
-        '10.2 (nesukladnost); kontrole iz Dodatka A 5.1, 5.37 (dokumentirane operativne procedure), 8.13 (sigurnosne ' +
+        '10.2 (nesukladnost); kontrole iz Priloga A 5.1, 5.37 (dokumentirane operativne procedure), 8.13 (sigurnosne ' +
         'kopije), 5.18 (prava pristupa) i 8.8 (tehničke ranjivosti). NIS2 (Direktiva (EU) 2022/2555), čl. 21. st. 2. ' +
-        'toč. (a) i (f): politike, te politike i postupci za procjenu djelotvornosti mjera. Prava revizija uzima ' +
+        't. (a) i (f): politike, te politike i postupci za procjenu djelotvornosti mjera. Prava revizija uzima ' +
         'uzorak zapisa i razlikuje teže i lakše nalaze; ovdje se pregledava sve. Certifikacija prema ISO/IEC 27001 ' +
         'je dobrovoljna; mjere koje traži Zakon o kibernetičkoj sigurnosti (NN 14/2024) pokrivaju slično ' +
         'područje.</p>' +
@@ -167,7 +168,7 @@
         'izmišljeni.</p>'
     },
     en: {
-      stage: 'Audit trail for three requirements',
+      stage: 'From requirement to record, for three requirements',
 
       reqNo: 'Requirement {i}',
       reqBackup: 'Backups',
@@ -294,13 +295,14 @@
       cFindGaps: '{req}: operating finding, {missing}. The procedure exists, but it is no longer followed.',
       cReport: 'Audit report: {d}, {o}, {z}. What is missing in the design is written; an operating finding closes ' +
         'only after months of new records, since the missed months cannot be made up afterwards.',
+      cReportWhole: 'Audit report: {d}, {o}, {z}. Every requirement has a whole trail, from the policy to the records.',
 
       explain: '<p>Four layers, each answering a different question. A <b>policy</b> states what is wanted ' +
         '(“backups are tested”) and is approved by management. A <b>standard</b> makes it measurable: what, how often ' +
         'and by whom (“every critical system once a quarter”). A <b>procedure</b> says how it is done and what a ' +
         'record must contain. A <b>record</b> proves that it happened.</p>' +
         '<p>The <b>auditor</b> walks down from the requirement and asks for records for the <b>whole audit ' +
-        'period</b>, not just the latest one. The first missing layer breaks the <b>audit trail</b>; what lies ' +
+        'period</b>, not just the latest one. The first missing layer breaks the <b>trail from the requirement to the record</b>; what lies ' +
         'below the break may exist, but it cannot be tied to the requirement.</p>' +
         '<p>That gives two kinds of finding. A <b>design finding</b>: the rules are missing or cannot be tested ' +
         '(no policy, a standard that says “regularly”, no procedure). The rule can be written and approved in days, ' +

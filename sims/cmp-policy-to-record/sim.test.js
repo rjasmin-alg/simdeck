@@ -230,10 +230,21 @@ test('captions: every step of every preset has a caption key that exists in both
     }
   }
   // the keys the presets reach (the rest are reached through params, tested below)
-  for (const k of ['cStart', 'cReport', 'cPolicyOk', 'cPolicyMissing', 'cPolicyMissingRecords', 'cStandardOk',
+  for (const k of ['cStart', 'cReport', 'cReportWhole', 'cPolicyOk', 'cPolicyMissing', 'cPolicyMissingRecords', 'cStandardOk',
     'cStandardVague', 'cStandardOut', 'cProcedureOk', 'cProcedureMissing', 'cProcedureOut', 'cRecordsOk',
     'cRecordsNone', 'cRecordsGaps', 'cRecordsOut', 'cRecordsOutNoStd', 'cFindNone', 'cFindNoPolicy',
     'cFindNoMandate', 'cFindVague', 'cFindNoProcedure', 'cFindPaper', 'cFindGaps']) assert.ok(seen.has(k), k);
+});
+
+test('captions: the report speaks of closing findings only when there is one', () => {
+  for (const pr of logic.presets) {
+    const s = atPreset(pr.id, LAST);
+    const want = s.counts.none === 3 ? 'cReportWhole' : 'cReport';
+    assert.equal(logic.captionKey(s).key, want, pr.id);
+  }
+  assert.equal(logic.captionKey(atPreset('whole-trail', LAST)).key, 'cReportWhole');
+  assert.equal(logic.captionKey(at({ r1: 'complete', g1: 1, r2: 'complete', g2: 0, r3: 'complete', g3: 0 }, LAST)).key, 'cReport');
+  assert.equal(logic.captionKey(at({ r1: 'vague', g1: 0, r2: 'complete', g2: 0, r3: 'complete', g3: 0 }, LAST)).key, 'cReport');
 });
 
 test('captions: the keys only params reach', () => {

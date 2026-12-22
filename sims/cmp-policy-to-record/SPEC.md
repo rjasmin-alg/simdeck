@@ -99,7 +99,8 @@ The 14 days and the frequencies are illustrative *(the page says so once)*.
    stage (*n* − 1) mod 5 = policy, standard, procedure, records, finding. The finding stage reveals the finding (the
    records stage leaves it "?" so the class can call it first). Step 16: the report, every finding shown and counted.
    Back is replay (the kit), so going back hides what was not yet walked.
-10. **Report counts:** design, operation and no-finding requirements; they sum to 3.
+10. **Report counts:** design, operation and no-finding requirements; they sum to 3. With no finding at all the
+    caption says every trail is whole (`cReportWhole`) instead of how findings are closed.
 
 ## Presets and expected outcomes
 
@@ -146,7 +147,7 @@ Finding badges carry their kind in words; design is dashed, operation solid, no 
 ## Terms (hr / en)
 
 politika / policy · standard / standard · procedura / procedure · zapis / record · revizor / auditor · razdoblje
-revizije / audit period · revizijski trag / audit trail · nalaz / finding · nalaz o oblikovanju / design
+revizije / audit period · trag od zahtjeva do zapisa / trail from the requirement to the record · nalaz / finding · nalaz o oblikovanju / design
 finding · nalaz o provedbi / operating finding · usklađenost na papiru / paper compliance · uporište
 (mandat) / mandate · nemjerljiv standard / vague standard.
 
@@ -169,8 +170,9 @@ quality (a record that exists but proves nothing), scope (which systems a record
 - ISO/IEC 27001:2022, by clause number only (the text is paid, never quoted): 5.2 information security policy, 7.5
   documented information, 9.2 internal audit, 10.2 nonconformity and corrective action; Annex A 5.1 policies for
   information security, 5.18 access rights, 5.37 documented operating procedures, 8.8 management of technical
-  vulnerabilities, 8.13 information backup. *(check: numbers from the 2022 edition's clause list, not checked against
-  a copy)*
+  vulnerabilities, 8.13 information backup. Annex A numbers and titles checked against
+  https://opensecurityarchitecture.org/frameworks/iso-27001-2022 (a secondary list). *(check: the clause numbers 5.2,
+  7.5, 9.2, 10.2 against a copy)*
 - NIS2, Directive (EU) 2022/2555, art. 21(2)(a) policies on risk analysis and information system security, and
   art. 21(2)(f) policies and procedures to assess the effectiveness of cybersecurity risk-management measures
   (EUR-Lex). The Croatian law's matching article (Zakon o kibernetičkoj sigurnosti, NN 14/2024): open, not stated by
