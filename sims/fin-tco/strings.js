@@ -20,7 +20,7 @@
       line_power: 'Struja i hlađenje',
       line_space: 'Prostor (ormar, prostorija)',
       line_support: 'Podrška, licence, naknade',
-      line_staff: 'Vrijeme djelatnika (50 €/h)',
+      line_staff: 'Vrijeme djelatnika (50 €/h)',
       line_exit: 'Izlazak na kraju',
       when_start: 'jednokratno, na početku',
       when_year: 'svake godine',
@@ -49,19 +49,19 @@
       dragHint: 'Povuci traku ili je odaberi i koristi strelice; prekidač uz stavku uračunava je za obje mogućnosti.',
       illustrative: 'Iznosi su izmišljeni, ali uvjerljivi; nominalni euri, bez diskontiranja.',
       eur: '{n}\u00a0€',
-      pct: '{n} %',
+      pct: '{n} %',
       pCheaperPurchase: 'Jeftinija kupnja',
-      pCheaperPurchaseHint: 'Poslužitelj od 6 000 € i od 10 000 €: kroz pet godina skuplji je onaj jeftiniji.',
+      pCheaperPurchaseHint: 'Poslužitelj od 6 000 € i od 10 000 €: kroz pet godina skuplji je onaj jeftiniji.',
       pShortHorizon: 'Kratko razdoblje',
       pShortHorizonHint: 'Isti poslužitelji kroz dvije godine: jeftinija kupnja još vodi.',
       pPriceOnly: 'Samo ponuda',
       pPriceOnlyHint: 'Uključena je samo nabavna cijena: ono što pokazuje ponuda.',
       pBuildVsBuy: 'Razviti ili kupiti',
-      pBuildVsBuyHint: 'Razvoj u kući: 4 000 € opreme i 500 sati rada godišnje; gotova usluga nema kupnje, ali ima pretplatu.',
+      pBuildVsBuyHint: 'Razvoj u kući: 4 000 € opreme i 500 sati rada godišnje; gotova usluga nema kupnje, ali ima pretplatu.',
       pStaffFree: 'Kao da je rad besplatan',
       pStaffFreeHint: 'Isto, s isključenim vremenom djelatnika: razvoj u kući izgleda gotovo besplatan.',
       pExitCost: 'Skup izlazak',
-      pExitCostHint: 'Usluga bez kupnje, ali izlazak (izvoz podataka, migracija) košta 9 000 €; isključi ga.',
+      pExitCostHint: 'Usluga bez kupnje, ali izlazak (izvoz podataka, migracija) košta 9 000 €; isključi ga.',
       legPrice: 'nabavna cijena',
       legOnce: 'ostalo jednokratno',
       legRunning: 'svake godine',
@@ -70,7 +70,7 @@
       legChanged: 'promijenio se poredak',
       capCheaper: '{over}: A košta {a}, B {b}; jeftinija je {w}, za {d}.',
       capTie: '{over}: obje mogućnosti koštaju {a}.',
-      capNothing: 'Sve su stavke isključene, pa obje mogućnosti koštaju 0 €.',
+      capNothing: 'Sve su stavke isključene, pa obje mogućnosti koštaju 0 €.',
       nFlip: 'Jeftinija kupnja ({q}) skuplja je mogućnost.',
       nHorizon: '{early} je jeftinija {upTo}, {late} {from}.',
       explain: '<p><b>Ukupni trošak vlasništva</b> (engl. <i lang="en">total cost of ownership</i>, TCO) zbraja sve što ' +
@@ -86,7 +86,7 @@
         '<p><b>Razviti ili kupiti.</b> Vlastiti djelatnici nisu besplatni zato što su ionako na platnom popisu: sat ' +
         'potrošen na održavanje vlastitog rješenja nije potrošen na nešto drugo. Zato se njihovo vrijeme računa po ' +
         'punom trošku sata (plaća, doprinosi, režije). Bez te stavke razvoj u kući gotovo uvijek izgleda jeftinije.</p>' +
-        '<p><b>Izlazak.</b> Usluga koju je lako uvesti može biti skupa za napustiti: izvoz velike količine podataka, ' +
+        '<p><b>Izlazak.</b> Uslugu koju je lako uvesti može biti skupo napustiti: izvoz velike količine podataka, ' +
         'usporedni rad dvaju sustava, migracija. Taj trošak dolazi na kraju i lako se zaboravi.</p>' +
         '<p>U unajmljenom ormaru (kolokacija) struja i prostor često se naplaćuju zajedno, po kW mjesečno. Pažljivija ' +
         'usporedba kroz više godina diskontira buduće iznose (neto sadašnja vrijednost) i računa s rastom cijena i ' +
@@ -144,7 +144,7 @@
       pPriceOnly: 'The quote alone',
       pPriceOnlyHint: 'Only the purchase price is switched on: what the quote shows.',
       pBuildVsBuy: 'Build or buy',
-      pBuildVsBuyHint: 'Building in house: €4,000 of equipment and 500 staff hours a year; the ready-made service buys nothing but has a subscription.',
+      pBuildVsBuyHint: 'Building in house: €4,000 of equipment and 500 staff hours a year; the ready-made service needs no purchase but has a subscription.',
       pStaffFree: 'As if work were free',
       pStaffFreeHint: 'The same, with staff time switched off: building in house looks almost free.',
       pExitCost: 'A costly exit',
