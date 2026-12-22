@@ -37,11 +37,12 @@
     ];
   }
   /** A user object's own ACL: the schema default for new users (Domain Admins full control) or, once SDProp has
-      stamped it (adminCount = 1), AdminSDHolder's copy (rule 5). Reduced to the rows the lesson needs. */
+      stamped it (adminCount = 1), AdminSDHolder's copy (rule 5): nearly all rights, without delete tree (and delete, for
+      Domain Admins) [MS-ADTS]. Reduced to the rows the lesson needs. */
   var DEFAULT_ACL = [{ trustee: DA, type: 'allow', right: 'full', appliesTo: 'this', src: 'default' }];
   var ADMINSDHOLDER_ACL = [
-    { trustee: DA, type: 'allow', right: 'full', appliesTo: 'this', src: 'adminsdholder' },
-    { trustee: 'Administrators', type: 'allow', right: 'full', appliesTo: 'this', src: 'adminsdholder' }
+    { trustee: DA, type: 'allow', right: 'nearly', appliesTo: 'this', src: 'adminsdholder' },
+    { trustee: 'Administrators', type: 'allow', right: 'nearly', appliesTo: 'this', src: 'adminsdholder' }
   ];
 
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
@@ -93,7 +94,7 @@
     return list.filter(function (a) { return a.type === 'deny'; }).concat(list.filter(function (a) { return a.type !== 'deny'; }));
   }
 
-  function covers(right, need) { return right === 'full' || right === need; }
+  function covers(right, need) { return right === 'full' || right === 'nearly' || right === need; }
 
   /** Rule 2: walk the ACL in canonical order; the first row that names a SID of the token and covers the right
       decides (a deny refuses, an allow grants). No such row: refused (decider -1). */

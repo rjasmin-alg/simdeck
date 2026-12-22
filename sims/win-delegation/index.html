@@ -47,7 +47,7 @@
 <style>
 /* Page CSS: every selector starts with [data-sim="win-delegation"]; colours only from kit tokens.
    Layout: the tree and the groups on the left; the try panel (token, ACL table, verdict, tests) on the right. */
-[data-sim="win-delegation"] .dg { display: grid; grid-template-columns: minmax(0, 0.68fr) minmax(0, 1.5fr); gap: 1.4cqh 1.2cqw; height: 100%;
+[data-sim="win-delegation"] .dg { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr); gap: 1.4cqh 1.2cqw; height: 100%;
   padding: 1.4cqh 1.2cqw; font-size: 1rem; line-height: 1.3; }
 /* kit.css gives .sd-ctl display: flex, which beats the hidden attribute a param's visible() sets */
 [data-sim="win-delegation"] .sd-ctl[hidden] { display: none; }
@@ -62,7 +62,7 @@
 
 /* tree */
 [data-sim="win-delegation"] .dg-tree { list-style: none; margin: 0.3rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.1rem; }
-[data-sim="win-delegation"] .dg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; min-height: 1.9rem; padding: 0.05rem 0.4rem 0.05rem calc(0.3rem + var(--depth) * 1.1rem);
+[data-sim="win-delegation"] .dg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; min-height: 1.8rem; padding: 0.05rem 0.4rem 0.05rem calc(0.3rem + var(--depth) * 1.1rem);
   border-radius: var(--radius-sm); border: var(--line-w) solid transparent; }
 [data-sim="win-delegation"] .dg-row[data-kind="container"] .dg-dn { border-bottom: 0.12rem dashed var(--muted); }
 [data-sim="win-delegation"] .dg-row[data-kind="domain"] { font-weight: 700; }
@@ -189,6 +189,7 @@
   function dn(cid) { return data(L.container(cid).dn); }
   function rightName(r) {
     if (r === 'full') return h('span', null, t('rightFull'));
+    if (r === 'nearly') return h('span', null, t('rightNearly'));
     if (r === 'reset') return data('Reset Password');
     return rich('writeAttr', { a: data(r) });
   }
@@ -323,7 +324,7 @@
     var table = RT({
       mode: 'first',
       title: rich('aclTitle', { u: data(f.user), c: dn(u.container) }),
-      columns: [{ key: 'who', label: t('colTrustee') }, { key: 'right', label: t('colRight') },
+      columns: [{ key: 'who', label: t('colTrustee') }, { key: 'right', label: t('colRight'), wrap: chk.rows.some(function (r) { return r.right === 'nearly'; }) },
         { key: 'ap', label: t('colApplies'), wrap: true }, { key: 'src', label: t('colSource'), wrap: true }],
       actionLabel: t('colType'),
       markLabel: data(L.TESTER),
@@ -401,7 +402,7 @@
     var out = [rich(e.action === 'unlock' ? 'capTryUnlock' : 'capTryReset', { t: data(L.TESTER), u: data(e.user), v: verdict })];
     if (e.ok) {
       var d = e.decider;
-      if (d.trustee === L.DA) out.push(rich('capOkDa', { da: data(L.DA), src: h('span', null, t(d.from === 'adminsdholder' ? 'srcSdh' : 'srcDefault')) }));
+      if (d.trustee === L.DA) out.push(rich('capOkDa', { da: data(L.DA), r: rightName(d.right), src: h('span', null, t(d.from === 'adminsdholder' ? 'srcSdh' : 'srcDefault')) }));
       else out.push(rich('capOkInh', { g: data(d.trustee), r: rightName(d.right), from: dn(d.from) }));
       if (d.inherited && s.da.indexOf(e.user) >= 0 && s.users[e.user].adminCount !== 1) out.push(rich('capOkEdge', { u: data(e.user), da: data(L.DA) }));
     } else {

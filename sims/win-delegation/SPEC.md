@@ -53,8 +53,9 @@ da: [user ids], helpdeskInDA, sdpropRun, log: [{ n, user, action, ok }], last }`
    covers it.
 5. **Protected accounts** [MS-APPC]: SDProp stamps `adminCount = 1` on members of protected groups (here: Domain
    Admins) and replaces their ACL with AdminSDHolder's, inheritance off. Reduced AdminSDHolder ACL in the sim:
-   `Domain Admins` full control, `Administrators` full control *(check: the real AdminSDHolder ACL has more rows
-   and Domain Admins' entry is "special" rather than full control; it includes Reset Password)*.
+   `Domain Admins` and `Administrators` with nearly all rights (`nearly`): no delete tree, and for Domain Admins no
+   delete either; control access rights are in, so Reset Password is (MS-ADTS, "AdminSDHolder Object", default
+   descriptor `(A;;CCDCLCSWRPWPLOCRRCWDWO;;;DA)`, `(A;;CCDCLCSWRPWPLOCRSDRCWDWO;;;BA)`; the real list has more rows).
 6. **Edge**: joining Domain Admins changes nothing on the ACL until SDProp runs; in between the inherited Helpdesk
    ACE still applies *(check)*.
 7. **Move**: moving a user changes its parent; its inherited ACEs are recomputed from the new ancestors, and the

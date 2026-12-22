@@ -19,7 +19,7 @@ expected results: `SPEC.md`.
   ends with that verdict. Clicking a user in the tree sets `target`. Each preset sets `target` to the user its
   story is about (narrow: eyardley; protected-admin: tbrennan-adm; others aashdown).
 - **Default ACL of a user** is reduced to one row, `Domain Admins` full control (explicit, the schema default), and
-  AdminSDHolder's copy to `Domain Admins` and `Administrators` full control. Enough for rule 8 and for showing that
+  AdminSDHolder's copy to `Domain Admins` and `Administrators` with nearly all rights. Enough for rule 8 and for showing that
   inheritance is gone; the real lists are longer (see *(check)*).
 - **SDProp is one step**, not a clock; the caption says "every 60 minutes on the PDC emulator".
 - **Token change on leaving Domain Admins** takes effect in the next step; the caption says "after signing in
@@ -63,8 +63,9 @@ expected results: `SPEC.md`.
 - The wizard's reset task contents (delegwiz.inf): Reset Password + read/write `pwdLastSet` on descendant user
   objects, and no `lockoutTime`. Supported by KB 296999 and several admin guides that grant `lockoutTime` separately
   for unlocking; the template file itself was not read.
-- AdminSDHolder's real ACL (more rows; Domain Admins' entry is a set of rights, not literally "full control", but it
-  includes Reset Password).
+- Settled: AdminSDHolder's entries for Domain Admins and Administrators are nearly all rights, not full control (no
+  delete tree; no delete for Domain Admins), and include Reset Password; the real list has more rows
+  (https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/9909ca0d-caf4-44b3-b089-b25aae13e601).
 - The user class's default security descriptor granting Domain Admins full control on every new user.
 - Rule 6: the inherited ACE still applies between joining Domain Admins and the next SDProp run.
 - Croatian terms: *delegation of control* — delegiranje ovlasti; *access control entry* — unos kontrole pristupa

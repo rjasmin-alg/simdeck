@@ -147,7 +147,7 @@ test('SDProp stamps only members of protected groups', () => {
 test('AdminSDHolder copy: Domain Admins and Administrators, both explicit', () => {
   const rows = logic.aclOf(at({}, 0), 'administrator');
   assert.deepEqual(rows.map((r) => [r.trustee, r.right, r.inherited, r.from]),
-    [['Domain Admins', 'full', false, 'adminsdholder'], ['Administrators', 'full', false, 'adminsdholder']]);
+    [['Domain Admins', 'nearly', false, 'adminsdholder'], ['Administrators', 'nearly', false, 'adminsdholder']]);
 });
 
 test('an OU ACE for the OU itself (appliesTo this) is not inherited by users', () => {
