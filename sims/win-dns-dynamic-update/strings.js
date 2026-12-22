@@ -153,7 +153,7 @@
         'integriranoj u AD to može biti svaki DC). Prvo šalje nepotpisano; ako je odbijeno (REFUSED), dogovara sigurnosni ' +
         'kontekst (TKEY, GSS-TSIG) računom računala i šalje isto ažuriranje potpisano.</p>' +
         '<p><b>Vlasnik zapisa.</b> Zapis u zoni integriranoj u AD ima [[access control list]]. Tko stvori novo ime, postaje ' +
-        'njegov vlasnik; postojeći zapis smije mijenjati samo vlasnik. Vlasnik je <i>SID</i> računa, ne ime: ' +
+        'njegov vlasnik; postojeći zapis smije mijenjati samo vlasnik (i administrator). Vlasnik je <i>SID</i> računa, ne ime: ' +
         'reinstalirano računalo s novim računom ima drugi SID, pa ne smije mijenjati svoj stari zapis, i ime vodi na ' +
         'staru adresu. Resetiran račun zadržava SID. Popravak: administrator obriše zastarjeli zapis, a sljedeća ' +
         'registracija stvori novi s novim vlasnikom. („Vlasnik” ovdje znači vlasnik u ACL-u, ne ime vlasnika zapisa.)</p>' +
@@ -301,7 +301,7 @@
         '(in an AD-integrated zone any DC). It sends unsigned first; if that is refused (REFUSED), it negotiates a ' +
         'security context (TKEY, GSS-TSIG) with its computer account and sends the same update signed.</p>' +
         '<p><b>The record\'s owner.</b> A record in an AD-integrated zone has an [[access control list]]. Whoever ' +
-        'creates a new name becomes its owner; an existing record may be changed by its owner only. The owner is the ' +
+        'creates a new name becomes its owner; an existing record may be changed by its owner only (and by an administrator). The owner is the ' +
         'account\'s <i>SID</i>, not its name: a rebuilt computer with a new account has another SID, so it may not change ' +
         'its old record, and the name leads to the old address. A reset account keeps its SID. The fix: an admin deletes ' +
         'the stale record, and the next registration creates a new one with the new owner.</p>' +
