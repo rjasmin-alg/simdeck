@@ -208,6 +208,14 @@
     };
   }
 
+  /** What the trace says about the write() of a state with a written file: 'now' it returned at once, 'after' it has
+      returned after returnedAt seconds, 'will' the writer is still throttled and it will, 'cut' the power went first. */
+  function returnOf(s) {
+    if (!(s.returnedAt > 0)) return 'now';
+    if (!s.throttled) return 'after';
+    return s.power ? 'cut' : 'will';
+  }
+
   /** The segments of the RAM bar, left to right. Sizes sum to total. */
   function segments(s) {
     return [
@@ -284,6 +292,7 @@
     thresholds: thresholds,
     expiryTick: expiryTick,
     writeback: writeback,
+    returnOf: returnOf,
     segments: segments,
     changed: changed,
     captionKey: captionKey,

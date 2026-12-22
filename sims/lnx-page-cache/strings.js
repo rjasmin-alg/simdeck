@@ -86,8 +86,11 @@
       evWrite: 'write() od {size} MiB → prljave stranice',
       evReturnedNow: 'write() se vratio odmah',
       evReturnedAt: 'write() se vratio nakon {s} s',
+      evWillReturn: 'write() će se vratiti tek nakon {s} s',
+      evNotReturned: 'write() se nije stigao vratiti',
       evBackground: 'prljavo iznad {mark} MiB: pozadinsko pisanje počinje odmah',
       evThrottle: 'prljavo + Writeback na {limit} MiB: proces usporen do {until} s',
+      evThrottleCut: 'prljavo + Writeback na {limit} MiB: proces usporen',
       evExpire: 'otkucaj u {tick} s: {size} MiB starih 30 s ide na disk',
       evSync: 'sync: {size} MiB na disk, vratio se nakon {took} s',
       evDrop: 'drop_caches: oslobođeno {size} MiB čiste predmemorije',
@@ -127,7 +130,7 @@
         'navrši 30 s točno na otkucaju ide na tom otkucaju. Dok ih disk piše, to je <em lang="en">writeback</em> ' +
         '(upisivanje na disk), a nakon toga su čiste.</li>' +
         '<li>Iznad <code>dirty_background_ratio</code> (10 % raspoloživog, 132 MiB) višak prljavog odmah ide na disk; ' +
-        'na <code>dirty_ratio</code> (20 %, 265 MiB) prljavo + <em>writeback</em> je puno i proces koji piše čeka disk.</li>' +
+        'na <code>dirty_ratio</code> (20 %, 265 MiB) prljavo + <em>writeback</em> je puno i proces koji piše čeka disk. Prava jezgra usporava ga postupno, već od sredine između tih dvaju pragova; ovdje je granica zid.</li>' +
         '<li><code>sync</code> zapiše sve što nije na disku i vrati se kad je disk to primio.</li>' +
         '<li><code>echo 1 &gt; /proc/sys/vm/drop_caches</code> oslobađa samo čistu predmemoriju; prljave stranice ostaju. ' +
         'Slobodno raste, raspoloživo ne.</li>' +
@@ -215,8 +218,11 @@
       evWrite: 'write() of {size} MiB → dirty pages',
       evReturnedNow: 'write() returned at once',
       evReturnedAt: 'write() returned after {s} s',
+      evWillReturn: 'write() will return only after {s} s',
+      evNotReturned: 'write() never got to return',
       evBackground: 'dirty above {mark} MiB: background writeback starts at once',
       evThrottle: 'dirty + Writeback at {limit} MiB: the writer is throttled until {until} s',
+      evThrottleCut: 'dirty + Writeback at {limit} MiB: the writer is throttled',
       evExpire: 'tick at {tick} s: {size} MiB 30 s old goes to the disk',
       evSync: 'sync: {size} MiB to the disk, returned after {took} s',
       evDrop: 'drop_caches: {size} MiB of clean cache freed',
@@ -254,7 +260,7 @@
         'exactly on a tick goes on that tick. While the disk writes them they are <b>writeback</b>, then clean.</li>' +
         '<li>Above <code>dirty_background_ratio</code> (10 % of available, 132 MiB) the excess dirty goes to the disk at ' +
         'once; at <code>dirty_ratio</code> (20 %, 265 MiB) dirty + writeback is full and the writing process waits for ' +
-        'the disk.</li>' +
+        'the disk. The real kernel slows it gradually, from midway between the two marks; here the limit is a wall.</li>' +
         '<li><code>sync</code> writes everything not on disk and returns once the disk has it.</li>' +
         '<li><code>echo 1 &gt; /proc/sys/vm/drop_caches</code> frees clean cache only; dirty pages stay. Free rises, ' +
         'available does not.</li>' +

@@ -29,8 +29,10 @@ trace are the page's own HTML (text at 1:1, no SVG).
   slab). `MemTotal` is left out (free -m shows the total) so the readouts and the trace fit at 1920×1080.
 - **Files `a.dat` and `b.dat`:** generic data, no tool names. Commands shown are the subject: `free -m`,
   `/proc/meminfo`, `sync`, `drop_caches`, `write()`.
-- **Dirty and writeback segments have a minimum width** (6.6rem) so their name, MiB and age clock stay readable for
-  small writes; the bar's scale bends a little there, the MiB are written in each segment.
+- **Every segment is at least as wide as its label** (`min-width: max-content`; dirty and writeback 6.6rem, for the age
+  clock), so no name or MiB is cut; the bar's scale bends a little there, the MiB are written in each segment.
+- **The trace's `write()` line** says "returned" only once it has (`returnOf`): while the writer is throttled it "will
+  return", and if the power goes first it never did.
 - **Trace:** one line per model event, two columns at 1920×1080; a re-read is folded into its read's line. The worst
   case (every toggle on, read 800, write 500 at 5 s) fits: checked by screenshot.
 - **Panel:** six presets in two columns, the ratios choice on one row, toggles in one column; fits at 1920×1080 in
@@ -61,18 +63,16 @@ trace are the page's own HTML (text at 1:1, no SVG).
 - sync(1), **checked**: "Synchronize cached writes to persistent storage".
 - `/usr/src/linux-headers-6.8.0-136/include/linux/writeback.h`, **checked**: `dirty_writeback_interval`,
   `dirty_expire_interval`, `global_dirty_limits(*pbackground, *pdirty)`.
+- Linux v6.8 and man pages, **read** 2026-12-22 (URLs in SPEC.md): `vm.rst` (the four knobs; `drop_caches` "will not free
+  any dirty objects"), `mm/page-writeback.c` (background mark on Dirty alone, limit on Dirty + Writeback, gradual
+  slowing from the midpoint), `fs/fs-writeback.c` (one dirtied time per inode), `proc.rst` and `mm/show_mem.c`
+  (`MemAvailable` counts the file LRU lists), write(2), fsync(2).
 - NLA `meta/toc.md` T42 (no chapter yet).
 - Numbers: an independent 1 ms time-stepping simulation (session scratchpad) agreed with the closed form on all 546
   write/seconds/ratios cases before the page was written; the presets' numbers are now in `sim.test.js`.
 
 ## Unchecked *(check)*
 
-- `Documentation/admin-guide/sysctl/vm.rst` (meaning of the four knobs; `drop_caches` "will not free any dirty
-  objects"): not on this machine.
-- `mm/page-writeback.c`: background writeback compared on Dirty alone, the throttle limit on Dirty + Writeback; one
-  dirtied time per inode (`fs/fs-writeback.c`). Source not on this machine.
-- write(2) NOTES and fsync(2): section 2 man pages are not installed here.
-- `Documentation/filesystems/proc.rst` `MemAvailable` (dirty file pages counted as available).
 - Croatian terms marked *check* in the task: *prljava stranica*, *upisivanje na disk*, *pisanje kroz međuspremnik*,
   *nit za pražnjenje*, *predmemorija stranica*.
 

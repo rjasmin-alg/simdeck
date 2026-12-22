@@ -91,7 +91,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-width: 0;
+  min-width: max-content; /* a narrow segment keeps room for its label (the MiB are written in it; the scale bends) */
   padding: 0 0.35rem;
   overflow: hidden;
   white-space: nowrap;
@@ -100,7 +100,7 @@
   color: var(--ink);
 }
 [data-sim="lnx-page-cache"] .pc-seg:last-child { border-right: 0; }
-/* b.dat's dirty and writeback parts keep room for their three lines (the MiB are written in them; the scale bends) */
+/* b.dat's dirty and writeback parts keep room for their three lines */
 [data-sim="lnx-page-cache"] .pc-seg[data-k="dirty"], [data-sim="lnx-page-cache"] .pc-seg[data-k="wb"] { line-height: 1.05; min-width: 6.6rem; }
 [data-sim="lnx-page-cache"] .pc-seg > * { align-self: flex-start; max-width: 100%; overflow: hidden; background: var(--bg); padding: 0 0.2rem; border-radius: 0.15rem; }
 [data-sim="lnx-page-cache"] .pc-seg[data-k="proc"] { background: color-mix(in srgb, var(--muted) 45%, var(--bg)); }
@@ -283,6 +283,7 @@
   [data-sim="lnx-page-cache"] .sd-stage { height: auto; container-type: inline-size; }
   [data-sim="lnx-page-cache"] .pc { height: auto; padding: 0.5rem; }
   [data-sim="lnx-page-cache"] .pc-barrow { grid-template-columns: minmax(0, 1fr); }
+  [data-sim="lnx-page-cache"] .pc-bar { overflow-x: auto; }
   [data-sim="lnx-page-cache"] .pc-mid { grid-template-columns: minmax(0, 1fr); }
   [data-sim="lnx-page-cache"] .pc-trace { overflow: visible; }
   [data-sim="lnx-page-cache"] .pc-events { columns: 1; }
@@ -434,14 +435,16 @@
 
   // ── what happened ──
 
-  function eventText(e) {
+  var RETURN_KEY = { now: 'evReturnedNow', after: 'evReturnedAt', will: 'evWillReturn', cut: 'evNotReturned' };
+
+  function eventText(e, st) {
     switch (e.kind) {
       case 'read': return [data('a.dat'), ': ', t('evRead', { size: e.size }), e.evicted ? ', ' + t('evEvicted', { n: e.evicted }) : '',
         e.again ? '; ' + t('evReread') : ''];
       case 'write': return [data('b.dat'), ': ', t('evWrite', { size: e.size }), e.evicted ? ', ' + t('evEvicted', { n: e.evicted }) : '', '; ',
-        e.returnedAt > 0 ? t('evReturnedAt', { s: sec(e.returnedAt) }) : t('evReturnedNow')];
+        t(RETURN_KEY[L.returnOf(st)], { s: sec(e.returnedAt) })];
       case 'background': return t('evBackground', { mark: e.mark });
-      case 'throttle': return t('evThrottle', { limit: e.limit, until: sec(e.until) });
+      case 'throttle': return t(L.returnOf(st) === 'cut' ? 'evThrottleCut' : 'evThrottle', { limit: e.limit, until: sec(e.until) });
       case 'expire': return t('evExpire', { tick: e.tick, size: e.size });
       case 'sync': return t('evSync', { size: e.size, took: sec(e.took) });
       case 'drop': return t('evDrop', { size: e.size }) + (e.kept ? ', ' + t('evDropKept', { kept: e.kept }) : '');
@@ -461,7 +464,7 @@
     return h('section', { class: 'pc-box pc-trace' },
       h('h3', null, t('trace')),
       st.events.length
-        ? h('ol', { class: 'pc-events' }, events(st).map(function (e) { return h('li', { dataset: { k: e.kind === 'power' && e.lost ? 'lost' : e.kind } }, eventText(e)); }))
+        ? h('ol', { class: 'pc-events' }, events(st).map(function (e) { return h('li', { dataset: { k: e.kind === 'power' && e.lost ? 'lost' : e.kind } }, eventText(e, st)); }))
         : h('p', { class: 'pc-empty' }, t('noEvents')));
   }
 

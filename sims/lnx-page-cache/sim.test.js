@@ -314,6 +314,16 @@ test('changed: marks the cells, lines, segments and counters that moved', () => 
   assert.deepEqual(logic.changed(null, at({})), { mem: [], info: [], seg: [], disk: [] });
 });
 
+test('the trace says "returned" only once write() has returned', () => {
+  const r = (over) => logic.returnOf(fromPreset('big-write', over));
+  assert.equal(fromPreset('big-write').returnedAt, 9.4);
+  assert.deepEqual([0, 5, 10, 60].map((seconds) => r({ seconds })), ['will', 'will', 'after', 'after']);
+  assert.equal(r({ seconds: 5, powerLoss: true }), 'cut', 'the power went before the writer was done');
+  assert.equal(r({ seconds: 5, sync: true }), 'after', 'sync waits for the writer (rule 6)');
+  assert.equal(r({ seconds: 5, sync: true, powerLoss: true }), 'after');
+  assert.equal(logic.returnOf(fromPreset('small-write')), 'now');
+});
+
 // ── generic checks every sim keeps ──
 
 test('state is JSON-safe for every preset and the defaults', () => {

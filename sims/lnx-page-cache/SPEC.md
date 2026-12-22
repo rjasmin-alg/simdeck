@@ -42,7 +42,8 @@ All sizes are MiB (integers at every page setting), all times seconds.
    under writeback; not the 159) = 1324; **used = total − available** = 417. Source: UL ch12 `free -h` listing
    (`1.7Gi 417Mi 598Mi 728Ki 885Mi 1.3Gi`); free(1) procps-ng 4.0.4, **checked** on this machine (used = total −
    available). Counting dirty pages as available follows the kernel's estimate, which adds the file LRU lists
-   (dirty file pages are on them) *(check: `Documentation/filesystems/proc.rst`, not on this machine)*;
+   (dirty file pages are on them) ("the size of the file LRU lists", https://raw.githubusercontent.com/torvalds/linux/v6.8/Documentation/filesystems/proc.rst
+   and `si_mem_available()` in `mm/show_mem.c`);
    proc_meminfo(5) `MemAvailable` "An estimate …", **checked**.
 2. **Reading a file that is not cached** reads it from the disk into the page cache: it takes free memory first, then
    evicts the oldest clean cache (the 726 MiB of earlier files). buff/cache grows by the file, free falls, **available
@@ -52,7 +53,8 @@ All sizes are MiB (integers at every page setting), all times seconds.
    written file never evicts `a.dat`, only earlier files (tested over the grid).
 3. **A buffered write** puts dirty pages in the cache (taken like a read: free first, then the oldest clean cache) and
    `write()` returns before the disk is touched, unless rule 5 throttles it. write(2) NOTES: a successful return
-   does not guarantee the data is on disk *(check: section 2 man pages are not installed here)*; proc_meminfo(5)
+   does not guarantee the data is on disk ("does not make any guarantee that data has been committed to disk",
+   https://man7.org/linux/man-pages/man2/write.2.html); proc_meminfo(5)
    `Dirty` "Memory which is waiting to get written back to the disk", **checked**.
 4. **Writeback by age.** Flusher threads wake every `dirty_writeback_centisecs` = 500 (5 s: seconds 0, 5, 10, …) and
    write the pages that have been dirty for at least `dirty_expire_centisecs` = 3000 (30 s). The age is the file's:
@@ -61,7 +63,8 @@ All sizes are MiB (integers at every page setting), all times seconds.
    `expiryTick(1)` = 35. Handed to the disk, the pages count as **Writeback** ("Memory which is actively being written
    back to the disk", proc_meminfo(5), **checked**) until the disk has them (25 MiB/s), then they are clean. Defaults
    500 and 3000 **checked** with `sysctl` on this machine; their meaning from `Documentation/admin-guide/sysctl/vm.rst`
-   *(check: not on this machine)*.
+   (https://docs.kernel.org/admin-guide/sysctl/vm.html); one `dirtied_when` per inode: `fs/fs-writeback.c`, v6.8
+   (https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/fs/fs-writeback.c?h=v6.8).
 5. **Two marks**, as a share of dirtyable memory (≈ available, 1324 here), rounded to MiB:
    `dirty_background_ratio` 10 % = **132**, `dirty_ratio` 20 % = **265** (5/10: 66 and 132; defaults 10 and 20
    **checked** with `sysctl`).
@@ -74,20 +77,22 @@ All sizes are MiB (integers at every page setting), all times seconds.
    - So while throttled, Dirty = 132 and Writeback = 133 (sum 265); once the writer is done the disk drains the
      Writeback, Dirty stays at the mark, and the rest waits for the expiry tick (rule 4).
    Which counter each mark compares (Dirty for the background mark, Dirty + Writeback for the limit) follows
-   `mm/page-writeback.c` as I remember it *(check: the source is not on this machine)*. Holding Dirty exactly at the
+   `mm/page-writeback.c`, v6.8 (https://raw.githubusercontent.com/torvalds/linux/v6.8/mm/page-writeback.c). Holding Dirty exactly at the
    mark is the model's simplification of a flusher that writes in chunks. The limit is a hard wall here, as the task
-   asks; since Linux 3.2 the kernel slows a writer gradually from the midpoint of the two marks (≈ 198 MiB) and holds
-   it near the limit *(check)*.
+   asks; the kernel slows a writer gradually from the midpoint of the two marks (≈ 198 MiB) and holds
+   it near the limit (`dirty_freerun_ceiling()` = (thresh + bg_thresh) / 2); the explanation says so.
 6. **`sync`** at second t writes everything not yet on disk (dirty, under writeback, and the rest a throttled writer
    still had to write) and returns when the disk has it: it takes (W − written) / 25 s. Afterwards Dirty 0, Writeback
    0, all of `b.dat` is clean cache. *Simplification:* a real `sync` started while the writer is still throttled
    writes only what the writer has handed to the kernel and may return before the writer is done; the model lets it
    wait for the writer too (as `write … && sync` would). The disk is busy at 25 MiB/s throughout, so the time
-   everything is on disk is the same either way. sync(1) "Synchronize cached writes to persistent storage", **checked**; fsync(2)
-   *(check: not installed)*.
+   everything is on disk is the same either way. sync(1) "Synchronize cached writes to persistent storage", **checked**; fsync(2):
+   "The call blocks until the device reports that the transfer has completed"
+   (https://man7.org/linux/man-pages/man2/fsync.2.html).
 7. **`drop_caches`** (`echo 1`) frees **clean** page cache only: the earlier files, `a.dat` and the clean part of
    `b.dat`. Dirty and Writeback pages stay, and so do the 159. **free rises by what was dropped, available does not
-   move** (it already counted that cache). `vm.rst` `drop_caches`: "will not free any dirty objects" *(check)*.
+   move** (it already counted that cache). `vm.rst` `drop_caches`: "will not free any dirty objects"
+   (https://docs.kernel.org/admin-guide/sysctl/vm.html).
 8. **Power loss:** whatever of `b.dat` is not on disk is lost: dirty pages, pages under writeback and, if the writer
    was still throttled, the part it never wrote. Clean cache loses nothing (the disk has it). Derived from rules 3–5.
    The readouts show the values at the moment the power went: second `seconds`, or after `sync` returned
