@@ -38,8 +38,8 @@ security groups need at least Windows 2000 native mode *(check)*); trusts to oth
 1. **Global (G).** Members: accounts and global groups **from the same domain**. Usable on ACLs in any domain of the
    forest (and trusting domains). Member of: universal groups and domain local groups of any domain of the forest,
    global groups of its own domain.
-2. **Domain local (DL).** Members: accounts and global groups from any domain (of the forest or trusted), universal
-   groups from any domain of the forest, domain local groups **of its own domain**. Usable on ACLs **only in its own
+2. **Domain local (DL).** Members: accounts, global and universal groups from any domain (of the forest or trusted;
+   Microsoft Learn, "Active Directory security groups", group scope table), domain local groups **of its own domain**. Usable on ACLs **only in its own
    domain**. Member of: **only** domain local groups of its own domain (and local groups on computers of its domain,
    not modelled).
 3. **Universal (U).** Members: accounts, global and universal groups from any domain of the forest. Usable on ACLs in

@@ -126,7 +126,7 @@
         '<li><em lang="en">Global group</em> (globalna grupa): članovi samo računi i globalne grupe iz <b>svoje</b> domene; ' +
         'koristi se na ACL-u u bilo kojoj domeni šume; članica univerzalnih i lokalnih grupa domene bilo gdje u šumi te globalnih grupa svoje domene.</li>' +
         '<li><em lang="en">Domain local group</em> (lokalna grupa domene): članovi računi, globalne i univerzalne grupe iz ' +
-        'bilo koje domene šume te lokalne grupe domene iz svoje domene; koristi se na ACL-u <b>samo u svojoj</b> domeni; članica samo lokalnih grupa domene iz svoje domene.</li>' +
+        'bilo koje domene šume ili domene kojoj se vjeruje te lokalne grupe domene iz svoje domene; koristi se na ACL-u <b>samo u svojoj</b> domeni; članica samo lokalnih grupa domene iz svoje domene.</li>' +
         '<li><em lang="en">Universal group</em> (univerzalna grupa): članovi računi, globalne i univerzalne grupe iz cijele ' +
         'šume; koristi se bilo gdje u šumi; članica univerzalnih i lokalnih grupa domene; njezino članstvo čuva <em lang="en">global catalog</em> (globalni katalog).</li>' +
         '</ul>' +
@@ -247,7 +247,7 @@
         '<ul>' +
         '<li><b>Global group</b>: members are accounts and global groups of <b>its own</b> domain only; usable on ACLs in ' +
         'any domain of the forest; a member of universal and domain local groups anywhere in the forest and of global groups of its own domain.</li>' +
-        '<li><b>Domain local group</b>: members are accounts, global and universal groups from any domain of the forest, and domain local ' +
+        '<li><b>Domain local group</b>: members are accounts, global and universal groups from any domain of the forest or a trusted domain, and domain local ' +
         'groups of its own domain; usable on ACLs <b>only in its own</b> domain; a member only of domain local groups of its own domain.</li>' +
         '<li><b>Universal group</b>: members are accounts, global and universal groups from the whole forest; usable ' +
         'anywhere in the forest; a member of universal and domain local groups; its membership is kept in the global catalog.</li>' +
