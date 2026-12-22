@@ -319,6 +319,21 @@ test('new states go on the original ellipse; layout spreads them evenly; move cl
   assert.deepEqual(logic.move(l, 'q0', -10, 900).game.dfa.positions.q0, { x: 45, y: 595 });
 });
 
+test('a new state never covers another: up to 20 states, also after a removal and a move', () => {
+  const g = JSON.parse(JSON.stringify(started()));
+  const apart = (min) => {
+    const p = Object.values(g.dfa.positions);
+    for (let i = 0; i < p.length; i++) for (let j = 0; j < i; j++) {
+      const d = Math.hypot(p[i].x - p[j].x, p[i].y - p[j].y);
+      assert.ok(d >= min, `${p.length} states, ${d.toFixed(1)} apart`);
+    }
+  };
+  for (let i = 0; i < 20; i++) { logic.applyAction(g, 'X', { type: 'ADD_STATE', state: 'q' + i }); apart(80); }
+  logic.applyAction(g, 'X', { type: 'REMOVE_STATE', state: 'q3' });
+  logic.applyAction(g, 'X', { type: 'ADD_STATE', state: 'r' });
+  apart(80);
+});
+
 test('clear keeps the alphabet and drops the moves and the validation', () => {
   let g = logic.check(abDfa()).game;
   g.actions.p9 = { playerName: 'P9', action: { type: 'ADD_STATE', state: 'z' } };

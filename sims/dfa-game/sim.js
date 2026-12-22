@@ -203,10 +203,27 @@
     if (!has(dfa.states, name)) {
       dfa.states.push(name);
       dfa.delta[name] = dfa.delta[name] || {};
-      var n = dfa.states.length;
-      var angle = -Math.PI / 2 + (n - 1) * Math.PI * 2 / Math.max(6, n);
-      dfa.positions[name] = { x: round2(450 + Math.cos(angle) * 285), y: round2(320 + Math.sin(angle) * 230) };
+      dfa.positions[name] = freeSpot(dfa.positions, dfa.states.length - 1);
     }
+  }
+
+  /** A place for the i-th state (from 0) that covers no other: six on the outer ring, six on an inner one between
+      them, then the emptiest point of the drawing. */
+  function freeSpot(positions, i) {
+    var taken = Object.keys(positions).map(function (k) { return positions[k]; });
+    function room(p) { return taken.reduce(function (m, q) { return Math.min(m, Math.hypot(p.x - q.x, p.y - q.y)); }, Infinity); }
+    for (var k = 0; k < 12; k++) {
+      var slot = (i + k) % 12, inner = slot >= 6;
+      var angle = -Math.PI / 2 + (slot + (inner ? 0.5 : 0)) * Math.PI / 3;
+      var p = { x: round2(450 + Math.cos(angle) * (inner ? 150 : 285)), y: round2(320 + Math.sin(angle) * (inner ? 115 : 230)) };
+      if (room(p) >= 90) return p;
+    }
+    var best = null;
+    for (var y = 60; y <= H - 60; y += 20) for (var x = 60; x <= W - 60; x += 20) {
+      var c = { x: x, y: y };
+      if (!best || room(c) > room(best)) best = c;
+    }
+    return best;
   }
 
   function round2(x) { return Math.round(x * 100) / 100; }
