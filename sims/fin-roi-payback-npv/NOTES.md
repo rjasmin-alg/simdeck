@@ -39,6 +39,9 @@ New explorer (task `docs/tasks/w3/fin-roi-payback-npv.md`, catalogue `fin-roi-pa
   ×10). Each bar is a `role="slider"` with its value text.
 - **Changed mark:** the "picks" cell of a yardstick whose pick changed is highlighted (preset 2 after preset 1 marks
   only NPV, which is the lesson).
+- **Chart labels keep off the lines.** The payback labels have two rows of their own above the bars (A, then B), and the
+  directions (inflow ↑, outflow ↓) stand in the chart title. On the NPV curves the lower IRR is labelled below-left, the
+  higher one above-right; the crossing above-right when it is above zero, below-left when below.
 - **"Illustrative" note:** once, in the stage footer.
 - **Number formats** as in `fin-npv-discounting`: Croatian 16 306 € / 14,6 % / 1,5 god., English €16,306 / 14.6% /
   1.5 yrs; minus is U+2212.
@@ -65,6 +68,8 @@ New explorer (task `docs/tasks/w3/fin-roi-payback-npv.md`, catalogue `fin-roi-pa
 - Descartes' rule of signs for the number of IRRs: any algebra text; also mentioned in the same chapter's discussion of
   multiple rates of return.
 - Discounting: copied model, sources in `sims/fin-npv-discounting/NOTES.md`.
+- Payback with a fraction of a year, and ignoring what comes after it: OpenStax, *Principles of Finance* 2e, §16.1,
+  https://openstax.org/books/principles-finance-2e/pages/16-1-payback-period-method. Some texts count whole years.
 - Presets: made-up but plausible amounts; numbers checked with exact fractions (the script at the end of `SPEC.md`)
   before coding, then by the preset test.
 - No local course material exists for FIN (the task says so).
@@ -74,8 +79,6 @@ New explorer (task `docs/tasks/w3/fin-roi-payback-npv.md`, catalogue `fin-roi-pa
 - **Simple ROI definition:** the business-case form used here (net cash gain over the amount invested, whole horizon,
   not annualised) is common practice, but textbooks mostly treat the *accounting* (book) rate of return, which uses
   average profit after depreciation over average book value. The page says "ROI here is…" to make the choice explicit
-  *(check)*.
-- **Payback interpolation within the year** is a common convention, not universal; some texts count whole years
   *(check)*.
 - Croatian terms below, in particular "stopa presjeka" for the crossover rate, "ISP" as the abbreviation of interna
   stopa povrata, and "god." as the short form for years *(check)*.

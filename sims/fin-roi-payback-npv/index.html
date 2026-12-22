@@ -120,7 +120,7 @@
   gap: 0.8rem;
 }
 [data-sim="fin-roi-payback-npv"] .rp-panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-[data-sim="fin-roi-payback-npv"] .rp-title { flex: none; margin: 0 0 0.2rem; font-size: var(--fs-sm); font-weight: 700; color: var(--muted); }
+[data-sim="fin-roi-payback-npv"] .rp-title { flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin: 0 0 0.2rem; font-size: var(--fs-sm); font-weight: 700; color: var(--muted); }
 [data-sim="fin-roi-payback-npv"] .rp-scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 
 [data-sim="fin-roi-payback-npv"] .rp-chart {
@@ -129,7 +129,7 @@
   display: grid;
   grid-template-columns: 6.4rem repeat(var(--cols), minmax(0, 1fr));
   grid-template-rows: minmax(5rem, 1fr) auto;
-  padding-top: 0.7rem;
+  padding-top: 3.2rem; /* two rows for the payback labels, above the bars */
 }
 [data-sim="fin-roi-payback-npv"] .rp-axis { position: relative; grid-column: 1; grid-row: 1; }
 [data-sim="fin-roi-payback-npv"] .rp-tick {
@@ -144,7 +144,6 @@
 [data-sim="fin-roi-payback-npv"] .rp-grid { position: relative; grid-column: 2 / -1; grid-row: 1; border-left: var(--line-w) solid var(--line); }
 [data-sim="fin-roi-payback-npv"] .rp-gl { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--line); opacity: 0.6; }
 [data-sim="fin-roi-payback-npv"] .rp-zero { position: absolute; left: 0; right: 0; border-top: 0.2rem solid var(--ink); }
-[data-sim="fin-roi-payback-npv"] .rp-dir { position: absolute; right: 0.3rem; font-size: var(--fs-sm); color: var(--muted); font-weight: 700; }
 
 [data-sim="fin-roi-payback-npv"] .rp-year { position: relative; grid-row: 1; z-index: 1; display: flex; gap: 0.15rem; padding: 0 0.2rem; }
 [data-sim="fin-roi-payback-npv"] .rp-col {
@@ -179,12 +178,15 @@
 
 /* payback markers over the flows */
 [data-sim="fin-roi-payback-npv"] .rp-pbs { position: relative; grid-column: 2 / -1; grid-row: 1; z-index: 2; pointer-events: none; }
-[data-sim="fin-roi-payback-npv"] .rp-pb { position: absolute; top: 0; bottom: 0; border-left: 0.2rem dashed var(--sw); }
+[data-sim="fin-roi-payback-npv"] .rp-pb { position: absolute; top: -3.1rem; bottom: 0; border-left: 0.2rem dashed var(--sw); }
 [data-sim="fin-roi-payback-npv"] .rp-pb[data-c="1"] { border-left-style: solid; }
+[data-sim="fin-roi-payback-npv"] .rp-pb[data-c="2"] { top: -1.55rem; } /* starts at its own label, under A's */
 [data-sim="fin-roi-payback-npv"] .rp-pb-label {
   position: absolute;
+  top: 0;
   left: 0;
   transform: translateX(-50%);
+  line-height: 1.2;
   padding: 0 0.3rem;
   border: 0.15rem solid var(--sw);
   border-radius: var(--radius-sm);
@@ -244,7 +246,6 @@
 [data-sim="fin-roi-payback-npv"] .rp-mark[data-k="swap"] { transform: translate(-50%, -50%); border-radius: 50%; width: 1.3rem; height: 1.3rem; background: transparent; border-width: 0.22rem; }
 [data-sim="fin-roi-payback-npv"] .rp-mlabel {
   position: absolute;
-  transform: translateX(-50%);
   padding: 0 0.25rem;
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--bg) 85%, transparent);
@@ -252,8 +253,8 @@
   font-weight: 700;
   white-space: nowrap;
 }
-[data-sim="fin-roi-payback-npv"] .rp-mlabel[data-edge="start"] { transform: none; }
-[data-sim="fin-roi-payback-npv"] .rp-mlabel[data-edge="end"] { transform: translateX(-100%); }
+[data-sim="fin-roi-payback-npv"] .rp-mlabel[data-edge="start"] { transform: none; margin-left: 0.3rem; }
+[data-sim="fin-roi-payback-npv"] .rp-mlabel[data-edge="end"] { transform: translateX(-100%); margin-left: -0.3rem; }
 
 [data-sim="fin-roi-payback-npv"] .rp-foot { flex: none; margin: 0; font-size: var(--fs-sm); color: var(--muted); }
 [data-sim="fin-roi-payback-npv"] .sd-ctl[hidden] { display: none; }
@@ -277,9 +278,10 @@
   [data-sim="fin-roi-payback-npv"] .rp-chart {
     grid-template-columns: 5.2rem repeat(var(--cols), minmax(4.4rem, 1fr));
     grid-template-rows: 14rem auto;
-    padding-top: 1.8rem;
+    padding-top: 3.2rem;
   }
-  [data-sim="fin-roi-payback-npv"] .rp-prof { grid-template-columns: 5.2rem minmax(0, 1fr); grid-template-rows: 14rem 1.6rem; }
+  [data-sim="fin-roi-payback-npv"] .rp-prof { grid-template-columns: 5.2rem minmax(0, 1fr); grid-template-rows: 17rem 1.6rem; }
+  [data-sim="fin-roi-payback-npv"] .rp-mlabel[data-k="swap"][data-edge="start"] { --lift: 1rem; } /* clear of an IRR label close by */
 }
 </style>
 </head>
@@ -348,7 +350,7 @@
     return (r < 0 ? '−' : '') + s;
   }
   function group(n) {
-    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? ' ' : ',');
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? '\u00a0' : ',');
   }
   /** Euros, rounded to the euro; plus adds "+" to positive amounts. */
   function money(x, plus) {
@@ -506,9 +508,7 @@
     var cells = [
       h('div', { class: 'rp-axis' }, tk.ticks),
       h('div', { class: 'rp-grid' }, tk.lines,
-        h('div', { class: 'rp-zero', style: { top: y(0) } }),
-        h('span', { class: 'rp-dir', style: { top: '0.1rem' } }, t('inflow')),
-        h('span', { class: 'rp-dir', style: { bottom: '0.1rem' } }, t('outflow')))
+        h('div', { class: 'rp-zero', style: { top: y(0) } }))
     ];
     for (var k = 0; k < n; k++) {
       cells.push(h('div', { class: 'rp-year', style: { gridColumn: String(k + 2) } }, ['a', 'b'].map(function (x) {
@@ -530,16 +530,16 @@
     }
     // payback points: between the centres of the years, as the cumulative flow is interpolated (SPEC.md rule 5)
     var marks = [];
-    ['a', 'b'].forEach(function (x, i) {
+    ['a', 'b'].forEach(function (x) {
       var pb = s[WHO[x]].payback;
       if (pb.kind !== 'at') return;
       var left = (100 * (pb.years + 0.5) / n) + '%';
       marks.push(h('div', { class: 'rp-pb', dataset: { c: COLOUR[x] }, style: { left: left } },
-        h('span', { class: 'rp-pb-label', translate: 'no', style: { top: i ? '1.7rem' : '0.1rem' } }, '▼ ' + WHO[x] + ' ' + paybackText(pb))));
+        h('span', { class: 'rp-pb-label', translate: 'no' }, '▼ ' + WHO[x] + ' ' + paybackText(pb))));
     });
     cells.push(h('div', { class: 'rp-pbs' }, marks));
     return h('div', { class: 'rp-panel' },
-      h('p', { class: 'rp-title' }, t('flowsTitle')),
+      h('p', { class: 'rp-title' }, h('span', null, t('flowsTitle')), h('span', null, t('inflow') + ' · ' + t('outflow'))),
       h('div', { class: 'rp-scroll' }, h('div', { class: 'rp-chart', style: { '--cols': String(n) } }, cells)));
   }
 
@@ -566,27 +566,31 @@
       pl.setAttribute('points', pts.map(function (q) { return (1000 * q.rate / max).toFixed(1) + ',' + yNum(q[k]).toFixed(1); }).join(' '));
       svg.appendChild(pl);
     });
-    var edge = function (pct) { return pct < 4 ? 'start' : pct > max - 4 ? 'end' : null; };
-    var labelAt = function (pct, top, text, extra, side) {
-      var e = edge(pct) || side;
-      return h('span', Object.assign({ class: 'rp-mlabel', translate: 'no', style: { left: x(pct), top: top } }, e ? { dataset: { edge: e } } : {}, extra || {}), text);
-    };
     var marks = [];
-    // each IRR in range: a diamond on the zero line, A's label above it, B's below
+    // Labels keep off the curves: where a curve falls, below-left and above-right of a point on it are free. So of the
+    // two projects' IRRs the lower one is labelled below-left, the higher one above-right.
+    // Near an edge a label moves in, so it stays inside the plot (5.6rem is about its width).
+    var beside = function (pct, v, below, text, k) {
+      return h('span', { class: 'rp-mlabel', translate: 'no', dataset: { edge: below ? 'end' : 'start', k: k }, style: {
+        left: below ? 'max(' + x(pct) + ', 5.6rem)' : 'min(' + x(pct) + ', calc(100% - 5.6rem))',
+        top: below ? 'calc(' + y(v) + ' + 0.75rem)' : 'max(0rem, calc(' + y(v) + ' - 2.1rem - var(--lift, 0rem)))'
+      } }, text);
+    };
+    // each IRR in range: a diamond on the zero line
     ['a', 'b'].forEach(function (k, i) {
       s[WHO[k]].irr.rates.forEach(function (r) {
         var pc = r * 100;
         if (pc < -1e-9 || pc > max + 1e-9) return;
         marks.push(h('span', { class: 'rp-mark', dataset: { c: COLOUR[k], k: 'irr' }, style: { left: x(pc), top: y(0) } }));
-        // B's label ends at its marker, so it keeps clear of a crossing to its right
-        marks.push(labelAt(pc, 'calc(' + y(0) + (i ? ' + 0.7rem)' : ' - 2.3rem)'), t('irrMark', { who: WHO[k] }) + ' ' + pct1(r), null, i ? 'end' : null));
+        var other = D.npv(s[i ? 'A' : 'B'].flows, r);   // still above zero here: the other project's IRR is higher
+        marks.push(beside(pc, 0, D.sign(other) > 0 || (D.sign(other) === 0 && i === 1), t('irrMark', { who: WHO[k] }) + ' ' + pct1(r), 'irr'));
       });
     });
-    // each crossing: a ring where the curves meet, labelled above
+    // each crossing: a ring where the curves meet; above zero both IRRs are to its right, below zero to its left
     s.swaps.forEach(function (r) {
       var pc = r * 100, v = D.npv(s.A.flows, r);
       marks.push(h('span', { class: 'rp-mark', dataset: { k: 'swap' }, style: { left: x(pc), top: y(v) } }));
-      marks.push(labelAt(pc, 'calc(' + y(v) + ' - 2.5rem)', t('swapMark') + ' ' + pctCross(r)));
+      marks.push(beside(pc, v, v < 0, t('swapMark') + ' ' + pctCross(r), 'swap'));
     });
     var xt = [];
     for (var v = 0; v <= max; v += 5) {
