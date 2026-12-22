@@ -66,6 +66,16 @@ the home page and course files can name `topologydrafter#dmz`.
 - **Fixed in the copy:** `.present-bar` ignored `hidden` (its `display: flex` won), so the step bar showed, faded,
   outside presentation mode; a note's size was ignored (the canvas CSS `font-size` beat the SVG
   attribute), so the samples' 24 px headings drew at 14 px. Now inline `style`.
+- **Samples corrected (2026-12-22):** two-sites: the branch file server is a Windows server, FS02 (DFS Replication needs
+  "a supported version of Windows Server",
+  https://learn.microsoft.com/en-us/windows-server/storage/dfs-replication/install-dfs-replication), and the notes on the
+  RODC say that it caches only the passwords its policy allows, by default none ("No offline access for anyone; WAN
+  required for logon",
+  https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc730883(v=ws.10)).
+  campus: every access switch has an uplink to both distribution switches, drawn as straight cables (a link may carry its
+  own `routing`). dmz: the heading says two firewalls, the workstations hang on an access link, the zones do not overlap.
+- **Text sizes in presentation mode:** sublabels 13, badges 11, link labels 12 (editor: 11, 9, 10.5; `TEXT` in
+  `js/geom.js`), and the samples' notes 16–17. Larger sublabels would run into each other in two-sites.
 - **Added:** presenter clicker keys in presentation mode (PageDown / PageUp, Home / End, next to ← → and Space), and no
   transition under `?motion=reduce` or the OS setting.
 
@@ -91,7 +101,7 @@ as was `tokens`; both dropped (COMMON.md §12).
   tijelo za izdavanje certifikata, višefaktorska autentikacija, trunk (kept in English, as the book does).
 - Not from the books, my choice *(check)*: kontroler domene (samo za čitanje), jezgreni / pristupni preklopnik, prespojni
   panel, skokovito računalo (bastion), sabirnik zapisa, grozd kontejnera, pogon kontejnera, knjižnica traka, poslužiteljski
-  ormar, perimetar s tri kraka, Privuci (snap).
+  ormar, Privuci (snap).
 
 ## Term pairs (not in kit/glossary.js; the page uses no `[[terms]]`, it has no kit)
 
@@ -118,7 +128,7 @@ None. (`docs/tasks/OPEN.md` items are in the report: the task scope allows only 
 - Export (PNG, SVG, clipboard) and Save / Open were not exercised in a browser here; the smoke test checks the SVG
   builder. Exported file names lose diacritics (`sjediste-…`).
 - Long Croatian labels wrap to two lines on some boxes (Jezgreni preklopnik, Perimetarski vatrozid): the cable runs
-  through the second line, and in dmz the "unutarnji krak" link label sits on the badges, as "inside leg" does in English.
+  through the second line.
   The smoke test's overlap rules still pass in hr.
 - Phone (375×812): no sideways scroll, but the editor is unusable there; a sample link in presentation mode shows the
   whole diagram, small.

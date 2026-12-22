@@ -1052,8 +1052,16 @@ function textWidth(text, font) {
 }
 
 const FONT_LABEL = '600 13px system-ui, -apple-system, "Segoe UI", sans-serif';
-const FONT_SUB = '11px system-ui, -apple-system, "Segoe UI", sans-serif';
-const FONT_CHIP = '700 9px system-ui, -apple-system, "Segoe UI", sans-serif';
+const FAMILY = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+
+// simdeck copy: sublabels, badges and link labels draw larger in presentation mode, where a whole room reads them.
+const TEXT = {
+  edit: { sub: 11, chip: 9, chipH: 14, chipRow: NODE_W, link: 10.5 },
+  present: { sub: 13, chip: 11, chipH: 16, chipRow: 144, link: 12 },
+};
+let sizes = TEXT.edit;
+function setTextSizes(present) { sizes = present ? TEXT.present : TEXT.edit; }
+const textSizes = () => sizes;
 
 function wrapText(text, font, maxWidth, maxLines = 2) {
   const words = String(text || '').split(/\s+/).filter(Boolean);
@@ -1085,7 +1093,6 @@ function wrapText(text, font, maxWidth, maxLines = 2) {
 }
 
 // ------------------------------------------------------------ node layout ---
-const CHIP_H = 14;
 const CHIP_GAP = 3;
 const CHIP_PAD = 5;
 
@@ -1103,8 +1110,8 @@ function layoutNode(node, services) {
 
   let sub = null;
   if (node.sublabel) {
-    sub = { text: node.sublabel, y: cursor + 11 };
-    cursor += 13;
+    sub = { text: node.sublabel, y: cursor + sizes.sub };
+    cursor += sizes.sub + 2;
   }
 
   const chipRows = [];
@@ -1114,8 +1121,8 @@ function layoutNode(node, services) {
     let rowW = 0;
     for (const id of ids) {
       const svc = services[id];
-      const w = Math.ceil(textWidth(svc.short, FONT_CHIP)) + CHIP_PAD * 2;
-      if (row.length && rowW + CHIP_GAP + w > NODE_W) {
+      const w = Math.ceil(textWidth(svc.short, `700 ${sizes.chip}px ${FAMILY}`)) + CHIP_PAD * 2;
+      if (row.length && rowW + CHIP_GAP + w > sizes.chipRow) {
         chipRows.push({ chips: row, width: rowW });
         row = [];
         rowW = 0;
@@ -1133,7 +1140,7 @@ function layoutNode(node, services) {
         chip.x = x;
         x += chip.w + CHIP_GAP;
       }
-      cursor += CHIP_H + CHIP_GAP;
+      cursor += sizes.chipH + CHIP_GAP;
     }
     cursor -= CHIP_GAP;
   }
@@ -1148,8 +1155,6 @@ function layoutNode(node, services) {
     box: { x: node.x - NODE_W / 2, y: top, w: NODE_W, h: bottom - top },
   };
 }
-
-const FONTS = { label: FONT_LABEL, sub: FONT_SUB, chip: FONT_CHIP };
 
 // ---------------------------------------------------------- link routing ----
 
@@ -1308,7 +1313,7 @@ function normalizeRect(x1, y1, x2, y2) {
   };
 }
 
-return { TILE, NODE_W, HALF, LINK_PAD, textWidth, wrapText, layoutNode, FONTS, edgePoint, sidePoint, routeLink, distanceToPolyline, rectsIntersect, pointInRect, normalizeRect };
+return { TILE, NODE_W, HALF, LINK_PAD, textWidth, setTextSizes, textSizes, wrapText, layoutNode, edgePoint, sidePoint, routeLink, distanceToPolyline, rectsIntersect, pointInRect, normalizeRect };
 })();
 
 __mods["render"] = (function () {
@@ -1321,7 +1326,7 @@ __mods["render"] = (function () {
 const { state, on } = __mods["state"];
 const { SERVICES, LINK_KINDS, ZONE_COLORS, deviceOrDefault } = __mods["catalog"];
 const { iconFor } = __mods["icons"];
-const { layoutNode, routeLink, TILE, HALF, NODE_W } = __mods["geom"];
+const { layoutNode, routeLink, textSizes, TILE, HALF, NODE_W } = __mods["geom"];
 
 const CANVAS_CSS = `
 .td-canvas { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -1541,17 +1546,17 @@ function paintLink(link) {
   const a = state.doc.nodes.find((n) => n.id === link.from);
   const b = state.doc.nodes.find((n) => n.id === link.to);
   const kind = LINK_KINDS[link.kind] || LINK_KINDS.lan;
-  const route = routeLink(a, b, { routing: state.routing, offset: link.offset || 0 });
+  const route = routeLink(a, b, { routing: link.routing || state.routing, offset: link.offset || 0 });
   const sel = state.selection.has(link.id);
   const dash = kind.dash ? ` stroke-dasharray="${kind.dash}"` : '';
   const marker = link.directed ? ` marker-end="url(#td-arrow-${kind.id})"` : '';
 
   let labels = '';
   if (link.label) {
-    const w = link.label.length * 6.2 + 10;
+    const w = link.label.length * 0.59 * textSizes().link + 10;
     labels += `<rect class="link-label-bg" x="${r1(route.mid.x - w / 2)}"
       y="${r1(route.mid.y - 8)}" width="${r1(w)}" height="16"/>
-      <text class="link-label" x="${r1(route.mid.x)}" y="${r1(route.mid.y + 1)}">${esc(link.label)}</text>`;
+      <text class="link-label" style="font-size:${textSizes().link}px" x="${r1(route.mid.x)}" y="${r1(route.mid.y + 1)}">${esc(link.label)}</text>`;
   }
   labels += endLabel(link.fromLabel, route.start, a);
   labels += endLabel(link.toLabel, route.end, b);
@@ -1594,12 +1599,12 @@ function paintNode(node) {
   const labels = L.labelLines.map((l) =>
     `<text class="node-label" x="${r1(node.x)}" y="${r1(l.y)}">${esc(l.text)}</text>`).join('');
   const sub = L.sub
-    ? `<text class="node-sub" x="${r1(node.x)}" y="${r1(L.sub.y)}">${esc(L.sub.text)}</text>` : '';
+    ? `<text class="node-sub" style="font-size:${textSizes().sub}px" x="${r1(node.x)}" y="${r1(L.sub.y)}">${esc(L.sub.text)}</text>` : '';
 
   const chips = L.chipRows.flatMap((row) => row.chips.map((c) => `
     <g class="chip-g" data-service="${c.id}"><title>${esc(c.label)}</title>
-      <rect class="chip" x="${r1(c.x)}" y="${r1(row.y)}" width="${r1(c.w)}" height="14" fill="${c.color}"/>
-      <text class="chip-text" x="${r1(c.x + c.w / 2)}" y="${r1(row.y + 7.5)}">${esc(c.short)}</text>
+      <rect class="chip" x="${r1(c.x)}" y="${r1(row.y)}" width="${r1(c.w)}" height="${textSizes().chipH}" fill="${c.color}"/>
+      <text class="chip-text" style="font-size:${textSizes().chip}px" x="${r1(c.x + c.w / 2)}" y="${r1(row.y + textSizes().chipH / 2 + 0.5)}">${esc(c.short)}</text>
     </g>`)).join('');
 
   return `<g class="node${sel ? ' selected' : ''}${dimClass(node.id)}" data-id="${node.id}"
@@ -1759,7 +1764,7 @@ function linkAt(x, y) {
     const a = state.doc.nodes.find((n) => n.id === l.from);
     const b = state.doc.nodes.find((n) => n.id === l.to);
     if (!a || !b) continue;
-    const route = routeLink(a, b, { routing: state.routing, offset: l.offset || 0 });
+    const route = routeLink(a, b, { routing: l.routing || state.routing, offset: l.offset || 0 });
     if (distanceToPolyline(route.points, x, y) <= tol) return l;
   }
   return null;
@@ -3018,10 +3023,10 @@ function build(title, fn) {
 // ---------------------------------------------------------------------------
 const twoSites = () => build(t('s.twoSites.label'), (d) => {
   d.note(40, 90, t('s.twoSites.heading'), 24, '#0f172a');
-  d.note(40, 120, t('s.twoSites.lead'), 13, '#64748b');
+  d.note(40, 120, t('s.twoSites.lead'), 16, '#64748b');
 
-  d.zone(40, 170, 680, 500, t('s.twoSites.hq'), 'blue');
-  d.zone(1080, 170, 600, 500, t('s.twoSites.branch'), 'green');
+  d.zone(40, 170, 680, 516, t('s.twoSites.hq'), 'blue');
+  d.zone(1080, 170, 600, 516, t('s.twoSites.branch'), 'green');
 
   d.node('inet', 'internet', 900, 190, t('dev.internet'), t('s.twoSites.untrusted'));
 
@@ -3034,7 +3039,7 @@ const twoSites = () => build(t('s.twoSites.label'), (d) => {
   d.node('acc', 'switch-l2', 620, 390, t('s.twoSites.access'), '');
   d.node('pcs', 'pc', 620, 560, t('s.twoSites.pcs'), t('s.twoSites.pcsSub'));
 
-  d.link('fw', 'core', 'fiber', { fromLabel: 'LAN', toLabel: 'Te1/0/1' });
+  d.link('fw', 'core', 'fiber', { toLabel: 'Te1/0/1' });
   d.link('core', 'acc', 'trunk', { label: '802.1Q' });
   d.link('core', 'dc');
   d.link('core', 'fs');
@@ -3045,12 +3050,13 @@ const twoSites = () => build(t('s.twoSites.label'), (d) => {
   d.node('bfw', 'fw-oss', 1370, 250, t('s.twoSites.branchFw'), '198.51.100.7');
   d.node('bsw', 'switch-l2', 1370, 390, t('s.twoSites.branchSw'), '');
   d.node('rodc', 'rodc', 1200, 560, 'RODC01', t('s.twoSites.rodcSub'));
-  d.node('nas', 'nas', 1370, 560, 'NAS01', t('s.twoSites.nasSub'));
+  // a Windows file server: DFS Replication is a Windows Server role, a NAS appliance cannot be a member
+  d.node('fs2', 'file-server-w', 1370, 560, 'FS02', t('s.twoSites.fs2Sub'));
   d.node('bpc', 'pc', 1540, 560, t('s.twoSites.branchPcs'), t('s.twoSites.branchPcsSub'));
 
   d.link('bfw', 'bsw');
   d.link('bsw', 'rodc');
-  d.link('bsw', 'nas');
+  d.link('bsw', 'fs2');
   d.link('bsw', 'bpc');
 
   // --- between the sites ---
@@ -3058,14 +3064,14 @@ const twoSites = () => build(t('s.twoSites.label'), (d) => {
   d.link('inet', 'bfw', 'wan', { label: '200/50 Mb' });
   d.link('fw', 'bfw', 'vpn', { label: t('s.twoSites.tunnel'), offset: 24 });
 
-  d.note(760, 700,
-    t('s.twoSites.talk'), 13, '#475569');
+  d.note(760, 722,
+    t('s.twoSites.talk'), 17, '#475569');
 });
 
 // ---------------------------------------------------------------------------
 const dmz = () => build(t('s.dmz.label'), (d) => {
   d.note(140, 70, t('s.dmz.heading'), 24, '#0f172a');
-  d.note(140, 100, t('s.dmz.lead'), 13, '#64748b');
+  d.note(140, 100, t('s.dmz.lead'), 17, '#64748b');
 
   d.node('inet', 'internet', 420, 190, t('dev.internet'), '');
   d.node('fw', 'ngfw', 420, 330, t('s.dmz.perimeterFw'), t('s.dmz.perimeterSub'));
@@ -3073,7 +3079,7 @@ const dmz = () => build(t('s.dmz.label'), (d) => {
 
   // The DMZ hangs off its own switch — a firewall leg per server would put
   // cables straight through the neighbouring boxes.
-  d.zone(640, 250, 680, 430, t('s.dmz.zone'), 'amber', 1);
+  d.zone(640, 250, 680, 380, t('s.dmz.zone'), 'amber', 1);
   // Centred over the three servers so every drop routes vertically and
   // nothing is cabled through its neighbour.
   d.node('dmzsw', 'switch-l2', 940, 330, t('s.dmz.switch'), '', null, 1);
@@ -3085,21 +3091,21 @@ const dmz = () => build(t('s.dmz.label'), (d) => {
   d.link('dmzsw', 'mail', 'lan', { step: 1 });
   d.link('dmzsw', 'rp', 'lan', { step: 1 });
 
-  d.node('ifw', 'firewall', 420, 540, t('s.dmz.internalFw'), t('s.dmz.internalSub'), null, 2);
+  d.node('ifw', 'firewall', 420, 560, t('s.dmz.internalFw'), t('s.dmz.internalSub'), null, 2);
   d.link('fw', 'ifw', 'lan', { label: t('s.dmz.insideLeg'), directed: true, step: 2 });
 
-  d.zone(140, 650, 700, 380, t('s.dmz.lan'), 'green', 2);
-  d.node('core', 'switch-l3', 420, 730, t('s.dmz.core'), t('s.dmz.coreSub'), null, 2);
-  d.node('dc', 'dc', 250, 900, 'DC01', '10.0.0.10', null, 2);
-  d.node('fs', 'file-server', 420, 900, 'files01', '10.0.0.20 — SMB', null, 2);
-  d.node('pcs', 'pc', 620, 900, t('s.dmz.workstations'), 'VLAN 20', null, 2);
+  d.zone(140, 670, 700, 380, t('s.dmz.lan'), 'green', 2);
+  d.node('core', 'switch-l3', 420, 750, t('s.dmz.core'), t('s.dmz.coreSub'), null, 2);
+  d.node('dc', 'dc', 250, 920, 'DC01', '10.0.0.10', null, 2);
+  d.node('fs', 'file-server', 420, 920, 'files01', '10.0.0.20 — SMB', null, 2);
+  d.node('pcs', 'pc', 620, 920, t('s.dmz.workstations'), 'VLAN 20', null, 2);
   d.link('ifw', 'core', 'lan', { step: 2 });
   d.link('core', 'dc', 'lan', { step: 2 });
   d.link('core', 'fs', 'lan', { step: 2 });
-  d.link('core', 'pcs', 'trunk', { step: 2 });
+  d.link('core', 'pcs', 'lan', { step: 2 });
 
   d.note(1400, 300,
-    t('s.dmz.talk'), 13, '#475569', 2);
+    t('s.dmz.talk'), 17, '#475569', 2);
 });
 
 // ---------------------------------------------------------------------------
@@ -3111,8 +3117,8 @@ const campus = () => build(t('s.campus.title'), (d) => {
   d.node('core2', 'switch-core', 720, 320, 'Core-2', '');
   d.node('wlc', 'wlc', 1010, 320, 'WLC', t('s.campus.wlcSub'));
 
-  d.node('dist1', 'switch-l3', 290, 490, 'Dist-A', t('s.campus.buildingA'));
-  d.node('dist2', 'switch-l3', 830, 490, 'Dist-B', t('s.campus.buildingB'));
+  d.node('dist1', 'switch-l3', 290, 490, 'Dist-1', '');
+  d.node('dist2', 'switch-l3', 830, 490, 'Dist-2', '');
 
   d.node('acc1', 'switch-poe', 170, 660, t('s.campus.accA1'), '');
   d.node('acc2', 'switch-l2', 400, 660, t('s.campus.accA2'), '');
@@ -3128,21 +3134,23 @@ const campus = () => build(t('s.campus.title'), (d) => {
   d.link('rtr', 'core2', 'fiber');
   d.link('core1', 'core2', 'trunk', { label: 'MEC / stack' });
   d.link('core1', 'dist1', 'fiber');
-  d.link('core2', 'dist1', 'fiber', { offset: 16 });
-  d.link('core1', 'dist2', 'fiber', { offset: -16 });
+  d.link('core2', 'dist1', 'fiber', { offset: -10 });
+  d.link('core1', 'dist2', 'fiber', { offset: -20 });
   d.link('core2', 'dist2', 'fiber');
   d.link('core2', 'wlc');
-  d.link('dist1', 'acc1', 'trunk');
-  d.link('dist1', 'acc2', 'trunk');
-  d.link('dist2', 'acc3', 'trunk');
-  d.link('dist2', 'acc4', 'trunk');
+  // Every access switch has an uplink to both distribution switches. Straight cables: as elbows all eight would share
+  // one horizontal run and nobody could tell which goes where.
+  for (const acc of ['acc1', 'acc2', 'acc3', 'acc4']) {
+    d.link('dist1', acc, 'trunk', { routing: 'straight' });
+    d.link('dist2', acc, 'trunk', { routing: 'straight' });
+  }
   d.link('acc1', 'ap', 'lan');
   d.link('acc2', 'pcs');
   d.link('acc3', 'voip');
   d.link('acc4', 'cam');
 
   d.note(1130, 620,
-    t('s.campus.talk'), 13, '#475569');
+    t('s.campus.talk'), 17, '#475569');
 });
 
 // Each id is also a simdeck preset entry (sim.json `entries`: ?sample=<id>&present=1).
@@ -3176,6 +3184,7 @@ const { initPalette, refreshPalette, focusPaletteSearch } = __mods["palette"];
 const { initInspector, refresh: refreshInspector } = __mods["inspector"];
 const { exportPng, exportSvg, copyPng, saveJson, openJson, newDocument } = __mods["exporters"];
 const { SAMPLES, makeSample } = __mods["samples"];
+const { setTextSizes } = __mods["geom"];
 
 const $ = (sel) => document.querySelector(sel);
 const canvas = $('#canvas');
@@ -3410,6 +3419,7 @@ function changeLanguage() {
 // -------------------------------------------------------------- presenting --
 function setPresent(onFlag) {
   state.present = onFlag;
+  setTextSizes(onFlag);
   state.step = 0;
   setFocus(null);
   document.body.classList.toggle('presenting', onFlag);

@@ -362,18 +362,18 @@
       's.twoSites.branchFw': 'Vatrozid podružnice',
       's.twoSites.branchSw': 'Preklopnik podružnice',
       's.twoSites.rodcSub': '10.20.0.10 — bez pisanja',
-      's.twoSites.nasSub': '10.20.0.20 — DFS replika',
+      's.twoSites.fs2Sub': '10.20.0.20 — DFS replika',
       's.twoSites.branchPcs': 'Računala podružnice',
       's.twoSites.branchPcsSub': '×8, VLAN 20',
       's.twoSites.fibre': '1 Gb optika',
       's.twoSites.tunnel': 'IPsec između lokacija',
       's.twoSites.talk': 'Za raspravu:\n'
-        + '· RODC sprema vjerodajnice, ali nikad ne zapisuje natrag.\n'
-        + '· DFS-R drži FS01 i NAS01 usklađenima kroz tunel.\n'
-        + '· Ako tunel padne, podružnica se i dalje prijavljuje — lokalno.',
+        + '· RODC sprema samo lozinke računa koje pravila dopuštaju (zadano nijednog).\n'
+        + '· DFS-R drži FS01 i FS02 usklađenima kroz tunel.\n'
+        + '· Ako tunel padne, prijavljuju se samo računi čije su lozinke već na RODC-u.',
       's.dmz.label': 'Perimetar, DMZ i unutarnji LAN',
       's.dmz.hint': 'otkrivanje korak po korak',
-      's.dmz.heading': 'Perimetar s tri kraka',
+      's.dmz.heading': 'Perimetar s dva vatrozida',
       's.dmz.lead': 'U načinu prezentacije pritisni → za gradnju sloj po sloj.',
       's.dmz.perimeterFw': 'Perimetarski vatrozid',
       's.dmz.perimeterSub': 'NAT + inspekcija',
@@ -400,8 +400,6 @@
       's.campus.edge': 'Rub prema internetu',
       's.campus.edgeSub': 'BGP ×2',
       's.campus.wlcSub': 'pristupne točke s kontrolerom',
-      's.campus.buildingA': 'Zgrada A',
-      's.campus.buildingB': 'Zgrada B',
       's.campus.accA1': 'Pristup A1',
       's.campus.accA2': 'Pristup A2',
       's.campus.accB1': 'Pristup B1',
@@ -413,7 +411,7 @@
       's.campus.phonesSub': 'glasovni VLAN 100',
       's.campus.cameras': 'Kamere',
       's.campus.talk': 'Svaki pristupni preklopnik ima dva puta prema gore.\n'
-        + 'Izvuci jedno optičko vlakno pred studentima\n'
+        + 'Isključi jedan od njih pred studentima\n'
         + 'i pitaj što će spanning-tree učiniti.'
     },
     en: {
@@ -770,18 +768,18 @@
       's.twoSites.branchFw': 'Branch firewall',
       's.twoSites.branchSw': 'Branch switch',
       's.twoSites.rodcSub': '10.20.0.10 — no writes',
-      's.twoSites.nasSub': '10.20.0.20 — DFS replica',
+      's.twoSites.fs2Sub': '10.20.0.20 — DFS replica',
       's.twoSites.branchPcs': 'Branch PCs',
       's.twoSites.branchPcsSub': '×8, VLAN 20',
       's.twoSites.fibre': '1 Gb fibre',
       's.twoSites.tunnel': 'IPsec site-to-site',
       's.twoSites.talk': 'Talking points:\n'
-        + '· The RODC caches credentials but never writes back.\n'
-        + '· DFS-R keeps FS01 and NAS01 in step over the tunnel.\n'
-        + '· If the tunnel drops, the branch still logs in — locally.',
+        + '· The RODC caches passwords only for accounts its policy allows (by default none).\n'
+        + '· DFS-R keeps FS01 and FS02 in step over the tunnel.\n'
+        + '· If the tunnel drops, only accounts whose passwords are already on the RODC can log on.',
       's.dmz.label': 'Perimeter, DMZ and internal LAN',
       's.dmz.hint': 'demonstrates step-by-step reveal',
-      's.dmz.heading': 'Three-legged perimeter',
+      's.dmz.heading': 'Two-firewall perimeter',
       's.dmz.lead': 'Press → in presentation mode to build this up one tier at a time.',
       's.dmz.perimeterFw': 'Perimeter firewall',
       's.dmz.perimeterSub': 'NAT + inspection',
@@ -808,8 +806,6 @@
       's.campus.edge': 'Internet edge',
       's.campus.edgeSub': 'BGP ×2',
       's.campus.wlcSub': 'controller-based APs',
-      's.campus.buildingA': 'Building A',
-      's.campus.buildingB': 'Building B',
       's.campus.accA1': 'Access A1',
       's.campus.accA2': 'Access A2',
       's.campus.accB1': 'Access B1',
@@ -821,7 +817,7 @@
       's.campus.phonesSub': 'voice VLAN 100',
       's.campus.cameras': 'Cameras',
       's.campus.talk': 'Every access switch has two ways up.\n'
-        + 'Pull one fibre in front of the class and\n'
+        + 'Unplug one in front of the class and\n'
         + 'ask what spanning-tree does next.'
     }
   };

@@ -90,7 +90,7 @@ function linkAt(x, y) {
     const a = state.doc.nodes.find((n) => n.id === l.from);
     const b = state.doc.nodes.find((n) => n.id === l.to);
     if (!a || !b) continue;
-    const route = routeLink(a, b, { routing: state.routing, offset: l.offset || 0 });
+    const route = routeLink(a, b, { routing: l.routing || state.routing, offset: l.offset || 0 });
     if (distanceToPolyline(route.points, x, y) <= tol) return l;
   }
   return null;

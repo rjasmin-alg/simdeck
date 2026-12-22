@@ -16,6 +16,7 @@ import { initPalette, refreshPalette, focusPaletteSearch } from './palette.js';
 import { initInspector, refresh as refreshInspector } from './inspector.js';
 import { exportPng, exportSvg, copyPng, saveJson, openJson, newDocument } from './exporters.js';
 import { SAMPLES, makeSample } from './samples.js';
+import { setTextSizes } from './geom.js';
 
 const $ = (sel) => document.querySelector(sel);
 const canvas = $('#canvas');
@@ -250,6 +251,7 @@ function changeLanguage() {
 // -------------------------------------------------------------- presenting --
 function setPresent(onFlag) {
   state.present = onFlag;
+  setTextSizes(onFlag);
   state.step = 0;
   setFocus(null);
   document.body.classList.toggle('presenting', onFlag);

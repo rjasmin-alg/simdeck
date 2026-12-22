@@ -194,6 +194,30 @@ test('the dmz sample reveals in steps 0–2; the others draw everything at step 
   assert.deepEqual(SAMPLE_IDS.map(max), [0, 2, 0]);
 });
 
+test('campus: every access switch has an uplink to both distribution switches, as its note says', () => {
+  const { M } = loadApp();
+  const doc = M.samples.makeSample('campus');
+  const by = new Map(doc.nodes.map((n) => [n.id, n]));
+  const access = doc.nodes.filter((n) => /^(Pristup|Access) [AB]\d$/.test(n.label));
+  assert.equal(access.length, 4);
+  for (const a of access) {
+    const up = doc.links.filter((l) => l.to === a.id && l.kind === 'trunk').map((l) => by.get(l.from).label).sort();
+    assert.deepEqual(Array.from(up), ['Dist-1', 'Dist-2'], a.label);
+  }
+});
+
+test('samples: no computer hangs on a trunk, and zones do not overlap', () => {
+  const { M } = loadApp();
+  for (const id of SAMPLE_IDS) {
+    const doc = M.samples.makeSample(id);
+    const pcs = new Set(doc.nodes.filter((n) => n.type === 'pc').map((n) => n.id));
+    for (const l of doc.links) if (l.kind === 'trunk') assert.ok(!pcs.has(l.from) && !pcs.has(l.to), `${id}: computer on a trunk`);
+    doc.zones.forEach((a, i) => doc.zones.slice(i + 1).forEach((b) => {
+      assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${id}: ${a.label} / ${b.label}`);
+    }));
+  }
+});
+
 test('sim.json entries are the samples, each opened in presentation mode', () => {
   const { M } = loadApp();
   assert.deepEqual(Array.from(M.samples.SAMPLES, (s) => s.id), SAMPLE_IDS);

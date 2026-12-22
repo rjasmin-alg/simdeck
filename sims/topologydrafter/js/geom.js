@@ -28,8 +28,16 @@ export function textWidth(text, font) {
 }
 
 const FONT_LABEL = '600 13px system-ui, -apple-system, "Segoe UI", sans-serif';
-const FONT_SUB = '11px system-ui, -apple-system, "Segoe UI", sans-serif';
-const FONT_CHIP = '700 9px system-ui, -apple-system, "Segoe UI", sans-serif';
+const FAMILY = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+
+// simdeck copy: sublabels, badges and link labels draw larger in presentation mode, where a whole room reads them.
+const TEXT = {
+  edit: { sub: 11, chip: 9, chipH: 14, chipRow: NODE_W, link: 10.5 },
+  present: { sub: 13, chip: 11, chipH: 16, chipRow: 144, link: 12 },
+};
+let sizes = TEXT.edit;
+export function setTextSizes(present) { sizes = present ? TEXT.present : TEXT.edit; }
+export const textSizes = () => sizes;
 
 export function wrapText(text, font, maxWidth, maxLines = 2) {
   const words = String(text || '').split(/\s+/).filter(Boolean);
@@ -61,7 +69,6 @@ export function wrapText(text, font, maxWidth, maxLines = 2) {
 }
 
 // ------------------------------------------------------------ node layout ---
-const CHIP_H = 14;
 const CHIP_GAP = 3;
 const CHIP_PAD = 5;
 
@@ -79,8 +86,8 @@ export function layoutNode(node, services) {
 
   let sub = null;
   if (node.sublabel) {
-    sub = { text: node.sublabel, y: cursor + 11 };
-    cursor += 13;
+    sub = { text: node.sublabel, y: cursor + sizes.sub };
+    cursor += sizes.sub + 2;
   }
 
   const chipRows = [];
@@ -90,8 +97,8 @@ export function layoutNode(node, services) {
     let rowW = 0;
     for (const id of ids) {
       const svc = services[id];
-      const w = Math.ceil(textWidth(svc.short, FONT_CHIP)) + CHIP_PAD * 2;
-      if (row.length && rowW + CHIP_GAP + w > NODE_W) {
+      const w = Math.ceil(textWidth(svc.short, `700 ${sizes.chip}px ${FAMILY}`)) + CHIP_PAD * 2;
+      if (row.length && rowW + CHIP_GAP + w > sizes.chipRow) {
         chipRows.push({ chips: row, width: rowW });
         row = [];
         rowW = 0;
@@ -109,7 +116,7 @@ export function layoutNode(node, services) {
         chip.x = x;
         x += chip.w + CHIP_GAP;
       }
-      cursor += CHIP_H + CHIP_GAP;
+      cursor += sizes.chipH + CHIP_GAP;
     }
     cursor -= CHIP_GAP;
   }
@@ -124,8 +131,6 @@ export function layoutNode(node, services) {
     box: { x: node.x - NODE_W / 2, y: top, w: NODE_W, h: bottom - top },
   };
 }
-
-export const FONTS = { label: FONT_LABEL, sub: FONT_SUB, chip: FONT_CHIP };
 
 // ---------------------------------------------------------- link routing ----
 

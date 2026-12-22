@@ -7,7 +7,7 @@
 import { state, on } from './state.js';
 import { SERVICES, LINK_KINDS, ZONE_COLORS, deviceOrDefault } from './catalog.js';
 import { iconFor } from './icons.js';
-import { layoutNode, routeLink, TILE, HALF, NODE_W } from './geom.js';
+import { layoutNode, routeLink, textSizes, TILE, HALF, NODE_W } from './geom.js';
 
 export const CANVAS_CSS = `
 .td-canvas { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -227,17 +227,17 @@ function paintLink(link) {
   const a = state.doc.nodes.find((n) => n.id === link.from);
   const b = state.doc.nodes.find((n) => n.id === link.to);
   const kind = LINK_KINDS[link.kind] || LINK_KINDS.lan;
-  const route = routeLink(a, b, { routing: state.routing, offset: link.offset || 0 });
+  const route = routeLink(a, b, { routing: link.routing || state.routing, offset: link.offset || 0 });
   const sel = state.selection.has(link.id);
   const dash = kind.dash ? ` stroke-dasharray="${kind.dash}"` : '';
   const marker = link.directed ? ` marker-end="url(#td-arrow-${kind.id})"` : '';
 
   let labels = '';
   if (link.label) {
-    const w = link.label.length * 6.2 + 10;
+    const w = link.label.length * 0.59 * textSizes().link + 10;
     labels += `<rect class="link-label-bg" x="${r1(route.mid.x - w / 2)}"
       y="${r1(route.mid.y - 8)}" width="${r1(w)}" height="16"/>
-      <text class="link-label" x="${r1(route.mid.x)}" y="${r1(route.mid.y + 1)}">${esc(link.label)}</text>`;
+      <text class="link-label" style="font-size:${textSizes().link}px" x="${r1(route.mid.x)}" y="${r1(route.mid.y + 1)}">${esc(link.label)}</text>`;
   }
   labels += endLabel(link.fromLabel, route.start, a);
   labels += endLabel(link.toLabel, route.end, b);
@@ -280,12 +280,12 @@ function paintNode(node) {
   const labels = L.labelLines.map((l) =>
     `<text class="node-label" x="${r1(node.x)}" y="${r1(l.y)}">${esc(l.text)}</text>`).join('');
   const sub = L.sub
-    ? `<text class="node-sub" x="${r1(node.x)}" y="${r1(L.sub.y)}">${esc(L.sub.text)}</text>` : '';
+    ? `<text class="node-sub" style="font-size:${textSizes().sub}px" x="${r1(node.x)}" y="${r1(L.sub.y)}">${esc(L.sub.text)}</text>` : '';
 
   const chips = L.chipRows.flatMap((row) => row.chips.map((c) => `
     <g class="chip-g" data-service="${c.id}"><title>${esc(c.label)}</title>
-      <rect class="chip" x="${r1(c.x)}" y="${r1(row.y)}" width="${r1(c.w)}" height="14" fill="${c.color}"/>
-      <text class="chip-text" x="${r1(c.x + c.w / 2)}" y="${r1(row.y + 7.5)}">${esc(c.short)}</text>
+      <rect class="chip" x="${r1(c.x)}" y="${r1(row.y)}" width="${r1(c.w)}" height="${textSizes().chipH}" fill="${c.color}"/>
+      <text class="chip-text" style="font-size:${textSizes().chip}px" x="${r1(c.x + c.w / 2)}" y="${r1(row.y + textSizes().chipH / 2 + 0.5)}">${esc(c.short)}</text>
     </g>`)).join('');
 
   return `<g class="node${sel ? ' selected' : ''}${dimClass(node.id)}" data-id="${node.id}"

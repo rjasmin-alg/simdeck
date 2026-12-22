@@ -195,9 +195,10 @@ for (const sample of SAMPLES) {
   });
 }
 
-check('samples do not overlap their own nodes', () => {
+check('samples do not overlap their own nodes, in the editor or at presentation text sizes', () => {
   const complaints = [];
-  for (const sample of SAMPLES) {
+  for (const present of [false, true]) for (const sample of SAMPLES) {
+    M.geom.setTextSizes(present);
     const doc = makeSample(sample.id);
     const boxes = doc.nodes.map((n) => ({ n, b: layoutNode(n, SERVICES).box }));
     for (let i = 0; i < boxes.length; i += 1) {
@@ -210,6 +211,7 @@ check('samples do not overlap their own nodes', () => {
       }
     }
   }
+  M.geom.setTextSizes(false);
   assert(!complaints.length, complaints.join('; '));
 });
 
@@ -219,7 +221,7 @@ check('sample cables do not run through unrelated devices', () => {
     const doc = makeSample(sample.id);
     const byId = new Map(doc.nodes.map((n) => [n.id, n]));
     for (const l of doc.links) {
-      const route = routeLink(byId.get(l.from), byId.get(l.to), { offset: l.offset || 0 });
+      const route = routeLink(byId.get(l.from), byId.get(l.to), { routing: l.routing, offset: l.offset || 0 });
       for (const n of doc.nodes) {
         if (n.id === l.from || n.id === l.to) continue;
         if (distanceToPolyline(route.points, n.x, n.y) < HALF) {

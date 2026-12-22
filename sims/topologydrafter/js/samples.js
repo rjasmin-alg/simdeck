@@ -44,10 +44,10 @@ function build(title, fn) {
 // ---------------------------------------------------------------------------
 const twoSites = () => build(t('s.twoSites.label'), (d) => {
   d.note(40, 90, t('s.twoSites.heading'), 24, '#0f172a');
-  d.note(40, 120, t('s.twoSites.lead'), 13, '#64748b');
+  d.note(40, 120, t('s.twoSites.lead'), 16, '#64748b');
 
-  d.zone(40, 170, 680, 500, t('s.twoSites.hq'), 'blue');
-  d.zone(1080, 170, 600, 500, t('s.twoSites.branch'), 'green');
+  d.zone(40, 170, 680, 516, t('s.twoSites.hq'), 'blue');
+  d.zone(1080, 170, 600, 516, t('s.twoSites.branch'), 'green');
 
   d.node('inet', 'internet', 900, 190, t('dev.internet'), t('s.twoSites.untrusted'));
 
@@ -60,7 +60,7 @@ const twoSites = () => build(t('s.twoSites.label'), (d) => {
   d.node('acc', 'switch-l2', 620, 390, t('s.twoSites.access'), '');
   d.node('pcs', 'pc', 620, 560, t('s.twoSites.pcs'), t('s.twoSites.pcsSub'));
 
-  d.link('fw', 'core', 'fiber', { fromLabel: 'LAN', toLabel: 'Te1/0/1' });
+  d.link('fw', 'core', 'fiber', { toLabel: 'Te1/0/1' });
   d.link('core', 'acc', 'trunk', { label: '802.1Q' });
   d.link('core', 'dc');
   d.link('core', 'fs');
@@ -71,12 +71,13 @@ const twoSites = () => build(t('s.twoSites.label'), (d) => {
   d.node('bfw', 'fw-oss', 1370, 250, t('s.twoSites.branchFw'), '198.51.100.7');
   d.node('bsw', 'switch-l2', 1370, 390, t('s.twoSites.branchSw'), '');
   d.node('rodc', 'rodc', 1200, 560, 'RODC01', t('s.twoSites.rodcSub'));
-  d.node('nas', 'nas', 1370, 560, 'NAS01', t('s.twoSites.nasSub'));
+  // a Windows file server: DFS Replication is a Windows Server role, a NAS appliance cannot be a member
+  d.node('fs2', 'file-server-w', 1370, 560, 'FS02', t('s.twoSites.fs2Sub'));
   d.node('bpc', 'pc', 1540, 560, t('s.twoSites.branchPcs'), t('s.twoSites.branchPcsSub'));
 
   d.link('bfw', 'bsw');
   d.link('bsw', 'rodc');
-  d.link('bsw', 'nas');
+  d.link('bsw', 'fs2');
   d.link('bsw', 'bpc');
 
   // --- between the sites ---
@@ -84,14 +85,14 @@ const twoSites = () => build(t('s.twoSites.label'), (d) => {
   d.link('inet', 'bfw', 'wan', { label: '200/50 Mb' });
   d.link('fw', 'bfw', 'vpn', { label: t('s.twoSites.tunnel'), offset: 24 });
 
-  d.note(760, 700,
-    t('s.twoSites.talk'), 13, '#475569');
+  d.note(760, 722,
+    t('s.twoSites.talk'), 17, '#475569');
 });
 
 // ---------------------------------------------------------------------------
 const dmz = () => build(t('s.dmz.label'), (d) => {
   d.note(140, 70, t('s.dmz.heading'), 24, '#0f172a');
-  d.note(140, 100, t('s.dmz.lead'), 13, '#64748b');
+  d.note(140, 100, t('s.dmz.lead'), 17, '#64748b');
 
   d.node('inet', 'internet', 420, 190, t('dev.internet'), '');
   d.node('fw', 'ngfw', 420, 330, t('s.dmz.perimeterFw'), t('s.dmz.perimeterSub'));
@@ -99,7 +100,7 @@ const dmz = () => build(t('s.dmz.label'), (d) => {
 
   // The DMZ hangs off its own switch — a firewall leg per server would put
   // cables straight through the neighbouring boxes.
-  d.zone(640, 250, 680, 430, t('s.dmz.zone'), 'amber', 1);
+  d.zone(640, 250, 680, 380, t('s.dmz.zone'), 'amber', 1);
   // Centred over the three servers so every drop routes vertically and
   // nothing is cabled through its neighbour.
   d.node('dmzsw', 'switch-l2', 940, 330, t('s.dmz.switch'), '', null, 1);
@@ -111,21 +112,21 @@ const dmz = () => build(t('s.dmz.label'), (d) => {
   d.link('dmzsw', 'mail', 'lan', { step: 1 });
   d.link('dmzsw', 'rp', 'lan', { step: 1 });
 
-  d.node('ifw', 'firewall', 420, 540, t('s.dmz.internalFw'), t('s.dmz.internalSub'), null, 2);
+  d.node('ifw', 'firewall', 420, 560, t('s.dmz.internalFw'), t('s.dmz.internalSub'), null, 2);
   d.link('fw', 'ifw', 'lan', { label: t('s.dmz.insideLeg'), directed: true, step: 2 });
 
-  d.zone(140, 650, 700, 380, t('s.dmz.lan'), 'green', 2);
-  d.node('core', 'switch-l3', 420, 730, t('s.dmz.core'), t('s.dmz.coreSub'), null, 2);
-  d.node('dc', 'dc', 250, 900, 'DC01', '10.0.0.10', null, 2);
-  d.node('fs', 'file-server', 420, 900, 'files01', '10.0.0.20 — SMB', null, 2);
-  d.node('pcs', 'pc', 620, 900, t('s.dmz.workstations'), 'VLAN 20', null, 2);
+  d.zone(140, 670, 700, 380, t('s.dmz.lan'), 'green', 2);
+  d.node('core', 'switch-l3', 420, 750, t('s.dmz.core'), t('s.dmz.coreSub'), null, 2);
+  d.node('dc', 'dc', 250, 920, 'DC01', '10.0.0.10', null, 2);
+  d.node('fs', 'file-server', 420, 920, 'files01', '10.0.0.20 — SMB', null, 2);
+  d.node('pcs', 'pc', 620, 920, t('s.dmz.workstations'), 'VLAN 20', null, 2);
   d.link('ifw', 'core', 'lan', { step: 2 });
   d.link('core', 'dc', 'lan', { step: 2 });
   d.link('core', 'fs', 'lan', { step: 2 });
-  d.link('core', 'pcs', 'trunk', { step: 2 });
+  d.link('core', 'pcs', 'lan', { step: 2 });
 
   d.note(1400, 300,
-    t('s.dmz.talk'), 13, '#475569', 2);
+    t('s.dmz.talk'), 17, '#475569', 2);
 });
 
 // ---------------------------------------------------------------------------
@@ -137,8 +138,8 @@ const campus = () => build(t('s.campus.title'), (d) => {
   d.node('core2', 'switch-core', 720, 320, 'Core-2', '');
   d.node('wlc', 'wlc', 1010, 320, 'WLC', t('s.campus.wlcSub'));
 
-  d.node('dist1', 'switch-l3', 290, 490, 'Dist-A', t('s.campus.buildingA'));
-  d.node('dist2', 'switch-l3', 830, 490, 'Dist-B', t('s.campus.buildingB'));
+  d.node('dist1', 'switch-l3', 290, 490, 'Dist-1', '');
+  d.node('dist2', 'switch-l3', 830, 490, 'Dist-2', '');
 
   d.node('acc1', 'switch-poe', 170, 660, t('s.campus.accA1'), '');
   d.node('acc2', 'switch-l2', 400, 660, t('s.campus.accA2'), '');
@@ -154,21 +155,23 @@ const campus = () => build(t('s.campus.title'), (d) => {
   d.link('rtr', 'core2', 'fiber');
   d.link('core1', 'core2', 'trunk', { label: 'MEC / stack' });
   d.link('core1', 'dist1', 'fiber');
-  d.link('core2', 'dist1', 'fiber', { offset: 16 });
-  d.link('core1', 'dist2', 'fiber', { offset: -16 });
+  d.link('core2', 'dist1', 'fiber', { offset: -10 });
+  d.link('core1', 'dist2', 'fiber', { offset: -20 });
   d.link('core2', 'dist2', 'fiber');
   d.link('core2', 'wlc');
-  d.link('dist1', 'acc1', 'trunk');
-  d.link('dist1', 'acc2', 'trunk');
-  d.link('dist2', 'acc3', 'trunk');
-  d.link('dist2', 'acc4', 'trunk');
+  // Every access switch has an uplink to both distribution switches. Straight cables: as elbows all eight would share
+  // one horizontal run and nobody could tell which goes where.
+  for (const acc of ['acc1', 'acc2', 'acc3', 'acc4']) {
+    d.link('dist1', acc, 'trunk', { routing: 'straight' });
+    d.link('dist2', acc, 'trunk', { routing: 'straight' });
+  }
   d.link('acc1', 'ap', 'lan');
   d.link('acc2', 'pcs');
   d.link('acc3', 'voip');
   d.link('acc4', 'cam');
 
   d.note(1130, 620,
-    t('s.campus.talk'), 13, '#475569');
+    t('s.campus.talk'), 17, '#475569');
 });
 
 // Each id is also a simdeck preset entry (sim.json `entries`: ?sample=<id>&present=1).
