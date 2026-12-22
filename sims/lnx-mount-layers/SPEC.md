@@ -42,9 +42,9 @@ the command altered: `table`, `part:<p>`, `fs:<p>`, `mount:<p>`, `dir:<d>`, `use
    that filesystem (UL "Šire o temi"). A write larger than `avail` fails with ENOSPC.
 7. **umount restores the view:** the hidden files are reachable again, unchanged (follows from 4; UL shows
    `umount /mnt/vjezba`). `umount` of a target with nothing mounted: `umount: /mnt/vjezba: not mounted.`
-8. **Stacked mounts** *(check, mount(8))*: a second mount on the same target hides the first; the path reaches the most
+8. **Stacked mounts** (tried, NOTES.md): a second mount on the same target hides the first; the path reaches the most
    recent; `umount` removes the top one. Tie-break: "most recent" is the last entry in `mounts` with that target.
-   `lsblk` lists the hidden one still mounted; `df` with no arguments leaves an over-mounted entry out *(check)*.
+   `lsblk` lists the hidden one still mounted; `df` with no arguments leaves an over-mounted entry out.
 9. **Labels belong to layers:** PARTUUID and PARTLABEL to the partition, UUID to the filesystem; the UUID is what goes
    in `/etc/fstab` (UL `cetiri-sloja-do-staze.svg` caption). Tags only.
 

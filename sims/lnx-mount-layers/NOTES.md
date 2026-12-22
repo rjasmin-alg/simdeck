@@ -57,8 +57,8 @@ The task names no kit view; the page draws the scene itself in HTML (no SVG).
   "Šire o temi" (`df -h /mnt/vjezba /` with `19G 1.5G 17G 8%`, df vs du, writing into an unmounted mount point).
   Diagrams `cetiri-sloja-do-staze.svg`, `tocka-montiranja-zaklanja.svg`. Read in full for this task.
 - GNU df `-h` rounding up and column widths: checked against df 9.4 on this machine.
-- Stacked mounts (the newest wins, umount removes the top one): mount(8), from memory *(check)*.
-- df leaving out an over-mounted entry: GNU df's mount-list filtering, from memory *(check)*.
+- Stacked mounts (the newest wins, umount removes the top one), and GNU df leaving out the over-mounted entry while /proc/mounts lists both: tried with two tmpfs
+  on one directory in a private mount namespace (`unshare`), df 9.4.
 - `du` of a fresh ext4 root `20K` (root 4K, `lost+found` 16K) and of a fresh XFS root `0` *(check)*.
 - util-linux messages other than the book's (`special device … does not exist`, `wrong fs type, bad option, bad
   superblock …`, `already mounted on`, `not mounted.`), the mke2fs messages for a missing or mounted device, and the cp
