@@ -69,7 +69,7 @@ A rejected definition adds ✕ to the cell where it was rejected (rule 9).
 5. **Replication scope.** Which DCs get an AD zone's data, for a zone created on DC *h*:
    - *forest*: every DC running DNS in the forest (partition `ForestDnsZones.corp.example`);
    - *domain*: every DC running DNS in *h*'s domain (`DomainDnsZones.<h's domain>`); the default for a new AD zone
-     *(check)*;
+     (checked, NOTES.md);
    - *all DCs in the domain*: the domain partition of *h*'s domain itself, every DC of that domain, with or without
      DNS (the Windows 2000 compatible scope);
    - *custom*: the DCs enlisted in the application partition (`CustomDnsZones.corp.example`: DC1, DC4); a zone can

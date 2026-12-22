@@ -130,7 +130,7 @@
       detStored: 'Spremljena, ali bez uloge DNS ne odgovara',
       recsTitle: 'Zapisi u stub zoni',
       detQuery: 'Upit za {name}:',
-      detAnswer: '{addr}, mjerodavan odgovor',
+      detAnswer: '{addr}, autoritativan odgovor',
       detRefer: 'stub nema taj zapis: pita {ns}',
       detElsewhere: 'ne drži zonu: ime traži kao svako drugo',
       detServfail: 'zona nije učitana: odgovor SERVFAIL',

@@ -27,7 +27,7 @@ Task `docs/tasks/w2/win-dns-zone-types.md` (thread t-0129, 2026-10-15). Explorer
   not what Windows does.)
 - **Masters and `allowXfr`.** `allowXfr` is the zone-transfer setting of our own masters (DC1, DC4, or a server
   holding a file primary). The partner's server `10.20.0.53` allows transfers to us (fixed: the partner's setting).
-  Stubs need the transfer too *(check)*.
+  Stubs need the transfer too *(check: open, see Unchecked)*.
 - **Scope param for file types.** The scope param stays visible but only AD types use it ("(AD zones only)" in its
   label); the model drops it for file types, so "a secondary with a scope" (rule 2) is rejected only when the model is
   called directly (tested).
@@ -80,12 +80,25 @@ Every preset was run through the model before the page was written (a scratch sc
 table); the results are SPEC §3 and the preset tests. Serials (128, 45, 2026101401, 77), record counts, addresses
 other than `10.20.0.53`, and the custom partition's name and members are chosen here.
 
+## Checked
+
+- Domain scope is the default for a new AD zone ("It is the default setting for DNS zone replication in Windows Server
+  2003 and Windows Server 2008"):
+  https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-r2-and-2008/cc772101(v=ws.11).
+
 ## Unchecked *(check)*
 
 - Every Microsoft title above and the rules taken from it.
-- `_msdcs.corp.example` is forest-scoped by default; domain scope is the default for a new AD zone.
+- `_msdcs.corp.example` is forest-scoped by default.
 - AD-integrated zones default to no zone transfers (so `allowXfr` defaults off).
-- A stub zone's refresh needs the master to allow zone transfers.
+- A stub zone's refresh needs the master to allow zone transfers. Doubtful, looked up on 2026-12-22 and not settled:
+  Microsoft says that a stub is loaded with queries for SOA, NS and glue A
+  (https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc775397(v=ws.10)), and two
+  independent sources say outright that no permission is needed
+  (https://rcpmag.com/articles/2004/01/01/the-long-and-short-of-stub-zones.aspx?Page=2,
+  https://rakhesh.com/windows/stub-zones-do-not-need-zone-transfer-with-screenshots/); but Microsoft also calls the
+  update a "zone transfer", and no Microsoft page or packet capture says it outright. One test on a real server
+  decides it.
 - An RODC cannot create an AD-integrated zone; an RODC may hold file-backed zones (the model allows a file primary on
   RODC1).
 - The DNS console refuses a second AD-integrated zone of a name already in another partition (`exists-ad`).
@@ -99,7 +112,7 @@ other than `10.20.0.53`, and the custom partition's name and members are chosen 
 |---|---|
 | primary zone | primarna zona |
 | secondary zone | sekundarna zona |
-| stub zone | *stub* zona (the task suggests "zona zaglavlja" *(check term)*; UL ch19 leaves *stub* in English, as in *stub* rezolver) |
+| stub zone | *stub* zona (the task suggested "zona zaglavlja"; UL ch19 leaves *stub* in English, as in *stub* rezolver; `win-dns-forwarders` says the same) |
 | AD-integrated zone | zona integrirana u AD |
 | replication scope | opseg replikacije |
 | domain controller | kontroler domene |
