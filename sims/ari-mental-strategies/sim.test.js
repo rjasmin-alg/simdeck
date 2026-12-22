@@ -145,9 +145,9 @@ test('tie-break: compensation goes round jumps first when its own order leaves 0
   const o = W({ a: 2, b: 995 }, 'comp');
   assert.deepEqual([o.order, o.out, o.over, o.count], ['out', true, -3, 0]);
   // a mistaken difference below 0 in both orders (200 − 198 → 198 − 200)
-  const m = W({ op: 'sub', a: 200, b: 198, mistake: true }, 'comp');
+  const m = logic.sizes('sub', 200, 198, 'comp', true);
   assert.deepEqual([m.order, m.over], ['out', -2]);
-  assert.equal(W({ a: 950, b: 48, mistake: true }, 'comp').over, 1002);
+  assert.equal(logic.sizes('add', 950, 48, 'comp', true).over, 1002);
   // the usual order stays when it fits
   assert.equal(W({}, 'comp').order, 'shift');
   assert.equal(W({}, 'comp').over, null);
@@ -185,7 +185,8 @@ test('tie-break: every way tied for easiest is marked (rule 6)', () => {
   // b = 0: no jumps anywhere, all tied: none marked
   assert.deepEqual(S({ a: 500, b: 0 }).ways.map((w) => [w.count, w.best]), [[0, false], [0, false], [0, false]]);
   // compensation out, the other two tied: none marked
-  assert.deepEqual(S({ op: 'add', a: 950, b: 48, mistake: true }).ways.map((w) => [w.ok, w.best]), [[true, false], [true, false], [false, false]]);
+  assert.deepEqual(S({ op: 'add', a: 2, b: 995 }).ways.map((w) => w.ok), [true, true, false]);
+  assert.equal(S({ op: 'add', a: 2, b: 995 }).ways[2].best, false);
 });
 
 test('tie-break: the mistake and an out-of-range path are never the easiest (rule 6)', () => {
@@ -259,7 +260,30 @@ test('rule 4: compensation moves the first number by −k in a sum, +k in a diff
   // out of 0…1000
   assert.equal(W({ op: 'sub', a: 999, b: 198 }, 'comp').out, false);  // 1001 − 200: the other order
   assert.equal(W({ op: 'add', a: 2, b: 298 }, 'comp').order, 'shift'); // 0 + 300
-  assert.equal(W({ op: 'add', a: 950, b: 48, mistake: true }, 'comp').out, true);  // 952 + 50 = 1002, 1000 + 2
+  assert.equal(logic.sizes('add', 950, 48, 'comp', true).out, true);  // 952 + 50 = 1002, 1000 + 2
+});
+
+test('the mistake is shown only when every number of both expressions stays in 0…1000: the whole range', () => {
+  const inside = (v) => v >= 0 && v <= logic.MAX;
+  let shown = 0, none = 0;
+  for (const op of logic.OPS) for (let a = 0; a <= logic.MAX; a++) for (let b = 0; b <= logic.MAX; b++) {
+    if (!logic.fits(op, a, b)) continue;
+    const m = logic.mistakeOf(op, a, b);
+    if (!m) { none++; continue; }
+    shown++;
+    if (![m.right.a, m.right.b, m.wrong.a, m.wrong.b, m.wrong.end].every(inside)) assert.fail(`${a} ${op} ${b}`);
+    const w = logic.sizes(op, a, b, 'comp', true);
+    if (w.order !== 'shift' || w.a1 !== m.wrong.a) assert.fail(`path of ${a} ${op} ${b}`);
+    if (logic.valueOf(op, m.right.a, m.right.b) !== logic.valueOf(op, a, b) || m.wrong.end === logic.valueOf(op, a, b)) assert.fail(`${a} ${op} ${b}`);
+  }
+  assert.equal(shown + none, 1003002);
+  assert.ok(shown > 800000);
+  // 0 + 15 = −5 + 20 and 0 + 11 → −1 + 10: no mistake, the task as it is
+  for (const b of [15, 11]) {
+    const s = S({ a: 0, b, mistake: true });
+    assert.deepEqual([s.mistake, s.asked, s.mis, s.ways[2].ok], [false, true, null, true]);
+  }
+  assert.deepEqual(S({ op: 'sub', a: 523, b: 198, mistake: true }).mis, { right: { a: 525, b: 200 }, wrong: { a: 521, b: 200, end: 321 } });
 });
 
 test('rule 5 + every way lands on the result: a sweep over tasks, both operations', () => {

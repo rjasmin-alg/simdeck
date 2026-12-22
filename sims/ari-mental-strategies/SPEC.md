@@ -57,7 +57,9 @@ one scale; `j` reveals the jumps one at a time on all three lines together. Numb
    (fresh review). b grew by k = R − b; the first number moves by −k in a sum (it gives what b took: stalnost zbroja)
    and by +k in a difference (both move the same: stalnost razlike); then R split by place (rule 2). 523 − 198 =
    525 − 200: +2, −200. 347 + 285 = 342 + 290: −5, +200, +90. A shift of 0 is no jump. **The mistake** moves the first
-   number the other way (523 − 198 → 521 − 200 = 321): it lands 2k off. **Order** (`leaves`): when the constant-sum or
+   number the other way (523 − 198 → 521 − 200 = 321): it lands 2k off; it is shown only
+   when every number of the right and of the wrong expression stays in 0…1000 (0 + 15 would need −5 + 20:
+   `mistakeOf` gives null, the task is shown without it). **Order** (`leaves`): when the constant-sum or
    constant-difference order would leave 0…1000 (999 − 198 → 1001 − 200; 1 + 298 → −1 + 300), the round jumps go
    first and the shift last (`order: 'fix'`: 999 − 200 + 2; 1 + 300 − 2); when that leaves too (2 + 995: −3, 1002), the
    way is `out` and not drawn; `over` is the first number outside in the usual order.
@@ -101,7 +103,7 @@ one scale; `j` reveals the jumps one at a time on all three lines together. Numb
   80 + 5"; "≠" after the task on the mistake), and when all is drawn its count ("3 skoka, 2 preko desetice ili
   stotice"), ★ on the easiest, ✗ and "treba 325" on the mistake.
 - Caption: j = 0: what to do (S); 0 < j < jmax: the jumps just made on each line; at the end: all land on r, the
-  easiest and why. Adult adds why each way works; child: one short line.
+  easiest and why (the teacher's line in brackets). Adult adds why each way works; child: one short line.
 
 ## Terms (hr / en)
 

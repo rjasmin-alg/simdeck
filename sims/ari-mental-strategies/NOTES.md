@@ -41,7 +41,7 @@ New explorer (task `docs/tasks/w3/ari-mental-strategies.md`, catalogue §4.17, w
   written with "≠" after the task.
 - **The mistake** (teacher): compensation's first number moves the wrong way (as `ari-constant-difference`'s `flip`):
   523 − 198 → 521 − 200 = 321, the row dashed red with "treba 325" and a ring where it should land; the caption says
-  why in the words of the hub.
+  why in the words of the hub. Shown only when no number of either expression leaves 0…1000 (audit 2026-12).
 - **Audiences** (shared switch, `Simdeck.paperColumns.audience`): teacher (task field, mistake, line to scale), adult
   (the line to scale; the caption adds why each way works and how "easiest" is counted), child (bigger digits, no
   sublabels or crossing counts, one short caption line, no task field). No K5 paper (§4.17 note).
@@ -69,9 +69,10 @@ tests.
 - Croatian textbooks for grades 2–4 were not available offline. From general knowledge of Croatian school practice,
   all *(check)*: "prijelaz desetice / stotice" for a carry over a ten or hundred; "okrugli broj"; "prazna brojevna
   crta" for the empty number line; "kompenzacija" as the name of the third way (the textbooks may only say "stalnost
-  zbroja / razlike", which the page gives as the subtitle); "do okruglog broja" as the name of the second way;
+  zbroja / razlike", which the page gives as the subtitle; "stalnost razlike" is a lesson title in a grade 3 teacher's
+  manual, https://www.profil-klett.hr/sites/default/files/metodicki-kutak/supermatematika_3_matematika_prir_web.pdf); "do okruglog broja" as the name of the second way;
   "skok" for a jump on the line; the written chain "347 + 285 = 347 + 200 + 80 + 5 = 547 + 80 + 5 = …".
-- Examples: 347 + 285 is the catalogue's (from the curriculum's razrada); 523 − 198 and 398 + 245 are
+- Examples: 347 + 285 is the catalogue's (the curriculum, NN 7/2019, has no such example: audit 2026-12); 523 − 198 and 398 + 245 are
   `ari-constant-difference`'s; 632 − 285 and 432 + 256 are mine.
 
 ## Checks
@@ -136,7 +137,7 @@ URL parsing, not the model); the result's legend swatch is the kit's square.
 | jump | skok *(check)* |
 | splitting (by place value) | rastavljanje (po mjesnim vrijednostima) |
 | to a round number | do okruglog broja *(check)* |
-| compensating; constant sum, constant difference | kompenzacija *(check)*; stalnost zbroja, stalnost razlike *(check)* |
+| compensating; constant sum, constant difference | kompenzacija *(check)*; stalnost zbroja *(check)*, stalnost razlike |
 | crossing (a ten, a hundred) | prijelaz (desetice, stotice) *(check)* |
 | partial result | djelomični rezultat |
 

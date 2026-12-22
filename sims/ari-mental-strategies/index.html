@@ -385,18 +385,22 @@
       if (A === 'child') { addHl(tp('cMisC', { e: num(comp.end), r: num(s.r) })); return out; }
       addHl(tp('cMis', { comp: wayName(s, 'comp'), e: num(comp.end), r: num(s.r) }));
       var k = Math.abs(comp.k), sg = SIGN[s.op];
-      var right = (s.op === 'add' ? s.a - comp.k : s.a + comp.k) + ' ' + sg + ' ' + comp.R;
-      var wrong = (s.op === 'add' ? s.a + comp.k : s.a - comp.k) + ' ' + sg + ' ' + comp.R + ' = ' + comp.end;
+      var right = s.mis.right.a + ' ' + sg + ' ' + s.mis.right.b;
+      var wrong = s.mis.wrong.a + ' ' + sg + ' ' + s.mis.wrong.b + ' = ' + s.mis.wrong.end;
       add(tp('mis_' + s.op + '_' + (comp.k > 0 ? 'up' : 'down'), { b: num(s.b), k: num(k), R: num(comp.R), a: num(s.a), right: num(right), wrong: num(wrong) }));
       return out;
     }
     if (A === 'child') { add(tp('cEndC', { r: num(s.r) })); return out; }
     add(tp(comp.out ? 'cEnd2' : 'cEnd', { r: num(s.r) }));
+    if (s.asked && !s.mistake && A === 'teacher') add(t('misNone'));
     if (comp.out) add(tp('cOut', { v: num(minus(comp.over)) }));
     else if (comp.order === 'fix') add(tp('cFix', { how: t('ws_comp_' + s.op), v: num(minus(comp.over)), R: num(comp.R), k: num(Math.abs(comp.k)) }));
     var best = s.ways.filter(function (w) { return w.best; }).map(function (w) { return wayLow(s, w.id); });
     if (best.length) {
-      add(t('cBest', { ways: best.join(t('and')) }));
+      // the teacher's line gives the reason in brackets: fewer hard jumps, or as many and fewer jumps in all
+      var top = s.ways.filter(function (w) { return w.best; })[0];
+      var tied = s.ways.some(function (w) { return w.ok && !w.best && w.cross === top.cross; });
+      add(t(A === 'adult' ? 'cBest' : tied ? 'cBestCount' : 'cBestCross', { ways: best.join(t('and')) }));
       if (A === 'adult') add(t('cBestWhy'));
     }
     if (A === 'adult') s.ways.forEach(function (w) { if (!w.out) add(t(w.id === 'comp' ? 'why_comp_' + s.op : 'why_' + w.id)); });

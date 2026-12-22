@@ -124,6 +124,15 @@
       return { sizes: sz, k: k, R: R, shift: shift, a1: a + shift, order: order, over: over, out: order === 'out' };
     },
 
+    /** The two shifted expressions of compensation's mistake (rule 4): right { a, b } and wrong { a, b, end }. null when
+        there is no shift, or when a number of either would leave 0…MAX (0 + 15 = −5 + 20): then no mistake is shown. */
+    mistakeOf: function (op, a, b) {
+      var R = logic.roundOf(b), k = R - b, d = op === 'add' ? -k : k;
+      var out = { right: { a: a + d, b: R }, wrong: { a: a - d, b: R, end: valueOf(op, a - d, R) } };
+      var inside = [out.right.a, out.wrong.a, out.wrong.end].every(function (v) { return v >= 0 && v <= MAX; });
+      return k && inside ? out : null;
+    },
+
     /** The first number a path from a by the sizes lands on outside 0…MAX, or null when it stays inside. */
     leaves: function (a, sizes) {
       var x = a;
@@ -189,7 +198,7 @@
     /** Everything the page shows (an explorer: one state; j is how many jumps of each path are drawn). */
     initial: function (p) {
       var n = logic.numbersOf(p), op = n.op, a = n.a, b = n.b, r = valueOf(op, a, b);
-      var mistake = !!p.mistake;
+      var asked = !!p.mistake, mis = asked ? logic.mistakeOf(op, a, b) : null, mistake = !!mis;
       var ways = WAYS.map(function (id) {
         var z = logic.sizes(op, a, b, id, id === 'comp' && mistake);
         var jumps = logic.path(a, z.sizes);
@@ -223,7 +232,7 @@
       var line = p.scale
         ? { kind: 'scale', view: NL.view(marks, { maxTicks: 10, pad: 0.04, minSpan: 10, ceil: MAX }) }
         : { kind: 'empty', pts: logic.emptyScale(marks) };
-      return { op: op, a: a, b: b, r: r, j: j, jmax: jmax, done: j === jmax, mistake: mistake, ways: ways, line: line };
+      return { op: op, a: a, b: b, r: r, j: j, jmax: jmax, done: j === jmax, mistake: mistake, asked: asked, mis: mis, ways: ways, line: line };
     },
 
     /** The task field (as ari-constant-difference): "347 + 285", "632-285", spaces anywhere, − or - or –, one "=" at
