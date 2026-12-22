@@ -55,10 +55,11 @@ New explorer (task `docs/tasks/w3/domains.md`, catalogue `net-domains`). Rules, 
 - `uvod-u-racunalne-mreze/meta/plan-interaktivne-stranice.md` §6, page 3 "Preklopnik".
 - `sims/mac-table/` (look of the devices), `sims/delay-components/` (the "before" pattern for an explorer).
 
+`no-router` (9 collision, 1 broadcast) and `vlans` (12 collision, 3 broadcast) are not counted in the book; they are
+derived by the rules and were recounted by hand on the drawing (audit, 2026-12-22).
+
 ## Unchecked *(check)*
 
-- `no-router` (9 collision, 1 broadcast) and `vlans` (12 collision, 3 broadcast) are derived by the rules; the book does
-  not count these two cases.
 - A real projector, and a lecturer clicking the device labels.
 
 ## Term pairs (missing from kit/glossary.js; written out in strings.js)
@@ -75,7 +76,7 @@ New explorer (task `docs/tasks/w3/domains.md`, catalogue `net-domains`). Rules, 
 | VLAN | VLAN (virtualna lokalna mreža) |
 | trunk | *trunk* (priključak) |
 | subinterface | podsučelje |
-| full duplex / half duplex | puni dupleks / poludupleks |
+| full duplex / half duplex | puni dupleks / polu-dupleks |
 
 ## Shared requests
 

@@ -105,8 +105,8 @@
         '<i lang="en">trunk</i>, a usmjernik na njoj ima po jedno podsučelje za svaki VLAN.</p>' +
         '<p>Brojevi su neovisni: zamjena koncentratora preklopnikom mijenja samo broj kolizijskih domena, a zamjena ' +
         'usmjernika preklopnikom samo broj <i lang="en">broadcast</i> domena. Priključak preklopnika u punom dupleksu ' +
-        'broji se kao kolizijska domena iako na njemu kolizije ne može ni biti: CSMA/CD radi samo u poludupleksu.</p>' +
-        '<p>Česte zablude: preklopnik ne dijeli <i lang="en">broadcast</i> domene; dva broja ne rastu i ne padaju zajedno; ' +
+        'broji se kao kolizijska domena iako na njemu kolizije ne može ni biti: CSMA/CD radi samo u polu-dupleksu.</p>' +
+        '<p>Česte zablude: preklopnik bez VLAN-ova ne dijeli <i lang="en">broadcast</i> domene; dva broja ne rastu i ne padaju zajedno; ' +
         'priključak preklopnika spojen na koncentrator ne odvaja računala na tom koncentratoru jedna od drugih.</p>'
     },
 
@@ -208,7 +208,7 @@
         '<p>The counts are independent: replacing a hub with a switch changes only the number of collision domains, and ' +
         'replacing the router with a switch only the number of broadcast domains. A full-duplex switch port counts as a ' +
         'collision domain although no collision can happen on it: CSMA/CD runs only on half duplex.</p>' +
-        '<p>Common mistakes: a switch does not split broadcast domains; the two counts do not rise and fall together; a ' +
+        '<p>Common mistakes: a switch without VLANs does not split broadcast domains; the two counts do not rise and fall together; a ' +
         'switch port linked to a hub does not isolate the computers on that hub from one another.</p>'
     }
   };

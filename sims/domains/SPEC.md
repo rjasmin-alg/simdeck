@@ -95,8 +95,8 @@ Collision / broadcast, network 1 + network 2. Checked by `sim.test.js` (the firs
 | `primjer-3b` | `net2Edge: switch` (before: `primjer-3`) | 5 + 7 = **12** (3 + 1 + 2 + 1) | **2** | URM Primjer 3 (b) |
 | `office-hub` | `layout: office, net1Core: hub` | **1** | **1** | URM office paragraph |
 | — | `layout: office, net1Core: switch` | **10** | **1** | URM office paragraph |
-| `no-router` | `router: switch` (before: `primjer-3`) | **9** | **1** | derived, *(check)* |
-| `vlans` | `net2Edge: switch, vlans: on` (before: `primjer-3b`) | **12** | **3** (VLAN 10, VLAN 20, network 2) | derived, *(check)* |
+| `no-router` | `router: switch` (before: `primjer-3`) | **9** | **1** | derived, recounted by hand |
+| `vlans` | `net2Edge: switch, vlans: on` (before: `primjer-3b`) | **12** | **3** (VLAN 10, VLAN 20, network 2) | derived, recounted by hand |
 | — | `net1Core: hub` | 1 + 4 = **5** | **2** | rule 1 |
 | — | `net1Core: hub, net2Edge: switch, router: switch` | **8** | **1** | rules 1, 2, 4 |
 | — | `vlans: on, net1Core: hub` | **5** | **2** (VLANs ignored) | tie-break |
