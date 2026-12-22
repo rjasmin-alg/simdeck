@@ -74,7 +74,8 @@ At most 20 steps: a run with more moments stops after the 20th (the caption says
    value of the start scavenging time"). Tie-break T4: a run at exactly that time skips the zone. Aging is enabled
    at day 0, so with the defaults the day-7 run skips the zone. A zone with aging off is never scavenged.
 7. **Defaults:** no-refresh 7 days, refresh 7 days, scavenging period 7 days (WS2008 terminology table: all three
-   "by default … seven days").
+   "by default … seven days"). Both mechanisms are off by default (same document: "By default, the aging and
+   scavenging mechanism for the DNS Server service is disabled"); the page says so.
 8. **Clients:** the Windows DNS client refreshes its record every 24 h (WS2008: "renews DNS registration of client
    resource records every 24 hours"; troubleshooting: "Windows clients dynamically update DNS every 24 hours"). A
    DHCP-registered record is refreshed by the DHCP server when the lease renews, at half the lease (RFC 2131
@@ -85,7 +86,7 @@ At most 20 steps: a run with more moments stops after the 20th (the caption says
    or half the lease); otherwise a live record can turn stale between two refreshes and be deleted. WS2008: the
    refresh interval "should be large enough to allow all clients to refresh their records"; the troubleshooting
    article asks for room for several attempts. The task says "longer than"; with refreshes landing before the run
-   (T1) "at least" is the exact boundary in this model *(check)*. Below it a live record **can** be deleted: whether
+   (T1) "at least" is the exact boundary in this model (deletion needs "greater than", rule 4). Below it a live record **can** be deleted: whether
    it is depends on where the refreshes fall against its timestamp (with refreshes every `c` hours from the
    timestamp, it survives when ⌈noRefresh / c⌉ · c ≤ noRefresh + refresh), so the page says "can vanish".
 10. **A deleted record comes back** at its client's next refresh: the client's dynamic update finds no record and

@@ -161,7 +161,8 @@
         'zapisa) na poslužitelju koji ga ima uključeno, i to tek kad zona smije biti očišćena. Zato zapis računala ' +
         'koje je otišlo živi do zbroja: oznaka + interval bez osvježavanja + interval osvježavanja + razmak prolaza. ' +
         'Interval osvježavanja mora biti barem jednako dug kao najdulji razmak u kojem se klijent javlja: 24 sata za klijenta, pola ' +
-        'zakupa za zapise koje upisuje DHCP, inače nestaju zapisi uređaja koji su na mreži.</p>'
+        'zakupa za zapise koje upisuje DHCP, inače nestaju zapisi uređaja koji su na mreži.</p>' +
+        '<p>Starenje na zoni i brisanje na poslužitelju zadano su isključeni; 7 dana su zadane vrijednosti kad se uključe.</p>'
     },
     en: {
       stage: 'Records of the zone over days: timestamps, intervals and scavenging runs',
@@ -316,7 +317,9 @@
         'on, and only once the zone may be scavenged. So the record of a machine that left lives up to timestamp + ' +
         'no-refresh + refresh + the scavenging period. The refresh interval must be at least as long as the longest ' +
         'gap between a client\'s refreshes: 24 hours for a client, half the lease for records the DHCP server ' +
-        'registers. Otherwise the records of devices that are on the network vanish.</p>'
+        'registers. Otherwise the records of devices that are on the network vanish.</p>' +
+        '<p>Aging on the zone and scavenging on the server are both off by default; 7 days are the default values ' +
+        'once they are on.</p>'
     }
   };
 

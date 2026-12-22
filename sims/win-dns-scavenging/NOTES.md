@@ -50,7 +50,8 @@ Rules and expected numbers: `SPEC.md`.
   on day 7, which the task names). All are within 20.
 - **Rule 9 "at least", not "longer than":** clients refresh before the run (T1), so a refresh interval equal to
   the client's period keeps the record in this model (a daily client survives 1/1/1). Microsoft gives no formula:
-  "large enough to allow all clients to refresh their records", and room for several attempts *(check)*.
+  "large enough to allow all clients to refresh their records", and room for several attempts. The boundary follows from its
+  "greater than" (Sources; https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/dns-scavenging-setup).
 - **Rule 5 runs start one period after enabling** (days 7, 14, 21) as the task says; no source found for when the
   first automatic run after enabling happens *(check)*.
 - **Aging off on the zone** (rule 11): timestamps follow rule 2 as with aging on; only the runs skip the zone. The
@@ -61,10 +62,11 @@ Rules and expected numbers: `SPEC.md`.
 
 ## Sources
 
-- Microsoft Learn (archived), "Understanding Aging and Scavenging", Windows Server 2008 (cc771677, title
-  confirmed): no-refresh and refresh defaults 7 days; scavenging period default 7 days (minimum 1 hour); manual
+- Microsoft Learn (archived), "Understanding Aging and Scavenging", Windows Server 2008
+  (https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc771677(v=ws.11)): no-refresh and refresh defaults 7 days; scavenging period default 7 days (minimum 1 hour); manual
   records timestamp 0; refresh vs update; "The Windows DNS Client service renews DNS registration of client
-  resource records every 24 hours"; DHCP servers make refresh attempts when renewing leases; updates accepted and
+  resource records every 24 hours"; DHCP servers make refresh attempts when renewing leases (rule 8);
+  "By default, the aging and scavenging mechanism for the DNS Server service is disabled"; updates accepted and
   timestamp reset in the no-refresh interval; "Upon expiration of the no-refresh period, the server begins to
   accept attempts to refresh"; start scavenging time = current server time + refresh interval, scavenging when the
   current time "is greater than" it; delete when timestamp + no-refresh + refresh is less than the current time.
@@ -97,9 +99,7 @@ Rules and expected numbers: `SPEC.md`.
 ## Unchecked *(check)*
 
 - When the first automatic scavenging run happens after scavenging is enabled on the server (rule 5).
-- That the DHCP server refreshes the record at every lease renewal (rule 8).
 - What a server does with refreshes in a zone that has aging off (rule 11).
-- Rule 9's exact boundary (above).
 - Croatian terms below.
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
