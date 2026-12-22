@@ -234,6 +234,8 @@
       overCount: sum ? sum.overCount : 0,
       exact: sum ? sum.exact : false,
       pieces: classify(plan, sum, after),
+      // rule 6: picked blocks behind R2 are in the summary too; a router with only the summary sends them to R1
+      pickedRisk: after.installed ? picked.filter(function (b) { return b.site === 'R2'; }).map(function (b) { return b.id; }) : [],
       tableBefore: tableBefore(plan),
       tableAfter: after.rows,
       replaced: after.replaced,

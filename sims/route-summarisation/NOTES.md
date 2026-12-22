@@ -16,10 +16,10 @@ and sources are in `SPEC.md`; this file holds the decisions around them.
   presets need, but their connected routes stay in the table: a router always knows its own networks. With no picked
   route via R1 (only the branch and/or the link) nothing is replaced and no summary route is installed; the strip
   still shows the arithmetic and the caption says R2 has nothing to replace.
-- **"Risk" only for over-covered ranges** (task rule 6 as written): a block behind R2 inside an installed summary.
-  The `exact` preset (Proizvodnja + Uprava + Podružnica → .64/26) therefore shows no risk, although a router that only
-  had that summary would also send branch traffic to R1. Flagging picked blocks too would change the task's `exact`
-  preset into a warning; owner question in the report.
+- **A block behind R2 is a risk whether over-covered or picked.** The task's rule 6 names only over-covered ranges, but a
+  router with only the summary sends the branch's traffic to R1 in both cases. So `exact` (Proizvodnja + Uprava +
+  Podružnica → .64/26) and `all` stay as they were in the arithmetic ("exact, nothing extra") and also carry the risk line
+  and sentence (`pickedRisk`; audit 2026-12-22).
 - **Kinds of over-coverage** (derived from rules 6–7): `risk` (behind R2), `same` (a block R1 reaches too: an R1
   block not picked, or the link), `unused` (nobody's). Each piece also carries R2's choice for it by longest prefix
   match on the table after (`r2`, `safeOnR2`), which is how the page says "on R2 its /28 wins".
@@ -61,8 +61,8 @@ and sources are in `SPEC.md`; this file holds the decisions around them.
 - URM ch. 11 (`book/chapters/11-usmjeravanje.md`): longest prefix match and Primjer 2; Primjer 3 for "izravno
   spojeno" in a table.
 - `sims/routing-table/` (model and table vocabulary) and `sims/vlsm/` (unit names in both languages).
-- RFC 4632 §3.1 (prefix notation) and its aggregation text *(check: the exact section that describes aggregating
-  contiguous prefixes was not checked offline)*; RFC 1812 §2.2.5.2 (longest match, as cited by the book).
+- RFC 4632 §3.1 (prefix notation) and §5.1 (rules for route advertisement: a router that generates an
+  aggregate discards what matches it but no more-specific route, https://www.rfc-editor.org/rfc/rfc4632.txt); RFC 1812 §2.2.5.2 (longest match, as cited by the book).
 - The book has no section on summarisation: every summary number is derived, checked by an independent python
   `ipaddress` script before coding.
 

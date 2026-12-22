@@ -42,7 +42,7 @@ The `four24` plan: `172.16.0.0/24` … `172.16.3.0/24`, all four behind R1 (deri
 
 Params `{ plan, sales, prod, mgmt, branch, guest, link, n0, n1, n2, n3 }` (toggles; `n0`…`n3` are the four24 blocks)
 → `{ plan, space, blocks: [{ id, net, len, size, site, selected, inSummary }], selected, summary: { net, len, first,
-last, size, low, high, aligned } | null, covered, overCovered: [{ first, last, count }], overCount, exact, pieces:
+last, size, low, high, aligned } | null, covered, overCovered: [{ first, last, count }], overCount, exact, pickedRisk, pieces:
 [{ first, last, count, owner, kind, risk, r2, safeOnR2 }], tableBefore, tableAfter, replaced, installed }`.
 Addresses are unsigned 32-bit numbers.
 
@@ -69,6 +69,8 @@ Addresses are unsigned 32-bit numbers.
    is split by owner block and given a kind:
    - `risk`: it belongs to a block behind R2 (the branch). A router that only has the summary sends it to R1;
      `risk` is true only while the summary is installed. On R2 its own /28 wins (`safeOnR2`, `r2: 'connected'`).
+     A *picked* block behind R2 (presets `exact`, `all`) is the same risk: `pickedRisk` lists it, the page gives it the
+     same line and the same caption sentence, and the summary may still be exact.
    - `same`: a block that R1 reaches too (another R1 block, or the R1–R2 link): the summary sends it the right way.
    - `unused`: nobody's addresses (rule 7).
 

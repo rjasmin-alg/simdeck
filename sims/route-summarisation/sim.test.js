@@ -121,6 +121,15 @@ test('rule 6: an over-covered block behind R2 is a risk, but R2 keeps it by its 
   assert.deepEqual(kinds, { prod: 'same', link: 'same', none: 'unused' });
 });
 
+test('rule 6: a picked block behind R2 is a risk too, while the summary is installed', () => {
+  assert.deepEqual(preset('exact').pickedRisk, ['branch']);
+  assert.deepEqual(preset('all').pickedRisk, ['branch']);
+  assert.deepEqual(preset('head-office').pickedRisk, [], 'over-covered there, so a risk piece instead');
+  assert.deepEqual(preset('small').pickedRisk, [], 'the link is R1\'s too');
+  assert.deepEqual(preset('four24').pickedRisk, []);
+  assert.deepEqual(pick('branch', 'link').pickedRisk, [], 'no summary route is installed');
+});
+
 test('rule 6: a summary only replaces routes via R1; connected routes stay and win by length', () => {
   const s = preset('exact');                               // prod + mgmt + branch → .64/26
   assert.deepEqual(s.replaced, ['prod', 'mgmt']);

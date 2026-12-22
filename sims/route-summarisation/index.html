@@ -434,6 +434,15 @@
         listOf(g.ranges.map(function (r) { return bold(rangeText(s, r.first, r.last)); })), h('span', null, '· ' + addrs(g.count)),
         g.owners.length ? h('span', null, '· ', listOf(g.owners.map(function (b) { return nameNode(s, b); }))) : null, kinds);
     });
+    // picked blocks behind R2: the same risk line, with the block's own colour in place of the hatching
+    pieces = s.pickedRisk.map(function (id) {
+      var b = s.blocks.filter(function (x) { return x.id === id; })[0];
+      return h('li', null,
+        h('span', { class: 'rs-sw sd-fill', dataset: { c: colourOf(s, id) }, 'aria-hidden': 'true' }),
+        bold(rangeText(s, b.net, b.net + b.size - 1)), h('span', null, '· ' + addrs(b.size)), h('span', null, '· ', nameNode(s, b)),
+        h('span', { class: 'rs-kind rs-k-risk' }, t('kindRisk')),
+        h('span', { class: 'rs-kind rs-k-safe' }, t('kindSafe', { len: b.len })));
+    }).concat(pieces);
     var bits = h('div', { class: 'rs-bits' },
       bitRow(s, t('bitsLow'), sum.low, '', 'low'),
       bitRow(s, t('bitsHigh'), sum.high, '', 'high'),
@@ -529,7 +538,10 @@
         sum: sumNode,
         routes: k ? h('span', null, t.n('capRoutes', k, { k: k })) : h('span', null, t('capNoRoutes'))
       });
-      if (s.exact) return out.concat(t.parts('capExact', { size: addrs(sum.size) }));
+      // a picked block behind R2 is the same risk as an over-covered one
+      var pickedRisk = s.pickedRisk.length ? t.parts('capRisk', { names: listOf(s.pickedRisk.map(function (id) {
+        return nameNode(s, s.blocks.filter(function (b) { return b.id === id; })[0]); })) }) : [];
+      if (s.exact) return out.concat(t.parts('capExact', { size: addrs(sum.size) }), pickedRisk);
       var over = {
         ranges: listOf(s.overCovered.map(function (r) { return bold(rangeText(s, r.first, r.last)); })),
         count: addrs(s.overCount)
@@ -544,6 +556,7 @@
       };
       var unused = of('unused').reduce(function (a, p) { return a + p.count; }, 0);
       if (of('risk').length) out = out.concat(t.parts('capRisk', { names: names('risk') }));
+      out = out.concat(pickedRisk);
       // blocks R1 reaches anyway are harmless: said only when nothing else is over-covered (the stage lists them)
       if (of('same').length && !of('risk').length && !unused) out = out.concat(t.parts('capSame', { names: names('same') }));
       if (unused) out = out.concat(t.parts('capUnused', { count: addrs(unused) }));
