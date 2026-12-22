@@ -15,14 +15,14 @@
       stage: 'Amplitudni spektar govornog glasa, od 50 Hz do 20 kHz',
       // controls
       sound: 'Glas',
-      soundHint: 'Samoglasnici a, i, u su zvučni; „s“ je bezvučan (šum).',
+      soundHint: 'Samoglasnici a, i, u su zvučni; „s” je bezvučan (šum).',
       soundA: 'a',
       soundI: 'i',
       soundU: 'u',
       soundS: 's',
       pitch: 'Osnovna frekvencija f0',
       pitchHint: 'Visina glasa: muški oko 120 Hz, ženski oko 220 Hz.',
-      pitchNone: '„s“ je šum i nema osnovnu frekvenciju.',
+      pitchNone: '„s” je šum i nema osnovnu frekvenciju.',
       pitchLive: 'Isključeno dok je mikrofon uključen.',
       band: 'Pojas radiouređaja 300–2700 Hz',
       bandHint: 'Ono što radiouređaj prenosi; izvan pojasa je isprekidano.',
@@ -40,7 +40,7 @@
       presetI: 'Samoglasnik i',
       presetIHint: 'F1 nisko, F2 visoko',
       presetU: 'Samoglasnik u',
-      presetUHint: 'Sve ispod 1 kHz',
+      presetUHint: 'F1 i F2 ispod 1 kHz',
       presetHigh: 'Viši glas',
       presetHighHint: 'a s f0 = 240 Hz: crte se razmaknu, formanti ostaju',
       presetS: 'Bezvučni s',
@@ -58,10 +58,10 @@
       axisDb: 'razina ↑',
       modeModel: 'Model: {sound}',
       modeLive: 'Mikrofon uživo',
-      nameA: 'samoglasnik „a“',
-      nameI: 'samoglasnik „i“',
-      nameU: 'samoglasnik „u“',
-      nameS: 'bezvučni „s“',
+      nameA: 'samoglasnik „a”',
+      nameI: 'samoglasnik „i”',
+      nameU: 'samoglasnik „u”',
+      nameS: 'bezvučni „s”',
       readPeak: 'Najjača komponenta: f = {f}',
       readPitch: 'f0 = {f}',
       readShare: 'U pojasu: {v} snage',
@@ -69,12 +69,12 @@
       bandHi: '2700 Hz',
       // captions
       captionVoiced: 'Zvučni {sound}, f0 = {f0}: spektar su crte na višekratnicima osnovne frekvencije, harmonici. Najjači je {k}. harmonik na {peak}, ondje gdje ga vokalni trakt najviše pojačava (formant). Iznad {top} sve je ispod −60 dB.',
-      captionS: 'Bezvučni „s“ nema osnovnu frekvenciju: to je šum, pa spektar nema crta, nego je kontinuiran. Najjači je oko {peak}, a seže do {top}.',
+      captionS: 'Bezvučni „s” nema osnovnu frekvenciju: to je šum, pa spektar nema crta, nego je kontinuiran. Najjači je oko {peak}, a seže do {top}.',
       captionBand: ' Radiouređaj prenosi samo 300–2700 Hz, širina pojasa 2400 Hz: ostaje {share} snage.',
       captionBandLowF0: ' Osnovna frekvencija je ispod pojasa, ali uho visinu glasa čuje i iz razmaka harmonika.',
-      captionBandS: ' Zato se „s“ na radiju teško razlikuje od „f“.',
+      captionBandS: ' Zato se „s” na radiju teško razlikuje od „f”.',
       captionLiveWait: 'Mikrofon: dopusti pristup u pregledniku …',
-      captionLive: 'Mikrofon uživo: najjača komponenta je na {peak}. Izgovori dugi samoglasnik, pa „sss“: crte harmonika, pa šum.',
+      captionLive: 'Mikrofon uživo: najjača komponenta je na {peak}. Izgovori dugi samoglasnik, pa „sss”: crte harmonika, pa šum.',
       captionLiveQuiet: 'Mikrofon uživo: tiho je. Govori u mikrofon.',
       captionLiveBand: ' U pojasu 300–2700 Hz je {share} snage.',
       captionLiveError: 'Mikrofon nije dostupan ({why}).',
@@ -85,8 +85,8 @@
       explain:
         '<p>Kad govorimo, nastaju mnogi niski i visoki, tihi i glasni tonovi: <i>speech signal</i> (govorni signal). Mikrofon ga pretvara u električne titraje, pa ga radiouređaj može obraditi.</p>' +
         '<p><i>Amplitude spectrum</i> (amplitudni spektar) pokazuje koliko je koja frekvencija jaka: lijevo niski, desno visoki tonovi, a visina je amplituda. Ovdje je razina u decibelima prema najjačoj komponenti, a frekvencija na logaritamskoj skali.</p>' +
-        '<p><b>Zvučni glasovi</b> (samoglasnici) nastaju titranjem glasnica. Njihov spektar su crte: osnovna frekvencija f0 (<i>fundamental frequency</i>) i <i>harmonics</i> (harmonici) na 2 · f0, 3 · f0 … Usna i ždrijelna šupljina pojačavaju neka područja, <i>formants</i> (formanti) F1, F2, F3; po njima razlikujemo a, i i u. Viši glas razmakne crte, ali formanti ostaju.</p>' +
-        '<p><b>Bezvučni glasovi</b> poput „s“ su <i>noise</i> (šum): nemaju osnovnu frekvenciju, a spektar im je kontinuiran i leži visoko.</p>' +
+        '<p><b>Zvučni glasovi</b> (samoglasnici) nastaju titranjem glasnica. Njihov spektar su crte: osnovna frekvencija f0 (<i>fundamental frequency</i>) i <i>harmonics</i> (harmonici) na 2 · f0, 3 · f0 … Usna i ždrijelna šupljina pojačavaju neka područja, <i>formants</i> (formanti) F1, F2, F3; po njima razlikujemo a, i i u. Viši glas razmakne crte, ali formanti ostaju. Vrijednosti u modelu prosjeci su muških govornika američkog engleskog.</p>' +
+        '<p><b>Bezvučni glasovi</b> poput „s” su <i>noise</i> (šum): nemaju osnovnu frekvenciju, a spektar im je kontinuiran i leži visoko.</p>' +
         '<p>Govor ne sadrži proizvoljno visoke frekvencije, a za radijski prijenos dovoljno je još uže područje, na primjer 300–2700 Hz. <i>Bandwidth</i> (širina pojasa) je tada 2700 Hz − 300 Hz = 2400 Hz. Takav govorni signal zatim modulira nositelj: to je <i>modulating signal</i> (modulacijski signal).</p>' +
         '<p>Gumb <b>Mikrofon</b> (tipka M) prikazuje spektar vlastitog glasa uživo. Model je pojednostavljen: srednje formante muškog glasa i glatka ovojnica.</p>'
     },
@@ -116,7 +116,7 @@
       presetI: 'Vowel i',
       presetIHint: 'F1 low, F2 high',
       presetU: 'Vowel u',
-      presetUHint: 'Everything below 1 kHz',
+      presetUHint: 'F1 and F2 below 1 kHz',
       presetHigh: 'Higher voice',
       presetHighHint: 'a at f0 = 240 Hz: the lines move apart, the formants stay',
       presetS: 'Unvoiced s',
@@ -157,7 +157,7 @@
       explain:
         '<p>When we speak, many low and high, soft and loud tones arise: the speech signal. A microphone turns it into electrical oscillations, so a radio can process it.</p>' +
         '<p>The amplitude spectrum shows how strong each frequency is: low tones on the left, high tones on the right, and the height is the amplitude. Here the level is in decibels relative to the strongest component, and frequency is on a log scale.</p>' +
-        '<p><b>Voiced sounds</b> (the vowels) come from the vibrating vocal folds. Their spectrum is lines: the fundamental frequency f0 and the harmonics at 2 · f0, 3 · f0 … The mouth and throat boost some regions, the formants F1, F2, F3; they are what tells a, i and u apart. A higher voice moves the lines apart, but the formants stay.</p>' +
+        '<p><b>Voiced sounds</b> (the vowels) come from the vibrating vocal folds. Their spectrum is lines: the fundamental frequency f0 and the harmonics at 2 · f0, 3 · f0 … The mouth and throat boost some regions, the formants F1, F2, F3; they are what tells a, i and u apart. A higher voice moves the lines apart, but the formants stay. The values in the model are averages for male speakers of American English.</p>' +
         '<p><b>Unvoiced sounds</b> such as "s" are noise: they have no fundamental frequency, and their spectrum is continuous and lies high up.</p>' +
         '<p>Speech does not contain arbitrarily high frequencies, and for radio an even narrower range is enough, for example 300–2700 Hz. The bandwidth is then 2700 Hz − 300 Hz = 2400 Hz. Such a speech signal then modulates a carrier: it is the modulating signal.</p>' +
         '<p>The <b>Microphone</b> button (key M) shows the spectrum of your own voice live. The model is simplified: average formants of a male voice and a smooth envelope.</p>'

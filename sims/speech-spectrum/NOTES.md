@@ -41,7 +41,8 @@ contain arbitrarily high frequencies, and that radio uses 300–2700 Hz (bandwid
   a with the radio band (91 % of the power left, the fundamental cut but the pitch still heard).
 - **The model** (source–filter, standard phonetics): voiced lines at k · f0, source 1/k (−12 dB/octave glottal pulse,
   +6 dB/octave lip radiation), times a cascade of second-order resonances: F1–F3 of the vowel (Peterson & Barney 1952,
-  men's averages: a 730/1090/2440, i 270/2290/3010, u 300/870/2240 Hz) and five fixed ones at 3.5–7.5 kHz, 1 kHz apart
+  men's averages for American English: a 730/1090/2440, i 270/2290/3010, u 300/870/2240 Hz; compared with the reprint at
+  https://www.cs.princeton.edu/courses/archive/spr99/cs325/formants.html) and five fixed ones at 3.5–7.5 kHz, 1 kHz apart
   (a 17 cm tube). "s": a continuous spectrum every 50 Hz, one resonance at 6.5 kHz (bandwidth 3 kHz) and a second-order
   high-pass at 3.5 kHz applied twice. *(check: the "s" shape and the bandwidths are set to look like textbook spectra,
   not fitted to a recording)*
