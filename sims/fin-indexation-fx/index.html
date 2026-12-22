@@ -194,17 +194,17 @@
 [data-sim="fin-indexation-fx"] .ix-v {
   position: absolute;
   z-index: 4;
-  transform: translateY(-50%);
-  padding: 0 0.3rem;
+  padding: 0 0.2rem;
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--panel) 85%, transparent);
+  background: var(--bg);
+  line-height: 1.1;
   font-size: var(--fs-sm);
   font-weight: 700;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-[data-sim="fin-indexation-fx"] .ix-v[data-k="nominal"] { transform: translate(calc(-100% - 1.1rem), -50%); color: var(--sw); }
-[data-sim="fin-indexation-fx"] .ix-v[data-k="real"] { transform: translate(1.1rem, -50%); }
+[data-sim="fin-indexation-fx"] .ix-v[data-k="nominal"] { transform: translate(-50%, calc(-100% - 0.85rem)); color: var(--sw); } /* above its point: paid is never under worth while prices are up */
+[data-sim="fin-indexation-fx"] .ix-v[data-k="real"] { transform: translate(-50%, 0.8rem); }
 [data-sim="fin-indexation-fx"] .ix-xaxis { position: relative; grid-column: 2; grid-row: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 [data-sim="fin-indexation-fx"] .ix-x { display: flex; flex-direction: column; align-items: center; padding-top: 0.2rem; font-size: var(--fs-sm); color: var(--muted); line-height: 1.25; white-space: nowrap; }
 [data-sim="fin-indexation-fx"] .ix-x b { color: var(--ink); }
@@ -295,7 +295,7 @@
     return Simdeck.lang === 'hr' ? s.replace('.', ',') : s;
   }
   function group(n) {
-    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? ' ' : ',');
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? '\u00a0' : ',');
   }
   /** Euros, rounded to the euro (SPEC.md rule 11); minus is U+2212. */
   function money(x) {
@@ -396,8 +396,8 @@
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
     var step = niceStep(Math.max(hi - lo, 20000) / 4);
     var bottom = Math.floor(lo / step) * step, top = Math.ceil(hi / step) * step;
-    if (lo - bottom < 0.3 * step) bottom -= step;   // room for the marks and their labels at the edges
-    if (top - hi < 0.3 * step) top += step;
+    if (lo - bottom < 0.5 * step) bottom -= step;   // room for the marks and their labels at the edges
+    if (top - hi < 0.5 * step) top += step;
     var yp = function (v) { return (100 * (top - v) / (top - bottom)) + '%'; };
     var yn = function (v) { return (1000 * (top - v) / (top - bottom)).toFixed(1); };
     var xc = function (y) { return 100 * (y + 0.5) / n; };

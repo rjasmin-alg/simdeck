@@ -37,6 +37,9 @@ numbers: `SPEC.md`.
 - **Controls.** Clause: the board's row names (buttons, `aria-pressed`). Currency and, in dollars, the rate path:
   stage buttons. Inflation path, premium, cap, floor: the panel. `clause`, `cur` and `fx` are hidden kit params, so
   they stay in the URL and presets set them.
+- **Value labels.** The paid amount stands above its point, the worth below it: the price level
+  stays at 100 or higher (99.99 at the lowest, year 4 of the low path), so worth is never visibly above paid and the two
+  labels do not meet, even in year 1 where the points coincide.
 - **Phone.** The board drops the year-5 column, the chart its value labels and the lines under each year (the
   caption says what the cap and floor held); year labels shrink to the number.
 - **Module.** `indexation.js` (price level, cap/floor clamp, factors, the contract in nominal and real euros, the

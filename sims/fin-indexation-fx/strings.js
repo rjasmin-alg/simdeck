@@ -58,7 +58,7 @@
       levelN: 'cijene {l}',
       levelStart: 'cijene 100',
       fxN: '1 USD = {x} €',
-      usd: '{n} USD',
+      usd: '{n}\u00a0USD',
       heldCap: 'gornja granica: {r}',
       heldFloor: 'donja granica: {r}',
       eur: '{n} €',
