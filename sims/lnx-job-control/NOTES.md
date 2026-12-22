@@ -33,7 +33,8 @@ transcript, process-group boxes, two tables), so the page draws its own stage in
   table shows them only in the step they ended. The job table forgets a job one step after it ended; once the shell
   is gone the job table says there is none.
 - **PID 1 as the new parent.** Survivors are drawn under a "parent PID 1" box (checked on nuc; on a desktop with a
-  per-user service manager it can be that manager, a subreaper *(check)*, as lnx-signals notes).
+  per-user service manager it can be that manager, a subreaper, as lnx-signals notes: an orphan started
+  under `systemd --user` got that manager as its parent, run 2026-12-22). The explanation says so.
 - **PIDs.** Book: shell 38423, first job 38450 (Primjer 1), `nohup` job 38485 (Primjer 3). Derived: the shell's parent
   38422 (the terminal window), `grep` 38451 (the next PID after `cat`), `sleep 600` 38452.
 - **`sleep 600`** for the foreground job in `exit-ili-zatvori`, so it cannot be mistaken for the `sleep 300 &` beside it.

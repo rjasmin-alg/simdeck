@@ -151,7 +151,8 @@
         'interaktivna ljuska ga prosljeđuje svim svojim poslovima (obustavljenima i SIGCONT, da ga prime) i izađe. ' +
         'Obustavljenim poslovima na izlasku šalje i SIGTERM, pa obustavljen posao ne spašava ni nohup. ' +
         'Preživi proces koji SIGHUP zanemaruje (<code translate="no">nohup</code>) i posao koji je ljuska zaboravila ' +
-        '(<code translate="no">disown</code>); [[parent process]] mu postaje PID 1. <code translate="no">exit</code> nije ' +
+        '(<code translate="no">disown</code>); [[parent process]] mu postaje PID 1 (na radnoj površini to može biti i ' +
+        'upravitelj korisnikovih usluga). <code translate="no">exit</code> nije ' +
         'prekid veze: uz obustavljene poslove ljuska prvo upozori, drugi exit njima pošalje SIGTERM, a pozadinski poslovi ' +
         'ostaju, osim ako je ljuska za prijavu s uključenim <code translate="no">huponexit</code>.</p>' +
         '<p><b>Zablude.</b> „Broj posla je PID”: nije, to su dva brojača. „& čuva posao nakon odjave”: ne čuva, to ' +
@@ -313,7 +314,8 @@
         'an interactive shell passes it on to all its jobs (stopped ones also get SIGCONT, so they receive it) and exits. ' +
         'To stopped jobs it also sends SIGTERM on its way out, so not even nohup saves a stopped job. ' +
         'A process that ignores SIGHUP (<code translate="no">nohup</code>) survives, and so does a job the shell has ' +
-        'forgotten (<code translate="no">disown</code>); its [[parent process]] becomes PID 1. ' +
+        'forgotten (<code translate="no">disown</code>); its [[parent process]] becomes PID 1 (on a desktop it can also be ' +
+        'the user\'s own service manager). ' +
         '<code translate="no">exit</code> is not a hang-up: with stopped jobs the shell warns first, a second exit sends ' +
         'them SIGTERM, and background jobs stay, unless it is a login shell with <code translate="no">huponexit</code> ' +
         'set.</p>' +
