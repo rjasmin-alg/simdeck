@@ -36,7 +36,12 @@ eavesdropper column (`eve`, `seen`). Rules and expected numbers: `SPEC.md`.
   style it gives a second, non-colour carrier for the legend.
 - **Theft note on the attacker lane** ("copies ana's NT hash from PC07's memory"): on PC07's lane the note ran into
   the time column.
-- **Netlogon rows use `place: 'mid'`** so "challenge + response" sits between FS01 and DC01.
+- **Netlogon rows use `place: 'mid'`** so "challenge + response" sits between FS01 and DC01; it is the
+  chip itself (the time column says Netlogon), which fits also with four lanes.
+- **The Kerberos panel's memory row** names the TGT beside the NT hash, as the PC07 card does: "Credential Guard prevents
+  credential theft attacks by protecting NTLM password hashes, Kerberos Ticket Granting Tickets (TGTs) …", and without
+  it they sit in the memory of lsass.exe (https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/,
+  https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/how-it-works). No method on the page.
 - **Pass-through** is drawn dotted (task legend). The kit has no dotted or eye legend swatch: the page draws both.
 - **Fallback reasons beyond the address** (realm, no DC, local account) are in the explanation and in
   `negotiate()` with tests; there is no param for them (the task's params are `target` and `attacker`).
@@ -57,8 +62,11 @@ eavesdropper column (`eve`, `seen`). Rules and expected numbers: `SPEC.md`.
 - [MS-NLMP] §3.3.1 (NT hash, `NTOWFv1` = MD4(UNICODE(password))), §3.3.2 (NTLMv2: `NTOWFv2`, `NTProofStr`, the
   blob), §2.2.2.1 (AV_PAIR ids: 1 NetBIOS computer, 2 NetBIOS domain, 0 EOL), §4.2.4 (test vectors).
 - RFC 1320 (MD4, §A.5 test suite), RFC 1321 (MD5), RFC 2104 (HMAC), RFC 4178 (SPNEGO).
-- Microsoft Learn: "Microsoft Negotiate"; "NTLM overview"; "Configuring Kerberos for IP Address" *(check title)*
-  (by default no Kerberos for an address; `TryIPSPN` from Windows 10 1507 / Server 2016).
+- Microsoft Learn: "Microsoft Negotiate"; "NTLM overview"; "Configuring Kerberos for IP Address"
+  (by default no Kerberos for an address; `TryIPSPN` from Windows 10 1507 / Server 2016):
+  https://learn.microsoft.com/en-us/windows-server/security/kerberos/configuring-kerberos-over-ip.
+- Microsoft Learn, "Deprecated features in the Windows client" (NTLM, June 2024; NTLMv1 removed):
+  https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features.
 - `docs/tasks/w2/win-kerberos.md` and `sims/win-kerberos/` (Kerberos half: SPN owner, ticket locks; copied
   `SPNS`/`spnOwner` from `sims/win-kerberos/sim.js @ 11f419a`; `models/` has no Kerberos model yet).
 - Names: `quillmoor.example` / `QUILLMOOR`, `PC07`, `FS01` (`10.10.0.20`), `DC01`, user `ana`, share `projects`
@@ -82,15 +90,13 @@ eavesdropper column (`eve`, `seen`). Rules and expected numbers: `SPEC.md`.
   survived (the client computing from PC07's memory or from the password instead of its own memory; the AP-REQ ticket
   under krbtgt) now fail a test; the two left are equivalent (an unused salt parameter, an unset `auth.challenge`).
   Not changed: with the admin attacker the disabled target control still shows `\\fs01\projects` selected (the
-  reason is written under it); the Netlogon field touches DC01's lifeline in the 4-lane chart.
+  reason is written under it).
 - `npm run gate -- win-ntlm-vs-kerberos`: passes (61/61 browser checks). Screenshots reviewed: 1920×1080 light, dark,
   grayscale and 375×812 in hr and en; also pass-the-hash at 1 and 7 (hr, en), capture at 3 (light, dark) and 6 (en),
   by-name with an observer at 4.
 
 ## Unchecked *(check)*
 
-- The Microsoft Learn title "Configuring Kerberos for IP Address" and the exact `TryIPSPN` behaviour (both flags
-  needed) are from memory.
 - Netlogon pass-through runs over the DC secure channel; the page only says the observer is "not on its path".
 - Windows sends more target-info pairs (DNS names, timestamp, flags) than the two the model uses; the arithmetic is
   the same.

@@ -248,14 +248,14 @@
       case 'AP-REP': return h('span', null, t('fAccess'));
       case 'CHALLENGE': return data(short(e.challenge), '');
       case 'AUTHENTICATE': return data(short(e.proof), '');
-      case 'PASS-THROUGH': return h('span', null, t('fPass'));
-      case 'DC-REPLY': return h('span', null, e.ok ? t('fOk') : t('fDenied'));
       case 'ACCESS': return h('span', null, e.access ? t('fAsAna') : t('fDenied'));
       default: return null;
     }
   }
   function labelOf(e) {
-    if (e.name === 'PASS-THROUGH' || e.name === 'DC-REPLY') return 'Netlogon';
+    // the time column already says Netlogon: the chip carries the content, so it fits between FS01 and DC01 in four lanes
+    if (e.name === 'PASS-THROUGH') return h('span', null, t('fPass'));
+    if (e.name === 'DC-REPLY') return h('span', null, e.ok ? t('fOk') : t('fDenied'));
     if (e.name === 'ACCESS') return h('span', null, t('chipAccess'));
     return e.name;
   }
