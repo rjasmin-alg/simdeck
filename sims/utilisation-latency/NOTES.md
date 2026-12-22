@@ -10,13 +10,17 @@ HTML. Rules and expected numbers: `SPEC.md`.
 
 - **Port, not invention.** `queueMetrics` is dc-sim's `compute_queue_metrics` (P-K mean wait, W = Wq + 1/C, the
   scaled p99, clamp 0.999, `saturated = ρ ≥ 1`) plus L and Lq by Little's law and the zone; `chainMetrics` is its
-  `default_load_resolver` (a node passes on min(offered, C) × weight) and `end_to_end_metric`. Pure functions over
+  `default_load_resolver` (a node passes on min(offered, C) × weight) and `end_to_end_metric` (here only the sum, below). Pure functions over
   plain data, no strings: promotable to `models/` unchanged if `littles-law`, `tail-latency`, `iops-latency` or
   `retry-storm` reuse them.
 - **The chain gets the main server's λ.** The task gives the chain no own params; feeding it the same arrival rate
   (λ = load × C) makes the load slider drive it, and load 50 % at C 10 is exactly the scenario's rate 5. At C 100
-  the slider reaches λ 100, so the chain's db (C 15) saturates from 15 % on: the slowest tier for its capacity enters
-  the knee first.
+  the slider reaches λ 100, so the chain's db (C 15) saturates from 15 % on: the tier with the highest load for its
+  capacity enters the knee first.
+- **Percentiles do not add** (audit, 2026-12-22). dc-sim sums the tiers' p99 and calls it end to end; the page did too.
+  The page now shows that sum beside the chain's simulated p99 (0.99 s against about 0.70 s at λ 5) and judges the
+  target on the latter; at λ 12 the sum misses the target and the chain meets it, and the caption says so. No exact
+  formula: the cache has cv² 2. Method and table in SPEC.md rule 6; `sim.test.js` repeats the simulation at λ 5 and 12.
 - **Fixed y axis, a hundred service times** (10 s at C 10, 1 s at C 100). A fixed axis shows the explosion; an axis
   that rescales with the point would hide it. W reaches the top at ρ 0.99 (cv² 1), the near-full preset. A value off
   the plot gets an arrow at the top edge and its number beside it; each curve ends in an arrowhead where it leaves the
@@ -29,7 +33,7 @@ HTML. Rules and expected numbers: `SPEC.md`.
   (which moves load 50 → 10 too) reads "cv² 1 → 9 at load 10 %: mean ×1.4, p99 ×5. The tail grows faster than the mean"
   (that last sentence only when cv² went up and p99 grew more than the mean); load changed from a bounded state →
   the task's en caption ("From 90 % to 99 % load, the mean time in the system goes from 1.00 s to 10.0 s (×10), and p99
-  from 4.61 s to 46.1 s."); else the state, the task's hr caption ("Opterećenje (*utilisation*) 90 %: …, 10 puta dulje od
+  from 4.61 s to 46.1 s."); else the state, the task's hr caption ("Iskorištenost (*utilisation*) 90 %: …, 10 puta dulje od
   samog posluživanja …"; "deset puta" written as a number so it follows the slider). Below 1.1 service times the state
   caption says the request hardly waits. Ratios have two significant digits (×0.22, never ×0). The page remembers the
   params before the last change; a redraw of the same state (theme, resize) keeps them.
@@ -55,7 +59,8 @@ HTML. Rules and expected numbers: `SPEC.md`.
   "at full").
 - **The chain's SLO is fixed at 2 s** (the scenario's flow SLO), also at C 100.
 - **p99 at cv² ≠ 1 is dc-sim's scaled approximation** (rule 3). At cv² 0 and low load it overstates the tail (2.3/C
-  against a true 1/C); the explanation says the p99 curve is exact only at cv² = 1.
+  against a true 1/C); so the page writes "≈" before p99 whenever cv² ≠ 1, and at load 0 with cv² 0
+  takes the true 1/C. Simulated against the formula: ρ 0.1 cv² 0: 0.195 / 0.256 s; ρ 0.5 cv² 9: 5.36 / 4.61 s.
 
 ## Sources
 
@@ -100,9 +105,9 @@ observable (weight accumulation rewrites, Lq = L − ρ, which is the same numbe
 
 ## Checks
 
-- `node --test sims/utilisation-latency/sim.test.js`: 25 tests. Every rule and tie-break broken once on purpose
+- `node --test sims/utilisation-latency/sim.test.js`: 28 tests. Every rule and tie-break broken once on purpose
   (18 mutations, before the review: both zone ties, the saturation tie, the clamp, the P-K factor, W = Wq + 1/C, p99, L, Lq, the
-  propagation clamp, the e2e weight and saturation, the SLO tie, λ, three caption branches, both `crossed` branches):
+  propagation clamp, the chain weights and saturation, the SLO tie, λ, three caption branches, both `crossed` branches):
   each makes a test fail.
 - `npm run gate -- utilisation-latency`: all rules pass; screenshots at 1920×1080 light, dark, grayscale and
   375×812 in both languages reviewed, plus the chain, near-full, saturated (load 100 %, cv² 9, C 100, chain on) and

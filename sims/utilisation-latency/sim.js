@@ -34,6 +34,19 @@
     ]
   };
 
+  /**
+   * Rule 6: the whole chain's p99 in seconds at λ = 0, 1, …, 14, from a simulation with independent tiers (SPEC.md;
+   * the test repeats it at λ 5 and 12). There is no closed form: the cache has cv² 2, and the audit is in 1 request of 5.
+   */
+  var CHAIN_P99 = [0.49, 0.52, 0.56, 0.60, 0.65, 0.70, 0.76, 0.83, 0.93, 1.05, 1.20, 1.45, 1.82, 2.60, 4.90];
+
+  /** The simulated p99 at rate λ, linear between the points; null outside them. */
+  function simulatedP99(rate) {
+    var i = Math.floor(rate), last = CHAIN_P99.length - 1;
+    if (rate < 0 || rate > last) return null;
+    return i === last ? CHAIN_P99[last] : CHAIN_P99[i] + (rate - i) * (CHAIN_P99[i + 1] - CHAIN_P99[i]);
+  }
+
   /** Rule 1: ρ = λ / C (∞ for λ > 0 at C = 0). */
   function utilization(lambda, capacity) {
     if (capacity <= 0) return lambda > 0 ? Infinity : 0;
@@ -50,10 +63,11 @@
     var vf = (1 + cv2) / 2;                                        // P-K variance factor
     var wq = (r / (1 - r)) * vf / capacity;                        // rule 2
     var w = wq + 1 / capacity;
-    var p99 = LN100 * vf / (capacity * (1 - r));                   // rule 3
+    var p99 = LN100 * vf / (capacity * (1 - r));                   // rule 3: exact for cv² = 1 only
+    if (rho === 0 && cv2 === 0) p99 = 1 / capacity;                // rule 3: nobody waits, every service is equally long
     return {
       lambda: lambda, capacity: capacity, cv2: cv2,
-      rho: rho, wq: wq, w: w, p99: p99,
+      rho: rho, wq: wq, w: w, p99: p99, p99Exact: cv2 === 1 || (rho === 0 && cv2 === 0),
       L: lambda * w, Lq: lambda * wq,                              // rule 5: Little's law
       saturated: rho >= 1, zone: zone(rho)
     };
@@ -61,7 +75,8 @@
 
   /**
    * Rule 6: offered load along the fanout DAG (each node passes on min(offered, C) × weight), every node's metrics,
-   * and the end-to-end p99 = p99(node) + Σ weight × end-to-end(callee) from the entry.
+   * and the sum of the tiers' p99, p99(node) + Σ weight × sum(callee) from the entry. Percentiles do not add, so the
+   * sum is only a rough upper estimate; the target is judged on the simulated p99 of the whole chain.
    */
   function chainMetrics(spec, rate) {
     var offered = {}, byId = {};
@@ -77,18 +92,20 @@
     var metric = {};
     out.forEach(function (m) { metric[m.id] = m; m.weight = 0; });
     var sat = false;
-    function e2e(id, weight) {
+    function sum(id, weight) {
       var m = metric[id];
       m.weight += weight;
       if (m.saturated) sat = true;
-      return m.p99 + byId[id].fanout.reduce(function (a, f) { return a + f[1] * e2e(f[0], weight * f[1]); }, 0);
+      return m.p99 + byId[id].fanout.reduce(function (a, f) { return a + f[1] * sum(f[0], weight * f[1]); }, 0);
     }
-    var total = e2e(spec.entry, 1);
-    return { nodes: out, e2e: total, e2eSaturated: sat, slo: spec.slo, sloMet: sloMet(total, sat, spec.slo) };
+    var total = sum(spec.entry, 1);
+    var real = sat ? null : simulatedP99(rate);
+    return { nodes: out, sum: total, p99: real, saturated: sat, slo: spec.slo,
+      sumMet: sloMet(total, sat, spec.slo), sloMet: real !== null && sloMet(real, sat, spec.slo) };
   }
 
-  /** The SLO holds when the end-to-end p99 is bounded and at most the target (equal counts as met). */
-  function sloMet(e2e, saturated, slo) { return !saturated && e2e <= slo; }
+  /** The SLO holds when the p99 is bounded and at most the target (equal counts as met). */
+  function sloMet(p99, saturated, slo) { return !saturated && p99 <= slo; }
 
   function compute(p) {
     var C = p.capacity;
@@ -139,7 +156,8 @@
   ];
 
   var logic = {
-    CLAMP: CLAMP, KNEE: KNEE, THREE_TIER: THREE_TIER,
+    CLAMP: CLAMP, KNEE: KNEE, THREE_TIER: THREE_TIER, CHAIN_P99: CHAIN_P99,
+    simulatedP99: simulatedP99,
     defaults: defaults,
     presets: presets,
     initial: compute,

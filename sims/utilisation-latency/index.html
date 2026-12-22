@@ -22,8 +22,8 @@
   "title": { "hr": "Kašnjenje pri gotovo punoj iskorištenosti", "en": "Latency near full utilisation" },
   "concept": { "hr": "Vrijeme čekanja eksplodira kad iskorištenost ρ ide prema 1", "en": "Waiting time explodes as utilisation ρ goes to 1" },
   "summary": {
-    "hr": "Pomiči opterećenje i gledaj red čekanja, srednje vrijeme i p99: od 90 % do 99 % kašnjenje naraste deset puta; varijabilnost diže rep, lanac zbraja p99.",
-    "en": "Move the load and watch the queue, the mean time and p99: from 90 % to 99 % latency grows tenfold; variability lifts the tail, a chain adds up p99."
+    "hr": "Pomiči opterećenje i gledaj red, srednje vrijeme i p99: od 90 % do 99 % kašnjenje naraste deset puta, a zbroj p99 slojeva precjenjuje p99 lanca.",
+    "en": "Move the load and watch the queue, the mean and p99: from 90 % to 99 % latency grows tenfold; the sum of the tiers’ p99 overstates the chain’s."
   },
   "tags": ["performance"],
   "class": "explorer",
@@ -204,7 +204,10 @@
   }
   /** Short form for axis ticks and ratios: 0.2, 10, 1.4. */
   function short(v, digits) { return String(parseFloat(v.toFixed(digits == null ? 3 : digits))).replace('.', t('dec')); }
+  function fix2(v) { return v.toFixed(2).replace('.', t('dec')); }
   function sec(v) { return t('sec', { v: num(v) }); }
+  /** A node's p99: "≈" in front when the formula is only an approximation (cv² other than 1). */
+  function p99(m) { return (m.p99Exact ? '' : '≈ ') + sec(m.p99); }
   function pct(v) { return t('pct', { v: short(v * 100, 1) }); }
   function times(v) { return v < 10 ? short(v, 1) : String(Math.round(v)); }
   /** A ratio in two significant digits (0.11, 1.4, 50), so a small one never rounds to 0. */
@@ -246,7 +249,8 @@
   function curvePoints(p, key, ymax, X, Y) {
     var pts = [], N = 400, prev = 0, exit = null;
     for (var i = 0; i <= N; i++) {
-      var r = Math.min(L.CLAMP, i / N), v = at(r, p)[key];
+      var r = Math.min(L.CLAMP, i ? i / N : 1e-6),   // just above 0: at 0 itself p99 is another case (rule 3)
+          v = at(r, p)[key];
       if (v > ymax) {
         var lo = prev, hi = r;
         for (var k = 0; k < 40; k++) { var mid = (lo + hi) / 2; if (at(mid, p)[key] > ymax) hi = mid; else lo = mid; }
@@ -355,7 +359,7 @@
       var ly = Math.max((off ? yy + 1.5 * rem : yy) + 0.35 * fs, below + 1.3 * fs);
       if (c[0] === 'p99' && !off) ly = Math.min(ly, yW + 0.35 * fs - 1.3 * fs);
       below = ly;
-      var val = sv.saturated ? t('unbounded') : sec(c[1]);
+      var val = sv.saturated ? t('unbounded') : c[0] === 'p99' ? p99(sv) : sec(c[1]);
       var el = s('text', { x: xr + (right ? -1 : 1) * 1.0 * rem, y: ly, 'text-anchor': right ? 'end' : 'start', class: 'ul-big ' + c[4] }, t(c[3], { v: val }));
       svg.append(el);
     });
@@ -389,7 +393,7 @@
       gauge('rho', t('gRho'), pct(sv.rho), [h('span', { class: 'ul-zone', dataset: { z: sv.zone } }, t(ZONE[sv.zone])), ' · ',
         t('gRhoSub', { l: short(st.lambda, 2), c: t('reqs', { v: String(sv.capacity) }) })], crossed.indexOf('server') >= 0),
       gauge('w', t('gW'), unb ? t('unbounded') : sec(sv.w), unb ? t('queueGrows') : t('gWSub', { k: times(sv.w / st.service) }), false, unb),
-      gauge('p99', t('gP99'), unb ? t('unbounded') : sec(sv.p99), t('gP99Sub'), false, unb),
+      gauge('p99', t('gP99'), unb ? t('unbounded') : p99(sv), t(sv.p99 > sv.w ? 'gP99Sub' : 'gP99Same'), false, unb),
       gauge('l', t('gL'), unb ? t('unbounded') : short(sv.L, sv.L < 10 ? 2 : 1), t('gLSub'), false, unb)
     ];
   }
@@ -418,7 +422,7 @@
     function card(n) {
       return h('div', { class: 'ul-node' + (crossed.indexOf(n.id) >= 0 ? ' sd-changed' : ''), dataset: { z: n.zone } },
         h('b', null, t(NAME[n.id])), ' ', t('nodeCap', { v: String(n.capacity) }), h('br'),
-        t('nodeRho', { v: pct(n.rho) }), ' · ', n.saturated ? h('span', { class: 'ul-no' }, t('zoneSaturated')) : t('nodeP99', { v: sec(n.p99) }));
+        t('nodeRho', { v: pct(n.rho) }), ' · ', n.saturated ? h('span', { class: 'ul-no' }, t('zoneSaturated')) : t('nodeP99', { v: p99(n) }));
     }
     var by = {};
     ch.nodes.forEach(function (n) { by[n.id] = n; });
@@ -427,7 +431,8 @@
       h('span', { class: 'ul-c-title' }, t('chainTitle')),
       card(by.api), arrow(), card(by.cache), arrow(), card(by.db),
       h('span', { class: 'ul-w8 ul-branch' }, t('nApi')), arrow(), h('span', { class: 'ul-w8' }, t('nodeWeight', { w: short(by.audit.weight, 1) })), card(by.audit),
-      h('div', { class: 'ul-e2e' }, t('e2e'), ' ', ch.e2eSaturated ? h('b', { class: 'ul-no' }, t('unbounded')) : h('b', null, sec(ch.e2e)),
+      h('div', { class: 'ul-e2e' }, ch.saturated ? [t('chainP99'), ' ', h('b', { class: 'ul-no' }, t('unbounded'))]
+        : [t('sumP99'), ' ≈ ', sec(ch.sum), ' · ', t('chainP99'), ' ≈ ', h('b', null, t('sec', { v: fix2(ch.p99) })), ' ', t('simulated')],
         ' · ', t('slo', { v: t('sec', { v: short(ch.slo) }) }), ' ', h('span', { class: ch.sloMet ? 'ul-ok' : 'ul-no' }, t(ch.sloMet ? 'met' : 'missed')))
     ];
   }
@@ -441,28 +446,28 @@
       case 'saturated': return rich('cSaturated', { load: b(pct(sv.rho)) });
       case 'chain': {
         var ch = st.chain;
-        if (ch.e2eSaturated) {
+        if (ch.saturated) {
           var sat = ch.nodes.filter(function (n) { return n.saturated && n.weight > 0; })[0];
           return rich('cChainSat', { l: t('reqs', { v: short(st.lambda, 2) }), node: t(NAME[sat.id]), rho: pct(sat.rho) });
         }
         var sum = ch.nodes.map(function (n) { return (n.weight !== 1 ? short(n.weight, 1) + ' × ' : '') + num(n.p99); }).join(' + ');
-        return rich('cChain', { l: t('reqs', { v: short(st.lambda, 2) }), sum: sum, e2e: b(sec(ch.e2e)), slo: t('sec', { v: short(ch.slo) }), verdict: t(ch.sloMet ? 'met' : 'missed') });
+        return rich(ch.sloMet && !ch.sumMet ? 'cChainOver' : 'cChain', { l: t('reqs', { v: short(st.lambda, 2) }), sum: sum, total: sec(ch.sum), p99: b(t('sec', { v: fix2(ch.p99) })), slo: t('sec', { v: short(ch.slo) }), verdict: t(ch.sloMet ? 'met' : 'missed') });
       }
       case 'cv2': {
         // Both cv² at the current load, so a preset that also moves the load shows the variability effect alone.
         var was = L.compute(Object.assign({}, p, { cv2: prevP.cv2 })).server;
         var kw = sv.w / was.w, kp = sv.p99 / was.p99;
         return rich(p.cv2 > prevP.cv2 && kp > kw ? 'cCv2Tail' : 'cCv2', { a: String(prevP.cv2), b: String(p.cv2), load: pct(sv.rho),
-          w0: sec(was.w), w1: b(sec(sv.w)), kw: ratio(kw), p0: sec(was.p99), p1: b(sec(sv.p99)), kp: ratio(kp) });
+          w0: sec(was.w), w1: b(sec(sv.w)), kw: ratio(kw), p0: p99(was), p1: b(p99(sv)), kp: ratio(kp) });
       }
       case 'load': {
         var before = L.compute(prevP).server;
         return rich('cLoad', { from: pct(before.rho), to: b(pct(sv.rho)), w0: sec(before.w), w1: b(sec(sv.w)), k: ratio(sv.w / before.w),
-          p0: sec(before.p99), p1: sec(sv.p99) });
+          p0: p99(before), p1: p99(sv) });
       }
       default: {
         var k = sv.w / st.service;
-        return rich(k < 1.1 ? 'cIdle' : 'cState', { load: b(pct(sv.rho)), w: b(sec(sv.w)), k: times(k), p99: b(sec(sv.p99)) });
+        return rich(sv.p99 <= sv.w ? 'cConst' : k < 1.1 ? 'cIdle' : 'cState', { load: b(pct(sv.rho)), w: b(sec(sv.w)), k: times(k), p99: b(p99(sv)) });
       }
     }
   }

@@ -35,7 +35,7 @@
       presetVar: 'Varijabilnost',
       presetVarHint: 'ρ 0,1, cv² 9: srednje ×1,4, p99 ×5',
       presetChain: 'Lanac od tri sloja',
-      presetChainHint: 'API, predmemorija, baza i revizija uz 5 zah./s: p99 s kraja na kraj 0,99 s',
+      presetChainHint: 'API, predmemorija, baza i revizija uz 5 zah./s: zbroj p99 slojeva 0,99 s, p99 lanca oko 0,70 s',
 
       legendW: 'srednje W',
       legendP99: 'p99',
@@ -66,6 +66,7 @@
       gWSub: '{k} × posluživanje',
       gP99: '99. percentil',
       gP99Sub: '1 % zahtjeva traje dulje',
+      gP99Same: 'svi zahtjevi traju jednako',
       gL: 'Zahtjeva u sustavu L',
       gLSub: 'L = λ × W',
 
@@ -86,17 +87,21 @@
       nodeRho: 'ρ {v}',
       nodeP99: 'p99 {v}',
       nodeWeight: '{w} ×',
-      e2e: 'p99 s kraja na kraj',
+      sumP99: 'zbroj p99 slojeva',
+      chainP99: 'p99 lanca',
+      simulated: '(simulirano)',
       slo: 'cilj {v}',
       met: '✓ ispunjen',
       missed: '✗ promašen',
 
-      cState: 'Opterećenje (*utilisation*) {load}: zahtjev u prosjeku provede {w} u sustavu, {k} puta dulje od samog posluživanja, a 1 % zahtjeva u sustavu provede više od {p99}.',
-      cIdle: 'Opterećenje (*utilisation*) {load}: zahtjev gotovo ne čeka, u sustavu provede {w}, koliko i samo posluživanje; 1 % zahtjeva u sustavu provede više od {p99}.',
+      cState: 'Iskorištenost (*utilisation*) {load}: zahtjev u prosjeku provede {w} u sustavu, {k} puta dulje od samog posluživanja, a 1 % zahtjeva u sustavu provede više od {p99}.',
+      cConst: 'Iskorištenost (*utilisation*) {load}: nitko ne čeka, a svako posluživanje traje jednako, pa svaki zahtjev u sustavu provede točno {w}; i p99 je {p99}.',
+      cIdle: 'Iskorištenost (*utilisation*) {load}: zahtjev gotovo ne čeka, u sustavu provede {w}, koliko i samo posluživanje; 1 % zahtjeva u sustavu provede više od {p99}.',
       cLoad: 'S opterećenjem od {from} na {to} srednje vrijeme u sustavu ide od {w0} na {w1} (×{k}), a p99 od {p0} na {p1}.',
       cCv2: 'Varijabilnost cv² {a} → {b} uz opterećenje {load}: srednje vrijeme {w0} → {w1} (×{kw}), a p99 {p0} → {p1} (×{kp}).',
       cCv2Tail: 'Varijabilnost cv² {a} → {b} uz opterećenje {load}: srednje vrijeme {w0} → {w1} (×{kw}), a p99 {p0} → {p1} (×{kp}). Rep raste brže od prosjeka.',
-      cChain: 'Lanac uz λ {l}: p99 se zbraja po pozivima, {sum} = {e2e} s kraja na kraj, cilj {slo} {verdict}.',
+      cChain: 'Lanac uz λ {l}: zbroj p99 slojeva, {sum} ≈ {total}, precjenjuje cijeli lanac. Simulirani p99 lanca je ≈ {p99}, cilj {slo} {verdict}.',
+      cChainOver: 'Lanac uz λ {l}: zbroj p99 slojeva, {sum} ≈ {total}, prelazi cilj {slo}, ali precjenjuje lanac. Simulirani p99 lanca je ≈ {p99}: cilj {verdict}.',
       cChainSat: 'Lanac uz λ {l}: sloj „{node}” je zasićen (ρ {rho}), pa je p99 s kraja na kraj neograničen.',
       cSaturated: 'Opterećenje {load}: zahtjevi stižu brzinom kojom ih poslužitelj obrađuje. Red nema ustaljeno stanje i raste bez granice; srednje vrijeme i p99 su neograničeni.',
 
@@ -112,15 +117,17 @@
         '<p>cv² je kvadrat <em lang="en">coefficient of variation</em> (koeficijent varijacije) vremena posluživanja: ' +
         '0 kad svaki zahtjev traje jednako, 1 za eksponencijalno vrijeme. p99, 99. <em lang="en">percentile</em> ' +
         '(percentil), je vrijeme u sustavu koje 1 % zahtjeva premaši. Za cv² = 1 (M/M/1) p99 = ln 100 / (<var>C</var> − <var>λ</var>) ' +
-        'točno; za ostale cv² krivulja p99 je ta ista krivulja pomnožena s (1 + cv²)/2, približno. Veća varijabilnost ' +
-        'diže rep puno više nego prosjek, pa prosječno kašnjenje, <em lang="en">latency</em> (latencija), ne govori ' +
+        'točno; za ostale cv² krivulja p99 je ta ista krivulja pomnožena s (1 + cv²)/2, približno, pa uz broj stoji „≈”. ' +
+        'Uz malo opterećenje veća varijabilnost diže rep puno više nego prosjek, a blizu zasićenja oboje podjednako. Zato prosječno kašnjenje, <em lang="en">latency</em> (latencija), ne govori ' +
         'kako se korisnici osjećaju.</p>' +
         '<p>Na <var>ρ</var> ≥ 1 red nema ustaljeno stanje, <em lang="en">saturation</em> (zasićenje): brojke se računaju ' +
         's <var>ρ</var> = 0,999, a stranica piše „neograničeno”. Littleov zakon daje broj zahtjeva u sustavu: ' +
         '<var>L</var> = <var>λ</var> × <var>W</var>.</p>' +
         '<p>Lanac od tri sloja: API zove predmemoriju (koja zove bazu) i, za svaki peti zahtjev, reviziju. API dobiva ' +
-        '<var>λ</var>, a svaki sloj prosljeđuje ono što obradi, najviše svoj kapacitet (reviziji 0,2 od toga). p99 s kraja ' +
-        'na kraj zbroj je p99 slojeva po težinama poziva. Najsporiji sloj u odnosu na svoj kapacitet prvi ulazi u koljeno.</p>'
+        '<var>λ</var>, a svaki sloj prosljeđuje ono što obradi, najviše svoj kapacitet (reviziji 0,2 od toga). ' +
+        'Percentili se ne zbrajaju: isti zahtjev rijetko je spor u svim slojevima. Uz 5 zah./s zbroj p99 slojeva (po ' +
+        'težinama poziva) je 0,99 s, a simulacija s neovisnim slojevima daje p99 lanca od oko 0,70 s. Sloj s najvećim ' +
+        'opterećenjem u odnosu na svoj kapacitet prvi ulazi u koljeno.</p>'
     },
     en: {
       stage: 'Curve of time in system against utilisation, gauges, the queue in front of the server and a call chain',
@@ -148,7 +155,7 @@
       presetVar: 'Variability',
       presetVarHint: 'ρ 0.1, cv² 9: mean ×1.4, p99 ×5',
       presetChain: 'Three-tier chain',
-      presetChainHint: 'API, cache, database and audit at 5 req/s: end-to-end p99 0.99 s',
+      presetChainHint: 'API, cache, database and audit at 5 req/s: the tiers’ p99 add to 0.99 s, the chain’s p99 is about 0.70 s',
 
       legendW: 'mean W',
       legendP99: 'p99',
@@ -179,6 +186,7 @@
       gWSub: '{k} × service',
       gP99: '99th percentile',
       gP99Sub: '1 % of requests take longer',
+      gP99Same: 'all requests take the same time',
       gL: 'Requests in system L',
       gLSub: 'L = λ × W',
 
@@ -199,17 +207,21 @@
       nodeRho: 'ρ {v}',
       nodeP99: 'p99 {v}',
       nodeWeight: '{w} ×',
-      e2e: 'end-to-end p99',
+      sumP99: 'sum of tier p99s',
+      chainP99: 'chain p99',
+      simulated: '(simulated)',
       slo: 'target {v}',
       met: '✓ met',
       missed: '✗ missed',
 
       cState: 'Load {load}: a request spends {w} in the system on average, {k} times the service alone, and 1 % of requests spend more than {p99}.',
+      cConst: 'Load {load}: nobody waits and every service takes the same time, so every request spends exactly {w} in the system; p99 is {p99} too.',
       cIdle: 'Load {load}: a request hardly waits, it spends {w} in the system, about the service alone; 1 % of requests spend more than {p99}.',
       cLoad: 'From {from} to {to} load, the mean time in the system goes from {w0} to {w1} (×{k}), and p99 from {p0} to {p1}.',
       cCv2: 'Variability cv² {a} → {b} at load {load}: mean time {w0} → {w1} (×{kw}), p99 {p0} → {p1} (×{kp}).',
       cCv2Tail: 'Variability cv² {a} → {b} at load {load}: mean time {w0} → {w1} (×{kw}), p99 {p0} → {p1} (×{kp}). The tail grows faster than the mean.',
-      cChain: 'Chain at λ {l}: p99 adds up along the calls, {sum} = {e2e} end to end, target {slo} {verdict}.',
+      cChain: 'Chain at λ {l}: the sum of the tiers’ p99, {sum} ≈ {total}, overstates the whole chain. The simulated chain p99 is ≈ {p99}, target {slo} {verdict}.',
+      cChainOver: 'Chain at λ {l}: the sum of the tiers’ p99, {sum} ≈ {total}, is over the {slo} target, but it overstates the chain. The simulated chain p99 is ≈ {p99}: target {verdict}.',
       cChainSat: 'Chain at λ {l}: the “{node}” tier is saturated (ρ {rho}), so the end-to-end p99 is unbounded.',
       cSaturated: 'Load {load}: requests arrive as fast as the server handles them. The queue has no steady state and grows without bound; the mean time and p99 are unbounded.',
 
@@ -225,14 +237,17 @@
         '<p>cv² is the squared coefficient of variation of the service time: 0 when every request takes the same time, ' +
         '1 for an exponential time. p99, the 99th percentile, is the time in the system 1 % of requests exceed. For cv² = 1 (M/M/1) ' +
         'p99 = ln 100 / (<var>C</var> − <var>λ</var>) exactly; for other cv² the p99 curve is that same curve times ' +
-        '(1 + cv²)/2, an approximation. More variability lifts the tail far more than the mean, so the average latency ' +
+        '(1 + cv²)/2, an approximation marked “≈”. At low load more variability lifts the tail far more than the mean; ' +
+        'near saturation it lifts both about equally. So the average latency ' +
         'does not tell you how users feel.</p>' +
         '<p>At <var>ρ</var> ≥ 1 the queue has no steady state (saturation): the numbers are computed at ' +
         '<var>ρ</var> = 0.999 and the page writes “unbounded”. Little’s law gives the number of requests in the system: ' +
         '<var>L</var> = <var>λ</var> × <var>W</var>.</p>' +
         '<p>The three-tier chain: the API calls the cache (which calls the database) and, for one request in five, the ' +
         'audit. The API gets <var>λ</var>, and every tier passes on what it handles, at most its capacity (0.2 of it to the ' +
-        'audit). The end-to-end p99 is the sum of the tiers’ p99 by call weight. The tier slowest for its capacity enters the knee first.</p>'
+        'audit). Percentiles do not add: one request is rarely slow in every tier. At 5 req/s the tiers’ p99 (by call ' +
+        'weight) add to 0.99 s, but a simulation with independent tiers gives a chain p99 of about 0.70 s. The tier with the ' +
+        'highest load for its capacity enters the knee first.</p>'
     }
   };
 

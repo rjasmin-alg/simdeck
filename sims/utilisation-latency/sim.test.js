@@ -60,6 +60,15 @@ test('load 0: no arrivals, nothing waits, W is the service time alone', () => {
   near(s.w, 0.1);
   assert.equal(s.L, 0);
   near(s.p99, LN100 / 10);
+  assert.equal(s.p99Exact, true);
+});
+
+test('rule 3 tie: load 0 with cv² 0 has p99 = 1/C, every request takes exactly the service time', () => {
+  const s = C({ load: 0, cv2: 0 }).server;
+  near(s.p99, 0.1);
+  assert.equal(s.p99Exact, true);
+  assert.equal(C({ load: 1, cv2: 0 }).server.p99Exact, false);
+  assert.equal(C({ load: 0, cv2: 9 }).server.p99Exact, false);
 });
 
 test('rule 6 tie: the end-to-end SLO is met at exactly the target, missed above it or when saturated', () => {
@@ -115,15 +124,51 @@ test('rule 5: Little\'s law, L = λW and Lq = λWq', () => {
   near(v.Lq, v.lambda * v.wq);
 });
 
-test('rule 6: end-to-end p99 = api + cache + db + 0.2 × audit; unbounded when a node on it saturates', () => {
+test('rule 6: percentiles do not add: the simulated p99 of the chain matches the table and stays below the sum', () => {
+  let seed = 12345;                                            // mulberry32
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  const exp = (rate) => -Math.log(1 - rnd()) / rate;
+  const N = 300000;
+  // Times in the system of one M/G/1 tier, shuffled so the tiers are independent (cv² 2: balanced hyperexponential).
+  const tier = (lam, cap, cv2) => {
+    const q = (1 + Math.sqrt((cv2 - 1) / (cv2 + 1))) / 2, out = new Float64Array(N);
+    let wait = 0;
+    for (let i = 0; i < N; i++) {
+      const x = exp(2 * cap * (rnd() < q ? q : 1 - q));
+      out[i] = wait + x;
+      wait = Math.max(0, wait + x - exp(lam));
+    }
+    for (let i = N - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const v = out[i]; out[i] = out[j]; out[j] = v; }
+    return out;
+  };
+  for (const lam of [5, 12]) {
+    const ch = logic.chainMetrics(logic.THREE_TIER, lam);
+    const [a, c, d, u] = ch.nodes.map((n) => tier(n.lambda, n.capacity, n.cv2));
+    const total = a.map((x, i) => x + c[i] + d[i] + (rnd() < 0.2 ? u[i] : 0)).sort();
+    near(ch.p99, total[Math.floor(0.99 * N)], 0.06);
+    assert.ok(ch.p99 < 0.8 * ch.sum);
+  }
+  for (let lam = 0; lam <= 14; lam++) { const ch = logic.chainMetrics(logic.THREE_TIER, lam); assert.ok(ch.p99 < ch.sum, `λ ${lam}`); }
+});
+
+test('rule 6: at λ 12 the sum misses the target and the chain meets it; at 11 both meet, at 13 both miss', () => {
+  const at = (lam) => { const c = logic.chainMetrics(logic.THREE_TIER, lam); return [c.sumMet, c.sloMet]; };
+  assert.deepEqual([11, 12, 13].map(at), [[true, true], [false, true], [false, false]]);
+  near(logic.simulatedP99(5.5), 0.73);
+  assert.equal(logic.simulatedP99(14), 4.9);
+  assert.equal(logic.simulatedP99(15), null);
+});
+
+test('rule 6: the sum = api + cache + db + 0.2 × audit; unbounded when a node on it saturates', () => {
   const ch = logic.chainMetrics(logic.THREE_TIER, 5);
   const p = (id) => node({ chain: ch }, id).p99;
-  near(ch.e2e, p('api') + p('cache') + p('db') + 0.2 * p('audit'));
+  near(ch.sum, p('api') + p('cache') + p('db') + 0.2 * p('audit'));
   assert.deepEqual(ch.nodes.map((n) => [n.id, n.weight]), [['api', 1], ['cache', 1], ['db', 1], ['audit', 0.2]]);
-  assert.equal(ch.e2eSaturated, false);
+  assert.equal(ch.saturated, false);
   const sat = C({ load: 15, capacity: 100, chain: true }).chain;   // λ 15 = db's capacity
   assert.equal(node({ chain: sat }, 'db').saturated, true);
-  assert.equal(sat.e2eSaturated, true);
+  assert.equal(sat.saturated, true);
+  assert.equal(sat.p99, null);
   assert.equal(sat.sloMet, false);
   assert.equal(C({ chain: false }).chain, null);
 });
@@ -184,7 +229,7 @@ test('preset variability: cv² 1 → 9 at ρ 0.1 moves W ×1.4 and p99 ×5 (dc-s
   near(hi.w / lo.w, 1.4, 1e-9); near(hi.p99 / lo.p99, 5, 1e-9);
 });
 
-test('preset three-tier-chain: λ 5 → p99 api 0.048, cache 0.461, db 0.461, audit 0.094; end-to-end 0.99 s ≤ 2 s', () => {
+test('preset three-tier-chain: λ 5 → p99 api 0.048, cache 0.461, db 0.461, audit 0.094; sum 0.99 s, chain 0.70 s ≤ 2 s', () => {
   const s = C(preset('three-tier-chain'));
   near(s.lambda, 5);
   const ch = s.chain;
@@ -192,7 +237,8 @@ test('preset three-tier-chain: λ 5 → p99 api 0.048, cache 0.461, db 0.461, au
   near(node(s, 'cache').p99, 0.4605, 1e-3);
   near(node(s, 'db').p99, 0.4605, 1e-3);
   near(node(s, 'audit').p99, 0.0940, 1e-2);
-  near(ch.e2e, 0.9883, 1e-3);
+  near(ch.sum, 0.9883, 1e-3);
+  near(ch.p99, 0.70);
   assert.equal(ch.sloMet, true);
   assert.deepEqual(ch.nodes.map((n) => n.lambda), [5, 5, 5, 1]);
 });
@@ -227,7 +273,7 @@ test('every param combination gives a finite, JSON-safe state', () => {
       for (const k of ['rho', 'wq', 'w', 'p99', 'L', 'Lq']) assert.ok(Number.isFinite(n[k]), `${load} ${capacity} ${cv2} ${n.id}.${k}`);
       assert.ok(n.w >= 1 / n.capacity - 1e-12);
     }
-    assert.ok(Number.isFinite(s.chain.e2e));
+    assert.ok(Number.isFinite(s.chain.sum));
   }
 });
 
