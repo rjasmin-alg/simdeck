@@ -44,7 +44,8 @@ scene is a checks table drawn in the page. Rules and expected numbers: `SPEC.md`
 - `restored` per archive (above), and `fault` as one id plus the jobs' own fields instead of `{kind, fromJob}`.
 - Rule 7's multi-check dashboard exists in the model only; the page offers one relied-on check.
 - Derived values (SPEC rules 4, 5, 8): `tar -d` and the restore on the cut archive fail with 2; `tar -d` and
-  `gzip -t` pass on the dotfile, named and empty archives; `gzip -t` passes on the short checkpoint *(check)*; the
+  `gzip -t` pass on the dotfile, named and empty archives; `gzip -t` passes on the short checkpoint (all four
+  run with GNU tar and gzip 2026-12-22; a short, cleanly closed stream gives 0); the
   size threshold (less than half the previous) and a checkpoint's expected size (mean of its neighbours,
   ≈ 132.2 GB) are the builder's.
 

@@ -88,9 +88,12 @@
       shortRestore: 'vraćeno {size}, očekivano ≈ {want}',
       na: 'ne odnosi se: nije tar arhiva',
       year: '{y}.',
+      day: '{d}.\u00a0{m}.',
+      dayYear: '{d}.\u00a0{m}.\u00a0{y}.',
+      months: '1|2|3|4|5|6|7|8|9|10|11|12',
 
       // log box
-      logJob: 'Dnevnik posla, {date}: nitko ga ne čita',
+      logJob: 'Dnevnik posla od {date} nitko ne čita',
       logEmpty: '(prazno)',
       logRestore: 'Vraćanje u prazan direktorij: {file}',
       logRestoreCp: 'vraćanje u prazan poslužitelj',
@@ -103,8 +106,8 @@
       capStartCp: 'Poslužitelj za upravljanje verzijama svake nedjelje zapiše kontrolnu točku svojih metapodataka ' +
         '({weeks}). Nadzor gleda samo jedno: {check}. Pritisni →.',
       weeksN: ['{n} tjedan', '{n} tjedna', '{n} tjedana'],
-      capJob: '{date}: posao je ostavio {file} ({size}). Nadzor ({check}): {light}.',
-      capJobNoSize: '{date}: posao je ostavio {file}. Nadzor ({check}): {light}.',
+      capJob: 'Posao je {date} ostavio {file} ({size}). Nadzor ({check}): {light}.',
+      capJobNoSize: 'Posao je {date} ostavio {file}. Nadzor ({check}): {light}.',
       capLog: ['U dnevniku je {n} redak koji nitko nije pročitao.', 'U dnevniku su {n} retka koja nitko nije pročitao.',
         'U dnevniku je {n} redaka koje nitko nije pročitao.'],
       capRestore: ['Proba oporavka, prvi korak: svaka arhiva vraća se u prazan direktorij, daleko od izvornika. ' +
@@ -131,7 +134,7 @@
         'člana pa tek onda padne sa 2. Djelomičan popis nije dokaz.',
       capReveal_empty: '{size}, nijedan redak, izlazni status 0: isto što daje i čista usporedba s diskom. Nula redaka ' +
         'i nula znače dvije suprotne stvari; koju, kažu tek izlazni status (2) i proba oporavka.',
-      capReveal_checkpoint: 'Tjedan {date}: dnevnik kaže „nightly OK”, a kontrolna točka ima {size} umjesto ' +
+      capReveal_checkpoint: 'Dnevnik od {date} kaže „nightly OK”, a kontrolna točka ima {size} umjesto ' +
         '{want}. Primijete to samo provjera veličine i proba oporavka.',
       capRelyRestore: ' Nadzor je ovdje gledao probu oporavka, pa je kvar vidio već one noći.',
 
@@ -222,6 +225,9 @@
       shortRestore: 'restored {size}, expected ≈ {want}',
       na: 'does not apply: not a tar archive',
       year: '{y}',
+      day: '{d}\u00a0{m}',
+      dayYear: '{d}\u00a0{m}\u00a0{y}',
+      months: 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec',
 
       logJob: 'The job\'s log, {date}: nobody reads it',
       logEmpty: '(empty)',

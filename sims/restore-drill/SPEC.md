@@ -10,7 +10,7 @@ watching one check, then restores.
 - **Left, the source:** the list of what should be copied (with sizes where the source gives them). From the
   restore step on, a second column says, for the archive in focus, whether each entry came back (✓) or not (dashed
   outline, "nema" / "missing").
-- **Right, the checks table:** one column per archive (header: date, file name, size bar scaled to the largest
+- **Right, the checks table:** one column per archive (header: an ordinary date, ISO only in logs and file names, file name, size bar scaled to the largest
   archive of the run, size), one row per check: file exists · size vs last time · `tar -t` · `tar -d` · `gzip -t` ·
   exit status of the job · restore + compare with the source. Each cell: ✓ (pass, filled), ✗ (fail, hatched), ? (no
   verdict) or — (does not apply), with its literal output. The relied-on row (param) is outlined thick and labelled
@@ -82,8 +82,8 @@ Sources: UL = `uvod-u-linux/book/chapters/23-odrzavanje-sustava.md`; DR = `dr-le
    sebi ne kaže ništa dok se nema s čim usporediti"); fails when the archive is less than half the previous one, else
    passes. The previous archive is the previous entry of the data, also when the run shows fewer weeks. A checkpoint's
    expected size (for the restore's words) is the mean of its neighbours. `gzip -t` passes on a stream that was
-   closed cleanly, however short (derived: the dump stopped, the compressor finished; DR gives no `gzip -t` output)
-   *(check)*. The log lines of 09-13, 09-20 and 09-27 are derived from the later Sundays (the log starts on
+   closed cleanly, however short (derived: the dump stopped, the compressor finished; DR gives no `gzip -t` output;
+   run with GNU gzip 2026-12-22: status 0). The log lines of 09-13, 09-20 and 09-27 are derived from the later Sundays (the log starts on
    2026-09-28); the product's directory `/p4` is shown as `/vcs`. The short checkpoint still holds the start of
    `db.*`: the source column marks it "partial", the restore test fails as `short`.
 9. **Steps:** jobs + 3: `named`, `dotfile`, `truncated`, `empty` one job each (4 steps), four nights with `repeat`

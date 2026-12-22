@@ -114,7 +114,7 @@
 /* the archive header: date, file, size bar */
 [data-sim="restore-drill"] .rd-arch { padding: 0.2rem 0.4rem; border: var(--line-w) solid var(--c1); border-radius: var(--radius-sm); background: var(--bg); display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
 [data-sim="restore-drill"] .rd-arch[data-ghost] { border-style: dotted; border-color: var(--line); color: var(--muted); }
-[data-sim="restore-drill"] .rd-date { font-family: var(--mono); font-weight: 700; }
+[data-sim="restore-drill"] .rd-date { font-weight: 700; }
 [data-sim="restore-drill"] .rd-file { font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-sim="restore-drill"] .rd-bar { height: 0.55rem; border: 1px solid var(--c1); background: var(--bg); border-radius: 0.15rem; }
 [data-sim="restore-drill"] .rd-bar > span { display: block; height: 100%; background: var(--c1); min-width: 2px; }
@@ -244,6 +244,12 @@
     return out;
   }
 
+  /** An ISO date from the model as an ordinary date; short: without the year (the head's first cell has it). */
+  function day(iso, short) {
+    var p = iso.split('-');
+    return t(short ? 'day' : 'dayYear', { d: Number(p[2]), m: t('months').split('|')[p[1] - 1], y: p[0] });
+  }
+
   /** A cell's text: [long parts] for one wide column, [short parts] for several. */
   function cellText(r, s, wide) {
     var st = function (x) { return t('statusN', { s: x }); };
@@ -304,7 +310,7 @@
     if (s.srcDir) head.push(h('div', { class: 'rd-srcdir', translate: 'no' }, s.srcDir));
     var list = h('ul', { class: 'rd-srclist' }, rows);
     if (back) {
-      head.push(h('div', { class: 'rd-backhead' }, t('srcBack'), ': ', data(s.jobs[f].date)));
+      head.push(h('div', { class: 'rd-backhead' }, t('srcBack'), ': ', day(s.jobs[f].date)));
     }
     return h('div', { class: 'rd-src' }, head, list);
   }
@@ -328,7 +334,7 @@
     s.jobs.forEach(function (job, j) {
       var made = j < s.cursor;
       var now = c.n === j + 1;
-      var kids = [h('span', { class: 'rd-date', translate: 'no' }, wide ? job.date : job.date.slice(5))];
+      var kids = [h('span', { class: 'rd-date', translate: 'no' }, day(job.date, !wide))];
       if (made) {
         if (wide) kids.push(h('span', { class: 'rd-file', translate: 'no', title: job.file }, job.file));
         if (job.bytes !== null) kids.push(h('div', { class: 'rd-bar' }, h('span', { style: { width: (100 * job.bytes / max) + '%' } })));
@@ -380,7 +386,7 @@
     if (s.phase === 'start') return h('div', { class: 'rd-log' }, h('h3', null, t('logStart')));
     var j = s.focus, job = s.jobs[j], title, lines;
     if (s.phase === 'job') {
-      title = rich('logJob', { date: data(job.date) });
+      title = rich('logJob', { date: day(job.date) });
       lines = job.log.slice();
     } else if (s.phase === 'restore') {
       title = rich('logRestore', { file: data(job.file) });
@@ -419,7 +425,7 @@
     if (s.phase === 'job') {
       var d = s.dash[j];
       var light = h('span', { class: 'rd-light', dataset: { d: d } }, t('dash_' + d));
-      var vars = { date: data(job.date), file: data(job.file), size: data(size(job.bytes)), check: check, light: light };
+      var vars = { date: day(job.date), file: data(job.file), size: data(size(job.bytes)), check: check, light: light };
       parts = rich(job.bytes === null ? 'capJobNoSize' : 'capJob', vars);
       var errs = job.log.filter(isErr).length;
       if (errs && d === 'green') parts.push(' ', t.n('capLog', errs));
@@ -436,12 +442,12 @@
     var res = s.cells.restore[j];
     if (s.phase === 'compare') {
       parts = rich('capCompare_' + s.fault, {
-        path: data((res.missing || [''])[0]), date: data(job.date), size: data(size(job.bytes)), want: data(size(job.want))
+        path: data((res.missing || [''])[0]), date: day(job.date), size: data(size(job.bytes)), want: data(size(job.want))
       });
       if (s.jobs.length > 1 && s.kind === 'tar' && s.dash.every(function (x) { return x === 'green'; })) parts.push(t('capNights', { n: s.jobs.length }));
       return parts;
     }
-    parts = rich('capReveal_' + s.fault, { date: data(job.date), size: data(size(job.bytes)), want: data(size(job.want)) });
+    parts = rich('capReveal_' + s.fault, { date: day(job.date), size: data(size(job.bytes)), want: data(size(job.want)) });
     if (s.reliedOn.indexOf('restore') >= 0) parts.push(t('capRelyRestore'));
     return parts;
   }
