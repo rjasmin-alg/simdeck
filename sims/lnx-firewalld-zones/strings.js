@@ -203,8 +203,8 @@
         '<p><b>Odluka u zoni.</b> Paket prolazi ako mu protokol i port odgovaraju usluzi zone (ime usluge nosi portove: ' +
         '<code>ssh</code> → <code>22/tcp</code>) ili portu zone. Inače vrijedi <code>target</code>: <code>default</code> ' +
         'prihvaća ICMP, a ostalo odbija porukom; zona <code>block</code> odbija porukom, <code>drop</code> šuti, ' +
-        '<code>trusted</code> prihvaća sve. Odbijenicu klijent vidi odmah (<code>No route to host</code>), a odbačen ' +
-        'paket izgleda kao da stroja nema.</p>' +
+        '<code>trusted</code> prihvaća sve. Odbijenicu klijent vidi odmah (<code>No route to host</code>), a na ' +
+        'odbačen paket ne dolazi nikakav odgovor, pa klijent čeka dok ne istekne vrijeme.</p>' +
         '<p>Naredbe ovdje mijenjaju samo jednu od dviju konfiguracija, [[runtime configuration]]. S ' +
         '<code>--permanent</code> mijenjala bi se [[permanent configuration]], koja djeluje tek nakon ponovnog učitavanja (<code>--reload</code>). <code>--set-default-zone</code> je iznimka: mijenja ' +
         'obje odjednom. Ispod zona je filtar paketa jezgre: zone žive u tablici <code>inet firewalld</code>, u lancu na kuki <code>input</code> ' +
@@ -371,7 +371,7 @@
       wNotHere: 'not enabled for this profile',
       wRuleSmb: 'File and Printer Sharing (SMB-In)',
       wRuleEcho: 'File and Printer Sharing (Echo Request – ICMPv4-In)',
-      wRuleRdp: 'Remote Desktop (TCP-In)',
+      wRuleRdp: 'Remote Desktop - User Mode (TCP-In)',
       wSenderSees: 'The sender sees',
       wSmbOk: 'the shared folder opens',
       wSmbFail: 'The network path was not found.',
@@ -409,8 +409,8 @@
         '(a service name carries its ports: <code>ssh</code> → <code>22/tcp</code>) or one of its ports. Otherwise the ' +
         '<code>target</code> applies: <code>default</code> accepts ICMP and rejects the rest with a reply; zone ' +
         '<code>block</code> rejects with a reply, <code>drop</code> stays silent, <code>trusted</code> accepts everything. ' +
-        'The client sees a reject at once (<code>No route to host</code>); a dropped packet looks as if the host were not ' +
-        'there.</p>' +
+        'The client sees a reject at once (<code>No route to host</code>); a dropped packet gets no answer at all, ' +
+        'so the client waits until it times out.</p>' +
         '<p>The changes here go to the [[runtime configuration]]; with <code>--permanent</code> they would go to the ' +
         '[[permanent configuration]] and act only after a reload (<code>--reload</code>). <code>--set-default-zone</code> is the exception: it ' +
         'changes both at once. Under the zones is the kernel\'s packet filter: the zones live in the <code>inet firewalld</code> table, in a chain on the ' +

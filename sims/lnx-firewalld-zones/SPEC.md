@@ -33,21 +33,21 @@ as in the book's `--list-all`:
 
 | Zone | `target` (as `--list-all` prints it) | services | ports |
 |---|---|---|---|
-| `block` | `%%REJECT%%` *(check: the printed form)* | – | – |
+| `block` | `%%REJECT%%` | – | – |
 | `drop` | `DROP` | – | – |
 | `home` | `default` | `cockpit dhcpv6-client mdns samba-client ssh` *(check: the RHEL-family default)* | – |
 | `public` | `default` | `cockpit dhcpv6-client ssh` [UL15] | `514/tcp` [UL15] |
 | `trusted` | `ACCEPT` | – | – |
 
 Service definitions (`--info-service`): `ssh` → `22/tcp` [UL15], `cockpit` → `9090/tcp`, `dhcpv6-client` →
-`546/udp` (task), `mdns` → `5353/udp`, `samba-client` → `137/udp 138/udp` *(check)*.
+`546/udp` (task), `mdns` → `5353/udp`, `samba-client` → `137/udp 138/udp` (service files, https://github.com/firewalld/firewalld).
 
 ## Rules
 
 1. **One zone per packet.** Traffic enters one and only one zone; an interface or a source belongs to exactly one zone,
    a zone may serve many [UL15, firewalld "Zone", "Concepts"]. `--change-interface` moves an interface out of its old
    zone. `--add-source` with a prefix already bound to *another* zone is refused with `ZONE_CONFLICT` and changes
-   nothing *(check: the error name)*; the same prefix again in the same zone changes nothing (`ALREADY_ENABLED`, printed as a warning; likewise a port or interface already in that zone, or the same
+   nothing; the same prefix again in the same zone changes nothing (`ALREADY_ENABLED`, printed as a warning; likewise a port or interface already in that zone, or the same
    default zone again).
 2. **Zone choice.** Bindings are read in dispatch order (rule 3); the first that contains the packet decides: a
    source binding whose prefix contains the packet's source address, or an interface binding equal to the incoming
@@ -70,7 +70,7 @@ Service definitions (`--info-service`): `ssh` → `22/tcp` [UL15], `cockpit` →
    read before the target in every zone, so an `ACCEPT` zone accepts by its target only when nothing is listed.
 6. **What the client sees.** Reject → TCP: `connect to host <addr> port <p>: No route to host` (ssh prefixes `ssh:`;
    [UL15 Primjer 1]), ICMP echo: `From <addr> icmp_seq=1 Packet filtered` (code 13, *communication administratively prohibited*,
-   which the nftables backend sends and the book measured for an ICMP block; *(check)* for the `block` zone itself). Drop → TCP `Connection timed out`, ICMP no reply. Accept → the service answers; ssh prints the remote
+   which the nftables backend sends and the book measured for an ICMP block; firewalld's nftables backend rejects with `admin-prohibited`, https://github.com/firewalld/firewalld). Drop → TCP `Connection timed out`, ICMP no reply. Accept → the service answers; ssh prints the remote
    `hostname` `demosrv1.lab.local` [UL15 Primjer 1], ICMP `64 bytes from <addr>: icmp_seq=1 ttl=64 time=0.41 ms`. Ports 22 and 8991
    are ssh (sshd listens on both in Primjer 1); 9090 is the web console (a generic connect line).
 
@@ -168,7 +168,7 @@ network's sender sends first; with the VPN on, `PC12` sends second, through the 
   |---|---|---|
   | File and Printer Sharing (SMB-In) | `445/tcp` | Domain, Private |
   | File and Printer Sharing (Echo Request – ICMPv4-In) | ICMP echo | Domain, Private |
-  | Remote Desktop (TCP-In) | `3389/tcp` | Domain (as if enabled by the domain's admins) |
+  | Remote Desktop - User Mode (TCP-In) | `3389/tcp` | Domain (as if enabled by the domain's admins) |
 
   A rule that matches the port but is not enabled for the profile does not decide; with no enabled match, W1 applies.
   Protocol counts. Block rules, outbound rules and rule order are out of scope (only allow rules exist here).
