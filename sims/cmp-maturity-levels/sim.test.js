@@ -196,6 +196,21 @@ test('rule 10: the sentence: empty plan or plan; the notes in order', () => {
   assert.deepEqual(logic.captionKey(S('11111111', '21111111', 24)).notes, []);
 });
 
+test('rule 10: the plan sentence names both weakest areas when they differ', () => {
+  const at = (id) => logic.compute(preset(id));
+  const names = (s) => [s.now.weakest, s.now.low, s.plan.weakest, s.plan.low];
+  // logging 1 → vulnerabilities 3; suppliers 1 → logging 3
+  assert.deepEqual(names(at('floor')), [4, 1, 2, 3]);
+  assert.equal(logic.captionKey(at('floor')).key, 'capPlanMoved');
+  assert.deepEqual(names(at('showcase-floor')), [6, 1, 4, 3]);
+  assert.equal(logic.captionKey(at('showcase-floor')).key, 'capPlanMoved');
+  // the same area before and after: one name
+  for (const id of ['plus-one', 'per-area']) assert.equal(logic.captionKey(at(id)).key, 'capPlan', id);
+  for (const lang of ['hr', 'en']) {
+    assert.match(strings[lang].capPlanMoved, /\{l0\} \(.\{w0\}.\) → \{l1\} \(.\{w\}.\)/, lang);
+  }
+});
+
 test('the clear-plan patch sets every target to the current level', () => {
   const s = S('44341343', '44443443');
   const p = Object.assign({}, s.p, logic.clearPlan(s));
@@ -298,7 +313,7 @@ test('every preset, caption, area, level and plan has its words; the page uses t
   assert.equal(meta.class, 'explorer');
   assert.equal(meta.steps, undefined);
   assert.match(html, /presets:\s*L\.presets\.map/);
-  const keys = ['capNow', 'capNowOk', 'capPlan', 'refOver', 'nOver', 'nHides', 'nTop', 'nClear', 'refTop', 'refBudget', 'refFloor', 'refBottom'];
+  const keys = ['capNow', 'capNowOk', 'capPlan', 'capPlanMoved', 'refOver', 'nOver', 'nHides', 'nTop', 'nClear', 'refTop', 'refBudget', 'refFloor', 'refBottom'];
   for (const lang of ['hr', 'en']) {
     for (const k of keys) assert.ok(strings[lang][k], `${lang} ${k}`);
     for (let i = 1; i <= logic.AREAS; i++) assert.ok(strings[lang]['area' + i], `${lang} area${i}`);

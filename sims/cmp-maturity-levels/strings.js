@@ -90,6 +90,7 @@
       // the caption
       capNow: 'Prosjek je {a}, ali područje „{w}” je na razini {l}. Nesukladnosti u reviziji: velikih {M}, malih {m}; iz najslabijeg područja dolazi {s} očekivanih incidenata.',
       capPlan: 'Plan za {k} od {b}: prosjek {a0} → {a1}, najslabije {l0} → {l1} („{w}”), velike nesukladnosti {M0} → {M1}, male {m0} → {m1}, incidenti godišnje {i0} → {i1}.',
+      capPlanMoved: 'Plan za {k} od {b}: prosjek {a0} → {a1}, najslabije {l0} („{w0}”) → {l1} („{w}”), velike nesukladnosti {M0} → {M1}, male {m0} → {m1}, incidenti godišnje {i0} → {i1}.',
       nOver: 'Plan je preko proračuna za {x}: smanji neki cilj ili povećaj proračun.',
       nHides: 'Prosjek {a} izgleda dobro, a područje „{w}” ostaje na razini {l}: odande dolaze nalazi revizije i najveći dio incidenata.',
       nTop: 'Korak s 4 na 5 stoji 16 tjedana, s 1 na 2 samo 2, a neko je područje još ispod razine 3.',
@@ -118,14 +119,18 @@
         '<li>Zato je bolji <b>cilj po području</b>, prema riziku, nego jedan cilj za sve: najslabije barem do ' +
         '„definirano”, važna područja više, a ostalo kakvo jest.</li>' +
         '</ul>' +
-        '<p>U stvarnosti područja nemaju istu cijenu ni isti rizik; ovdje imaju, da se vidi oblik.</p>' +
+        '<p>U stvarnosti područja nemaju istu cijenu ni isti rizik; ovdje imaju, da se vidi oblik. ' +
+        'I pravilo revizije je pojednostavljeno: razina 1 ovdje daje veliku nesukladnost, razina 2 malu, a od razine 3 ' +
+        'nema nalaza. Prava revizija ne ocjenjuje razine zrelosti, nego je li zahtjev ispunjen; nesukladnost je velika ' +
+        'kad ugrožava sposobnost sustava upravljanja da postigne željene rezultate.</p>' +
         '<p>Certifikacija prema ISO/IEC 27001 je dobrovoljna; mjere koje traži Zakon o kibernetičkoj sigurnosti ' +
         '(NN 14/2024) pokrivaju slično područje.</p>' +
         '<p>Srodno: uzorkovanje u reviziji; politika, standard, procedura, zapis; registar rizika.</p>' +
-        '<p>Odakle: ISO/IEC 27001:2022, točke 9.1 (praćenje i mjerenje), 9.2 (interna revizija) i 10.1 (stalno ' +
+        '<p>Odakle: ISO/IEC 27001:2022, točke 9.1 (praćenje i mjerenje), 9.2 (interni audit) i 10.1 (stalno ' +
         'poboljšavanje); velike i male nesukladnosti kako ih razlikuju certifikacijska tijela (ISO/IEC 17021-1); ' +
-        'razine sposobnosti procesa (ISO/IEC 33020); NIS2, Direktiva (EU) 2022/2555, čl. 21. st. 1. (mjere ' +
-        'primjerene i razmjerne riziku).</p>'
+        'slične ljestvice od pet razina, npr. CMM (početna, ponovljiva, definirana, upravljana, optimizirajuća), a nazivi ' +
+        'razina na ovoj stranici su njezini; NIS2, Direktiva (EU) 2022/2555, čl. 21. st. 1. (mjere odgovarajuće i ' +
+        'razmjerne riziku).</p>'
     },
 
     en: {
@@ -212,6 +217,7 @@
       // the caption
       capNow: 'The average is {a}, but the area “{w}” is at level {l}. Nonconformities in the audit: {M} major, {m} minor; {s} of the expected incidents come from the weakest area.',
       capPlan: 'Plan for {k} of {b}: average {a0} → {a1}, weakest {l0} → {l1} (“{w}”), major nonconformities {M0} → {M1}, minor {m0} → {m1}, incidents a year {i0} → {i1}.',
+      capPlanMoved: 'Plan for {k} of {b}: average {a0} → {a1}, weakest {l0} (“{w0}”) → {l1} (“{w}”), major nonconformities {M0} → {M1}, minor {m0} → {m1}, incidents a year {i0} → {i1}.',
       nOver: 'The plan is over budget by {x}: lower a target or raise the budget.',
       nHides: 'An average of {a} looks fine, yet the area “{w}” stays at level {l}: the audit findings and the largest share of incidents come from it.',
       nTop: 'A step from 4 to 5 costs 16 weeks, from 1 to 2 only 2, and some area is still below level 3.',
@@ -240,13 +246,18 @@
         '<li>So a <b>target per area</b>, set by risk, beats one target for everything: the weakest at least to ' +
         '“defined”, the important areas higher, the rest as they are.</li>' +
         '</ul>' +
-        '<p>Real areas differ in cost and in risk; here they are alike, so the shape shows.</p>' +
+        '<p>Real areas differ in cost and in risk; here they are alike, so the shape shows. ' +
+        'The audit rule is simplified too: here level 1 gives a major nonconformity, level 2 a minor one, and from ' +
+        'level 3 there is no finding. A real audit does not grade maturity levels but asks whether a requirement is ' +
+        'met; a nonconformity is major when it affects the capability of the management system to achieve its ' +
+        'intended results.</p>' +
         '<p>ISO/IEC 27001 certification is voluntary; the measures the Croatian Zakon o kibernetičkoj sigurnosti ' +
         '(NN 14/2024) requires cover similar ground.</p>' +
         '<p>Related: audit sampling; policy, standard, procedure, record; risk register.</p>' +
         '<p>Sources: ISO/IEC 27001:2022, clauses 9.1 (monitoring and measurement), 9.2 (internal audit) and 10.1 ' +
         '(continual improvement); major and minor nonconformities as certification bodies grade them (ISO/IEC ' +
-        '17021-1); process capability levels (ISO/IEC 33020); NIS2, Directive (EU) 2022/2555, art. 21(1) (measures ' +
+        '17021-1); similar five-level ladders, such as the CMM (initial, repeatable, defined, managed, optimizing), ' +
+        'while the level names here are the page\'s own; NIS2, Directive (EU) 2022/2555, art. 21(1) (measures ' +
         'appropriate and proportionate to the risk).</p>'
     }
   };

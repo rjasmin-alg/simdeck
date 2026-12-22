@@ -176,8 +176,8 @@
     return patch;
   }
 
-  /** Rule 10: the caption: the sentence (now with the weakest below 3, now with nothing below 3, or now → plan) and at
-      most one note, in this order: over budget; the average hides the weakest; the top step is dear; all clear. An
+  /** Rule 10: the caption: the sentence (now with the weakest below 3, now with nothing below 3, or now → plan, naming both weakest areas when
+      they differ) and at most one note, in this order: over budget; the average hides the weakest; the top step is dear; all clear. An
       empty plan has no note. */
   function captionKey(s) {
     var notes = [];
@@ -187,7 +187,7 @@
       else if (s.buysTop && s.plan.low < LINE) notes.push('nTop');
       else if (s.plan.major + s.plan.minor === 0) notes.push('nClear');
     }
-    return { key: !s.empty ? 'capPlan' : s.now.low < LINE ? 'capNow' : 'capNowOk', notes: notes };
+    return { key: !s.empty ? (s.now.weakest === s.plan.weakest ? 'capPlan' : 'capPlanMoved') : s.now.low < LINE ? 'capNow' : 'capNowOk', notes: notes };
   }
 
   var logic = {

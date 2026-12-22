@@ -20,7 +20,7 @@ numbers: `SPEC.md`.
   prices per area every sensible spending rule starts at the bottom anyway, so the page compares *plans*, not
   spending algorithms.
 - **The audit is a rule, not a sample:** level 1 a major nonconformity, level 2 a minor one, 3 and up nothing. Sampling
-  is `cmp-audit-sampling`'s concept.
+  is `cmp-audit-sampling`'s concept. The explanation says that the rule is the page's and how a real audit differs.
 - **The budget limits the student's targets** (+ refused when the next step does not fit; exactly reaching the budget
   is allowed). Lowering a *current* level is never refused (a rating is a fact, not a purchase), so the plan can go over
   budget; the meter turns red and hatched, the caption says by how much. A refused move keeps focus (`aria-disabled`)
@@ -50,13 +50,14 @@ numbers: `SPEC.md`.
 
 - ISO/IEC 27001:2022, clauses 9.1 (monitoring, measurement, analysis and evaluation), 9.2 (internal audit), 10.1
   (continual improvement), by number only. *(check: clause numbers against the 2022 edition)*
-- ISO/IEC 17021-1:2015, the certification bodies' major and minor nonconformity (definitions 3.12, 3.13). *(check:
-  definition numbers)*
-- ISO/IEC 33020, process capability levels (0 incomplete … 5 innovating), as the source of the idea of a level scale;
-  the page's 1–5 names (ad hoc, repeatable, defined, measured, improving) are its own plain words and are not claimed
-  from the standard. *(check: the 33020 level names)*
-- NIS2, Directive (EU) 2022/2555, art. 21(1): measures appropriate and proportionate to the risk, EUR-Lex. *(check:
-  the official Croatian wording; the page paraphrases "primjerene i razmjerne riziku")*
+- ISO/IEC 17021-1:2015, the certification bodies' major and minor nonconformity (definitions 3.12, 3.13). Numbers
+  checked 2026-12-22 (copy at law.resource.org).
+- The level scale: the page's 1–5 names (ad hoc, repeatable, defined, measured, improving) are its own plain words. The
+  page names the CMM only as a similar five-level ladder (initial, repeatable, defined, managed, optimizing):
+  https://en.wikipedia.org/wiki/Capability_Maturity_Model, read 2026-12-22, a secondary source; the SEI report
+  (CMU/SEI-93-TR-24) could not be opened. ISO/IEC 33020 is no longer cited: six levels, 0–5, with other names.
+- NIS2, Directive (EU) 2022/2555, art. 21(1): measures appropriate and proportionate to the risk, checked 2026-12-22 in
+  Croatian („odgovarajuće i razmjerne”) and English, http://publications.europa.eu/resource/celex/32022L2555.
 - Catalogue §4.13 (confirmed by the owner 2026-11-08): ISO/IEC 27001 certification is voluntary; the measures the
   Zakon o kibernetičkoj sigurnosti (NN 14/2024) requires cover similar ground. On the page in the explanation.
 - All numbers on the page (ratings, the doubling cost, the halving incidents, budgets) are illustrative (the page says
@@ -109,7 +110,7 @@ check in one place:
   neutral sentence when nothing is below 3 (`capNowOk`, SPEC rule 10); table headers say the audit and incidents are
   at the target; "the audit findings and the largest share of incidents come from it" instead of "look there";
   a budget refusal while already over budget says so (`refOver`); "Sva područja +1 / barem 3" instead of "Svima";
-  "interna revizija" throughout; unused row fields dropped; the `'024'` test that could not fail replaced; six tests
+  "interna revizija" throughout (since 2026-12-22 "interni audit", as on the other pages); unused row fields dropped; the `'024'` test that could not fail replaced; six tests
   for the survivors (29 tests), each checked to fail on its mutant.
 
 ## Time

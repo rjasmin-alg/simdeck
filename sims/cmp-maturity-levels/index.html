@@ -385,10 +385,10 @@
 
   function caption(c) {
     var s = c.state, k = L.captionKey(s), n = s.now, p = s.plan;
-    var vars = k.key !== 'capPlan'
+    var vars = s.empty
       ? { a: b(dec(n.avg, 3)), w: b(area(n.weakest)), l: b(n.low), M: b(n.major), m: b(n.minor), s: b(pct(n.share)) }
       : { k: b(wk(s.cost)), b: b(wk(s.budget)), a0: b(dec(n.avg, 3)), a1: b(dec(p.avg, 3)), l0: b(n.low), l1: b(p.low),
-          w: b(area(p.weakest)), M0: b(n.major), M1: b(p.major), m0: b(n.minor), m1: b(p.minor),
+          w0: b(area(n.weakest)), w: b(area(p.weakest)), M0: b(n.major), M1: b(p.major), m0: b(n.minor), m1: b(p.minor),
           i0: b(dec(n.inc, 1)), i1: b(dec(p.inc, 1)) };
     var out = t.parts(k.key, vars);
     if (refusal && refusal.at === JSON.stringify(c.params)) {

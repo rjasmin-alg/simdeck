@@ -28,8 +28,8 @@ plan (every target back to the current level); the sixteen levels are params kep
    2→3 four, 3→4 eight, 4→5 sixteen. Raising an area from c to t costs Σ 2^L for L = c … t − 1 = 2^t − 2^c (0 when
    t = c). The plan costs the sum over the eight areas. The same in every area (simplification: real areas differ).
 3. **The audit.** A simulated audit checks every area at the level it has: level 1 raises a *major nonconformity*,
-   level 2 a *minor nonconformity*, level 3 or more nothing (the audit line: a requirement written down and operating,
-   what a certification audit looks for). Counted separately: majors and minors.
+   level 2 a *minor nonconformity*, level 3 or more nothing (the audit line). The rule is the page's own simplification and
+   the explanation says so: a real audit asks whether a requirement is met, not which level an area has. Counted separately: majors and minors.
 4. **Incidents come from the bottom.** An area at level L contributes 2^(4 − L) expected incidents a year: 8, 4, 2, 1,
    ½ for levels 1 to 5 (each level halves them). The firm's expected incidents a year are the sum over the eight areas.
 5. **Average and weakest.** The average is the sum of the eight levels / 8. The weakest area is the one with the
@@ -54,8 +54,8 @@ plan (every target back to the current level); the sixteen levels are params kep
 10. **Caption.** The plan is *empty* when every target equals the current level. Empty: the current average, the
     weakest area and its level, majors and minors, and the weakest area's share of the incidents, in one of two
     sentences: "but …" when the weakest level is below 3 (`capNow`), a neutral one when it is 3 or more (`capNowOk`). Not empty: the
-    plan's cost and the budget, then now → plan for the average, the weakest level (and the area), the majors and
-    minors, and the incidents. Then at most one note in this order: over budget (cost > budget); the average hides
+    plan's cost and the budget, then now → plan for the average, the weakest level (and the area: one name, `capPlan`, or
+    both when the weakest area changes, `capPlanMoved`), the majors and minors, and the incidents. Then at most one note in this order: over budget (cost > budget); the average hides
     the weakest (the plan's average ≥ 3 while its weakest level < 3); the top step is dear (the plan buys a 4→5 step
     while some area of the plan stays below 3); all clear (no majors or minors after the plan, plan not empty).
     A refused move adds its reason before the note (the page's, not the model's: it is not state); a budget refusal while
@@ -139,16 +139,16 @@ level 0 (not performed).
 
 ## Sources
 
-- The level scale: the five-level capability and maturity models used in process assessment; ISO/IEC 33020 (process
-  capability levels, a measurement framework for ISO/IEC 33002 assessments) by number only. *(check: the
-  33020 level names are "incomplete, performed, managed, established, predictable, innovating" (0–5); the page uses its
-  own plain names 1–5 and does not claim them from the standard)*
+- The level scale: the page's own, with its own plain names. Similar five-level ladders exist, e.g. the CMM (initial,
+  repeatable, defined, managed, optimizing), https://en.wikipedia.org/wiki/Capability_Maturity_Model (secondary; the SEI
+  report CMU/SEI-93-TR-24 could not be opened). ISO/IEC 33020 is not cited: its scale has six levels, 0–5.
 - ISO/IEC 27001:2022, clauses 9.1 (monitoring, measurement, analysis and evaluation), 9.2 (internal audit) and 10.1
   (continual improvement), by number only, never quoted. *(check: clause numbers against the 2022 edition)*
 - Major and minor nonconformity: the certification bodies' grading in ISO/IEC 17021-1:2015 (definitions 3.12 and
-  3.13). *(check: definition numbers)*
+  3.13; checked, copy at law.resource.org).
 - NIS2, Directive (EU) 2022/2555, art. 21(1): measures appropriate and proportionate to the risk; that a target per
-  area follows the risk rather than one target for all. EUR-Lex. *(check: the official Croatian wording of art. 21(1))*
+  area follows the risk rather than one target for all. Croatian text „odgovarajuće i
+  razmjerne”, http://publications.europa.eu/resource/celex/32022L2555.
 - Catalogue §4.13 (confirmed by the owner 2026-11-08): ISO/IEC 27001 certification is voluntary; the measures the
   Zakon o kibernetičkoj sigurnosti (NN 14/2024) requires cover similar ground. On the page in the explanation.
 - All numbers (costs doubling per level, incidents halving per level, the ratings, the budgets) are illustrative.
