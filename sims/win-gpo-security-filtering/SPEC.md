@@ -8,18 +8,18 @@ computer account needs Read too**. Class stepper.
 
 - One GPO, **Sales Drive Maps**, user settings only (a drive map `S:`), linked to `OU=Staff`.
 - Its delegation list (the ACL as the delegation tab shows it): one row per principal, with **Read**, **Apply Group
-  Policy** and whether the row is an allow or a deny entry. Default rows *(check: GPMC default delegation)*:
+  Policy** and whether the row is an allow or a deny entry. Default rows (NOTES.md, Sources):
 
   | principal | Read | Apply | type |
   |---|---|---|---|
   | Authenticated Users | ✓ | ✓ | allow |
   | Domain Admins | ✓ | – | allow (plus edit rights, not shown) |
 
-  The real default also lists Enterprise Admins, SYSTEM and Enterprise Domain Controllers (Read, no Apply)
-  *(check)*; they match none of the scene's tokens and are left out so the table fits one screen.
+  The real default also lists Enterprise Admins, SYSTEM and Enterprise Domain Controllers (without Apply; the last
+  *(check)*); they match none of the scene's tokens and are left out so the table fits one screen.
 
 - One computer, **PC07**, in `OU=Staff`'s domain; its token: `PC07$`, Domain Computers, Authenticated Users,
-  Everyone. Chassis: desktop (type 3) or, with the `pc07Laptop` param, a laptop (type 9).
+  Everyone. `PCSystemType`: desktop (1) or, with the `pc07Laptop` param, a laptop (2, mobile).
 - Three users, all in `OU=Staff`, each logging on to PC07:
 
   | user | groups (besides Domain Users, Authenticated Users, Everyone) |
@@ -29,8 +29,8 @@ computer account needs Read too**. Class stepper.
   | `boss` | Sales, Managers |
 
 - An optional WMI filter **Laptops only**:
-  `SELECT * FROM Win32_SystemEnclosure WHERE ChassisTypes = 9 OR ChassisTypes = 10` *(check values: 9 Laptop,
-  10 Notebook; 3 Desktop)*, true on PC07 only when it is a laptop.
+  `SELECT * FROM Win32_ComputerSystem WHERE PCSystemType = 2`, true on PC07 only when it is a laptop. (Not
+  `Win32_SystemEnclosure.ChassisTypes`: that property is an array, and WQL does not query arrays. NOTES.md, Sources.)
 
 ## Rules
 
@@ -54,7 +54,7 @@ Group Policy" (KB3163622, June 2016) *(check titles)*.
 7. **Reboot.** The computer's token is built at startup: a computer added to a group gets that group's rights on the
    GPO only after a reboot (`win-access-token`). Model only (`pc.bootGroups`, `restart`), no page control.
 8. **Tie-break: security before WMI.** When security filtering and the WMI filter both exclude, the reason shown is
-   the security one (inaccessible or Denied (Security)), since it is checked first *(check order)*. The model still
+   the security one (inaccessible or Denied (Security)), since it is checked first. The model still
    records that the WMI filter would be false (`alsoWmi`).
 
 ## Decision path (one per target)

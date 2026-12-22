@@ -32,11 +32,12 @@
     return acl;
   }
 
-  var LAPTOPS = { name: 'Laptops only', query: 'SELECT * FROM Win32_SystemEnclosure WHERE ChassisTypes = 9 OR ChassisTypes = 10', chassis: [9, 10] };
+  /** PCSystemType is a single number (1 desktop, 2 mobile); WQL cannot query an array property such as ChassisTypes. */
+  var LAPTOPS = { name: 'Laptops only', query: 'SELECT * FROM Win32_ComputerSystem WHERE PCSystemType = 2', pcSystemType: 2 };
 
   /** The computer: its groups in the directory, and the groups in its token (built at startup, rule 7). */
   function pcOf(p) {
-    return { name: 'PC07', chassis: p.pc07Laptop ? 9 : 3, groups: [DC], bootGroups: [DC] };
+    return { name: 'PC07', pcSystemType: p.pc07Laptop ? 2 : 1, groups: [DC], bootGroups: [DC] };
   }
 
   var USERS = [
@@ -70,7 +71,7 @@
   function inScope(link, ou) { return ou === link || ou.slice(-(link.length + 1)) === ',' + link; }
 
   /** WMI filter result on the computer (rule 5): true when there is no filter. */
-  function wmiTrue(wmi, pc) { return !wmi || wmi.chassis.indexOf(pc.chassis) >= 0; }
+  function wmiTrue(wmi, pc) { return !wmi || wmi.pcSystemType === pc.pcSystemType; }
 
   /**
    * The decision path for one user on one computer (SPEC.md, "Decision path"). Each check: { id, pass, via } where
@@ -178,6 +179,7 @@
     aclOf: aclOf,
     pcOf: pcOf,
     pcToken: pcToken,
+    wmiTrue: wmiTrue,
     userToken: userToken,
     restart: restart,
     effective: effective,

@@ -13,8 +13,8 @@
       gpoUser: 'postavke korisnika: mapiranje pogona',
       linkedTo: 'povezan na {ou}',
       pcKind: 'računalo',
-      pcDesktop: 'stolno računalo (kućište 3)',
-      pcLaptop: 'prijenosno računalo (kućište 9)',
+      pcDesktop: 'stolno računalo (PCSystemType 1)',
+      pcLaptop: 'prijenosno računalo (PCSystemType 2)',
       pcToken: 'token (izgrađen pri pokretanju):',
       wmiTitle: 'WMI filtar',
       wmiNone: 'nema WMI filtra',
@@ -85,7 +85,7 @@
       legChanged: 'ovaj korak',
       list2: '{a} i {b}',
       listMore: '{a}, {b}',
-      capStart: 'GPO {gpo} povezan je na {ou} sa zadanim filtriranjem: *Authenticated Users* (prijavljeni korisnici) imaju čitanje i primjenu. U svakom koraku jedan se korisnik prijavljuje na {pc}, a GPO prolazi put odluke slijeva nadesno.',
+      capStart: 'GPO {gpo} povezan je na {ou} sa zadanim filtriranjem: *Authenticated Users* (svi provjereni računi, korisnici i računala) imaju čitanje i primjenu. U svakom koraku jedan se korisnik prijavljuje na {pc}, a GPO prolazi put odluke slijeva nadesno.',
       capStartChange: 'U koraku 1 administrator mijenja GPO.',
       capAdmin: 'Korak 1: administrator mijenja GPO.',
       capAdminSales: 'Uklanja *Authenticated Users* i grupi Sales daje čitanje i primjenu: uobičajen način da se GPO suzi na grupu.',
@@ -94,7 +94,7 @@
       capAdminWmi: 'Dodaje WMI filtar {wmi}; on se izvršava na računalu.',
       capApplied: 'Korak {n}: {user} na {pc}. {pc} čita GPO preko {pcVia}, {user} ima čitanje i primjenu preko {via}, zabrane nema: GPO se primjenjuje.',
       capWmiTrue: 'WMI filtar vraća istinu: {pc} je prijenosno računalo.',
-      capInaccSales: 'Korak {n}: uklonjeni su *Authenticated Users* (prijavljeni korisnici): računalo više ne može pročitati GPO, pa ga ne dobiva ni {user} iz grupe Sales.',
+      capInaccSales: 'Korak {n}: uklonjeni su *Authenticated Users*, a u njima je i računalo: ono više ne može pročitati GPO, pa ga ne dobiva ni {user} iz grupe Sales.',
       capInacc: 'Korak {n}: {user} na {pc}: {pc} i dalje ne može pročitati GPO, pa je nedostupan i ovdje; prava korisnika {user} nisu ni provjerena.',
       capInaccFix: 'Popravak: čitanje (bez primjene) za Domain Computers ili *Authenticated Users*.',
       capNoApply: 'Korak {n}: {user} nema i čitanje i primjenu: odbijen (sigurnost). Zabrana nije potrebna: bez dozvole primjene GPO se jednostavno ne primjenjuje.',
@@ -105,7 +105,7 @@
       capScope: 'Korak {n}: {user} nije u {ou}: GPO nije ni na njegovu popisu.',
       explain: '<p><em lang="en">Security filtering</em> (sigurnosno filtriranje): GPO povezan na OU primjenjuje se na korisnika ili računalo ' +
         'samo ako njegov token ima dvije dozvole na GPO-u, <em lang="en">Read</em> (čitanje) i <em lang="en">Apply Group Policy</em> ' +
-        '(primjena pravila grupe). Zadano ih imaju <em lang="en">Authenticated Users</em> (prijavljeni korisnici), dakle svi. Zabrana ' +
+        '(primjena pravila grupe). Zadano ih imaju <em lang="en">Authenticated Users</em> (svi provjereni računi, i korisnici i računala), dakle svi. Zabrana ' +
         '(<em lang="en">deny</em>) na bilo kojoj od njih pobjeđuje dopuštenje.</p>' +
         '<p>Od sigurnosnog ažuriranja MS16-072 (lipanj 2016.) klijent popis GPO-ova za postavke korisnika dohvaća kao ' +
         '<em lang="en">computer account</em> (račun računala). Ako računalo ne može čitati GPO, on je nedostupan za sve korisnike na ' +
@@ -126,8 +126,8 @@
       gpoUser: 'user settings: drive map',
       linkedTo: 'linked to {ou}',
       pcKind: 'computer',
-      pcDesktop: 'desktop (chassis 3)',
-      pcLaptop: 'laptop (chassis 9)',
+      pcDesktop: 'desktop (PCSystemType 1)',
+      pcLaptop: 'laptop (PCSystemType 2)',
       pcToken: 'token since startup:',
       wmiTitle: 'WMI filter',
       wmiNone: 'no WMI filter',

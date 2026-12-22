@@ -126,7 +126,10 @@ test('rule 5: a false WMI filter skips the GPO for every user on that computer; 
   assert.deepEqual(verdict({ wmi: 'laptops' }, 'boss').path.map((c) => c.pass), [true, true, true, true, false]);
   // the user plays no part: the same user on a laptop gets it
   const gpo = logic.gpoOf(logic.defaultAcl(), logic.LAPTOPS);
-  assert.equal(logic.decide(gpo, Object.assign({}, logic.pcOf(P()), { chassis: 10 }), user('ana')).applied, true);
+  assert.equal(logic.decide(gpo, Object.assign({}, logic.pcOf(P()), { pcSystemType: 2 }), user('ana')).applied, true);
+  // WQL does not support queries of array datatypes: the query must not test ChassisTypes
+  assert.equal(logic.LAPTOPS.query, 'SELECT * FROM Win32_ComputerSystem WHERE PCSystemType = 2');
+  assert.deepEqual([logic.pcOf(P()).pcSystemType, logic.pcOf(P({ pc07Laptop: true })).pcSystemType], [1, 2]);
 });
 
 test('rule 6: filtering keeps the order of the GPOs that remain', () => {

@@ -50,10 +50,10 @@
    path of the three users below, across the stage. */
 [data-sim="win-gpo-security-filtering"] .sf {
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 2.6fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 2.3fr);
   grid-template-rows: auto auto;
   align-content: start;
-  gap: 1rem 1.4cqw;
+  gap: 0.75rem 1.4cqw;
   height: 100%;
   padding: 1.5cqh 1.4cqw;
   font-size: 1.1rem;
@@ -96,7 +96,7 @@
 [data-sim="win-gpo-security-filtering"] .sf-path { grid-column: 1 / -1; min-width: 0; }
 [data-sim="win-gpo-security-filtering"] .sf-grid {
   display: grid;
-  grid-template-columns: minmax(8rem, 1.1fr) repeat(5, minmax(0, 1fr)) minmax(10rem, 1.5fr);
+  grid-template-columns: minmax(8rem, 0.95fr) repeat(5, minmax(0, 1fr)) minmax(10rem, 1.35fr);
   align-items: stretch;
   border: var(--line-w) solid var(--line);
   border-radius: var(--radius);
@@ -241,12 +241,12 @@
       h('div', { class: 'sf-line' }, t.parts('linkedTo', { ou: data(OU) })));
     var comp = h('section', { class: 'sf-card' },
       h('div', { class: 'sf-head' }, h('span', { class: 'sf-kind' }, t('pcKind')), data(pc.name)),
-      h('div', { class: 'sf-line' }, t(pc.chassis === 3 ? 'pcDesktop' : 'pcLaptop')),
+      h('div', { class: 'sf-line' }, t(pc.pcSystemType === 2 ? 'pcLaptop' : 'pcDesktop')),
       h('div', { class: 'sf-line' }, t('pcToken'), ' ', data(L.pcToken(pc).join(', '))));
     var wmi;
     if (!s.wmi) wmi = h('section', { class: 'sf-card sf-off' }, h('div', { class: 'sf-head' }, t('wmiTitle')), h('div', { class: 'sf-line' }, t('wmiNone')));
     else {
-      var ok = s.wmi.chassis.indexOf(pc.chassis) >= 0;
+      var ok = L.wmiTrue(s.wmi, pc);
       wmi = h('section', { class: 'sf-card' + (admin ? ' sd-changed' + (c.dir === 'forward' ? ' sd-anim-in' : '') : '') },
         h('div', { class: 'sf-head' }, t('wmiTitle'), data(s.wmi.name)),
         data(s.wmi.query, 'sf-query'),

@@ -43,19 +43,25 @@ Thread t-0244, 2026-11-04. Task `docs/tasks/w3/win-gpo-security-filtering.md`.
 
 - Microsoft Learn, "Security filtering using GPMC" *(check title)*: Read + Apply Group Policy, Authenticated Users by
   default.
-- Microsoft, MS16-072 "Security update for Group Policy", KB3163622, June 2016 *(check title)*: user policy GPOs are
+- Microsoft, MS16-072 "Security update for Group Policy", KB3163622, June 2016: user policy GPOs are
   retrieved in the computer's security context; the fix is Read for Authenticated Users or Domain Computers.
 - Microsoft Learn, "WMI filtering using GPMC" *(check title)*: one filter per GPO, evaluated on the target computer.
-- Win32_SystemEnclosure `ChassisTypes` values *(check)*.
+- WQL: <https://learn.microsoft.com/en-us/windows/win32/wmisdk/querying-with-wql>, "WQL does not support queries of array
+  datatypes"; `Win32_SystemEnclosure.ChassisTypes` is a uint16 array
+  (<https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-systemenclosure>). So the filter tests
+  `PCSystemType`, a uint16, Desktop (1), Mobile (2)
+  (<https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-computersystem>). Not run on a real Windows machine.
+- MS16-072: <https://support.microsoft.com/kb/3163622>, "user group policies are retrieved by using the computer's
+  security context".
+- Order (security before WMI), default delegation, Authenticated Users "includes both users and computers":
+  <https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc784268(v=ws.10)>. The same order is in
+  [MS-GPOL] 3.2.5.1.6 and 3.2.5.1.7.
 
 ## Unchecked *(check)*
 
-- All documentation titles above (no network in this thread).
+- The documentation titles of the two GPMC pages above.
 - The report's reason words: "Inaccessible", "Denied (Security)", "Denied (WMI Filter)".
-- Order of security filtering before the WMI filter (rule 8 tie-break).
-- The full default delegation of a new GPO (Enterprise Admins, SYSTEM, Enterprise Domain Controllers rows).
-- ChassisTypes: 3 Desktop, 9 Laptop, 10 Notebook. Also whether `ChassisTypes = 9` works in WQL on an array property
-  (the query is the task's; writing WMI queries is out of scope).
+- The Enterprise Domain Controllers row of the default delegation (the other rows are confirmed, see Sources).
 - That `PC07$`, Everyone, Authenticated Users and Domain Computers are the computer token's relevant entries.
 - Croatian terms below.
 
@@ -70,9 +76,8 @@ Thread t-0244, 2026-11-04. Task `docs/tasks/w3/win-gpo-security-filtering.md`.
 | deny | zabrana |
 | computer account | račun računala |
 | permission | dozvola (UL ch07) |
-| Authenticated Users | prijavljeni korisnici |
+| Authenticated Users | svi provjereni računi, korisnici i računala (explained once, then the English name) |
 | delegation (GPMC tab) | delegacija *(check)* |
-| chassis | kućište *(check)* |
 
 ## Shared requests
 
