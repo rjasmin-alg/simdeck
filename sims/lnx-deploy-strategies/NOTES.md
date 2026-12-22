@@ -79,10 +79,12 @@ ignoring `ready` or `live`, the canary trip skipped at 100 %, MAX_STEPS 8.
 ## Sources
 
 - Kubernetes documentation, "Deployments": rolling update strategy (`maxSurge`, `maxUnavailable`), failed
-  deployment and `progressDeadlineSeconds` (default 600), `kubectl rollout undo`. Not re-read for this task
-  *(check)*; the values are the task's.
-- Google, *The Site Reliability Workbook*, ch. 16 "Canarying Releases" (canary compared with the baseline) *(check)*.
-- Martin Fowler, "BlueGreenDeployment" (bliki) *(check)*.
+  deployment and `progressDeadlineSeconds` (default 600), `kubectl rollout undo`. Default 600 and "Kubernetes takes
+  no action on a stalled Deployment other than to report a status condition", read 2026-12-22:
+  https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+- Google, *The Site Reliability Workbook*, ch. 16 "Canarying Releases" (canary compared with the
+  control): https://sre.google/workbook/canarying-releases/ *(check: the chapter number)*.
+- Martin Fowler, "BlueGreenDeployment" (bliki): https://martinfowler.com/bliki/BlueGreenDeployment.html
 - NLA `meta/toc.md` T33 "Strategije uvođenja promjene — plavo-zeleno, kanarinac, povratak unatrag" (chapters not
   written). NLA `meta/glossary.yaml` has none of these terms yet *(check when T33 is written)*.
 - All preset numbers are derived from the rules (the task: "all derived, unchecked") and checked by script and tests.

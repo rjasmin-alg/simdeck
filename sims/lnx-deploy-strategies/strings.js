@@ -109,8 +109,8 @@
         '<p><b>Što provjera vidi.</b> Uzbuna za cijelu uslugu gleda sve zahtjeve, pa se mala greška na malom udjelu u ' +
         'njima razvodni. Provjera kanarinca gleda samo njegove zahtjeve i zato vidi 3 % već na 10 % prometa. ' +
         'Pad v2 uhvati [[health check]], ali pogrešan odgovor ne.</p>' +
-        '<p><b>Zablude.</b> „Plavo-zeleno je najsigurnije”: povratak jest najbrži, ali prebacivanje pogodi sve korisnike ' +
-        'odjednom. „Prošao je provjeru ispravnosti, dakle izdanje je dobro”: primjeri 2–4. „Postupno uvođenje samo se ' +
+        '<p><b>Zablude.</b> „Plavo-zeleno je najsigurnije”: povratak jest brz, ali prebacivanje pogodi sve korisnike ' +
+        'odjednom. „Prošao je provjeru ispravnosti, dakle izdanje je dobro”: primjeri 1–3. „Postupno uvođenje samo se ' +
         'vraća”: ne vraća se; bez uzbune i nekoga tko na nju reagira, stoji.</p>' +
         '<p><b>Izvan opsega:</b> promjene sheme baze i unatražna kompatibilnost, vezanje sesija, zastavice značajki, ' +
         'A/B testiranje, prstenovi ažuriranja u Windowsima (zasebna stranica). Model: 2000 zahtjeva u minuti, ' +
@@ -217,8 +217,8 @@
         '<p><b>What the check sees.</b> The service-wide alert looks at all requests, so a small error on a small ' +
         'share is diluted in them. The canary check looks at the canary’s own requests only, which is why it sees ' +
         '3 % at 10 % of traffic. A [[health check]] catches a v2 that crashes, not a v2 that answers wrongly.</p>' +
-        '<p><b>Misconceptions.</b> “Blue-green is the safest”: its rollback is the fastest, but the switch hits every ' +
-        'user at once. “It passed its health check, so the release is good”: presets 2–4. “A rolling update rolls ' +
+        '<p><b>Misconceptions.</b> “Blue-green is the safest”: its rollback is fast, but the switch hits every ' +
+        'user at once. “It passed its health check, so the release is good”: presets 1–3. “A rolling update rolls ' +
         'back on its own”: it does not; without an alert and someone acting on it, it stands still.</p>' +
         '<p><b>Out of scope:</b> database schema changes and backward compatibility, session affinity, feature flags, ' +
         'A/B testing, Windows update rings (a page of their own). Model: 2,000 requests a minute, an instance is ' +
