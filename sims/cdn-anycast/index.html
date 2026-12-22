@@ -84,7 +84,7 @@
 /* one block per AS */
 [data-sim="cdn-anycast"] .ca-as { padding: 0.15rem 0.6rem 0.25rem; border: var(--line-w) solid var(--line);
   border-left: 0.45rem solid var(--sw, var(--line)); border-radius: var(--radius-sm); background: var(--bg); }
-[data-sim="cdn-anycast"] .ca-as[data-moved] { border-color: var(--ink); border-left-color: var(--sw, var(--ink)); border-width: 0.2rem 0.2rem 0.2rem 0.45rem; }
+[data-sim="cdn-anycast"] .ca-as[data-moved], [data-sim="cdn-anycast"] .ca-as[data-focus] { border-color: var(--ink); border-left-color: var(--sw, var(--ink)); border-width: 0.2rem 0.2rem 0.2rem 0.45rem; }
 [data-sim="cdn-anycast"] .ca-head { display: flex; flex-wrap: wrap; gap: 0 0.7rem; align-items: baseline; }
 [data-sim="cdn-anycast"] .ca-head .ca-city { font-size: var(--fs-sm); color: var(--muted); }
 [data-sim="cdn-anycast"] .ca-to { font-weight: 700; padding: 0 0.4rem; border-radius: var(--radius-sm); }
@@ -208,6 +208,10 @@
     last = { params: Object.assign({}, c.params), state: c.state, preset: c.preset };
   }
 
+  /** Preset 3 while its params hold (a hand-made URL can keep the preset with other params): its AS is outlined. */
+  function nearestShown(c) { return c.preset === 'nearest-is-not-closest' && sameParams(c.params, L.defaults); }
+  function focus(c, id) { return id === '64505' && nearestShown(c); }
+
   // ── the drawing (kit view K2) ──
 
   function renderTopo(c) {
@@ -238,7 +242,7 @@
       return { id: a.id, kind: a.client ? 'host' : 'router', col: P[0], row: P[1], span: P[2], c: bst ? COLOUR[bst.pop] : '', mark: String(a.asn),
         lines: [{ text: t(CITY[a.id]), kind: 'role' }, a.client ? null : { text: t('transit'), kind: 'role' }],
         badges: [bst ? { text: t('bTo', { pop: bst.pop }), k: 'fill' } : { text: t('bNoPath'), k: 'dashed' }],
-        state: moved ? 'active' : null, changed: moved };
+        state: moved || focus(c, a.id) ? 'active' : null, changed: moved };
     });
     var links = s.links.map(function (l) {
       return { id: l.id, a: l.a, b: l.b, state: l.up ? 'up' : 'down', active: l.up && !!used[[l.a, l.b].sort().join('|')] };
@@ -265,7 +269,7 @@
           h('td', { class: 'ca-path' }, data(pathText(e.path))),
           h('td', { translate: 'no' }, t('lpVal', { lp: e.lp })));
       });
-      out.push(h('section', { class: 'ca-as', dataset: Object.assign({ c: bst ? COLOUR[bst.pop] : '' }, moved ? { moved: '1' } : {}) },
+      out.push(h('section', { class: 'ca-as', dataset: Object.assign({ c: bst ? COLOUR[bst.pop] : '' }, moved ? { moved: '1' } : focus(c, id) ? { focus: '1' } : {}) },
         h('div', { class: 'ca-head' }, b('AS' + id), h('span', { class: 'ca-city' }, t(CITY[id])),
           bst ? h('span', { class: 'ca-to' + (moved ? ' sd-changed' : ''), translate: 'no' }, t('bTo', { pop: bst.pop })) : null,
           bst && st.rib.length ? h('span', { class: 'ca-by' }, t(BY[bst.by])) : null),
@@ -398,8 +402,7 @@
 
     caption: function (c) {
       update(c);
-      // preset 3's own caption, only while its params hold (a hand-made URL can keep the preset with other params)
-      if (c.preset === 'nearest-is-not-closest' && sameParams(c.params, L.defaults)) return capNearest(c.state);
+      if (nearestShown(c)) return capNearest(c.state);
       return capChange(c) || capOverview(c.state);
     }
   });

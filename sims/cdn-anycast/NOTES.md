@@ -15,6 +15,8 @@ New explorer (task `docs/tasks/w3/cdn-anycast.md`, catalogue `inet-cdn-anycast`,
 - **Explorer state is the converged result.** No rounds on the page: the params give the tables at once, as the task
   says ("every client's chosen PoP recomputes at once"). Every one of the 128 param combinations converges within 5
   rounds (tested).
+- **Preset 3 outlines AS64505** (its node and its block at the side) while its params hold: the stage is otherwise the
+  same as in preset 1, and the caption is about that AS.
 - **Topology and router IDs are mine** (the task's were "derived, unchecked"): SPEC.md "Scene". AS64503 is the one
   transit AS and has equal paths to VIE and FRA, so both the router-ID tie (rule 5) and local preference (rule 2) are
   about one AS. AS64502–AS64503 is there so that a withdrawn VIE does not cut off the east, and it gives a second

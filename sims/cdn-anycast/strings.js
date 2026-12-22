@@ -22,7 +22,7 @@
       // presets
       'preset_three-pops': 'Tri PoP-a, jedna adresa',
       'preset_withdraw-zg': 'ZG povlači najavu',
-      'preset_nearest-is-not-closest': 'Najbliži nije najbliži',
+      'preset_nearest-is-not-closest': 'Najbliži po BGP-u, ne po kilometrima',
       'preset_local-pref-wins': 'Lokalna prednost pobjeđuje',
       'hint_three-pops': 'Jedna adresa na tri mjesta; svaki AS ide na kraj svog najboljeg puta.',
       'hint_withdraw-zg': 'AS64501 prelazi na VIE; adresa ostaje ista.',
@@ -91,9 +91,9 @@
         '(rubni poslužitelji) s istom adresom 203.0.113.10.</p>' +
         '<p>Ostali <i>autonomous system</i> (autonomni sustav, AS) uče prefiks BGP-om i biraju najbolji put: najveća ' +
         '<i>local preference</i> (lokalna prednost, LP), zatim najkraći <i>AS path</i> (AS put), zatim niži ID usmjernika ' +
-        'susjeda. AS ide na PoP na kojem njegov put završava. Kilometri se ne broje: AS64505 je u Zagrebu, a ide tamo kamo ' +
+        'susjeda (ORIGIN, MED i ostali koraci između ovdje su jednaki). AS ide na PoP na kojem njegov put završava. Kilometri se ne broje: AS64505 je u Zagrebu, a ide tamo kamo ' +
         'vode veze koje je kupio.</p>' +
-        '<p>Kad PoP pošalje <i>withdrawal</i> (povlačenje) najave, svaki AS prelazi na sljedeći najbolji put. Adresa se ne ' +
+        '<p>Kad PoP pošalje <i>withdrawal</i> (povlačenje) najave, svaki AS čiji je put ondje završavao prelazi na sljedeći najbolji. Adresa se ne ' +
         'mijenja, pa ni DNS ni korisnik ne moraju ništa učiniti. Ali promet se ne dijeli ravnomjerno: svaki PoP dobije one ' +
         'kojima je na kraju najboljeg puta. A tko se usred duge TCP veze premjesti na drugi PoP, ostaje bez veze: novi PoP ' +
         'o njoj nema stanja.</p>'
@@ -112,7 +112,7 @@
 
       'preset_three-pops': 'Three PoPs, one address',
       'preset_withdraw-zg': 'ZG withdraws',
-      'preset_nearest-is-not-closest': 'Nearest is not closest',
+      'preset_nearest-is-not-closest': 'Nearest by BGP, not by kilometres',
       'preset_local-pref-wins': 'Local preference wins',
       'hint_three-pops': 'One address in three places; each AS goes to the end of its best path.',
       'hint_withdraw-zg': 'AS64501 moves to VIE; the address stays the same.',
@@ -176,10 +176,10 @@
         '<i>points of presence</i> (PoPs): Zagreb, Vienna and Frankfurt. Each has <i>edge servers</i> and the same ' +
         'address 203.0.113.10.</p>' +
         '<p>The other <i>autonomous systems</i> (ASes) learn the prefix by BGP and pick their best path: the highest ' +
-        '<i>local preference</i> (LP), then the shortest <i>AS path</i>, then the lower router ID of the neighbour. An AS ' +
+        '<i>local preference</i> (LP), then the shortest <i>AS path</i>, then the lower router ID of the neighbour (ORIGIN, MED and the other steps between are equal here). An AS ' +
         'goes to the PoP where its path ends. Kilometres do not count: AS64505 is in Zagreb, and goes wherever the links ' +
         'it bought lead.</p>' +
-        '<p>When a PoP sends a <i>withdrawal</i> of its announcement, every AS moves to its next-best path. The address ' +
+        '<p>When a PoP sends a <i>withdrawal</i> of its announcement, every AS whose path ended there moves to its next-best path. The address ' +
         'does not change, so neither DNS nor the user has to do anything. But traffic is not shared evenly: each PoP gets ' +
         'those for whom it is at the end of the best path. And whoever is moved to another PoP in the middle of a long TCP ' +
         'connection loses it: the new PoP holds no state for it.</p>'
