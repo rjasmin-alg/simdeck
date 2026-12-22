@@ -41,8 +41,11 @@ frame card. Rules and expected numbers: `SPEC.md`.
 - **Master, not Active.** RFC 9568 renamed Master to Active; the page uses Master (task, course, most literature) and
   says so once in the explanation. Croatian: glavni / pričuvni, state chips "G glavni" / "P pričuvni" (the task's
   "B / M" badges, in each language's letter).
-- **Advert frame card** shows Ethernet (destination 01:00:5e:00:00:12, source = virtual MAC) and VRRP (source IP,
-  224.0.0.18, priority, virtual IP); the IP layer and the interval field are folded away for space.
+- **Advert frame card** shows Ethernet (destination 01:00:5e:00:00:12, source = virtual MAC), the IP packet (source IP,
+  224.0.0.18) and in it VRRP (priority, virtual IP); RFC 9568 §5.1 keeps the IP header fields apart from the VRRP
+  fields of §5.2. The interval field is left out for space.
+- **3.61 s is the longest wait**: the model fails R1 right after an advertisement. With adverts 1 s apart the wait
+  after a failure is between 2.61 and 3.61 s; the summary caption says that this is the longest case.
 - **Seconds** are shown with 2 decimals at 1 s adverts and 3 at 0.1 s, trailing zeros dropped, a decimal comma in
   Croatian (3,61 s; 0,361 s).
 - **Colours**: A c1, B c2, switch c3, R1 c4, R2 c5. Grayscale: state carried by chip fill/dash and letters, lost time

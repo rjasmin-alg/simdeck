@@ -43,8 +43,8 @@
 
 <style>
 /* Page CSS: every selector starts with [data-sim="vrrp-failover"]; colours only from kit tokens.
-   Layout: the time box and the frame card on top, the kit's K2 topology under them (four columns: hosts, switch,
-   routers, cloud; two rows). */
+   Layout: the time box and the frame card on top, the kit's K2 topology under them (hosts, switch, an empty track
+   that gives the switch-router links room for the message chips, routers, cloud; two rows). */
 [data-sim="vrrp-failover"] .vr {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -53,10 +53,12 @@
   padding: 2cqh 1.5cqw;
   font-size: 1.1rem;
 }
-[data-sim="vrrp-failover"] .vr .sd-topo { row-gap: 1.4rem; }
+[data-sim="vrrp-failover"] .vr .sd-topo { row-gap: 0.8rem; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) 1.8rem minmax(0, 1.4fr) minmax(0, 1fr) !important; }
 [data-sim="vrrp-failover"] .sd-presets { grid-template-columns: 1fr 1fr; }
 [data-sim="vrrp-failover"] .vr-tab li { flex-direction: row; flex-wrap: wrap; gap: 0 0.8rem; font-size: var(--fs-sm); }
 [data-sim="vrrp-failover"] .vr-tab li span { display: inline; }
+[data-sim="vrrp-failover"] .vr-tab li span { white-space: nowrap; }
+[data-sim="vrrp-failover"] .vr-tab li b { display: block; flex-basis: 100%; }
 [data-sim="vrrp-failover"] .vr-tab li span + span { margin-left: 0.5rem; font-weight: 700; }
 [data-sim="vrrp-failover"] .vr-top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.5cqw; align-items: stretch; }
 [data-sim="vrrp-failover"] .vr-frame { font-size: var(--fs-sm); }
@@ -81,8 +83,8 @@
 [data-sim="vrrp-failover"] .vr-seg[data-st="init"] { background-color: var(--panel); }
 [data-sim="vrrp-failover"] .vr-seg[data-st="ok"] { background: color-mix(in srgb, var(--ok) 45%, var(--bg)); }
 [data-sim="vrrp-failover"] .vr-seg[data-st="lost"] { background-color: color-mix(in srgb, var(--danger) 30%, var(--bg)); }
-[data-sim="vrrp-failover"] .vr-tick { position: absolute; top: 0.2rem; bottom: 0.2rem; width: 0.22rem; margin-left: -0.11rem; background: var(--ink); }
-[data-sim="vrrp-failover"] .vr-tick[data-lost] { background: transparent; border-left: 0.2rem dashed var(--muted); }
+[data-sim="vrrp-failover"] .vr-tick { position: absolute; top: 0.2rem; bottom: 0.2rem; width: 0.22rem; margin-left: -0.11rem; background: var(--ink); box-shadow: 0 0 0 0.12rem var(--bg); }
+[data-sim="vrrp-failover"] .vr-tick[data-lost] { background: repeating-linear-gradient(var(--ink) 0 0.2rem, var(--bg) 0.2rem 0.4rem); }
 [data-sim="vrrp-failover"] .vr-nowline { position: absolute; top: 0; bottom: 0; width: 0.2rem; margin-left: -0.1rem; background: var(--danger); }
 [data-sim="vrrp-failover"] .vr-axis { position: relative; height: 1.3rem; }
 [data-sim="vrrp-failover"] .vr-axis span { position: absolute; transform: translateX(-50%); font-family: var(--mono); color: var(--muted); }
@@ -248,8 +250,8 @@
     if (f.kind === 'advert') {
       layers = [
         { title: t('ethernet'), fields: [[t('dstMac'), f.dstMac], [t('srcMac'), f.srcMac, { changed: true }]] },
-        { title: t('vrrp'), c: COLOUR[f.from], fields: [[t('srcIp'), f.srcIp], [t('dstIp'), f.dstIp],
-          [t('prio'), String(f.prio), { changed: f.prio === 0 }], [t('vipField'), f.vip]] }
+        { title: t('ipPacket'), fields: [[t('srcDst'), f.srcIp + ' → ' + f.dstIp]] },
+        { title: t('vrrp'), c: COLOUR[f.from], fields: [[t('prio'), String(f.prio), { changed: f.prio === 0 }], [t('vipField'), f.vip]] }
       ];
     } else if (f.kind === 'garp') {
       layers = [
@@ -346,7 +348,7 @@
     });
     nodes.push({ id: 'SW', kind: 'switch', col: 1, row: 0, c: COLOUR.SW, mark: t('swMark'), name: t('switchName'),
       badges: s.switchChanged ? [badge('learns')] : [], extra: h('div', { class: 'vr-rx' }, macTable(c)) });
-    var RPOS = { R1: [2, 0], R2: [2, 1] };
+    var RPOS = { R1: [3, 0], R2: [3, 1] };
     s.routers.forEach(function (r) {
       var bs = routerBadges(s, r);
       nodes.push({ id: r.id, kind: 'router', col: RPOS[r.id][0], row: RPOS[r.id][1], c: COLOUR[r.id],
@@ -354,7 +356,7 @@
         badges: bs, state: !r.up ? 'down' : r.sent ? 'active' : null, changed: r.changed && r.up,
         extra: routerExtra(c, r) });
     });
-    nodes.push({ id: 'cloud', kind: 'cloud', col: 3, row: 0, name: t('cloud'),
+    nodes.push({ id: 'cloud', kind: 'cloud', col: 4, row: 0, name: t('cloud'),
       lines: [{ text: t('cloudSub'), kind: 'role' }, s.phase === 'frame' ? { text: L.FAR, kind: 'addr' } : null] });
 
     var via = s.phase === 'frame' && s.frame ? s.frame.via : null;
@@ -379,11 +381,11 @@
         : k.kind === 'announce' ? t('chipAnnounce') : k.kind === 'garp' ? t('chipGarp') : t('chipPing');
       // chips into the switch stop early, chips out of it late: clear of the port labels and of each other
       packets.push({ from: k.from, to: k.to, label: label, c: col, cast: k.kind === 'garp' ? 'broadcast' : 'unicast', drop: !!k.drop,
-        at: k.to === 'SW' ? 0.35 : k.from === 'SW' ? 0.55 : 0.5 });
+        at: k.to === 'SW' ? 0.35 : k.from !== 'SW' ? 0.5 : k.kind === 'garp' ? 0.8 : 0.62 });
     });
 
     return Simdeck.topology({
-      cols: 4, rows: ['auto', 'auto'], gap: '5.5cqw', dir: c.dir,
+      cols: 5, rows: ['auto', 'auto'], gap: '6cqw', dir: c.dir,
       nodes: nodes, links: links, packets: packets
     });
   }
