@@ -23,12 +23,16 @@ expected numbers: `SPEC.md`.
 - **Breach list and precomputed table share one sample list** of 8 common passwords. Typing one of them turns the
   breach-list toggle on; the toggle itself stands for a 10⁶-entry list (task).
 - **The precomputed table is shown as a lookup** (hash → password), as the task says. A real rainbow table stores
-  chains to trade memory for time; that detail is out of scope and not claimed on the page.
+  only the ends of chains and recomputes the rest; the page calls its table "precomputed" and the explanation says the
+  difference in one sentence (P. Oechslin, *Making a Faster Cryptanalytic Time-Memory Trade-Off*, 2003: "only the first
+  and the last element of a chain is stored in memory", https://infoscience.epfl.ch/record/99512).
+- **The presets keep their readable passwords**, so the time box and the caption say that the time holds for a random
+  password and that dictionary words fall sooner.
 - **Slow column's stored value:** 1000 rounds of SHA-256 over salt + password, a deterministic stand-in. The attacker's
   cost is the `slowRate` param, not these rounds; real functions (bcrypt, Argon2) are out of scope and not named on
   the page.
 - **Salts are 8 hex characters**, fixed per user so the page is deterministic; real salts are longer (NIST asks for
-  at least 32 bits *(check)*). Shown in a hatched box next to the value; the explanation says the salt is not secret
+  at least 32 bits). Shown in a hatched box next to the value; the explanation says the salt is not secret
   (misconception).
 - **Whole-table time:** unsalted, one pass checks every stored value (×1); salted and slow, each user separately (×4).
   This shows rule 3's "each user must be attacked separately" in numbers.
@@ -44,8 +48,8 @@ expected numbers: `SPEC.md`.
   page, chosen by `Simdeck.lang`: the kit's string check rejects a no-break space as an empty string).
 - **Axis:** 0.1 µs to 10¹² years, log scale; the right end has a gridline and no label (it collided with 10⁹). A time
   past the end fills the bar and shows ▶.
-- **Captions:** the task's two captions, with the numbers and names as placeholders. English "4 lowercase letters: …"
-  starts with the digit, not "Four". Focus: a scheme change speaks about the table, any other change about the time
+- **Captions:** the task's two captions, with the numbers and names as placeholders. The time caption adds the
+  condition "random". Focus: a scheme change speaks about the table, any other change about the time
   (`nextFocus`, tested).
 - **Preset labels are short** (one line in the panel's two columns at 1920×1080); the details are in the hints.
 - **Linux `/etc/shadow` (rule 7) is in the explanation only.** The stage says "the server": the concept does not depend
@@ -72,15 +76,15 @@ expected numbers: `SPEC.md`.
   password data and must not be readable by ordinary users; `/etc/passwd` is readable (shadow(5)).
 - DR `dr-lecture-estate/instructor/caveats.md` CV-18: the 4-character policy behind `four-chars` (only the length is
   used; no estate names, no answer).
-- NIST SP 800-63B: verifier storage of memorized secrets, salted one-way key derivation *(check)* the section number
-  in Rev. 4; not re-read.
+- NIST SP 800-63B: verifier storage of memorized secrets, salted one-way key derivation, salt of at least 32 bits: Rev. 4
+  §3.1.1.2, https://pages.nist.gov/800-63-4/sp800-63b.html. Composition rules are forbidden because "users respond in
+  very predictable ways" to them: https://pages.nist.gov/800-63-4/sp800-63b/passwords/.
 - Python 3 `hashlib`, run 2026-10-30 on this machine: every stored value in SPEC.md and every time; node `crypto` in
   the tests.
 
 ## Unchecked *(check)*
 
 - Guess rates: fast hash 10¹⁰/s and slow hash 10⁴/s on one graphics card (task values; both params).
-- NIST SP 800-63B (Rev. 4) section for salted verifier storage; NIST's minimum salt length (32 bits).
 - Croatian *sol* for *salt* and *dugina tablica* for *rainbow table* (the task marks both; no course book uses them).
 - `login.defs(5)` `ENCRYPT_METHOD` (the task marks it; not used on the page).
 

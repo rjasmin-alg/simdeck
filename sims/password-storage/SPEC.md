@@ -14,7 +14,7 @@ which also compare against node's `crypto`.
   scheme: plain (the password itself), fast hash, salted fast hash, slow salted hash. The column of the chosen
   `scheme` is the attacker's stolen copy (outlined, "attacker's copy"). Hashes show their first 16 of 64 hex
   characters; equality is decided on the full value.
-- **The precomputed table** (rainbow table): 8 common passwords with their unsalted SHA-256, and which users of the
+- **The precomputed table** (a plain lookup table; the explanation says how a rainbow table differs): 8 common passwords with their unsalted SHA-256, and which users of the
   stolen column it finds.
 - **Guessing one password:** the search space and one bar per scheme on a log time axis (0.1 µs … 10¹² years), with
   the guess rate, the worst-case time, and the whole-table time.
@@ -66,11 +66,11 @@ for 2–5 options).
    (default 10⁴/s against `fastRate` 10¹⁰/s, one graphics card, both *(check)*). The stored value shown is a stand-in:
    1000 rounds of SHA-256 over salt + password (x₁ = SHA-256(salt + password), xᵢ₊₁ = SHA-256(xᵢ) as bytes). Real slow
    functions and their cost parameters are out of scope.
-5. **Search space** = alphabet^length; worst-case time = guesses / rate; average = half. *(textbook)*
+5. **Search space** = alphabet^length, for a password chosen at random (the time box and the caption say so); worst-case time = guesses / rate; average = half. *(textbook)*
 6. **Breach list:** a password in the list is found within list-size guesses whatever its length:
    guesses = min(space, 10⁶). *(URM ch18 „Prijetnje i napadi…", NIST SP 800-63B-4 §3.1.1: verifiers compare new
    passwords with known compromised ones)*
-7. **Linux** stores salted slow hashes in `/etc/shadow`, readable by root only (UL ch7, `/etc/passwd` and
+7. **Linux** stores salted slow hashes in `/etc/shadow`, not readable by ordinary users (UL ch7, `/etc/passwd` and
    `/etc/shadow`; shadow(5)). In the explanation only; the stage stays generic ("the server").
 
 ## Tie-breaks
@@ -122,8 +122,8 @@ right end (10¹² years): the bar is full with ▶.
   same stored value — crack one and you have both." plus how many values the precomputed table reverses; salted:
   same password, different value, nothing found, each user separately; slow: each guess costs fastRate/slowRate times
   the work.
-- Time focus: the task's „Lozinka od 4 mala slova: 456 976 pokušaja, spori sažetak izdrži 46 sekundi." / "4 lowercase
-  letters: 456,976 guesses; a slow hash holds out for 46 seconds." (English starts with the digit, not "Four"); with the
+- Time focus: the task's „Lozinka od 4 mala slova: 456 976 pokušaja, spori sažetak izdrži 46 sekundi." with its condition:
+  „Nasumična lozinka od …" / "A random password of 4 lowercase letters: 456,976 guesses; …"; with the
   breach list: found within 1 000 000 guesses however long; plain: read at once.
 
 ## Legend
