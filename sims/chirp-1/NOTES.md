@@ -108,7 +108,7 @@ and the 50ohm-contents-hr `TRANSLATION_GLOSSARY.md`. For the coordinator to add 
 
 | en | hr |
 |---|---|
-| chirp | Chirp (cvrkutanje) |
+| chirp | chirp (cvrkutanje) |
 | VFO | VFO |
 | dit / dah | točka / crta |
 | pitch | visina tona |

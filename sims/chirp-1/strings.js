@@ -29,7 +29,7 @@
       jump: 'Skok pri pritisku tipke',
       jumpHint: 'Odstupanje na početku elementa (minus: niže).',
       tau: 'Vremenska konstanta povratka',
-      tauHint: 'Nakon tog vremena ostaje trećina skoka.',
+      tauHint: 'Nakon tog vremena ostaje oko 37 % skoka.',
       // presets
       presetRec: 'Snimka',
       presetRecHint: 'Stvarni signal s chirpom, od početka',
@@ -56,7 +56,7 @@
       tagTrue: 'prava visina tona',
       whole: 'cijela snimka',
       // captions
-      captionRec: 'Snimka, {t} od {d}. Svaki element počinje prenisko i visina tona raste do njegova kraja: crta prosječno za oko 50 Hz. To je Chirp. ',
+      captionRec: 'Snimka, {t} od {d}. Gotovo svaki element počinje prenisko i visina tona raste prema njegovu kraju: crta prosječno za oko 50 Hz. To je chirp. ',
       captionRecNote: 'Iznos visine (ovdje oko 250 Hz) određuje ugađanje prijamnika; važna je samo promjena.',
       captionReg: 'Napon VFO-a je stabiliziran i ne padne kad se tipka pritisne, pa svaki element odmah ima pravu visinu tona {f0}. Nema chirpa.',
       captionZero: 'Skok je 0 Hz: svaki element odmah ima pravu visinu tona {f0}. Nema chirpa.',
@@ -69,7 +69,7 @@
       endSettled: '{el} ({len}) završava na pravoj visini. ',
       credit: 'Prema apletu i snimci s <a href="https://50ohm.de">50ohm.de</a>, © 50ohm.de-Autorenteam, AJW-Referat des DARC e.V., <a href="https://creativecommons.org/licenses/by/4.0/deed.hr">CC BY 4.0</a>; dodani model i izmjerena krivulja visine tona, prevedeno i prilagođeno za simdeck.',
       explain:
-        '<p>Frekvencija VFO-a izravno ovisi o njegovu radnom naponu, ponajprije zato što o njemu ovisi radna točka tranzistora u oscilatoru. Kod vrlo jednostavnih CW odašiljača s lošom stabilizacijom napona to se čuje kao <em lang="en">Chirp</em>: na početku svake točke ili crte visina tona isprva je nešto viša ili nešto niža, a zatim se približava stvarnoj visini tona. Engleska riječ <em lang="en">chirp</em> znači „cvrkutanje”; kad se visina tona približava odozgo, zvuk doista pomalo podsjeća na cvrkut.</p>' +
+        '<p>Frekvencija VFO-a izravno ovisi o njegovu radnom naponu, ponajprije zato što o njemu ovisi radna točka tranzistora u oscilatoru. Kod vrlo jednostavnih CW odašiljača s lošom stabilizacijom napona to se čuje kao <em lang="en">chirp</em>: na početku svake točke ili crte visina tona isprva je nešto viša ili nešto niža, a zatim se približava stvarnoj visini tona. Engleska riječ <em lang="en">chirp</em> znači „cvrkutanje”; kad se visina tona približava odozgo, zvuk doista pomalo podsjeća na cvrkut.</p>' +
         '<p>Zašto baš na početku elementa: kad se tipka pritisne, izlazni stupanj počne vući struju, zajednički napon napajanja na trenutak padne i zatim se oporavlja, a VFO ga slijedi. Model to opisuje jednim skokom i eksponencijalnim povratkom, f(t) = f<sub>0</sub> + Δf · e<sup>−t/τ</sup>. Točka pri 12 riječi u minuti traje samo 100 ms, pa završi prije nego što se ton smiri; zato se chirp najjače čuje u točkama.</p>' +
         '<p>Lijek: radni napon VFO-a treba biti neovisan o radnim naponima ostalih stupnjeva (stabiliziran) te što bolje filtriran i odvezan, primjerice regulatorom stalnog napona.</p>' +
         '<p>Snimka je stvaran signal s chirpom; postaja šalje QTH RHEINHAUSEN RHEINHAUSEN HW?. Krivulju visine tona simdeck je izmjerio iz snimke ondje gdje se ton jasno izdiže iz šuma, pa slabe točke mogu nedostajati.</p>'
@@ -93,7 +93,7 @@
       jump: 'Jump at key-down',
       jumpHint: 'How far off an element starts (minus: lower).',
       tau: 'Settling time constant',
-      tauHint: 'After this time a third of the jump is left.',
+      tauHint: 'After this time about 37 % of the jump is left.',
       // presets
       presetRec: 'Recording',
       presetRecHint: 'A real signal with chirp, from the start',
@@ -120,7 +120,7 @@
       tagTrue: 'true pitch',
       whole: 'whole recording',
       // captions
-      captionRec: 'Recording, {t} of {d}. Every element starts too low and the pitch rises until it ends: a dah by about 50 Hz on average. That is chirp. ',
+      captionRec: 'Recording, {t} of {d}. Almost every element starts too low and the pitch rises towards its end: a dah by about 50 Hz on average. That is chirp. ',
       captionRecNote: 'The pitch itself (about 250 Hz here) is set by the receiver\'s tuning; only the change matters.',
       captionReg: 'The VFO supply is regulated and does not dip when the key goes down, so every element has the true pitch {f0} at once. No chirp.',
       captionZero: 'The jump is 0 Hz: every element has the true pitch {f0} at once. No chirp.',
