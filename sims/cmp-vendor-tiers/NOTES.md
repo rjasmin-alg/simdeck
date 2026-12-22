@@ -55,11 +55,13 @@ risk register's model, §5.24). Rules and expected numbers: `SPEC.md`.
 ## Sources
 
 - NIS2, Directive (EU) 2022/2555, art. 21(2)(d) (supply chain security) and art. 21(3) (each direct supplier's
-  vulnerabilities and practices), EUR-Lex. *(check: the official Croatian wording, here "sigurnost lanca opskrbe")*
+  vulnerabilities and practices), Croatian wording („sigurnost lanca opskrbe”) checked 2026-12-22,
+  http://publications.europa.eu/resource/celex/32022L2555.
 - GDPR, Regulation (EU) 2016/679, art. 28(1), (2), (3)(h), (4): processors' guarantees, another processor only with
-  authorisation and with the same obligations, audits and inspections. *(check: the Croatian term for
-  sub-processor, here "drugi izvršitelj obrade")*
-- ISO/IEC 27001:2022, Annex A 5.19–5.22, by number only. *(check: numbers from the edition's contents, not a copy)*
+  authorisation and with the same obligations, audits and inspections. Croatian term
+  („drugi izvršitelj obrade”) checked 2026-12-22, http://publications.europa.eu/resource/celex/32016R0679.
+- ISO/IEC 27001:2022, Annex A 5.19–5.22, by number only. Checked 2026-12-22 against a secondary list,
+  https://opensecurityarchitecture.org/frameworks/iso-27001-2022.
 - DORA, Regulation (EU) 2022/2554, art. 28 (ICT third-party risk, register of information), 29 (concentration risk),
   30 (key contractual provisions, incl. audit rights). *(check: the paragraphs)*
 - `cmp-risk-register` SPEC rules 1–2 (anchors, expected loss).

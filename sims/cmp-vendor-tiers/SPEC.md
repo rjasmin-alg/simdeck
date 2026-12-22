@@ -143,8 +143,8 @@ register of information (named in the explanation's sources only).
 
 - NIS2, Directive (EU) 2022/2555, art. 21(2)(d) (supply chain security, including security aspects of the
   relationships with direct suppliers or service providers) and art. 21(3) (take into account each direct supplier's
-  vulnerabilities, the overall quality of its products and its secure development practices), EUR-Lex. *(check the
-  official Croatian wording: "sigurnost lanca opskrbe")*
+  vulnerabilities, the overall quality of its products and its secure development practices), Croatian wording
+  („sigurnost lanca opskrbe”) checked, http://publications.europa.eu/resource/celex/32022L2555.
 - GDPR, Regulation (EU) 2016/679, art. 28(1) (processors providing sufficient guarantees), 28(2) and 28(4) (another
   processor only with authorisation, same obligations flowed down), 28(3)(h) (audits, including inspections), EUR-Lex.
 - ISO/IEC 27001:2022, Annex A controls 5.19–5.22 (supplier relationships, agreements, the ICT supply chain,
