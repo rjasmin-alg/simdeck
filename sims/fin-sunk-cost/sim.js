@@ -273,7 +273,7 @@
       if (s.phase === 'open') RULES.forEach(function (r) { if (s.lanes[r].event === 'golive') live = r; });
       if (s.phase === 'open') {
         var lead = s.gate === 0 ? (s.params.product ? 'cOpen0' : 'cOpen0NoProduct')
-          : tb.est > tb.prevEst ? 'cOpenGrew' : 'cOpenHeld';
+          : (tb.est > tb.prevEst ? 'cOpenGrew' : 'cOpenHeld') + (s.params.product ? '' : 'NoProduct');
         return { lead: lead, gap: only, live: live };
       }
       if (tb.fwd === tb.sunk) return { lead: 'cAgree', gap: only };

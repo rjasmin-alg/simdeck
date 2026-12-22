@@ -105,7 +105,8 @@ current course not among the tied → less cash still to spend; equal cash → c
 ## Captions (keys in `strings.js`, chosen by `sim.js` `captionKey`)
 
 - G0 open: what each option means, nothing spent yet, the old system's book value.
-- Gn open: the estimate moved from *a* to *b* months; *S* spent so far; continue, switch or stop?
+- Gn open: the estimate moved from *a* to *b* months; *S* spent so far; continue, switch or stop? (Without a product on
+  offer: continue or stop?, as in the vote hint.)
 - Decided, both rules agree: the option and its forward score and margin. Disagree: each rule's choice and the forward
   scores, with the sunk rule's reason: *S* when it continues ("leaving wastes it"), *W* when it keeps or stops ("replacing
   books a loss").

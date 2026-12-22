@@ -326,7 +326,7 @@
     });
     var out = [h('p', { class: 'sc-title' }, title), h('table', { class: 'sc-tab' }, h('thead', null, head1, head2), h('tbody', null, body))];
     if (!s.params.product) out.push(h('p', { class: 'sc-note' }, '↪ ', t('noProduct')));
-    if (open) out.push(h('p', { class: 'sc-note' }, t('voteHint')));
+    if (open) out.push(h('p', { class: 'sc-note' }, t(s.params.product ? 'voteHint' : 'voteHintNoProduct')));
     else if (tb.spent > 0) {
       var list = [];
       tb.rows.forEach(function (r, i) {
@@ -395,7 +395,7 @@
     if (k.lead === 'cOpen0' || k.lead === 'cOpen0NoProduct') {
       v.p = t.n('nMonths', s.est[0]);
       v.w = b(money(s.book));
-    } else if (k.lead === 'cOpenGrew' || k.lead === 'cOpenHeld') {
+    } else if (/^cOpen(Grew|Held)/.test(k.lead)) {
       v.a = t.n('nMonths', tb.prevEst);
       v.b = b(t.n('nMonths', tb.est));
       v.s = b(money(tb.spent));

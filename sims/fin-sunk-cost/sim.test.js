@@ -295,8 +295,21 @@ test('presets: the gate scores of the SPEC table', () => {
 });
 
 test('presets open on their own event: the caption lead at the opening step', () => {
-  const leads = { overrun: 'cOpen0', 'on-track': 'cOpen0', 'team-free': 'cOpenGrew', 'old-books': 'cOpen0', 'no-way-out': 'cOpenGrew' };
+  const leads = { overrun: 'cOpen0', 'on-track': 'cOpen0', 'team-free': 'cOpenGrew', 'old-books': 'cOpen0', 'no-way-out': 'cOpenGrewNoProduct' };
   for (const x of logic.presets) assert.equal(logic.captionKey(atPreset(x.id, x.step)).lead, leads[x.id], x.id);
+});
+
+test('without a product on offer the open gates never offer the switch', () => {
+  for (const p of allParams()) {
+    for (let n = 0; n <= LAST; n++) {
+      const s = at(p, n), lead = logic.captionKey(s).lead;
+      if (/^cOpen/.test(lead)) assert.equal(/NoProduct$/.test(lead), !s.params.product, lead);
+    }
+  }
+  for (const k of ['cOpenGrewNoProduct', 'cOpenHeldNoProduct', 'voteHintNoProduct']) {
+    assert.doesNotMatch(strings.hr[k], /prijeći/);
+    assert.doesNotMatch(strings.en[k], /switch/);
+  }
 });
 
 // ── asset model (copied from fin-depreciation, unchanged) ──
@@ -326,7 +339,7 @@ test('every caption key the model can return has a string; the reachable ones ar
       for (const x of [k.lead, k.gap, k.only]) if (x) keys.add(x);
     }
   }
-  for (const k of ['cOpen0', 'cOpen0NoProduct', 'cOpenGrew', 'cOpenHeld', 'gOnlySunk', 'gOnlyFwd', 'cAgree', 'cDiffer',
+  for (const k of ['cOpen0', 'cOpen0NoProduct', 'cOpenGrew', 'cOpenHeld', 'cOpenGrewNoProduct', 'cOpenHeldNoProduct', 'gOnlySunk', 'gOnlyFwd', 'cAgree', 'cDiffer',
     'rSpent', 'rBook', 'cNoGate', 'cMonthSame', 'cMonthDiffer', 'cEndSame', 'cEnd', 'gEndFwd', 'gEndSunk']) assert.ok(keys.has(k), `${k} is reachable`);
   for (const k of [...keys, 'gEndEven']) {
     for (const lang of ['hr', 'en']) assert.equal(typeof strings[lang][k], 'string', `${lang}.${k}`);
