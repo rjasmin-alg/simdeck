@@ -183,6 +183,15 @@ test('rule 6: exposure is open item-days; the average is over fixed items; the o
   assert.equal(m.overdueUnowned, 1);
 });
 
+test('rule 7: a shorter deadline alone never moves the total exposure; under dated exceptions it moves the exploited part', () => {
+  const run = (d) => S(Object.assign({}, preset('dated'), { dCrit: d[0], dHigh: d[1], dMed: d[2], dLow: d[3] })).m;
+  const a = run([15, 30, 90, 180]), b = run([7, 14, 45, 90]);
+  assert.deepEqual([a.exposure, a.exposureKev], [41617, 1374]);
+  assert.deepEqual([b.exposure, b.exposureKev], [41617, 962]);
+  assert.match(strings.hr.explain, /Sam kraći rok mijenja postotak, ne ukupnu izloženost/);
+  assert.match(strings.en.explain, /shorter deadline alone changes the percentage, not the total exposure/);
+});
+
 test('rule 7: deadlines change the share in time, never the queue or the exposure (unless an exception is dated)', () => {
   for (const exc of ['none', 'open']) {
     const a = S({ exc, dCrit: 3, dHigh: 7, dMed: 14, dLow: 30 }), b = S({ exc });

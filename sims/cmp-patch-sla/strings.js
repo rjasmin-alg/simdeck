@@ -31,6 +31,7 @@
       headWhere: 'Gdje je izloženost (otvorene ranjivosti × dani)',
       rowItems: 'Ranjivosti',
       rowExposure: 'Izloženost',
+      segOwned: 's vlasnikom',
       segUnowned: 'bez vlasnika',
       expUnit: '{n} ranjivost-dana',
 
@@ -113,13 +114,13 @@
         '<li>Red po ocjeni (0–10) stavlja ranjivosti koje se već <b>iskorištavaju u napadima</b> (<i>known ' +
         'exploited</i>) iza svih s višom ocjenom. Iskorištavane prve: ukupno otvorenih je isto, ali otvorene su ' +
         'one manje opasne.</li>' +
-        '<li>Kraći rok mijenja postotak, ne izloženost: više ruku otklanja brže, a bolji redoslijed prvo one opasne.</li>' +
+        '<li>Sam kraći rok mijenja postotak, ne ukupnu izloženost: više ruku otklanja brže, a bolji redoslijed prvo one opasne.</li>' +
         '<li><b>Iznimka</b> (<i>exception</i>) je prihvaćeni rizik. Bez vlasnika i roka isteka ranjivost samo ' +
         'nestane iz izvještaja; s njima netko odgovara za nju, a rok je vraća u izvještaj.</li>' +
         '</ul>' +
         '<p>Srodno: kako zakrpa stiže do računala; upravljanje promjenama; registar rizika.</p>' +
         '<p>Odakle: ISO/IEC 27001:2022, kontrola 8.8 (upravljanje tehničkim ranjivostima); NIS2, Direktiva (EU) ' +
-        '2022/2555, čl. 21. st. 2. t. (e): postupanje s ranjivostima; ocjena ozbiljnosti 0–10 prema ljestvici CVSS.</p>'
+        '2022/2555, čl. 21. st. 2. t. (e): rješavanje ranjivosti i njihovo otkrivanje; ocjena ozbiljnosti 0–10 prema ljestvici CVSS.</p>'
     },
 
     en: {
@@ -145,7 +146,8 @@
       headWhere: 'Where the exposure is (open vulnerabilities × days)',
       rowItems: 'Vulnerabilities',
       rowExposure: 'Exposure',
-      segUnowned: 'on systems nobody owns',
+      segOwned: 'owned',
+      segUnowned: 'nobody owns',
       expUnit: '{n} vulnerability-days',
 
       headKev: 'Exposure of the exploited ones, same stream',
@@ -222,7 +224,7 @@
         'work on <b>systems nobody owns</b>. They are few, and they carry most of the exposure.</li>' +
         '<li>Ordering by score (0–10) puts the vulnerabilities already <b>known to be exploited</b> behind every ' +
         'higher score. Exploited first: as many stay open, but the ones left open are the less dangerous.</li>' +
-        '<li>A shorter deadline changes the percentage, not the exposure: more hands fix things sooner; a better ' +
+        '<li>A shorter deadline alone changes the percentage, not the total exposure: more hands fix things sooner; a better ' +
         'order fixes the dangerous ones first.</li>' +
         '<li>An <b>exception</b> is an accepted risk. Without an owner and an end date the item just leaves the ' +
         'report; with them someone answers for it and the date brings it back.</li>' +

@@ -57,10 +57,10 @@ New explorer (task `docs/tasks/w3/cmp-patch-sla.md`, catalogue `cmp-patch-sla` �
   vulnerabilities is obtained, exposure evaluated and measures taken; paraphrased, not quoted), by number only.
   *(check: number and title against the 2022 edition)*
 - NIS2, Directive (EU) 2022/2555, art. 21(2)(e): security in network and information systems acquisition,
-  development and maintenance, including vulnerability handling and disclosure, EUR-Lex. *(check: the official
-  Croatian wording; the page says "postupanje s ranjivostima")*
+  development and maintenance, including vulnerability handling and disclosure, EUR-Lex. The Croatian text
+  says "rješavanje ranjivosti i njihovo otkrivanje", and so does the page (read 2026-12-22, http://publications.europa.eu/resource/celex/32022L2555).
 - CVSS v3.1 specification (FIRST): the qualitative severity bands 0.1–3.9 low, 4.0–6.9 medium, 7.0–8.9 high,
-  9.0–10.0 critical. Named on the page only as "the CVSS scale" in the explanation's source line (a scoring standard,
+  9.0–10.0 critical (checked 2026-12-22, https://www.first.org/cvss/v3.1/specification-document). Named on the page only as "the CVSS scale" in the explanation's source line (a scoring standard,
   not a product).
 - Prioritising known-exploited vulnerabilities: the US federal catalogue of known exploited vulnerabilities and its
   two-week remediation rule (CISA, BOD 22-01) is the best-known example; for the builder only, not on the page (no

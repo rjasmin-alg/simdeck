@@ -199,13 +199,17 @@ kev {'inTime': 81.2, 'counted': 1335, 'excepted': 0, 'overdue': 244, 'meanFix': 
 tight {'inTime': 76.6, 'counted': 1404, 'excepted': 0, 'overdue': 313, 'meanFix': 4.1, 'open': 392, 'oldest': 363, 'exposure': 74378, 'unownedExp': 0.0, 'unownedItems': 0, 'kev': 126}
 ```
 
+Under `dated`, deadlines 7/14/45/90 instead of 15/30/90/180 leave the total exposure at 41 617 and lower the exploited
+part from 1374 to 962 (unowned items join the queue sooner); hence "alone" and "total" in the explanation.
+
 ## Legend, words, out of scope
 
 - Tiles: the report's two numbers (share in time, average) are outlined green with a tick when the share is at least
   95 % (the report looks good); oldest open and open at year end are dashed red when the oldest is over 30 days and
   when anything is overdue.
 - Legend: critical (solid), high (hatched), medium (light fill), low (hollow), exploited (a pill with an outline),
-  on exception (faded). Severity is carried by pattern as well as colour (checked in grayscale), and the deadline
+  on exception (faded). The exposure bars' two parts have their own key beside the heading: with an owner (solid), nobody
+  owns (grey hatch, a mark no severity uses); bars under one heading are equally long. Severity is carried by pattern as well as colour (checked in grayscale), and the deadline
   lines carry their severity's name and days as text.
 - Terms (both languages) and choices: `NOTES.md`.
 - Misconceptions targeted: "99 % in time means we are fine"; "the average time to fix measures risk"; "fix the

@@ -77,9 +77,13 @@
 
 /* where the exposure is; the exploited exposure by order */
 [data-sim="cmp-patch-sla"] .ps-mid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0.8rem; }
-[data-sim="cmp-patch-sla"] .ps-box { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+[data-sim="cmp-patch-sla"] .ps-box {
+  display: grid; grid-template-columns: 9rem minmax(4rem, 1fr) minmax(0, auto); gap: 0.25rem 0.5rem; align-content: start; min-width: 0;
+}
+[data-sim="cmp-patch-sla"] .ps-box > .ps-head { grid-column: 1 / -1; }
 [data-sim="cmp-patch-sla"] .ps-bar {
-  display: grid; grid-template-columns: 9rem minmax(4rem, 1fr) minmax(0, auto); gap: 0.5rem; align-items: center;
+  /* the box's columns, so that bars under one heading are equally long */
+  display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center;
   padding: 0.1rem 0.4rem; border: var(--line-w) dashed transparent; border-radius: var(--radius-sm);
 }
 [data-sim="cmp-patch-sla"] .ps-kev .ps-bar { border-color: var(--line); }
@@ -92,7 +96,12 @@
 }
 [data-sim="cmp-patch-sla"] .ps-seg { height: 100%; }
 [data-sim="cmp-patch-sla"] .ps-seg[data-k="owned"] { background: var(--c6); }
-[data-sim="cmp-patch-sla"] .ps-seg[data-k="unowned"] { background-color: var(--c2); }
+[data-sim="cmp-patch-sla"] .ps-seg[data-k="unowned"], [data-sim="cmp-patch-sla"] .ps-key i[data-k="unowned"] {
+  background: repeating-linear-gradient(45deg, var(--muted) 0 0.3rem, color-mix(in srgb, var(--muted) 30%, var(--bg)) 0.3rem 0.55rem);
+}
+[data-sim="cmp-patch-sla"] .ps-key { display: inline-flex; align-items: center; gap: 0.3rem; margin-left: 0.9rem; font-weight: 400; }
+[data-sim="cmp-patch-sla"] .ps-key i { width: 1.1rem; height: 0.8rem; border: var(--line-w) solid var(--line); }
+[data-sim="cmp-patch-sla"] .ps-key i[data-k="owned"] { background: var(--c6); }
 [data-sim="cmp-patch-sla"] .ps-seg[data-k="kev"] { background: var(--danger); }
 [data-sim="cmp-patch-sla"] .ps-btext { font-size: var(--fs-sm); line-height: 1.15; }
 [data-sim="cmp-patch-sla"] .ps-btext b { font-size: var(--fs-md); }
@@ -112,6 +121,8 @@
   background: var(--bg);
 }
 [data-sim="cmp-patch-sla"] .ps-lane[data-empty="true"] { display: grid; place-items: center; color: var(--muted); font-size: var(--fs-sm); }
+/* over the deadline lines, which cross the lane */
+[data-sim="cmp-patch-sla"] .ps-empty { position: relative; z-index: 2; padding: 0 0.5rem; background: var(--bg); }
 [data-sim="cmp-patch-sla"] .ps-col {
   position: absolute; top: 0.15rem; bottom: 0.15rem; display: flex; flex-direction: column-reverse; gap: 2px; padding: 0 2px;
 }
@@ -278,15 +289,18 @@
       h('span', { class: 'ps-blabel' }, label),
       h('span', { class: 'ps-track', 'aria-hidden': 'true' },
         h('span', { class: 'ps-seg', dataset: { k: 'owned' }, style: { width: (owned / total * 100) + '%' } }),
-        h('span', { class: 'ps-seg sd-hatch', dataset: { k: 'unowned' }, style: { width: (unowned / total * 100) + '%' } })),
+        h('span', { class: 'ps-seg', dataset: { k: 'unowned' }, style: { width: (unowned / total * 100) + '%' } })),
       h('span', { class: 'ps-btext ps-num' }, text));
   }
+
+  /** What the two parts of the bars are: they are not severities, so the header legend does not hold them. */
+  function key(k, text) { return h('span', { class: 'ps-key' }, h('i', { dataset: { k: k }, 'aria-hidden': 'true' }), text); }
 
   function where(s) {
     var m = s.m;
     var iu = m.unownedItems, eu = m.exposureUnowned;
     return h('div', { class: 'ps-box' },
-      h('p', { class: 'ps-head' }, t('headWhere')),
+      h('p', { class: 'ps-head' }, t('headWhere'), key('owned', t('segOwned')), key('unowned', t('segUnowned'))),
       split(t('rowItems'), m.items - iu, iu, [t('segUnowned') + ' ', b(int(iu)), ' / ' + int(m.items) + ' (' + pct0(iu / (m.items || 1)) + ')']),
       split(t('rowExposure'), m.exposure - eu, eu, [t('segUnowned') + ' ', b(pct0(eu / (m.exposure || 1))), ' · ' + exposure(m.exposure)]));
   }
@@ -354,7 +368,7 @@
         h('small', null, exc ? t('laneSubExc', { n: int(unowned.length), e: int(exc) }) : t('laneSub', { n: int(unowned.length) }))),
       s.p.unowned > 0
         ? h('div', { class: 'ps-lane', style: { gridRow: '5' } }, lane(unowned, cap))
-        : h('div', { class: 'ps-lane', dataset: { empty: 'true' }, style: { gridRow: '5' } }, t('laneEmpty')),
+        : h('div', { class: 'ps-lane', dataset: { empty: 'true' }, style: { gridRow: '5' } }, h('span', { class: 'ps-empty' }, t('laneEmpty'))),
       h('span', { class: 'ps-axname', style: { gridRow: '6' } }, t('axisAge')),
       h('div', { class: 'ps-axis', style: { gridRow: '6' } }, ticks));
   }
