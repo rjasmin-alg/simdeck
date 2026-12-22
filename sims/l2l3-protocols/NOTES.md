@@ -33,7 +33,8 @@ simdeck copy is canonical from here on.
 
 ## Deviations from the original
 
-1. **Numbers recomputed, several changed** *(check)*:
+1. **Numbers recomputed, several changed** (overheads added up again at MTU 1500: 0/0/0/0/8/20/24/50/58/54/54/78 B;
+   ESP's 4 B alignment for IPv4: https://www.rfc-editor.org/rfc/rfc4303.txt §2.4):
    - 802.1Q and QinQ: the original's MTU table gave 1496 / 1492 B. Here the packet MTU stays 1500 and the frame grows to
      1522 / 1526 B (IEEE 802.3 allows 1522 for a tagged frame; QinQ needs the switches to accept 1526). The caption
      says the MTU drops by the tag bytes only if a switch does not accept the longer frame.
@@ -72,6 +73,10 @@ thick outline and ▲; in the compare view the selected frame row is highlighted
 - RFC 791 (IPv4), 8200 (IPv6), 3032 (MPLS), 2784 (GRE), 7348 (VXLAN), 8926 (GENEVE), 4303 (ESP), 4106 (AES-GCM in ESP),
   1191 and 8201 (PMTUD); IEEE 802.1Q, 802.1ad, 802.1AE. *(check)* the RFC field layouts were taken from the original
   and from memory; they were not re-read against the RFC texts in this session.
+- Checked against the texts: path MTU discovery is "strongly recommended", not required, for IPv6, and a minimal
+  implementation keeps to 1280 octets (https://www.rfc-editor.org/rfc/rfc8200.txt §5); "VTEPs MUST NOT fragment VXLAN
+  packets" (https://www.rfc-editor.org/rfc/rfc7348.txt §4.3), so VXLAN has its own caption; DF on the outer header
+  is a MUST only when the inner header has it, else a MAY (https://www.rfc-editor.org/rfc/rfc2003.txt §3.1).
 
 ## Term pairs (missing from kit/glossary.js; written out in strings.js)
 

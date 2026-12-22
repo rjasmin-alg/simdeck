@@ -390,7 +390,7 @@
       var out;
       if (fr.kind === 'hdr') out = t.parts('captionHdr', v);
       else if (fr.kind === 'l2') out = t.parts(fr.extra ? 'captionTag' : 'captionEth', v);
-      else out = t.parts('captionTunnel', v);
+      else out = t.parts(fr.id === 'vxlan' || fr.id === 'vxlan-dot1q' ? 'captionVxlan' : 'captionTunnel', v);
       if (fr.waste) out = out.concat([' '], t.parts('captionWaste', v));
       return out;
     }
