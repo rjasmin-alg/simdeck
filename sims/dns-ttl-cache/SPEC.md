@@ -72,8 +72,9 @@ Then each client asks at t and gets the cached answer (rule 5). Step 0 is the sa
    min(900, `oldTtl`) s: 900 s at the default `oldTtl` 3600, 300 s at `oldTtl` 300. (RFC 2308 §5; UL ch19 Primjer 2
    and the definition *negativno predmemoriranje*.) The lowering changes the TTL of `posluzitelj` only, not the
    SOA.
-5. **Remaining TTL.** The answer a resolver gives its client carries `fetchedAt + ttl − t`. (RFC 1035 §4.1.3; RFC
-   8767 §4.) *(check: §4.1.3 defines the field, the decrement is RFC 1035 §7.4 / RFC 8767 §4.)*
+5. **Remaining TTL.** The answer a resolver gives its client carries `fetchedAt + ttl − t`. (RFC 1035 §4.1.3
+   defines the field; RFC 2308 §5 says that a negative answer's TTL "decrements in a similar manner to a normal cached
+   answer".)
 6. **The authoritative server is always up.** Serve-stale (RFC 8767) is out of scope.
 
 ## Marks per step

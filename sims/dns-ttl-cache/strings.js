@@ -7,7 +7,7 @@
 
   var strings = {
     hr: {
-      stage: 'Vremenska os, mjerodavni poslužitelj i predmemorije triju rezolvera',
+      stage: 'Vremenska os, autoritativni poslužitelj i predmemorije triju rezolvera',
 
       // time
       tMin: '{v} min',
@@ -19,7 +19,7 @@
       markLower: 'TTL ↓',
 
       // zone card
-      zoneTitle: 'Mjerodavni poslužitelj',
+      zoneTitle: 'Autoritativni poslužitelj',
       zoneTtl: 'TTL zapisa',
       zoneNeg: 'negativni odgovor',
       zoneMissing: 'još ne postoji',
@@ -36,7 +36,7 @@
       wNew: 'nova',
       wNx: 'nema imena',
       fromCache: 'iz predmemorije',
-      fromAuth: 'upravo pitao mjerodavni',
+      fromAuth: 'upravo pitao autoritativni',
       refetches: ['{n} upit', '{n} upita', '{n} upita'],
       oldUntil: 'stara do {at}',
 
@@ -78,9 +78,9 @@
       capKeepLong: 'Zapisi koji su već vani zadržavaju svoj TTL: {list}.',
       capEditAddr: 'Zona: {name} sad ima adresu {addr}. Predmemorije to ne znaju.',
       capEditAdd: 'Zona: dodano je ime {name} → {addr}.',
-      capSwitch: '{r}-u je istekao zapis dohvaćen u {at} (TTL {ttl}), pa je pitao mjerodavni poslužitelj i sad daje novu adresu {addr}.',
+      capSwitch: '{r}-u je istekao zapis dohvaćen u {at} (TTL {ttl}), pa je pitao autoritativni poslužitelj i sad daje novu adresu {addr}.',
       capSwitchNx: '{r}-u je istekao negativni zapis dohvaćen u {at} ({ttl}), pa je pitao ponovno i sad dobiva {addr}.',
-      capSwitchMany: '{list}: istekli su zapisi s TTL-om {ttl}, pa su pitali mjerodavni poslužitelj i sad daju novu adresu {addr}.',
+      capSwitchMany: '{list}: istekli su zapisi s TTL-om {ttl}, pa su pitali autoritativni poslužitelj i sad daju novu adresu {addr}.',
       capFirstAsk: '{r} prvi put pita za {name}: ime je već u zoni, pa odmah dobiva {addr}.',
       capNxStill: '{r} i dalje kaže da imena nema (negativni zapis, još {left}), iako je ime dodano.',
       capShorter: '{r} je ponovno pitao i dobio kraći TTL, {ttl}.',
@@ -92,21 +92,21 @@
 
       explain: '<p>Rezolverova [[cache]] čuva odgovor koji je jednom dobio onoliko sekundi koliko kaže ' +
         '<em lang="en">record TTL</em> (TTL zapisa) u trenutku dohvaćanja. Dok zapis vrijedi, rezolver nikoga ne pita. Kad ' +
-        'istekne (na nula preostalih sekundi), pita mjerodavni poslužitelj zone <code>lab.example</code> (knjiga o Linuxu ' +
-        'ga zove [[authoritative server]]) i dobiva ono što zona kaže <strong>sada</strong>: trenutačnu adresu i ' +
+        'istekne (na nula preostalih sekundi), pita [[authoritative server]] zone ' +
+        '<code>lab.example</code> i dobiva ono što zona kaže <strong>sada</strong>: trenutačnu adresu i ' +
         'trenutačni TTL.</p>' +
         '<p>Zato promjena u zoni ne stiže odmah. Zapis koji je netko već dohvatio ne može se opozvati: čeka se da istekne. ' +
         'S TTL-om 3600 s neki klijenti još do sat vremena dobivaju staru adresu, i to nije kvar nego točno ono što piše u ' +
         'zoni.</p>' +
         '<p>Lijek je raniji od promjene: TTL se snizi, na primjer na 300 s, <strong>najmanje jedan puni stari TTL</strong> ' +
         'prije selidbe, da svi stari zapisi isteknu i vrate se s kratkim rokom. Tada prozor traje najviše pet minuta. ' +
-        'Sniziti TTL na dan selidbe ne pomaže: sniženje vrijedi samo za ono što se dohvati odsad. Nakon selidbe TTL se ' +
+        'Sniziti TTL tek neposredno prije selidbe ne pomaže: sniženje vrijedi samo za ono što se dohvati odsad. Nakon selidbe TTL se ' +
         'vrati na staru vrijednost.</p>' +
         '<p>Pamti se i to da imena nema: [[negative caching]] traje min(MINIMUM, TTL zapisa SOA), ovdje 900 s. Ime ' +
         'pitano prije nego što je dodano zato može do petnaest minuta od pitanja izgledati kao da ne postoji, ali samo kod ' +
         'rezolvera koji je pitao.</p>' +
         '<p>Model: svaki ured pita stalno, pa [[resolver]] pita ponovno točno kad mu zapis istekne; klijent na slici ' +
-        'pita na svakom koraku. Mjerodavni poslužitelj uvijek odgovara.</p>'
+        'pita na svakom koraku. Autoritativni poslužitelj uvijek odgovara.</p>'
     },
     en: {
       stage: 'Time axis, the authoritative server and the caches of three resolvers',
@@ -194,7 +194,7 @@
         'that is not a fault but exactly what the zone says.</p>' +
         '<p>The remedy comes before the change: lower the TTL, say to 300 s, <strong>at least one full old TTL</strong> ' +
         'before the move, so every old record expires and comes back with the short lifetime. The window is then five ' +
-        'minutes at most. Lowering it on the day of the move does not help: the lower TTL holds only for what is fetched ' +
+        'minutes at most. Lowering it just before the move does not help: the lower TTL holds only for what is fetched ' +
         'from then on. After the move the TTL goes back up.</p>' +
         '<p>That a name does not exist is remembered too: [[negative caching]] lasts min(MINIMUM, the SOA record\'s TTL), ' +
         '900 s here. A name asked for before it was added can look missing for up to fifteen minutes after the question, but ' +

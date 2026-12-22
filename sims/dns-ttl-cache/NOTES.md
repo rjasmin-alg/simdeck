@@ -85,8 +85,8 @@ dns-resolution; this sim's `fetch`/`advance` could join it later.
   mutations that survived its run now have tests (source with `>=`, step 0 never "auth", nothing → answer not a
   change, step 0 refetch count, the "in time" boundary, the new-name window from MINIMUM, the step log not reset,
   NXDOMAIN counted as old, the seed TTL fixed at 3600, the seed using the last edit): 29 mutations in all, none
-  survive. `to` lost its `2 × newTtl` term, which never won (`newTtl` ≤ 300 s ≤ one step). Left as is: the
-  *mjerodavni* / *autoritativni* term choice (report, for the coordinator).
+  survive. `to` lost its `2 × newTtl` term, which never won (`newTtl` ≤ 300 s ≤ one step). The Croatian
+  term is the glossary's "autoritativni poslužitelj", as in every DNS sim.
 - Page sweep: every step of every combination of `scenario` × `oldTtl` × `lower` × `lowerAt` (−120, −70, −40, −10,
   0) × `newTtl` × `stepMin` in both languages (1696 states): no console errors, no empty or broken caption, no page
   scroll or stage overflow at 1920×1080.
@@ -94,10 +94,12 @@ dns-resolution; this sim's `fetch`/`advance` could join it later.
   grayscale and 375×812 in both languages, plus `book-naive` +40, `book-lowered` 0, `lowered-too-late` 0 and +30
   (dark), `negative` 0, and `lowerAt` −120 (window capped).
 
-## Unchecked *(check)*
+## Checked
 
-- RFC 1035 §4.1.3 defines the TTL field; that a resolver hands out the decremented TTL is RFC 1035 §7.4 / RFC 8767
-  §4 as the task cites it *(check)*.
+- A resolver hands out the TTL that is left: RFC 2308 §5, "This TTL decrements in a similar manner to a normal cached
+  answer" (https://www.rfc-editor.org/rfc/rfc2308.txt). The task's RFC 1035 §7.4 does not say it.
+- "Just before the move", not the book's "on the day of the move": in `book-lowered` the TTL is lowered at −70 min, the
+  same Tuesday, and that is early enough, because one full old TTL (60 min) passes before the change.
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
 
@@ -105,8 +107,7 @@ dns-resolution; this sim's `fetch`/`advance` could join it later.
 |---|---|---|
 | record TTL | TTL zapisa | UL ch19, definition |
 
-The glossary has *authoritative server* as "autoritativni poslužitelj" (UL); the page uses the task's "mjerodavni
-poslužitelj" (URM) and names the glossary term once in the explanation, as `dns-resolution` does.
+*Authoritative server* is the glossary's "autoritativni poslužitelj" (UL) everywhere on the page.
 
 ## Shared requests
 
