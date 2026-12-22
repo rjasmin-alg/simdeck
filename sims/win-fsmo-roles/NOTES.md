@@ -75,9 +75,10 @@ numbers: `SPEC.md`.
 - Microsoft Learn, "Managing RID Issuance" (dated 2025-05-12, fetched 2026-11-04): "a domain controller requests
   RID allocations in blocks of 500 RIDs"; event 16654 (pool invalidated after a restore or snapshot revert); DCs
   "continue to consume any outstanding RID pools already issued to them".
-- Microsoft Learn, "FSMO roles in Active Directory" (task's title, *check*): not fetched in this session; the roles'
+- Microsoft Learn, "Active Directory FSMO roles in Windows" (read 2026-12-22,
+  https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/fsmo-roles): the roles'
   jobs (schema changes; adding and removing domains and application partitions; RID pools; PDC: password changes,
-  lockout, time, GPO editing; infrastructure: cross-domain references) are as the task states them.
+  lockout, time, GPO editing; infrastructure: cross-domain references).
 - Estate `student/configs/ad/quillmoor/forest.txt`: three DCs, all five roles on qm-dc01, qm-dc01's time source.
 - `docs/tasks/w3/win-time-hierarchy.md` rules 3–5 for the time caveat after a PDC transfer.
 - Instructor `caveats.md` CV-23 was read for context only; nothing from it is on the page.
@@ -93,8 +94,12 @@ numbers: `SPEC.md`.
 - Replication is instant within an island; real intra-site replication takes seconds, inter-site minutes.
 - "A seize first tries a graceful transfer when the holder is reachable" (known ntdsutil behaviour; not quoted from
   the pages fetched).
-- The password caption (a logon with a just-changed password fails at a DC that has not received it, lockout counted
-  per DC): the PDC's role in rechecking bad passwords is from the task, not a fetched page.
+- Whether the PDC emulator, too, waits for one inbound replication after a start; the page applies the wait to every
+  role. Two Microsoft pages differ (owner's list): "There is no inbound replication requirement" for the PDC emulator
+  (https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/fsmo-roles), against a general rule with no
+  exception (https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/transfer-or-seize-operation-master-roles-in-ad-ds).
+- The password caption: that the PDC rechecks bad passwords and processes lockouts is confirmed (fsmo-roles, above: "the
+  failures are forwarded to the PDC emulator"); that lockout is counted per DC without it is not.
 - Croatian terms below.
 
 ## Term pairs (missing from `kit/glossary.js`; written out in both tables)
