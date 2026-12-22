@@ -80,14 +80,15 @@ r x w d, Full Control = all five. Chips R X W M F, each on when all its atoms ar
 5. **Copy** (any volume) and **move to another volume**: the new object has no explicit ACEs and inherits from its new
    parent; its old inherited ACEs are gone. (A copy that keeps the security descriptor needs a tool that copies
    security; a plain copy in the file manager does not *(check)*.) Microsoft KB "How permissions are handled when you
-   copy and move files and folders" *(check: still published)*.
+   copy and move files and folders" (KB 310316, NOTES.md "Sources").
 6. **Move within the same volume**: the object keeps its explicit ACEs **and its inherited ACEs as they were**
    ("kept": still marked inherited, still naming the old folders and levels) and does not take the new parent's,
-   until permissions are propagated again (rule 7). Same KB *(check: current file managers may re-inherit)*.
+   until permissions are propagated again (rule 7). This is the file-system move (`move`); since Vista / Server 2008
+   File Explorer recalculates the inherited ACEs from the new folder after the move (KB 320246, NOTES.md).
 7. **Re-propagation** (from rule 1): a change to an object's ACEs or to its inheritance flag recomputes the inherited
    ACEs of that object and of every object below it that inherits; a kept set (rule 6) there is dropped and replaced
-   by what the new parent passes down (on the changed object itself too: writing its ACL re-reads the parent
-   *(check)*). A folder with inheritance disabled stops the walk: it and its subtree are left alone (its children inherit only
+   by what the new parent passes down (on the changed object itself too: writing its ACL re-reads the parent,
+   KB 320246). A folder with inheritance disabled stops the walk: it and its subtree are left alone (its children inherit only
    its own ACEs, which did not change) *(check)*. A
    change elsewhere (a sibling, another branch) leaves a kept set alone.
 

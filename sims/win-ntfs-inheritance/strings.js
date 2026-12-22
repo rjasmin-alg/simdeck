@@ -116,7 +116,7 @@
       capRemoveAll: 'Isključeno nasljeđivanje s uklanjanjem: naslijeđeni unosi su nestali, a izričitih nema — popis je prazan i nitko nema pristup.',
       capCopy: 'Kopija u {dest} novi je objekt: nema izričitih unosa, a nasljeđuje samo preko nove mape.',
       capLostExplicit: 'Izričit unos izvornika ({trustee}) nije prešao.',
-      capMoveSame: 'Premještanje unutar istog volumena: {name} zadržava svoje unose, pa i one naslijeđene od {old}; od {dest} ne dobiva ništa dok se dozvole ne prošire ponovno.',
+      capMoveSame: 'Premještanje unutar istog volumena, kako ga radi datotečni sustav: {name} zadržava svoje unose, pa i one naslijeđene od {old}; od {dest} ne dobiva ništa dok se dozvole ne prošire ponovno.',
       capMoveCross: 'Premještanje na drugi volumen je kopija pa brisanje: {name} dobiva samo ono što daje {dest}, stari unosi su nestali.',
       capKeptDropped: '{name} sad ima unose od {dest}: promjena na mapi proširila se ponovno i zamijenila stare.',
       capAllFrom: '{name} nema vlastitih unosa: sve što vidiš naslijeđeno je od {from}.',
@@ -152,6 +152,8 @@
         'unosi ostaju, sad izričiti (i poredani kao izričiti), ali promjene na roditelju više ne stižu.</p>' +
         '<p><strong>Kopija</strong> je novi objekt i nasljeđuje od nove mape; izričiti unosi ne prelaze. <strong>Premještanje unutar istog ' +
         'volumena</strong> ne stvara novi objekt: datoteka zadržava sve unose, i stare naslijeđene, dok se dozvole mape ne prošire ponovno. ' +
+        'Tako radi sam datotečni sustav, npr. naredba <span translate="no">move</span>. File Explorer od Viste i Servera 2008 nakon premještanja ' +
+        'ponovno izračuna naslijeđene unose prema novoj mapi; izričiti ostaju. ' +
         'Premještanje na drugi volumen je kopija pa brisanje.</p>' +
         '<p>Na Linuxu istu ulogu ima zadana ACL mape (<em lang="en">default ACL</em>), ali ona se primjenjuje samo pri stvaranju: ' +
         'kasnija promjena mape ne mijenja postojeće datoteke.</p>'
@@ -256,7 +258,7 @@
       capRemoveAll: 'Inheritance disabled with remove: the inherited entries are gone and there are no explicit ones — the list is empty and nobody has access.',
       capCopy: 'The copy in {dest} is a new object: it has no explicit entries and inherits only through its new folder.',
       capLostExplicit: 'The original\'s explicit entry ({trustee}) did not come along.',
-      capMoveSame: 'A move within the same volume: {name} keeps its entries, also those inherited from {old}; it gets nothing from {dest} until permissions are propagated again.',
+      capMoveSame: 'A move within the same volume, as the file system does it: {name} keeps its entries, also those inherited from {old}; it gets nothing from {dest} until permissions are propagated again.',
       capMoveCross: 'A move to another volume is a copy and a delete: {name} gets only what {dest} passes down, its old entries are gone.',
       capKeptDropped: '{name} now has the entries of {dest}: the change on the folder propagated again and replaced the old ones.',
       capAllFrom: '{name} has no entries of its own: everything you see is inherited from {from}.',
@@ -292,7 +294,9 @@
         'With convert the entries stay, now explicit (and sorted as explicit ones), but changes on the parent no longer arrive.</p>' +
         '<p>A <strong>copy</strong> is a new object and inherits from its new folder; explicit entries do not come along. A <strong>move ' +
         'within the same volume</strong> creates no new object: the file keeps all its entries, the old inherited ones too, until the ' +
-        'folder\'s permissions are propagated again. A move to another volume is a copy and a delete.</p>' +
+        'folder\'s permissions are propagated again. This is what the file system itself does, for example the <span translate="no">move</span> command. ' +
+        'Since Vista and Server 2008, File Explorer recalculates the inherited entries from the new folder after the move; explicit ones stay. ' +
+        'A move to another volume is a copy and a delete.</p>' +
         '<p>On Linux a folder\'s default ACL plays the same role, but it applies only when a file is created: changing the folder later ' +
         'does not change existing files.</p>'
     }

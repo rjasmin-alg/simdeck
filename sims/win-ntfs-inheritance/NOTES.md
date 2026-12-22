@@ -51,11 +51,22 @@ so the task's "until K4 exists, draw your own" does not apply. Rules and expecte
 - **Added param `disable`** (convert / remove), used only by `disable-convert` (disabled with a reason elsewhere): the
   task's rule 4 has both answers and the misconception "disabling inheritance removes permissions" needs the contrast.
 - **Copy and move are for files only** here (a folder is rejected with a reason); no preset needs a folder.
-- **A change on an object itself also drops its kept set** (re-reads the parent) *(check)*.
+- **A change on an object itself also drops its kept set** (re-reads the parent; KB 320246: "any attempt to
+  change the ACL of the child causes the inheritance to be applied").
 
 ## Sources
 
-Cited from memory; no network access to Microsoft's documentation in this session.
+Opened in the audit (2026-12-22):
+
+- <https://learn.microsoft.com/en-us/windows/win32/secauthz/order-of-aces-in-a-dacl> (level first, deny before allow in a
+  level), <https://learn.microsoft.com/en-us/windows/win32/secauthz/ace-inheritance-rules>,
+  <https://learn.microsoft.com/en-us/windows/win32/secauthz/automatic-propagation-of-inheritable-aces>.
+- Copy and move: KB 310316,
+  <https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-security/permissions-on-copying-moving-files>;
+  Explorer against the file-system move: <https://devblogs.microsoft.com/oldnewthing/20130924-00/?p=3143>;
+  re-propagation and Vista's change: <https://support.microsoft.com/kb/320246>.
+
+Cited from memory when the page was written:
 
 - Microsoft Win32 security: "Order of ACEs in a DACL" (explicit before inherited; inherited in the order inherited,
   parent first; deny before allow within each level), "ACE Inheritance Rules" (OI, CI, IO, propagation to child
@@ -68,15 +79,13 @@ Cited from memory; no network access to Microsoft's documentation in this sessio
 
 ## Unchecked *(check)*
 
-- Every Microsoft title above, and that the copy/move KB is still published.
-- Inherited order: level first, deny before allow within a level (as implemented); the task's wording put deny/allow
-  first. Verify `explicit-beats-inherited` step 5 (logo.psd: inherited allow from Kampanja2026 beats the inherited deny
-  from Projekti) in a VM.
+- The titles "How inheritance affects file and folder permissions" and "How DACLs Control Access to an Object".
 - Disable-inheritance wording on Server 2022.
-- Explorer copy (any volume) and cross-volume move: new object, destination's inherited ACEs, explicit ACEs dropped.
-- Same-volume move keeps the old inherited ACEs until re-propagation (current Explorer may re-inherit).
-- Re-propagation replaces a kept set below a changed folder, and editing the object's own ACL re-reads its parent.
-- "Files only" (OI IO) reaches a subfolder as inherit-only and its files as effective.
+- Re-propagation stops at a folder with inheritance disabled.
+
+Settled in the audit: inherited order, "files only" (OI IO), copy and cross-volume move, re-propagation of a kept set
+(sources above). A same-volume move keeps the old inherited ACEs in the file system; File Explorer since Vista
+recalculates them, which the caption and the explanation now say.
 
 ## Term pairs (missing from `kit/glossary.js`; written out in both tables)
 
