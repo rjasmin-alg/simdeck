@@ -12,12 +12,12 @@ task names no kit view; the page draws the chain, the PCR table, the seal and th
   8-hex value; the profile's PCRs in a ring, the PCRs extended this step on the highlighter) and "Settings of this
   boot" (seal time vs now, a changed value outlined). Below right: the sealed VMK (profile, sealed vs now vs equal,
   the TPM row, a lock closed / open / dashed while waiting) and the screen.
-- **Steps:** step 1 is power on (TPM reset: every PCR to zero, all five highlighted); steps 2–6 are the five stages.
+- **Steps:** step 1 is power on (TPM reset: the five PCRs shown to zero, all five highlighted); steps 2–6 are the five stages.
   The compare is at step 5; step 6 is winload (Windows starts) or the recovery screen. 6 steps for every setting.
 - **PCR 11 is the cap, not a measurement before the unseal.** The task's rule 2 lists "BitLocker access control →
   PCR 11" with the measurements. As far as I know the Boot Manager extends PCR 11 *after* it has the key, so nothing
   later in the boot can unseal it again; that is why PCR 11 is in both profiles with the sealed value zero. The model
-  does this (SPEC rule 8) *(check)*. On a failed unseal there is no cap.
+  does this (SPEC rule 8; Microsoft Learn, *BitLocker countermeasures*). On a failed unseal there is no cap.
 - **Toy measurements are short labels** (`firmware=A v1.07`, `SecureBoot=on`, …), extended once per PCR from zero with
   real SHA-256 (a small pure implementation in `sim.js`, tested against node's `crypto`). The task's two numbers
   (8e0194f0, c421304f) come out of `SecureBoot=on|off`, so those labels were reverse-engineered from the task's values.
@@ -67,26 +67,26 @@ in `lnx-boot-chain` needs to change.
 
 ## Sources
 
-- TCG, *TPM 2.0 Library Specification*, Part 1: PCR extend (new = H(old ‖ data)); reset to zero. From memory; the
+- TCG, *TPM 2.0 Library Specification*, Part 1: PCR extend (new = H(old ‖ data)); reset. From memory; the
   "measurement is itself a hash" (H(old ‖ H(m))) is how measured boot uses it.
+- TCG, *PC Client Platform TPM Profile* 1.06, Table 11: after TPM2_Startup(CLEAR) PCRs 1–16 and 23 are 0 and PCRs
+  17–22 are all ones, so the caption speaks of "these PCRs".
+  https://trustedcomputinggroup.org/wp-content/uploads/TCG-PC-Client-Platform-TPM-Profile-for-TPM-2.0-Version-1.06-Revision-32_5April24.pdf
 - Microsoft Learn, *BitLocker overview*; *BitLocker recovery overview*; *BitLocker countermeasures*; Group Policy
-  *Configure TPM platform validation profile for native UEFI firmware configurations*; *Suspend-BitLocker*. Not
-  fetched (offline overnight run); every rule taken from them is marked *(check)* below.
+  *Configure TPM platform validation profile for native UEFI firmware configurations*; *Suspend-BitLocker*. Read
+  2026-12-22: https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/configure,
+  https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/countermeasures,
+  https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview,
+  https://learn.microsoft.com/en-us/powershell/module/bitlocker/suspend-bitlocker. They confirm the PCR
+  assignments, both default profiles, Secure Boot off and firmware changes as triggers (PCR 0 only when it is in the
+  profile), the PCR 11 cap, suspend with a clear key and reseal, and the 48-digit recovery password.
 - UL ch10 "Od struje do prvog procesa" (term *pokretač sustava*); `sims/lnx-boot-chain/` (model pattern).
 
 ## Unchecked *(check)*
 
-1. PCR assignments: 0 firmware code, 2 option ROM code, 4 boot manager, 7 Secure Boot state, 11 BitLocker access
-   control.
-2. Default profiles: 7, 11 with UEFI + Secure Boot; 0, 2, 4, 11 without Secure Boot.
-3. Secure Boot off is a listed recovery trigger (it follows from 1–2 here).
-4. A firmware update with profile 7, 11 does not trigger recovery (real updates can also change PCR 7 if they change
-   the Secure Boot databases; not modelled).
-5. The PCR 11 cap after the unseal (SPEC rule 8).
-6. `Suspend-BitLocker -RebootCount 1`: clear key, unlock without the TPM, reseal, automatic resume after one reboot.
-7. A suspended volume unlocks in another machine (clear key on the disk), and what resume does with a new TPM.
-8. The recovery password is 48 digits in 8 groups of 6.
-9. Term pairs below.
+1. What resume does with a new TPM (a suspended volume opens in another machine because the clear key is on the disk).
+2. That a firmware update can also change PCR 7 when it changes the Secure Boot databases (not modelled).
+3. Term pairs below.
 
 ## Term pairs (missing in `kit/glossary.js`; written out in `strings.js`)
 

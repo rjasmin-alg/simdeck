@@ -22,7 +22,7 @@ recovery, capped, resealed, atUnlock }`.
 
 - Step 0: power off. `pcr` all `null` (the TPM holds nothing yet this boot), `at = -1`. The seal and the settings are
   shown.
-- Step 1 (power on): TPM reset: every PCR = 0 (64 zero hex digits); `extended` = all five; `at = 0`.
+- Step 1 (power on): TPM reset: every PCR shown = 0 (64 zero hex digits); `extended` = all five; `at = 0`.
 - Steps 2–4: stage `at` is measured (each of its `{ pcr, label }` extended), then it runs and hands on (`done` += id,
   `at` += 1). `changed` = that stage, `extended` = the PCRs it extended.
 - Step 5 (`bitlocker`): the unseal (rule 4, 6, 7). On release the Boot Manager extends PCR 11 (the cap, rule 8).
@@ -35,11 +35,11 @@ recovery, capped, resealed, atUnlock }`.
 
 ## Rules
 
-1. **PCRs start at zero on reset and change only by extend**: `PCR_new = SHA-256(PCR_old ‖ SHA-256(measurement))`,
+1. **The PCRs shown start at zero on reset** (PCRs 17–22 start at all ones, NOTES.md) **and change only by extend**: `PCR_new = SHA-256(PCR_old ‖ SHA-256(measurement))`,
    32 + 32 bytes in, 32 bytes out; no other write (TCG *TPM 2.0 Library*, Part 1, PCR extend; SHA-256 bank). The page
    shows the first 8 hex digits. Toy measurement = the UTF-8 bytes of the label.
 2. **Measured boot: each stage is measured before it runs** (Microsoft Learn, *BitLocker countermeasures* / Group
-   Policy *Configure TPM platform validation profile for native UEFI firmware configurations*, PCR list *(check)*):
+   Policy *Configure TPM platform validation profile for native UEFI firmware configurations*, PCR list; NOTES.md, Sources):
    - `firmware`: PCR 0 ← `firmware=<board> <version>` (firmware code), PCR 2 ← `optionROM=<board> …` (option ROMs);
    - `secureboot`: PCR 7 ← `SecureBoot=on|off` (Secure Boot state; in reality also the keys and the authority that
      signed each loaded image, *(check)*);
@@ -48,17 +48,17 @@ recovery, capped, resealed, atUnlock }`.
    - `winload`: nothing in the five registers shown.
    Tie-break: within a stage, extends run in ascending PCR order (0 before 2).
 3. **The seal profile**: BitLocker seals the VMK to a list of PCRs. With UEFI and Secure Boot the default is **7, 11**;
-   without Secure Boot **0, 2, 4, 11** (Microsoft Learn, *BitLocker overview* / *countermeasures* *(check)*). Param
+   without Secure Boot **0, 2, 4, 11** (Microsoft Learn, *BitLocker overview* / *countermeasures*). Param
    `profile`.
 4. **Unseal**: the TPM releases the VMK only if **every** PCR in the profile equals its sealed value (and the blob
    belongs to this TPM, rule 7); otherwise the Boot Manager asks for the **48-digit recovery password** (Microsoft
-   Learn, *BitLocker recovery overview* *(check)*). `compare` = `{ pcr: { <i>: { now, sealed, match } }, sameTpm, ok }` for
+   Learn, *BitLocker recovery overview*). `compare` = `{ pcr: { <i>: { now, sealed, match } }, sameTpm, ok }` for
    the profile's PCRs, in ascending order.
 5. **A change outside the profile does not trigger recovery** (derived from rule 4): PCR 0 changes after a firmware
    update, but profile 7, 11 does not look at it.
 6. **Suspend** before a planned change: the VMK is also protected by a clear key on the disk; the next boot unlocks
    with it **without the TPM check** (`how = 'clearKey'`), then BitLocker **reseals** to the values of this boot and
-   protection resumes (`Suspend-BitLocker -RebootCount 1`; Microsoft Learn, *Suspend-BitLocker* *(check)*). Reseal
+   protection resumes (`Suspend-BitLocker -RebootCount 1`; Microsoft Learn, *Suspend-BitLocker*). Reseal
    values = the profile PCRs at the unlock moment (`atUnlock`, before the cap), `sealed.tpm` = this machine's TPM,
    `suspended = false`, `resealed = true`. The next boot with the same settings unlocks by the TPM.
    Tie-break: with suspend on, the clear key wins over every mismatch and over another TPM *(check: a suspended volume
@@ -68,7 +68,7 @@ recovery, capped, resealed, atUnlock }`.
    Tie-break: `sameTpm` is checked with the values; a wrong TPM fails even if every PCR matches.
 8. **Cap**: after the VMK is released, the Boot Manager extends PCR 11 (`BitLocker=unlocked`), so nothing that runs
    later in this boot can unseal the key again; that is why PCR 11 is in both profiles and its sealed value is zero
-   (Microsoft Learn, PCR 11 "BitLocker access control" *(check)*). No cap on a failed unseal.
+   (Microsoft Learn, PCR 11 "BitLocker access control"). No cap on a failed unseal.
 
 ## Params
 
