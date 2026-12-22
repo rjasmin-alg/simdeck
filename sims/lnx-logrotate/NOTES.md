@@ -78,8 +78,10 @@ in HTML. Rules and expected numbers: `SPEC.md`.
 - UL ch10 "Poslovi koji se pokreću sami": `logrotate.timer`, `OnCalendar=daily`, `Persistent=true`.
 - UL ch13 / `sims/lnx-log-path`: the selector `*.info;mail.none;authpriv.none;cron.none` for `/var/log/messages`, PID 9360.
 - logrotate(8) for `copytruncate`, `delaycompress`, `dateext`, `postrotate` (the book cites only the first four
-  directives) — all checked by running logrotate 3.21.0 (below), except the line between copy and truncate *(check:
-  follows the man page's warning; a race, not reproduced)*.
+  directives) — all checked by running logrotate 3.21.0 (below), except the line between copy and truncate: a race,
+  not reproduced, from the man page (https://man7.org/linux/man-pages/man8/logrotate.8.html: "a very small time slice between
+  copying the file and truncating it, so some logging data might be lost"). The same page: "Normally, logrotate is run as a
+  daily cron job", so the days without a rotation say "no rotation", not "no run".
 - *(check)* "i-čvor" for inode (the brief's suggestion; ch05 avoids the word and says "broj"), "skraćivanje" for
   truncate.
 
