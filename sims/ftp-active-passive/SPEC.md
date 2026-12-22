@@ -58,8 +58,8 @@ Primjer 4).
    that entry in advance (inside 192.168.1.10:50000 ↔ outside 203.0.113.5:61001, remote 198.51.100.20:20). The
    server's connection to 203.0.113.5:61001 then finds the entry and reaches the client: active works. **With FTPS**
    the control connection is encrypted, the helper cannot read `PORT`, nothing is rewritten and no entry is made:
-   active fails as in rule 5. Passive needs no helper and works with FTPS. *RFC 2663 §2.9 (ALG); RFC 3022 §4.2 (FTP
-   support: rewriting PORT) (check); RFC 4217 (FTPS; the 220 greeting is sent before `AUTH TLS`, §4).*
+   active fails as in rule 5. Passive needs no helper and works with FTPS. *RFC 2663 §2.9 (ALG); RFC 3022 §4.4 (FTP
+   support: rewriting PORT); RFC 4217 (FTPS; the 220 greeting is sent before `AUTH TLS`, §4).*
 7. **Passive moves the problem to the server.** The client's data connection is inbound at the server: the server's
    firewall must let connections in to its configured passive port range. Range closed: the client's SYN is dropped at
    the server, no listing. The range does not matter in active mode (the server's own connection is outbound there).

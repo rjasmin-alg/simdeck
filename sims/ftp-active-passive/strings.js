@@ -98,8 +98,8 @@
       legendCross: 'odbačeno',
       legendChanged: 'promijenjeno u ovom koraku',
       // captions
-      capStartActive: 'Klijent {c} iza NAT usmjernika spaja se na FTP poslužitelj {s} u *active mode* (aktivnom načinu). Pratite koliko veza nastaje i tko koju otvara.',
-      capStartPassive: 'Klijent {c} iza NAT usmjernika spaja se na FTP poslužitelj {s} u *passive mode* (pasivnom načinu). Pratite koliko veza nastaje i tko koju otvara.',
+      capStartActive: 'Klijent {c} iza NAT usmjernika spaja se na FTP poslužitelj {s} u *active mode* (aktivnom načinu). Prati koliko veza nastaje i tko koju otvara.',
+      capStartPassive: 'Klijent {c} iza NAT usmjernika spaja se na FTP poslužitelj {s} u *passive mode* (pasivnom načinu). Prati koliko veza nastaje i tko koju otvara.',
       capControl: 'Korak 1: klijent otvara *control connection* (upravljačku vezu) na port {p21}. Usmjernik upisuje zapis {inside} ↔ {outside}, pa odgovor {r220} nalazi put natrag.',
       capLogin: 'Korak 2: prijava. {user} i {pass} putuju upravljačkom vezom kao čisti tekst: tko vidi promet, čita lozinku.',
       capLoginFtps: 'Korak 2: prijava ide šifriranom upravljačkom vezom (FTPS). {user} i {pass} se usput ne vide, a ni naredbe koje slijede.',

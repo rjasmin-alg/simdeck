@@ -54,14 +54,14 @@ presets: `SPEC.md`.
 - RFC 959 §2.3, §3.2 (ports L and L-1), §4.1.2 (PORT, PASV), §4.2 (replies 150, 200, 220, 226, 227, 230, 331, 425),
   §5.3.2 (host-port syntax).
 - RFC 1579 "Firewall-Friendly FTP" (PASV through firewalls); RFC 1918 §3 (private ranges); RFC 2428 (EPRT/EPSV, named
-  in the explanation without the number); RFC 2577 §5–6 (clear-text passwords); RFC 2663 §2.9 (ALG); RFC 3022 §4.2
-  (FTP support) *(check)*; RFC 4217 §4 (FTPS: greeting, then `AUTH TLS`).
+  in the explanation without the number); RFC 2577 §5–6 (clear-text passwords); RFC 2663 §2.9 (ALG); RFC 3022 §4.4
+  (FTP support, https://www.rfc-editor.org/rfc/rfc3022.txt); RFC 4217 §4 (FTPS: greeting, then `AUTH TLS`).
 - URM ch14 "FTP: prijenos datoteka i njegova nesigurnost" and Primjer 5 (USER/PASS in clear text, FTPS vs SFTP);
   URM ch11 "NAT" and Primjer 4 ("odlazna sesija radi sama, a dolazna ne"); `sims/nat/` (model and addresses).
 
 ### Unchecked *(check)*
 
-- RFC 3022 §4.2 for the PORT rewrite (SPEC rule 6) and the RFC 1579 section for the server's passive range (rule 7).
+- The RFC 1579 section for the server's passive range (rule 7).
 - The task's Croatian terms marked (check): upravljačka veza, podatkovna veza, pomoćnik za protokol. The page says
   "pomoćnik za FTP u usmjerniku" (more concrete for students).
 
