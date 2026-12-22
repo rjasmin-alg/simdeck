@@ -531,7 +531,7 @@
         if (k.result === 'ESRCH') return rich(cmd.on === 'c' ? 'capKillNoSuchC' : 'capKillNoSuchH', { cmd: kc, pid: data(cmd.pid) });
         if (k.result === 'ignored') return rich('capKillIgnored');
         if (k.result === 'dropped') {
-          if (k.inside) return rich(cmd.sig === 'KILL' ? 'capKillKill' : 'capKillUsr');
+          if (k.inside) return rich(cmd.sig === 'KILL' ? 'capKillKill' : 'capKillProf');
           return rich('capKillDropped');
         }
         if (ev.zapped || (prev && prev.container === k.target)) return rich('capKillInit', { host: data(cmd.pid) });

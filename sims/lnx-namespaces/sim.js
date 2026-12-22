@@ -339,7 +339,7 @@
       { on: 'c', op: 'exit' }, { on: 'h1', op: 'unshare', flags: { pid: true, fork: true } }],
     'kill-init': [
       { on: 'h1', op: 'unshare', flags: FULL }, { on: 'c', op: 'bg', name: 'sleep' }, { on: 'c', op: 'ps' },
-      { on: 'c', op: 'kill', pid: 1, sig: 'USR1', flag: '-USR1' }, { on: 'c', op: 'kill', pid: 1, sig: 'KILL', flag: '-KILL' },
+      { on: 'c', op: 'kill', pid: 1, sig: 'PROF', flag: '-PROF' }, { on: 'c', op: 'kill', pid: 1, sig: 'KILL', flag: '-KILL' },
       { on: 'h2', op: 'kill', pid: 4321, sig: 'KILL', flag: '-9' }, { on: 'h2', op: 'kill', pid: 4322, sig: 'TERM' }],
     'one-way': [
       { on: 'h1', op: 'unshare', flags: FULL }, { on: 'c', op: 'bg', name: 'sleep' }, { on: 'c', op: 'kill', pid: 4300, sig: 'TERM' },

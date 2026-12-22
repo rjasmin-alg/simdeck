@@ -136,22 +136,22 @@ test('rule 4: when PID 1 exits, the kernel kills the rest and the namespace take
 
 test('rule 5: init gets only handled signals from inside; from the host SIGKILL and SIGSTOP are always delivered', () => {
   const s = run(started(), { on: 'c', op: 'bg', name: 'sleep' });
-  for (const sig of ['USR1', 'KILL']) {
+  for (const sig of ['PROF', 'KILL']) {
     const t = run(s, { on: 'c', op: 'kill', pid: 1, sig });
     assert.equal(t.event.kill.result, 'dropped', 'from inside: ' + sig);
     assert.equal(t.event.kill.inside, true);
     assert.ok(byName(t, 'bash'), 'bash still runs');
   }
-  const usr = run(s, { on: 'h2', op: 'kill', pid: 4321, sig: 'USR1' });
-  assert.equal(usr.event.kill.result, 'dropped', 'from the host too, unless KILL or STOP');
-  assert.equal(usr.event.kill.inside, false);
+  const prof = run(s, { on: 'h2', op: 'kill', pid: 4321, sig: 'PROF' });
+  assert.equal(prof.event.kill.result, 'dropped', 'from the host too, unless KILL or STOP');
+  assert.equal(prof.event.kill.inside, false);
   for (const sig of ['KILL', 'STOP']) assert.equal(run(s, { on: 'h2', op: 'kill', pid: 4321, sig }).event.kill.result, 'killed', sig);
   // a handler changes it: the signal is delivered and handled
   const h = structuredClone(s);
-  byName(h, 'bash').handles.push('USR1');
-  assert.equal(run(h, { on: 'c', op: 'kill', pid: 1, sig: 'USR1' }).event.kill.result, 'handled');
+  byName(h, 'bash').handles.push('PROF');
+  assert.equal(run(h, { on: 'c', op: 'kill', pid: 1, sig: 'PROF' }).event.kill.result, 'handled');
   // a process that is not init dies of the same signal from inside
-  assert.equal(run(s, { on: 'c', op: 'kill', pid: 2, sig: 'USR1' }).event.kill.result, 'killed');
+  assert.equal(run(s, { on: 'c', op: 'kill', pid: 2, sig: 'PROF' }).event.kill.result, 'killed');
   // an interactive bash ignores SIGTERM, init or not: that is not rule 5
   assert.equal(run(s, { on: 'c', op: 'kill', pid: 1, sig: 'TERM' }).event.kill.result, 'ignored');
   assert.equal(run(s, { on: 'h2', op: 'kill', pid: 4300, sig: 'TERM' }).event.kill.result, 'ignored');
@@ -288,7 +288,7 @@ test('roles: terminal 1 is bash 4300, terminal 2 bash 4200, c the container\'s s
   assert.equal(logic.who(s, 'h2').pidByNs.host, 4200);
   assert.equal(logic.who(s, 'c').pidByNs.c1, 1);
   assert.equal(at('one-way', 4).event.by, 'p2', 'the host kills sleep from terminal 2');
-  assert.deepEqual(logic.SCENES['kill-init'].slice(3, 5).map((c) => [c.on, c.sig]), [['c', 'USR1'], ['c', 'KILL']]);
+  assert.deepEqual(logic.SCENES['kill-init'].slice(3, 5).map((c) => [c.on, c.sig]), [['c', 'PROF'], ['c', 'KILL']]);
 });
 
 test('marks: up/down, a different /proc and a closed namespace are marked', () => {
@@ -350,7 +350,7 @@ test('preset kill-init and one-way: the task\'s numbers', () => {
   assert.deepEqual(at('kill-init', 2).out, ['[1] 2']);
   assert.deepEqual(at('kill-init', 3).out, ['    PID COMMAND', '      1 bash', '      2 sleep', '      3 ps']);
   assert.deepEqual([4, 5].map((n) => at('kill-init', n).event.kill.result), ['dropped', 'dropped']);
-  assert.deepEqual([4, 5].map((n) => at('kill-init', n).cmd.sig), ['USR1', 'KILL']);
+  assert.deepEqual([4, 5].map((n) => at('kill-init', n).cmd.sig), ['PROF', 'KILL']);
   assert.deepEqual(at('kill-init', 7).out, ['bash: kill: (4322) - No such process']);
   assert.deepEqual(at('one-way', 3).out, ['bash: kill: (4300) - No such process']);
   assert.equal(at('one-way', 4).event.kill.result, 'killed');

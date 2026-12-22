@@ -58,10 +58,12 @@ appeared, disappeared or got a new PID are marked. Builtins (`echo`, `kill`, `ex
 5. **Signals to init.** From inside its namespace (init itself included), PID 1 receives only signals it has a handler
    for; SIGKILL never has one, so `kill -KILL 1` from inside does nothing. From an ancestor namespace the same holds,
    except that SIGKILL and SIGSTOP are always delivered. (pid_namespaces(7).) Init sending to itself is treated as from
-   inside: the kernel's check (`SIGNAL_UNKILLABLE` with the default action) does not look at the sender *(check)*.
+   inside: the kernel's check (`SIGNAL_UNKILLABLE` with the default action) does not look at the sender
+   (`sig_task_ignored()`, https://github.com/torvalds/linux/blob/master/kernel/signal.c).
    A signal the target ignores is dropped before that check: an interactive bash ignores SIGTERM, PID 1 or not, so the
-   presets show rule 5 with SIGUSR1 (bash neither handles nor ignores it, and its default action kills an ordinary
-   process) and SIGKILL. Handlers and ignores are per process: `handles`, `ignores` (`['TERM']` for every bash).
+   presets show rule 5 with SIGPROF (bash neither handles nor ignores it, and its default action kills an ordinary
+   process) and SIGKILL. Not with SIGUSR1: an interactive bash catches it and exits, so `kill -USR1 1` ends the
+   container (run on bash 5.2). Handlers and ignores are per process: `handles`, `ignores` (`['TERM']` for every bash).
 6. **ps reads /proc.** `/proc` lists the PID namespace of the procfs instance mounted there, not the reader's. Without a
    new mount namespace and a fresh `mount -t proc`, `ps` in the container lists the host's processes under host PIDs,
    while `echo $$` prints 1. `--mount-proc` implies `--mount` and mounts a procfs for the new PID namespace on `/proc`.
@@ -106,7 +108,7 @@ Start for all: host processes `systemd` 1, `bash` 4200 (terminal 2), `bash` 4300
    4321; it exits and C has no init) → c `ls` (`bash: fork: Cannot allocate memory`; host PID 4322 used up) → c `exit`
    (C gone) → h1 `unshare --pid --fork bash` (unshare 4323, bash 4324 = C 1).
 4. `kill-init`: h1 full `unshare` → c `sleep 1000 &` (`[1] 2`, host 4322) → c `ps -eo pid,comm` (`1 bash`, `2 sleep`,
-   `3 ps`) → c `kill -USR1 1` (dropped) → c `kill -KILL 1` (dropped) → h2 `kill -9 4321` (bash dies; the kernel kills
+   `3 ps`) → c `kill -PROF 1` (dropped) → c `kill -KILL 1` (dropped) → h2 `kill -9 4321` (bash dies; the kernel kills
    sleep; unshare exits; every C namespace gone) → h2 `kill 4322` (`No such process`).
 5. `one-way`: h1 full `unshare` → c `sleep 1000 &` (`[1] 2`) → c `kill 4300` (`bash: kill: (4300) - No such process`)
    → h2 `kill 4322` (sleep ends) → c `ps -eo pid,comm` (`1 bash`, `3 ps`).

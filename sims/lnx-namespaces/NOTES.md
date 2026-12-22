@@ -35,9 +35,9 @@ New stepper (task `docs/tasks/w2/lnx-namespaces.md`, catalogue §4.4, overlap §
   disappeared stay one step, struck, dotted, tagged "gone". When the container is gone its panel only says so: listing
   its rows as struck would mark the host's processes "gone" in `no-mount-proc`, though they only left that view.
 - **Signals to PID 1 from PID 1 itself** (the builtin `kill` runs in bash, which is PID 1) count as "from inside":
-  the kernel's check does not look at the sender *(check)*. An interactive bash ignores SIGTERM whatever its PID, and an
+  the kernel's check does not look at the sender (`sig_task_ignored()`, SPEC.md rule 5). An interactive bash ignores SIGTERM whatever its PID, and an
   ignored signal is dropped before the init check, so SIGTERM would show nothing about namespaces: the model has
-  per-process `ignores` (`TERM` for every bash; result `ignored`, its own caption), and the preset uses SIGUSR1.
+  per-process `ignores` (`TERM` for every bash; result `ignored`, its own caption), and the preset uses SIGPROF.
 - **Namespace lifetime:** a namespace goes in the same step its last holder goes (member, a process that will fork
   into it, a child namespace, a procfs of it in a live mount namespace). `unshare --fork` exits when its child does,
   so `exit` and `kill -9 4321` end with every C namespace gone.
@@ -59,8 +59,9 @@ New stepper (task `docs/tasks/w2/lnx-namespaces.md`, catalogue §4.4, overlap §
   `unshare --pid --fork bash` (with `--fork` the shell is PID 1); kill-init adds `ps`, `kill -KILL 1` from inside
   (dropped too) and `kill 4322` from the host afterwards ("No such process": sleep died with the namespace); one-way
   ends with `ps` in the container (`1 bash`, `3 ps`).
-- **`kill -USR1 1` instead of the task's `kill -TERM 1`** (kill-init step 4), for the reason above *(check SIGUSR1 in a
-  lab)*. `kill -TERM` to bash, init or not, is modelled as ignored.
+- **`kill -PROF 1` instead of the task's `kill -TERM 1`** (kill-init step 4), for the reason above. It was SIGUSR1 until a
+  lab run (2026-12-22, bash 5.2.21, Linux 6.8) showed that an interactive bash catches SIGUSR1 and exits, init or not;
+  SIGPROF is dropped inside and kills an ordinary bash. `kill -TERM` to bash, init or not, is modelled as ignored.
 - **`unshare --pid bash --norc`** in no-fork: with the usual startup files the new bash forks while it starts, that
   first child takes PID 1 and exits, and the namespace is closed before anything is typed. `--norc` keeps the
   task's story (the first command the user runs becomes PID 1); the caption says why.
@@ -78,15 +79,16 @@ New stepper (task `docs/tasks/w2/lnx-namespaces.md`, catalogue §4.4, overlap §
 - man pages: pid_namespaces(7) (nesting, init, SIGKILL on init exit, ENOMEM, signals to init, `unshare` and
   `setns` do not move the caller), namespaces(7), network_namespaces(7), mount_namespaces(7) (copy on creation,
   shared subtrees, systemd's shared `/`), unshare(1) (`--fork`, `--mount-proc` implies `--mount`, `--propagation`
-  default private), unshare(2), proc(5): from memory, not re-read online *(check)*.
+  default private): read at https://man7.org/linux/man-pages/man7/pid_namespaces.7.html and
+  https://man7.org/linux/man-pages/man1/unshare.1.html; namespaces(7), network_namespaces(7), mount_namespaces(7),
+  unshare(2), proc(5) from memory *(check)*.
 - UL `08-procesi.md` (PID, roditeljski proces, signali, `kill 4321`), `10-podizanje-i-systemd.md` (PID 1, init
   proces); NLA `meta/toc.md` T07 („Mrežni imenski prostori"), T11 („Što kontejner jest — imenski prostori, cgroups,
   sposobnosti; zašto to nije virtualni stroj"). The NLA chapters are not written yet.
 - Output formats: `ps -eo pid,comm` header and widths, `ip -br link` columns (16 / 14), `findmnt` columns, bash's
   `kill` and `fork` messages: from memory of procps-ng, iproute2, util-linux and bash *(check against a lab)*.
 - Numbers: derived and illustrative; printed by a script from the model before the page was written and asserted in
-  `sim.test.js`. The `no-mount-proc` and `no-fork` behaviours are the man pages' and commonly reproduced; not run in a
-  lab here *(check)*.
+  `sim.test.js`. The `no-mount-proc` and `no-fork` behaviours were run on Linux 6.8 (2026-12-22).
 
 ## Concepts, not tools
 
