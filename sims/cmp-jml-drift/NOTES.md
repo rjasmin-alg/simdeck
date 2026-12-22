@@ -58,10 +58,10 @@ New explorer (task `docs/tasks/w3/cmp-jml-drift.md`, catalogue `cmp-jml-drift` �
 
 - ISO/IEC 27001:2022, Annex A 5.15 (access control), 5.16 (identity management), 5.18 (access rights: provisioning,
   review at planned intervals, removal or adjustment on a change of role or termination), by number only.
-  *(check: the control numbers and titles against the 2022 edition)*
+  Checked 2026-12-22 against a secondary list, https://opensecurityarchitecture.org/frameworks/iso-27001-2022.
 - NIS2, Directive (EU) 2022/2555, art. 21(2)(i): "human resources security, access control policies and asset
-  management", EUR-Lex. *(check: the point letter, and the official Croatian wording; the page paraphrases it as
-  "sigurnost ljudskih potencijala, politike kontrole pristupa i upravljanje imovinom")*
+  management", point (i) and the Croatian wording („sigurnost ljudskih resursa, politike kontrole pristupa i
+  upravljanje imovinom”) checked 2026-12-22, http://publications.europa.eu/resource/celex/32022L2555.
 - DR `student/handbook/it-wiki.md`: leavers are disabled on their last working day (the estate's rule; the "HR
   records" switch). Not cited on the page.
 - Role-based access, access recertification and rubber-stamping: common identity-governance practice; no standard

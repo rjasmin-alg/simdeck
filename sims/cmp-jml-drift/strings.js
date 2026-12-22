@@ -132,7 +132,7 @@
         '</ul>' +
         '<p>Odakle: ISO/IEC 27001:2022, kontrole 5.15 (kontrola pristupa), 5.16 (upravljanje identitetom) i 5.18 ' +
         '(prava pristupa: dodjela, redovita provjera, uklanjanje pri promjeni posla ili odlasku); NIS2, Direktiva ' +
-        '(EU) 2022/2555, čl. 21. st. 2. t. (i): sigurnost ljudskih potencijala, politike kontrole pristupa i ' +
+        '(EU) 2022/2555, čl. 21. st. 2. t. (i): sigurnost ljudskih resursa, politike kontrole pristupa i ' +
         'upravljanje imovinom.</p>'
     },
     en: {
