@@ -97,9 +97,11 @@ fitting, and re-plans with the larger block. Five presets, the task's: `grafo`, 
   "Managed by service: IPAM"; "MS DHCP" is reserved for discovered scopes. **Checked.**
 - Microsoft, "IP Address Management (IPAM) Overview" (same series, `hh831353`), read 2026-10-16: IPAM records the
   address space and detects overlaps; DHCP servers hand out addresses. **Checked.**
-- The task's Microsoft titles "Manage IP address blocks and ranges", "Add-IpamBlock", "Add-IpamRange": the cmdlet
-  pages were not fetched (the English doc page returned 404 at the path tried); nothing on the page depends on them.
-  *(check)*
+- The cmdlet pages "Add-IpamBlock" and "Add-IpamRange" exist under those titles
+  (https://learn.microsoft.com/en-us/powershell/module/ipamserver/add-ipamblock, .../add-ipamrange); nothing on the page
+  depends on them.
+- The host counts are read as including the subnet's default gateway (said in the explanation, as in `vlsm`): without
+  that, Guests (6 hosts, 6 usable addresses) would leave no address for the router.
 - RFC 1918: 10.0.0.0/8 and 192.168.0.0/16 are private (both blocks on the page lie inside them).
 
 ## Unchecked *(check)*

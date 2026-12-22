@@ -108,7 +108,7 @@
         'Adrese pripadaju rasponu. IPAM tu hijerarhiju bilježi; adrese dijeli DHCP poslužitelj ili ih postavlja administrator.</p>' +
         '<p>Postupak je VLSM iz adresne sheme: svakoj cjelini najmanji raspon (podmreža) s 2<sup>32−n</sup> − 2 ≥ potrebno, najveći prvi, ' +
         'svaki poravnat na vlastitu veličinu. Tada ne nastaju rupe. Redom s popisa veći raspon čeka svoju granicu poravnanja ' +
-        'i ispred sebe ostavlja rupu.</p>' +
+        'i ispred sebe ostavlja rupu. Broj hostova uključuje i adresu zadanog pristupnika u toj podmreži.</p>' +
         '<p><em lang="en">Room for growth</em> (prostor za rast): shema samo za današnje hostove puni se prvog dana; Gosti /29 ' +
         'nemaju nijednu adresu viška. Rast povećava svaki raspon za klijente (veza ima uvijek dva kraja) i shema više ne stane u blok. Tada se radi novi plan: ' +
         'veći blok, ili novi raspon u slobodni prostor bez pomicanja raspona koji su u upotrebi.</p>'
@@ -149,12 +149,12 @@
       n_sales: 'Sales',
       n_production: 'Production',
       n_management: 'Management',
-      n_branch: 'Branch',
+      n_branch: 'Branch office',
       n_guests: 'Guests',
       n_link: 'Link R1–R2',
       n_purchasing: 'Purchasing',
       s_hq: 'Head office',
-      s_branch: 'Branch',
+      s_branch: 'Branch office',
       s_wan: 'between sites',
       vlan: 'VLAN {v}',
       vlanOpen: 'VLAN ?',
@@ -213,7 +213,8 @@
         'this hierarchy; a DHCP server or an administrator hands the addresses out.</p>' +
         '<p>The method is the VLSM of an address plan: each unit gets the smallest range (subnet) with 2<sup>32−n</sup> − 2 ≥ needed, ' +
         'largest first, each aligned on its own size. No holes appear then. In list order a larger range waits for its ' +
-        'alignment boundary and leaves a hole in front of it.</p>' +
+        'alignment boundary and leaves a hole in front of it. The host count includes the default gateway\'s address in that ' +
+        'subnet.</p>' +
         '<p><em>Room for growth</em>: a plan made only for today\'s hosts is full on day one; Guests /29 have no spare ' +
         'address. Growth makes every client range larger (a link always has two ends), and the plan stops fitting the block. Then you re-plan: a larger ' +
         'block, or a new range in free space without moving the ranges in use.</p>'
