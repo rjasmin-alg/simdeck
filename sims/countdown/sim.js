@@ -84,12 +84,24 @@
       shownSeconds: shownSeconds(rem),
       clock: clock(rem),
       minutesLeft: Math.ceil(rem / MIN),
+      wholeMinutes: shownSeconds(rem) % 60 === 0,
       phase: phase,
       status: s.status,
       paused: s.status === 'paused',
       fraction: s.durationMs > 0 ? rem / s.durationMs : 0,
       endClock: end === null ? null : clockTime(end, offsetMin)
     };
+  }
+
+  /** Rule 11: the key of the words for the time left, so that they never say more than the digits: "1 minute left" only
+      while the digits show 1:00, below it "less than 1 minute left". */
+  function leftKey(v) { return v.wholeMinutes ? 'captionLeft' : 'captionLess'; }
+  /** Rule 11: the warning's badge names the stretch ("last minute", "last 2 min"), true for all of it. */
+  function badgeKey(v) {
+    if (v.paused) return 'badgePaused';
+    if (v.phase === 'done') return 'badgeDone';
+    if (v.phase === 'warning') return v.minutesLeft <= 1 ? 'badgeLastMinute' : 'badgeWarning';
+    return v.phase === 'running' ? 'badgeRunning' : 'badgeIdle';
   }
 
   // ── actions: each returns a new state (or the same object when nothing changes) ──
@@ -107,13 +119,14 @@
     return copy(s, { status: 'paused', pausedAt: now });
   }
 
-  /** Reset: idle with the same duration (and warning). */
-  function reset(s) { return create(s.durationMs, s.warnAtMs); }
+  /** Reset: idle with the chosen duration (the one given, else the timer's own) and the same warning. */
+  function reset(s, chosenMs) { return create(chosenMs === undefined ? s.durationMs : chosenMs, s.warnAtMs); }
 
-  /** Space: idle → running, running → paused, paused → running, done → idle (clears "time is up"). */
-  function toggle(s, now) {
+  /** Space: idle → running, running → paused, paused → running, done → idle (clears "time is up") with the length
+      chosen in the panel, chosenMs: +1 / −1 min had changed only the run that ended. */
+  function toggle(s, now, chosenMs) {
     if (s.status === 'running') return pause(s, now);
-    if (s.status === 'done') return reset(s);
+    if (s.status === 'done') return reset(s, chosenMs);
     return start(s, now);
   }
 
@@ -184,7 +197,7 @@
     SEC: SEC, MIN: MIN, MAX_MS: MAX_MS, MIN_MS: MIN_MS,
     defaults: defaults,
     durationOf: durationOf, create: create, elapsed: elapsed, remaining: remaining, shownSeconds: shownSeconds,
-    clock: clock, phaseOf: phaseOf, clockTime: clockTime, view: view,
+    clock: clock, phaseOf: phaseOf, clockTime: clockTime, view: view, leftKey: leftKey, badgeKey: badgeKey,
     start: start, pause: pause, reset: reset, toggle: toggle, settle: settle, adjust: adjust, canAdjust: canAdjust,
     setWarn: setWarn, reconcile: reconcile, sanitize: sanitize,
     /** The kit's state is the configuration the params choose; the timer itself lives in the page. A new object

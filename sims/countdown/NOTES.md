@@ -25,26 +25,32 @@ Task `docs/tasks/w3/countdown.md`, catalogue `tool-countdown` (§4.11). A new na
   A keyboard user's focused control keeps its own Space (button, link, switch: the page clicks it; a select is
   left alone), the same exclusion as the kit's for steppers. `+` and `-` are
   +1 / −1 min. On a finished timer Space goes back to idle (clears "Vrijeme!").
-- **The timer's buttons sit in the transport bar** (−1 min, Pokreni/Pauza/Nastavi, +1 min, then the kit's reset),
+- **The timer's buttons sit in the transport bar** (−1 min, Pokreni/Zaustavi/Nastavi, +1 min, then the kit's reset),
   where a stepper has its play button; the stage stays clean. In the panel they made it 1100 px tall (926 fit).
 - **The phase key is the header legend**, with swatches drawn as the stage frames (thin solid, thick dashed, double
   filled, dotted), and the Ideja text describes each phase in words. The task asked for it in the panel, which did
   not fit at 1920×1080 together with the presets and the five settings.
 - **Phases by shape and words:** running a thin solid frame and a solid bar, badge ▶ Teče; warning a thick dashed
-  frame, a striped bar, badge ▲ "još N min" on the highlighter; done a double frame, the box filled, "Vrijeme!" in
-  the digits' place and ■ 0:00 in the badge; paused a dotted frame and a dark ❚❚ Pauza badge. The done box pulses
+  frame, a striped bar, badge ▲ "zadnja minuta" or "zadnje N min" on the highlighter; done a double frame, the box filled, "Vrijeme!" in
+  the digits' place and ■ 0:00 in the badge; paused a dotted frame and a dark ❚❚ Zaustavljeno badge ("Pauza" is only the
+  break: a title and a preset). The done box pulses
   three times (opacity, 1.2 s) only when motion is allowed (the kit switches animations off under reduced motion).
 - **+1 / −1 min**: running or paused, never below the time already run and never above 99:59; idle, within
-  0:05…99:59 (the panel's minutes choice does not follow it; R goes back to the chosen length); done, +1 min starts a
+  0:05…99:59 (the panel's minutes choice does not follow it; R, and Space on a finished timer, go back to the chosen
+  length); done, +1 min starts a
   new one-minute run from now ("one more minute, please"), −1 min does nothing. A button that cannot change anything is
   `aria-disabled`.
 - **End clock**: now + remaining, rounded to the nearest minute (half a minute up), "do 10:45"; while paused it moves;
   after the end, "kraj u 10:45". Idle shows none.
-- **Caption** (the status line under the stage): minutes rounded up, plural forms; re-rendered only when the
-  minute, phase or status changes, so the live region is not rewritten every frame. Digits, bar and end time are
+- **Caption** (the status line under the stage): "1 minute left" only while the digits show 1:00, else "less than N
+  minutes left" (SPEC rule 11); re-rendered only when these words, the phase or the status change (twice a minute), so the live region is not rewritten every frame. Digits, bar and end time are
   painted in place each frame.
+- **Focus after a mouse click**: a switch or a section heading clicked with the mouse gives the focus up, so the next
+  Space starts or stops the timer and does not press the heading again. The keyboard's focus stays.
 - **Sound**: off by default; three short sine beeps (880, 880, 660 Hz) from Web Audio, no files. The AudioContext is
   made on a user gesture (the toggle's click, or a start while the toggle is on), so the browser lets it play later.
+  In a tab hidden for more than 5 minutes the browser may run timers only once a minute, so the tone can be up to a
+  minute late (https://developer.chrome.com/blog/timer-throttling-in-chrome-88); the Ideja text says so.
 - **sessionStorage** (`simdeck.countdown`) keeps the timer across the language switch; restored only when the chosen
   length is the same and it was saved less than 3 hours ago. If storage is unavailable the page starts idle.
   *(check)* After a reload with the sound on, the browser may keep the tone silent until the page is clicked once
@@ -67,7 +73,7 @@ Task `docs/tasks/w3/countdown.md`, catalogue `tool-countdown` (§4.11). A new na
 ## Term pairs
 
 countdown — odbrojavanje; timer — mjerač vremena *(check: the task marks it "check"; "štoperica" counts up, so it is
-only an alias)*; pause / resume — pauza / nastavak; time is up — vrijeme je isteklo. None is in `kit/glossary.js`
+only an alias)*; pause / resume — zaustavi / nastavi; time is up — vrijeme je isteklo. None is in `kit/glossary.js`
 and none is used as a `[[term]]` (written out in both tables); the coordinator may add them.
 
 ## Shared requests

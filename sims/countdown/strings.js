@@ -10,12 +10,12 @@
       stage: 'Odbrojavanje',
       timerTitle: 'Mjerač vremena',
       start: 'Pokreni',
-      pause: 'Pauza',
+      pause: 'Zaustavi',
       resume: 'Nastavi',
       again: 'Na početak',
       plus: '+1 min',
       minus: '−1 min',
-      keyToggle: 'Pokreni / pauza / nastavak',
+      keyToggle: 'Pokreni / zaustavi / nastavi',
       keyPlus: 'Dodaj 1 minutu',
       keyMinus: 'Oduzmi 1 minutu',
       minutes: 'Minute',
@@ -41,29 +41,32 @@
       endedAt: 'kraj u {time}',
       badgeIdle: 'Spremno',
       badgeRunning: 'Teče',
-      badgeWarning: 'još {n} min',
-      badgePaused: 'Pauza',
+      badgeWarning: 'zadnje {n} min',
+      badgeLastMinute: 'zadnja minuta',
+      badgePaused: 'Zaustavljeno',
       badgeDone: 'Vrijeme!',
       captionIdle: 'Spremno: {time}. Space pokreće odbrojavanje.',
       captionLeft: ['Još {n} minuta.', 'Još {n} minute.', 'Još {n} minuta.'],
+      captionLess: ['Još manje od {n} minute.', 'Još manje od {n} minute.', 'Još manje od {n} minuta.'],
       captionFinish: 'Završavate u {time}.',
-      captionPaused: 'Pauza.',
+      captionPaused: 'Zaustavljeno.',
       captionResume: 'Space nastavlja.',
       captionDone: 'Vrijeme je isteklo ({time}).',
       captionDoneHint: 'Space vraća na početak, +1 min daje još jednu minutu.',
       phaseRunning: 'teče',
-      phaseWarning: 'zadnje vrijeme',
+      phaseWarning: 'pri kraju',
       phaseDone: 'vrijeme je isteklo',
-      phasePaused: 'pauza',
+      phasePaused: 'zaustavljeno',
       explain: '<p>Mjerač za vježbe na satu: odaberi trajanje i pokreni ga razmaknicom (Space). Znamenke su dovoljno ' +
         'velike da se čitaju sa zadnjeg reda, a ispod njih piše u koliko sati vježba završava.</p>' +
         '<p>Preostalo vrijeme računa se iz trenutka početka, a ne brojanjem otkucaja, pa je točno i kad je kartica ' +
-        'bila u pozadini. Pauza zaustavlja odbrojavanje (<i lang="en">countdown</i>); +1 min i −1 min mijenjaju ' +
+        'bila u pozadini. „Zaustavi“ zaustavlja odbrojavanje (<i lang="en">countdown</i>); +1 min i −1 min mijenjaju ' +
         'trajanje dok vrijeme teče.</p>' +
-        '<p>Faze se razlikuju oblikom i riječima, ne samo bojom: dok teče, okvir je tanak i pun, a traka puna; u zadnjem ' +
-        'vremenu okvir je debeo i isprekidan, traka prugasta, a natpis kaže „još 1 min“; na kraju je okvir dvostruk, ' +
-        'cijelo polje obojeno i piše „Vrijeme!“. Na pauzi je okvir točkast i piše „Pauza“.</p>' +
-        '<p>Zvuk na kraju je isključen dok ga ne uključiš. <kbd>C</kbd> skriva ploču, <kbd>F</kbd> daje cijeli zaslon.</p>'
+        '<p>Faze se razlikuju oblikom i riječima, ne samo bojom: dok teče, okvir je tanak i pun, a traka puna; pri ' +
+        'kraju je okvir debeo i isprekidan, traka prugasta, a natpis kaže „zadnja minuta“; na kraju je okvir dvostruk, ' +
+        'cijelo polje obojeno i piše „Vrijeme!“. Zaustavljen mjerač ima točkast okvir i piše „Zaustavljeno“.</p>' +
+        '<p>Zvuk na kraju je isključen dok ga ne uključiš. Ako je kartica dugo u pozadini, zvuk može kasniti do jedne ' +
+        'minute. <kbd>C</kbd> skriva ploču, <kbd>F</kbd> daje cijeli zaslon.</p>'
     },
     en: {
       stage: 'Countdown',
@@ -100,11 +103,13 @@
       endedAt: 'ended at {time}',
       badgeIdle: 'Ready',
       badgeRunning: 'Running',
-      badgeWarning: '{n} min left',
+      badgeWarning: 'last {n} min',
+      badgeLastMinute: 'last minute',
       badgePaused: 'Paused',
       badgeDone: 'Time!',
       captionIdle: 'Ready: {time}. Space starts the countdown.',
       captionLeft: ['{n} minute left.', '{n} minutes left.'],
+      captionLess: ['Less than {n} minute left.', 'Less than {n} minutes left.'],
       captionFinish: 'You finish at {time}.',
       captionPaused: 'Paused.',
       captionResume: 'Space resumes.',
@@ -120,10 +125,11 @@
         'after the tab was in the background. Pause stops the countdown; +1 min and −1 min change the length while ' +
         'it runs.</p>' +
         '<p>The phases differ in shape and words, not only colour: while running the frame is thin and solid and the ' +
-        'bar solid; in the last stretch the frame is thick and dashed, the bar striped and the badge says “1 min left”; ' +
+        'bar solid; in the last stretch the frame is thick and dashed, the bar striped and the badge says “last minute”; ' +
         'at the end the frame is double, the whole box filled and it says “Time!”. Paused, the frame is dotted and it ' +
         'says “Paused”.</p>' +
-        '<p>The sound at the end stays off until you switch it on. <kbd>C</kbd> hides the panel, <kbd>F</kbd> goes ' +
+        '<p>The sound at the end stays off until you switch it on. If the tab has been in the background for long, the ' +
+        'sound can be up to a minute late. <kbd>C</kbd> hides the panel, <kbd>F</kbd> goes ' +
         'full screen.</p>'
     }
   };

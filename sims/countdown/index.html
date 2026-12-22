@@ -44,8 +44,8 @@
 <style>
 /* Page CSS: every selector starts with [data-sim="countdown"]; colours only from kit tokens.
    Phases carry shape and words as well as colour: running a thin solid frame and a solid bar; warning a thick dashed
-   frame, a striped bar and "još N min"; done a thick double frame, the box filled and "Vrijeme!"; paused a dotted
-   frame and "Pauza". */
+   frame, a striped bar and "zadnja minuta"; done a thick double frame, the box filled and "Vrijeme!"; paused a dotted
+   frame and "Zaustavljeno". */
 [data-sim="countdown"] .cd { height: 100%; padding: 2.5cqh 2cqw; }
 [data-sim="countdown"] .cd-box {
   display: grid;
@@ -272,7 +272,7 @@
       apply(fn(timer, now()));
     };
   }
-  var toggle = act(L.toggle);
+  var toggle = act(function (s, n) { return L.toggle(s, n, cfg.durationMs); }); // done → the length chosen in the panel
   var plus = act(function (s, n) { return L.adjust(s, MIN, n); });
   var minus = act(function (s, n) { return L.adjust(s, -MIN, n); });
 
@@ -284,6 +284,23 @@
     if (own) { if (own.tagName !== 'SELECT') own.click(); return; }
     toggle();
   }
+
+  // After a mouse click no switch, button or section heading keeps the focus: otherwise the next Space would press it
+  // again instead of starting or stopping the timer. The keyboard keeps its focus, except on a section it has just closed.
+  var byPointer = false;
+  document.addEventListener('pointerdown', function () { byPointer = true; }, true);
+  document.addEventListener('keydown', function () { byPointer = false; }, true);
+  document.addEventListener('click', function (e) {
+    var sum = e.target instanceof Element ? e.target.closest('summary') : null;
+    var pointer = byPointer;
+    function drop(closed) {
+      var a = document.activeElement;
+      if (!(a instanceof HTMLElement) || !a.matches('summary, button, input[type="checkbox"], input[type="radio"]')) return;
+      if (pointer || (closed && sum && a === sum && !sum.parentElement.open)) a.blur();
+    }
+    drop(false);
+    setTimeout(function () { drop(true); }, 0); // after the browser has focused a label's switch, or closed the section
+  });
 
   // R (the kit's reset) and a preset must give a fresh timer even when they bring back settings that differ only in
   // the warning, title or sound. The kit does not tell the page that R happened, so the page notes the key press and
@@ -340,13 +357,11 @@
     return { exercise: t('labelExercise'), pair: t('labelPair'), lab: t('labelLab'), 'break': t('labelBreak') }[p.label] || '';
   }
   function badge(v) {
-    if (v.paused) return [Simdeck.icon('pause'), t('badgePaused')];
-    if (v.phase === 'done') return ['■ ', h('span', { translate: 'no' }, v.clock)];
-    if (v.phase === 'warning') return ['▲ ', t('badgeWarning', { n: v.minutesLeft })];
-    if (v.phase === 'running') return [Simdeck.icon('play'), t('badgeRunning')];
-    return ['● ', t('badgeIdle')];
+    if (!v.paused && v.phase === 'done') return ['■ ', h('span', { translate: 'no' }, v.clock)]; // "Time!" is in the digits' place
+    var mark = v.paused ? Simdeck.icon('pause') : v.phase === 'warning' ? '▲ ' : v.phase === 'running' ? Simdeck.icon('play') : '● ';
+    return [mark, t(L.badgeKey(v), { n: v.minutesLeft })];
   }
-  function sig(v, p) { return [v.status, v.phase, v.minutesLeft, v.status === 'running' ? v.endClock : '', p.label].join('|'); }
+  function sig(v, p) { return [v.status, v.phase, v.minutesLeft, v.wholeMinutes, v.status === 'running' ? v.endClock : '', p.label].join('|'); }
 
   /** Per frame: digits, bar and end time, in place; a change the caption or the stage structure shows re-renders. */
   function paint() {
@@ -455,8 +470,9 @@
       var v = L.view(timer, now(), offset());
       if (v.status === 'idle') return t('captionIdle', { time: v.clock });
       if (v.phase === 'done') return t('captionDone', { time: v.endClock }) + ' ' + t('captionDoneHint');
-      if (v.paused) return t('captionPaused') + ' ' + t.n('captionLeft', v.minutesLeft) + ' ' + t('captionResume');
-      return t.n('captionLeft', v.minutesLeft) + ' ' + t('captionFinish', { time: v.endClock });
+      var left = t.n(L.leftKey(v), v.minutesLeft);
+      if (v.paused) return t('captionPaused') + ' ' + left + ' ' + t('captionResume');
+      return left + ' ' + t('captionFinish', { time: v.endClock });
     }
   });
 

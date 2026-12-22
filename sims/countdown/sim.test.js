@@ -205,6 +205,38 @@ test('minutes left round up (caption and badge)', () => {
   assert.equal(at(s, 5 * M).minutesLeft, 0);
 });
 
+test('rule 11: the caption and the badge at 1:30, 1:01, 1:00, 0:59, 0:05 and 0:00, in both languages', () => {
+  const words = (warn, left) => {
+    const v = logic.view(logic.settle(running(5 * M, warn), T0 + 5 * M - left), T0 + 5 * M - left, 0);
+    return ['hr', 'en'].map((l) => {
+      const fill = (x) => x.replace('{n}', v.minutesLeft);
+      const forms = strings[l][logic.leftKey(v)];
+      const cap = v.phase === 'done' ? strings[l].captionDone : fill(forms[Math.min(forms.length - 1, v.minutesLeft - 1)]);
+      return v.clock + ' ' + cap + ' [' + fill(strings[l][logic.badgeKey(v)]) + ']';
+    });
+  };
+  const table = [
+    [120 * S, 90 * S, '1:30 Još manje od 2 minute. [zadnje 2 min]', '1:30 Less than 2 minutes left. [last 2 min]'],
+    [60 * S, 90 * S, '1:30 Još manje od 2 minute. [Teče]', '1:30 Less than 2 minutes left. [Running]'],
+    [60 * S, 61 * S, '1:01 Još manje od 2 minute. [Teče]', '1:01 Less than 2 minutes left. [Running]'],
+    [60 * S, 60 * S, '1:00 Još 1 minuta. [zadnja minuta]', '1:00 1 minute left. [last minute]'],
+    [60 * S, 59 * S + 1, '1:00 Još 1 minuta. [zadnja minuta]', '1:00 1 minute left. [last minute]'],
+    [60 * S, 59 * S, '0:59 Još manje od 1 minute. [zadnja minuta]', '0:59 Less than 1 minute left. [last minute]'],
+    [60 * S, 5 * S, '0:05 Još manje od 1 minute. [zadnja minuta]', '0:05 Less than 1 minute left. [last minute]'],
+    [60 * S, 0, '0:00 Vrijeme je isteklo ({time}). [Vrijeme!]', '0:00 Time is up ({time}). [Time!]']
+  ];
+  for (const [warn, left, hr, en] of table) assert.deepEqual(words(warn, left), [hr, en]);
+});
+
+test('rule 8: Space on a finished timer gives back the length chosen in the panel', () => {
+  let s = logic.adjust(logic.adjust(running(5 * M), -M, T0 + S), -M, T0 + 2 * S);
+  s = logic.settle(s, T0 + 3 * M);
+  assert.equal(s.status, 'done');
+  assert.deepEqual(logic.toggle(s, T0 + 4 * M, 5 * M), logic.create(5 * M, M), 'after two times −1 min');
+  s = logic.settle(logic.adjust(s, M, T0 + 4 * M), T0 + 6 * M);
+  assert.deepEqual(logic.toggle(s, T0 + 7 * M, 5 * M), logic.create(5 * M, M), 'after one more minute');
+});
+
 test('long timers: clock above an hour, cap at 99:59', () => {
   assert.equal(logic.MAX_MS, 5999000);
   assert.equal(logic.clock(75 * M), '75:00');
