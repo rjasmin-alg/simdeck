@@ -50,8 +50,9 @@ forgotten), and 200 runs of the scene with the injuries they give.
    | door: a powered door on the set closes on a cue | 4 | 4 | 16 |
 
 2. **Levels, strongest first, and how often each is not in place on a run** (illustrative): remove 0, replace 0,
-   separate 1 in 50 (0.02: a barrier moved aside and not put back), organise 1 in 5 (0.2), protect 3 in 10 (0.3).
-   Remove and replace are part of how the scene is made; separate is built in but can be moved; organise and protect
+   separate 1 in 50 (0.02: a barrier moved aside, a sensor that does not
+   stop the door), organise 1 in 5 (0.2), protect 3 in 10 (0.3).
+   Remove and replace are part of how the scene is made; separate is built in but can still fail; organise and protect
    need someone to remember every time.
 3. **Effects.** Each control takes whole levels off: L′ = max(1, L − ΣdL), I′ = max(1, I − ΣdI) over the controls in
    place; effects add up. **Remove** takes the hazard away: no L′, I′, score 0, no injury; it wins over anything chosen
@@ -59,7 +60,7 @@ forgotten), and 200 runs of the scene with the injuries they give.
 
    | scene | remove | replace | separate | organise | protect |
    |---|---|---|---|---|---|
-   | stairs | gone (shoot dry) | (2, 0) stunt performer | (1, 1) rail, mats | (1, 0) walking rehearsal, spotter | (0, 1) pads |
+   | stairs | gone (shoot dry) | (2, 0) non-slip stairs that only look wet | (1, 1) rail, mats | (1, 0) walking rehearsal, spotter | (0, 1) pads |
    | lamp | gone (no lamp over people) | (0, 2) lighter, cooler lamp | (2, 0) cordon under the stand | (1, 0) briefing, stand checks | (0, 1) hard hats |
    | car | gone (no close pass) | (0, 2) slower pass | (2, 0) barrier, remote head | (1, 0) walking rehearsal, fewer people | (0, 0) vests |
    | door | gone (door stays open) | (0, 2) light, slow door | (2, 0) sensor stops it | (1, 0) operator on a cue | (0, 0) boots |
@@ -117,8 +118,8 @@ something forgotten (corner mark).
 
 ukloniti opasnost / remove the hazard; zamijeniti manje opasnim / replace with something less dangerous; odvojiti ljude
 od opasnosti / separate people from it; organizirati rad / organise the work; osobna zaštitna oprema / personal
-protective equipment; vjerojatnost / likelihood; posljedica / severity; ponavljanje (scene) / run; kaskader / stunt
-performer; brifing; grip; take (takeovi). Terms to check: NOTES.md "For the owner".
+protective equipment; vjerojatnost / likelihood; posljedica / severity; ponavljanje (scene) / run; protuklizne
+stepenice / non-slip stairs; brifing; grip; take (takeovi). Terms to check: NOTES.md "For the owner".
 
 ## Misconceptions targeted
 
@@ -139,10 +140,12 @@ the real ratings of real scenes. Legal duties beyond naming the order of prevent
   replacing the dangerous by the non- or less dangerous, collective protective measures before individual ones,
   appropriate instructions) — the order of the ladder. EUR-Lex CELEX 31989L0391, from memory *(check)*; not quoted on
   the page, no number on the page comes from it.
-- Zakon o zaštiti na radu (NN 71/14 and amendments), the general principles of prevention *(check: article and
-  current amendments)*; named on the page without an article.
-- The hierarchy of controls as published by safety regulators (elimination, substitution, engineering,
-  administrative, PPE) *(check)*.
+- Zakon o zaštiti na radu (NN 71/14 and amendments), art. 11, the general principles of prevention: 1) avoiding risks,
+  6) replacing the dangerous, 8) collective before individual measures (ten principles, not a five-level order); art. 3(1),
+  "osoba na radu", and art. 4: the employer's duties toward a worker also hold for them unless the law says otherwise.
+  Read in NN 71/14 (narodne-novine.nn.hr) and in the consolidated text, https://www.zakon.hr/z/167/zakon-o-zastiti-na-radu.
+- The hierarchy of controls (elimination, substitution, engineering, administrative, PPE); substitution is "a safer
+  alternative to the source of the hazard": NIOSH, https://www.cdc.gov/niosh/hierarchy-of-controls/about/index.html.
 - Likelihood × impact scoring: `sims/cmp-risk-register/SPEC.md` rules 1 (5 × 5, score L × I).
 - Real case (catalogue §4.14): the 2014 injury of an actor by a powered set door during the shooting of *Star Wars: The
   Force Awakens* (UK) and the Health and Safety Executive's prosecution of Foodles Production (UK) Ltd (guilty plea;

@@ -46,12 +46,12 @@
       level_protect: 'Osobna zaštitna oprema',
       fail_remove: 'opasnosti nema: ništa se ne može zaboraviti',
       fail_replace: 'ugrađeno: drži u svakom ponavljanju',
-      fail_separate: 'ugrađeno: sklonjeno 1 put od 50',
+      fail_separate: 'ugrađeno: zakaže 1 put od 50',
       fail_organise: 'netko se mora sjetiti: zaboravi se 1 put od 5',
       fail_protect: 'netko se mora sjetiti: zaboravi se 3 puta od 10',
 
       c_stairs_remove: 'Snimati na suhim stepenicama',
-      c_stairs_replace: 'Trk izvodi kaskader',
+      c_stairs_replace: 'Protuklizne stepenice koje samo izgledaju mokro',
       c_stairs_separate: 'Ograda na otvorenoj strani, strunjače u dnu',
       c_stairs_organise: 'Proba hodanjem, promatrač u dnu',
       c_stairs_protect: 'Štitnici za koljena i laktove ispod kostima',
@@ -128,7 +128,7 @@
         'registru rizika (do 25). Ovdje vjerojatnost znači udio ponavljanja scene u kojima dođe do ozljede: 1 % na ' +
         'razini 1, pa dvostruko više sa svakom razinom, do 16 % na razini 5.</p>' +
         '<p><b>Mjere imaju redoslijed jačine.</b> Najjača je <i>ukloniti opasnost</i>: stepenice snimiti suhe, izbaciti ' +
-        'bliski prolaz automobila. Kad to ne ide, <i>zamijeniti</i> opasno manje opasnim: kaskader umjesto glumca, lakši ' +
+        'bliski prolaz automobila. Kad to ne ide, <i>zamijeniti</i> opasno manje opasnim: neklizava obloga umjesto mokre, lakši ' +
         'reflektor, sporiji prolaz. Zatim <i>odvojiti ljude</i> od opasnosti: ograda, barijera, zona u koju nitko ne ' +
         'ulazi, senzor koji zaustavi vrata. Tek onda <i>organizirati rad</i>: proba, brifing, promatrač, manje ljudi uz ' +
         'opasnost. Zadnja je <i>osobna zaštitna oprema</i>: štitnici, kacige, prsluci.</p>' +
@@ -139,9 +139,10 @@
         'automobil, cipele ne zaustavljaju vrata.</p>' +
         '<p><b>Ponavljanja.</b> Svaka scena ide 200 puta. U svakom ponavljanju stranica izvuče koje su mjere zaboravljene ' +
         'i je li netko ozlijeđen; ista serija s drugim mjerama izvlači iste brojeve, pa se vidi točno što je koja mjera ' +
-        'promijenila. „Nova serija” izvlači druge. Zakon o zaštiti na radu traži isti redoslijed: opasnost najprije ' +
-        'izbjeći, opasno zamijeniti manje opasnim, a skupnu zaštitu staviti ispred osobne; to vrijedi za svakoga na ' +
-        'setu, bez obzira na ugovor.</p>' +
+        'promijenila. „Nova serija” izvlači druge. Opća načela prevencije u Zakonu o zaštiti na radu (čl. 11.) traže isto: ' +
+        'opasnost izbjeći, opasno zamijeniti manje opasnim, a skupnu zaštitu staviti ispred osobne. Poslodavac ih ' +
+        'mora primjenjivati na radnike i, ako Zakon ne propisuje drukčije, na osobe koje za njega rade a nisu kod njega u ' +
+        'radnom odnosu (<b>osobe na radu</b>).</p>' +
         '<p><b>Pojednostavljeno.</b> Scene, razine, učinci mjera i postoci zaboravljanja su izmišljeni, ali uvjerljivi; ' +
         'kaskaderske scene, vozila i rigging vode stručnjaci, a stranica pokazuje samo zašto. Konačnu riječ imaju sigurnosni brifing ' +
         'produkcije i šef odjela.</p>'
@@ -185,12 +186,12 @@
       level_protect: 'Personal protective equipment',
       fail_remove: 'no hazard: nothing to forget',
       fail_replace: 'built in: holds on every run',
-      fail_separate: 'built in: moved aside 1 run in 50',
+      fail_separate: 'built in: fails 1 run in 50',
       fail_organise: 'someone must remember: forgotten 1 run in 5',
       fail_protect: 'someone must remember: forgotten 3 runs in 10',
 
       c_stairs_remove: 'Shoot the stairs dry',
-      c_stairs_replace: 'A stunt performer does the run',
+      c_stairs_replace: 'Non-slip stairs that only look wet',
       c_stairs_separate: 'A rail on the open side, mats at the foot',
       c_stairs_organise: 'Rehearse at walking pace, a spotter at the foot',
       c_stairs_protect: 'Knee and elbow pads under the costume',
@@ -268,7 +269,7 @@
         'level 1, doubling with each level, up to 16 % at level 5.</p>' +
         '<p><b>Controls come in an order of strength.</b> The strongest is to <i>remove the hazard</i>: shoot the stairs ' +
         'dry, cut the car\'s close pass. When that is not possible, <i>replace</i> the dangerous with something less ' +
-        'dangerous: a stunt performer instead of the actor, a lighter lamp, a slower pass. Then <i>separate people</i> ' +
+        'dangerous: a non-slip surface instead of a wet one, a lighter lamp, a slower pass. Then <i>separate people</i> ' +
         'from it: a rail, a barrier, a zone nobody enters, a sensor that stops the door. Only then <i>organise the ' +
         'work</i>: a rehearsal, a briefing, a spotter, fewer people near the hazard. Last comes <i>personal protective ' +
         'equipment</i>: pads, hard hats, vests.</p>' +
@@ -279,9 +280,10 @@
         'a vest does not stop a car, boots do not stop a door.</p>' +
         '<p><b>The runs.</b> Each scene runs 200 times. On every run the page draws which controls were forgotten and ' +
         'whether someone was hurt; the same series with other controls draws the same numbers, so you see exactly what ' +
-        'each control changed. "New series" draws others. Croatian law on safety at work asks for the same order: avoid ' +
-        'the hazard first, replace the dangerous with the less dangerous, and put collective protection before personal; ' +
-        'it applies to everyone on set, whatever their contract.</p>' +
+        'each control changed. "New series" draws others. The general principles of prevention in the Croatian law on ' +
+        'safety at work (art. 11) ask for the same: avoid the hazard, replace the dangerous with the less dangerous, and ' +
+        'put collective protection before personal. The employer must apply them to employees and, unless the law says ' +
+        'otherwise, to people who work for the employer without being employed there.</p>' +
         '<p><b>Simplified.</b> The scenes, levels, effects of the controls and the rates of forgetting are made up but ' +
         'plausible; stunts, vehicles and rigging are run by their specialists, and the page shows only why. The ' +
         'production\'s safety briefing and the head of department have the final word.</p>'
