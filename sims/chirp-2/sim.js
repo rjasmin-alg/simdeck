@@ -21,7 +21,7 @@
   var presets = [
     { id: 'first', params: { t: 0 } },
     { id: 'second', params: { t: 8.8 } },
-    { id: 'whole', params: { t: 31.4 } }
+    { id: 'whole', params: { t: 31.5 } }
   ];
 
   /** The play position in s, 0 … REC_MAX, to 0.1 s (halves up; a non-number is 0). */
@@ -49,11 +49,20 @@
     return s;
   }
 
-  /** Who sent the last character heard by t: 0 or 1, or -1 before the first. */
-  function sender(events, t) {
-    var ms = t * 1000 + 1e-6, who = -1;
-    for (var i = 0; i < events.length && events[i][0] <= ms; i++) who = events[i][3];
-    return who;
+  /** Who is sending at t (s), from the key-down track: { who, phase }. track: [station, on, off, …] in time order.
+      phase 'none' before the first key-down; 'sending' from a station's first key-down to its last key-up, the gaps
+      between its elements included; 'pause' between one station's last key-up and the other's first key-down; 'end'
+      from the very last key-up. who is the station while it sends, else -1.
+      A key-down belongs to the element (on <= t), a key-up ends it (off <= t). */
+  function sender(track, t) {
+    var i = -1;
+    while (i + 1 < track.length && track[i + 1][1] <= t + 1e-9) i++;
+    if (i < 0) return { who: -1, phase: 'none' };
+    if (track[i][2] <= t + 1e-9) {
+      if (i === track.length - 1) return { who: -1, phase: 'end' };
+      if (track[i + 1][0] !== track[i][0]) return { who: -1, phase: 'pause' };
+    }
+    return { who: track[i][0], phase: 'sending' };
   }
 
   function median(xs) {

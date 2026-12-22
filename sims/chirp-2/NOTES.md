@@ -55,8 +55,9 @@ pass". The explanation on the page comes from this section, without the exam que
   are about 70 ms and its dahs about 205 ms. In the second pass dits are 50–100 ms and dahs 225–425 ms.
 - **Which pass an element belongs to**: by time, before 8.0 s is the first (it ends at 7.21 s, the second starts at
   8.86 s).
-- **Tie-breaks**: transcript characters show at ms ≤ t, and a pass's first character never takes a space. Before the
-  first character nobody is sending (`sender` −1). A dah counts in "heard" stats once its key-up is reached. A mean
+- **Tie-breaks**: transcript characters show at ms ≤ t, and a pass's first character never takes a space. `sender`
+  goes by the key-down track, not by finished characters: before the first key-down nobody sends, a gap inside a pass
+  still belongs to its station, then come the pause between the passes and, from the last key-up, the end. A dah counts in "heard" stats once its key-up is reached. A mean
   over no dahs is `null`, and a mean that rounds to 0 is +0. The position snaps halves up and clamps, and junk gives 0.
   A page boundary belongs to the later page, and the end to the last page.
 - **Playback is page state, not model state** (as `chirp-1`): the cursor and transcript move while sound plays
@@ -112,7 +113,7 @@ None. (`chirp-1`'s `.sd-ctl[hidden]` workaround isn't needed: this page hides no
 
 ## Checks
 
-- `node --test sims/chirp-2/sim.test.js`: 15 tests. Ten rules were broken once on a copy. In each case one to three
+- `node --test sims/chirp-2/sim.test.js`: 18 tests. Ten rules were broken once on a copy. In each case one to three
   tests failed: snapping halves down, transcript at ms < t, a space before a pass's first character, page boundary to
   the earlier page, a 10-sample element not counted as a dah, −0 kept, a dah counted before its key-up, the other
   pass's dahs counted, the first and last sample in place of the medians, and the dah threshold at 5 samples. The MP3

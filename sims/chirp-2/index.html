@@ -185,7 +185,7 @@
     var W = box.clientWidth, H = box.clientHeight;
     if (!W || !H) return;
     var rem = remPx(), left = 3.6 * rem, right = 3.6 * rem, top = 2.2 * rem, bottom = 3.4 * rem;
-    var fLo = 240, fHi = 440, fStep = 50;
+    var fLo = 250, fHi = 450, fStep = 50;
     var X = function (sec) { return left + (sec - o.from) / (o.to - o.from) * (W - left - right); };
     var Y = function (f) { return top + (fHi - f) / (fHi - fLo) * (H - top - bottom); };
     var yBase = H - bottom, keyY = yBase + 0.5 * rem, keyH = 0.7 * rem;
@@ -308,7 +308,7 @@
 
     render: function (c) {
       var st = c.state;
-      var pos = head != null ? head : st.t, page = L.recPage(pos), now = L.sender(REC.events, pos);
+      var pos = head != null ? head : st.t, page = L.recPage(pos), now = L.sender(REC.track, pos).who;
       var lines = [0, 1].map(function (b) {
         return [
           h('span', { class: 'ch-label' }, h('span', { class: 'ch-mark ' + PASS[b] }), t(b ? 'passB' : 'passA')),
@@ -327,11 +327,11 @@
     },
 
     caption: function (c) {
-      var st = c.state, now = L.sender(REC.events, st.t);
+      var st = c.state, now = L.sender(REC.track, st.t);
       var b = function (x) { return h('b', { translate: 'no' }, x); };
       return [
         t.parts('captionPos', { t: b(secs(st.t)), d: b(secs(L.REC_DURATION)) }),
-        t(now === 0 ? 'nowA' : now === 1 ? 'nowB' : 'nowNone'),
+        t({ none: 'nowNone', pause: 'nowPause', end: 'nowEnd' }[now.phase] || (now.who === 0 ? 'nowA' : 'nowB')),
         t.parts('captionRise', { r0: b(hzSigned(stats[0].mean)), r1: b(hzSigned(stats[1].mean)) }),
         t('captionNote')
       ];

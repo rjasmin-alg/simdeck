@@ -34,10 +34,37 @@ test('tie-break: a character of the transcript shows from its own time on (ms �
   assert.equal(logic.transcript(ev, 0, 0), '');
   assert.equal(logic.transcript(ev, 1.416, 0), '');
   assert.equal(logic.transcript(ev, 1.417, 0), 'O');
-  assert.equal(logic.sender(ev, 1.416), -1, 'before the first character nobody has sent');
-  assert.equal(logic.sender(ev, 1.417), 0);
-  assert.equal(logic.sender(ev, 9.625), 1, 'the second pass from its first character on');
-  assert.equal(logic.sender(ev, 9.624), 0, 'until then the last character is the first pass\'s');
+});
+
+test('tie-break: the sender follows the key: a key-down starts an element (on ≤ t), a key-up ends it (off ≤ t)', () => {
+  const tr = [[0, 1, 2], [0, 3, 4], [1, 6, 7]];
+  assert.deepEqual(logic.sender(tr, 0.999), { who: -1, phase: 'none' });
+  assert.deepEqual(logic.sender(tr, 1), { who: 0, phase: 'sending' });
+  assert.deepEqual(logic.sender(tr, 2.5), { who: 0, phase: 'sending' }, 'a gap inside a pass is still that station');
+  assert.deepEqual(logic.sender(tr, 3.999), { who: 0, phase: 'sending' });
+  assert.deepEqual(logic.sender(tr, 4), { who: -1, phase: 'pause' });
+  assert.deepEqual(logic.sender(tr, 6), { who: 1, phase: 'sending' });
+  assert.deepEqual(logic.sender(tr, 7), { who: -1, phase: 'end' });
+  assert.deepEqual(logic.sender([], 5), { who: -1, phase: 'none' });
+});
+
+test('the sender in the recording: the pause between the passes, the start of the second pass, and after the last element', () => {
+  const tr = rec.track, who = (t) => logic.sender(tr, t);
+  assert.equal(who(0).phase, 'none');
+  assert.deepEqual(who(7.2), { who: 0, phase: 'sending' });
+  assert.deepEqual(who(7.3), { who: -1, phase: 'pause' });
+  assert.deepEqual(who(8.8), { who: -1, phase: 'pause' }, 'the second-pass preset opens just before OM3YCY\'s first key-down');
+  assert.deepEqual(who(8.856), { who: 1, phase: 'sending' }, 'from its key-down, not from its first finished character (9.625 s)');
+  assert.deepEqual(who(9.5), { who: 1, phase: 'sending' });
+  assert.deepEqual(who(31.2), { who: 1, phase: 'sending' });
+  assert.deepEqual(who(31.3), { who: -1, phase: 'end' });
+  assert.deepEqual(who(35), { who: -1, phase: 'end' });
+});
+
+test('the whole-contact preset shows the whole transcript of both passes', () => {
+  const t = logic.presets.find((p) => p.id === 'whole').params.t;
+  assert.equal(logic.transcript(rec.events, t, 0), 'OM3YCY?');
+  assert.equal(logic.transcript(rec.events, t, 1), 'DA DA OK RA1OW DE OM3YCY');
 });
 
 test('tie-break: each pass has its own transcript, and a pass never starts with a space', () => {
@@ -129,7 +156,7 @@ test('the measured chirp: the first pass\'s dahs stay within 1 Hz, the second\'s
     else assert.ok(r >= 20, `pass 2 dah ${r}`);
   }
   assert.equal(logic.passRise(rec.track, 1, 8.8).n, 0, 'nothing of the second pass is heard at its preset');
-  assert.equal(logic.passRise(rec.track, 1, 31.4).n, 36, 'everything is heard at the whole-contact preset');
+  assert.equal(logic.passRise(rec.track, 1, 31.5).n, 36, 'everything is heard at the whole-contact preset');
 });
 
 // ── generic checks every sim keeps ──
