@@ -408,7 +408,7 @@
         } else cells.push(h('div', { class: 'cc-cell cc-none', style: at(5, i) }));
       }
 
-      function delivered(x) { var d = s.sta[x].delivered; return x + (d ? ' ✓ ' + d + '.' : ' –'); }
+      function delivered(x) { var d = s.sta[x].delivered; return d ? t('deliveredAt', { who: x, n: d }) : x + ' –'; }
       var facts = h('div', { class: 'cc-facts' },
         h('div', { class: 'cc-box' }, t('factSlots'), data(s.t + ' / ' + s.total)),
         h('div', { class: 'cc-box' }, t('factDelivered'), data(delivered('A')), data(delivered('C'))),
@@ -421,7 +421,7 @@
     caption: function (c) {
       var s = c.state, p = c.params;
       if (s.step === 0) {
-        var rtsState = !p.rtscts ? t('rtsOff') : p.threshold > 0 ? t('rtsThreshold', { th: p.threshold }) : t('rtsOn');
+        var rtsState = !p.rtscts ? t('rtsOff') : p.threshold > 0 ? t('rtsThreshold', { th: t.n('slotsThan', p.threshold) }) : t('rtsOn');
         return t.parts('captionStart', { hearing: t(p.hidden ? 'startHidden' : 'startHear'), rtsState: rtsState, a: data(p.backoffA), c: data(p.backoffC) });
       }
       var out = [];
@@ -446,7 +446,7 @@
               var kindOf = function (w) { return same.filter(function (x) { return x.who === w; })[0].kind; };
               add('evStartBoth', { ka: data(kindOf('A')), kc: data(kindOf('C')) });
             }
-          } else if (e.kind === 'RTS') add('evStartRts', { who: data(e.who), dur: data(e.dur) });
+          } else if (e.kind === 'RTS') add('evStartRts', { who: data(e.who), dur: t.n('slots', e.dur) });
           else add('evStart', { who: data(e.who), kind: data(e.kind), k: data(e.k) });
           if (e.kind === 'DATA' && p.rtscts) add('evNoRts', { who: data(e.who) });
         } else if (e.e === 'unheard') {
@@ -454,11 +454,11 @@
         } else if (e.e === 'collide') {
           add('evCollide');
         } else if (e.e === 'reply') {
-          if (e.kind === 'CTS') add('evReplyCts', { dur: data(e.dur) });
+          if (e.kind === 'CTS') add('evReplyCts', { dur: t.n('slots', e.dur) });
           else if (e.kind === 'DATA') add('evReplyData', { who: data(e.who) });
           else add('evReplyAck', { owner: data(e.owner) });
         } else if (e.e === 'nav') {
-          if (e.kind === 'CTS' && !L.hears(p, e.who, e.owner)) add('evNavHidden', { who: data(e.who), who2: data(e.who), other: data(e.owner), dur: data(e.dur), until: data(e.until) });
+          if (e.kind === 'CTS' && !L.hears(p, e.who, e.owner)) add('evNavHidden', { who: data(e.who), who2: data(e.who), other: data(e.owner), dur: t.n('slots', e.dur), until: data(e.until) });
           else add('evNav', { who: data(e.who), kind: data(e.kind), from: data(e.from), until: data(e.until) });
         } else if (e.e === 'freeze') {
           add('evFreeze', { who: data(e.who), bo: data(e.bo) });

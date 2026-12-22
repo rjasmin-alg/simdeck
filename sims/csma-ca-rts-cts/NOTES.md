@@ -56,10 +56,11 @@ and presets: `SPEC.md`. A new native stepper; builds on `sims/hidden-node`.
   P802.11-96/49C slides 4, 6, 8–9). Primjer 1 (A, B, C; outcome and solution).
 - Figure `assets/diagrams/ch17-skriveni-cvor-rts-cts.svg` (not copied; the line-up follows it).
 - `sims/hidden-node/` (model and stage).
-- *(check)* IEEE Std 802.11-2020 §10.3 (DCF): DIFS, SIFS, backoff frozen while busy, CW doubling, NAV. No local copy.
+- DIFS, SIFS, backoff frozen while busy, CW doubling, NAV: https://arxiv.org/pdf/1201.0210 (a paper on the DCF; the clause numbers of
+  IEEE Std 802.11-2020 §10.3 *(check)*, no copy).
 - *(check)* CWmin 15 and CWmax 1023 for OFDM PHYs: textbook values (Kurose & Ross §7.3.2), not checked against the
   standard.
-- *(check)* Rule 8's wording (two RTS frames collide, cheaper than two DATA frames): derived from rules 4 and 6.
+- Rule 8 (two RTS frames collide, cheaper than two DATA frames): computed in the model, an RTS is 1 slot, DATA 2 to 6.
 
 ## Unchecked
 
