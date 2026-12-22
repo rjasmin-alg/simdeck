@@ -56,11 +56,11 @@ risk-scoring model, §5.24; the money view is `fin-ale-risk`'s expected loss, §
 - ISO 31000:2018 and ISO/IEC 27005:2022: the four treatment options (modify, share, avoid, retain) and risk appetite.
   *(check: not cited on the page)*
 - GDPR, Regulation (EU) 2016/679, art. 32(1) and art. 24(1) (risk of varying likelihood and severity), EUR-Lex.
-  *(check: the official Croatian wording "rizik različitih razina vjerojatnosti i ozbiljnosti" against EUR-Lex; the
-  page paraphrases)*
+  Croatian wording („rizike različitih razina vjerojatnosti i ozbiljnosti”) checked 2026-12-22,
+  http://publications.europa.eu/resource/celex/32016R0679; the page paraphrases.
 - NIS2, Directive (EU) 2022/2555, art. 20(1) (management bodies approve and oversee the risk-management measures) and
-  art. 21(1). *(check: the Croatian term for "management body", here "upravljačko tijelo", against the Croatian
-  version and the Zakon o kibernetičkoj sigurnosti)*
+  art. 21(1). Croatian term („upravljačka tijela”) checked 2026-12-22 against the Croatian version,
+  http://publications.europa.eu/resource/celex/32022L2555.
 - L. A. Cox Jr., "What's wrong with risk matrices?", Risk Analysis 28(2), 2008, 497–512 (ties and reversals from
   ordinal scores).
 - `fin-ale-risk` SPEC rules 1a, 2 and 4 (expected loss, verdict, premium).

@@ -237,8 +237,8 @@ time (named in the explanation only; `cmp-exceptions` shows acceptances that exp
 - ISO 31000:2018 and ISO/IEC 27005:2022 for the four treatment options and risk appetite. *(check: clause numbers not
   used on the page)*
 - GDPR, Regulation (EU) 2016/679, art. 32(1) (security appropriate to the risk, of varying likelihood and severity) and
-  art. 24(1), EUR-Lex, in English and the official Croatian version (Opća uredba o zaštiti podataka). *(check: the
-  Croatian wording "vjerojatnosti i ozbiljnosti" against EUR-Lex)*
+  art. 24(1), EUR-Lex, in English and the official Croatian version (Opća uredba o zaštiti podataka). Croatian
+  wording checked, http://publications.europa.eu/resource/celex/32016R0679.
 - NIS2, Directive (EU) 2022/2555, art. 20(1) (management bodies approve the cybersecurity risk-management measures and
   oversee them) and art. 21(1) (appropriate and proportionate measures). The Croatian Zakon o kibernetičkoj
   sigurnosti's article numbers: open, not stated by the owner, and not used on the page. ISO/IEC 27001 certification
