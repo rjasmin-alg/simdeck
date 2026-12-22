@@ -16,8 +16,9 @@ expected numbers: `SPEC.md`. The path is drawn with kit view K2 (`kit/topology.j
   at its share of the sent packet's width, so the resent 1400 B is visibly shorter than the 1500 B sent.
 - **Arithmetic line** above the bars: effective MTU = link MTU − overhead, and data per fragment
   ⌊(effMtu − 20) / 8⌋ · 8 when fragmenting; the shared identification 0x1c46 is written there once.
-- **Path.** H1 (sender) — R1 — link A — R2 — link B — H2 (receiver) on a 13-column K2 grid, cards two columns wide,
-  link B's gap three columns. The link labels are K2 `cloud` cards under the links (K2 has no link label, the same
+- **Path.** H1 (sender) — R1 — link A — R2 — link B — H2 (receiver) on a 14-column K2 grid, cards two columns wide,
+  link A's gap two columns and link B's three. Link A's gap leaves room for the ICMP chip beside its arrow and the drop
+  cross at R1, so the chip carries only the type and code; the MTU it reports is in the timeline and the caption. The link labels are K2 `cloud` cards under the links (K2 has no link label, the same
   workaround as `hop-rewrite`). The tunnel is a hatched c4 pill card on link B, its label below the line.
 - **Arrows.** The packet H1 → R1 → R2; on link B the packet, "n fragments", or the resent packet. With DF the R1 → R2
   arrow ends in K2's drop cross at R2, the ICMP (c5 chip) goes back R2 → R1 → H1, or, when blocked, ends in a cross at
@@ -60,7 +61,7 @@ expected numbers: `SPEC.md`. The path is drawn with kit view K2 (`kit/topology.j
   offset; footnotes rfc791-frag-nuzno, rfc791-frag-polja) and Primjer 3 "zašto se paket cijepa" (1400 B into 500).
 - URM `book/chapters/15-analiza-prometa.md`, Destination Unreachable table, code 4 "potrebna fragmentacija, a
   postavljen je bit „ne fragmentiraj"".
-- RFC 791 §3.2; RFC 792 (type 3 code 4); RFC 1191 §3 *(check section)*, §4; RFC 2923 §2.1; RFC 8200 §5; RFC 8201.
+- RFC 791 §3.2; RFC 792 (type 3 code 4); RFC 1191 §3, §4; RFC 2923 §2.1; RFC 8200 §5; RFC 8201.
   No offline copies of the RFCs: section numbers are the task file's.
 - Numbers checked with a python3 script (standard library), 2026-10-25, equal to the model's:
 
@@ -82,9 +83,11 @@ expected numbers: `SPEC.md`. The path is drawn with kit view K2 (`kit/topology.j
   print(frags(9000, 576, 50))  # 18 fragments, 17 × 524 and (432, 1071, 0)
   ```
 
+Checked: RFC 1191 §3 "Host specification" is the section for "lower the path MTU and resend" ("it MUST reduce its
+estimate of the PMTU", <https://www.rfc-editor.org/rfc/rfc1191.txt>).
+
 ## Unchecked *(check)*
 
-- RFC 1191 §3 as the section for "lower the path MTU and resend" (task file says "check section").
 - Three retransmissions is the task's number; real TCP stacks retry longer with exponential backoff.
 - Croatian terms "otkrivanje MTU-a puta" and "crna rupa" are the task's, marked "check term".
 

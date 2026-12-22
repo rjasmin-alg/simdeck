@@ -302,15 +302,15 @@
     var nodes = [
       node('H1', 'host', 0, '1', t('sender')),
       node('R1', 'router', 3, '2', null, [{ text: t('router'), kind: 'role' }]),
-      { id: 'linkA', kind: 'cloud', col: 4, span: 3, row: 1, name: t('linkLbl', { k: 'A', v: s.linkA }), align: 'center' },
-      node('R2', 'router', 6, '6', null, [{ text: t('router'), kind: 'role' }]),
-      { id: 'linkB', kind: 'cloud', col: 8, span: 3, row: 1, align: 'center', state: 'active',
+      { id: 'linkA', kind: 'cloud', col: 4, span: 4, row: 1, name: t('linkLbl', { k: 'A', v: s.linkA }), align: 'center' },
+      node('R2', 'router', 7, '6', null, [{ text: t('router'), kind: 'role' }]),
+      { id: 'linkB', kind: 'cloud', col: 9, span: 3, row: 1, align: 'center', state: 'active',
         name: s.overhead ? t('linkLblEff', { k: 'B', v: p.mtuB, o: s.overhead, eff: s.effMtu }) : t('linkLbl', { k: 'B', v: p.mtuB }) },
-      node('H2', 'host', 11, '5', t('receiver'))
+      node('H2', 'host', 12, '5', t('receiver'))
     ];
     if (s.overhead) {
       var pipeName = h('span', null, t.parts('pipe', { name: data(s.tunnel), n: s.overhead }));
-      nodes.splice(5, 0, { id: 'pipe', kind: 'cloud', col: 8, span: 3, row: 0, name: pipeName, align: 'center' });
+      nodes.splice(5, 0, { id: 'pipe', kind: 'cloud', col: 9, span: 3, row: 0, name: pipeName, align: 'center' });
     }
     var links = [
       { id: 'lan', a: 'H1', b: 'R1', active: o !== 'refused' },
@@ -319,21 +319,21 @@
     ];
     var packets = [];
     var first = s.tcp && !s.v6 ? t('chipPktDf', { v: s.sent.len }) : t('chipPkt', { v: s.sent.len });
-    var icmpChip = s.icmp ? t(s.icmp.v6 ? 'chipIcmp6' : 'chipIcmp', { v: s.icmp.nextHopMtu }) : null;
+    var icmpChip = s.icmp ? t(s.icmp.v6 ? 'chipIcmp6' : 'chipIcmp') : null;
     if (o !== 'refused') {
       packets.push({ from: 'H1', to: 'R1', label: first, c: PKT_C, move: false });
       packets.push({ from: 'R1', to: 'R2', chip: false, c: PKT_C, move: false, drop: !!s.icmp });
     }
-    var atB = s.overhead ? 0.8 : 0.6;     // clear of the tunnel's label
+    var atB = s.overhead ? 0.7 : 0.6;     // clear of the tunnel's label
     if (o === 'pass') packets.push({ from: 'R2', to: 'H2', label: t('chipPkt', { v: s.sent.len }), c: PKT_C, move: false, at: atB });
     if (o === 'fragment') packets.push({ from: 'R2', to: 'H2', label: t.n('chipFrags', s.fragments.length), c: PKT_C, move: false, at: atB });
     if (o === 'pmtud') {
-      packets.push({ from: 'R2', to: 'R1', label: icmpChip, c: ICMP_C, move: false });
+      packets.push({ from: 'R2', to: 'R1', label: icmpChip, c: ICMP_C, move: false, at: 0.4 });
       packets.push({ from: 'R1', to: 'H1', chip: false, c: ICMP_C, move: false });
       packets.push({ from: 'R2', to: 'H2', label: t('chipResend', { v: s.pmtu }), c: PKT_C, move: false, at: atB });
     }
-    if (o === 'blackHole') packets.push({ from: 'R2', to: 'R1', label: icmpChip, c: ICMP_C, move: false, drop: true });
-    return Simdeck.topology({ cols: 13, rows: ['auto', 'auto'], dir: c.dir, nodes: nodes, links: links, packets: packets });
+    if (o === 'blackHole') packets.push({ from: 'R2', to: 'R1', label: icmpChip, c: ICMP_C, move: false, drop: true, at: 0.4 });
+    return Simdeck.topology({ cols: 14, rows: ['auto', 'auto'], dir: c.dir, nodes: nodes, links: links, packets: packets });
   }
 
   // ── outcome timeline ──

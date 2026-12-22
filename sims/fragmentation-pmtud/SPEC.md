@@ -57,7 +57,7 @@ Params `{ size, mtuB, overhead, df, icmpBlocked, proto }` → derived
    DF tooltip; URM ch15 Destination Unreachable table, code 4). In a tunnel the reported MTU is the tunnel's
    effective MTU (1476 for GRE on a 1500 link).
 5. **PMTUD**: the sender lowers its path MTU to the reported value and resends; TCP uses MSS = PMTU − 40 (IPv4 20 +
-   TCP 20, no options) (RFC 1191 §3 *(check section)*; MSS arithmetic derived). The resent packet is PMTU bytes long
+   TCP 20, no options) (RFC 1191 §3; MSS arithmetic derived). The resent packet is PMTU bytes long
    and passes (PMTU = effMtu ≤ effMtu, rule 1's tie-break).
 6. **Black hole**: if the ICMP is dropped (`icmpBlocked`, at R1 acting as the firewall), the sender never learns. The
    handshake (60 B: IPv4 20 + TCP 40 with options) passes, but the full-size segment is lost; the sender retransmits
