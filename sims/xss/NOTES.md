@@ -90,13 +90,16 @@ here could be built with it.
 
 ## Unchecked *(check)*
 
-- Section names of the OWASP pages and the cheat sheet's exact character list are from memory.
+- Checked: the cheat sheet's character list (`&amp; &lt; &gt; &quot; &#x27;`) and textContent ("creates a text node without
+  parsing HTML"), https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html.
+- Checked: < > and " are percent-encoded in a URL's query (https://url.spec.whatwg.org/ "query percent-encode set").
 - The event model (which handlers fire without user action) is a teaching subset: `onerror` with a failing `src`,
   `onload` with a `src` or on `svg`/`body`/`iframe`; everything else is "armed".
-- CSP is modelled as one toggle (`script-src 'self'`) that refuses every injected inline run, also `javascript:` URLs.
+- CSP is modelled as one toggle (`script-src 'self'`) that refuses every injected inline run, also `javascript:` URLs
+  (checked: https://www.w3.org/TR/CSP3/ §4.2.3 and §4.2.4).
 - Croatian terms marked *(check)* in the task: *skriptiranje među stranicama* (cross-site scripting), *reflektirani
-  XSS* (reflected XSS), *kolačić sesije* (session cookie; the glossary's `session` is *sjednica*, from the Linux book —
-  for the web, *sesija* is what the other web sims use), *teret* (payload; not used on the page: "unos" instead),
+  XSS* (reflected XSS), *kolačić sjednice* (session cookie; the glossary's `session` is *sjednica*, as in
+  `cookies-sessions` and `reverse-proxy-lb`), *teret* (payload; not used on the page: "unos" instead),
   *čišćenje unosa* (sanitization).
 
 ## Term pairs
@@ -110,7 +113,7 @@ parentheses, in the explanation):
 | stored XSS | pohranjeni XSS |
 | reflected XSS | reflektirani XSS |
 | output encoding | kodiranje izlaza |
-| session cookie | kolačić sesije |
+| session cookie | kolačić sjednice |
 | DOM | DOM (stablo stranice) |
 | sanitization | čišćenje unosa |
 

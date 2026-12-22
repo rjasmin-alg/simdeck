@@ -50,7 +50,7 @@
    code that ran has ▶; the cookie leaving is a pill with a double danger border. */
 [data-sim="xss"] .xs {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 33rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
   gap: 1.1cqw;
   height: 100%;
   padding: 1.2cqh 1cqw;
@@ -59,6 +59,12 @@
 [data-sim="xss"] .xs-col { display: flex; flex-direction: column; gap: 0.9cqh; min-height: 0; }
 [data-sim="xss"] .xs-mid { flex: 1 1 0; }
 [data-sim="xss"] .xs-mid > .sd-seq { flex: 1 1 0; min-height: 0; }
+
+/* a message row whose fields do not fit beside the chip has them under the arrow, between the arrow's two lifelines */
+[data-sim="xss"] .sd-seq-lane:has(.xs-under) { height: 3.9rem; }
+[data-sim="xss"] .sd-seq-fields:has(> .xs-under) { position: absolute; top: 2.35rem; background: var(--bg); }
+[data-sim="xss"] .sd-seq-label[data-side='r'] > .sd-seq-fields:has(> .xs-under) { left: -0.4rem; }
+[data-sim="xss"] .sd-seq-label[data-side='l'] > .sd-seq-fields:has(> .xs-under) { right: -0.4rem; }
 [data-sim="xss"] .xs-box {
   border: var(--line-w) solid var(--line);
   border-radius: var(--radius);
@@ -227,6 +233,9 @@
   var NOTE_KEY = { ran: 'noteRan', csp: 'noteCsp', armed: 'noteArmed', markup: 'noteMarkup', text: 'noteText',
     'cookie-empty': 'noteCookieEmpty', read: 'noteRead', fix: 'noteFix', reflect: 'noteReflect' };
 
+  /** The fields of a message, under its arrow. */
+  function under() { return h('span', { class: 'xs-under' }, Array.prototype.slice.call(arguments)); }
+
   function renderChart(c) {
     var s = c.state;
     var rows = s.events.map(function (e) {
@@ -237,11 +246,11 @@
         var k = e.what === 'ran' ? 'fill' : 'solid';
         return { kind: 'note', lane: e.lane, text: h('span', { class: e.lane === 'V' ? 'xs-nv' : null }, text), k: k, time: time, changed: changed };
       }
-      if (e.what === 'post') return { from: 'A', to: 'S', c: 2, label: e.line, fields: inp(trunc(e.data, 26)), time: time, changed: changed };
-      if (e.what === 'link') return { from: 'A', to: 'V', c: 2, label: h('span', null, t('rowLink')), fields: h('span', null, data(e.line), inp(trunc(e.data, 22))), time: time, changed: changed };
-      if (e.what === 'get-q') return { from: 'V', to: 'S', c: 1, label: e.line, fields: inp(trunc(e.data, 22)), time: time, changed: changed };
-      if (e.what === 'get') return { from: 'V', to: 'S', c: 1, label: e.line, fields: data('Cookie: ' + L.SID), time: time, changed: changed };
-      if (e.what === 'response') return { from: 'S', to: 'V', c: 6, label: e.line, fields: e.csp ? data("CSP: script-src 'self'") : h('span', null, t('fieldsHtml')), time: time, changed: changed };
+      if (e.what === 'post') return { from: 'A', to: 'S', c: 2, label: e.line, fields: under(inp(trunc(e.data, 20))), time: time, changed: changed };
+      if (e.what === 'link') return { from: 'A', to: 'V', c: 2, label: h('span', null, t('rowLink')), fields: under(data(e.line), inp(trunc(e.data, 34))), time: time, changed: changed };
+      if (e.what === 'get-q') return { from: 'V', to: 'S', c: 1, label: e.line, fields: under(inp(trunc(e.data, 20))), time: time, changed: changed };
+      if (e.what === 'get') return { from: 'V', to: 'S', c: 1, label: e.line, fields: under(data('Cookie: ' + L.SID)), time: time, changed: changed };
+      if (e.what === 'response') return { from: 'S', to: 'V', c: 6, label: e.line, fields: e.csp ? under(data("CSP: script-src 'self'")) : under(t('fieldsHtml')), time: time, changed: changed };
       // exfil: the cookie leaves the victim's browser
       return { from: 'V', to: 'A', c: 2, label: 'GET ' + L.EVIL, place: 'mid', fields: cookieChip(false), time: time, changed: changed };
     });
@@ -308,7 +317,7 @@
       })));
     } else {
       items.push(h('div', { class: 'xs-sm xs-muted' }, t('linkTitle')));
-      items.push(h('p', { class: 'xs-link' + (fresh(c, 'input') ? ' xs-hl' + anim(c) : '') }, s.link ? [data(L.SEARCH), inp(s.input)] : '—'));
+      items.push(h('p', { class: 'xs-link' + (fresh(c, 'input') ? ' xs-hl' + anim(c) : '') }, s.link ? [data(L.SEARCH), inp(L.urlEncode(s.input))] : '—'));
     }
     var reach = s.reach;
     if (!reach) items.push(h('p', { class: 'xs-reach xs-muted' }, t('reachNone')));

@@ -59,6 +59,10 @@
 
   // ── parsing (rule 1) ──
 
+  /** The input as it stands in a URL's query (URL Standard, query percent-encode set, plus the characters with a meaning
+      there: % & + #). The server decodes it back to the same input. */
+  function urlEncode(s) { return encodeURI(String(s)).replace(/[&+#']/g, function (c) { return '%' + c.charCodeAt(0).toString(16).toUpperCase(); }); }
+
   /** Parse an HTML fragment the way a browser decides code vs text: by its structure, at parse time.
       ranges: [[from, to), …] character ranges that came from the input; every node records whether it starts in
       one (input: true). Returns a list of nodes: { t: 'el', tag, attrs: [[name, value]], kids, input } or
@@ -329,8 +333,8 @@
           x.note = 'post';
         } else {
           x.phase = 'link';
-          x.link = SEARCH + input;
-          ev({ kind: 'msg', from: 'A', to: 'V', what: 'link', line: SEARCH, data: input });
+          x.link = SEARCH + urlEncode(input);
+          ev({ kind: 'msg', from: 'A', to: 'V', what: 'link', line: SEARCH, data: urlEncode(input) });
           x.note = 'link';
         }
         x.changed.push('input');
@@ -347,7 +351,7 @@
         } else {
           x.phase = 'click';
           x.request = 'GET ' + SEARCH;
-          ev({ kind: 'msg', from: 'V', to: 'S', what: 'get-q', line: 'GET ' + SEARCH, data: input });
+          ev({ kind: 'msg', from: 'V', to: 'S', what: 'get-q', line: 'GET ' + SEARCH, data: urlEncode(input) });
           x.note = 'click';
         }
         return x;
@@ -446,6 +450,7 @@
     // helpers the page and the tests use
     PAGE: PAGE, SEARCH: SEARCH, EVIL: EVIL, SID: SID, ATTACKER: ATTACKER, PAYLOADS: PAYLOADS,
     htmlEncode: htmlEncode,
+    urlEncode: urlEncode,
     decode: decode,
     parse: parse,
     elements: elements,

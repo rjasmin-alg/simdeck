@@ -65,8 +65,8 @@ Defaults (stored, none, `<script>`): 7, the `sim.json` value.
    run only when the victim clicks or hovers, which the model does not do *(check: the event list is a teaching
    subset)*.
 2. **Stored vs reflected.** Stored: the input is saved (comment #3) and is in the page for every later visitor of
-   `/blog/42`. Reflected: nothing is saved; only a victim who opens the crafted link gets it; the same page without the
-   link, or with another term, is clean (OWASP).
+   `/blog/42`. Reflected: nothing is saved; only a victim who opens the crafted link (the input percent-encoded in its
+   query, decoded by the server) gets it; the same page without the link, or with another term, is clean (OWASP).
 3. **Output encoding for the context.** For the HTML body, `& < > " '` become `&amp; &lt; &gt; &quot; &#x27;`, `&`
    first so nothing is encoded twice; the browser decodes them back to the literal characters in one text node, so
    nothing becomes a node and nothing runs. Attribute, URL and JavaScript contexts each need their own encoding:

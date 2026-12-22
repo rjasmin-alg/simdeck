@@ -118,9 +118,9 @@
       capPost: 'Korak 1: napadač šalje komentar poslužitelju ({req}).',
       capLink: 'Korak 1: napadač šalje žrtvi poveznicu (poruka, objava); unos je u parametru q adrese.',
       capStore: 'Korak 2: poslužitelj sprema komentar #{id} točno kako je stigao. Od sada je u stranici za svakog posjetitelja.',
-      capClick: 'Korak 2: žrtva otvori poveznicu; preglednik šalje unos poslužitelju u adresi.',
-      capOpen: 'Korak 3: žrtva, prijavljena na blog, otvara članak; preglednik uz zahtjev šalje i kolačić sesije.',
-      capReflect: 'Korak 3: poslužitelj prepisuje q u stranicu s rezultatima i ništa ne sprema. Tko otvori blog bez ove poveznice, dobiva čistu stranicu.',
+      capClick: 'Korak 2: žrtva otvori poveznicu; preglednik šalje unos poslužitelju u adresi, URL-kodiran (< je %3C).',
+      capOpen: 'Korak 3: žrtva, prijavljena na blog, otvara članak; preglednik uz zahtjev šalje i kolačić sjednice.',
+      capReflect: 'Korak 3: poslužitelj dekodira q, prepisuje ga u stranicu s rezultatima i ništa ne sprema. Tko otvori blog bez ove poveznice, dobiva čistu stranicu.',
       capRespNone: 'Korak 4: odgovor stiže i preglednik ga raščlanjuje. Unos je u HTML zalijepljen bez kodiranja.',
       capRespHtml: 'Korak 4: odgovor stiže i preglednik ga raščlanjuje. Unos je HTML-kodiran: < i > stižu kao &lt; i &gt;.',
       capRespText: 'Korak 4: odgovor stiže s praznim mjestom {slot}; skripta same stranice u njega upisuje unos kao textContent, kao podatak.',
@@ -136,8 +136,8 @@
       capTextHtml: 'HTML-kodiranje: isti unos sada se prikazuje kao doslovan tekst, skripta se ne izvodi.',
       capTextContent: 'textContent: unos ulazi u stablo kao jedan tekstni čvor; ništa se ne raščlanjuje, skripta se ne izvodi.',
       capTextPlain: 'Unos nema oznaka, pa ostaje tekst i bez kodiranja. Isti put ipak propušta svaki unos s oznakama.',
-      capStolen: 'Korak 6: steal() čita document.cookie i šalje {sid} na {host}. Napadač sada ima sesiju žrtve i nastupa u njezino ime.',
-      capHttpOnly: 'Korak 6: kolačić je HttpOnly, pa document.cookie skripti vraća prazno i sesija ne odlazi. Skripta se ipak izvodi u ime žrtve.',
+      capStolen: 'Korak 6: steal() čita document.cookie i šalje {sid} na {host}. Napadač sada ima sjednicu žrtve i nastupa u njezino ime.',
+      capHttpOnly: 'Korak 6: kolačić je HttpOnly, pa document.cookie skripti vraća prazno i sjednica ne odlazi. Skripta se ipak izvodi u ime žrtve.',
       capRead: 'Korak 6: kod čita document.cookie i vidi {sid}, ali ga nikamo ne šalje. Napadačev steal() bi ga poslao: zato HttpOnly.',
       capNothingRan: 'Korak 6: ništa se nije izvelo, pa se ništa ne čita i ne šalje.',
       capRanNoCookie: 'Korak 6: kod se izveo s pravima žrtve, ali ne čita kolačić.',
@@ -156,7 +156,7 @@
         '<p>Brisanje <code>&lt;script&gt;</code> iz unosa nije dovoljno: onerror, onload i <code>javascript:</code> adrese ' +
         'izvode kod i bez njega. Ni sama provjera ulaza nije popravak; <i>sanitization</i> (čišćenje unosa) pomaže tek kad ' +
         'stranica mora prikazati dopušteni HTML. XSS nije samo nagrđena stranica: kod radi s pravima žrtve.</p>' +
-        '<p>Kolačić s oznakom HttpOnly skripta ne može pročitati, ali može slati zahtjeve u ime žrtve. ' +
+        '<p>Kolačić s oznakom HttpOnly skripta ne može pročitati, ali može slati zahtjeve u ime žrtve. <code>steal()</code> ovdje stoji umjesto napadačeva koda koji čita document.cookie i šalje ga na evil.example. ' +
         'CSP koji zabranjuje kod u stranici zaustavlja ubačeni kod i kad kodiranje izostane; to je druga linija obrane.</p>'
     },
     en: {
@@ -270,9 +270,9 @@
       capPost: 'Step 1: the attacker sends the comment to the server ({req}).',
       capLink: 'Step 1: the attacker sends the victim a link (a message, a post); the input is in the URL\'s q parameter.',
       capStore: 'Step 2: the server saves comment #{id} exactly as it arrived. From now on it is in the page for every visitor.',
-      capClick: 'Step 2: the victim opens the link; the browser sends the input to the server in the URL.',
+      capClick: 'Step 2: the victim opens the link; the browser sends the input to the server in the URL, percent-encoded (< is %3C).',
       capOpen: 'Step 3: the victim, logged in to the blog, opens the post; the browser sends the session cookie with the request.',
-      capReflect: 'Step 3: the server copies q into the results page and saves nothing. Whoever opens the blog without this link gets a clean page.',
+      capReflect: 'Step 3: the server decodes q, copies it into the results page and saves nothing. Whoever opens the blog without this link gets a clean page.',
       capRespNone: 'Step 4: the response arrives and the browser parses it. The input was pasted into the HTML without encoding.',
       capRespHtml: 'Step 4: the response arrives and the browser parses it. The input is HTML-encoded: < and > arrive as &lt; and &gt;.',
       capRespText: 'Step 4: the response arrives with an empty slot {slot}; the page\'s own script puts the input in as textContent, as data.',
@@ -307,7 +307,8 @@
         '<p>Removing <code>&lt;script&gt;</code> from the input is not enough: onerror, onload and <code>javascript:</code> URLs ' +
         'run code without it. Input validation alone is not the fix either; <i>sanitization</i> helps only when the page ' +
         'must show allowed HTML. XSS is not just a defaced page: the code runs with the victim\'s rights.</p>' +
-        '<p>A script cannot read a cookie marked HttpOnly, but it can still send requests as the victim. A CSP that ' +
+        '<p>A script cannot read a cookie marked HttpOnly, but it can still send requests as the victim. <code>steal()</code> stands here for the attacker\'s code ' +
+        'that reads document.cookie and sends it to evil.example. A CSP that ' +
         'forbids inline code stops injected code even when encoding is missed; it is defence in depth.</p>'
     }
   };

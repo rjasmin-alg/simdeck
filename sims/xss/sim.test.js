@@ -103,8 +103,12 @@ test('rule 2: reflected — nothing saved, only the victim who follows the link'
   assert.equal(s.stored.length, 2, 'the store is unchanged');
   assert.deepEqual(s.reach, { victim: true, other: false });
   assert.ok(s.events.some((e) => e.from === 'A' && e.to === 'V' && e.what === 'link'));
-  assert.ok(s.events.some((e) => e.from === 'V' && e.to === 'S' && e.what === 'get-q' && e.data === logic.PAYLOADS.script));
-  assert.equal(at({ kind: 'reflected' }, 1).link, logic.SEARCH + logic.PAYLOADS.script);
+  assert.ok(s.events.some((e) => e.from === 'V' && e.to === 'S' && e.what === 'get-q' && e.data === '%3Cscript%3Esteal()%3C/script%3E'));
+  assert.equal(at({ kind: 'reflected' }, 1).link, '/blog?q=%3Cscript%3Esteal()%3C/script%3E');
+  for (const x of ['a&b=c#d+e%20"f\' <č>', logic.PAYLOADS.img]) {
+    assert.ok(!/[\s<>"'#&+]/.test(logic.urlEncode(x)));
+    assert.equal(decodeURIComponent(logic.urlEncode(x)), x);
+  }
   // a visitor without the link: a clean page; another search term: no script
   assert.deepEqual(liveTags(logic.respond({ path: logic.PAGE }, s.stored, 'none').nodes), []);
   assert.deepEqual(liveTags(logic.respond({ q: 'kava' }, s.stored, 'none').nodes), []);
