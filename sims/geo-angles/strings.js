@@ -167,7 +167,7 @@
     en: {
       stage: 'Squared paper with an angle: a vertex, two arms and the part of the plane between them',
 
-      audLabel: 'For whom',
+      audLabel: 'For',
       audGroup: 'View for',
       audTeacher: 'Teacher',
       audAdult: 'Adult',
