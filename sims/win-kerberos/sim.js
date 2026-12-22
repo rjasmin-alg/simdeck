@@ -18,7 +18,9 @@
   var SHARE = 'projects';
   var FS_NAME = 'fs01.quillmoor.example';
   var FS_IP = '10.10.0.20';
-  /** SPN → the account that owns it (the KDC's directory). No account owns an SPN for the address. */
+  /** Another DNS name of the same server, for which nobody registered an SPN. */
+  var ALT_NAME = 'files.quillmoor.example';
+  /** SPN → the account that owns it (the KDC's directory). No account owns the other name's SPN. */
   var SPNS = { 'cifs/fs01.quillmoor.example': 'FS01$' };
   /** Every account's long-term key, as the KDC holds them. */
   var KDC_KEYS = ['krbtgt', 'ana', 'FS01$'];
@@ -31,10 +33,10 @@
 
   var LANES = ['pc', 'kdc', 'fs'];
 
-  /** The SPN PC07 asks for: by name the server's host name, by address the address (rule 5). */
-  function spnFor(p) { return 'cifs/' + (p.byName ? FS_NAME : FS_IP); }
+  /** The SPN PC07 asks for: from the name in the path; null for an address, for which it asks for no ticket (rule 11). */
+  function spnFor(p) { return p.byName ? 'cifs/' + (p.altName ? ALT_NAME : FS_NAME) : null; }
   /** The path the user typed. */
-  function uncFor(p) { return '\\\\' + (p.byName ? 'fs01' : FS_IP) + '\\' + SHARE; }
+  function uncFor(p) { return '\\\\' + (!p.byName ? FS_IP : p.altName ? 'files' : 'fs01') + '\\' + SHARE; }
 
   // ── the rules, as pure functions ──
 
@@ -72,8 +74,10 @@
     return cache;
   }
 
-  /** Where the run starts at domain time `now` (rule 7): a valid service ticket → AP, a valid TGT → TGS, else AS. */
+  /** Where the run starts at domain time `now` (rule 7): a valid service ticket → AP, a valid TGT → TGS, else AS. For an
+      address (no SPN, rule 11) no ticket is wanted: after the logon the client goes straight to NTLM. */
   function startPhase(cache, spn, now) {
+    if (spn === null) return cache.tgt ? 'ntlm' : 'as-req';
     if (valid(cache.st[spn], now)) return 'ap-req';
     if (valid(cache.tgt, now)) return 'tgs-req';
     return 'as-req';
@@ -84,7 +88,7 @@
 
   var logic = {
     /** Parameter defaults. */
-    defaults: { skewMin: 0, byName: true, cached: false, hoursLater: 0 },
+    defaults: { skewMin: 0, byName: true, altName: false, cached: false, hoursLater: 0 },
 
     POLICY: POLICY,
     LOGON: LOGON,
@@ -93,6 +97,7 @@
     USER: USER,
     FS_NAME: FS_NAME,
     FS_IP: FS_IP,
+    ALT_NAME: ALT_NAME,
     KDC_KEYS: KDC_KEYS,
 
     /** Steps for these params: the messages and checks until access or an error (open-share: 8). */
@@ -153,9 +158,14 @@
             carries: [{ type: 'ticket', what: 'tgt', lock: 'krbtgt', holds: ['skTgs', 'pac'], expires: tgt.expires, renewTill: tgt.renewTill, fresh: true },
               { type: 'part', lock: 'ana', holds: ['skTgs'], expires: tgt.expires }],
             used: { kdc: ['krbtgt', 'ana'], pc: ['ana'] }, added: { pc: ['skTgs'] }, issued: 'tgt' };
-          s.phase = 'tgs-req';
+          s.phase = s.spn === null ? 'ntlm' : 'tgs-req';
           break;
         }
+        case 'ntlm':
+          // rule 11: the target is an address: by default Windows asks for no ticket and takes NTLM (not shown here)
+          e = { n: n, kind: 'choice', at: 'pc', target: FS_IP, ntlm: true };
+          s.phase = 'done';
+          break;
         case 'tgs-req':
           // rule 4: TGT + authenticator under the TGS session key + the SPN
           e = { n: n, kind: 'msg', name: 'TGS-REQ', from: 'pc', to: 'kdc', half: 'tgs',

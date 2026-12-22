@@ -12,7 +12,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kerberos: karte i satovi · simdeck</title>
-<meta name="description" content="Korak po korak: ana otvara \\fs01\projects. Karte su zaključane ključem koji ana nema; sat PC07 koji odstupa više od 5 minuta ruši prijavu.">
+<meta name="description" content="Korak po korak: ana otvara \\fs01\projects. Karte su zaključane ključem koji ana nema; zahtjev s PC07 čiji sat odstupa više od 5 minuta odbija se.">
 <link rel="stylesheet" href="../../kit/kit.css">
 <script src="../../kit/kit.js"></script>
 <script src="../../kit/sequence.js"></script>
@@ -28,12 +28,12 @@
     "en": "Kerberos: tickets and clocks"
   },
   "concept": {
-    "hr": "AS daje TGT, TGS kartu za uslugu, AP otvara mapu; razlika satova to ruši",
-    "en": "AS gives a TGT, TGS a service ticket, AP opens the share; clock skew breaks it"
+    "hr": "AS daje TGT, TGS kartu za uslugu, AP otvara mapu; satovi unutar 5 min",
+    "en": "AS gives a TGT, TGS a service ticket, AP opens the share; clocks within 5 min"
   },
   "summary": {
-    "hr": "Korak po korak: ana otvara \\\\fs01\\projects. Karte su zaključane ključem koji ana nema; sat PC07 koji odstupa više od 5 minuta ruši prijavu.",
-    "en": "Step by step: ana opens \\\\fs01\\projects. Tickets are locked with keys ana does not hold; a PC07 clock more than 5 minutes off breaks the logon."
+    "hr": "Korak po korak: ana otvara \\\\fs01\\projects. Karte su zaključane ključem koji ana nema; zahtjev s PC07 čiji sat odstupa više od 5 minuta odbija se.",
+    "en": "Step by step: ana opens \\\\fs01\\projects. Tickets are locked with keys ana does not hold; a request from a PC07 more than 5 minutes off is refused."
   },
   "tags": [
     "kerberos"
@@ -275,7 +275,7 @@
     return L.LANES.map(function (id) {
       var role = { pc: 'rolePc', kdc: 'roleKdc', fs: 'roleFs' }[id];
       var name = { pc: 'lanePc', kdc: 'laneKdc', fs: 'laneFs' }[id];
-      var active = e && (e.kind === 'check' ? e.at === id : e.from === id || e.to === id);
+      var active = e && (e.at ? e.at === id : e.from === id || e.to === id);
       var roleLine = [h('span', { class: 'kb-sub' }, t(role))];
       if (id === 'kdc') {
         ['as', 'tgs'].forEach(function (half) {
@@ -303,7 +303,7 @@
     return tk ? lock(tk.lock) : null;
   }
   function timeOf(s, e) {
-    var lane = e.kind === 'check' ? e.at : e.from;
+    var lane = e.at || e.from;
     return clock(s.clocks[lane]);
   }
   function rows(c) {
@@ -314,6 +314,10 @@
         var text = [h('span', { class: 'kb-dia', dataset: e.ok ? { ok: '' } : {}, 'aria-hidden': 'true' }),
           t.parts(e.at === 'fs' && e.ok ? 'noteFsOk' : e.ok ? 'noteCheckOk' : 'noteCheckBad', { skew: data(skewText(e.skew), '') })];
         out.push({ kind: 'note', lane: e.at, text: h('span', null, text), k: e.ok ? 'solid' : 'fill', time: timeOf(s, e), changed: changed });
+        return;
+      }
+      if (e.kind === 'choice') {
+        out.push({ kind: 'note', lane: e.at, text: t('noteIp'), k: 'solid', time: timeOf(s, e), changed: changed });
         return;
       }
       out.push({ from: e.from, to: e.to, label: e.name, c: COLOUR[e.from], fields: fieldsOf(e), line: e.name === 'KRB-ERROR' ? 'dashed' : null,
@@ -372,12 +376,16 @@
     var box = h('section', { class: 'kb-box kb-msg' });
     if (!e) { box.append(h('h2', null, t('msgNone'))); return box; }
     var fresh = c.n === e.n;
-    var head = e.kind === 'check' ? h('b', { class: 'kb-chip sd-fill', dataset: { c: COLOUR[e.at] } }, t('msgCheck'))
+    var head = e.at ? h('b', { class: 'kb-chip sd-fill', dataset: { c: COLOUR[e.at] } }, t(e.kind === 'choice' ? 'msgChoice' : 'msgCheck'))
       : h('b', { class: 'kb-chip sd-fill' + (fresh && c.dir === 'forward' ? ' sd-anim-in' : ''), dataset: { c: COLOUR[e.from] }, translate: 'no' }, e.name);
     box.append(h('h2', null, t('msgTitle', { n: e.n }), ' ', head,
       e.kind === 'check' ? h('span', { class: 'kb-verdict', dataset: e.ok ? {} : { bad: '' } }, t(e.ok ? 'checkOk' : 'checkBad')) : null));
     var items = h('div', { class: 'kb-items' });
     if (e.kind === 'check') items.append(checkList(e));
+    if (e.kind === 'choice') {
+      items.append(h('dl', { class: 'kb-kv' }, h('dt', null, t('target')), h('dd', null, data(e.target, ''))));
+      items.append(h('p', { class: 'kb-note' }, t('choiceNote')));
+    }
     if (e.name === 'AS-REQ') items.append(h('dl', { class: 'kb-kv' }, h('dt', null, t('user')), h('dd', null, data('ana@QUILLMOOR.EXAMPLE', ''))));
     (e.carries || []).forEach(function (x) {
       if (x.type === 'ticket' || x.type === 'part') items.append(ticketBox(x, fresh && x.fresh));
@@ -421,7 +429,8 @@
     var s = c.state, p = c.params, n = c.n;
     if (c.first) {
       var parts;
-      if (s.start === 'as-req') {
+      if (s.start === 'ntlm') parts = t.parts('capStartIp', { unc: q(s.unc) });
+      else if (s.start === 'as-req') {
         parts = s.cache.tgt ? t.parts(p.cached ? 'capStartRenewAll' : 'capStartRenewTgt', { unc: q(s.unc), h: t('hours', { v: p.hoursLater }) })
           : t.parts('capStartAs', { unc: q(s.unc) });
       } else if (s.start === 'tgs-req') parts = t.parts('capStartTgs', { unc: q(s.unc), h: t('hours', { v: p.hoursLater }) });
@@ -435,6 +444,7 @@
       case 'kdc':
         if (e.ok) return t.parts('capAsOk', { n: n, skew: q(skewText(e.skew)) });
         return t.parts(e.skew > 0 ? 'capAsBadAhead' : 'capAsBadBehind', { n: n, m: q(String(m)) });
+      case 'pc': return t.parts('capNtlm', { n: n });
       case 'AS-REP': return rich('capAsRep', { n: n });
       case 'TGS-REQ': return rich('capTgsReq', { n: n, time: q(clock(s.clocks.pc)), spn: q(s.spn) });
       case 'TGS-REP': {
@@ -457,8 +467,7 @@
           if (e.error === 'KRB_AP_ERR_SKEW') return t.parts('capTgsSkew', { n: n, m: q(String(m)) });
           return rich('capTgsUnknown', { n: n, spn: q(s.spn) });
         }
-        var key = e.from === 'fs' ? 'capErrFs' : s.cache.tgt ? 'capErrAsRenew' : 'capErrAs';
-        return t.parts(key, { n: n, code: q(e.error) });
+        return t.parts(e.from === 'fs' ? 'capErrFs' : 'capErrAs', { n: n, code: q(e.error) });
       }
       default: return '';
     }
@@ -473,6 +482,7 @@
     params: [
       { key: 'skewMin', type: 'range', label: t('skewMin'), min: -10, max: 10, step: 1, format: function (v) { return skewText(v * 60); } },
       { key: 'byName', type: 'toggle', label: t('byName') },
+      { key: 'altName', type: 'toggle', label: t('altName'), disabled: function (p) { return p.byName ? false : t('onlyByName'); } },
       { key: 'cached', type: 'toggle', label: t('cached') },
       { key: 'hoursLater', type: 'range', label: t('hoursLater'), min: 0, max: 12, step: 1, format: function (v) { return t('hours', { v: v }); } }
     ],
@@ -482,7 +492,8 @@
       { id: 'skew-7', label: t('presetSkew7'), hint: t('presetSkew7Hint'), params: { skewMin: 7 } },
       { id: 'skew-4', label: t('presetSkew4'), hint: t('presetSkew4Hint'), params: { skewMin: 4 } },
       { id: 'cached', label: t('presetCached'), hint: t('presetCachedHint'), params: { cached: true, hoursLater: 2 } },
-      { id: 'by-ip', label: t('presetByIp'), hint: t('presetByIpHint'), params: { byName: false } }
+      { id: 'by-ip', label: t('presetByIp'), hint: t('presetByIpHint'), params: { byName: false } },
+      { id: 'no-spn', label: t('presetNoSpn'), hint: t('presetNoSpnHint'), params: { altName: true } }
     ],
 
     legend: [

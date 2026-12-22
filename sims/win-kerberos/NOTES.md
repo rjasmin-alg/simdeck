@@ -26,7 +26,16 @@ kit view **K1, message sequence chart** (`kit/sequence.js`). Rules and expected 
   the TGT, the time, the SPN's owner).
 - **The last step (`access`) is AP-REP**: the session setup response with the AP-REP under the service session key.
 - **Order at the TGS:** the authenticator's time is checked before the SPN is looked up (RFC 4120 §3.3.2, the
-  TGS-REQ's AP-REQ first); a skewed clock by IP fails with `KRB_AP_ERR_SKEW`, not with the unknown principal.
+  TGS-REQ's AP-REQ first); a skewed clock with an unregistered name fails with `KRB_AP_ERR_SKEW`, not with the unknown principal.
+- **By IP address no ticket is asked for** (rule 11): the preset goes from the logon straight to NTLM, as in
+  `win-ntlm-vs-kerberos`. It showed a TGS-REQ for `cifs/10.10.0.20` before, which Windows does not send by default
+  (https://learn.microsoft.com/en-us/windows-server/security/kerberos/configuring-kerberos-over-ip). The unknown-SPN error now has its own param (`altName`) and
+  preset (`no-spn`): another DNS name of FS01, `files`, for which nobody registered an SPN.
+- **Skew is a refused request, not a failed logon:** the error carries the server's time and a Windows client retries
+  with it. For the AP exchange: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b15648e2-439a-4d04-b8a2-2f34c45690f9 (3.2.5.8);
+  for the logon, an older page: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc780011(v=ws.10).
+  Microsoft's Windows Time page says that clocks out of step can make Kerberos authentication fail, so the page says "can
+  try again". The retry is not modelled. `win-time-hierarchy` uses the same words.
 - **Start of the run (`hoursLater`, `cached`):** logon is at 08:00. `hoursLater` 0 and `cached` off = ana is logging
   on now (empty cache). `hoursLater` > 0 = the logon was that long ago, so the TGT from 08:00 is cached; `cached` on
   also caches the service ticket from 08:00 (and therefore the TGT). The run starts at the first exchange that has no
@@ -73,6 +82,8 @@ kit view **K1, message sequence chart** (`kit/sequence.js`). Rules and expected 
 
 ## Checks
 
+(Written before `by-ip` lost its TGS-REQ and `no-spn` was added; the by-ip counts below are now no-spn's.)
+
 - Numbers: an independent Python hand model of the step counts (SPEC.md "Steps and presets") before the model was
   written: open-share 8, skew-7 3, skew-4 8, cached 3, by-ip 5; TGT only 5; 10 h later 8; a cached TGT with skew 7: 2;
   a cached ticket with skew −6: 3; ±5 passes, ±6 fails; maximum over all 1092 combinations 8. The model agrees
@@ -107,8 +118,6 @@ kit view **K1, message sequence chart** (`kit/sequence.js`). Rules and expected 
 
 - Croatian terms not in the glossary (below), in particular "karta za uslugu" for *service ticket* and
   "autentifikator".
-- Windows behaviour around skew is simplified: a Windows client can retry after `KRB_AP_ERR_SKEW` using the server
-  time in the error *(check)*; the page shows the failure the task describes.
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
 
