@@ -404,7 +404,7 @@
       cManyTie7: 'So far 7 shares the lead: {list} lead. Keep throwing and watch the shape: the middle grows faster than the ends.',
       cManyNotTie: 'So far {list} lead, not 7. That happens too; keep throwing and watch the shape: the middle grows faster than the ends.',
       cManyNot: 'So far {list} leads, not 7. That happens too; keep throwing and watch the shape: the middle grows faster than the ends.',
-      cMistEqual: 'Typical mistake: "every sum is as likely as any other". There are 11 sums, but they do not have as many ways.',
+      cMistEqual: 'Typical mistake: "every sum is as likely as any other". There are 11 sums, but they do not all have the same number of ways.',
       cMistOrder: 'Typical mistake: thinking 7 is sure to lead. The most likely is not certain.',
       cMistDue: 'Typical mistake: "{s} just came up, so now it won\'t". Dice do not remember: every throw starts afresh.',
       cBars: 'When a sum comes up more than {m} times, the tally is too long, so we draw a bar.',
@@ -436,7 +436,7 @@
       cRaceWon: 'Player {p} reached 10 after {n} throws.',
       cRaceWonC: 'Player {p} won!',
       cRaceWays: 'Player 1 cannot even move, and 7 has 6 ways: the race is not fair.',
-      whyRace: 'The players do not have as many ways to move, so some get there sooner.',
+      whyRace: 'The players do not have the same number of ways to move, so some get there sooner.',
       racesIn: ['in {n} race', 'in {n} races'],
       throwsIn: ['in {n} throw', 'in {n} throws'],
       cRaces: '{in}, player {list} won most often.',
@@ -461,7 +461,7 @@
       cPlayAgain: 'The sum is {s}: nobody, throw again.',
       cPlayC: 'Sum {s}: {o}!',
       cPlayed: '{in} Ana won {a} and Bruno {b}.',
-      whyFair: 'A game is fair when both players have as many pairs, because every pair is equally likely.',
+      whyFair: 'A game is fair when both players have the same number of pairs, because every pair is equally likely.',
 
       legDie1: 'first die',
       legDie2: 'second die',
@@ -493,7 +493,7 @@
         'Every pair is equally likely. A sum of 7 comes in 6 ways, 2 and 12 in only one, so 7 is the <b>most ' +
         'likely</b>, 6 is <b>more likely</b> than 3, and 12 is <b>less likely</b> than 8. That is why 7 comes up ' +
         'most often in many throws, though one throw can give any possible sum.</p>' +
-        '<p>A game is <b>fair</b> when each player has as many ways to win: an even and an odd sum have 18 pairs ' +
+        '<p>A game is <b>fair</b> when each player has the same number of ways to win: an even and an odd sum have 18 pairs ' +
         'each. It is not the number of sums a player holds that decides, but the number of pairs. The race to 10 ' +
         'with players 1 to 12 is not fair: player 1 has no way at all.</p>' +
         '<p>Croatian curriculum for mathematics, MAT OŠ E.4.2 (the race to 10 and the odd–even game are its own ' +
