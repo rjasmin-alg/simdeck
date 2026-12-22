@@ -2,7 +2,8 @@
    Model for win-gpo-targeting: the GPO "Drive Maps" holds four drive-map preference items (P:, K:, H:, X:), each with
    a targeting expression over the user's groups (from the logon token), the client's IP address and its OS. With
    targeting on, the logon is walked one item per step; every later event (the laptop moves, the user is moved to
-   another group, a new logon) is one whole pass. An item that does not match is not applied, and a drive it mapped
+   another group, a new logon) is one step: a background refresh does not process drive maps, a new logon is a whole
+   pass. An item that does not match is not applied, and a drive it mapped
    earlier stays (tattoo) unless "Remove this item when it is no longer applied" is set. Rules, tie-break and numbers:
    SPEC.md. Builds on win-gpo-tattooing (Remove sets the action to Replace; removal needs this computer's history);
    no code is copied from it: its registry rule table does not fit drive maps.
@@ -113,16 +114,22 @@
     return s.items.map(function (it, i) { return applyItem(s, i, c); });
   }
 
+  /** Rule 4: a background refresh does not call the Drive Maps extension; no item is evaluated, no drive touched. */
+  function notRun(s) {
+    return s.items.map(function (it) {
+      var cur = s.mapped[it.letter] ? clone(s.mapped[it.letter]) : null;
+      return { code: 'notRun', match: null, fails: [], before: cur, after: cur };
+    });
+  }
+
   /** The events of a run (SPEC.md, "Steps"). */
   function events(p) {
     var ev = [];
     if (p.targeting) for (var i = 0; i < ITEMS.length; i++) ev.push({ t: 0, kind: 'logon', cursor: i });
     else ev.push({ t: 0, kind: 'logon', cursor: 'all' });
     if (p.script === 'move') ev.push({ t: 100, kind: 'moveRefresh', cursor: 'all' });
-    if (p.script === 'group') {
-      ev.push({ t: 100, kind: 'groupRefresh', cursor: 'all' });
-      ev.push({ t: 1440, kind: 'relogon', cursor: 'all' });
-    }
+    if (p.script === 'group') ev.push({ t: 100, kind: 'groupRefresh', cursor: 'all' });
+    if (p.script !== 'none') ev.push({ t: 1440, kind: 'relogon', cursor: 'all' });
     return ev;
   }
 
@@ -165,7 +172,7 @@
         s.user.tokenGroups = s.user.groups.slice();                 // rule 3: the token is made at the logon
         s.results = s.items.map(function () { return null; });
       }
-      if (ev.kind === 'moveRefresh') {                              // rule 4: the laptop gets the other site's address
+      if (ev.kind === 'moveRefresh') {                              // the laptop gets the other site's address
         s.pc.site = s.pc.site === 'hq' ? 'branch' : 'hq';
         s.pc.ip = SITES[s.pc.site];
       }
@@ -173,7 +180,8 @@
         s.user.groups = s.user.groups.map(function (g) { return OTHER_GROUP[g] || g; });
       }
       if (ev.kind === 'relogon') s.user.tokenGroups = s.user.groups.slice();
-      if (ev.cursor === 'all') s.results = pass(s);
+      if (ev.kind === 'moveRefresh' || ev.kind === 'groupRefresh') s.results = notRun(s);      // rule 4
+      else if (ev.cursor === 'all') s.results = pass(s);
       else s.results[ev.cursor] = applyItem(s, ev.cursor, clientOf(s));
       s.event = { t: ev.t, kind: ev.kind, cursor: ev.cursor };
       s.log.push({ t: ev.t, kind: ev.kind, cursor: ev.cursor });

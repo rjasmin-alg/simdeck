@@ -23,6 +23,7 @@ const run = (p) => {
   }
   return out;
 };
+const NOT_RUN = 'P:notRun K:notRun H:notRun X:notRun';
 const client = (over) => Object.assign({ groups: [], ip: '10.10.20.57', server: false }, over);
 /** A state with the given items (for cases no preset reaches). */
 function withItems(items, over) {
@@ -110,24 +111,37 @@ test('rule 3: group targeting reads the token; a group change counts from the ne
   const s5 = at({ script: 'group' }, 5);
   assert.deepEqual(s5.user.groups, ['Cinematics'], 'the directory says Cinematics');
   assert.deepEqual(s5.user.tokenGroups, ['Projects'], 'the token still says Projects');
-  assert.equal(s5.results[0].code, 'same', 'so P: still matches at the refresh');
-  assert.equal(s5.results[1].code, 'skip', 'and K: does not');
+  assert.deepEqual(logic.pass(s5).map((r) => r.code), ['same', 'skip', 'same', 'skip'], 'a pass with the old token still gives P:, not K:');
   const s6 = at({ script: 'group' }, 6);
   assert.deepEqual(s6.user.tokenGroups, ['Cinematics']);
   assert.equal(s6.results[1].code, 'map');
   assert.deepEqual(s6.results[0].fails, ['group']);
   // eyardley the other way round
   assert.deepEqual(run({ user: 'eyardley', script: 'group' }).slice(4), [
-    'P:skip K:same H:same X:skip -> K H',
+    NOT_RUN + ' -> K H',
     'P:map K:stale H:same X:skip -> P K* H'
   ]);
 });
 
-test('rule 4: the IP range reads the current address at the next pass', () => {
+test('rule 4: a background refresh processes no drive map; nothing is mapped, marked stale, removed or replaced', () => {
+  for (const script of ['move', 'group']) for (const location of ['hq', 'branch']) for (const user of ['ana', 'eyardley']) {
+    for (const removeFlag of [false, true]) for (const targeting of [false, true]) {
+      const p = { script, location, user, removeFlag, targeting };
+      const n = targeting ? 5 : 2;
+      const s = at(p, n), was = at(p, n - 1);
+      assert.deepEqual(s.results.map((r) => [r.code, r.match]), [0, 1, 2, 3].map(() => ['notRun', null]));
+      assert.deepEqual(s.mapped, was.mapped);
+      assert.deepEqual(s.history, was.history);
+    }
+  }
+});
+
+test('rule 4: the IP range reads the current address at the next logon', () => {
   const s5 = at({ script: 'move' }, 5);
   assert.equal(s5.pc.ip, '10.20.0.57');
   assert.equal(s5.pc.site, 'branch');
-  assert.equal(s5.results[3].code, 'map');
+  assert.equal(s5.mapped['X:'], undefined, 'the refresh does not map X:');
+  assert.equal(at({ script: 'move' }, 6).results[3].code, 'map', 'the next logon does');
   assert.deepEqual(at({ script: 'move' }, 4).results[3].fails, ['ip'], 'at HQ only the IP term fails');
   // starting at Branch: X: at the logon, then the laptop goes to HQ
   assert.equal(at({ location: 'branch', script: 'move' }, 4).results[3].code, 'map');
@@ -144,8 +158,8 @@ test('rule 5: no match leaves the drive (stale) unless Remove is set and the ite
   assert.equal(r.mapped['P:'], undefined);
   assert.equal(r.history[0], false);
   // the same at Branch → HQ for X:
-  assert.equal(at({ location: 'branch', script: 'move' }, 5).results[3].code, 'stale');
-  assert.equal(at({ location: 'branch', script: 'move', removeFlag: true }, 5).results[3].code, 'remove');
+  assert.equal(at({ location: 'branch', script: 'move' }, 6).results[3].code, 'stale');
+  assert.equal(at({ location: 'branch', script: 'move', removeFlag: true }, 6).results[3].code, 'remove');
   // Remove without history: nothing recorded as applied → the drive is not this item's to remove
   const t = withItems([{ letter: 'P:', path: '\\\\x', target: [{ op: 'and', not: false, type: 'group', value: 'Nobody' }] }], { removeFlag: true });
   t.removeFlag = true;
@@ -153,7 +167,7 @@ test('rule 5: no match leaves the drive (stale) unless Remove is set and the ite
   const out = logic.pass(t);
   assert.equal(out[0].code, 'stale', 'no history: left, not removed');
   // a stale drive whose item matches again is this item's own again: no longer stale
-  const back = at({ location: 'branch', script: 'move' }, 5);
+  const back = at({ location: 'branch', script: 'move' }, 6);
   assert.equal(back.mapped['X:'].stale, true);
   back.pc.ip = '10.20.0.57';
   const again = logic.pass(back);
@@ -169,7 +183,7 @@ test('rule 5: the Remove option makes the action Replace; a matching item is "sa
   assert.equal(logic.actionOf(false), 'Update');
   assert.deepEqual(at({ removeFlag: true }, 0).items.map((i) => i.action), ['Replace', 'Replace', 'Replace', 'Replace']);
   assert.deepEqual(at({}, 0).items.map((i) => i.action), ['Update', 'Update', 'Update', 'Update']);
-  assert.equal(at({ removeFlag: true }, 5).results[0].code, 'same');
+  assert.equal(at({ removeFlag: true }, 6).results[2].code, 'same');
 });
 
 test('the logon walk: one item per step, the token taken at the first; later items not yet evaluated', () => {
@@ -188,17 +202,17 @@ test('presets give the numbers in SPEC.md', () => {
   assert.deepEqual(run(pr['quillmoor-as-is']), ['P:map K:map H:map X:map -> P K H X']);
   assert.deepEqual(run(pr.targeted), ['P:map -> P', 'K:skip -> P', 'H:map -> P H', 'X:skip -> P H']);
   assert.deepEqual(run(Object.assign({}, pr.targeted, { user: 'eyardley' })), ['P:skip -> ', 'K:map -> K', 'H:map -> K H', 'X:skip -> K H']);
-  assert.deepEqual(run(pr['branch-laptop']).slice(4), ['P:same K:skip H:same X:map -> P H X']);
-  assert.deepEqual(run(pr['group-change']).slice(4), ['P:same K:skip H:same X:skip -> P H', 'P:stale K:map H:same X:skip -> P* K H']);
-  assert.deepEqual(run(pr['remove-flag']).slice(4), ['P:same K:skip H:same X:skip -> P H', 'P:remove K:map H:same X:skip -> K H']);
-  assert.deepEqual(run({ location: 'branch', script: 'move' }).slice(3), ['X:map -> P H X', 'P:same K:skip H:same X:stale -> P H X*']);
+  assert.deepEqual(run(pr['branch-laptop']).slice(4), [NOT_RUN + ' -> P H', 'P:same K:skip H:same X:map -> P H X']);
+  assert.deepEqual(run(pr['group-change']).slice(4), [NOT_RUN + ' -> P H', 'P:stale K:map H:same X:skip -> P* K H']);
+  assert.deepEqual(run(pr['remove-flag']).slice(4), [NOT_RUN + ' -> P H', 'P:remove K:map H:same X:skip -> K H']);
+  assert.deepEqual(run({ location: 'branch', script: 'move' }).slice(3), ['X:map -> P H X', NOT_RUN + ' -> P H X', 'P:same K:skip H:same X:stale -> P H X*']);
 });
 
-test('step counts: logon 4 (1 without targeting) + 0/1/2; at most 6; sim.json and the page agree', () => {
+test('step counts: logon 4 (1 without targeting) + 0/2/2; at most 6; sim.json and the page agree', () => {
   const n = (over) => logic.steps(P(over));
-  assert.deepEqual(['none', 'move', 'group'].map((script) => n({ script })), [4, 5, 6]);
-  assert.deepEqual(['none', 'move', 'group'].map((script) => n({ script, targeting: false })), [1, 2, 3]);
-  assert.deepEqual(logic.presets.map((x) => logic.steps(x.params)), [1, 4, 5, 6, 6]);
+  assert.deepEqual(['none', 'move', 'group'].map((script) => n({ script })), [4, 6, 6]);
+  assert.deepEqual(['none', 'move', 'group'].map((script) => n({ script, targeting: false })), [1, 3, 3]);
+  assert.deepEqual(logic.presets.map((x) => logic.steps(x.params)), [1, 4, 6, 6, 6]);
   const fs = require('node:fs'), path_ = require('node:path');
   const sim = JSON.parse(fs.readFileSync(path_.join(__dirname, 'sim.json'), 'utf8'));
   assert.equal(sim.steps, logic.steps(logic.defaults));
@@ -210,7 +224,7 @@ test('step counts: logon 4 (1 without targeting) + 0/1/2; at most 6; sim.json an
 
 test('event times: logon 0, the change and refresh 100, the new logon the next day (1440)', () => {
   assert.deepEqual(logic.events(P({ script: 'group' })).map((e) => e.t), [0, 0, 0, 0, 100, 1440]);
-  assert.deepEqual(logic.events(P({ script: 'move', targeting: false })).map((e) => e.t), [0, 100]);
+  assert.deepEqual(logic.events(P({ script: 'move', targeting: false })).map((e) => e.t), [0, 100, 1440]);
 });
 
 test('log records each event', () => {

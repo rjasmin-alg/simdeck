@@ -20,9 +20,9 @@ tie-break and expected numbers: `SPEC.md`.
   removed ones dashed and struck for the step they go).
 - **Stepping (hybrid, the task's own numbers).** With targeting on, the logon is walked one item per step (the
   task's "one step: evaluate one item's targeting expression"; the K4 pointer chip is the user); without targeting
-  the logon is one step (nothing to evaluate). Every later event is one whole pass: "laptop to the other site +
-  refresh", "user to the other group + refresh", "log off and on". This gives exactly the task's step counts: 1, 4,
-  5, 6, 6.
+  the logon is one step (nothing to evaluate). Every later event is one step: "laptop to the other site +
+  refresh", "user to the other group + refresh", "log off and on". Step counts: 1, 4, 6, 6, 6 (`branch-laptop` had 5
+  until 2026-12-22, when X: was wrongly mapped at the refresh; it now comes with the logon that follows).
 - **One user at a time** (the task's `user` param): the stage shows the chosen user on their laptop; the
   `targeted` preset is ana (P:, H:), and its hint says eyardley gets K:, H: (switch the user).
 - **Added params** `script` (nothing · laptop to the other site · user to the other group) and `targeting` (off = the
@@ -55,8 +55,8 @@ tie-break and expected numbers: `SPEC.md`.
 1. **Params added**: `script`, `targeting` (see Decisions). `user` and `location` kept; `removeFlag` kept.
 2. **`targeted` preset shows ana only** (4 steps); eyardley's K:, H: is the same preset with the user switched.
 3. **Paths** `\\weft\home$\%USERNAME%` and `\\LOOM\builds` from the estate instead of "home" and `\\nas01\builds`.
-4. **The move and the next refresh are one step** (`branch-laptop`, `group-change`), so the counts stay at the task's 5
-   and 6; the caption says both.
+4. **The move and the next refresh are one step** (`branch-laptop`, `group-change`), and the new logon follows in both;
+   the caption says both.
 5. **The share is in K4's action column** (no separate "action" column; Update/Replace is on the GPO card, since the
    Remove option sets it for all four items).
 6. **No `docs/tasks/OPEN.md` entry**: the gate's scope rule refuses changes outside `sims/<id>/`; owner questions are
@@ -76,10 +76,14 @@ tie-break and expected numbers: `SPEC.md`.
   group membership from the user's authentication token" (rule 3); computer group targeting queries a DC instead.
   AskDS, "Using Group Policy Preferences to Map Drives Based on Group Membership" (2009): Drive Maps use the drive
   letter to decide whether a drive exists; Update only modifies it.
-- Rule 4, disputed: the ADMX "Configure Drive Maps preference extension policy processing" (its "Do not apply during
-  periodic background processing" option implies background processing by default; `win-gpo-slow-link` uses it) vs
-  Microsoft Learn archive, TechNet Wiki 12221 (Windows 7 era): Drive Maps "only during foreground processing, never
-  during background processing". The model follows the policy text.
+- Rule 4, settled on 2026-12-22 (it was an owner question): Microsoft Learn, "Understand the Effect of Fast Logon
+  Optimization and Fast Startup on Group Policy"
+  <https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/jj573586(v=ws.11)>:
+  Drive Maps requires synchronous processing and is not called during background processing. Policy CSP
+  ADMX_GroupPolicy <https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-grouppolicy>: in a
+  background refresh "Software Installation, Folder Redirection and Drive Maps preference extension won't be applied".
+  The TechNet Wiki page 12221 says the same. The "Do not apply during periodic background processing" option in the
+  Drive Maps policy exists all the same; it does not outweigh these two statements.
 - `sims/win-gpo-tattooing` (SPEC.md, NOTES.md): tattooing, Remove → Replace, removal needs this computer's history
   (KB 3060859); `sims/win-access-token` (groups fixed in the token at logon); `sims/win-gpo-processing` (90 min
   refresh plus an offset).
@@ -90,8 +94,6 @@ tie-break and expected numbers: `SPEC.md`.
 
 - Evaluation order: left to right with no AND-before-OR precedence (the docs say "with the preceding one" and
   collections for grouping; no explicit precedence statement found).
-- Drive maps are processed at a background refresh (rule 4's "X: at the next refresh"; also step 5 of
-  `group-change`): Microsoft sources disagree, see Sources. Owner question.
 - Two drive-map items for one letter: the later one wins (items are processed top to bottom, Learn 2025; with Update
   an existing mapping might not be changed, AskDS 2009).
 - The Croatian wording of the GPP UI strings ("Ukloni kad se više ne primjenjuje", "Mapiranja pogona") and the terms

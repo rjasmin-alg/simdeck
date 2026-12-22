@@ -31,7 +31,7 @@ at logon).
 
 1. **The GPO first.** Item-level targeting runs on the client, inside a GPO that applies (link, security filtering,
    WMI filter: `win-gpo-security-filtering`). A GPO that does not apply evaluates no item. Targeting does not
-   replace security filtering; it filters items within an applied GPO, at every processing pass. *(model test only:
+   replace security filtering; it filters items within an applied GPO, at every pass of the extension (rule 4). *(model test only:
    the scene's GPO always applies)*
 2. **An expression.** A targeting expression is a list of targeting items, each with AND or OR and optionally
    "is not". It is evaluated left to right: `A OR B AND C` is `(A OR B) AND C`; grouping needs a collection
@@ -40,14 +40,15 @@ at logon).
    Domain Controller; cc753566); "is not a server" is modelled as one flag.
 3. **Groups from the token.** A security-group targeting item checks the user's group membership as of the logon
    (the token: "determines group membership from the user's authentication token", AskDS 2011). Moving the user to
-   another group in the directory counts from the next logon; a refresh before that still sees the old groups.
-4. **IP range from the current address.** An IP range item checks the client's current address (bounds inclusive,
-   cc732310), at every pass: a laptop moved to Branch matches at the next refresh *(check)*. Whether the Drive Maps
-   extension runs at a background refresh at all is disputed by Microsoft's own sources: the ADMX setting "Configure
-   Drive Maps preference extension policy processing" has a "Do not apply during periodic background processing"
-   option (so by default it does apply; `win-gpo-slow-link` uses this), while an archived TechNet Wiki page
-   (12221, Windows 7 era) says Drive Maps is "called … only during foreground processing, never during background
-   processing". The model follows the policy text; an owner question.
+   another group in the directory counts from the next logon.
+4. **IP range from the current address, at the next logon.** An IP range item checks the client's current address
+   (bounds inclusive, cc732310) whenever the extension runs. The Drive Maps extension runs **only in foreground
+   processing, at the logon**: Microsoft's table of client-side extensions lists it with "Called during background
+   processing: No", and the policy reference says that in a background refresh "extensions requiring synchronous
+   processing such as Software Installation, Folder Redirection and Drive Maps preference extension won't be applied"
+   (`NOTES.md`, Sources). So a background refresh evaluates no item and touches no drive, and a laptop moved to
+   Branch gets X: at the next logon. It also needs a synchronous logon: with fast logon optimization the change can
+   take two logons (said in the explanation, not modelled).
 5. **No match: not applied, not undone.** An item whose target does not match is not applied. A drive it mapped
    earlier stays (a tattoo, `win-gpo-tattooing`) unless *Remove this item when it is no longer applied* is set and
    this computer recorded the item as applied: then the drive is removed.
@@ -59,17 +60,18 @@ at logon).
 - With targeting on, the **logon is walked one item per step** (cursor 1–4, the `t = 0` logon): the token is taken
   at step 1 and each step evaluates one item's expression and maps, skips, keeps or removes its drive.
 - Without targeting the logon is **one step** (nothing to evaluate: all four items apply).
-- Every later event is one step, a whole pass over the four items:
-  - `move`: the laptop moves to the other site (new IP), then the next refresh (`t = 100`).
+- Every later event is one step. A refresh processes no item (rule 4); the new logon is a whole pass over the four items:
+  - `move`: the laptop moves to the other site (new IP), then the next refresh (`t = 100`); then a step "log off and
+    on again" the next day (`t = 1440`; a pass with the new address).
   - `group`: the admin moves the user to the other group in the directory (`t = 30`), then the next refresh
-    (`t = 100`, token unchanged); then a step "log off and on again" the next day (`t = 1440`; new token, a pass).
+    (`t = 100`, token unchanged); then the same step "log off and on again" (`t = 1440`; new token, a pass).
 
 ## Outcome codes per item
 
 `map` (drive newly mapped, or mapped over another item's drive), `same` (already mapped by this item: kept with
 Update, deleted and mapped again with Replace), `skip` (no match, nothing to undo), `stale` (no match, the drive it
 mapped stays: tattoo), `remove` (no match, removed by the Remove option), `noGpo` (the GPO does not apply: not
-evaluated). Per item also the terms that failed (`fails`: group, ip, os).
+evaluated), `notRun` (a background refresh: the extension is not called, nothing evaluated, drives untouched). Per item also the terms that failed (`fails`: group, ip, os).
 
 ## Params
 
@@ -77,11 +79,11 @@ evaluated). Per item also the terms that failed (`fails`: group, ip, os).
 |---|---|---|---|
 | `user` | `ana` (Projects, LT07) · `eyardley` (Cinematics, LT12) | `ana` | task |
 | `location` | `hq` (10.10.20.57) · `branch` (10.20.0.57), where the laptop is at the logon | `hq` | task |
-| `script` | `none` (logon only) · `move` (to the other site + refresh) · `group` (to the other group + refresh + logon) | `group` | added: the presets need different events |
+| `script` | `none` (logon only) · `move` (to the other site + refresh + logon) · `group` (to the other group + refresh + logon) | `group` | added: the presets need different events |
 | `targeting` | toggle | on | added: off = the estate's GPO as it is |
 | `removeFlag` | toggle | off | task |
 
-Steps: logon 4 (1 without targeting) + 0 / 1 / 2 for `none` / `move` / `group`. Defaults: 6 = `sim.json` `steps`.
+Steps: logon 4 (1 without targeting) + 0 / 2 / 2 for `none` / `move` / `group`. Defaults: 6 = `sim.json` `steps`.
 
 ## Expected numbers (checked by a hand model, `NOTES.md` § Checks, then by the tests)
 
@@ -92,10 +94,10 @@ Drives after each step; `*` = stale (tattoo).
 | `quillmoor-as-is` | `targeting` off, `script: none` | 1 | P K H X all `map` | | | | | |
 | `targeted` | `script: none` | 4 | P `map` | K `skip` (group) | H `map` | X `skip` (ip) | | |
 | (eyardley) | `script: none`, `user: eyardley` | 4 | P `skip` | K `map` | H `map` | X `skip` | | |
-| `branch-laptop` | `script: move` | 5 | P | P | P H | P H | IP 10.20.0.57: P `same`, K `skip`, H `same`, X `map` → P H X | |
-| `group-change` | `script: group` | 6 | P | P | P H | P H | ana in Cinematics, token Projects: P `same`, K `skip` → P H | new token: P `stale`, K `map` → P* K H |
-| `remove-flag` | `script: group`, `removeFlag` | 6 | as above, action Replace | | | | P `same` (Replace) → P H | P `remove`, K `map` → K H |
-| (no preset) | `location: branch`, `script: move` | 5 | | | | X `map` → P H X | to HQ: X `stale` → P H X* | |
+| `branch-laptop` | `script: move` | 6 | P | P | P H | P H | IP 10.20.0.57, all `notRun` → P H | P `same`, K `skip`, H `same`, X `map` → P H X |
+| `group-change` | `script: group` | 6 | P | P | P H | P H | ana in Cinematics, token Projects, all `notRun` → P H | new token: P `stale`, K `map` → P* K H |
+| `remove-flag` | `script: group`, `removeFlag` | 6 | as above, action Replace | | | | all `notRun` → P H | P `remove`, K `map` → K H |
+| (no preset) | `location: branch`, `script: move` | 6 | | | | X `map` → P H X | to HQ, all `notRun` → P H X | X `stale` → P H X* |
 
 ## Tests (`sim.test.js`)
 
