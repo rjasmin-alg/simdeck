@@ -149,13 +149,13 @@ and 4 (`D1`, `E1`), Wednesday block 6 (`G1`). A file written on the target lands
 
 1. **An incremental stream carries only the blocks that differ between the parent and the child snapshot**; a full
    stream carries every block of one snapshot. From `@mon` straight to `@wed` it is the difference (3, 4, 6), not the
-   sum of the days. *(zfs-send(8) `-i`; btrfs-send(8) `-p`; (check).)*
+   sum of the days. *(zfs-send(8) `-i`; btrfs-send(8) `-p`.)*
 2. **Only read-only snapshots are sent**, and an incremental send needs its parent on the source too. *(btrfs-send(8):
-   the subvolume must be read-only; (check).)*
+   the subvolume must be read-only.) In ZFS a bookmark of the parent is enough on the source (zfs-send(8)).*
 3. **The receive needs the parent on the target**; otherwise it is refused and nothing changes, and only a full send
    works. **ZFS also refuses** if the target filesystem was written to after its newest snapshot, unless the receive is
    forced (`receive -F`), which first rolls the target back to that snapshot and loses the write. A full stream is
-   received as a new filesystem and needs no parent. *(zfs-receive(8) `-F`; (check).) Btrfs receives into read-only
+   received as a new filesystem and needs no parent. *(zfs-receive(8) `-F`.) Btrfs receives into read-only
    snapshots (btrfs-receive(8)); the "target modified" case is ZFS's.*
 4. **The receive applies the stream:** the new snapshot on the target is the parent's blocks there with the carried
    blocks on top, a whole filesystem. Restoring Wednesday reads `@wed` alone (8 blocks, 1 snapshot), no chain, unlike

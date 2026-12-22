@@ -188,7 +188,7 @@
       srCapKept: 'Na izvoru više nema {gone}, ali {parent} je na obje strane, pa slanje radi.',
       srCapNoParent: 'Primanje je odbijeno: odredište nema {parent}, a inkrementalni tok samo je razlika od nje. Odredište je ' +
         'ostalo kakvo je bilo.',
-      srCapResend: 'Bez zajedničke snimke radi samo potpuno slanje: cijela {snap}, svih osam blokova. Na odredištu je sada {snap2}.',
+      srCapResend: 'Bez zajedničke snimke radi samo potpuno slanje: cijela {snap}, svih osam blokova. Na odredištu je sada {snap2}. ZFS za to traži novo ime ili prisilno primanje (-F), koje prepisuje podatke odredišta.',
       srCapModified: 'Primanje je odbijeno: odredište je promijenjeno nakon svoje zadnje snimke, {parent} (tako radi ZFS). ' +
         'Prisilno primanje (-F) prvo bi ga vratilo na {parent2} i izgubilo taj upis.',
       srCapForced: 'Prisilno primanje (-F) vraća odredište na {parent}: upis u blok {i} ({c}) je izgubljen. Zatim se tok ' +
@@ -207,7 +207,8 @@
         '<p>Primanje tok <b>primjenjuje</b>: na odredištu nastaje cijela snimka istog imena. Za oporavak srijede dovoljna ' +
         'je <span translate="no">@wed</span>; lanac ne treba, za razliku od prirasnih kopija. Snimke dijele nepromijenjene ' +
         'blokove, pa brisanje starije ne kvari kasniju.</p>' +
-        '<p>Inkrementalni tok samo je razlika, pa roditelj mora postojati <b>na obje strane</b>; inače se primanje odbija ' +
+        '<p>Inkrementalni tok samo je razlika, pa roditelj mora postojati <b>na obje strane</b> (u ZFS-u je na ' +
+        'izvoru dovoljna i njegova oznaka, <em lang="en">bookmark</em>); inače se primanje odbija ' +
         'i radi samo potpuno slanje. Od više zajedničkih snimki uzima se najnovija. ZFS primanje odbija i kad je odredište ' +
         'promijenjeno nakon svoje zadnje snimke, osim prisilnog (<code translate="no">receive -F</code>), koje ga vraća ' +
         'na nju i taj upis gubi. Btrfs prima u snimke samo za čitanje. Roditelj se u ZFS-u zadaje s ' +
@@ -388,7 +389,7 @@
       srCapKept: '{gone} is gone from the source, but {parent} is on both sides, so the send works.',
       srCapNoParent: 'The receive is refused: the target has no {parent}, and an incremental stream is only the difference ' +
         'from it. The target stays as it was.',
-      srCapResend: 'With no common snapshot only a full send works: all of {snap}, eight blocks. The target now holds {snap2}.',
+      srCapResend: 'With no common snapshot only a full send works: all of {snap}, eight blocks. The target now holds {snap2}. For that ZFS needs a new name or a forced receive (-F), which overwrites the target\'s data.',
       srCapModified: 'The receive is refused: the target was changed after its newest snapshot, {parent} (this is how ZFS ' +
         'behaves). A forced receive (-F) would first roll it back to {parent2} and lose that write.',
       srCapForced: 'The forced receive (-F) rolls the target back to {parent}: the write to block {i} ({c}) is lost. Then the ' +
@@ -408,7 +409,8 @@
         '<p>The receive <b>applies</b> the stream: the target gets a whole snapshot of the same name. Restoring Wednesday ' +
         'needs only <span translate="no">@wed</span>; no chain, unlike incremental backups. Snapshots share their ' +
         'unchanged blocks, so deleting an older one does not break a later one.</p>' +
-        '<p>An incremental stream is only a difference, so the parent must exist <b>on both sides</b>; otherwise the ' +
+        '<p>An incremental stream is only a difference, so the parent must exist <b>on both sides</b> (in ZFS a ' +
+        'bookmark of it is enough on the source); otherwise the ' +
         'receive is refused and only a full send works. Of several common snapshots the newest is used. ZFS also refuses ' +
         'the receive when the target was changed after its newest snapshot, unless it is forced ' +
         '(<code translate="no">receive -F</code>), which rolls the target back to it and loses that write. Btrfs receives ' +

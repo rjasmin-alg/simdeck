@@ -51,7 +51,8 @@ view **K3: block grid** (`kit/blockgrid.js`, kit 0.6.0). Rules and expected numb
   se vrati, druga obrnuto"), figure `lanac-prirasnih-kopija.svg`; footnotes ch23-tar-snapshot and
   ch23-tar-snapshot-copy; Primjer 6.
 - GNU tar manual §5.2 "Using tar to Perform Incremental Dumps" (`--listed-incremental`, the working copy of the
-  snapshot file for repeated level-1 dumps), as quoted by UL ch23; not re-read online *(check)*.
+  snapshot file for repeated level-1 dumps), as quoted by UL ch23; checked 2026-12-22,
+  https://www.gnu.org/software/tar/manual/html_node/Incremental-Dumps.html.
 - "Differential" is not defined in UL: the standard definition (since the last full) is used; the wording
   „diferencijalna kopija" *(check with the author)*.
 
@@ -135,7 +136,8 @@ numbers: `SPEC.md`, "Send and receive". Presets `send-chain`, `missing-parent`, 
   explicitly (what an operator who did not know the target lost it would type), so the refusal is visible; its fourth
   step falls back to the newest common one, which is none, so the send is full.
 - **A full receive keeps the target's other snapshots** (a new filesystem beside them). In ZFS a full stream into an
-  existing dataset needs a new name or `-F`; the generic model does not show that *(check)*. In the presets a full
+  existing dataset needs a new name or `-F` (https://github.com/openzfs/zfs/blob/master/lib/libzfs/libzfs_sendrecv.c, "must
+  specify -F to overwrite it"); the model does not show that, the `missing-parent` caption says it. In the presets a full
   receive only lands on a target with no snapshots, so nothing depends on it.
 - **Target modified** is ZFS's case (the caption says so); Btrfs receives into read-only snapshots, said in the
   explanation. One generic model for both, as the task's coordinator note asks.
@@ -169,7 +171,10 @@ numbers: `SPEC.md`, "Send and receive". Presets `send-chain`, `missing-parent`, 
 - NLA `meta/toc.md` T22 („Btrfs — podvolumeni, snimke, `send`/`receive`…") and T23 („ZFS na Linuxu…"); no chapters
   yet, so every rule is *(check)*.
 - zfs-send(8) (`-i`, `-I`), zfs-receive(8) (`-F`: roll back to the most recent snapshot; refuses a target modified
-  since it), btrfs-send(8) (`-p`, read-only subvolumes), btrfs-receive(8): from memory, not re-read online *(check)*.
+  since it), btrfs-send(8) (`-p`, read-only subvolumes), btrfs-receive(8): checked 2026-12-22
+  (https://github.com/openzfs/zfs/blob/master/man/man8/zfs-send.8, zfs-receive.8;
+  https://github.com/kdave/btrfs-progs/tree/master/Documentation, btrfs-send.rst, btrfs-receive.rst). `zfs send -i` also
+  takes a bookmark, so the source may keep only that of the parent.
 - Related lab `~/projects/single-page-labs/zfs-btrfs-topology-lab.html` not used.
 
 ## Term pairs (missing from `kit/glossary.js`; written out in both tables)
