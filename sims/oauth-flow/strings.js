@@ -85,7 +85,7 @@
       viewA: 'aplikacija',
       viewI: 'davatelj',
       presetNormal: 'Uobičajena prijava',
-      presetNormalHint: '9 poruka; lozinka samo davatelju, žetoni mimo preglednika',
+      presetNormalHint: '9 koraka; lozinka samo davatelju, žetoni mimo preglednika',
       presetState: 'Lažni state',
       presetStateHint: 'state se ne slaže: aplikacija staje u 5. koraku',
       presetPkce: 'Ukraden kod, uz PKCE',
@@ -118,8 +118,8 @@
       capThiefReq: 'Treća strana šalje ukradeni kod davatelju, s client_id aplikacije, ali bez code_verifier.',
       capTokens: 'Davatelj označava kod iskorištenim i samo aplikaciji vraća {tAccess} (pristupni žeton) i {tId} (žeton identiteta). Iz žetona identiteta aplikacija zna da je korisnik {user}.',
       capTokensPkce: 'SHA-256 od code_verifier jednak je spremljenom code_challenge. ',
-      capThiefPkce: 'invalid_grant: kod je izdan uz code_challenge, a treća strana nema code_verifier. Kod ostaje neiskorišten.',
-      capThiefTokens: 'Bez PKCE davatelj ne razlikuje treću stranu od aplikacije (javni klijent nema tajnu): treća strana dobiva Anin pristupni žeton i žeton identiteta.',
+      capThiefPkce: 'invalid_grant: kod je izdan uz code_challenge, a treća strana nema code_verifier. Ovdje kod ostaje neiskorišten; neki ga davatelj nakon odbijenog pokušaja smije i poništiti.',
+      capThiefTokens: 'Bez PKCE davatelj ne razlikuje treću stranu od aplikacije (klijent ovdje nema tajnu): treća strana dobiva Anin pristupni žeton i žeton identiteta.',
       capAppUsed: 'invalid_grant: kod je već iskorišten. Davatelj opoziva žetone izdane za taj kod, ali treća strana ih je imala od 7. koraka.',
       capApi: 'Aplikacija zove API sa zaglavljem {auth}. API pita davatelja je li on izdao taj žeton; aplikaciji ne vjeruje na riječ.',
       capAlbums: 'API vraća Anine albume ({albums}). Preglednik nikad nije imao žeton, aplikacija nikad lozinku.',
@@ -133,14 +133,15 @@
         '(poslužitelj za autorizaciju), i API s albumima (<span translate="no">api.example</span>). Svi razgovaraju preko HTTPS-a.</p>' +
         '<p><b>Lozinku vidi samo davatelj.</b> Aplikacija preusmjerava preglednik k davatelju; Ana se prijavljuje ondje i daje ' +
         '<em lang="en">consent</em> (pristanak) za <em lang="en">scope</em> (opseg ovlasti) <span translate="no">openid albums</span>.</p>' +
-        '<p><b>Dva kanala.</b> Sve što ide kroz preglednik (<em lang="en">front channel</em>, prednji kanal, isprekidane strelice) ' +
-        'završava u adresnoj traci i povijesti: zato tim putem putuje samo kratkotrajni <em lang="en">authorization code</em> ' +
+        '<p><b>Dva kanala.</b> Isprekidane strelice idu kroz preglednik (<em lang="en">front channel</em>, prednji kanal). Sve što ' +
+        'preusmjeravanje pritom nosi u adresi vidi se u adresnoj traci i može ostati u povijesti: zato tim putem putuje samo kratkotrajni <em lang="en">authorization code</em> ' +
         '(autorizacijski kod) za jednokratnu upotrebu. Žetone aplikacija dobiva izravno od davatelja (<em lang="en">back channel</em>, ' +
         'stražnji kanal, pune strelice).</p>' +
         '<p><b>state</b> veže odgovor uz zahtjev: aplikacija odbija odgovor čiji se state ne slaže (zaštita od CSRF-a). ' +
         '<b>PKCE</b>: aplikacija prvo šalje <span translate="no">code_challenge</span> = BASE64URL(SHA-256(<span translate="no">code_verifier</span>)), ' +
-        'a tek uz kod i sam <span translate="no">code_verifier</span>; ukraden kod bez njega ne vrijedi. Fotoalbum je <em lang="en">public client</em> ' +
-        '(javni klijent): nema tajnu kojom bi se predstavio, pa bez PKCE davatelj ne razlikuje lopova od aplikacije. Za javne klijente poput Fotoalbuma PKCE je danas obavezan, a preporučuje se za sve. ' +
+        'a tek uz kod i sam <span translate="no">code_verifier</span>; ukraden kod bez njega ne vrijedi. Fotoalbum je ovdje klijent bez tajne, ' +
+        'pa ga bez PKCE davatelj ne razlikuje od lopova. Prava aplikacija s poslužiteljem uz kod šalje i svoju tajnu; ovdje je nema, da se vidi što čini sam PKCE. ' +
+        'Za klijente bez tajne (<em lang="en">public client</em>, javni klijent) PKCE je danas obavezan, a preporučuje se za sve. ' +
         '<b><em lang="en">redirect URI</em></b> (adresa za preusmjeravanje) mora se točno, znak po znak, slagati s registriranom; inače davatelj ne preusmjerava.</p>' +
         '<p><b><em lang="en">Access token</em></b> (pristupni žeton) aplikacija šalje API-ju kao <span translate="no">Authorization: Bearer …</span>; ' +
         'API vjeruje davatelju, ne aplikaciji. <b><em lang="en">ID token</em></b> (žeton identiteta) govori aplikaciji tko je korisnik: ' +
@@ -231,7 +232,7 @@
       viewA: 'app',
       viewI: 'provider',
       presetNormal: 'A normal log-in',
-      presetNormalHint: '9 messages; the password only to the provider, the tokens bypass the browser',
+      presetNormalHint: '9 steps; the password only to the provider, the tokens bypass the browser',
       presetState: 'Forged state',
       presetStateHint: 'state does not match: the app stops at step 5',
       presetPkce: 'Stolen code, with PKCE',
@@ -264,8 +265,8 @@
       capThiefReq: 'The third party presents the stolen code to the provider, with the app’s client_id but without code_verifier.',
       capTokens: 'The provider marks the code used and returns an {tAccess} and an {tId}, to the app only. From the ID token the app knows the user is {user}.',
       capTokensPkce: 'SHA-256 of code_verifier equals the stored code_challenge. ',
-      capThiefPkce: 'invalid_grant: the code was issued with a code_challenge, and the third party has no code_verifier. The code stays unused.',
-      capThiefTokens: 'Without PKCE the provider cannot tell the third party from the app (a public client has no secret): the third party gets Ana’s access token and ID token.',
+      capThiefPkce: 'invalid_grant: the code was issued with a code_challenge, and the third party has no code_verifier. Here the code stays unused; a provider may also discard it after a refused attempt.',
+      capThiefTokens: 'Without PKCE the provider cannot tell the third party from the app (the client has no secret here): the third party gets Ana’s access token and ID token.',
       capAppUsed: 'invalid_grant: the code is already used. The provider revokes the tokens issued for it, but the third party has had them since step 7.',
       capApi: 'The app calls the API with the header {auth}. The API asks the provider whether it issued that token; it does not take the app’s word.',
       capAlbums: 'The API returns Ana’s albums ({albums}). The browser never held a token, the app never the password.',
@@ -279,14 +280,14 @@
         '(<span translate="no">api.example</span>). All of them talk over HTTPS.</p>' +
         '<p><b>Only the provider sees the password.</b> The app redirects the browser to the provider; Ana logs in there and gives ' +
         'consent to the scope <span translate="no">openid albums</span>.</p>' +
-        '<p><b>Two channels.</b> Whatever goes through the browser (the front channel, dashed arrows) ends up in the address bar and ' +
-        'the history, so only the short-lived, single-use authorization code travels that way. The app gets the tokens straight from ' +
+        '<p><b>Two channels.</b> The dashed arrows go through the browser (the front channel). Whatever a redirect carries in the address ' +
+        'shows in the address bar and may stay in the history, so only the short-lived, single-use authorization code travels that way. The app gets the tokens straight from ' +
         'the provider (the back channel, solid arrows).</p>' +
         '<p><b>state</b> ties the answer to the request: the app rejects an answer whose state does not match (protection against CSRF). ' +
         '<b>PKCE</b>: the app first sends <span translate="no">code_challenge</span> = BASE64URL(SHA-256(<span translate="no">code_verifier</span>)), ' +
-        'and only with the code the <span translate="no">code_verifier</span> itself; a stolen code is useless without it. Fotoalbum is a public ' +
-        'client: it has no secret to prove who it is, so without PKCE the provider cannot tell a thief from the app. PKCE is now required for public clients like Fotoalbum ' +
-        'and recommended for all. The <b>redirect URI</b> must match the registered one exactly, character by character; otherwise the provider ' +
+        'and only with the code the <span translate="no">code_verifier</span> itself; a stolen code is useless without it. Fotoalbum is a client ' +
+        'without a secret here, so without PKCE the provider cannot tell a thief from the app. A real app with a server of its own also sends its secret with the code; ' +
+        'it has none here, to show what PKCE does alone. PKCE is now required for clients without a secret (public clients) and recommended for all. The <b>redirect URI</b> must match the registered one exactly, character by character; otherwise the provider ' +
         'does not redirect.</p>' +
         '<p>The app sends the <b>access token</b> to the API as <span translate="no">Authorization: Bearer …</span>; the API trusts the provider, ' +
         'not the app. The <b>ID token</b> tells the app who the user is: OAuth on its own grants access, OpenID Connect adds the log-in (identity).</p>' +

@@ -12,7 +12,7 @@ party ever holds the password, the code and the tokens. Task: `docs/tasks/w3/oau
 | Lane | Party | Host | Colour |
 |---|---|---|---|
 | B | the user's browser (user `ana`) | | c1, square |
-| A | the client application "Fotoalbum" (`client_id=fotoalbum`, a **public client**: no client secret) | `app.example` | c2 |
+| A | the client application "Fotoalbum" (`client_id=fotoalbum`, **no client secret**, see below) | `app.example` | c2 |
 | I | the identity provider / authorization server | `idp.example` | c6 |
 | R | the resource server (the album API) | `api.example` | c4 |
 | X | a third party, drawn only when an attack is chosen | `drugi.example` | c8 |
@@ -96,13 +96,13 @@ With `pkce` off, step 2 has no `code_challenge` and step 6 no `code_verifier`.
 | 1 | The user's password goes only to the IdP; the app never sees it. | RFC 6749 §1.2, §4.1 (resource owner authenticates with the authorization server) |
 | 2 | The authorization code travels through the browser (front channel); tokens travel only on the back channel between app and IdP, never through the browser. | RFC 6749 §4.1.2, §4.1.3–4.1.4 |
 | 3 | The `state` that comes back with the code must equal the one the app sent, else the app rejects the response and makes no token request (CSRF protection). | RFC 6749 §10.12 |
-| 4 | PKCE: `code_challenge = BASE64URL(SHA-256(ASCII(code_verifier)))` sent at step 2, the verifier at step 6; the IdP issues tokens only if they match, so an intercepted code alone is useless. A verifier with no challenge stored is refused (downgrade). | RFC 7636 §4.1–4.2, §4.6; RFC 9700 §2.1.1 *(check)* |
-| 5 | The IdP redirects only to a pre-registered `redirect_uri` that exactly matches the request; otherwise it informs the user and does not redirect. | RFC 6749 §3.1.2, §4.1.2.1; RFC 9700 §2.1 *(check)* |
+| 4 | PKCE: `code_challenge = BASE64URL(SHA-256(ASCII(code_verifier)))` sent at step 2, the verifier at step 6; the IdP issues tokens only if they match, so an intercepted code alone is useless. A verifier with no challenge stored is refused (downgrade). | RFC 7636 §4.1–4.2, §4.6; RFC 9700 §2.1.1 |
+| 5 | The IdP redirects only to a pre-registered `redirect_uri` that exactly matches the request; otherwise it informs the user and does not redirect. | RFC 6749 §3.1.2, §4.1.2.1; RFC 9700 §2.1 |
 | 6 | A code is single-use and short-lived (at most 10 minutes recommended; said in the caption, not modelled as a clock); a second use is refused and the tokens issued for it revoked (only that code's). | RFC 6749 §4.1.2 |
 | 7 | The access token is presented to the API as `Authorization: Bearer …`; the API accepts a token the IdP issued and has not revoked, for a scope that covers it (it asks the IdP, not the app). An ID token is not an access token: the API refuses it. The ID token tells the app who the user is (`iss`, `sub`, `aud`). | RFC 6750 §2.1; OpenID Connect Core 1.0 §2, §3.1 |
 
-PKCE is required for public clients and recommended for confidential ones (RFC 9700 §2.1.1 *(check)*). Fotoalbum is a public
-client (no secret), so without PKCE nothing at the token endpoint tells the thief from the app.
+PKCE is required for public clients and recommended for confidential ones (RFC 9700 §2.1.1). Fotoalbum is
+modelled without a secret, though an app with a server would have one (RFC 6749 §2.1), to show PKCE alone; so without PKCE nothing at the token endpoint tells the thief from the app.
 
 ## Params
 

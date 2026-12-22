@@ -47,7 +47,9 @@ are page panels beside it.
 - **Revocation on reuse** (RFC 6749 §4.1.2 SHOULD) is modelled: in `stolen-code-no-pkce` the app's request at step
   8 revokes the thief's tokens; chips and the table show them struck, and the caption says it came too late.
 - **A failed token request does not use up the code** (tie-break, *(check)*): needed for `stolen-code-pkce`
-  (the app's later request works). The RFCs leave it open; servers differ.
+  (the app's later request works). The RFCs leave it open; servers differ, and the caption says so.
+- **A client with a server but no secret.** By RFC 6749 §2.1 a web application is a confidential client; Fotoalbum has no
+  secret on purpose, to show what PKCE does alone. The explanation says it.
 - **API check** asks the IdP's token table (rule 7: the API trusts the IdP, not the app). An ID token presented as a
   bearer token is refused (`not-access`), a revoked one too; tested, not in a preset.
 - **No clock.** The code's lifetime (at most 10 minutes recommended, RFC 6749 §4.1.2) is said in the step 3 caption;
@@ -87,8 +89,8 @@ are page panels beside it.
 - RFC 7636 "Proof Key for Code Exchange": §4.1 (verifier 43–128 chars), §4.2 (S256), §4.6 (server verifies),
   Appendix B (the example values, reproduced exactly by the model and by node `crypto`).
 - RFC 9700 "Best Current Practice for OAuth 2.0 Security" (January 2025): §2.1 (exact redirect URI matching),
-  §2.1.1 (PKCE for all clients; PKCE downgrade: a `code_verifier` without a `code_challenge` must be refused). From
-  memory *(check section numbers)*.
+  §2.1.1 (PKCE for all clients; PKCE downgrade: a `code_verifier` without a `code_challenge` must be refused), §4.2.4 (the
+  URL with the code "may end up in the browser's history"). https://www.rfc-editor.org/rfc/rfc9700.txt.
 - OpenID Foundation, "OpenID Connect Core 1.0": §2 (ID token: `iss`, `sub`, `aud`, …), §3.1 (authorization code flow,
   `scope` with `openid`). From memory.
 - Course books: no chapter covers OAuth or OpenID Connect. URM ch14 Primjer 3 (redirect with `Location`) for the
@@ -99,7 +101,8 @@ are page panels beside it.
 
 ## Unchecked *(check)*
 
-- RFC 9700 section numbers (§2.1, §2.1.1) and the downgrade rule's exact wording.
+- Checked: RFC 9700 §2.1 "MUST utilize exact string matching", §2.1.1 "Public clients MUST use PKCE" and the downgrade rule
+  ("accepted only if a code_challenge parameter was present"), https://www.rfc-editor.org/rfc/rfc9700.txt.
 - That a failed PKCE redemption leaves the code usable (implementation-dependent; tie-break above).
 - Term pairs below marked *(check)*.
 

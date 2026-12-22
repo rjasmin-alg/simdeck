@@ -123,6 +123,14 @@
 [data-sim="oauth-flow"] .of-eye { display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; border: 0.14rem solid var(--ink); border-radius: 50%; vertical-align: middle; }
 [data-sim="oauth-flow"] .of-ico { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 [data-sim="oauth-flow"] .sd-seq-cause { font-size: var(--fs-sm); }
+
+/* a message row whose fields do not fit beside the chip has them under the arrow, between the arrow's two lifelines */
+[data-sim="oauth-flow"] .sd-seq-lane:has(.of-under) { height: 4.05rem; }
+[data-sim="oauth-flow"] .of-under .of-chip { padding: 0 0.1rem; }
+[data-sim="oauth-flow"] .of-under .of-chip + .of-chip { margin-left: 0.05rem; }
+[data-sim="oauth-flow"] .sd-seq-fields:has(> .of-under) { position: absolute; top: 2.35rem; }
+[data-sim="oauth-flow"] .sd-seq-label[data-side='r'] > .sd-seq-fields:has(> .of-under) { left: -0.4rem; }
+[data-sim="oauth-flow"] .sd-seq-label[data-side='l'] > .sd-seq-fields:has(> .of-under) { right: -0.4rem; }
 [data-sim="oauth-flow"] .of-seen { font-size: var(--fs-sm); line-height: 1.25; }
 
 /* legend swatches (the kit has line, dash and hl) */
@@ -249,11 +257,11 @@
     }));
   }
 
-  /** The token chips on an arrow (code, tokens, password); state and PKCE values are in the message box. */
+  /** The token chips under an arrow (code, tokens, password): beside the message they would lie on a lifeline; state and PKCE values are in the message box. */
   function fields(c, r) {
     var shown = r.carries.filter(function (x) { return ['password', 'code', 'access', 'id'].indexOf(x.item) >= 0; });
     if (!shown.length) return undefined;
-    return h('span', null, shown.map(function (x) { return chip(x.item, x.value, revokedIn(c.state, x.value)); }));
+    return h('span', { class: 'of-under' }, shown.map(function (x) { return chip(x.item, x.value, revokedIn(c.state, x.value)); }));
   }
 
   function renderChart(c) {
@@ -284,7 +292,7 @@
       timeWidth: '2.2rem',
       lanes: lanes,
       rows: rows,
-      eve: { title: t('eve' + view), width: '10rem' },
+      eve: { title: t('eve' + view), width: '9.6rem' },
       empty: t('chartEmpty'),
       earlier: function (n) { return t.n('earlier', n); }
     });
