@@ -118,6 +118,18 @@
     return m;
   }
 
+  /** The string key that explains an event: why the reader got E or S, and what a write did to the other copy. */
+  function whyKey(ev) {
+    if (ev.op === 'r') {
+      if (ev.outcome === 'hit') return 'whyReadHit';
+      return ev.changes.some(function (x) { return x.core === ev.core && x.to === 'E'; }) ? 'whyReadE' : 'whyReadS';
+    }
+    if (ev.outcome === 'upgrade') return 'whyWriteUpgrade';
+    // A write miss invalidates a copy only when another core had one.
+    if (ev.outcome === 'miss') return ev.changes.some(function (x) { return x.core !== ev.core; }) ? 'whyWriteMiss' : 'whyWriteAlone';
+    return ev.changes.length ? 'whyWriteE' : 'whyWriteM';
+  }
+
   /** The operations in the params, in order, up to the first empty slot. */
   function opsOf(p) {
     var out = [];
@@ -186,7 +198,7 @@
       counters: counters,
       caches: m.caches,
       hits: m.hits,
-      misses: m.misses + m.upgrades,
+      misses: m.misses,
       inval: m.inval,
       wb: m.wb,
       last: last,
@@ -229,6 +241,7 @@
     steps: 0,
     speedup: speedup,
     access: access,
+    whyKey: whyKey,
     emptyMachine: emptyMachine,
     opsOf: opsOf,
     pushOp: pushOp,

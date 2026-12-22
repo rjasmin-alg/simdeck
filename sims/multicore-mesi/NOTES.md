@@ -16,7 +16,7 @@ Adopted from `single-page-labs/homogeni-multicore-simulator.html` (task `docs/ta
   `initial(params)` like any explorer, and a reload, a link and the language switch (which reloads) keep the
   operations. At most 16 operations (one lecture demo); then Read/Write are `aria-disabled` and the stage says to
   undo or empty the caches. Undo (`U`) and "Empty the caches" were added; the original had only "Reset MESI".
-- **Keys:** `Q`/`W` core 0 read/write, `O`/`P` core 1 read/write, `U` undo; they switch to the MESI view if needed.
+- **Keys:** `Q`/`W` core 0 read/write, `O`/`P` core 1 read/write (the same in `mesi-coherence`), `U` undo; they switch to the MESI view if needed.
 - **False sharing uses the same MESI model** (`access` over `caches[core][line]`): core 0 writes `counter[0]`, core 1
   writes `counter[1]`, in turn, core 0 first. The original's timer animation became the slider **Number of writes**
   (0–16), so the lecturer sets the count and the state is reproducible.
@@ -28,6 +28,9 @@ Adopted from `single-page-labs/homogeni-multicore-simulator.html` (task `docs/ta
   on resize, like `amdahl`. The original's points at n = 1, 2, 4 … 64 are marked on a continuous curve (log x axis), with
   the 1/(1 − p) ceiling dashed and the current n as a highlighted dot. No third-party code remains, so no `credits`.
 
+- **State colours and patterns are `mesi-coherence`'s:** M `--c2` solid, E `--c3` dotted, S `--c1` striped, I hollow and
+  dashed, the letter on a disk. The two pages teach the same four states.
+
 ## Deviations from the original (and why)
 
 - **RAM value corrected.** The original incremented "RAM: X" on every write, while its own state text said
@@ -35,8 +38,8 @@ Adopted from `single-page-labs/homogeni-multicore-simulator.html` (task `docs/ta
   box says "stale" while a copy is M.
 - **Invalidation count corrected.** The original counted a read that turns the other core's M into S as an
   invalidation; that is a downgrade with a write-back. Only copies that become I are counted.
-- **Write to S is an upgrade** (bus invalidate, no data fetch), shown as such in the log; the "Misses" counter includes
-  it. A write to E is a hit with no bus traffic (E→M), as in the original.
+- **Write to S is an upgrade** (bus invalidate, no data fetch), shown as such in the log; it has
+  its own counter, apart from the misses. A write to E is a hit with no bus traffic (E→M), as in the original.
 - **"Relative speed" bar replaced.** The original showed made-up figures ("~95 %", `100 − inval/ops·90`). Now the bar is
   the share of writes served by the own cache without the bus, which the model counts (0 % without padding, 75 % with
   padding at 8 writes).
@@ -54,8 +57,10 @@ Adopted from `single-page-labs/homogeni-multicore-simulator.html` (task `docs/ta
 - Amdahl, G. M. (1967), "Validity of the single processor approach to achieving large scale computing capabilities".
 - MESI (Illinois protocol): Papamarcos & Patel (1984), "A low-overhead coherence solution for multiprocessors with
   private cache memories"; Hennessy & Patterson, *Computer Architecture: A Quantitative Approach*, ch. 5.
-- *(check)* Whether LV13 teaches a read of an M line as write-back to RAM (as here) or as a direct cache-to-cache
-  transfer; both end in S S. The original wrote back.
+- A read of an M line writes back to RAM here, as in the original. In the Illinois paper
+  (https://www.csl.cornell.edu/courses/ece5750/papamarcos.isca84.pdf) the holder puts the block on the bus and "the block is
+  written back to main memory concurrently"; both end in S S, and the explanation says so. *(check)* Which of the two LV13
+  teaches.
 - *(check)* 64-byte lines and 4-byte integers are the original's assumptions (common, not universal).
 
 ## Term pairs (missing from kit/glossary.js; written out in strings.js)
@@ -65,7 +70,8 @@ Adopted from `single-page-labs/homogeni-multicore-simulator.html` (task `docs/ta
 | speedup | ubrzanje |
 | cache coherence | koherencija predmemorija |
 | cache line | linija predmemorije |
-| invalidation | invalidacija |
+| invalidation | poništavanje (as in `mesi-coherence`) |
+| upgrade (S → M) | nadogradnja *(check)* |
 | false sharing | lažno dijeljenje |
 | padding | dopuna |
 | Modified / Exclusive / Shared / Invalid (MESI states) | izmijenjena / isključiva / dijeljena / nevaljana |

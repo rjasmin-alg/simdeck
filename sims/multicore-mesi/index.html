@@ -35,17 +35,33 @@
 [data-sim="multicore-mesi"] .sd-presets { grid-template-columns: 1fr 1fr; }
 [data-sim="multicore-mesi"] .sd-preset { line-height: 1.15; }
 
-/* MESI states: a colour, and the letter written out; I is dashed and hollow, so it differs in grayscale too. */
+/* MESI states: the colours and patterns of mesi-coherence (M solid, E dotted, S striped, I hollow and dashed), with the
+   letter on a disk, so they differ in grayscale too. */
 [data-sim="multicore-mesi"] [data-st="M"] { --sw: var(--c2); }
-[data-sim="multicore-mesi"] [data-st="E"] { --sw: var(--c1); }
-[data-sim="multicore-mesi"] [data-st="S"] { --sw: var(--c3); }
-[data-sim="multicore-mesi"] [data-st="I"] { --sw: var(--c8); }
-[data-sim="multicore-mesi"] .mc-tag {
-  display: inline-grid; place-items: center; min-width: 1.9em; padding: 0 0.3em;
-  border: var(--line-w) solid var(--sw); border-radius: var(--radius-sm);
-  background: var(--sw); color: var(--on-series); font-weight: 700; font-family: var(--mono);
+[data-sim="multicore-mesi"] [data-st="E"] { --sw: var(--c3); }
+[data-sim="multicore-mesi"] [data-st="S"] { --sw: var(--c1); }
+[data-sim="multicore-mesi"] [data-st="I"] { --sw: var(--line); }
+[data-sim="multicore-mesi"] .mc-pat[data-st="M"] { background: var(--sw); }
+[data-sim="multicore-mesi"] .mc-pat[data-st="E"] {
+  background-color: var(--bg);
+  background-image: radial-gradient(circle, var(--sw) 0 32%, transparent 36%);
+  background-size: 0.5rem 0.5rem;
 }
-[data-sim="multicore-mesi"] .mc-tag[data-st="I"] { background: transparent; color: var(--ink); border-style: dashed; }
+[data-sim="multicore-mesi"] .mc-pat[data-st="S"] {
+  background-color: var(--bg);
+  background-image: repeating-linear-gradient(45deg, var(--sw) 0 0.16rem, transparent 0.16rem 0.36rem);
+}
+[data-sim="multicore-mesi"] .mc-pat[data-st="I"] { background: var(--bg); border-style: dashed; }
+[data-sim="multicore-mesi"] .sd-swatch.mc-pat { border-color: var(--ink); font-size: 1.1rem; }
+[data-sim="multicore-mesi"] .mc-tag {
+  display: inline-grid; place-items: center; min-width: 1.9em; padding: 0.12em 0.3em;
+  border: var(--line-w) solid var(--sw); border-radius: var(--radius-sm);
+  font-weight: 700; font-family: var(--mono);
+}
+[data-sim="multicore-mesi"] .mc-tag span {
+  display: grid; place-items: center; width: 1.25em; height: 1.25em; border-radius: 50%;
+  background: var(--bg); color: var(--ink); line-height: 1;
+}
 
 [data-sim="multicore-mesi"] .mc { height: 100%; padding: 2.4cqh 2cqw; font-size: 1.1rem; display: grid; gap: 2cqh; min-height: 0; }
 [data-sim="multicore-mesi"] .mc-h { font-size: var(--fs-md); font-weight: 700; }
@@ -108,7 +124,7 @@
 [data-sim="multicore-mesi"] .mc-log li { font-size: var(--fs-md); line-height: 1.25; }
 [data-sim="multicore-mesi"] .mc-log li.mc-last { font-weight: 700; }
 [data-sim="multicore-mesi"] .mc-chg { font-family: var(--mono); font-size: var(--fs-sm); color: var(--muted); }
-[data-sim="multicore-mesi"] .mc-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+[data-sim="multicore-mesi"] .mc-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.6rem; }
 [data-sim="multicore-mesi"] .mc-stat { padding: 0.3rem 0.5rem; border: var(--line-w) solid var(--line); border-radius: var(--radius-sm); text-align: center; background: var(--panel); }
 [data-sim="multicore-mesi"] .mc-stat b { display: block; font-family: var(--mono); font-size: 1.6rem; color: var(--accent); }
 [data-sim="multicore-mesi"] .mc-stat span { font-size: var(--fs-sm); color: var(--muted); }
@@ -158,6 +174,7 @@
   [data-sim="multicore-mesi"] .mc-cells { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   [data-sim="multicore-mesi"] .mc-log { flex: none; }
   [data-sim="multicore-mesi"] .mc-fs-side { grid-template-columns: minmax(0, 1fr); }
+  [data-sim="multicore-mesi"] .mc-fs-side .mc-stat { padding-inline: 0.1rem; }
 }
 </style>
 </head>
@@ -214,7 +231,7 @@
   }
   function keepFocus(e) { e.preventDefault(); }
   function data(x) { return h('span', { translate: 'no' }, x); }
-  function tag(st) { return h('span', { class: 'mc-tag', dataset: { st: st }, translate: 'no' }, st); }
+  function tag(st) { return h('span', { class: 'mc-tag mc-pat', dataset: { st: st }, translate: 'no' }, h('span', null, st)); }
 
   var labels = {
     'amdahl-80': 'presetAmdahl80', 'amdahl-95': 'presetAmdahl95', 'mesi-empty': 'presetMesiEmpty', 'mesi-share': 'presetMesiShare',
@@ -323,14 +340,7 @@
     return ev.changes.map(function (x) { return t('evChange', { c: x.core, from: x.from, to: x.to }); }).join(' · ');
   }
   function eventWhy(ev) {
-    if (ev.op === 'r') {
-      if (ev.outcome === 'hit') return t('whyReadHit');
-      var mine = ev.changes.filter(function (x) { return x.core === ev.core; })[0];
-      return t(mine && mine.to === 'E' ? 'whyReadE' : 'whyReadS');
-    }
-    if (ev.outcome === 'upgrade') return t('whyWriteUpgrade');
-    if (ev.outcome === 'miss') return t('whyWriteMiss');
-    return t(ev.changes.length ? 'whyWriteE' : 'whyWriteM');
+    return t(L.whyKey(ev));
   }
   function opButton(label, key, op, full) {
     return h('button', { type: 'button', class: 'sd-btn', 'aria-keyshortcuts': key, 'aria-disabled': full ? 'true' : 'false',
@@ -367,7 +377,7 @@
       h('div', { class: 'mc-col' },
         h('div', { class: 'mc-h' }, t('logTitle')),
         h('ol', { class: 'mc-log' }, log),
-        h('div', { class: 'mc-stats' }, stat(t('statHits'), m.hits), stat(t('statMisses'), m.misses + m.upgrades), stat(t('statInval'), m.inval), stat(t('statWb'), m.wb)),
+        h('div', { class: 'mc-stats' }, stat(t('statHits'), m.hits), stat(t('statMisses'), m.misses), stat(t('statUpgrades'), m.upgrades), stat(t('statInval'), m.inval), stat(t('statWb'), m.wb)),
         h('div', { class: 'mc-note', dataset: m.full ? { warn: '' } : {} }, m.full ? t('full', { max: L.MAX_OPS }) : t('opsCount', { n: m.ops, max: L.MAX_OPS })),
         h('div', { class: 'mc-btns' },
           btn(t('undo'), undo, !m.ops),
@@ -416,10 +426,10 @@
     params: params,
     presets: L.presets.map(function (x) { return { id: x.id, label: t(labels[x.id]), hint: t(labels[x.id] + 'Hint'), params: x.params }; }),
     legend: [
-      { c: 2, label: t('legendM') },
-      { c: 1, label: t('legendE') },
-      { c: 3, label: t('legendS') },
-      { c: 8, shape: 'hollow', label: t('legendI') }
+      { shape: 'mc-st-M', label: t('legendM') },
+      { shape: 'mc-st-E', label: t('legendE') },
+      { shape: 'mc-st-S', label: t('legendS') },
+      { shape: 'mc-st-I', label: t('legendI') }
     ],
     keys: [
       { key: 'q', label: t('keyR0'), run: function () { doOp('r0'); } },
@@ -454,6 +464,12 @@
       var a = st.amdahl;
       return t.parts('captionAmdahl', { n: b(String(a.n)), s: b(times(a.speedup)), e: pct(a.efficiency), serial: pct(a.serial), max: b(times(a.ceiling, 1)) });
     }
+  });
+
+  // The kit draws a plain swatch per legend item; give the four states their pattern.
+  document.querySelectorAll('[data-sd-legend] .sd-swatch[data-shape^="mc-st-"]').forEach(function (sw) {
+    sw.classList.add('mc-pat');
+    sw.dataset.st = sw.dataset.shape.slice(-1);
   });
 
   // The chart is drawn in pixels (text at 1:1), so it is redrawn when the stage changes size.

@@ -84,7 +84,8 @@
       opsCount: 'Operacije: {n} od {max}',
       statHits: 'Pogoci',
       statMisses: 'Promašaji',
-      statInval: 'Invalidacije',
+      statUpgrades: 'Nadogradnje S→M',
+      statInval: 'Poništavanja',
       statWb: 'Pisanja natrag',
       undo: 'Poništi zadnju',
       clear: 'Isprazni predmemorije',
@@ -102,6 +103,7 @@
       whyWriteM: 'Kopija je već izmijenjena: upis ostaje u predmemoriji, a RAM ostaje zastario.',
       whyWriteE: 'Isključiva kopija postaje izmijenjena (E→M) bez ikakvog prometa na sabirnici.',
       whyWriteUpgrade: 'Prije upisa kopija u drugoj jezgri postaje nevaljana (I).',
+      whyWriteAlone: 'Druga jezgra nema kopiju; ova jezgra sada ima jedinu, izmijenjenu kopiju (M).',
       whyWriteMiss: 'Kopija u drugoj jezgri postaje nevaljana; ova jezgra sada ima jedinu, izmijenjenu kopiju (M).',
       captionMesiEmpty: 'Obje predmemorije su prazne: kopije su nevaljane (I), a X = 0 je samo u RAM-u. Klikni Čitaj ili Piši na jezgri.',
       // false sharing
@@ -118,12 +120,12 @@
       fsLastMiss: 'promašaj preko sabirnice.',
       fsWrites: 'Upisi',
       fsMisses: 'Promašaji',
-      fsInval: 'Invalidacije',
+      fsInval: 'Poništavanja',
       fsHits: 'Upisi bez sabirnice: {v}',
       fsHitsNone: 'Upisi bez sabirnice: još nema upisa',
       captionFsNone: 'Dvije dretve na dvije jezgre povećavaju svaka svoj brojač. Pomakni Broj upisa.',
-      captionFsShared: 'Upisi: {k}, promašaji: {m}, invalidacije: {i}. Dretve ne dijele podatke, ali dijele liniju, pa svaki upis poništava kopiju druge jezgre.',
-      captionFsPadded: 'Upisi: {k}, promašaji: {m}, invalidacije: {i}. Svaki brojač ima svoju liniju: nakon prvog promašaja svaka jezgra piše u svoju kopiju (M) bez sabirnice.',
+      captionFsShared: 'Upisi: {k}, promašaji: {m}, poništavanja: {i}. Dretve ne dijele podatke, ali dijele liniju, pa svaki upis nakon prvoga poništava kopiju druge jezgre.',
+      captionFsPadded: 'Upisi: {k}, promašaji: {m}, poništavanja: {i}. Svaki brojač ima svoju liniju: nakon prvog promašaja svaka jezgra piše u svoju kopiju (M) bez sabirnice.',
       explain:
         '<h3>Amdahlov zakon</h3>' +
         '<p>Ako se udio <i>p</i> programa može izvoditi paralelno na <i>n</i> jezgri, a ostatak ostaje serijski, ' +
@@ -131,13 +133,13 @@
         'ostaje granica <code>1 / (1 − p)</code>: s 20 % serijskog koda najviše 5×, s 5 % najviše 20×. Efikasnost <i>S / n</i> pada sa svakom ' +
         'novom jezgrom.</p>' +
         '<h3>Koherencija predmemorija: MESI</h3>' +
-        '<p>Svaka jezgra ima svoju priručnu memoriju, [[cache]]. Kad dvije jezgre drže kopiju iste linije, upis jedne mora poništiti kopiju druge, inače bi druga ' +
+        '<p>Svaka jezgra ima svoju [[cache]]. Kad dvije jezgre drže kopiju iste linije, upis jedne mora poništiti kopiju druge, inače bi druga ' +
         'čitala staru vrijednost. To je <em lang="en">cache coherence</em> (koherencija predmemorija). Protokol MESI daje svakoj kopiji ' +
         'jedno od četiri stanja: <em lang="en">Modified</em> (izmijenjena, RAM je zastario), <em lang="en">Exclusive</em> (jedina kopija, ' +
         'jednaka RAM-u), <em lang="en">Shared</em> (kopiju ima više jezgri) i <em lang="en">Invalid</em> (nema valjane kopije).</p>' +
         '<p>Čitanje s kopijom u bilo kojem stanju osim I je [[hit]]. Promašaj dohvaća liniju preko sabirnice, [[bus]]: ako je druga jezgra drži kao M, ' +
-        'najprije je piše natrag u RAM, [[write-back]], i obje završe u S. Upis u E prelazi u M bez sabirnice; upis u S ili I poništava sve ' +
-        'druge kopije (<em lang="en">invalidation</em>, invalidacija). RAM se ne mijenja dok izmijenjena kopija ne bude zapisana natrag.</p>' +
+        'najprije je piše natrag u RAM, [[write-back]], i obje završe u S (u stvarnim protokolima podatak često ide izravno drugoj jezgri, a RAM se ažurira usput). Upis u E prelazi u M bez sabirnice; upis u S ili I poništava sve ' +
+        'druge kopije (<em lang="en">invalidation</em>, poništavanje). RAM se ne mijenja dok izmijenjena kopija ne bude zapisana natrag.</p>' +
         '<h3>Lažno dijeljenje</h3>' +
         '<p>Koherencija radi s cijelim linijama (ovdje 64 B), ne s pojedinim varijablama. Dvije dretve koje pišu svaka svoj brojač ' +
         'ne dijele podatke, ali ako su brojači u istoj liniji, svaki upis poništava kopiju druge jezgre i linija skače između jezgri: ' +
@@ -220,6 +222,7 @@
       opsCount: 'Operations: {n} of {max}',
       statHits: 'Hits',
       statMisses: 'Misses',
+      statUpgrades: 'Upgrades S→M',
       statInval: 'Invalidations',
       statWb: 'Write-backs',
       undo: 'Undo last',
@@ -238,6 +241,7 @@
       whyWriteM: 'The copy is already modified: the write stays in the cache and RAM stays stale.',
       whyWriteE: 'The exclusive copy becomes modified (E→M) with no bus traffic at all.',
       whyWriteUpgrade: 'Before the write, the copy in the other core becomes invalid (I).',
+      whyWriteAlone: 'The other core has no copy; this core now has the only, modified copy (M).',
       whyWriteMiss: 'The copy in the other core becomes invalid; this core now has the only, modified copy (M).',
       captionMesiEmpty: 'Both caches are empty: the copies are invalid (I), and X = 0 is only in RAM. Click Read or Write on a core.',
       // false sharing
@@ -258,7 +262,7 @@
       fsHits: 'Writes without the bus: {v}',
       fsHitsNone: 'Writes without the bus: no writes yet',
       captionFsNone: 'Two threads on two cores each increment their own counter. Move Number of writes.',
-      captionFsShared: 'Writes: {k}, misses: {m}, invalidations: {i}. The threads share no data, but they share a line, so every write invalidates the other core\'s copy.',
+      captionFsShared: 'Writes: {k}, misses: {m}, invalidations: {i}. The threads share no data, but they share a line, so every write after the first invalidates the other core\'s copy.',
       captionFsPadded: 'Writes: {k}, misses: {m}, invalidations: {i}. Each counter has its own line: after its first miss, each core writes to its own copy (M) without the bus.',
       explain:
         '<h3>Amdahl\'s law</h3>' +
@@ -271,7 +275,7 @@
         'states: <em>Modified</em> (RAM is stale), <em>Exclusive</em> (the only copy, same as RAM), <em>Shared</em> (several cores ' +
         'have a copy) and <em>Invalid</em> (no valid copy).</p>' +
         '<p>A read with a copy in any state but I is a [[hit]]. A miss fetches the line over the [[bus]]: if the other core holds it as M, ' +
-        'that core first writes it back to RAM, a [[write-back]], and both end in S. A write to E becomes M without the bus; a write to S ' +
+        'that core first writes it back to RAM, a [[write-back]], and both end in S (in real protocols the data often goes straight to the other core and RAM is updated on the way). A write to E becomes M without the bus; a write to S ' +
         'or I invalidates every other copy (<em>invalidation</em>). RAM does not change until a modified copy is written back.</p>' +
         '<h3>False sharing</h3>' +
         '<p>Coherence works on whole lines (64 B here), not on single variables. Two threads that each write their own counter ' +

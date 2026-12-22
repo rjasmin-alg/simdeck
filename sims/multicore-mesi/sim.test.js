@@ -103,6 +103,29 @@ test('write to S: upgrade, the other copy S → I, one invalidation, no write-ba
   assert.equal(m.caches[1][0].v, null);
 });
 
+test('the caption speaks of another copy only when another core had one', () => {
+  const why = (list) => logic.whyKey(mesi(list).events.at(-1));
+  assert.equal(why(['w0']), 'whyWriteAlone');
+  assert.equal(why(['w1']), 'whyWriteAlone');
+  assert.equal(why(['w0', 'w1']), 'whyWriteMiss');
+  assert.equal(why(['r0', 'w1']), 'whyWriteMiss');
+  assert.equal(why(['r0', 'r1', 'w0']), 'whyWriteUpgrade');
+  assert.equal(why(['r0', 'w0']), 'whyWriteE');
+  assert.equal(why(['w0', 'w0']), 'whyWriteM');
+  assert.equal(why(['r0']), 'whyReadE');
+  assert.equal(why(['r0', 'r1']), 'whyReadS');
+  assert.equal(why(['w0', 'r1']), 'whyReadS');
+  assert.equal(why(['r0', 'r0']), 'whyReadHit');
+});
+
+test('the stage counts an upgrade apart from the misses', () => {
+  const m = preset('mesi-invalidate').mesi;
+  assert.deepEqual([m.hits, m.misses, m.upgrades, m.inval], [0, 2, 1, 1]);
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  assert.match(html, /stat\(t\('statMisses'\), m\.misses\)/);
+  assert.match(html, /stat\(t\('statUpgrades'\), m\.upgrades\)/);
+});
+
 test('write when the other core has M: it writes back and is invalidated; the new value follows the latest', () => {
   const m = mesi(['w0', 'w0', 'w1']);
   assert.equal(states(m), 'IM');
