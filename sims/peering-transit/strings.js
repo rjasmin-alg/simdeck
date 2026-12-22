@@ -36,14 +36,14 @@
       'preset_peering-down': 'Peering u prekidu',
       'hint_transit-only': 'L1 ↔ L2 ide preko T1 i T2; četiri mreže plaćaju tranzit.',
       'hint_ixp-peering': 'R1 i R2 se izravno povezuju; više ne plaćaju tranzit za taj promet.',
-      'hint_no-free-transit': 'Promet prema T2: R2 ne najavljuje R1 puteve svog pružatelja. Uključi curenje puteva i vidi tko plaća.',
+      'hint_no-free-transit': 'Promet prema T2: R2 ne najavljuje R1 puteve svog davatelja. Uključi curenje puteva i vidi tko plaća.',
       'hint_peering-down': 'Priključak na IXP padne: promet se vraća na tranzit, troškovi također.',
 
       // legend
       legAs: 'AS (mreža)',
-      legPay: 'korisnik → pružatelj: plaća tranzit',
+      legPay: 'korisnik → davatelj: plaća tranzit',
       legPeer: 'peering, besplatan',
-      legIxp: 'IXP, zajednički komutator',
+      legIxp: 'IXP, zajednički preklopnik',
       legPath: 'put prometa',
       legChanged: '◆ promijenjen promet ili plaćanje',
 
@@ -72,7 +72,7 @@
       hRib: 'R1: putevi prema {d}',
       rel_customer: 'od korisnika',
       rel_peer: 'od peera',
-      rel_provider: 'od pružatelja',
+      rel_provider: 'od davatelja',
       byOnly: 'jedini put',
       byLp: 'odlučila lokalna prednost',
       byLen: 'odlučila duljina puta',
@@ -81,7 +81,7 @@
       why_own: 'vlastiti prefiks: najavljuje se svima',
       why_customer: 'naučen od korisnika: najavljuje se svima',
       why_toCustomer: 'najavljuje se korisniku',
-      why_blocked: 'naučen od pružatelja ili peera: samo korisnicima',
+      why_blocked: 'naučen od davatelja ili peera: samo korisnicima',
       why_leak: 'curenje puteva: najavljen protivno pravilu izvoza',
       why_none: 'nema puta',
       leakMark: '⚠ curenje',
@@ -96,11 +96,11 @@
       causeIxpDown: 'Priključak na IXP je u prekidu: peering R1–R2 je pao.',
       causeIxpDownNoSession: 'Priključak na IXP je u prekidu; R1 i R2 ionako nemaju peering.',
       causeIxpOnPortDown: 'R1 i R2 dogovorili su peering, ali priključak na IXP je u prekidu: sesije nema.',
-      causeLeakNoSession: 'R2 bi peeru R1 najavio i puteve svog pružatelja, ali među njima nema sesije: nema se što najaviti.',
+      causeLeakNoSession: 'R2 bi peeru R1 najavio i puteve svog davatelja, ali među njima nema sesije: nema se što najaviti.',
       causeLinkDown: 'Veza {l} je u prekidu.',
       causeLinkUp: 'Veza {l} opet radi.',
       causeDest: 'L1 sada razmjenjuje promet s {d}.',
-      causeLeakOn: 'R2 sada najavljuje peeru R1 i puteve naučene od svog pružatelja T2.',
+      causeLeakOn: 'R2 sada najavljuje peeru R1 i puteve naučene od svog davatelja T2.',
       causeLeakOff: 'R2 opet poštuje pravilo izvoza.',
       causeMbps: 'Promet je sada {v} Mbit/s u svakom smjeru.',
       causePrice: 'Tranzit sada stoji {v}.',
@@ -117,27 +117,27 @@
       capBillsSame: 'Nitko ne plaća ni više ni manje.',
       whyLp: 'R1 ima više puteva prema {d} i bira put {r}: lokalna prednost {lp} je veća od {lp2} ({r2}).',
       whyLpLonger: 'R1 bira put {r} prema {d} iako je dulji: lokalna prednost {lp} veća je od {lp2} ({r2}) i odlučuje prije duljine.',
-      whyExport: 'R2 je puteve prema {d} naučio od svog pružatelja T2 pa ih najavljuje samo korisniku L2, ne i peeru R1. R1 zato ide preko T1 i plaća.',
-      whyLeak: 'Zbog curenja R1 bira put preko peera R2 (peer je ispred pružatelja), pa promet prema {d} ide kroz R2, koji za njega plaća T2 {v}.',
+      whyExport: 'R2 je puteve prema {d} naučio od svog davatelja T2 pa ih najavljuje samo korisniku L2, ne i peeru R1. R1 zato ide preko T1 i plaća.',
+      whyLeak: 'Zbog curenja R1 bira put preko peera R2 (peer je ispred davatelja), pa promet prema {d} ide kroz R2, koji za njega plaća T2 {v}.',
       whySplit: 'T1 i T2 ne kupuju tranzit: bez peeringa između njih nijedan nema put do korisnika drugoga i Internet se raspada na dva dijela.',
 
       explain: '<p>Internet je mreža neovisnih mreža, <i>autonomous systems</i> (autonomni sustavi, AS). Između dva AS-a ' +
         'vrijedi jedan od dva poslovna odnosa:</p>' +
-        '<ul><li><i>transit</i> (tranzit): <i>customer</i> (korisnik) plaća svom <i>provider</i>-u (pružatelju usluge) i ' +
-        'zauzvrat dobiva dostupnost cijelog Interneta; pružatelj korisnikove puteve najavljuje svima. Na crtežu strelica ' +
-        's € ide od korisnika prema pružatelju.</li>' +
+        '<ul><li><i>transit</i> (tranzit): <i>customer</i> (korisnik) plaća svom <i>provider</i>-u (davatelju usluge) i ' +
+        'zauzvrat dobiva dostupnost cijelog Interneta; davatelj korisnikove puteve najavljuje svima. Na crtežu strelica ' +
+        's € ide od korisnika prema davatelju.</li>' +
         '<li><i>peering</i> (izravno povezivanje): dvije mreže razmjenjuju promet <em>samo između svojih korisnika</em>, ' +
         'obično bez plaćanja. Na crtežu znak „=”.</li></ul>' +
         '<p><b>Pravilo izvoza</b> (<i>valley-free</i>): put naučen od korisnika najavljuje se svima; put naučen od peera ' +
-        'ili od pružatelja samo korisnicima. Zato peer nije besplatan tranzit: R2 ne daje R1 puteve koje plaća svom ' +
-        'pružatelju T2. Najava protivna tom pravilu je <i>route leak</i> (curenje puteva).</p>' +
+        'ili od davatelja samo korisnicima. Zato peer nije besplatan tranzit: R2 ne daje R1 puteve koje plaća svom ' +
+        'davatelju T2. Najava protivna tom pravilu je <i>route leak</i> (curenje puteva).</p>' +
         '<p><b>Odabir puta:</b> AS najveću <i>local preference</i> (lokalnu prednost) daje putu od korisnika (200: na ' +
-        'njemu zarađuje), zatim od peera (150: besplatan), a najmanju od pružatelja (100: za njega plaća). Tek onda ' +
+        'njemu zarađuje), zatim od peera (150: besplatan), a najmanju od davatelja (100: za njega plaća). Tek onda ' +
         'gleda duljinu AS puta. Promet ne ide nužno najkraćim putem, nego prvo prema poslovnom odnosu.</p>' +
         '<p><i>Tier-1 network</i> (mreža razine 1) nije nužno najveća mreža: to je mreža koja ne kupuje tranzit, a do ' +
         'svakog odredišta stiže preko svojih korisnika i peera. Zato T1 i T2 moraju biti peeri: bez te veze Internet ' +
         'se raspada na dva dijela.</p>' +
-        '<p><i>Internet exchange point</i> (IXP, točka razmjene internetskog prometa) je zajednički komutator na koji se ' +
+        '<p><i>Internet exchange point</i> (IXP, točka razmjene internetskog prometa) je zajednički preklopnik na koji se ' +
         'spajaju mnoge mreže i na kojem dogovaraju peering. Kad R1 i R2 tamo uspostave peering, promet L1 ↔ L2 ne ide ' +
         'kroz T1 i T2 i nitko za njega ne plaća tranzit iznad R1 i R2.</p>' +
         '<p>Model troška je pojednostavljen: korisnik mjesečno plaća cijenu × Mbit/s koje veza nosi (u jačem smjeru); ' +

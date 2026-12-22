@@ -74,6 +74,7 @@ New explorer (task `docs/tasks/w3/peering-transit.md`, catalogue `inet-peering-t
 - The typical LP values and Gao 2001's section for the customer > peer > provider order.
 - The tier-1 definition ("buys no transit, reaches everything via customers and peers"): no source in the task.
 - 95th-percentile billing (mentioned on the page as common practice, not modelled).
+- Croatian "davatelj" (provider) follows the glossary's "davatelj internetskih usluga", "preklopnik" (switch) the other sims.
 - Term pairs below marked *(check)*.
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables until added)
@@ -83,7 +84,7 @@ New explorer (task `docs/tasks/w3/peering-transit.md`, catalogue `inet-peering-t
 | transit | tranzit | task |
 | peering | izravno povezivanje (labels keep *peering*) | task *(check)* |
 | customer | korisnik | task |
-| provider | pružatelj usluge | task |
+| provider | davatelj usluge | task |
 | Internet exchange point (IXP) | točka razmjene internetskog prometa | task *(check)* |
 | tier-1 network | mreža razine 1 | task *(check)* |
 | route leak | curenje puteva | task *(check)* |
