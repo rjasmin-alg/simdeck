@@ -74,6 +74,15 @@ Not in `kit/glossary.js`; written out in both tables until the coordinator adds 
 - **Promote the directed-net model** once `directed-net` is built: this sim's `nextTarget`/`resolve` and the
   call/answer/ACK handling in `step` should then come from `models/` (COMMON.md §6). Nothing to change in the kit.
 
+## Source check (2026-12)
+
+The 60 s wait and the pre-named backup are KK2's practice, so the page calls them this net's agreement. The ARRL
+guide makes the alternate net control optional and ready to "step in immediately":
+https://www.arrl.org/files/file/Public%20Service/MPG404A.pdf §4.2.4.
+
+With more than 12 slots "B-NCS" may break after its hyphen and the takeover word is left to the megaphone (legend);
+both were cut at the cell's edge before.
+
 ## Questions for the owner (for `docs/tasks/OPEN.md`; not edited here, outside the task's scope)
 
 - KK2 says the backup takes over after 60 s of NCS silence and calls an earlier takeover an error; the handbook's

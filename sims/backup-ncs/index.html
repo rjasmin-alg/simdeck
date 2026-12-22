@@ -155,7 +155,10 @@
 }
 [data-sim="backup-ncs"] .bn-cell b { font-size: 1.2rem; white-space: nowrap; }
 [data-sim="backup-ncs"] .bn-cell span { font-size: var(--fs-sm); overflow-wrap: normal; }
-/* more than 15 slots: narrower cells, smaller names, the takeover word left to the megaphone */
+/* more than 12 slots: "B-NCS" may break after its hyphen, the takeover word is left to the megaphone */
+[data-sim="backup-ncs"] .bn-grid[data-tight="1"] .bn-cell b { white-space: normal; }
+[data-sim="backup-ncs"] .bn-grid[data-tight="1"] .bn-cell [data-roomy] { display: none; }
+/* more than 15 slots: narrower cells, smaller names */
 [data-sim="backup-ncs"] .bn-grid[data-dense="1"] { gap: 0 0.15rem; }
 [data-sim="backup-ncs"] .bn-grid[data-dense="1"] .bn-cell b { font-size: 1rem; }
 [data-sim="backup-ncs"] .bn-grid[data-dense="1"] .bn-cell [data-wide] { display: none; }
@@ -373,7 +376,7 @@
     var k = a.who === 'ncs' ? 'ncs' : 'bncs';
     var body = [h('b', null, whoName(a.who))];
     if (a.kind === 'call') body.push(h('span', { translate: 'no' }, '→ ' + a.target), a.ack ? h('span', { translate: 'no' }, '✓ ' + a.ack) : null);
-    if (a.kind === 'announce') body.unshift(icon('mega')), body.push(h('span', { 'data-wide': '' }, t('cellAnnounce')));
+    if (a.kind === 'announce') body.unshift(icon('mega')), body.push(h('span', { 'data-wide': '', 'data-roomy': '' }, t('cellAnnounce')));
     if (a.kind === 'handback') body.push(h('span', null, t('cellHandback')));
     return h('div', { class: 'bn-cell', dataset: { k: k } }, body);
   }
@@ -411,7 +414,7 @@
           return h('span', { class: 'bn-key' }, h('span', { class: 'bn-sw', dataset: { ctl: k } }), ctlName(k));
         })),
       runRow,
-      h('div', { class: 'bn-grid bn-cells', style: { '--n': String(N) }, dataset: { dense: N > 15 ? '1' : '0' } }, cols));
+      h('div', { class: 'bn-grid bn-cells', style: { '--n': String(N) }, dataset: { dense: N > 15 ? '1' : '0', tight: N > 12 ? '1' : '0' } }, cols));
   }
 
   // ── caption ──

@@ -40,9 +40,9 @@
       bncsName: 'B-NCS',
       ncsRole: 'mrežna kontrolna stanica',
       bncsRole: 'zamjenski NCS',
-      onAir: 'na eteru',
+      onAir: 'u eteru',
       silent: 'šuti',
-      back: 'opet na eteru',
+      back: 'opet u eteru',
       listening: 'sluša i bilježi',
       listeningNoLog: 'sluša, ne bilježi',
       inControl: 'upravlja mrežom',
@@ -122,11 +122,11 @@
       // explanation
       explain: '<p>U usmjerenoj mreži samo NCS (mrežna kontrolna stanica) poziva stanice, redom, i vodi zapis (<i>log</i>) svih poruka. ' +
         'Kad NCS zašuti, stanice ne smiju same početi odašiljati: kanal ostaje prazan.</p>' +
-        '<p>Zato svaka mreža ima unaprijed imenovan <i>backup NCS</i> (zamjenski NCS). On cijelo vrijeme pasivno prati promet i vodi ' +
+        '<p>Zato dobra mreža ima unaprijed imenovan <i>backup NCS</i> (zamjenski NCS). On cijelo vrijeme pasivno prati promet i vodi ' +
         'vlastiti zapis, ali ne odašilje. Kad NCS šuti 60 sekundi, objavljuje <i>takeover</i> (preuzimanje), bilježi ga s UTC vremenom ' +
         'i nastavlja od prve nepredane poruke.</p>' +
         '<p>Bez zamjenskog NCS-a mreža se gasi. Zamjena bez vlastitog zapisa mora ponoviti <i>check-in</i> (javljanje) svih stanica. ' +
-        'Preuzimanje prije 60 s je pogreška: ako se NCS vrati, oba upravljaju mrežom, pozivi se dupliraju i gubi se vrijeme.</p>' +
+        'U ovoj je mreži dogovoreno čekanje od 60 s; prerano preuzimanje je pogreška: ako se NCS vrati, oba upravljaju mrežom, pozivi se dupliraju i gubi se vrijeme.</p>' +
         '<p>Jedan odsječak traje 15 s; vremena i pozivni znakovi su izmišljeni.</p>'
     },
     en: {
@@ -244,11 +244,11 @@
       // explanation
       explain: '<p>In a directed net only the NCS (net control station) calls stations, in turn, and keeps a log of every message. ' +
         'When the NCS falls silent, stations must not start transmitting on their own: the channel stays idle.</p>' +
-        '<p>So every net has a backup NCS named in advance. It follows all traffic passively and keeps its own log, but does not ' +
+        '<p>So a well-run net has a backup NCS named in advance. It follows all traffic passively and keeps its own log, but does not ' +
         'transmit. When the NCS has been silent for 60 seconds it announces the takeover, logs it with the UTC time and continues ' +
         'with the first undelivered message.</p>' +
         '<p>Without a backup the net shuts down. A backup without its own log must re-run the check-in of every station. ' +
-        'Taking over before 60 s is an error: if the NCS comes back, both control the net, their calls double and time is lost.</p>' +
+        'This net has agreed to wait 60 s; taking over too early is an error: if the NCS comes back, both control the net, their calls double and time is lost.</p>' +
         '<p>One slot lasts 15 s; times and call signs are made up.</p>'
     }
   };

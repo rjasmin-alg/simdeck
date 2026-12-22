@@ -62,7 +62,7 @@ in alphabetical order. Event codes: `ncs.silent`, `ncs.return`, `backup.takeover
 
 ## Rules
 
-1. Every net has a pre-named backup NCS that follows all traffic passively and does not transmit unless it takes
+1. A well-run net has a pre-named backup NCS (optional in the ARRL guide, NOTES.md) that follows all traffic passively and does not transmit unless it takes
    over (KK2 slide 27). With logging on, it copies every message and ACK it hears into its own log.
 2. Takeover after 60 s (4 slots) of NCS silence: the backup announces „Ovdje B-NCS, preuzimam NCS funkciju, svi
    ostali ostaju na kanalu“ (1 slot) and logs the UTC time (KK2 slide 27).
