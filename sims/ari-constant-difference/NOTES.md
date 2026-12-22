@@ -114,7 +114,7 @@ dashed and round and the words say "treba"; the header legend keeps three items 
 | number line | brojevna crta |
 | shift | pomak *(check)* |
 | round number | okrugli broj *(check)* |
-| constant difference, constant sum | stalnost razlike, stalnost zbroja *(check)* |
+| constant difference, constant sum | stalnost razlike, stalnost zbroja *(check: only stalnost zbroja)* |
 | equal additions | jednaki dodaci *(check)* |
 
 ## Shared requests
