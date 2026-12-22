@@ -61,7 +61,7 @@
       // middle: the bit carrier
       colBit: 'Posebni bit',
       octalLbl: 'oktalno',
-      digitHead: 'prva znamenka',
+      digitHead: 'posebna znamenka (ispred ostalih)',
       bitName_setuid: 'setuid',
       bitName_setgid: 'setgid',
       bitName_sticky: 'sticky (ograničeno brisanje)',
@@ -86,7 +86,7 @@
       rule_3: 'provjera po EUID-u i EGID-u; EUID 0 je preskače',
       rule_4: 'sticky: brišu samo vlasnik datoteke, vlasnik direktorija i ovlašteni',
       rule_5: 'setgid na direktoriju: nova datoteka dobiva njegovu grupu',
-      rule_6: 'četvrta znamenka 4 + 2 + 1; slovo umjesto x',
+      rule_6: 'posebna znamenka 4 + 2 + 1; slovo umjesto x',
       rule_7: 'pisanje ili chown brišu setuid i setgid',
       rule_8: 'skripta: setuid i setgid se zanemaruju',
       chkX: 'pokretanje: {check}, treba x',
@@ -176,7 +176,7 @@
       verb_w: 'pisati u',
 
       explain:
-        '<p>Devet bitova dozvola kaže tko smije što. Ispred njih stoje još tri, četvrta oktalna znamenka: 4 je ' +
+        '<p>Devet bitova dozvola kaže tko smije što. Ispred njih stoje još tri, četvrta oktalna znamenka, na prvom mjestu: 4 je ' +
         '[[set-user-ID on execution]], 2 je [[set-group-ID on execution]], 1 je <i lang="en">restricted deletion ' +
         'flag</i> (zastavica ograničenog brisanja), poznatija kao <i lang="en">sticky bit</i>. ' +
         '<code>passwd</code> je <code>4755</code>, <code>/tmp</code> <code>1777</code>, zajednički direktorij ' +
@@ -250,7 +250,7 @@
 
       colBit: 'The special bit',
       octalLbl: 'octal',
-      digitHead: 'first digit',
+      digitHead: 'special digit (in front)',
       bitName_setuid: 'setuid',
       bitName_setgid: 'setgid',
       bitName_sticky: 'sticky (restricted deletion)',
@@ -274,7 +274,7 @@
       rule_3: 'checked by EUID and EGID; EUID 0 skips it',
       rule_4: 'sticky: only the file’s owner, the directory’s owner or a privileged process deletes',
       rule_5: 'setgid on a directory: a new file gets its group',
-      rule_6: 'fourth digit 4 + 2 + 1; a letter in place of x',
+      rule_6: 'special digit 4 + 2 + 1; a letter in place of x',
       rule_7: 'a write or chown clears setuid and setgid',
       rule_8: 'a script: setuid and setgid are ignored',
       chkX: 'exec: {check}, needs x',
@@ -362,7 +362,7 @@
       verb_w: 'write to',
 
       explain:
-        '<p>The nine permission bits say who may do what. In front of them stand three more, the fourth octal digit: ' +
+        '<p>The nine permission bits say who may do what. In front of them stand three more, a fourth octal digit, written first: ' +
         '4 is [[set-user-ID on execution]], 2 is [[set-group-ID on execution]], 1 is the restricted deletion flag, ' +
         'better known as the sticky bit. <code>passwd</code> is <code>4755</code>, <code>/tmp</code> ' +
         '<code>1777</code>, a shared directory <code>2770</code>.</p>' +
