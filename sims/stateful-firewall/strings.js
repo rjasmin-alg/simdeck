@@ -106,6 +106,8 @@
         '<p><strong>Vatrozid sa stanjem</strong> (<em lang="en">stateful inspection</em>) vodi tablicu stanja s ' +
         'adresama, <em lang="en">portovima</em> i stanjem svake veze koju je propustio. Dolazni paket koji pripada ' +
         'takvoj vezi propušta bez posebnog pravila za taj smjer; paket koji ne pripada nijednoj ide na pravila.</p>' +
+        '<p>Zapis ne ostaje zauvijek: zapis TCP veze briše se kad se veza zatvori ili predugo miruje, a UDP nema kraj ' +
+        'veze, pa njegov zapis nestaje kad istekne vrijeme mirovanja. Simulator to ne prikazuje.</p>' +
         '<p><strong>DMZ nije rupa u vatrozidu.</strong> Demilitarizirana zona čest je naziv za sučelje na ' +
         'usmjeravajućem vatrozidu slično sučelju na zaštićenoj strani, s jednom razlikom: promet između DMZ-a i ' +
         'zaštićene strane <strong>i dalje prolazi kroz vatrozid</strong> i može imati primijenjene zaštitne politike, ' +
@@ -215,6 +217,8 @@
         'addresses, <em>ports</em> and state of every connection it has let through. An inbound packet that belongs ' +
         'to such a connection passes with no rule for that direction; a packet that belongs to none goes to the ' +
         'rules.</p>' +
+        '<p>An entry does not stay for ever: a TCP entry goes when the connection closes or is idle too long; UDP has ' +
+        'no end of connection, so its entry goes when an idle timeout runs out. The simulator does not show this.</p>' +
         '<p><strong>A DMZ is not a hole in the firewall.</strong> Demilitarised zone is a common name for an ' +
         'interface on a routing firewall that is like the interfaces on the protected side, with one difference: ' +
         'traffic between the DMZ and the protected side <strong>still goes through the firewall</strong> and can ' +
