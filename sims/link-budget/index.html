@@ -327,7 +327,9 @@
     // the fade reserve and the sensitivity
     svg.append(s('rect', { class: 'lb-fade lb-fade2', x: left, y: Y(p.sens + p.fade), width: right - left, height: Math.max(0, Y(p.sens) - Y(p.sens + p.fade)) }));
     svg.append(s('line', { class: 'lb-sens', x1: left, x2: right, y1: Y(p.sens), y2: Y(p.sens) }));
-    svg.append(s('text', { class: 'lb-halo', x: right - 0.3 * r0, y: Y(p.sens) + 1.2 * r0, 'text-anchor': 'end' }, t('plotSens')));
+    // its name at the right end, or at the left one when the falling line comes down through the right end
+    var sensLeft = st.prx !== null && X(st.dEdge) > right - 9 * r0 && X(st.dEdge) < right;
+    svg.append(s('text', { class: 'lb-halo', x: sensLeft ? left + 0.3 * r0 : right - 0.3 * r0, y: Y(p.sens) + 1.2 * r0, 'text-anchor': sensLeft ? 'start' : 'end' }, t('plotSens')));
     if (st.prx !== null) {
       var clip = s('g', { 'clip-path': 'url(#lb-clip)' });
       var x0 = Math.pow(10, XLO), x1 = Math.pow(10, XHI);
@@ -345,8 +347,9 @@
       // full-height line, where the falling line is far to the left; with none at the bottom
       function marker(dist, cls, label, top_) {
         var mx = X(Math.max(x0, Math.min(x1, dist)));
-        clip.append(s('line', { class: cls, x1: mx, x2: mx, y1: top_ ? top : Y(p.sens), y2: bottom }));
-        var anchor = dist < st.dKm ? 'end' : 'start';
+        clip.append(s('line', { class: cls, x1: mx, x2: mx, y1: top_ ? top : Y(p.sens), y2: top_ && p.fade > 0 ? bottom - 1.9 * r0 : bottom }));   // the solid line stops above the other label
+        // the lower label goes left of its line: on the right the falling line would cross it
+        var anchor = !top_ || dist < st.dKm ? 'end' : 'start';
         if (mx - left < 14 * r0) anchor = 'start';
         if (right - mx < 14 * r0) anchor = 'end';
         svg.append(s('text', { class: 'lb-halo', x: mx + (anchor === 'end' ? -0.3 : 0.3) * r0, y: top_ ? top + 1.2 * r0 : bottom - 0.5 * r0, 'text-anchor': anchor }, label));

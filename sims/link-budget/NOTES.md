@@ -24,7 +24,7 @@ the task's "Model and presets" section was empty and SPEC.md fills it.
   `effArea`, `gainOfArea`, `dishGain`, `polLossDb`, `receive`, `distanceFor`, `volts`. The page-specific parts (the
   cable model, the distance grid, the status) stay in `sim.js`.
 - **Cable lengths, not losses.** The task asks for cable lengths, so the loss follows a generic thick 50 Ω coaxial cable,
-  α = 0.63·√f + 0.0071·f dB/100 m (fitted to two typical values, *(check)*), and two connectors of 0.1 dB on any cable
+  α = 0.63·√f + 0.0071·f dB/100 m (fitted to two typical values; settled below), and two connectors of 0.1 dB on any cable
   (none without a cable). At 10 GHz 10 m already costs 14 dB: the lesson that the radio goes to the dish.
 - **Distance** steps through the rounded R10 series (1, 1.25, 1.6, 2, 2.5, 3.2, 4, 5, 6.3, 8 × 10ⁿ km), 0.1 km to
   400 000 km: three steps are a doubling (6 dB), ten a decade (20 dB). The slider keeps exact numbers on screen.
@@ -66,12 +66,13 @@ the task's "Model and presets" section was empty and SPEC.md fills it.
 
 ## Unchecked *(check)*
 
-- The coaxial cable's α(f) coefficients (fitted to ~7 dB/100 m at 100 MHz and ~27 dB/100 m at 1 GHz, typical for a
-  10 mm solid-dielectric cable; not from a datasheet).
 - 0.1 dB per connector; a dish's aperture efficiency 0.55 (Balanis gives a typical range).
 - "A dish under 3 λ is only roughly a dish": a rule of thumb, not a book value.
 - "In practice crossed antennas still get something 20–30 dB down": typical cross-polarization figures, not sourced.
 - Balanis equation numbers and the Kraus chapter (above).
+
+Settled (audit 2026-12-22): the coaxial cable's α(f) gives 7.0, 10.3, 15.4 and 27.0 dB/100 m at 100, 200, 400 and
+1000 MHz; an RG 213/U datasheet lists 7.0, 10.2, 15.0 and 27 (https://static.rapidonline.com/pdf/600854_da_en_01.pdf).
 
 ## Checks
 
