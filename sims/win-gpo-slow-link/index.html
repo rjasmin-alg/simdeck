@@ -392,6 +392,8 @@
       var ids = flipped.filter(function (id) { return s.rows.some(function (r) { return r.id === id && r.now === k; }); });
       // the slow-link sentence already names every skipped row: say it again only when just some of them flipped
       if (k === 'skipped' && s.slow && ids.join() === allSkipped) return;
+      // and the background sentence names every row that is not in the pass
+      if (k === 'notInPass') return;
       if (ids.length) out.push(' ', t('capNow_' + k, { list: list(ids) }));
     });
     return h('span', null, out);

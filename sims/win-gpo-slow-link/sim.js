@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Model for win-gpo-slow-link: the client estimates the speed of its link to the domain controller; slower than the
    slow-link threshold (500 kbit/s by default, 0 = never slow) is a slow link, and then some client-side extensions
-   are skipped while Administrative Templates and Security always apply. Software Installation and Folder Redirection
-   are not in a background refresh at all (win-gpo-processing). An explorer (no steps): initial(params) computes the
+   are skipped while Administrative Templates and Security always apply. Software Installation, Folder Redirection
+   and Drive Maps are not in a background refresh at all (win-gpo-processing), and no script is run in one. An explorer (no steps): initial(params) computes the
    whole table. Rules, tie-breaks and numbers: SPEC.md.
    Pure: no DOM, no Math.random, no Date, no timers; the state is plain JSON. No strings: words are in strings.js.
    The page loads this as a classic script (window.SimLogic); node tests require() it. */
@@ -20,18 +20,20 @@
   /**
    * The client-side extensions in table order (SPEC.md, "The extensions"). slow: 'always' (rule 2, cannot be
    * changed), 'on' (rule 3, applied by default) or 'off' (rule 4, skipped by default). fgOnly: rule 6.
-   * The fgOnly flag is win-gpo-processing's CSES[].sync (from sims/win-gpo-processing/sim.js @ 350b667).
+   * For Folder Redirection and Software Installation the fgOnly flag is win-gpo-processing's CSES[].sync (from
+   * sims/win-gpo-processing/sim.js @ 350b667); Drive Maps needs a synchronous pass too, and scripts run only at
+   * startup, shutdown, logon and logoff.
    */
   var CSES = [
     { id: 'registry', slow: 'always', fgOnly: false },
     { id: 'security', slow: 'always', fgOnly: false },
     { id: 'efs', slow: 'on', fgOnly: false },
     { id: 'ipsec', slow: 'on', fgOnly: false },
-    { id: 'scripts', slow: 'off', fgOnly: false },
+    { id: 'scripts', slow: 'off', fgOnly: true },
     { id: 'folders', slow: 'off', fgOnly: true },
     { id: 'software', slow: 'off', fgOnly: true },
     { id: 'quotas', slow: 'off', fgOnly: false },
-    { id: 'drivemaps', slow: 'on', fgOnly: false, pref: true }
+    { id: 'drivemaps', slow: 'on', fgOnly: true, pref: true }
   ];
   var PASSES = ['foreground', 'background'];
 

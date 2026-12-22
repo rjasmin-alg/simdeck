@@ -56,7 +56,10 @@ test('T3: not in this pass wins over skipped for a slow link', () => {
   assert.equal(s.slow, true);
   assert.equal(now(s).folders, 'notInPass');
   assert.equal(now(s).software, 'notInPass');
-  assert.deepEqual(ids(s, 'skipped'), ['scripts', 'quotas']);
+  assert.equal(now(s).scripts, 'notInPass');
+  assert.equal(now(s).drivemaps, 'notInPass');
+  assert.deepEqual(ids(s, 'skipped'), ['quotas']);
+  assert.equal(s.count.ran, 4);
   assert.equal(logic.outcome(logic.cse('folders'), true, 'background', {}), 'notInPass');
 });
 
@@ -125,16 +128,14 @@ test('rule 5: allow across a slow link turns rule 4 off for that extension only'
   assert.deepEqual(now(at({ allowScripts: true })), now(at({ allowScripts: false })));
 });
 
-test('rule 6: Software Installation and Folder Redirection are not in a background refresh, whatever the speed', () => {
+test('rule 6: Scripts, Folder Redirection, Software Installation and Drive Maps are not in a background refresh, whatever the speed', () => {
   for (const p of ALL.filter((x) => x.pass === 'background')) {
     const s = logic.initial(p);
-    assert.equal(now(s).folders, 'notInPass');
-    assert.equal(now(s).software, 'notInPass');
-    assert.equal(s.count.notInPass, 2);
+    assert.deepEqual(ids(s, 'notInPass'), ['scripts', 'folders', 'software', 'drivemaps'], 'allowing Scripts changes nothing here');
   }
   for (const p of ALL.filter((x) => x.pass === 'foreground')) assert.equal(logic.initial(p).count.notInPass, 0);
   const fast = at({ pass: 'background' });
-  assert.deepEqual(ids(fast, 'ran'), ['registry', 'security', 'efs', 'ipsec', 'scripts', 'quotas', 'drivemaps']);
+  assert.deepEqual(ids(fast, 'ran'), ['registry', 'security', 'efs', 'ipsec', 'quotas']);
 });
 
 test('each row has its fast and slow column, and now is the column of the current link', () => {

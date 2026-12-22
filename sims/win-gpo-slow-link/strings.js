@@ -71,7 +71,7 @@
       cse_software: 'Instalacija softvera',
       cse_quotas: 'Diskovne kvote',
       cse_drivemaps: 'Mapiranje pogona',
-      tagPref: 'preferencija',
+      tagPref: 'preferenca',
       tagChanged: 'promijenjeno',
       set_always: 'uvijek',
       set_allowed: 'dopušteno',
@@ -102,7 +102,7 @@
       capEqualBg: 'Veza od {speed} točno je na pragu {th}. Spora je samo veza sporija od praga, pa je ova brza.',
       capOff: 'Prag 0 isključuje prepoznavanje spore veze: i veza od {speed} je brza, sve se primjenjuje.',
       capOffBg: 'Prag 0 isključuje prepoznavanje spore veze: i veza od {speed} je brza.',
-      capBg: 'Pri osvježavanju u pozadini instalacija softvera i preusmjeravanje mapa ne rade ni na brzoj vezi: čekaju sinkrono pokretanje ili prijavu.',
+      capBg: 'Pri osvježavanju u pozadini, i na brzoj vezi, skripte se ne pokreću, a instalacija softvera, preusmjeravanje mapa i mapiranje pogona čekaju sinkrono pokretanje ili prijavu.',
       capNow_ran: 'Sada rade: {list}.',
       capNow_skipped: 'Sada se preskaču: {list}.',
       capNow_notInPass: 'Sada nisu u prolazu: {list}.',
@@ -115,13 +115,14 @@
         'na pragu je brza.</p>' +
         '<p>Na sporoj vezi neka se <em lang="en">client-side extensions</em> (proširenja na klijentu) preskaču: instalacija softvera, ' +
         'preusmjeravanje mapa, skripte i diskovne kvote. Administrativni predlošci i sigurnosne postavke primjenjuju se ' +
-        'uvijek i to se ne može isključiti (lokot). Oporavak EFS-a, IPsec i preferencija mapiranja pogona zadano se ' +
+        'uvijek i to se ne može isključiti (lokot). Oporavak EFS-a, IPsec i preferenca mapiranja pogona zadano se ' +
         'primjenjuju. Za svako proširenje osim prva dva njegovo pravilo „Configure … policy processing” ima opciju „dopusti obradu ' +
         'preko spore mrežne veze” (<em lang="en">Allow processing across a slow network connection</em>).</p>' +
         '<p>Podružnica nije sama po sebi spora veza: WAN veza od 200 Mbit/s daleko je iznad praga i sve se primjenjuje. ' +
         'Spora je veza kućni VPN od 384 kbit/s.</p>' +
-        '<p>Instalacija softvera i preusmjeravanje mapa rade samo u sinkronom prolazu u prvom planu (pokretanje i prijava), ' +
-        'pa ih pri osvježavanju u pozadini nema ni na brzoj vezi. Kada je prolaz sinkron, pokazuje simulator o obradi pravila grupe.</p>'
+        '<p>Instalacija softvera, preusmjeravanje mapa i mapiranje pogona rade samo u sinkronom prolazu u prvom planu (pokretanje i ' +
+        'prijava), pa ih pri osvježavanju u pozadini nema ni na brzoj vezi. Skripte se pokreću samo pri pokretanju i gašenju ' +
+        'računala te pri prijavi i odjavi. Kada je prolaz sinkron, pokazuje simulator o obradi pravila grupe.</p>'
     },
     en: {
       stage: 'The client, its link to the domain controller and the client-side extensions',
@@ -209,7 +210,7 @@
       capEqualBg: '{speed} is exactly at the {th} threshold. Only a link slower than the threshold is slow, so this one is fast.',
       capOff: 'Threshold 0 turns slow-link detection off: even {speed} is a fast link, everything applies.',
       capOffBg: 'Threshold 0 turns slow-link detection off: even {speed} is a fast link.',
-      capBg: 'A background refresh does not run Software Installation and Folder Redirection, not even on a fast link: they wait for a synchronous startup or logon.',
+      capBg: 'A background refresh, even on a fast link, runs no scripts, and Software Installation, Folder Redirection and Drive Maps wait for a synchronous startup or logon.',
       capNow_ran: 'Now running: {list}.',
       capNow_skipped: 'Now skipped: {list}.',
       capNow_notInPass: 'Now not in this pass: {list}.',
@@ -226,8 +227,8 @@
         'first two, its "Configure … policy processing" policy has the option "Allow processing across a slow network connection".</p>' +
         '<p>A branch office is not a slow link by itself: a 200 Mbit/s WAN link is far above the threshold and everything ' +
         'applies. A home VPN at 384 kbit/s is a slow link.</p>' +
-        '<p>Software Installation and Folder Redirection run only in a synchronous foreground pass (startup and logon), so a ' +
-        'background refresh leaves them out even on a fast link. When a pass is synchronous is shown by the Group Policy processing simulator.</p>'
+        '<p>Software Installation, Folder Redirection and Drive Maps run only in a synchronous foreground pass (startup and logon), ' +
+        'so a background refresh leaves them out even on a fast link. Scripts run only at startup, shutdown, logon and logoff. When a pass is synchronous is shown by the Group Policy processing simulator.</p>'
     }
   };
 

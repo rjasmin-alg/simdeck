@@ -39,14 +39,15 @@ the default threshold), 200 000 (the branch) and values on both sides of every t
    all connections are considered to be fast … the system uses the default value of 500 kilobits per second"; text
    seen in search snippets of the policy text, title checked); "GPOs and Slow Link Detection" (Microsoft Learn
    archive blog: NLA replaces ICMP since Vista).*
-   **Tie-break T1:** speed equal to the threshold is **fast** ("slower than" is strict) *(check)*.
+   **Tie-break T1:** speed equal to the threshold is **fast** ("slower than" is strict; the policy reference: "Any connection slower than this
+   rate is considered to be slow").
    **Tie-break T2:** threshold 0 wins over any speed, also the slowest notch (56 kbit/s).
 2. **Always applied.** Administrative Templates (registry-based policy) and Security settings are applied over a slow
    link, and this cannot be changed (padlock). *Source: "Specifying Group Policy for Slow Link Detection" (Windows
    Server 2003 TechNet, table 2.6: Security cannot be turned off) and "Group Policy and Slow Links"; Administrative
    Templates: same sources.*
 3. **Applied by default, can be turned off.** EFS recovery and IP security are applied over a slow link by default
-   *(check: EFS; IP security in table 2.6)*. The Drive Maps preference extension too: its policy says that, when not
+   (the 2003 table lists both as on). The Drive Maps preference extension too: its policy says that, when not
    configured, Drive Maps items are allowed to process across a slow network connection *(check: read only in a
    mirror of the policy text)*.
 4. **Skipped by default.** On a slow link, Software Installation, Folder Redirection, Scripts and Disk Quotas are
@@ -56,9 +57,12 @@ the default threshold), 200 000 (the branch) and values on both sides of every t
    connection"; on, it runs on a slow link as on a fast one (rule 4 off for it). The page offers it for Scripts
    (`allowScripts`); the model takes it for any configurable extension (`allowSlow`), and ignores it for the two
    always-applied ones.
-6. **Not in this pass.** Software Installation and Folder Redirection run only in a foreground pass (startup, logon);
-   in a background refresh they are *not in this pass* whatever the speed (`win-gpo-processing` rule 3: they apply
-   only in a synchronous foreground pass). **Tie-break T3:** "not in this pass" wins over "skipped for a slow link"
+6. **Not in this pass.** Software Installation, Folder Redirection and Drive Maps run only in a synchronous foreground
+   pass (startup, logon); in a background refresh they are *not in this pass* whatever the speed
+   (`win-gpo-processing` rule 3, `win-gpo-targeting` rule 4). Scripts too: the extension is called in the background,
+   but scripts are run only at startup, shutdown, logon and logoff, so the row says *not in this pass*, also with
+   `allowScripts`. *Source: Microsoft Learn, fast logon article (table of extensions) and policy reference
+   ADMX_GroupPolicy (NOTES.md, Sources).* **Tie-break T3:** "not in this pass" wins over "skipped for a slow link"
    (a background refresh on a slow link shows them grey, not with the snail).
 
 Per extension and per link (fast, slow) the model gives `ran`, `skipped` (slow link) or `notInPass`; the row's
@@ -72,11 +76,11 @@ Per extension and per link (fast, slow) the model gives `ran`, `skipped` (slow l
 | `security` | Security settings | always (padlock) | no |
 | `efs` | EFS recovery | by default | no |
 | `ipsec` | IP security | by default | no |
-| `scripts` | Scripts | not by default; `allowScripts` | no |
+| `scripts` | Scripts | not by default; `allowScripts` | yes (scripts run only at startup, shutdown, logon, logoff) |
 | `folders` | Folder Redirection | not by default | yes |
 | `software` | Software Installation | not by default | yes |
 | `quotas` | Disk Quotas | not by default | no |
-| `drivemaps` | Drive Maps (preference) | by default *(check)* | no *(check, NOTES.md)* |
+| `drivemaps` | Drive Maps (preference) | by default *(check)* | yes |
 
 ## Expected numbers (checked with a Python hand model before coding, NOTES.md)
 
@@ -87,8 +91,8 @@ Per extension and per link (fast, slow) the model gives `ran`, `skipped` (slow l
 | `threshold-0` | 384 | 0 | off | fg | no | 9 | 0 | 0 |
 | `allow-scripts` | 384 | 500 | on | fg | yes | 6 (+ scripts) | 3 (folders, software, quotas) | 0 |
 
-More: 500 at 500 → fast, 9 ran (T1); 384 at 500 in a background refresh → 5 ran, 2 skipped (scripts, quotas), 2 not in
-this pass (T3); 200 000 at 5 000 → fast; 2 000 at 5 000 → slow.
+More: 500 at 500 → fast, 9 ran (T1); 384 at 500 in a background refresh → 4 ran, 1 skipped (quotas), 4 not in
+this pass (scripts, folders, software, drivemaps; T3); 200 000 at 500 in the background → 5 ran, 4 not in this pass; 200 000 at 5 000 → fast; 2 000 at 5 000 → slow.
 
 **Flipped rows.** Moving from `branch-200mb` to `vpn-384k` flips scripts, folders, software and quotas (ran →
 skipped); turning `allowScripts` on there flips scripts (skipped → ran).

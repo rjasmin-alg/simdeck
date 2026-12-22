@@ -31,8 +31,8 @@ is the page's own. Rules, tie-breaks and expected numbers: `SPEC.md`.
   The caption names the flipped rows by their new outcome ("Now running: Scripts."), except when the slow-link sentence
   already lists exactly the rows that became skipped.
 - **Captions** are built from the model: slow (lists every skipped row), fast, exactly at the threshold, threshold 0,
-  each with a background variant plus the sentence that Software Installation and Folder Redirection wait for a startup
-  or logon. The Croatian slow sentence is impersonal ("Preskače se: …") so that the verb agrees with any list
+  each with a background variant plus the sentence that no script runs and that Software Installation, Folder
+  Redirection and Drive Maps wait for a startup or logon (so the rows that left the pass are not listed again). The Croatian slow sentence is impersonal ("Preskače se: …") so that the verb agrees with any list
   (Disk Quotas alone is a plural noun in Croatian).
 - **Dial labels** are laid out after render: a centred speed or threshold label that would stick out of the dial is
   anchored at its line instead; a tick label that touches the threshold label, its ▲ or the tick kept before it is
@@ -40,7 +40,8 @@ is the page's own. Rules, tie-breaks and expected numbers: `SPEC.md`.
   resize lays them out again.
 - **Names**: `PC07`, `ana`, `DC01` as in `win-gpo-processing`.
 - **Model reuse**: `win-gpo-processing` is not in `models/` and its model is a time axis this sim does not need. The
-  only part reused is its knowledge of which extensions need a foreground pass (`CSES[].sync` → `fgOnly` here),
+  only part reused is its knowledge of which extensions need a foreground pass (`CSES[].sync` → `fgOnly` here; Drive
+  Maps and Scripts added),
   copied with a `// from sims/win-gpo-processing/sim.js @ 350b667` comment. Nothing to promote.
 
 ## Deviations from the task
@@ -62,10 +63,10 @@ is the page's own. Rules, tie-breaks and expected numbers: `SPEC.md`.
 5. **Drive Maps defaults to "allowed" across a slow link** (task rule 4 left it as *check*): the policy "Configure
    Drive Maps preference extension policy processing" says that, not configured, Drive Maps items are allowed to
    process across a slow network connection (read in a mirror of the policy text only).
-6. **Drive Maps runs in a background refresh** here. `win-gpo-processing`'s NOTES report that Microsoft's fast-logon
-   article lists Drive Maps as "not called in background processing", while the Drive Maps policy text speaks of
-   background processing being applied by default. The task's rule 5 names only Software Installation and Folder
-   Redirection as foreground-only, so the sim follows the task; marked *(check)*.
+6. **Drive Maps and Scripts are not in a background refresh.** The task's rule 5 names only Software Installation and
+   Folder Redirection as foreground-only, and the sim followed it until 2026-12-22. Microsoft's table of extensions
+   lists Drive Maps as "Called during background processing: No", and Scripts as called, "but scripts are run only in
+   foreground processing" (Sources). `win-gpo-targeting` and `win-gpo-processing` say the same.
 7. **No `docs/tasks/OPEN.md` entry**: the gate's scope rule refuses any change outside `sims/<id>/`; the owner
    questions are here and in the report.
 
@@ -80,6 +81,14 @@ is the page's own. Rules, tie-breaks and expected numbers: `SPEC.md`.
   processing per extension; Security cannot be turned off; IP Security on by default) and "Group Policy and Network
   Bandwidth" / "Group Policy and Slow Links" (by default only Administrative Templates and security settings are
   processed; Software Installation, Scripts and Folder Redirection are not). Seen in search snippets only.
+- Microsoft Learn, "Understand the Effect of Fast Logon Optimization and Fast Startup on Group Policy" (read in full
+  2026-12-22): which extensions need synchronous processing and which are called in the background
+  <https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/jj573586(v=ws.11)>.
+- Microsoft Learn, Policy CSP ADMX_GroupPolicy: the slow-link policy text and "Software Installation, Folder
+  Redirection and Drive Maps preference extension won't be applied" in a background refresh
+  <https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-grouppolicy>.
+- Slow-link defaults (EFS and IP Security on; Software Installation, Scripts, Folder Redirection off)
+  <https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc781031(v=ws.10)>.
 - Policy "Configure Drive Maps preference extension policy processing" (gp.kapilarya.com mirror of the policy text).
 - `/home/rjasmin/projects/topologydrafter/js/samples.js`, sample `two-sites`: the branch WAN link `200/50 Mb`
   (line 84); the sim takes 200 Mbit/s (the 50 Mbit/s upstream is above any threshold too).
@@ -88,15 +97,9 @@ is the page's own. Rules, tie-breaks and expected numbers: `SPEC.md`.
 
 ## Unchecked *(check)*
 
-- T1: a speed equal to the threshold counts as fast ("slower than" read as strict).
-- EFS recovery processed over a slow link by default (task rule 2; not in the snippets seen).
 - Disk Quotas skipped over a slow link by default (task rule 3; not in the snippets seen).
-- Drive Maps: allowed across a slow link by default (mirror only) and processed in the background (see deviation 6).
-- Scripts in a background refresh: the model shows Scripts as "runs" in a background refresh on a fast link (task rule
-  5 names only Software Installation and Folder Redirection); startup and logon scripts themselves run only at startup
-  and logon.
-- Every number and default above comes from documentation for Windows Server 2003 to 2012 seen in search results;
-  none was read in full in this session.
+- Drive Maps: allowed across a slow link by default (mirror only).
+- Disk Quotas and the Drive Maps slow-link default are the only defaults above without a primary source.
 - The Croatian terms below.
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
