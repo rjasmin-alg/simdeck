@@ -11,8 +11,9 @@ Adopted from `single-page-labs/rf-spektar-eu-hr-bandplan.html` (task `docs/tasks
   0 … 56, so zoom 10 = ×2, max ×48.5 = the original's narrowest 0.15 decades) and `center` (log10 MHz in
   centi-decades), so every view is a URL and a preset. Wheel, drag and double click still work on the stage; they
   set those params (`zoomAt` keeps the frequency under the pointer in place, `panBy` moves by a share of the width).
-- **Model kept** from the original: the two data tables (`CATEGORIES`, `EU_BANDPLAN`, ranges unchanged), the range
-  9 kHz – 300 GHz, the ITU decade bands, the closed-range overlap rule (the tooltip's "Bandplan:" list), the first
+- **Model kept** from the original: the two data tables (`CATEGORIES`, `EU_BANDPLAN`; ranges corrected since are in `SPEC.md`), the range
+  9 kHz – 300 GHz, the ITU decade bands, the overlap rule (the tooltip's "Bandplan:" list; since 2026-12
+  ranges that only touch no longer count, a single frequency on an edge does), the first
   two tick levels (2, 3, 5 under 3 decades; 1.5, 4, 6, 8 under 1.5) and the frequency units (kHz / MHz / GHz).
 - **Drawn as HTML, not canvas**, so every label is a kit-sized string from `strings.js` (≥ 16 px, both languages),
   and the word check sees it. The original drew one row per technology (88 rows, more than a 1080 screen); here the
@@ -30,8 +31,11 @@ Adopted from `single-page-labs/rf-spektar-eu-hr-bandplan.html` (task `docs/tasks
   presets). Now: preset 1 or `R` for the whole spectrum, `P` for the plan, the panel's switches for the categories,
   `+`/`-` to zoom, `[`/`]` to pan. Arrows were not taken: they are the kit's step keys.
 - **Colour**: nine categories on eight series colours; fixed links share `--c1` with WLAN and are hatched. Plan
-  services take their category's colour; government/military blocks are hollow and dashed (legend). Categories are
-  also told apart by position (their own row, labelled); plan services are not by shape, but by label and caption.
+  services take their category's colour; government/military blocks are hollow and dashed (legend). Three services
+  added in the audit of 2026-12 reuse a colour with a pattern, both in the legend: licence-exempt (`--c3`, dots;
+  was "ISM and SRD", now with DECT and PMR446), maritime and aeronautical mobile (`--c2`, back-slanted lines; was
+  navigation), meteorology and space (`--c4`, upright lines; was government). Categories are also told apart by
+  position (their own row, labelled); the other plan services by label and caption.
 - **Category switches** in two columns hide their written state ("uključeno"): it does not fit; the knob position
   shows it and the kit's state text is `aria-hidden` anyway (`role="switch"` keeps `aria-checked`).
 
@@ -66,7 +70,9 @@ Adopted from `single-page-labs/rf-spektar-eu-hr-bandplan.html` (task `docs/tasks
 - The original page (data tables, ranges, notes, view limits, tick levels).
 - Allocation data: simplified from HAKOM's national frequency allocation table and the CEPT European Common
   Allocation table (ERC Report 25), as the original was. Facts of public regulation (catalogue §6), cited in the
-  explanation. *(check)* the 9 cm amateur range (3400–3475 MHz) and the 13 cm range against the current HAKOM plan.
+  explanation. The amateur bands, 9 cm and 13 cm included, were checked in 2026-12 against the Croatian rules
+  (NN 150/2022, https://narodne-novine.nn.hr/clanci/sluzbeni/2022_12_150_2313.html); `SPEC.md` has the source,
+  annex and date of each corrected value.
 
 ## Term pairs (missing from kit/glossary.js; written out in strings.js)
 

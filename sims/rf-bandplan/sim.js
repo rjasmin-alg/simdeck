@@ -19,7 +19,7 @@
       ['lte800', 791, 862], ['lte1800', 1710, 1880], ['lte2600', 2500, 2690], ['nr-n1', 1920, 2170],
       ['nr-n78', 3300, 3800], ['nr-n258', 24250, 27500], ['redcap', 700, 3800]] },
     { id: 'wlan', c: 1, techs: [
-      ['wifi24', 2400, 2483.5], ['wifi5', 5150, 5725], ['wifi6e', 5925, 6425], ['wifi7', 5925, 7125],
+      ['wifi24', 2400, 2483.5], ['wifi5', 5150, 5725], ['wifi6e', 5945, 6425], ['wifi7', 5925, 7125],
       ['bluetooth', 2402, 2480], ['zigbee', 2405, 2480], ['zwave', 868.42, 868.42], ['uwb', 6240, 8240],
       ['nfc', 13.56, 13.56], ['dect', 1880, 1900], ['wigig', 57000, 66000]] },
     { id: 'iot', c: 3, techs: [
@@ -37,7 +37,7 @@
       ['ham160', 1.81, 2.0], ['ham80', 3.5, 3.8], ['ham60', 5.3515, 5.3665], ['ham40', 7.0, 7.2],
       ['ham30', 10.1, 10.15], ['ham20', 14.0, 14.35], ['ham17', 18.068, 18.168], ['ham15', 21.0, 21.45],
       ['ham12', 24.89, 24.99], ['ham10', 28.0, 29.7], ['ham6', 50, 52], ['ham2', 144, 146], ['ham70', 430, 440],
-      ['ham23', 1240, 1300], ['ham13', 2320, 2450], ['ham9', 3400, 3475], ['ham5', 5650, 5850],
+      ['ham23', 1240, 1300], ['ham13', 2300, 2450], ['ham9', 3400, 3410], ['ham5', 5650, 5850],
       ['ham3', 10000, 10500]] },
     { id: 'pmr', c: 5, techs: [
       ['tetra', 380, 400], ['dmr', 400, 470], ['p25', 138, 870], ['nxdn', 400, 520], ['dpmr', 400, 470],
@@ -53,38 +53,41 @@
     }) };
   });
 
-  /** Services of the allocation plan, with the category whose colour each takes (none: hollow, dashed). */
+  /** Services of the allocation plan, with the category whose colour each takes (none: hollow, dashed). `pat` is the
+      second cue of the services that share a colour or a family: licence-exempt (dots), maritime and aeronautical
+      mobile (the mobile colour, back-slanted lines), meteorology and space (the satellite colour, upright lines). */
   var SERVICES = {
-    ham: { c: 6 }, mobile: { c: 2 }, broadcast: { c: 7 }, pmr: { c: 5 }, nav: { c: 8 }, radar: { c: 8, hatch: true },
-    sat: { c: 4 }, iot: { c: 3 }, gov: { c: 0 }
+    ham: { c: 6 }, mobile: { c: 2 }, mobsea: { c: 2, pat: 'back' }, broadcast: { c: 7 }, pmr: { c: 5 }, nav: { c: 8 },
+    radar: { c: 8, hatch: true }, sat: { c: 4 }, met: { c: 4, pat: 'bars' }, free: { c: 3, pat: 'dots' }, gov: { c: 0 }
   };
 
-  /** EU/HR allocation blocks (simplified major blocks per CEPT/HAKOM), the original's EU_BANDPLAN. */
+  /** EU/HR allocation blocks (simplified major blocks per CEPT/HAKOM), the original's EU_BANDPLAN
+      with the values corrected in SPEC.md, which gives the source of each. */
   var BANDPLAN = [
     ['nav-lf', 0.009, 0.1485, 'nav'], ['lw', 0.1485, 0.2835, 'broadcast'], ['mf-nav', 0.2835, 0.472, 'nav'],
     ['ham630', 0.472, 0.479, 'ham'], ['mw', 0.5265, 1.6065, 'broadcast'],
     ['bp-ham160', 1.81, 2.0, 'ham'], ['bc120', 2.3, 2.498, 'broadcast'], ['bp-ham80', 3.5, 3.8, 'ham'],
-    ['bc75', 3.9, 4.0, 'broadcast'], ['bp-ham60', 5.3515, 5.3665, 'ham'], ['bc49', 5.9, 6.2, 'broadcast'],
+    ['bc75', 3.95, 4.0, 'broadcast'], ['bp-ham60', 5.3515, 5.3665, 'ham'], ['bc49', 5.9, 6.2, 'broadcast'],
     ['bp-ham40', 7.0, 7.2, 'ham'], ['bc41', 7.2, 7.45, 'broadcast'], ['bc31', 9.4, 9.9, 'broadcast'],
-    ['bp-ham30', 10.1, 10.15, 'ham'], ['bp-ham20', 14.0, 14.35, 'ham'], ['bc19', 15.1, 15.6, 'broadcast'],
+    ['bp-ham30', 10.1, 10.15, 'ham'], ['bp-ham20', 14.0, 14.35, 'ham'], ['bc19', 15.1, 15.8, 'broadcast'],
     ['bp-ham17', 18.068, 18.168, 'ham'], ['bp-ham15', 21.0, 21.45, 'ham'], ['bp-ham12', 24.89, 24.99, 'ham'],
     ['bc11', 25.67, 26.1, 'broadcast'], ['bp-cb', 26.965, 27.405, 'pmr'], ['bp-ham10', 28.0, 29.7, 'ham'],
     ['gov-vhf', 30, 68, 'gov'], ['bp-ham6', 50, 52, 'ham'], ['pmr-vhf', 68, 74.8, 'pmr'],
-    ['bp-fm', 87.5, 108, 'broadcast'], ['aero-nav', 108, 117.975, 'nav'], ['aero-mob', 118, 137, 'nav'],
-    ['bp-ham2', 144, 146, 'ham'], ['pmr-mil', 146, 156, 'pmr'], ['bp-marine', 156, 162.05, 'nav'],
+    ['bp-fm', 87.5, 108, 'broadcast'], ['aero-nav', 108, 117.975, 'nav'], ['aero-mob', 118, 137, 'mobsea'],
+    ['bp-ham2', 144, 146, 'ham'], ['pmr-mil', 146, 156, 'pmr'], ['bp-marine', 156, 162.05, 'mobsea'],
     ['gov-util', 162.05, 174, 'gov'], ['band3', 174, 230, 'broadcast'], ['mil-uhf', 230, 328.6, 'gov'],
-    ['bp-tetra', 380, 400, 'pmr'], ['met', 400, 410, 'gov'], ['pmr-uhf1', 410, 430, 'pmr'],
-    ['bp-ham70', 430, 440, 'ham'], ['pmr-uhf2', 440, 446, 'pmr'], ['bp-pmr446', 446, 446.2, 'pmr'],
+    ['bp-tetra', 380, 400, 'pmr'], ['met', 400, 410, 'met'], ['pmr-uhf1', 410, 430, 'pmr'],
+    ['bp-ham70', 430, 440, 'ham'], ['pmr-uhf2', 440, 446, 'pmr'], ['bp-pmr446', 446, 446.2, 'free'],
     ['pmr-uhf3', 446.2, 470, 'pmr'], ['bp-dvbt', 470, 694, 'broadcast'], ['dd2', 694, 790, 'mobile'],
-    ['dd1', 790, 862, 'mobile'], ['srd', 862, 876, 'iot'], ['gsmr', 876, 880, 'mobile'],
+    ['dd1', 790, 862, 'mobile'], ['srd', 862, 876, 'free'], ['gsmr', 876, 880, 'mobile'],
     ['bp-gsm900', 880, 960, 'mobile'], ['aero-l', 960, 1215, 'nav'], ['bp-ham23', 1215, 1300, 'ham'],
     ['sdl', 1452, 1492, 'mobile'], ['mss-geo', 1525, 1559, 'sat'], ['gnss', 1559, 1610, 'nav'],
-    ['mss-leo', 1610, 1626.5, 'sat'], ['bp-gsm1800', 1710, 1880, 'mobile'], ['bp-dect', 1880, 1900, 'gov'],
-    ['bp-umts', 1920, 2170, 'mobile'], ['bp-ham13', 2300, 2450, 'ham'], ['ism24', 2400, 2483.5, 'iot'],
-    ['bp-lte2600', 2500, 2690, 'mobile'], ['cband', 3300, 3800, 'mobile'], ['rlan5', 5150, 5725, 'iot'],
-    ['ism58', 5725, 5875, 'iot'], ['bp-wifi6e', 5925, 6425, 'iot'], ['fss-ku-dl', 10700, 12750, 'sat'],
+    ['mss-leo', 1610, 1626.5, 'sat'], ['bp-gsm1800', 1710, 1880, 'mobile'], ['bp-dect', 1880, 1900, 'free'],
+    ['bp-umts', 1920, 2170, 'mobile'], ['bp-ham13', 2300, 2450, 'ham'], ['ism24', 2400, 2483.5, 'free'],
+    ['bp-lte2600', 2500, 2690, 'mobile'], ['cband', 3300, 3800, 'mobile'], ['rlan5', 5150, 5725, 'free'],
+    ['ism58', 5725, 5875, 'free'], ['bp-wifi6e', 5945, 6425, 'free'], ['fss-ku-dl', 10700, 12750, 'sat'],
     ['fss-ku-ul', 13750, 14500, 'sat'], ['fss-ka-dl', 17700, 19700, 'sat'], ['mmwave26', 24250, 27500, 'mobile'],
-    ['ism60', 57000, 66000, 'iot'], ['bp-autoradar', 76000, 81000, 'radar']
+    ['ism60', 57000, 66000, 'free'], ['bp-autoradar', 76000, 81000, 'radar']
   ].map(function (x) { return { id: x[0], fMin: x[1], fMax: x[2], service: x[3] }; });
 
   /** The ITU decade bands (the original drew VLF to EHF). */
@@ -184,8 +187,12 @@
     return { lane: lane, count: ends.length };
   }
 
-  /** Do two frequency ranges share any frequency? The original's test (closed ranges). */
-  function overlaps(a, b) { return a.fMin <= b.fMax && a.fMax >= b.fMin; }
+  /** Do two frequency ranges share a piece of spectrum? Ranges that only touch at an edge do not; a single
+      frequency (fMin = fMax) counts when it lies in the other range, its edges included. */
+  function overlaps(a, b) {
+    if (a.fMin === a.fMax || b.fMin === b.fMax) return a.fMin <= b.fMax && a.fMax >= b.fMin;
+    return a.fMin < b.fMax && a.fMax > b.fMin;
+  }
 
   /** The allocation blocks a technology falls into, in plan order. */
   function bandsOf(id) {

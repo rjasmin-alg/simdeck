@@ -116,8 +116,13 @@ test('paramsFor shows the whole asked range', () => {
 
 // ── the data ──
 
-test('the overlap rule is the original\'s (closed ranges)', () => {
-  assert.ok(L.overlaps({ fMin: 1, fMax: 2 }, { fMin: 2, fMax: 3 }));
+test('ranges that only touch are not shared; a single frequency on an edge is', () => {
+  assert.ok(!L.overlaps({ fMin: 1, fMax: 2 }, { fMin: 2, fMax: 3 }));
+  assert.ok(!L.overlaps({ fMin: 2, fMax: 3 }, { fMin: 1, fMax: 2 }));
+  assert.ok(L.overlaps({ fMin: 1, fMax: 2 }, { fMin: 1.99, fMax: 3 }));
+  assert.ok(L.overlaps({ fMin: 1, fMax: 2 }, { fMin: 1, fMax: 2 }), 'equal ranges');
+  assert.ok(L.overlaps({ fMin: 2, fMax: 2 }, { fMin: 1, fMax: 2 }), 'upper edge');
+  assert.ok(L.overlaps({ fMin: 1, fMax: 2 }, { fMin: 1, fMax: 1 }), 'lower edge');
   assert.ok(!L.overlaps({ fMin: 1, fMax: 2 }, { fMin: 2.01, fMax: 3 }));
   assert.ok(L.overlaps({ fMin: 868.42, fMax: 868.42 }, { fMin: 862, fMax: 876 }));
 });
@@ -130,6 +135,51 @@ test('a technology lists its plan blocks; a block lists its technologies, narrow
   assert.deepEqual(ism.slice(0, 3), ['zigbee', 'bluetooth', 'wifi24']);
   assert.ok(ism.indexOf('wifi24') < ism.indexOf('redcap'), 'the wide ones come last');
   assert.deepEqual(L.techsIn('ham630'), ['am'], 'the 630 m block lies inside the LW/MW AM range');
+});
+
+test('a block does not list what only touches its edge', () => {
+  for (const [block, tech] of [['bp-dect', 'gsm1800'], ['bp-dect', 'lte1800'], ['aero-nav', 'fm'], ['bp-fm', 'vor'],
+    ['gnss', 'geo-mss'], ['gnss', 'leo-mss-cdma'], ['nav-lf', 'am']]) {
+    assert.ok(!L.techsIn(block).includes(tech), `${block} lists ${tech}`);
+    assert.ok(!L.bandsOf(tech).includes(block), `${tech} lists ${block}`);
+  }
+  assert.equal(L.techsIn('bp-dect')[0], 'dect');
+});
+
+test('every technology is listed under a block of its own; only NFC and 3 cm have none in the plan', () => {
+  assert.deepEqual(L.TECHS.filter((x) => !L.bandsOf(x.id).length).map((x) => x.id), ['nfc', 'ham3']);
+  for (const [tech, block] of [['ham160', 'bp-ham160'], ['ham6', 'bp-ham6'], ['ham13', 'bp-ham13'], ['fm', 'bp-fm'],
+    ['vor', 'aero-nav'], ['ils', 'aero-nav'], ['acars', 'aero-mob'], ['marine', 'bp-marine'], ['ais', 'bp-marine'],
+    ['tetra', 'bp-tetra'], ['pmr446', 'bp-pmr446'], ['cospas', 'met'], ['dvbt2', 'bp-dvbt'], ['lte700', 'dd2'],
+    ['lte800', 'dd1'], ['zwave', 'srd'], ['unb868', 'srd'], ['gsm900', 'bp-gsm900'], ['gps-l1', 'gnss'],
+    ['gps-l5', 'aero-l'], ['geo-mss', 'mss-geo'], ['leo-mss-tdma', 'mss-leo'], ['leo-mss-cdma', 'mss-leo'],
+    ['gsm1800', 'bp-gsm1800'], ['dect', 'bp-dect'], ['wifi24', 'ism24'], ['lte2600', 'bp-lte2600'],
+    ['nr-n78', 'cband'], ['wifi5', 'rlan5'], ['wifi6e', 'bp-wifi6e'], ['dvbs2', 'fss-ku-dl'], ['leo-ka', 'fss-ka-dl'],
+    ['nr-n258', 'mmwave26'], ['wigig', 'ism60'], ['autoradar', 'bp-autoradar'], ['cb', 'bp-cb']]) {
+    assert.ok(L.bandsOf(tech).includes(block), `${tech} in ${block}`);
+  }
+});
+
+test('the amateur bands are the Croatian ones (NN 150/2022, annex 1; 6 m drawn to the EU edge)', () => {
+  const r = (id) => [L.BY_ID[id].fMin, L.BY_ID[id].fMax];
+  const annex = { ham160: [1.81, 2], ham80: [3.5, 3.8], ham60: [5.3515, 5.3665], ham40: [7, 7.2], ham30: [10.1, 10.15],
+    ham20: [14, 14.35], ham17: [18.068, 18.168], ham15: [21, 21.45], ham12: [24.89, 24.99], ham10: [28, 29.7],
+    ham2: [144, 146], ham70: [430, 440], ham23: [1240, 1300], ham13: [2300, 2450], ham9: [3400, 3410],
+    ham5: [5650, 5850], ham3: [10000, 10500], ham630: [0.472, 0.479] };
+  for (const id of Object.keys(annex)) assert.deepEqual(r(id), annex[id], id);
+  assert.deepEqual(r('ham6'), [50, 52]);
+  // the other values corrected with a source (SPEC.md)
+  assert.deepEqual([r('bc75'), r('bc19'), r('wifi6e'), r('bp-wifi6e')], [[3.95, 4], [15.1, 15.8], [5945, 6425], [5945, 6425]]);
+});
+
+test('licence-exempt, maritime and aeronautical, and weather blocks have their own service and a second cue', () => {
+  const svc = (s) => L.BANDPLAN.filter((b) => b.service === s).map((b) => b.id);
+  assert.deepEqual(svc('gov'), ['gov-vhf', 'gov-util', 'mil-uhf']);
+  assert.deepEqual(svc('mobsea'), ['aero-mob', 'bp-marine']);
+  assert.deepEqual(svc('met'), ['met']);
+  assert.ok(svc('free').includes('bp-dect') && svc('free').includes('ism24'));
+  const looks = Object.values(L.SERVICES).map((s) => `${s.c} ${s.hatch ? 'hatch' : s.pat || ''}`);
+  assert.equal(new Set(looks).size, looks.length, 'no two services look the same');
 });
 
 test('every range is ordered and inside 9 kHz – 300 GHz; ids are unique', () => {

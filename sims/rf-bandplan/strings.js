@@ -18,11 +18,15 @@
       cat_ham: 'Radioamateri', cat_pmr: 'PMR/profesionalna', cat_fixed: 'Fiksne veze', cat_radar: 'Radar/navigacija',
 
       svc_ham: 'amaterska', svc_mobile: 'mobilna', svc_broadcast: 'radiodifuzija', svc_pmr: 'profesionalna (PMR)',
-      svc_nav: 'navigacija', svc_radar: 'radar', svc_sat: 'satelitska', svc_iot: 'ISM i SRD', svc_gov: 'državne službe',
+      svc_nav: 'navigacija', svc_radar: 'radar', svc_sat: 'satelitska', svc_free: 'bez pojedinačne dozvole',
+      svc_mobsea: 'mobilna (pomorska i zrakoplovna)', svc_met: 'meteorologija i svemir', svc_gov: 'državne službe',
 
       legendBand: 'pojas: širina trake',
       legendPoint: 'jedna frekvencija',
       legendGov: 'državne službe i vojska',
+      legendFree: 'bez pojedinačne dozvole',
+      legendMobsea: 'pomorska i zrakoplovna mobilna',
+      legendMet: 'meteorologija i svemir',
       legendSel: 'odabrano',
 
       presetAll: 'Cijeli spektar', presetAllHint: 'Od 9 kHz do 300 GHz: sedam i pol dekada na jednoj osi.',
@@ -32,7 +36,7 @@
       presetLband: 'L-pojas: GNSS i sateliti', presetLbandHint: 'GPS, Galileo i GLONASS uz zrakoplovne i mobilne satelitske blokove.',
       presetIsm24: 'ISM 2,4 GHz: dijeljeno', presetIsm24Hint: 'Wi-Fi, Bluetooth i Zigbee u istom pojasu bez dozvole.',
       presetCband: '5G C-pojas i 9 cm', presetCbandHint: 'Sekundarni amaterski pojas usred glavnog 5G pojasa.',
-      presetMmwave: 'Milimetarski valovi', presetMmwaveHint: '26 GHz za 5G, 60 GHz ISM, E-pojas i radar automobila.',
+      presetMmwave: 'Milimetarski valovi', presetMmwaveHint: '26 GHz za 5G, 60 GHz bez dozvole, E-pojas i radar automobila.',
 
       keyZoomIn: 'Uvećaj', keyZoomOut: 'Umanji', keyLeft: 'Pomakni prikaz prema nižim frekvencijama',
       keyRight: 'Pomakni prikaz prema višim frekvencijama', keyPlan: 'Prikaži ili sakrij plan namjene',
@@ -53,12 +57,15 @@
         '<p>Gornji red je <i lang="en">bandplan</i> (plan namjene): država (u Hrvatskoj HAKOM, prema europskom planu ' +
         'CEPT-a) svakom bloku dodjeljuje <b>službu</b>: radiodifuziju, mobilnu, amatersku, navigaciju… Redovi ispod su ' +
         '<b>tehnologije</b> koje u tim blokovima rade. Jedan blok nosi više tehnologija (GSM, LTE i 5G u istom bloku: ' +
-        '<i lang="en">refarming</i> (preraspodjela)), a jedna tehnologija može prijeći više blokova.</p>' +
+        '<i lang="en">refarming</i> (preraspodjela)), a jedna tehnologija može prijeći više blokova. ' +
+        'Tehnologija koja radi u više odvojenih pojasa nacrtana je kao jedan raspon, od najnižeg do najvišeg, pa se navodi i u blokovima između njih; ' +
+        'DVB-C2 radi u kabelu, ne u eteru.</p>' +
         '<p>Pojasi <b>ISM</b> i <b>SRD</b> (uređaji kratkog dometa) dijeljeni su: rade bez pojedinačne dozvole i uz ' +
         'ograničenu snagu, pa Wi-Fi, Bluetooth i Zigbee dijele 2,4 GHz. Kad se TV preseli u uži pojas, oslobođeni dio ' +
         'postaje <i lang="en">digital dividend</i> (digitalna dividenda) za mobilnu mrežu (700 i 800 MHz). ' +
         'Sekundarna služba smije raditi samo dok ne ometa primarnu: zato je amaterski pojas od 9 cm ugrožen uz 5G n78.</p>' +
-        '<p>Plan je pojednostavljen: prikazani su glavni blokovi, ne cijela tablica namjene.</p>',
+        '<p>Plan je pojednostavljen: prikazani su glavni blokovi, ne cijela tablica namjene. Amaterski pojasi slijede hrvatski pravilnik iz 2022. (NN 150/2022); nisu nacrtani pojasi od ' +
+        '2200 m i 4 m ni oni iznad 10,5 GHz. Pojasi ISM slijede pravilnik o namjeni spektra iz 2023. (NN 133/2023).</p>',
 
       // technologies
       n_gsm900: 'GSM 900', d_gsm900: '2G, gašenje u EU do 2028',
@@ -70,7 +77,7 @@
       n_lte2600: 'LTE 2600', d_lte2600: 'pojas 7, urbani kapacitet',
       'n_nr-n1': '5G NR n1', 'd_nr-n1': 'preraspodjela pojasa UMTS',
       'n_nr-n78': '5G NR n78', 'd_nr-n78': 'C-pojas, glavni 5G pojas u EU',
-      'n_nr-n258': '5G NR n258', 'd_nr-n258': 'milimetarski valovi 26 GHz, u HR planiran',
+      'n_nr-n258': '5G NR n258', 'd_nr-n258': 'milimetarski valovi 26 GHz, u HR dodijeljen 2021. (26,5–27,5 GHz)',
       n_redcap: '5G RedCap', d_redcap: 'IoT smanjenih mogućnosti',
       n_wifi24: 'Wi-Fi 2,4 GHz', d_wifi24: '802.11b/g/n/ax, ISM',
       n_wifi5: 'Wi-Fi 5 GHz', d_wifi5: '802.11a/ac/ax, UNII-1/2/2e',
@@ -120,12 +127,12 @@
       n_ham15: '15 m', d_ham15: 'ovisi o Sunčevu ciklusu',
       n_ham12: '12 m', d_ham12: 'pojas WARC',
       n_ham10: '10 m', d_ham10: 'sporadični E, širenje F2',
-      n_ham6: '6 m', d_ham6: '„čarobni pojas”, u EU 50–52 MHz',
+      n_ham6: '6 m', d_ham6: '„čarobni pojas”, u EU 50–52 MHz, u HR 50–51,9 MHz',
       n_ham2: '2 m', d_ham2: 'lokalni FM, SSB i digitalno',
       n_ham70: '70 cm', d_ham70: 'repetitori, DMR, NPR',
       n_ham23: '23 cm', d_ham23: 'ATV, D-STAR, sateliti',
       n_ham13: '13 cm', d_ham13: 'EME, uzlazna veza QO-100',
-      n_ham9: '9 cm', d_ham9: 'ugrožen od 5G n78',
+      n_ham9: '9 cm', d_ham9: 'u HR 3400–3410 MHz, sekundarni; ugrožen od 5G n78',
       n_ham5: '5 cm', d_ham5: 'SHF, ATV',
       n_ham3: '3 cm', d_ham3: '10 GHz, uskopojasni EME',
       n_tetra: 'TETRA', d_tetra: 'hitne službe u HR',
@@ -155,13 +162,13 @@
       'n_mf-nav': 'Pomorska / zrakoplovna', 'd_mf-nav': 'pomorski SV, NDB',
       n_ham630: '630 m amaterski', d_ham630: 'WRC-12, sekundarni',
       n_mw: 'Radiodifuzija SV', d_mw: 'AM radio',
-      'n_bp-ham160': '160 m amaterski', 'd_bp-ham160': 'primarni',
+      'n_bp-ham160': '160 m amaterski', 'd_bp-ham160': '1810–1850 kHz primarni, 1850–2000 kHz sekundarni',
       n_bc120: '120 m radiodifuzija', d_bc120: 'tropski pojas',
       'n_bp-ham80': '80 m amaterski', 'd_bp-ham80': 'u EU 3,5–3,8 MHz',
       n_bc75: '75 m radiodifuzija', d_bc75: 'KV radiodifuzija',
       'n_bp-ham60': '60 m amaterski', 'd_bp-ham60': 'sekundarni, 15 W EIRP',
       n_bc49: '49 m radiodifuzija', d_bc49: 'KV radiodifuzija',
-      'n_bp-ham40': '40 m amaterski', 'd_bp-ham40': 'u EU 7,0–7,2 MHz',
+      'n_bp-ham40': '40 m amaterski', 'd_bp-ham40': '7,0–7,1 MHz primarni, u HR 7,1–7,2 MHz sekundarni',
       n_bc41: '41 m radiodifuzija', d_bc41: 'KV radiodifuzija',
       n_bc31: '31 m radiodifuzija', d_bc31: 'KV radiodifuzija',
       'n_bp-ham30': '30 m amaterski', 'd_bp-ham30': 'samo CW i digitalno',
@@ -174,7 +181,7 @@
       'n_bp-cb': 'CB / PMR', 'd_bp-cb': 'građanski pojas',
       'n_bp-ham10': '10 m amaterski', 'd_bp-ham10': 'širenje slično VKV-u',
       'n_gov-vhf': 'Vojska / zaštita', 'd_gov-vhf': 'vojna i zaštitna služba u HR',
-      'n_bp-ham6': '6 m amaterski', 'd_bp-ham6': 'u EU 50–52 MHz',
+      'n_bp-ham6': '6 m amaterski', 'd_bp-ham6': 'u EU 50–52 MHz; u HR 50–50,5 MHz primarni, 50,5–51,9 MHz sekundarni',
       'n_pmr-vhf': 'PMR VKV', 'd_pmr-vhf': 'profesionalni VKV',
       'n_bp-fm': 'FM radiodifuzija', 'd_bp-fm': 'FM radio, VKV pojas II',
       'n_aero-nav': 'Zrakoplovna navigacija', 'd_aero-nav': 'VOR i ILS',
@@ -199,7 +206,7 @@
       n_gsmr: 'GSM-R', d_gsmr: 'željeznica',
       'n_bp-gsm900': 'GSM/LTE 900', 'd_bp-gsm900': 'preraspodjela',
       'n_aero-l': 'Zrakoplovna', 'd_aero-l': 'DME, SSR, ADS-B',
-      'n_bp-ham23': 'Radar / 23 cm amaterski', 'd_bp-ham23': 'sekundarni',
+      'n_bp-ham23': 'Radar / 23 cm amaterski', 'd_bp-ham23': 'amaterski 1240–1300 MHz, sekundarni',
       n_sdl: 'SDL / DAB L', d_sdl: 'dodatna silazna veza',
       'n_mss-geo': 'MSS (GEO) silazna', 'd_mss-geo': 'mobilna satelitska',
       n_gnss: 'GNSS', d_gnss: 'GPS i Galileo L1',
@@ -218,7 +225,7 @@
       'n_fss-ku-ul': 'FSS Ku uzlazna', 'd_fss-ku-ul': 'VSAT uzlazna veza',
       'n_fss-ka-dl': 'FSS Ka silazna', 'd_fss-ka-dl': 'sateliti u niskoj orbiti i HTS',
       n_mmwave26: '5G milimetarski', d_mmwave26: 'pojas 26 GHz, n258',
-      n_ism60: 'ISM 60 GHz', d_ism60: 'WiGig, V-pojas',
+      n_ism60: 'SRD 60 GHz', d_ism60: 'WiGig, V-pojas',
       'n_bp-autoradar': 'Auto radar', 'd_bp-autoradar': '77 GHz ADAS'
     },
     en: {
@@ -235,11 +242,15 @@
       cat_ham: 'Amateur radio', cat_pmr: 'PMR/professional', cat_fixed: 'Fixed links', cat_radar: 'Radar/navigation',
 
       svc_ham: 'amateur', svc_mobile: 'mobile', svc_broadcast: 'broadcasting', svc_pmr: 'professional (PMR)',
-      svc_nav: 'navigation', svc_radar: 'radar', svc_sat: 'satellite', svc_iot: 'ISM and SRD', svc_gov: 'government',
+      svc_nav: 'navigation', svc_radar: 'radar', svc_sat: 'satellite', svc_free: 'licence-exempt',
+      svc_mobsea: 'mobile (maritime and aeronautical)', svc_met: 'meteorology and space', svc_gov: 'government',
 
       legendBand: 'band: bar width',
       legendPoint: 'single frequency',
       legendGov: 'government and military',
+      legendFree: 'licence-exempt',
+      legendMobsea: 'maritime and aeronautical mobile',
+      legendMet: 'meteorology and space',
       legendSel: 'selected',
 
       presetAll: 'Whole spectrum', presetAllHint: 'From 9 kHz to 300 GHz: seven and a half decades on one axis.',
@@ -249,7 +260,7 @@
       presetLband: 'L band: GNSS and satellites', presetLbandHint: 'GPS, Galileo and GLONASS next to aeronautical and mobile-satellite blocks.',
       presetIsm24: 'ISM 2.4 GHz: shared', presetIsm24Hint: 'Wi-Fi, Bluetooth and Zigbee in one licence-free band.',
       presetCband: '5G C band and 9 cm', presetCbandHint: 'A secondary amateur band inside the main 5G band.',
-      presetMmwave: 'Millimetre waves', presetMmwaveHint: '26 GHz for 5G, 60 GHz ISM, E band and car radar.',
+      presetMmwave: 'Millimetre waves', presetMmwaveHint: '26 GHz for 5G, licence-exempt 60 GHz, E band and car radar.',
 
       keyZoomIn: 'Zoom in', keyZoomOut: 'Zoom out', keyLeft: 'Move the view to lower frequencies',
       keyRight: 'Move the view to higher frequencies', keyPlan: 'Show or hide the allocation plan',
@@ -270,13 +281,16 @@
         '<p>The top row is the <i>bandplan</i>: the state (in Croatia HAKOM, following the European CEPT plan) gives ' +
         'every block a <b>service</b>: broadcasting, mobile, amateur, navigation… The rows below are the ' +
         '<b>technologies</b> that work in those blocks. One block carries several technologies (GSM, LTE and 5G in the ' +
-        'same block: <i>refarming</i>), and one technology may span several blocks.</p>' +
+        'same block: <i>refarming</i>), and one technology may span several blocks. ' +
+        'A technology that works in several separate bands is drawn as one range, from the lowest to the highest, so the blocks in between list it ' +
+        'too; DVB-C2 runs in a cable, not on the air.</p>' +
         '<p>The <b>ISM</b> and <b>SRD</b> (short-range device) bands are shared: they work without an individual ' +
         'licence and at limited power, so Wi-Fi, Bluetooth and Zigbee share 2.4 GHz. When TV moves into a narrower ' +
         'band, the part it frees becomes a <i>digital dividend</i> for mobile networks (700 and 800 MHz). A secondary ' +
         'service may operate only while it does not interfere with the primary one: that is why the 9 cm amateur band ' +
         'is under pressure next to 5G n78.</p>' +
-        '<p>The plan is simplified: it shows the major blocks, not the whole allocation table.</p>',
+        '<p>The plan is simplified: it shows the major blocks, not the whole allocation table. The amateur bands follow the Croatian rules of 2022 (NN 150/2022); the 2200 m and ' +
+        '4 m bands and those above 10.5 GHz are not drawn. The ISM bands follow the spectrum allocation rules of 2023 (NN 133/2023).</p>',
 
       // technologies
       n_gsm900: 'GSM 900', d_gsm900: '2G, switch-off in the EU by 2028',
@@ -288,7 +302,7 @@
       n_lte2600: 'LTE 2600', d_lte2600: 'band 7, urban capacity',
       'n_nr-n1': '5G NR n1', 'd_nr-n1': 'the UMTS band refarmed',
       'n_nr-n78': '5G NR n78', 'd_nr-n78': 'C band, the main 5G band in the EU',
-      'n_nr-n258': '5G NR n258', 'd_nr-n258': 'millimetre waves at 26 GHz, planned in HR',
+      'n_nr-n258': '5G NR n258', 'd_nr-n258': 'millimetre waves at 26 GHz, awarded in HR in 2021 (26.5–27.5 GHz)',
       n_redcap: '5G RedCap', d_redcap: 'reduced-capability IoT',
       n_wifi24: 'Wi-Fi 2.4 GHz', d_wifi24: '802.11b/g/n/ax, ISM',
       n_wifi5: 'Wi-Fi 5 GHz', d_wifi5: '802.11a/ac/ax, UNII-1/2/2e',
@@ -338,12 +352,12 @@
       n_ham15: '15 m', d_ham15: 'depends on the solar cycle',
       n_ham12: '12 m', d_ham12: 'WARC band',
       n_ham10: '10 m', d_ham10: 'sporadic E, F2 propagation',
-      n_ham6: '6 m', d_ham6: 'the “magic band”, 50–52 MHz in the EU',
+      n_ham6: '6 m', d_ham6: 'the “magic band”, 50–52 MHz in the EU, 50–51.9 MHz in HR',
       n_ham2: '2 m', d_ham2: 'local FM, SSB and digital',
       n_ham70: '70 cm', d_ham70: 'repeaters, DMR, NPR',
       n_ham23: '23 cm', d_ham23: 'ATV, D-STAR, satellites',
       n_ham13: '13 cm', d_ham13: 'EME, QO-100 uplink',
-      n_ham9: '9 cm', d_ham9: 'under pressure from 5G n78',
+      n_ham9: '9 cm', d_ham9: '3400–3410 MHz in HR, secondary; under pressure from 5G n78',
       n_ham5: '5 cm', d_ham5: 'SHF, ATV',
       n_ham3: '3 cm', d_ham3: '10 GHz, narrowband EME',
       n_tetra: 'TETRA', d_tetra: 'emergency services in HR',
@@ -373,13 +387,13 @@
       'n_mf-nav': 'Maritime / aeronautical', 'd_mf-nav': 'MF maritime, NDB',
       n_ham630: '630 m amateur', d_ham630: 'WRC-12, secondary',
       n_mw: 'MW broadcasting', d_mw: 'AM radio',
-      'n_bp-ham160': '160 m amateur', 'd_bp-ham160': 'primary',
+      'n_bp-ham160': '160 m amateur', 'd_bp-ham160': '1810–1850 kHz primary, 1850–2000 kHz secondary',
       n_bc120: '120 m broadcasting', d_bc120: 'tropical band',
       'n_bp-ham80': '80 m amateur', 'd_bp-ham80': '3.5–3.8 MHz in the EU',
       n_bc75: '75 m broadcasting', d_bc75: 'HF broadcasting',
       'n_bp-ham60': '60 m amateur', 'd_bp-ham60': 'secondary, 15 W EIRP',
       n_bc49: '49 m broadcasting', d_bc49: 'HF broadcasting',
-      'n_bp-ham40': '40 m amateur', 'd_bp-ham40': '7.0–7.2 MHz in the EU',
+      'n_bp-ham40': '40 m amateur', 'd_bp-ham40': '7.0–7.1 MHz primary, 7.1–7.2 MHz secondary in HR',
       n_bc41: '41 m broadcasting', d_bc41: 'HF broadcasting',
       n_bc31: '31 m broadcasting', d_bc31: 'HF broadcasting',
       'n_bp-ham30': '30 m amateur', 'd_bp-ham30': 'CW and digital only',
@@ -392,7 +406,7 @@
       'n_bp-cb': 'CB / PMR', 'd_bp-cb': 'Citizens Band',
       'n_bp-ham10': '10 m amateur', 'd_bp-ham10': 'VHF-like propagation',
       'n_gov-vhf': 'Military / civil protection', 'd_gov-vhf': 'military and protection services in HR',
-      'n_bp-ham6': '6 m amateur', 'd_bp-ham6': '50–52 MHz in the EU',
+      'n_bp-ham6': '6 m amateur', 'd_bp-ham6': '50–52 MHz in the EU; in HR 50–50.5 MHz primary, 50.5–51.9 MHz secondary',
       'n_pmr-vhf': 'PMR VHF', 'd_pmr-vhf': 'professional VHF',
       'n_bp-fm': 'FM broadcasting', 'd_bp-fm': 'FM radio, VHF Band II',
       'n_aero-nav': 'Aeronautical navigation', 'd_aero-nav': 'VOR and ILS',
@@ -417,7 +431,7 @@
       n_gsmr: 'GSM-R', d_gsmr: 'railways',
       'n_bp-gsm900': 'GSM/LTE 900', 'd_bp-gsm900': 'refarming',
       'n_aero-l': 'Aeronautical', 'd_aero-l': 'DME, SSR, ADS-B',
-      'n_bp-ham23': 'Radar / 23 cm amateur', 'd_bp-ham23': 'secondary',
+      'n_bp-ham23': 'Radar / 23 cm amateur', 'd_bp-ham23': 'amateur 1240–1300 MHz, secondary',
       n_sdl: 'SDL / DAB L', d_sdl: 'supplemental downlink',
       'n_mss-geo': 'MSS (GEO) downlink', 'd_mss-geo': 'mobile-satellite',
       n_gnss: 'GNSS', d_gnss: 'GPS and Galileo L1',
@@ -436,7 +450,7 @@
       'n_fss-ku-ul': 'FSS Ku uplink', 'd_fss-ku-ul': 'VSAT uplink',
       'n_fss-ka-dl': 'FSS Ka downlink', 'd_fss-ka-dl': 'low-orbit and HTS satellites',
       n_mmwave26: '5G mmWave', d_mmwave26: '26 GHz band, n258',
-      n_ism60: 'ISM 60 GHz', d_ism60: 'WiGig, V band',
+      n_ism60: 'SRD 60 GHz', d_ism60: 'WiGig, V band',
       'n_bp-autoradar': 'Car radar', 'd_bp-autoradar': '77 GHz ADAS'
     }
   };

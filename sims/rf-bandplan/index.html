@@ -104,6 +104,14 @@
 }
 [data-sim="rf-bandplan"] .rf-bar.rf-named { padding: 0 0.25rem; }
 [data-sim="rf-bandplan"] .rf-bar.rf-gov { background: transparent; border: var(--line-w) dashed var(--ink); color: var(--ink); }
+/* the second cue of three services: dots, back-slanted lines, upright lines (on the bar and on its legend swatch) */
+[data-sim="rf-bandplan"] .rf-pat-dots { background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 45%, transparent) 0 0.1rem, transparent 0.12rem); background-size: 0.45rem 0.45rem; }
+[data-sim="rf-bandplan"] .rf-pat-back { background-image: repeating-linear-gradient(-45deg, transparent 0 0.35rem, color-mix(in srgb, var(--ink) 30%, transparent) 0.35rem 0.5rem); }
+[data-sim="rf-bandplan"] .rf-pat-bars { background-image: repeating-linear-gradient(90deg, transparent 0 0.3rem, color-mix(in srgb, var(--ink) 30%, transparent) 0.3rem 0.45rem); }
+/* the same patterns, tighter and darker, on the small legend swatches */
+[data-sim="rf-bandplan"] .sd-swatch[data-shape='rf-dots'] { background-image: radial-gradient(circle, var(--ink) 0 0.09em, transparent 0.12em); background-size: 0.36em 0.36em; }
+[data-sim="rf-bandplan"] .sd-swatch[data-shape='rf-back'] { background-image: repeating-linear-gradient(-45deg, transparent 0 0.18em, color-mix(in srgb, var(--ink) 75%, transparent) 0.18em 0.3em); }
+[data-sim="rf-bandplan"] .sd-swatch[data-shape='rf-bars'] { background-image: repeating-linear-gradient(90deg, transparent 0 0.18em, color-mix(in srgb, var(--ink) 75%, transparent) 0.18em 0.3em); }
 [data-sim="rf-bandplan"] .rf-point {
   position: absolute;
   top: 50%;
@@ -262,7 +270,7 @@
     for (var i = 0; i < lanes; i++) laneEls.push(h('div', { class: 'rf-lane' }));
     bars.forEach(function (b) {
       var col = colourOf(b.id);
-      var cls = (b.point ? 'rf-point' : 'rf-bar') + (col.c ? ' sd-fill' : ' rf-gov') + (col.hatch ? ' sd-hatch' : '') +
+      var cls = (b.point ? 'rf-point' : 'rf-bar') + (col.c ? ' sd-fill' : ' rf-gov') + (col.hatch ? ' sd-hatch' : '') + (col.pat ? ' rf-pat-' + col.pat : '') +
         (st.sel === b.id ? ' sd-changed' : '') + (st.related.indexOf(b.id) >= 0 ? ' rf-rel' : '');
       var style = b.point ? { left: (b.x * 100) + '%' } : { left: (b.x * 100) + '%', width: (b.w * 100) + '%' };
       laneEls[b.lane].appendChild(h('div', { class: cls, dataset: { id: b.id, c: col.c ? String(col.c) : '' }, style: style,
@@ -296,6 +304,7 @@
       }
       else if (modes[b.id] === 'right' || (modes[b.id] === 'in' && b.point)) {
         var right = b.point ? b.x * w + 0.4 * px : Math.min((b.x + b.w) * w, w);
+        if (el.classList.contains('sd-changed')) right += 0.4 * px; // clear of the selection ring
         laneEls[b.lane].appendChild(h('span', { class: 'rf-out', style: { left: right + 'px' } }, t('n_' + b.id)));
       }
     });
@@ -392,6 +401,9 @@
       { c: 2, label: t('legendBand') },
       { c: 4, shape: 'round', label: t('legendPoint') },
       { shape: 'hollow', label: t('legendGov') },
+      { c: L.SERVICES.free.c, shape: 'rf-dots', label: t('legendFree') },
+      { c: L.SERVICES.mobsea.c, shape: 'rf-back', label: t('legendMobsea') },
+      { c: L.SERVICES.met.c, shape: 'rf-bars', label: t('legendMet') },
       { shape: 'hl', label: t('legendSel') }
     ],
     keys: [
