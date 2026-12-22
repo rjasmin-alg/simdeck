@@ -12,8 +12,8 @@
       stage: 'Provjera rezultata',
 
       // audience switch (header)
-      audLabel: 'Prikaz',
-      audGroup: 'Za koga je prikaz',
+      audLabel: 'Za koga',
+      audGroup: 'Prikaz za',
       audTeacher: 'Učitelj',
       audAdult: 'Odrasli',
       audChild: 'Dijete',
@@ -174,8 +174,8 @@
       col1: 'desetica',
       col2: 'stotica',
       col3: 'tisućica',
-      col4: 'desetica tisuća',
-      col5: 'stotica tisuća',
+      col4: 'desettisućica',
+      col5: 'stotisućica',
       col6: 'milijuna',
       colGen: 'mjesta {v}',
       // place labels
@@ -191,8 +191,8 @@
       placeName1: 'desetice',
       placeName2: 'stotice',
       placeName3: 'tisućice',
-      placeName4: 'desetice tisuća',
-      placeName5: 'stotice tisuća',
+      placeName4: 'desettisućice',
+      placeName5: 'stotisućice',
       placeName6: 'milijuni',
       placeName7: 'desetice milijuna',
       placeName: 'mjesto vrijednosti {v}',
@@ -240,8 +240,8 @@
       stage: 'Checking a result',
 
       // audience switch (header)
-      audLabel: 'View',
-      audGroup: 'Who the view is for',
+      audLabel: 'For',
+      audGroup: 'View for',
       audTeacher: 'Teacher',
       audAdult: 'Adult',
       audChild: 'Child',
