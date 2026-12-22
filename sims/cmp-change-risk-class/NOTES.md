@@ -52,10 +52,12 @@ expected numbers: `SPEC.md`.
 
 - ISO/IEC 27001:2022, Annex A 8.32 (change management), by number only. *(check: the control number)*
 - DORA, Regulation (EU) 2022/2554, art. 9(4)(e) (ICT change management based on a risk assessment approach; all
-  changes recorded, tested, assessed, approved, implemented and verified), EUR-Lex. *(check: the point letter and
-  the official Croatian wording; the page paraphrases in Croatian "čl. 9. st. 4. t. (e)")*
+  changes recorded, tested, assessed, approved, implemented and verified), EUR-Lex,
+  https://eur-lex.europa.eu/legal-content/HR/TXT/HTML/?uri=CELEX:32022R2554 (the point letter confirmed; official Croatian:
+  "provode dokumentirane politike, postupke i kontrole za upravljanje promjenama IKT-a"). *(check: the full list of what
+  is done with every change; the page paraphrases in Croatian "čl. 9. st. 4. t. (e)")*
 - N. Forsgren, J. Humble, G. Kim, *Accelerate*, 2018, ch. 7 (external change approval and delivery performance).
-  *(check: chapter)* The page says "studies of software delivery", without the title.
+  *(check: chapter)* The finding itself: https://dora.dev/capabilities/streamlining-change-approval/. The page says "studies of software delivery", without the title.
 - Standard / normal / emergency changes: common service-management practice (the ITIL change enablement practice);
   not named on the page.
 - All numbers on the page are illustrative (the page says so once). Checked by the Python script in `SPEC.md`.
