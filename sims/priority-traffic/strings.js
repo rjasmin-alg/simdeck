@@ -141,7 +141,8 @@
         'istodobne prijave idu po pozivnom znaku.</p>' +
         '<p>HITNO ne čeka u redu: pošiljatelj odmah javlja „HITNO HITNO HITNO“ i prekida ono što je na kanalu ' +
         '(<em>preemption</em> (prekidanje)). Prekinuta poruka nije isporučena i vraća se na čelo svog prioriteta. NCS ' +
-        'traži hitnu poruku, potvrđuje je i prosljeđuje, a tek tada poziva dalje.</p>' +
+        'traži hitnu poruku, potvrđuje je i prosljeđuje, a tek tada poziva dalje. Pojednostavljeno: stanica koja odašilje ne čuje upad na istoj ' +
+        'frekvenciji. U praksi se HITNO javlja u stanci između dviju predaja.</p>' +
         '<p>Poruka je isporučena tek kad NCS pošalje <em>acknowledgement</em> (potvrda primitka, ACK) i ponovi ključnu ' +
         'informaciju. Bez ACK-a pošiljatelj ponavlja; nakon tri neuspjela pokušaja ne pomaže ni glasnije ni sporije, ' +
         'nego <em>relay</em> (relejna stanica) ili drugi kanal. Relej potvrdi pošiljatelju i preda poruku NCS-u kao ' +
@@ -282,7 +283,8 @@
         'Within a priority the first to register goes first; registrations in the same slot go by call sign.</p>' +
         '<p>A HITNO does not wait in the queue: the sender calls "HITNO HITNO HITNO" at once and cuts off whatever is on ' +
         'the air (<em>preemption</em>). The cut message is not delivered and goes back to the front of its priority. The ' +
-        'NCS asks for the emergency message, acknowledges it and passes it on, and only then calls anyone else.</p>' +
+        'NCS asks for the emergency message, acknowledges it and passes it on, and only then calls anyone else. Simplified: a transmitting station cannot hear a break-in on its own ' +
+        'frequency. In practice the emergency call goes into the pause between two transmissions.</p>' +
         '<p>A message is delivered only when the NCS sends the <em>acknowledgement</em> (ACK), repeating the key ' +
         'information. Without an ACK the sender repeats; after three failed tries, louder or slower does not help, a ' +
         '<em>relay</em> or another channel does. The relay acknowledges the sender and hands the message to the NCS as ' +
