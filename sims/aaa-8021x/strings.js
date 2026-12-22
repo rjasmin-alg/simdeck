@@ -32,7 +32,7 @@
       kSecret: 'lozinke',
       swNoSecret: 'ne zna nijednu',
       kUser: 'korisnik',
-      userRule: '→ djelatnici, VLAN {vlan}',
+      userRule: '→ osoblje, VLAN {vlan}',
       kUdp: 'UDP',
       udpRule: '{auth} pristup, {acct} evidencija',
       asDown: 'ne radi',
