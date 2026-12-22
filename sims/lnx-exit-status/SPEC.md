@@ -50,6 +50,8 @@ from the start (in every preset the `set` lines come before any other command, s
    if none did. `!` inverts the result (0 → 1, non-zero → 0). `PIPESTATUS` holds the members' own statuses (before
    `!`) of the last pipeline that ran. Checked: `false | (exit 3) | true` with pipefail → 3, `PIPESTATUS` `1 3 0`;
    `! (exit 2) | true` with pipefail → 0. Source: UL ch06 "Šire o temi"; UL ch17 (`help set`, bash 5.2.26).
+   `pipefail` is in POSIX since the 2024 edition:
+   https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html (`set -o pipefail`). `PIPESTATUS` is not.
 4. **With `set -e` the shell exits as soon as a command fails, except:** (a) a failing member of a multi-command
    pipeline (only the pipeline's status counts); (b) the condition of `if`/`elif`/`while`/`until`, a pipeline
    starting with `!`, and every pipeline of an `&&`/`||` list except the last; (c) a compound command whose non-zero

@@ -110,8 +110,8 @@
         '<p><code>a &amp;&amp; b</code> izvršava <code>b</code> samo ako je <code>a</code> vratio 0, <code>a || b</code> samo ' +
         'ako nije. Operatori su jednako jaki i idu slijeva nadesno, pa <code>a &amp;&amp; b || c</code> nije if-else: ' +
         '<code>c</code> se izvršava i kad <code>a</code> uspije, a <code>b</code> padne.</p>' +
-        '<p>Svaki [[pipeline]] vraća status svog <b>posljednjeg</b> člana. S <code>set -o pipefail</code> (bash) vraća status ' +
-        'posljednjeg člana koji je pao, ili 0. <code>PIPESTATUS</code> (samo bash) čuva status svakog člana.</p>' +
+        '<p>Svaki [[pipeline]] vraća status svog <b>posljednjeg</b> člana. S <code>set -o pipefail</code> (bash, a od 2024. i POSIX) ' +
+        'vraća status posljednjeg člana koji je pao, ili 0. <code>PIPESTATUS</code> (samo bash) čuva status svakog člana.</p>' +
         '<p><code>set -e</code> zaustavlja skriptu kad naredba padne, <b>osim</b>: (1) kad padne član cjevovoda s više ' +
         'članova — gleda se samo status cjevovoda; (2) u naredbama koje čine <em>condition</em> (uvjet) <code>if</code>-a, ' +
         '<code>while</code>-a i <code>until</code>-a, u cjevovodu koji počinje s <code>!</code> i u svakoj naredbi <code>&amp;&amp;</code>- ili ' +
@@ -223,8 +223,8 @@
         '<p><code>a &amp;&amp; b</code> runs <code>b</code> only if <code>a</code> returned 0, <code>a || b</code> only if it ' +
         'did not. The operators have equal precedence and go left to right, so <code>a &amp;&amp; b || c</code> is not ' +
         'if-else: <code>c</code> runs also when <code>a</code> succeeds and <code>b</code> fails.</p>' +
-        '<p>A [[pipeline]] returns the status of its <b>last</b> member. With <code>set -o pipefail</code> (bash) it returns ' +
-        'the status of the last member that failed, or 0. <code>PIPESTATUS</code> (bash only) keeps every member\'s status.</p>' +
+        '<p>A [[pipeline]] returns the status of its <b>last</b> member. With <code>set -o pipefail</code> (bash, and POSIX since 2024) ' +
+        'it returns the status of the last member that failed, or 0. <code>PIPESTATUS</code> (bash only) keeps every member\'s status.</p>' +
         '<p><code>set -e</code> stops the script when a command fails, <b>except</b>: (1) when a member of a multi-command ' +
         'pipeline fails — only the pipeline\'s status counts; (2) in the <em>condition</em> of <code>if</code>, ' +
         '<code>while</code> and <code>until</code>, in a pipeline starting with <code>!</code>, and in every command of an ' +
