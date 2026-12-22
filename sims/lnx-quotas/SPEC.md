@@ -56,8 +56,9 @@ of 4. `40M` in `setquota` is 40 × 1024 = 40960 blocks (ch12).
    limit of 0 is "no limit". (ch12 listing: `ana -- 4 40960 51200 1 0 0`). With the `fileLimits` param the command
    is `setquota -u ana 40M 50M 3 5 /mnt/polje`: file soft 3, hard 5.
    Setting limits also re-evaluates the clock: usage at or below the new soft limit clears it; usage above it with no
-   clock running starts one, but only while limits are enforced (rule 3). (kernel `dquot_set_dqblk`, *(check)*: not
-   reached by any preset)
+   clock running starts one, but only while limits are enforced (rule 3). (kernel `do_set_dqblk`
+   in fs/quota/dquot.c: at or below soft the clock is cleared, above it the deadline becomes now + grace, so the kernel also restarts
+   a clock that is already running. The model keeps a running one; not reached by any preset)
 3. **Limits are enforced only once `quotaon` has run.** Before it, usage is counted (repquota already shows `used 4`)
    but nothing is refused and no clock starts. (ch12 `quotaon -v`; dquot.c: the add path skips the checks unless
    limits are enabled, `goto finish` still adds the usage)

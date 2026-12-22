@@ -95,7 +95,7 @@
       cap_ddInGrace: 'Pisanje je prošlo ({st}): ana je i dalje iznad mekog ograničenja, a do roka ima još {left}.',
       cap_ddNoLimit: 'Pisanje je prošlo ({st}): ana ovdje nema ograničenja.',
       cap_ddOff: 'Pisanje je prošlo ({st}) bez ikakve provjere: kvote još nisu uključene.',
-      cap_ddHome: 'Na {mount} kvote nisu uključene: ista ana upisala je {mib} MiB ({st}), iako je na {other} puna. Ograničenja vrijede po datotečnom sustavu.',
+      cap_ddHome: 'Na {mount} kvote nisu uključene: ista ana upisala je {mib} MiB ({st}), iako je na {other} popunila svoju kvotu. Ograničenja vrijede po datotečnom sustavu.',
       cap_ddHard: 'Tvrdo ograničenje: od {want} KiB upisano je samo {written}, do zida na {hard}; ostatak je odbijen ({msg}, {st}). Datoteka {file} ostaje, nepotpuna.',
       cap_alsoCrossed: 'Usput je prijeđeno meko ograničenje ({soft}), pa teče razdoblje odgode od {g} dana.',
       cap_ddExpired: 'Razdoblje odgode isteklo je na dan {until}, pa se meko ograničenje provodi kao tvrdo: pisanje je odbijeno ({msg}, {st}) iako je {used} ispod tvrdog ograničenja ({hard}). Datoteka {file} je nastala, ali prazna.',

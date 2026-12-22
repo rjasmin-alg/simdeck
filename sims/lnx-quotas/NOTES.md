@@ -72,8 +72,9 @@ expected numbers: `SPEC.md`.
 - quota-tools `repquota.c` and `quotasys.c` (SourceForge linuxquota, fetched 2026-11-12): row and header formats,
   `overlim()`, the grace cell, `difftime2str`, `time2str(TF_ROUND)` (`24:00` for one day).
 - quotactl(2), edquota(8), quota(1) as quoted in ch12's footnotes.
-- *(check)*: `setquota` re-evaluating the clock (`dquot_set_dqblk`, from memory; no preset reaches it). The derived
-  presets were not run on a real filesystem (nuc has no quota-enabled ext4 to try them on; the book's sequence is
+- `setquota` re-evaluating the clock: `do_set_dqblk`, https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/fs/quota/dquot.c
+  (SPEC.md rule 2 has the one difference; no preset reaches it).
+- *(check)*: the derived presets were not run on a real filesystem (nuc has no quota-enabled ext4 to try them on; the book's sequence is
   reproduced exactly).
 
 ## Term pairs

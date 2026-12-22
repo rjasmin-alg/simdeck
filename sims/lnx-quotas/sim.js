@@ -58,7 +58,7 @@
     if (q.files <= q.isoft) q.igraceUntil = null;
   }
 
-  /** Rule 2: new limits re-evaluate the clocks (kernel dquot_set_dqblk; SPEC.md marks it check). A clock starts only
+  /** Rule 2: new limits re-evaluate the clocks (kernel do_set_dqblk; SPEC.md rule 2). A clock starts only
       while limits are enforced (rule 3); clearing needs no enforcement. */
   function setLimits(q, lim, day, graceDays, enforce) {
     q.soft = lim.soft; q.hard = lim.hard; q.isoft = lim.isoft; q.ihard = lim.ihard;
