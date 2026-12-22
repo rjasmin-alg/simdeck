@@ -93,8 +93,9 @@ parentheses), the labels use the Croatian. Croatian from the 50ohm translation:
 ## Unchecked *(check)*
 
 - **"faktor refleksije"** for Γ: the 50ohm sections do not name Γ; the term is the usual Croatian one.
-- **"The transmitter largely re-reflects the reflected power"** (explanation, the misconception): the task states it;
-  the 50ohm sections only say the final stage can be damaged and modern radios cut their power.
+- **How much the transmitter re-reflects** depends on its output stage and matching network, so the explanation gives no
+  general amount. A matched generator absorbs the returning wave
+  (<https://en.wikipedia.org/wiki/Reflections_of_signals_on_conducting_lines>); no primary source for "largely" was found.
 - **Mutation testing:** every rule was broken once in `sim.js` and a test failed, except removing the `P_R = 0 → 1`
   branch, which is an equivalent mutant (the formula gives 1 anyway); the branch stays as the stated tie-break.
 

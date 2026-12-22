@@ -50,7 +50,7 @@ not `load` the R slider is disabled and says why.
    P_R,load = |Γ|²·P_V,load; the reflected wave loses L dB again on the way back, so at the transmitter
    P_R/P_V = |Γ|²·10^(−2L/10). The meter at the transmitter therefore reads a better SWR than the load has.
    The meter at the load reads the load's SWR (rule 1). The envelope stays the lossless one (task: line loss changes
-   only what the meter at the transmitter shows); the page says so when L > 0.
+   only what the meter at the transmitter shows); the page says so when L > 0. On a matched line with loss the caption gives the power that reaches the load.
 6. **Display:** an SWR above 99, or infinite, is shown as "∞" (the model's `shown()` returns null). R is clamped to
    1 Ω…10 kΩ in the model (the slider itself spans 1–1000 Ω). State is JSON-safe: an infinite SWR is `null`.
 7. **SWR class** for "changed": 1 (s = 1), ≤ 2, ≤ 3, worse (∞ is worse). The meter values of a card get the

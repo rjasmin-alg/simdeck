@@ -384,6 +384,7 @@
     else if (s.end === 'short') out = t('capShort');
     else {
       var v = { r: num(s.R, 2), z: String(s.Z0), s: swrText(s.swrLoad), pct: pctText(s.reflPct) };
+      if (s.flat && s.lossDb > 0) return t('capMatchedLoss', Object.assign(v, { L: num(s.lossDb, 1), p: wText(s.meter.load.pv), pv: wText(s.meter.tx.pv) }));
       out = t(s.flat ? 'capMatched' : s.R > s.Z0 ? 'capHigh' : 'capLow', v);
     }
     if (s.lossDb > 0 && !s.flat) {

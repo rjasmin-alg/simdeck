@@ -61,6 +61,7 @@
       mRefl: 'reflektirano',
 
       capMatched: 'Prilagodba: teret od {r} Ω na vodu od {z} Ω. Γ = 0, SWR = 1: sva snaga ide u teret, ništa se ne reflektira, a ovojnica napona je ravna.',
+      capMatchedLoss: 'Prilagodba: teret od {r} Ω na vodu od {z} Ω. Γ = 0, SWR = 1: ništa se ne reflektira i ovojnica napona je ravna, ali uz {L} dB gubitka u vodu do tereta stiže samo {p} od {pv}.',
       capHigh: 'Antena od {r} Ω na kabelu od {z} Ω: SWR = {r} / {z} = {s}. Reflektira se {pct} snage; na vodu nastaje stojni val s maksimumima razmaknutima λ/2. Na anteni je maksimum napona.',
       capLow: 'Antena od {r} Ω na kabelu od {z} Ω: SWR = {z} / {r} = {s}. Reflektira se {pct} snage; na vodu nastaje stojni val s maksimumima razmaknutima λ/2. Na anteni je minimum napona.',
       capOpen: 'Otvoren kraj voda (prazan hod): Γ = +1, sva se snaga reflektira i SWR = ∞. Na kraju je maksimum napona, a u minimumima napon pada na nulu.',
@@ -75,7 +76,7 @@
         'SWR 2 znači 11 % reflektirane snage, SWR 3 znači 25 %.</p>' +
         '<p>Upadni i povratni val zbrajaju se u <em lang="en">standing wave</em> (stojni val): napon na vodu ima maksimume U<sub>max</sub> i minimume U<sub>min</sub>, susjedni maksimumi razmaknuti su λ/2, a U<sub>max</sub> / U<sub>min</sub> = s. ' +
         'Ako je R veći od Z₀, na anteni je maksimum napona; ako je manji, minimum. Otvoren ili kratko spojen kraj reflektira sve: SWR = ∞.</p>' +
-        '<p>Reflektirana snaga nije sva izgubljena kao toplina: odašiljač većinu nje ponovno reflektira prema anteni. Opasnost je za izlazni stupanj odašiljača, zato moderni uređaji pri lošem SWR-u smanjuju snagu. ' +
+        '<p>Reflektirana snaga nije sva izgubljena kao toplina: ovisno o izlaznom stupnju i prilagodnom sklopu, dio nje ili gotovo sva ponovno se reflektira prema anteni. Opasnost je za izlazni stupanj odašiljača, zato moderni uređaji pri lošem SWR-u smanjuju snagu. ' +
         'Gubitak kabela vara: prigušuje i upadni i povratni val, pa SWR-metar na odašiljaču pokazuje bolji SWR nego što ga antena ima. Uz 5 dB gubitka i odspojenu antenu vidi samo desetinu snage i pokazuje 1,92.</p>' +
         '<p>Nije prikazano: reaktivni teret, Smithov dijagram, antenski tuner, transformacija impedancije duž voda i faktor skraćenja.</p>' +
         '<p>Izvor: 50ohm.de, odjeljci o SWR-u (N, E i A razred), hrvatski prijevod.</p>',
@@ -135,6 +136,7 @@
       mRefl: 'reflected',
 
       capMatched: 'Matched: a {r} Ω load on a {z} Ω line. Γ = 0, SWR = 1: all the power goes into the load, nothing is reflected, and the voltage envelope is flat.',
+      capMatchedLoss: 'Matched: a {r} Ω load on a {z} Ω line. Γ = 0, SWR = 1: nothing is reflected and the voltage envelope is flat, but with {L} dB of loss in the line only {p} of {pv} reaches the load.',
       capHigh: 'A {r} Ω antenna on {z} Ω cable: SWR = {r} / {z} = {s}. {pct} of the power is reflected; a standing wave forms on the line with maxima λ/2 apart. There is a voltage maximum at the antenna.',
       capLow: 'A {r} Ω antenna on {z} Ω cable: SWR = {z} / {r} = {s}. {pct} of the power is reflected; a standing wave forms on the line with maxima λ/2 apart. There is a voltage minimum at the antenna.',
       capOpen: 'Open end (no load): Γ = +1, all the power is reflected and SWR = ∞. There is a voltage maximum at the end, and at the minima the voltage drops to zero.',
@@ -149,7 +151,7 @@
         'SWR 2 means 11 % reflected power, SWR 3 means 25 %.</p>' +
         '<p>The forward and reflected waves add up to a <em>standing wave</em>: the voltage on the line has maxima U<sub>max</sub> and minima U<sub>min</sub>, neighbouring maxima are λ/2 apart, and U<sub>max</sub> / U<sub>min</sub> = s. ' +
         'If R is larger than Z₀ there is a voltage maximum at the antenna; if smaller, a minimum. An open or shorted end reflects everything: SWR = ∞.</p>' +
-        '<p>Reflected power is not all lost as heat: the transmitter largely reflects it back toward the antenna again. The danger is to the transmitter\'s final stage, which is why modern radios cut their power at a bad SWR. ' +
+        '<p>Reflected power is not all lost as heat: depending on the output stage and the matching network, some or nearly all of it is reflected toward the antenna again. The danger is to the transmitter\'s final stage, which is why modern radios cut their power at a bad SWR. ' +
         'Cable loss deceives: it attenuates both the forward and the reflected wave, so the meter at the transmitter reads a better SWR than the antenna has. With 5 dB loss and the antenna disconnected it sees only a tenth of the power and reads 1.92.</p>' +
         '<p>Not shown: reactive loads, the Smith chart, antenna tuners, impedance transformation along the line, and the velocity factor.</p>' +
         '<p>Source: 50ohm.de, the SWR sections (classes N, E and A), Croatian translation.</p>',
