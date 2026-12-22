@@ -102,7 +102,8 @@ Rules and expected numbers: `SPEC.md`.
 |---|---|---|
 | Pairwise Master Key (PMK) | glavni ključ | book ch17 |
 | Pairwise Transient Key (PTK) | sesijski ključ | book ch17 |
-| Pre-Shared Key (PSK) | unaprijed dijeljena lozinka | book ch17 |
+| Pre-Shared Key (PSK) | no Croatian term on the page: the book's "unaprijed dijeljena lozinka" is the shared password, and the PSK is the key derived from it and the SSID (`wpa_passphrase(8)`: "passphrase and SSID are used to generate a 256-bit PSK", https://manpages.debian.org/bookworm/wpasupplicant/wpa_passphrase.8.en.html) | book ch17 |
+| access point | *access point* (as on the other Wi-Fi pages) | book ch17 |
 | personal / enterprise mode | osobni / poslovni način rada | book ch17 |
 | nonce | jednokratni broj | task *(check)* |
 | offline guessing | pogađanje lozinke bez mreže | task *(check)* |

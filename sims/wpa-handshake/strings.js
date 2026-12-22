@@ -9,14 +9,14 @@
 
   var strings = {
     hr: {
-      stage: 'Klijent, pristupna točka i promatrač u dometu: poruke rukovanja, ključevi na svakoj strani i ono što se može snimiti',
+      stage: 'Klijent, access point i promatrač u dometu: poruke rukovanja, ključevi na svakoj strani i ono što se može snimiti',
 
       // lanes and key panels
       sta: 'Klijent',
-      ap: 'Pristupna točka',
+      ap: 'Access point',
       as: 'Poslužitelj za autentikaciju',
       kPass: 'lozinka',
-      kCred: 'podaci za prijavu',
+      kCred: 'prijava',
       kUsers: 'korisnici',
       kAllUsers: 'svi',
       kNone: 'nema',
@@ -27,9 +27,9 @@
       chartEmpty: 'Još ništa nije poslano.',
       chartWait: 'WPA2 nema razmjene prije rukovanja: čeka.',
       earlier: ['↑ {n} raniji redak', '↑ {n} ranija retka', '↑ {n} ranijih redaka'],
-      notePmkPsk: 'PMK iz lozinke i SSID-a',
-      notePmkSae: 'PMK iz SAE-a',
-      notePmkEap: 'PMK iz EAP-a, samo za ovog korisnika',
+      notePmkPsk: 'PMK ← lozinka, SSID',
+      notePmkSae: 'PMK ← SAE',
+      notePmkEap: 'PMK ← EAP, po korisniku',
       notePtk: 'PTK → KCK, KEK, TK',
       noteInstall: 'TK instaliran',
       reMicOk: 'MIC ispravan',
@@ -107,26 +107,26 @@
       legChanged: 'promijenjeno u ovom koraku',
 
       // captions
-      capStartPsk: 'Kućna mreža, osobni način rada: klijent i pristupna točka znaju istu lozinku. Pritisni → za prvi korak.',
+      capStartPsk: 'Kućna mreža, osobni način rada: klijent i *access point* znaju istu lozinku. Pritisni → za prvi korak.',
       capStartEap: 'Fakultetska mreža, poslovni način rada: klijent ima vlastite podatke za prijavu, zajedničke lozinke nema. Pritisni →.',
       capStartSae: 'WPA3, osobni način rada: ista zajednička lozinka kao kod kuće, ali PMK će dati SAE. Pritisni →.',
       capStartCmp: 'Lijevo WPA2, desno WPA3, ista lozinka. Gledaj kad promatrač dobije nešto što može provjeravati. Pritisni →.',
       capPmkPsk: 'Obje strane same izračunaju PMK iz lozinke i SSID-a {ssid} (PBKDF2, 4096 ponavljanja). PMK se nikad ne šalje.',
       capPmkSae: 'PMK izlazi iz SAE-a: ovisi o lozinci i o svježim slučajnim vrijednostima obiju strana. Nova veza, novi PMK.',
-      capEap: '802.1X/EAP: klijent se prijavljuje vlastitim podacima kod poslužitelja za autentikaciju, preko pristupne točke. Klijent i poslužitelj iz te razmjene dobivaju PMK samo za ovog korisnika.',
-      capPmkToAp: 'Poslužitelj predaje PMK pristupnoj točki žičanom vezom, zaštićeno, ne zrakom. Rukovanje koje slijedi isto je kao kod kuće.',
+      capEap: '802.1X/EAP: klijent se prijavljuje vlastitim podacima kod poslužitelja za autentikaciju, preko *access pointa*. Klijent i poslužitelj iz te razmjene dobivaju PMK samo za ovog korisnika.',
+      capPmkToAp: 'Poslužitelj predaje PMK *access pointu* žičanom vezom, zaštićeno, ne zrakom. Rukovanje koje slijedi isto je kao kod kuće.',
       capSaeCommit: 'SAE *commit*: obje strane pošalju vrijednost izvedenu iz lozinke i svježeg slučajnog broja. Lozinka se ne šalje.',
-      capSaeConfirm: 'SAE *confirm*: obje strane dokazuju da su izračunale isto. Svaki pokušaj pogađanja lozinke tražio bi ovu razmjenu uživo s pristupnom točkom.',
-      capM1: 'Poruka 1: pristupna točka šalje svoj *ANonce*, nešifrirano. Nema MIC-a, jer još nitko nema sesijski ključ: pristupnoj točki nedostaje SNonce klijenta.',
+      capSaeConfirm: 'SAE *confirm*: obje strane dokazuju da su izračunale isto. Svaki pokušaj pogađanja lozinke tražio bi ovu razmjenu uživo s *access pointom*.',
+      capM1: 'Poruka 1: *access point* šalje svoj *ANonce*, nešifrirano. Nema MIC-a, jer još nitko nema sesijski ključ: *access pointu* nedostaje SNonce klijenta.',
       capStaPtk: 'Klijent sada ima oba jednokratna broja i izvodi PTK iz PMK-a, obje MAC adrese i oba broja, pa ga dijeli na KCK (za MIC), KEK (za GTK) i TK (za podatke).',
       capM2: 'Poruka 2: klijent šalje svoj *SNonce* i MIC. Lozinka i PMK nisu poslani — ali sve ostalo od čega ovisi sesijski ključ sada je u zraku.',
-      capM2Ap: 'Pristupna točka izvodi isti PTK i MIC se slaže: klijent zna PMK.',
-      capM3: 'Poruka 3: pristupna točka šalje *ANonce*, GTK šifriran KEK-om i MIC, uz poruku da se ključevi instaliraju. GTK putuje samo šifriran.',
+      capM2Ap: '*Access point* izvodi isti PTK i MIC se slaže: klijent zna PMK.',
+      capM3: 'Poruka 3: *access point* šalje *ANonce*, GTK šifriran KEK-om i MIC, uz poruku da se ključevi instaliraju. GTK putuje samo šifriran.',
       capM4: 'Poruka 4: klijent potvrđuje MIC-om. Obje strane instaliraju TK i od sada je promet šifriran.',
       capObsWaiting: 'Promatrač je snimio *ANonce*, obje MAC adrese i SSID — još nedovoljno.',
       capObsTestable: 'Promatrač sada ima sve osim PMK-a, a PMK ovisi samo o lozinci i SSID-u: svaki pokušaj pogađanja lozinke može provjeriti bez mreže, brzinom kojoj je granica samo računalo.',
       capObsNoShared: 'Promatrač vidi razmjenu, ali PMK pripada jednom korisniku i ne izvodi se iz zajedničke lozinke: nema što provjeravati.',
-      capObsOnline: 'Promatrač snima, ali iz snimke ne može provjeriti lozinku: svaki pokušaj treba novu SAE-razmjenu s pristupnom točkom.',
+      capObsOnline: 'Promatrač snima, ali iz snimke ne može provjeriti lozinku: svaki pokušaj treba novu SAE-razmjenu s *access pointom*.',
       cmp1: 'WPA3 počinje SAE *commit* razmjenom. WPA2 nema ništa prije rukovanja: PMK izračuna iz lozinke kad zatreba.',
       cmp2: 'WPA3: SAE *confirm*. Promatrač snima, ali te vrijednosti ne omogućuju provjeru lozinke.',
       cmp3: 'Obje strane imaju PMK: lijevo iz lozinke i SSID-a, desno iz SAE-a. Od ovog koraka rukovanje je isto.',
@@ -139,14 +139,14 @@
       explain: '<p>[[4-way handshake]] dogovara sesijski ključ, <em lang="en">Pairwise Transient Key</em> (sesijski ključ, PTK), ' +
         'iz glavnog ključa, <em lang="en">Pairwise Master Key</em> (glavni ključ, PMK). Poruke 1 i 2 razmijene dva jednokratna ' +
         'broja (<em lang="en">nonce</em>), a PTK ovisi o PMK-u, obje MAC adrese i oba broja.</p>' +
-        '<p>Razlika između načina rada je samo u tome odakle dolazi PMK. U osobnom načinu izvodi se iz unaprijed dijeljene lozinke ' +
-        '(<em lang="en">Pre-Shared Key</em>, PSK) i SSID-a. U poslovnom načinu daje ga 802.1X prijava kod poslužitelja za ' +
+        '<p>Razlika između načina rada je samo u tome odakle dolazi PMK. U osobnom načinu PMK je <em lang="en">Pre-Shared Key</em> ' +
+        '(PSK), ključ izveden iz unaprijed dijeljene lozinke i SSID-a. U poslovnom načinu daje ga 802.1X prijava kod poslužitelja za ' +
         'autentikaciju, posebno za svakog korisnika. Rukovanje je u oba slučaja isto.</p>' +
         '<p>Lozinka i PMK nikad ne idu zrakom. No u WPA2 osobnom načinu sve ostalo od čega ovisi MIC poruke 2 jest u zraku, pa ' +
         'promatrač koji je snimio poruke 1 i 2 može pogađati lozinku bez mreže (<em lang="en">offline guessing</em>, pogađanje ' +
         'lozinke bez mreže). Obrana je duga, nasumična lozinka.</p>' +
         '<p>WPA3 prije rukovanja pokreće <em lang="en">Simultaneous Authentication of Equals</em> (SAE). PMK tada ovisi i o ' +
-        'svježim slučajnim vrijednostima koje nikad ne idu zrakom, a snimljene SAE vrijednosti ne omogućuju provjeru pokušaja. Zato svaki pokušaj treba razmjenu s pristupnom točkom, a kasnije otkrivena lozinka ne ' +
+        'svježim slučajnim vrijednostima koje nikad ne idu zrakom, a snimljene SAE vrijednosti ne omogućuju provjeru pokušaja. Zato svaki pokušaj treba razmjenu s <em lang="en">access pointom</em>, a kasnije otkrivena lozinka ne ' +
         'otključava stare snimke.</p>'
     },
     en: {
@@ -166,9 +166,9 @@
       chartEmpty: 'Nothing sent yet.',
       chartWait: 'WPA2 has no exchange before the handshake: it waits.',
       earlier: ['↑ {n} earlier row', '↑ {n} earlier rows'],
-      notePmkPsk: 'PMK from password and SSID',
-      notePmkSae: 'PMK from SAE',
-      notePmkEap: 'PMK from EAP, for this user only',
+      notePmkPsk: 'PMK ← password, SSID',
+      notePmkSae: 'PMK ← SAE',
+      notePmkEap: 'PMK ← EAP, per user',
       notePtk: 'PTK → KCK, KEK, TK',
       noteInstall: 'TK installed',
       reMicOk: 'MIC correct',
@@ -271,8 +271,8 @@
 
       explain: '<p>The [[4-way handshake]] agrees on a session key, the Pairwise Transient Key (PTK), from the Pairwise Master ' +
         'Key (PMK). Messages 1 and 2 exchange two nonces, and the PTK depends on the PMK, both MAC addresses and both nonces.</p>' +
-        '<p>The modes differ only in where the PMK comes from. In personal mode it is derived from the Pre-Shared Key (PSK), ' +
-        'the shared password, and the SSID. In enterprise mode an 802.1X login at the authentication server produces it, ' +
+        '<p>The modes differ only in where the PMK comes from. In personal mode it is the Pre-Shared Key (PSK), ' +
+        'derived from the shared password and the SSID. In enterprise mode an 802.1X login at the authentication server produces it, ' +
         'separately for every user. The handshake is the same in both.</p>' +
         '<p>The password and the PMK never go over the air. But in WPA2-Personal everything else message 2\'s MIC depends on ' +
         'is on the air, so an observer who recorded messages 1 and 2 can guess the password offline. The defence is a long, ' +
