@@ -85,7 +85,7 @@
 [data-sim="set-chain-of-command"] .cc-node.sd-changed { background: var(--hl); color: var(--on-hl); }
 [data-sim="set-chain-of-command"] .cc-node.sd-changed .cc-dec { color: var(--on-hl); }
 [data-sim="set-chain-of-command"] .cc-chips {
-  position: absolute; right: 0.2rem; top: -1.2rem; display: flex; gap: 0.15rem;
+  position: absolute; right: 0.2rem; top: -1.45rem; display: flex; gap: 0.15rem;
 }
 
 /* request chips: number + shape; the series colour is the third carrier */
@@ -150,6 +150,9 @@
   [data-sim="set-chain-of-command"] .cc-node { padding: 0.05rem 0.15rem; }
   [data-sim="set-chain-of-command"] .cc-name { font-size: var(--fs-sm); }
   [data-sim="set-chain-of-command"] .cc-bottom { grid-template-columns: minmax(0, 1fr); }
+  [data-sim="set-chain-of-command"] .cc-tab th { white-space: normal; }
+  [data-sim="set-chain-of-command"] .cc-tab th, [data-sim="set-chain-of-command"] .cc-tab td { padding-left: 0.2rem; padding-right: 0.2rem; }
+  [data-sim="set-chain-of-command"] .cc-safe { display: block; width: fit-content; margin-left: 0; }
   [data-sim="set-chain-of-command"] .cc-reqs th:nth-child(3), [data-sim="set-chain-of-command"] .cc-reqs td:nth-child(3),
   [data-sim="set-chain-of-command"] .cc-reqs th:nth-child(6), [data-sim="set-chain-of-command"] .cc-reqs td:nth-child(6) { display: none; }
 }
@@ -389,7 +392,9 @@
         if (!open) out.push(t(tl.lost > 0 ? 'capQuietDirect' : tl.done === k ? 'capQuietChain' : 'capQuietNone'));
       }
     }
-    var text = t('capMinute', { m: c.n }) + ' ' + out.slice(0, 3).join(' ');
+    var text = t('capMinute', { m: c.n }) + ' ' + out.slice(0, 3).map(function (s, i) {
+      return i ? s.charAt(0).toUpperCase() + s.slice(1) : s; // a new sentence starts with a capital
+    }).join(' ');
     if (c.last) text += ' ' + t(p.mode === 'direct' ? 'capEndDirect' : 'capEndChain');
     return text;
   }
