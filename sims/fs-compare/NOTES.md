@@ -22,8 +22,9 @@ Built 2026-12-20 in one session. Data, sources and rules: SPEC.md.
 - **NTFS alt = 16 TiB (default 4 KiB clusters)** rather than the task's 256 TiB (64 KiB clusters): the default
   cluster size is what a student's disk has. 256 TiB stays in SPEC.md's sources (MS Learn NTFS overview table).
 - **Snapshots `volume`** for filesystems without their own snapshots that support a freeze (NTFS via the shadow copy
-  service; ext3/ext4/XFS/JFS/ReiserFS/F2FS via the volume layer). Chip "snapshots (volume layer)", dashed. FAT and
-  exFAT get `none` (no freeze). My classification, *(check)*.
+  service; ext2/ext3/ext4/XFS/JFS/ReiserFS/F2FS via the volume layer). Chip "snapshots (volume layer)", dashed. FAT and
+  exFAT get `none` (no freeze). My classification; ext2 has a freeze as well (`ext2_freeze`,
+  https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/fs/ext2/super.c?h=v6.12).
 - **Timeline:** greedy row packing per lane with measured chip widths (two passes: measure, then lay out), so chips
   never overlap at 1920×1080; links route around chips in between (a link that would cross a chip runs along the
   gap under the row). Predecessor chips (FAT12, UFS1, HFS, JFS1, ext) are dashed and cannot be picked as columns.
@@ -67,12 +68,19 @@ Built 2026-12-20 in one session. Data, sources and rules: SPEC.md.
 
 FAT16 year 1984; FAT32 year 1996 (Windows 95 OSR2, year not stated by MS); exFAT year 2006 (Windows CE 6.0) and
 macOS since 10.6.5; NTFS year 1993 (Windows NT 3.1); ReFS case sensitivity (`insensitive`) and inline small files
-(`no`); HFS+ compression (`yes`, 10.6+) and volume ≈ 8 EiB; ZFS max file 16 EiB (secondary) and directories as hash
-(ZAP); Btrfs volume 16 EiB; XFS volume 8 EiB − 1 B (secondary: Oracle docs); UFS2 limits ≈ 32 PiB file (64 KiB
-blocks) and ≈ 2⁸⁰ B volume (mailing lists only); F2FS volume 16 TiB and ReiserFS volume 16 TiB (derived from 32-bit
-block numbers); `volume` snapshots class (see Decisions); FAT `shrink: yes`, exFAT `shrink: no`; third-party support
+(`no`); HFS+ compression (`yes`, 10.6+); ZFS max file 16 EiB (secondary) and directories as hash
+(ZAP); Btrfs volume 16 EiB; XFS volume 8 EiB − 1 B (secondary: Oracle docs); UFS2 volume ≈ 2⁸⁰ B (mailing lists only, and they
+disagree); FAT `shrink: yes`, exFAT `shrink: no`; third-party support
 for ZFS/APFS/Btrfs on Windows and macOS (drivers exist; not checked per OS version); macOS permissions classed as
 `posix` (it also has its own ACLs); era start years follow from the above.
+
+Verified in the fact check: the HFS+ volume limit is 2³² allocation blocks (Apple, *Volume Format Comparison*,
+https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/APFS_Guide/VolumeFormatComparison/VolumeFormatComparison.html),
+so ≈ 8 EiB needs 2 GiB blocks and 4 KiB blocks give 16 TiB. ReFS writes file data to a new place only with integrity
+streams on (https://learn.microsoft.com/en-us/windows-server/storage/refs/integrity-streams), its metadata always: the
+updates caption says so (`capRefsData`). ZFS names up to 1023 B with `longname`
+(https://openzfs.github.io/openzfs-docs/man/master/7/zfsprops.7.html). Computed: UFS2 file 8192³ × 64 KiB = 32 PiB; F2FS
+and ReiserFS volumes 2³² × 4 KiB = 16 TiB.
 
 ## Sources
 

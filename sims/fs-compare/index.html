@@ -125,6 +125,8 @@
 [data-sim="fs-compare"] .fc-cs[data-st='none'] { border-style: dashed; border-color: var(--muted); color: var(--muted); }
 [data-sim="fs-compare"] .fc-cspair { display: inline-flex; gap: 0.2rem; }
 
+/* the header legend, hidden in the timeline (kit.css gives it display: flex, which beats [hidden]) */
+[data-sim="fs-compare"] .sd-legend[hidden] { display: none; }
 /* features: chips present (solid), partly (dashed), absent (struck, muted) */
 [data-sim="fs-compare"] .fc-feats { gap: 0.2rem; }
 [data-sim="fs-compare"] .fc-chip { padding: 0 0.3rem; border: var(--line-w) solid var(--ink); border-radius: var(--radius-sm); font-size: var(--fs-sm); line-height: 1.35; white-space: nowrap; }
@@ -561,6 +563,7 @@
         add(t.parts('capGen', { list: h('span', null, joined) }));
       } else if (p.k === 'updates' || p.k === 'blocks' || p.k === 'dirs' || p.k === 'checksums') {
         capGroups(p).forEach(add);
+        if (p.k === 'updates' && p.groups.some(function (g) { return g.fs.indexOf('refs') >= 0; })) add(t('capRefsData'));
       } else if (p.k === 'origin') {
         add(t.parts('capOrigin', { list: h('span', null, list(p.items.map(function (it) {
           return h('span', null, t.parts('capOriginItem', { name: h('b', { translate: 'no' }, nameOf(it.fs)), year: data(it.year), family: t('origin_' + it.origin) }));
@@ -633,6 +636,8 @@
 
     render: function (c) {
       var s = c.state;
+      // the header legend explains the OS marks of the comparison; the timeline draws its own legend under the lanes
+      document.querySelector('[data-sd-legend]').hidden = s.view === 'timeline';
       if (s.view === 'timeline') timeline(s, c.stage);
       else c.stage.replaceChildren(compare(s));
     },

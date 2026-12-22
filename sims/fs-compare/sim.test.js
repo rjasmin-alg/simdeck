@@ -138,6 +138,9 @@ test('limits: stored log2 matches n and unit; units known; minus1/approx only on
   assert.equal(R('fat32').maxFile.minus1, true);
   assert.equal(R('ntfs').maxVolume.alt.n, 16);
   assert.equal(R('zfs').maxVolume.log2, 128);
+  // HFS+ has 2^32 allocation blocks: the volume limit depends on their size, and the page says on which
+  assert.deepEqual([R('hfsplus').maxVolume.log2, R('hfsplus').maxVolume.cond], [32 + 31, 'block2g']);
+  assert.deepEqual([R('hfsplus').maxVolume.alt.log2, R('hfsplus').maxVolume.alt.cond], [32 + 12, 'block4k']);
 });
 
 test('limits: the log2 scale runs 2^30 … 2^70 and marks values off its right end', () => {
@@ -192,9 +195,9 @@ test('caption: origin names years and families, and the span from the oldest to 
 });
 
 test('caption: features lists the chips that differ and those that are the same', () => {
-  const p = logic.captionParts(cols('ext2', 'ext3'), 'features')[0];
-  assert.deepEqual(p.differ, ['snapshots']);
-  assert.deepEqual(p.same, ['perms', 'compression', 'encryption', 'volumes', 'shrink', 'inline', 'case', 'nameMax']);
+  const p = logic.captionParts(cols('ext2', 'ext4'), 'features')[0];
+  assert.deepEqual(p.differ.slice().sort(), ['case', 'encryption', 'inline']);
+  assert.deepEqual(logic.captionParts(cols('ext2', 'ext3'), 'features')[0].differ, [], 'ext2 can be frozen for a volume snapshot, as ext3');
   assert.deepEqual(p.differ.concat(p.same).sort(), logic.FEATURES.slice().sort());
 });
 

@@ -32,13 +32,13 @@
 
       // ── presets ──
       preset_windows: 'Windows',
-      'preset_windows-hint': 'FAT32, exFAT, NTFS i ReFS: od pregleda diska do kopiranja pri pisanju.',
+      'preset_windows-hint': 'FAT32, exFAT, NTFS i ReFS: od provjere metapodataka do kopiranja pri pisanju.',
       'preset_ext-family': 'Obitelj ext i XFS',
       'preset_ext-family-hint': 'ext2 bez dnevnika, ext3 s dnevnikom, ext4 s ekstentima; XFS iz IRIX-a.',
       'preset_linux-servers': 'Linux poslužitelji',
       'preset_linux-servers-hint': 'ext4 i XFS s dnevnikom, Btrfs i ZFS s kopiranjem pri pisanju.',
       preset_generations: 'Tri generacije',
-      'preset_generations-hint': 'Pregled diska, dnevnik, kopiranje pri pisanju; istaknut redak izmjena.',
+      'preset_generations-hint': 'Provjera metapodataka, dnevnik, kopiranje pri pisanju; istaknut redak izmjena.',
       'preset_usb-stick': 'USB stick',
       'preset_usb-stick-hint': 'Što čitaju sva četiri OS-a; istaknut redak OS-a.',
       preset_limits: 'Granice',
@@ -76,7 +76,7 @@
       origin_unix: 'Unix (BSD, Solaris, IRIX)',
       origin_apple: 'Apple',
       origin_ibm: 'IBM',
-      update_scan: 'bez dnevnika: pregled cijelog diska',
+      update_scan: 'bez dnevnika: provjera svih metapodataka',
       'update_journal-meta': 'dnevnik metapodataka',
       'update_journal-modes': 'dnevnik; podaci po izboru',
       'update_soft-updates': 'meka ažuriranja: redoslijed pisanja',
@@ -110,8 +110,8 @@
       feat_shrink: 'smanjivanje',
       feat_inline: 'male datoteke u zapisu',
       case_insensitive: 'Aa = aa',
-      case_sensitive: 'Aa ≠ aa',
-      case_option: 'Aa ≠ aa po izboru',
+      case_sensitive: 'Aa i aa različito',
+      case_option: 'Aa i aa različito po izboru',
       nameMax_bytes: 'ime ≤ {n} B',
       nameMax_utf16: 'ime ≤ {n} znakova',
       yesno_yes: 'ima',
@@ -144,6 +144,7 @@
       'cond_ntfs-2m': 'klasteri 2 MiB, Win 10 1709+',
       'cond_ntfs-4k': 'zadano, 4 KiB',
       cond_block4k: 'blokovi 4 KiB',
+      cond_block2g: 'blokovi 2 GiB',
       'cond_ext4-48': 'blokovi 4 KiB',
       cond_vfs: 'granica Linuxa',
       cond_arch: 'teorijski',
@@ -176,6 +177,7 @@
       'note_reiser-modes': 'Načini data=ordered (zadano), journal i writeback.',
       note_tails: 'Repovi malih datoteka pakiraju se u stablo.',
       'note_btrfs-raid56': 'RAID 5/6 ne preporučuje se za produkciju.',
+      'note_zfs-longname': 'Uz svojstvo longname do 1023 B (zadano isključeno).',
       'note_zfs-module': 'Na Linuxu modul koji se gradi izvan jezgre (licenca).',
       'note_zfs-bp': 'Svaki pokazivač nosi kontrolni zbroj bloka na koji pokazuje.',
       'note_zfs-remove': 'Može se ukloniti samo cijeli zrcalni ili jednostruki uređaj.',
@@ -193,7 +195,7 @@
       'note_ufs-linux': 'Pisanje iz Linuxa je eksperimentalno.',
 
       // ── timeline ──
-      short_scan: 'pregled diska',
+      short_scan: 'provjera metapodataka',
       'short_journal-meta': 'dnevnik metapodataka',
       'short_journal-modes': 'dnevnik s načinima',
       'short_soft-updates': 'meka ažuriranja',
@@ -203,7 +205,7 @@
       tlFormat: 'nova inačica istog formata',
       tlSuccessor: 'nasljednik, novi format',
       tlPicked: 'odabran u usporedbi',
-      era_scan: 'pregled diska',
+      era_scan: 'puna provjera',
       era_journal: 'dnevnik',
       era_cow: 'kopiranje pri pisanju',
       eraFrom: '{era} od {year}.',
@@ -215,11 +217,12 @@
       capGen: 'Kako izmjene stižu na disk: {list}.',
       capGenItem: '{names} — {v}',
       capGenSep: '; ',
-      cap_update_scan: ['{names} nema dnevnik: nakon pada provjerava se cijeli disk.', '{names} nemaju dnevnik: nakon pada provjerava se cijeli disk.', '{names} nemaju dnevnik: nakon pada provjerava se cijeli disk.'],
+      cap_update_scan: ['{names} nema dnevnik: nakon pada provjeravaju se svi metapodaci.', '{names} nemaju dnevnik: nakon pada provjeravaju se svi metapodaci.', '{names} nemaju dnevnik: nakon pada provjeravaju se svi metapodaci.'],
       'cap_update_journal-meta': ['{names} prvo upiše izmjenu metapodataka u dnevnik; nakon pada ponovi se samo dnevnik.', '{names} prvo upišu izmjenu metapodataka u dnevnik; nakon pada ponovi se samo dnevnik.', '{names} prvo upišu izmjenu metapodataka u dnevnik; nakon pada ponovi se samo dnevnik.'],
       'cap_update_journal-modes': ['{names} vodi dnevnik metapodataka, a podataka po izboru: journal, ordered ili writeback.', '{names} vode dnevnik metapodataka, a podataka po izboru: journal, ordered ili writeback.', '{names} vode dnevnik metapodataka, a podataka po izboru: journal, ordered ili writeback.'],
       'cap_update_soft-updates': ['{names} nema pravi dnevnik nego pazi na redoslijed pisanja (meka ažuriranja).', '{names} nemaju pravi dnevnik nego paze na redoslijed pisanja (meka ažuriranja).', '{names} nemaju pravi dnevnik nego paze na redoslijed pisanja (meka ažuriranja).'],
       cap_update_cow: ['{names} ne piše preko starog: novu inačicu zapiše drugdje i tek onda premjesti korijen.', '{names} ne pišu preko starog: novu inačicu zapišu drugdje i tek onda premjeste korijen.', '{names} ne pišu preko starog: novu inačicu zapišu drugdje i tek onda premjeste korijen.'],
+      capRefsData: 'Za ReFS to uvijek vrijedi za metapodatke, a za podatke samo kad je uključena provjera integriteta (integrity streams).',
       cap_update_log: ['{names} sve piše redom na kraj zapisa i pamti kontrolne točke.', '{names} sve pišu redom na kraj zapisa i pamte kontrolne točke.', '{names} sve pišu redom na kraj zapisa i pamte kontrolne točke.'],
       cap_blocks_chain: ['{names}: svaki zapis tablice FAT pokazuje na sljedeći klaster datoteke.', '{names}: svaki zapis tablice FAT pokazuje na sljedeći klaster datoteke.', '{names}: svaki zapis tablice FAT pokazuje na sljedeći klaster datoteke.'],
       cap_blocks_pointers: ['{names}: inode drži pokazivače na blokove, a za veliku datoteku i neizravne blokove pokazivača.', '{names}: inode drži pokazivače na blokove, a za veliku datoteku i neizravne blokove pokazivača.', '{names}: inode drži pokazivače na blokove, a za veliku datoteku i neizravne blokove pokazivača.'],
@@ -253,16 +256,16 @@
       capOsThird: '; vanjski program {list}',
       capOsRemoved: '; uklonjen iz {list}',
       capOsSep: '. ',
-      capEras: 'Tri razdoblja: pregled cijelog diska od {y1}. ({f1}), dnevnik od {y2}. ({f2}), kopiranje pri pisanju od {y3}. ({f3}).',
+      capEras: 'Tri razdoblja: provjera svih metapodataka od {y1}. ({f1}), dnevnik od {y2}. ({f2}), kopiranje pri pisanju od {y3}. ({f3}).',
       capPicked: 'Obrubljeni su odabrani u usporedbi: {list}.',
 
       explain: '<p>Svaki datotečni sustav odgovara na ista pitanja: kako izmjena stiže na disk, kako se nalaze ' +
         'blokovi datoteke, kako je složen direktorij, provjerava li što čita, koliko smije biti velik i koji ga ' +
         'operacijski sustav čita. Ovdje je svaki odgovor uvijek nacrtan jednako, pa se vidi samo razlika.</p>' +
         '<p>Najveća razlika je drugi redak, i on se mijenjao po generacijama. Sustavi bez dnevnika ' +
-        '(FAT, ext2) nakon pada pregledaju cijeli disk. [[journaling]] (NTFS, ext3, XFS) prvo upiše namjeru ' +
+        '(FAT, ext2) nakon pada provjeravaju sve metapodatke. [[journaling]] (NTFS, ext3, XFS) prvo upiše namjeru ' +
         'u dnevnik, pa se nakon pada ponovi samo dnevnik. <em lang="en">Copy-on-write</em> (kopiranje pri pisanju; ' +
-        'ZFS, Btrfs, ReFS, APFS) nikad ne piše preko starog: novi blokovi idu drugdje, a na kraju se premjesti ' +
+        'ZFS, Btrfs, APFS, a ReFS za metapodatke) nikad ne piše preko starog: novi blokovi idu drugdje, a na kraju se premjesti ' +
         'korijen stabla. Zato su snimke gotovo besplatne. Uzorak trake (prazno, jedna crta, dvije crte, točke, ' +
         'mreža, kosa crta) znači generaciju posvuda na stranici.</p>' +
         '<p>Blokovi datoteke: [[file allocation table]] je lanac; ext2 i ext3 drže izravne i neizravne pokazivače; ' +
@@ -299,13 +302,13 @@
       focus_os: 'which OS reads it',
 
       preset_windows: 'Windows',
-      'preset_windows-hint': 'FAT32, exFAT, NTFS and ReFS: from the disk scan to copy-on-write.',
+      'preset_windows-hint': 'FAT32, exFAT, NTFS and ReFS: from the metadata check to copy-on-write.',
       'preset_ext-family': 'The ext family and XFS',
       'preset_ext-family-hint': 'ext2 without a journal, ext3 with one, ext4 with extents; XFS from IRIX.',
       'preset_linux-servers': 'Linux servers',
       'preset_linux-servers-hint': 'ext4 and XFS journal, Btrfs and ZFS copy on write.',
       preset_generations: 'Three generations',
-      'preset_generations-hint': 'Disk scan, journal, copy-on-write; the updates row highlighted.',
+      'preset_generations-hint': 'Metadata check, journal, copy-on-write; the updates row highlighted.',
       'preset_usb-stick': 'USB stick',
       'preset_usb-stick-hint': 'What all four OSes read; the OS row highlighted.',
       preset_limits: 'Limits',
@@ -340,7 +343,7 @@
       origin_unix: 'Unix (BSD, Solaris, IRIX)',
       origin_apple: 'Apple',
       origin_ibm: 'IBM',
-      update_scan: 'no journal: scan the whole disk',
+      update_scan: 'no journal: check all the metadata',
       'update_journal-meta': 'metadata journal',
       'update_journal-modes': 'journal; data optional',
       'update_soft-updates': 'soft updates: ordered writes',
@@ -374,8 +377,8 @@
       feat_shrink: 'shrink',
       feat_inline: 'small files inline',
       case_insensitive: 'Aa = aa',
-      case_sensitive: 'Aa ≠ aa',
-      case_option: 'Aa ≠ aa optional',
+      case_sensitive: 'Aa and aa differ',
+      case_option: 'Aa and aa differ (optional)',
       nameMax_bytes: 'name ≤ {n} B',
       nameMax_utf16: 'name ≤ {n} chars',
       yesno_yes: 'has it',
@@ -407,6 +410,7 @@
       'cond_ntfs-2m': '2 MiB clusters, Win 10 1709+',
       'cond_ntfs-4k': 'default, 4 KiB',
       cond_block4k: '4 KiB blocks',
+      cond_block2g: '2 GiB blocks',
       'cond_ext4-48': '4 KiB blocks',
       cond_vfs: 'Linux limit',
       cond_arch: 'theoretical',
@@ -438,6 +442,7 @@
       'note_reiser-modes': 'Modes data=ordered (the default), journal and writeback.',
       note_tails: 'Tails of small files are packed into the tree.',
       'note_btrfs-raid56': 'RAID 5/6 is not recommended for production.',
+      'note_zfs-longname': 'Up to 1023 B with the longname property (off by default).',
       'note_zfs-module': 'On Linux a module built outside the kernel (licence).',
       'note_zfs-bp': 'Every pointer carries the checksum of the block it points to.',
       'note_zfs-remove': 'Only a whole mirror or single-disk device can be removed.',
@@ -454,7 +459,7 @@
       'note_ufs-hash': 'Checksums of cylinder groups, the superblock and inodes.',
       'note_ufs-linux': 'Writing from Linux is experimental.',
 
-      short_scan: 'disk scan',
+      short_scan: 'metadata check',
       'short_journal-meta': 'metadata journal',
       'short_journal-modes': 'journal with modes',
       'short_soft-updates': 'soft updates',
@@ -464,7 +469,7 @@
       tlFormat: 'new version of the same format',
       tlSuccessor: 'successor, a new format',
       tlPicked: 'picked in the comparison',
-      era_scan: 'disk scan',
+      era_scan: 'full check',
       era_journal: 'journal',
       era_cow: 'copy-on-write',
       eraFrom: '{era} from {year}',
@@ -475,11 +480,12 @@
       capGen: 'How updates reach the disk: {list}.',
       capGenItem: '{names} — {v}',
       capGenSep: '; ',
-      cap_update_scan: ['{names} has no journal: after a crash the whole disk is checked.', '{names} have no journal: after a crash the whole disk is checked.'],
+      cap_update_scan: ['{names} has no journal: after a crash all the metadata is checked.', '{names} have no journal: after a crash all the metadata is checked.'],
       'cap_update_journal-meta': ['{names} first writes each metadata change to a journal; after a crash only the journal is replayed.', '{names} first write each metadata change to a journal; after a crash only the journal is replayed.'],
       'cap_update_journal-modes': ['{names} journals metadata, and data by choice: journal, ordered or writeback.', '{names} journal metadata, and data by choice: journal, ordered or writeback.'],
       'cap_update_soft-updates': ['{names} has no real journal but keeps its writes in a safe order (soft updates).', '{names} have no real journal but keep their writes in a safe order (soft updates).'],
       cap_update_cow: ['{names} never overwrites: the new version goes elsewhere, then the root moves.', '{names} never overwrite: the new version goes elsewhere, then the root moves.'],
+      capRefsData: 'For ReFS that always holds for the metadata, but for file data only with integrity streams switched on.',
       cap_update_log: ['{names} appends everything at the head of a log and keeps checkpoints.', '{names} append everything at the head of a log and keep checkpoints.'],
       cap_blocks_chain: ['{names}: each FAT entry points to the file\'s next cluster.', '{names}: each FAT entry points to the file\'s next cluster.'],
       cap_blocks_pointers: ['{names}: an inode holds pointers to the blocks, and for a big file indirect blocks of pointers.', '{names}: an inode holds pointers to the blocks, and for a big file indirect blocks of pointers.'],
@@ -513,15 +519,15 @@
       capOsThird: '; third-party on {list}',
       capOsRemoved: '; removed from {list}',
       capOsSep: '. ',
-      capEras: 'Three eras: the whole-disk scan from {y1} ({f1}), the journal from {y2} ({f2}), copy-on-write from {y3} ({f3}).',
+      capEras: 'Three eras: the check of all the metadata from {y1} ({f1}), the journal from {y2} ({f2}), copy-on-write from {y3} ({f3}).',
       capPicked: 'Outlined: picked in the comparison, {list}.',
 
       explain: '<p>Every filesystem answers the same questions: how an update reaches the disk, how a file\'s blocks ' +
         'are found, how a directory is built, whether it checks what it reads, how big it may be and which operating ' +
         'system reads it. Here each answer is always drawn the same way, so only the difference shows.</p>' +
         '<p>The biggest difference is the second row, and it changed by generation. Filesystems without a journal ' +
-        '(FAT, ext2) scan the whole disk after a crash. [[journaling]] (NTFS, ext3, XFS) first writes the intent to ' +
-        'a journal, so after a crash only the journal is replayed. Copy-on-write (ZFS, Btrfs, ReFS, APFS) never ' +
+        '(FAT, ext2) check all the metadata after a crash. [[journaling]] (NTFS, ext3, XFS) first writes the intent to ' +
+        'a journal, so after a crash only the journal is replayed. Copy-on-write (ZFS, Btrfs, APFS, and ReFS for its metadata) never ' +
         'overwrites: new blocks go elsewhere and at the end the root of the tree moves. That is why snapshots are ' +
         'almost free. The band\'s pattern (plain, one rule, two rules, dots, cross-hatch, slant) means the ' +
         'generation everywhere on the page.</p>' +

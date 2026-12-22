@@ -3,7 +3,7 @@
 
 One concept: **every filesystem answers the same questions (how updates reach the disk, how a file's blocks are
 found, how a directory is searched, what is checksummed, which features, how large, who reads it), and the answers
-changed by generation: scan the disk → journal → copy-on-write.** Task `docs/tasks/w3/fs-compare.md`, catalogue
+changed by generation: check all the metadata → journal → copy-on-write.** Task `docs/tasks/w3/fs-compare.md`, catalogue
 `sto-fs-compare`. Explorer (no steps), level `intro`. Owner's ask: one visual grammar for NTFS vs ReFS vs FAT and for
 ext2/3/4, XFS, Btrfs, ZFS, ReiserFS "and the lot".
 
@@ -29,7 +29,7 @@ value, drawn as a yellow notch on the bar and written after "▮").
 | Field | Values (id → meaning) |
 |---|---|
 | `origin` | `dos-windows`, `linux`, `unix` (BSD, Solaris, IRIX), `apple`, `ibm` |
-| `update` | `scan` no journal, full check after a crash · `journal-meta` metadata journal · `journal-modes` journal with data modes (journal / ordered / writeback) · `soft-updates` ordered writes + background check · `cow` copy-on-write · `log` log-structured |
+| `update` | `scan` no journal, all the metadata checked after a crash · `journal-meta` metadata journal · `journal-modes` journal with data modes (journal / ordered / writeback) · `soft-updates` ordered writes + background check · `cow` copy-on-write · `log` log-structured |
 | `blocks` | `chain` FAT chain · `pointers` direct + indirect pointer tree · `extents` start + length · `btree` extents in a B-tree |
 | `dirs` | `list` linear list · `hash` hash table/hashed tree · `btree` B-tree |
 | `checksums` | `none` · `meta` metadata only · `meta-data-opt` metadata always, data optional · `meta-data` metadata and data |
@@ -57,7 +57,7 @@ value, drawn as a yellow notch on the bar and written after "▮").
 | btrfs | 2009 | linux | cow / btree / btree / meta-data / posix | 16 EiB; ▮ 8 EiB (Linux VFS) | 16 EiB *(check)* | btrfs(5) man page "Limits", Status page; 2.6.29 |
 | zfs | 2006 | unix | cow / pointers (block-pointer tree) / hash (ZAP) *(check)* / meta-data / posix-nfs4 | 16 EiB *(check, secondary)* | 2¹²⁸ B (theoretical) | Oracle ZFS admin guide ("128-bit", checksums, CoW); Solaris 10 6/06; OpenZFS docs (zpool-remove, encryption 0.8.0, casesensitivity, embedded_data, license) |
 | f2fs | 2013 | linux | log / pointers / hash / meta / posix | ≈ 3.94 TiB (4 KiB) | 16 TiB (4 KiB, derived from 32-bit block_t) *(check)* | kernel doc filesystems/f2fs; Linux 3.8 |
-| hfsplus | 1998 | apple, HFS (format) | journal-meta / extents / btree / none / posix | 2⁶³ B | ≈ 8 EiB *(check)* | Apple TN1150; journaling Mac OS X Server 10.2.2 (Apple support 100866) |
+| hfsplus | 1998 | apple, HFS (format) | journal-meta / extents / btree / none / posix | 2⁶³ B | ≈ 8 EiB (2 GiB blocks); ▮ 16 TiB (4 KiB blocks) | Apple TN1150 and the Volume Format Comparison (2³² allocation blocks; the block size is a 32-bit power of two, so 2³² × 2³¹ B and 2³² × 2¹² B); journaling Mac OS X Server 10.2.2 (Apple support 100866) |
 | apfs | 2017 | apple, HFS+ (successor) | cow / btree / btree / meta / posix | 2⁶³ B | 2⁶³ blocks of 4 KiB (theoretical) | Apple File System Guide comparison table (archived), APFS Reference PDF, APFS FAQ (Fletcher checksums, metadata only) |
 | ufs2 | 2003 | unix, UFS1 (format) | soft-updates / pointers / list / meta / posix-nfs4 | ≈ 32 PiB (64 KiB blocks) *(check)* | ≈ 2⁸⁰ B (theoretical) *(check)* | FreeBSD 5.0 announcement; McKusick BSDCon 2003; FreeBSD 12.0 / 14.0 release notes (check hashes); tunefs(8) -N |
 
@@ -73,21 +73,21 @@ Predecessor chips (timeline only, no column): FAT12 1980 (dos-windows, scan), UF
 | exfat | none | no | no | no | no *(check)* | no | insensitive | 255 UTF-16 | native / native (5.7) / native / third-party |
 | ntfs | volume (VSS) | yes | yes | no | yes | yes (resident) | option | 255 UTF-16 | native / native (5.15) / read-only / third-party |
 | refs | built-in (file-level, WS2022+) | yes | some (WS2025 only) | no | no | no | insensitive *(check)* | 255 UTF-16 | native / none / none / none |
-| ext2 | none | no | no | no | yes (offline) | no | sensitive | 255 B | third-party / native / third-party / native |
+| ext2 | volume | no | no | no | yes (offline) | no | sensitive | 255 B | third-party / native / third-party / native |
 | ext3 | volume | no | no | no | yes (offline) | no | sensitive | 255 B | third-party / native / third-party / native (no journal) |
 | ext4 | volume | no | yes (fscrypt) | no | yes (offline) | some (inline_data) | option (casefold) | 255 B | third-party / native / third-party / native (no journal) |
 | xfs | volume | no | no | no | no (tail of last AG only, experimental) | no | sensitive | 255 B | none / native / none / removed |
 | jfs | volume | no | no | no | no (grows only) | no | sensitive | 255 UTF-16 | none / native / none / none |
 | reiserfs | volume | no | no | no | yes (offline) | yes (tails) | sensitive | 255 B | none / removed / none / removed |
 | btrfs | built-in | yes | no | yes (RAID5/6 not for production) | yes (online) | yes | sensitive | 255 B | third-party / native / none / none |
-| zfs | built-in | yes | yes (0.8.0+) | yes | some (top-level vdev removal, not raidz) | some (embedded ≤ 112 B) | option | 255 B | third-party / third-party / third-party / native |
+| zfs | built-in | yes | yes (0.8.0+) | yes | some (top-level vdev removal, not raidz) | some (embedded ≤ 112 B) | option | 255 B (longname: 1023 B, off by default) | third-party / third-party / third-party / native |
 | f2fs | volume | yes | yes | no | yes (5.3+) | yes | option (5.4+) | 255 B | none / native / none / none |
 | hfsplus | none | yes *(check: 10.6+)* | no | no | yes | no | option (HFSX) | 255 UTF-16 | third-party / read-only / native / third-party |
 | apfs | built-in | yes | yes | some (space sharing) | yes | no | option | 255 B (UTF-8) | third-party / third-party / native / none |
 | ufs2 | built-in | no | no | no | no (growfs grows only) | no | sensitive | 255 B | none / read-only / none / native |
 
 `volume` snapshots = the filesystem has no snapshots of its own but supports a freeze, so the volume layer under it
-(LVM, VSS) can snapshot it — my classification *(check)*. Third-party OS support never names the driver (concepts,
+(LVM, VSS) can snapshot it — my classification; ext2 belongs here too (`.freeze_fs = ext2_freeze`, Linux v6.12 fs/ext2/super.c). Third-party OS support never names the driver (concepts,
 not tools).
 
 ## 3. Rows (compare view)
