@@ -28,7 +28,7 @@ topology per lane.
 - **The owner caches the asker as STALE** (RFC 4861 §7.2.3) and the ARP target adds the asker (RFC 826): both are
   shown, so the lanes match.
 - **Chips on the wire**: colour 1 dashed border = broadcast, 2 dotted = multicast, 3 solid = unicast; the legend has
-  the same chips. Host marks use colours 4–6, 8. The kit draws every arrow in ink (broadcast dashed); the bus lane is
+  the same chips. Host marks use colours 4–6, 8. The kit draws every arrow in ink (broadcast dashed); page CSS dots the multicast ones and the frame card's border; the bus lane is
   3.7rem so the arrow sits clear of the bus line.
 - **Counter**: how many times a CPU had to look at a request, summed over the run (absent with both lanes: IPv4 6,
   IPv6 0).
@@ -74,9 +74,12 @@ topology per lane.
 
 ## Unchecked *(check)*
 
-- RFC section numbers from memory of the RFC texts (no network in this session); the URM chapters' quotes agree.
-- ARP retry count (above). "address unreachable" is ICMPv6 type 1 code 3 (RFC 4443 §3.1), from memory.
+- ARP retry count (above).
 - Croatian terms marked *(check)* below.
+
+Checked against the texts on 2026-12-22: RFC 4861 §7.1.1–7.1.2, §7.2.2–7.2.5 and §10
+(https://www.rfc-editor.org/rfc/rfc4861.txt: "MAX_MULTICAST_SOLICIT 3 transmissions", so three NS in all), RFC 2464 §7
+(https://www.rfc-editor.org/rfc/rfc2464.txt), ICMPv6 type 1 code 3 (https://www.rfc-editor.org/rfc/rfc4443.txt).
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
 
@@ -124,9 +127,8 @@ three deviations above.
 
 ## Shared requests
 
-- **kit/topology.js: a multicast arrow style.** Arrows are dashed (broadcast) or solid; multicast and unicast look
-  the same. This page tells them apart by the chip (colour and a dotted border, page CSS keyed on `data-c`). A
-  `cast: 'multicast'` (dotted) would let the arrow carry it too.
+- **kit/topology.js: a multicast arrow style.** The kit draws arrows dashed (broadcast) or solid. This page now dots the
+  multicast arrow and frame card with page CSS keyed on the lane's `data-cast`; a kit `cast: 'multicast'` could replace it.
 - **kit/topology.js: the arrow on a short bus lane** sits at a fixed 2.45rem from the lane top, so on a lane under
   ~3.5rem it lies on the bus line. Either place it relative to the bus, or document the minimum lane height.
 - **kit/topology.js `table`: `li span { display: block }`** also hits spans nested in a cell; this page resets

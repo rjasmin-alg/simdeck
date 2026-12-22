@@ -107,6 +107,9 @@
 [data-sim="ipv6-ndp"] .sd-topo-chip { border: 0.15rem solid var(--ink); }
 [data-sim="ipv6-ndp"] .sd-topo-chip[data-c="1"] { border-style: dashed; }
 [data-sim="ipv6-ndp"] .sd-topo-chip[data-c="2"] { border-style: dotted; }
+/* a multicast frame: its arrow and its card are dotted too (the kit draws only broadcast dashed) */
+[data-sim="ipv6-ndp"] .nd-lane[data-cast="multicast"] .sd-topo-path { stroke-dasharray: 0 0.6rem; stroke-linecap: round; stroke-width: 0.34rem; }
+[data-sim="ipv6-ndp"] .nd-lane[data-cast="multicast"] .nd-side .sd-topo-hdr { border-style: dotted; border-width: 0.18rem; }
 
 /* the frame card */
 [data-sim="ipv6-ndp"] .nd-side { min-width: 0; min-height: 0; overflow: hidden; font-size: var(--fs-sm); }
@@ -343,7 +346,7 @@
         ls.inspected.length ? [' (', h('span', { class: 'nd-who', translate: 'no' }, ls.inspected.join(' ')), ')'] : null),
       forged ? null : h('span', { class: 'nd-time' + (now && (ls.phase === 'req' && ls.k > 1 || ls.phase === 'giveup') ? ' sd-changed' : ''), translate: 'no' }, 't = ' + ls.t + ' s'),
       kind === 'v6' && ls.timer ? h('span', null, t('timer') + ': ' + t(ls.timer === 'running' ? 'timerRunning' : ls.timer === 'stopped' ? 'timerStopped' : 'timerExpired', { s: L.C.retransTimer })) : null);
-    return h('div', { class: 'nd-lane' + (forged ? ' nd-stack' : ''), dataset: { lane: kind, now: now ? 'true' : null } }, head, topo, frameCard(H, ls, now, dir));
+    return h('div', { class: 'nd-lane' + (forged ? ' nd-stack' : ''), dataset: { lane: kind, cast: ls.frame ? ls.frame.cast : null, now: now ? 'true' : null } }, head, topo, frameCard(H, ls, now, dir));
   }
 
   Simdeck.mount({
