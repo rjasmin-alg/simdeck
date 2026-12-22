@@ -24,6 +24,8 @@ below are page code. Rules and expected numbers: `SPEC.md`.
 - **A locked account's attempts** are refused at the authenticating DC (it has `lockoutTime` by urgent replication)
   without counting. Microsoft's description has the DC forward such an attempt to the PDC too; the model leaves that
   out and the caption says only that it is not counted.
+- **Two labels on the DC02–DC01 link** (attempt forwarded, lockout back): each sits near its sender, not both in the
+  middle.
 - **Lockout by the PDC first** (T4) when both DCs reach the threshold in one step: the PDC counts before the
   authenticating DC increments its copy.
 - **Lockout event**: the caption names event 4740 on the PDC with the caller's computer (task: "beyond naming it" is
@@ -62,8 +64,6 @@ below are page code. Rules and expected numbers: `SPEC.md`.
   attempt to the PDC emulator, which increments its count, then the DC increments its own.
 - Microsoft Learn, "NTDS replication warning IDs 1083 and 1061": "For lockoutTime, the change is replicated urgently in
   the site of the PDC." https://learn.microsoft.com/en-gb/troubleshoot/windows-server/active-directory/ntds-replication-warning-1083-1061-sam-error-12294
-- Microsoft KB 3125210 (https://support.microsoft.com/en-us/kb/3125210) and KB 2641192, from search result summaries, not
-  opened: a successful logon should reset the PDC's count too; a PDC count that stays is reported as a fault.
 - Fox-IT, "Further abusing the badPwdCount attribute" (2017), search result summary: a failed attempt with one of
   the last two history passwords leaves badPwdCount unchanged (NTLM, Kerberos), and only when the attempt reaches
   the PDC.
@@ -74,6 +74,9 @@ below are page code. Rules and expected numbers: `SPEC.md`.
 
 ## Unchecked *(check)*
 
+- That a successful logon at a non-PDC DC also zeroes the PDC's count (task rule 4 "check"). Microsoft's KB 2641192
+  ("the badPwdCount attribute is reset to 0 on both the RODC and the PDC") is gone from Microsoft's site; only a copy
+  could be read (https://mskb.pkisolutions.com/kb/2641192), and it is about a read-only DC.
 - That chaining to the PDC happens for both NTLM and Kerberos (task rule 2 "check").
 - The N-2 rule: the last two entries, NTLM and Kerberos, are confirmed ("Account Lockout and Password Concepts"); open
   are the password history ≥ 3 and whether both DCs or only the PDC apply it (task rule 6 "check").

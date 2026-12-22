@@ -64,7 +64,7 @@ value must be less than or equal to the lockout duration; URL in NOTES.md); the 
    (`t − lastBad ≥ resetMin`: the reset comes first when the next attempt falls exactly on the boundary). Real DCs
    apply it when the next attempt arrives; here it is applied at the start of every step, so a pause (the tick of
    `reset-window`) shows it. A successful logon sets the authenticating DC's count to 0 and, when that DC is not
-   the PDC, the PDC's too (NOTES.md, Sources).
+   the PDC, the PDC's too *(check: that success at another DC zeroes the PDC's count)*.
 5. **Locked stays locked.** A locked account refuses every attempt, the right password too, for `durationMin`
    minutes from `lockoutTime` (`t ≥ since + durationMin` unlocks it; simplified: the model clears `lockoutTime` on
    every DC at that moment, where a real DC keeps the old value until the next logon and treats it as expired); 0 = until an administrator unlocks it (not in

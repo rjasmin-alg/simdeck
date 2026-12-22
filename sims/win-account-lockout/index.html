@@ -324,11 +324,13 @@
       else if (e.typed === 'typo') label = t('chipTypo');
       else label = t('chipBad', { pw: e.typed });
       packets.push({ from: e.client, to: e.dc, label: label, c: COLOUR[e.client], at: 0.5 });
-      if (e.chained) packets.push({ from: e.dc, to: L.PDC, label: t(e.kind === 'change' ? 'chipChainPwd' : 'chipChain'), c: COLOUR[e.dc], cast: 'broadcast', at: 0.5 });
+      // a lockout that follows a forwarded attempt goes back on the same link: each label sits near its sender
+      var both = (e.chained || e.pdcReset) && e.lockedBy;
+      if (e.chained) packets.push({ from: e.dc, to: L.PDC, label: t(e.kind === 'change' ? 'chipChainPwd' : 'chipChain'), c: COLOUR[e.dc], cast: 'broadcast', at: both ? 0.25 : 0.5 });
       if (e.pdcReset) packets.push({ from: e.dc, to: L.PDC, label: t('chipZero'), c: COLOUR[e.dc], cast: 'broadcast', at: 0.5 });
       if (e.lockedBy) {
         var other = e.lockedBy === 'DC01' ? 'DC02' : 'DC01';
-        packets.push({ from: e.lockedBy, to: other, label: t('chipLock'), c: COLOUR[e.lockedBy], at: 0.5 });
+        packets.push({ from: e.lockedBy, to: other, label: t('chipLock'), c: COLOUR[e.lockedBy], at: both ? 0.25 : 0.5 });
       }
     }
     return Simdeck.topology({ cols: 8, rows: ['auto', 'auto', 'auto'], dir: c.dir, nodes: nodes, links: links, packets: packets, gap: '1cqw' });
