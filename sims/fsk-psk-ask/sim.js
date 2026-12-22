@@ -13,7 +13,7 @@
   var MAX_BITS = 8;
   var CARRIER = 3;              // ASK and PSK carrier: cycles per bit
   var FSK_F0 = 2, FSK_F1 = 4;   // FSK space (0) and mark (1): cycles per bit; 2 cycles apart, so orthogonal over a bit
-  var AFSK = { mark: 1200, space: 2200, baud: 1200 };   // APRS AFSK, Bell 202 (check)
+  var AFSK = { mark: 1200, space: 2200, baud: 1200 };   // APRS AFSK, Bell 202 (NOTES.md, Sources)
   var A1 = 1;                   // ASK amplitude of a 1; PSK and FSK amplitude
   var A0_KEYED = 0.5;           // ASK amplitude of a 0 when OOK is off
   var SIGMA_MAX = 2;            // noise per sample (rms) at 100 %, in units of the carrier amplitude

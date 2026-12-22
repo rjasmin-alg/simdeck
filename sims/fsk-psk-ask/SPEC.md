@@ -18,7 +18,7 @@ and were first computed with a script (NOTES.md).
 | `SPB` | 48 samples per bit | smooth traces; 12 samples per cycle at the highest frequency, 4 cycles/bit |
 | `CARRIER` | 3 cycles per bit (ASK and PSK) | an integer, so every bit starts at the same carrier phase |
 | `FSK_F0`, `FSK_F1` | 2 and 4 cycles per bit (space 0, mark 1) | 2 cycles apart: the two tones are orthogonal over one bit |
-| AFSK | mark 1200 Hz, space 2200 Hz, 1200 bit/s → 1 and 11/6 ≈ 1.8333 cycles per bit; a bit lasts 833.3 µs | APRS, Bell 202 *(check)*; 50ohm `afsk`: APRS 1200 bit/s on 144.800 MHz |
+| AFSK | mark 1200 Hz, space 2200 Hz, 1200 bit/s → 1 and 11/6 ≈ 1.8333 cycles per bit; a bit lasts 833.3 µs | APRS, Bell 202 (https://n1vg.net/packet/); 50ohm `afsk`: APRS 1200 bit/s on 144.800 MHz |
 | `A1` | 1 | ASK amplitude of a 1; amplitude of PSK and FSK |
 | `A0` | 0 with OOK on, 0.5 with OOK off | 50ohm: "mala amplituda" for 0; OOK = carrier off |
 | `MAX_BITS` | 8 | the bit row has 1 to 8 cells |
@@ -56,7 +56,9 @@ and were first computed with a script (NOTES.md).
      starts at phase 0; with AFSK the phase runs on and each bit starts at another phase, so even without noise the
      clean FSK points lie near, not on, the crosses (for 10110010 the marks at (0.135, 1) and (0.230, 1)). With OOK
      off, ASK's distance is 0.5.
-   - With equal noise, the scheme whose symbols are closest fails first: ASK, then FSK, PSK last.
+   - With equal noise, the scheme whose symbols are closest fails first: ASK, then FSK, PSK last. This is at equal
+     peak amplitude. At equal average energy per bit OOK (which sends half the time) and orthogonal FSK tie: distance
+     over √(mean energy) is 1/√0.5 = √2 for both, 2 for PSK.
 6. **Noise** (derived). One seeded noise sequence (mulberry32, as `Simdeck.rng`, seeded with seed·7919 + 13) is
    added, the same sample for sample, to all three traces, scaled by σ = SIGMA_MAX · noise/100. It is band-limited
    Gaussian noise: a sum of sinusoids at m/8 cycles per bit for m = 4 … 44 (the band 0.5 … 5.5 cycles/bit), each

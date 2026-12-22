@@ -88,7 +88,7 @@
         '<p>Prijamnik u modelu odlučuje za svaki bit posebno: ASK po ovojnici prema sredini između dviju amplituda, FSK po tome koja od ' +
         'dviju frekvencija ima više energije, PSK po predznaku korelacije s referentnim nositeljem. U dijagramu simbola ASK-ove točke leže ' +
         'na pozitivnoj osi I, PSK-ove nasuprot na kružnici, FSK-ove (bez AFSK-a) na dvjema osima. Isti šum ne djeluje jednako: uz OOK ' +
-        'i bez AFSK-a ASK-ovi su simboli najbliži (razmak 1), FSK-ovi dalje (√2), PSK-ovi najdalje (2), pa ASK griješi prvi, a PSK posljednji. Šum je ograničen na pojas ' +
+        'i bez AFSK-a ASK-ovi su simboli najbliži (razmak 1), FSK-ovi dalje (√2), PSK-ovi najdalje (2), pa ASK griješi prvi, a PSK posljednji. To vrijedi za jednaku najveću amplitudu; uz jednaku prosječnu energiju po bitu OOK i ortogonalni FSK jednako su otporni. Šum je ograničen na pojas ' +
         'koji propušta ulazni filtar prijamnika.</p>' +
         '<p class="sd-attrib">' + 'Pravila prema tečaju 50ohm.de (odjeljci ask_fsk_afsk, psk, afsk), © 50ohm.de-Autorenteam, AJW-Referat des DARC e.V., ' +
         '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; prilagođeno za simdeck.' + '</p>'
@@ -166,7 +166,7 @@
         'of the two frequencies has more energy, PSK by the sign of the correlation with a reference carrier. In the symbol view, ASK\'s ' +
         'points lie on the positive I axis, PSK\'s opposite each other on the circle, FSK\'s (without AFSK) on the two axes. The same noise does not hurt ' +
         'them equally: with OOK and without AFSK, ASK\'s symbols are closest (distance 1), FSK\'s further apart (√2), PSK\'s furthest (2), so ASK fails first and PSK ' +
-        'last. The noise is limited to the band the receiver\'s input filter passes.</p>' +
+        'last. This holds for the same peak amplitude; at the same average energy per bit, OOK and orthogonal FSK do equally well. The noise is limited to the band the receiver\'s input filter passes.</p>' +
         '<p class="sd-attrib">' + 'Rules after the 50ohm.de course (sections ask_fsk_afsk, psk, afsk), © 50ohm.de-Autorenteam, AJW-Referat des DARC e.V., ' +
         '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; adapted for simdeck.' + '</p>'
     }

@@ -30,6 +30,8 @@ Explorer; topic `radio`, tag `modulation`, level `intro`.
   band, the traces stay readable (rms 0.8 against amplitude 1 at 40 %). `SIGMA_MAX = 2` was chosen so the
   `noise-race` preset shows the order clearly with seed 7 (ASK 3, FSK 1, PSK 0 errors); over seeds 1–99 at 40 % the
   means are 1.71, 0.44, 0.01, so the order is the model's, not the seed's.
+- **Equal peak amplitude** is the comparison drawn; the explanation says so, and that OOK and orthogonal FSK tie at
+  equal mean energy per bit (SPEC rule 5).
 - **OOK off** gives A0 = 0.5 (50ohm only says "small amplitude"); its symbol distance is then 0.5.
 - **Click to flip.** A flipped string is no longer one of the select's patterns; the page then shows the select empty
   (`selectedIndex = -1`) rather than a stale pattern. The flipped cell is marked (`sd-changed`) until another
@@ -70,13 +72,13 @@ With a script (scratchpad, `scan.js`/`nums.js`) before coding, then in `sim.test
   `modulationsarten`; Croatian translation in `~/projects/50ohm-contents-hr/contents/sections/`. CC BY 4.0,
   50ohm.de-Autorenteam, AJW-Referat des DARC e.V. Summarised, not copied; the one sentence on PSK in the
   `three-ways` caption is the task's own caption, after 50ohm `psk`. Listed in `sim.json` `credits`.
-- Bell 202 tones (1200 Hz mark, 2200 Hz space) for APRS AFSK: APRS Protocol Reference 1.0.1 *(check)*.
+- Bell 202 tones (1200 Hz mark, 2200 Hz space) for 1200 baud packet (APRS): https://n1vg.net/packet/ ("1200 baud packet uses
+  Bell 202 AFSK", "1200 hz for mark and 2200 hz for space"). The APRS Protocol Reference 1.0.1, cited here before,
+  does not give the tones.
 - SigDigger: catalogue seed, ideas only; nothing looked at or copied.
 
 ## Unchecked *(check)*
 
-- Bell 202 mark 1200 Hz / space 2200 Hz as used by APRS (APRS Protocol Reference 1.0.1): not checked against the
-  document (not available offline); the numbers agree with 50ohm `afsk` only on 1200 bit/s.
 - Croatian "audiofrekvencijska manipulacija (AFSK)": the task marks it (check); 50ohm hr only writes "Audio
   Frequency Shift Keying (AFSK)".
 
