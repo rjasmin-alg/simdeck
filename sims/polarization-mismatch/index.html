@@ -232,8 +232,10 @@
     } else if (L.isCirc(type)) {
       wire(u);
       wire(comb(L.H, Math.cos((tau + 90) * D2R), fr.v, Math.sin((tau + 90) * D2R)));
-      var lp = P(add3(add3(c, u, HW * 0.75), comb(L.H, Math.cos((tau + 90) * D2R), fr.v, Math.sin((tau + 90) * D2R)), HW * 0.75));
-      if (!narrow) svg.append(s('text', { class: 'pm-halo', x: lp[0] + 0.3 * r0, y: lp[1] - 0.2 * r0 }, t('ninety')));
+      // "90°" beside the wire end that stands highest, on the side away from the wave
+      var hi = [0, 90, 180, 270].map(function (d) { var q = (tau + d) * D2R; return P(add3(c, comb(L.H, Math.cos(q), fr.v, Math.sin(q)), HW * 0.75)); })
+        .reduce(function (a, b) { return b[1] < a[1] - 0.5 ? b : a; });
+      if (!narrow) svg.append(s('text', { class: 'pm-halo', x: hi[0] + (sending ? -0.6 : 0.6) * r0, y: hi[1] + 0.2 * r0, 'text-anchor': sending ? 'end' : 'start' }, t('ninety')));
     } else {
       wire(u);
     }
@@ -266,7 +268,7 @@
     if (path === 'bounce') {
       var bp = P(base(path, 0.5));
       svg.append(s('circle', { class: 'pm-bouncept', cx: bp[0], cy: bp[1], r: 0.4 * r0 }));
-      if (!narrow) svg.append(s('text', { class: 'pm-halo pm-title', x: bp[0], y: bp[1] - 1.0 * r0 - AMP * sc, 'text-anchor': 'middle' }, t('bounceNote')));
+      if (!narrow) svg.append(s('text', { class: 'pm-halo pm-title', x: bp[0], y: sight[0][1] - HW * sc - 0.2 * r0, 'text-anchor': 'middle' }, t('bounceNote')));
     }
 
     // the wave: E sticks along the path, the curve through their tips (a helix for a circle)
