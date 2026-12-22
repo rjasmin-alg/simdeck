@@ -23,10 +23,10 @@ Class: stepper. Model: `sim.js` (pure). Tests: `sim.test.js`. Words: `strings.js
 - **[UL23]** `uvod-u-linux` ch23 „Sigurnosne kopije i oporavak": sigurnosna kopija, točka oporavka, proba oporavka.
 - **[UL12]** `uvod-u-linux` ch12 „Redundantno polje diskova": zrcaljenje protects against a device failure, not
   against what happens through the file system (Primjer 3, slika granica-zastite-zrcala).
-- **[CISA]** CISA guidance on the 3-2-1 rule (3 copies, 2 media, 1 off site) *(check exact document title)*.
+- **[CISA]** CISA guidance on the 3-2-1 rule (3 copies, 2 media, 1 off site): https://www.cisa.gov/back-business-data.
 - **[OL]** Object-storage object lock documentation, compliance mode vs governance mode: in compliance mode no user,
-  the root account included, can delete or overwrite a locked version before its retention date *(check vendor
-  doc)*. The page says "object lock, WORM", no product.
+  the root account included, can delete or overwrite a locked version before its retention date; in
+  governance mode an account with a special permission can (https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html). The page says "object lock, WORM", no product.
 - **[T]** The task file's "Model and presets".
 
 ## Scene
