@@ -143,6 +143,7 @@
 /* above the sale line: "sold" and the outcome, side by side (centred on the line; right-aligned at the last year) */
 [data-sim="fin-depreciation"] .dp-saletag {
   position: absolute;
+  left: calc(var(--f) * 100%); /* --f: the sale year as a part of the life */
   top: -2.05rem;
   display: flex;
   gap: 0.25rem;
@@ -237,6 +238,11 @@
   [data-sim="fin-depreciation"] .dp-panels { grid-template-columns: minmax(0, 1fr); }
   [data-sim="fin-depreciation"] .dp-chart { flex: none; height: 15rem; grid-template-columns: 5.4rem minmax(0, 1fr); }
   [data-sim="fin-depreciation"] :is(.dp-amts, .dp-amtl) { display: none; }
+  /* the tag starts at the sale line and gives way to the left when it would pass the right edge: the box spans the axis
+     and the plot, and the space before the tag shrinks */
+  [data-sim="fin-depreciation"] :is(.dp-saletag, .dp-saletag[data-end]) { left: -6.4rem; right: 0; transform: none; }
+  [data-sim="fin-depreciation"] .dp-saletag::before { content: ''; flex: 0 1 calc(6.4rem + var(--f) * (100% - 6.4rem) - 0.1rem); min-width: 0; margin-right: -0.25rem; }
+  [data-sim="fin-depreciation"] .dp-saletag > span { flex: none; }
   [data-sim="fin-depreciation"] .dp-ylong { display: none; }
   [data-sim="fin-depreciation"] .dp-yshort { display: inline; }
 }
@@ -369,11 +375,13 @@
     var sale = d.sale, x = pctX(n);
     var leftSide = n > Lf / 2;
     var labelKey = sale.outcome === 'loss' ? 'chLoss' : sale.outcome === 'gain' ? 'chGain' : 'chNone';
+    var tag = h('div', { class: 'dp-saletag', 'data-end': n === Lf ? '' : null },
+      h('span', { class: 'dp-salelabel' }, t(p.proceeds > 0 ? 'chSold' : 'chScrapped')),
+      h('span', { class: 'dp-gaplabel', dataset: { o: sale.outcome } }, t(labelKey, { x: money(Math.abs(sale.gain)) })));
+    tag.style.setProperty('--f', String(n / Lf));
     var marks = [
       h('div', { class: 'dp-sale', style: { left: x } }),
-      h('div', { class: 'dp-saletag', 'data-end': n === Lf ? '' : null, style: { left: x } },
-        h('span', { class: 'dp-salelabel' }, t(p.proceeds > 0 ? 'chSold' : 'chScrapped')),
-        h('span', { class: 'dp-gaplabel', dataset: { o: sale.outcome } }, t(labelKey, { x: money(Math.abs(sale.gain)) }))),
+      tag,
       h('span', { class: 'dp-proceeds', style: { left: x, top: pctY(sale.proceeds) } })
     ];
     var hi = Math.max(sale.book, sale.proceeds), lo = Math.min(sale.book, sale.proceeds);
