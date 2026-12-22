@@ -95,7 +95,7 @@
       canAuthentic2: 'potpisao ju je vlasnik para ključeva koji Bob drži kao Alicin',
       canAuthentic3: 'ako je ključ zaista Alicin, ona ne može poreći potpis',
       cannotAuthentic1: 'da je poruka bila tajna: Mallory ju je pročitala',
-      canReject1: 'nešto je promijenjeno: poruka ili potpis',
+      canReject1: 'poruka ili potpis promijenjeni su, ili potpis nije nastao ovim ključem',
       canReject2: 'poruku treba odbaciti',
       cannotReject1: 'što je promijenjeno, tko je to učinio i kako je poruka glasila',
       canWrong1: 'potpisana je privatnim ključem para čiji javni ključ ima',
@@ -139,7 +139,7 @@
         'Vezu ključa i imena daje [[certificate]].</p>' +
         '<p><strong>Mali brojevi.</strong> Ovo je udžbenički RSA (p = 61, q = 53, n = 3233, e = 17, d = 2753), a sažetak je ' +
         'SHA-256 mod n, bez dopune (PKCS #1 je propisuje). S tako malim n dvije poruke mogu imati isti sažetak (1 prema 3233); ' +
-        'pravi ključevi imaju 2048 bita i više.</p>' +
+        'pravi ključevi imaju 2048 bitova i više.</p>' +
         '<p><strong>Česte zablude.</strong> „Potpisivanje je šifriranje privatnim ključem, pa je poruka tajna”: nije, svatko je čita. ' +
         '„Valjan potpis dokazuje tko je poslao poruku”: samo ako je javni ključ zaista pošiljateljev. ' +
         '„Svejedno je potpisuje li se poruka ili sažetak”: RSA može potpisati samo broj manji od n, a potpis bez sažetka ' +
@@ -233,7 +233,7 @@
       canAuthentic2: 'it was signed by the owner of the key pair he holds as Alice\'s',
       canAuthentic3: 'if the key really is Alice\'s, she cannot deny signing',
       cannotAuthentic1: 'that the message was secret: Mallory read it',
-      canReject1: 'something changed: the message or the signature',
+      canReject1: 'the message or the signature changed, or it was not signed with this key',
       canReject2: 'the message must be rejected',
       cannotReject1: 'what changed, who changed it, or what the message said',
       canWrong1: 'it was signed with the private key of the pair whose public key he holds',

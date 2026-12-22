@@ -99,7 +99,7 @@ tie-break.
 - `authentic` (valid, Bob trusts Alice's key, explained): the message is unchanged and was signed with the private
   key matching Alice's public key; Alice cannot deny it (non-repudiation) *(term check)*. Not concluded: that the
   message was secret (Mallory read it), or when it was sent.
-- `reject` (invalid): something changed, the message or the signature; Bob cannot tell which, nor by whom, nor
+- `reject` (invalid): the message or the signature changed, or it was not signed with this key; Bob cannot tell which, nor by whom, nor
   recover the original. He rejects it.
 - `wrongKey` (valid with Mallory's key): Bob concludes "Alice sent Plati 900 EUR", which is false: the signature only
   proves the signer holds the private key matching the key Bob holds. A certificate binds a key to a name.
