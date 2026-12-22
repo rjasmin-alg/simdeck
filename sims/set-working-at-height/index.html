@@ -378,8 +378,8 @@
     var kids = segs.map(function (x) {
       return h('div', { class: 'wh-bseg', dataset: { b: String(x[2]) }, style: { left: pos(x[0]), width: 'calc(' + pos(x[1]) + ' - ' + pos(x[0]) + ')' } });
     });
-    [[1, 'start'], [10, 'mid'], [100, 'mid'], [300, 'end']].forEach(function (x) {
-      kids.push(h('span', { class: 'wh-tick', translate: 'no', dataset: { at: x[1] }, style: { left: pos(x[0]) } }, String(x[0]) + (x[0] === 300 ? ' J' : '')));
+    [[EMIN, 'start'], [b[0], 'mid'], [b[1], 'mid'], [EMAX, 'end']].forEach(function (x) {
+      kids.push(h('span', { class: 'wh-tick', translate: 'no', dataset: { at: x[1] }, style: { left: pos(x[0]) } }, String(x[0]) + (x[0] === EMAX ? ' J' : '')));
     });
     if (!s.blocked) kids.push(h('span', { class: 'wh-emark', style: { left: pos(s.energy) } }));
     return h('section', { class: 'wh-card' },
@@ -513,6 +513,7 @@
       var tags = [h('span', { class: 'wh-small' }, t('side')), h('span', { class: 'wh-tag' }, num(p.height, 1, true) + ' m'),
         h('span', { class: 'wh-tag' }, t('landR', { r: num(s.landR, 1, true) }))];
       if (p.zone !== 'open') tags.push(h('span', { class: 'wh-tag' }, t('zoneTag_' + p.zone, { z: num(p.zoneR, 1, true) })));
+      var onWeek = !!c.stage.querySelector('.wh-week:focus');   // the button is drawn anew: keep the focus on it
       c.stage.replaceChildren(h('div', { class: 'wh' },
         h('p', { class: 'wh-top' },
           h('span', { class: 'wh-formula', translate: 'no' }, t('formula')),
@@ -526,6 +527,7 @@
             weekCard(s),
             h('div', { class: 'wh-low' }, planView(s), fallCard(s)))),
         h('p', { class: 'wh-foot' }, t('foot'))));
+      if (onWeek) c.stage.querySelector('.wh-week').focus();
     },
     caption: function (c) { return caption(c.state); }
   });

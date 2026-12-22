@@ -52,9 +52,12 @@ tape only, or closed (nobody enters while someone works above). The week: 20 hou
 
 1. **Energy (E = m·g·h).** What they hold lands with E = m·g·h (J) and v = √(2·g·h) (m/s). 1 kg from 6 m: 58.86 J,
    10.85 m/s (39 km/h).
-2. **Energy band (illustrative).** E < 10 J: a bad knock; 10 J ≤ E < 100 J: can injure badly without a hard hat;
-   E ≥ 100 J: dangerous even with a hard hat. Tie-break: a value on a boundary (within EPS = 1e−9) belongs to the band
-   above (10 J is "injures badly", 100 J "even with a hat"). The page says the bands are illustrative.
+2. **Energy band.** E < 10 J: a bad knock; 10 J ≤ E < 50 J: can injure badly without a hard hat; E ≥ 50 J: dangerous
+   even with a hard hat. 10 J is illustrative; 50 J lies just above the 49 J blow (5 kg at 4.43 m/s) that EN 397 tests
+   the basic type of industrial hard hat with (https://jspsafety.helpjuice.com/en_GB/en-3972025-impact-testing-explained,
+   read 2026-12-22; a type 2 hat gets 98 J on the crown). The test measures the hat, not the person: no text says that a
+   blow under 49 J is safe. Tie-break: a value on a boundary (within EPS = 1e−9) belongs to the band
+   above (10 J is "can injure badly", 50 J "even with a hat"). The page calls the bands rough.
 3. **The worker's own fall.** E = 80 kg·g·h: 1569.6 J at 2 m, 4708.8 J at 6 m. What stops it: on a ladder nothing; on a
    platform the rails; in a lift the rails and a harness clipped in.
 4. **Training.** Ladders, platforms and lifts are used only by those trained for them. With `trained` off the worker
@@ -153,9 +156,10 @@ hard hats as a param (named in the energy band only); real injury thresholds.
 ## Sources
 
 - Directive 2009/104/EC (work equipment), Annex II §4 (work at height: collective protection before personal, ladders
-  only where the risk is low and the use short) — EUR-Lex, cited from memory *(check)*; no figure from it on the page.
+  only where the risk is low and the use short: 4.1.2), read 2026-12-22, http://publications.europa.eu/resource/celex/32009L0104; no figure from it on the page.
 - Directive 89/391/EEC (framework: general principles of prevention, collective before individual) — EUR-Lex *(check)*.
-- Zakon o zaštiti na radu (Narodne novine): the employer's risk assessment and training for safe work; the rulebook on
+- Zakon o zaštiti na radu (https://www.zakon.hr/z/167/zakon-o-zastiti-na-radu, čl. 3 t. 11 and 4(5) read
+  2026-12-22): covers workers and, unless it says otherwise, *osobe na radu*; training for safe work; the rulebook on
   work at height and on work equipment *(check names and numbers)*.
 - Film and TV industry safety guidance on work at height and dropped objects (e.g. the UK regulator's and industry
   committees' published guidance) — not read for this page *(check)*; no figure from it on the page.

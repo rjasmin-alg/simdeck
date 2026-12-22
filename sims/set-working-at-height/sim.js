@@ -21,9 +21,10 @@
   /** Rule 3: what stops the worker's own fall. */
   var FALL_STOP = { ladder: [], platform: ['rails'], lift: ['rails', 'harness'] };
 
-  /** Rule 2: energy bands (J), illustrative: below the first a knock, from it "injures badly without a hard hat",
-   *  from the second "dangerous even with a hard hat". */
-  var BANDS = [10, 100];
+  /** Rule 2: energy bands (J): below the first (illustrative) a knock, from it "can injure badly without a hard hat",
+   *  from the second "dangerous even with a hard hat": just above the 49 J blow that a basic industrial hard hat is
+   *  tested with (EN 397: 5 kg at 4.43 m/s). The test measures the hat, not the person. */
+  var BANDS = [10, 50];
 
   /** Rule 5: the week (hours of work above, days) and the drop kinds with their highest rate (per hour). */
   var HOURS = 20;

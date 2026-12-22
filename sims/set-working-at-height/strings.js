@@ -52,9 +52,9 @@
       eLine: '{m} kg × 9,81 m/s² × {h} m = {e} J',
       speedLine: 'na podu {v} m/s ({kmh} km/h)',
       band_0: 'jak udarac',
-      band_1: 'teška ozljeda bez kacige',
+      band_1: 'bez kacige moguća teška ozljeda',
       band_2: 'opasno i s kacigom',
-      bandScale: 'Energija udarca (granice izmišljene)',
+      bandScale: 'Energija udarca (granice okvirne)',
       side: 'Sa strane',
       landR: 'pada do {r} m',
       zoneTag_taped: 'traka {z} m',
@@ -109,8 +109,10 @@
 
       explain: '<p><b>Energija pada.</b> Predmet koji padne s visine <i>h</i> stiže do poda s energijom E = m·g·h: ' +
         'stega od 1 kg sa 6 m nosi oko 59 J i udara brzinom od oko 11 m/s (39 km/h). Dvostruko viši rad, dvostruka ' +
-        'energija; dvostruko teži predmet također. I mali ključ od 0,5 kg s 10 m nosi 49 J. Granice na ljestvici (10 J i ' +
-        '100 J) izmišljene su za ovu stranicu, kao i sve brojke na njoj.</p>' +
+        'energija; dvostruko teži predmet također. I mali ključ od 0,5 kg s 10 m nosi 49 J, koliko i ' +
+        'udarac kojim se ispituje obična industrijska kaciga (norma EN 397, osnovni tip). Zato je gornja granica na ljestvici ' +
+        '50 J. To je ispit kacige, a ne čovjeka: ni slabiji udarac nije bezopasan za onoga tko kacigu nosi. Granica od 10 J ' +
+        'izmišljena je za ovu stranicu.</p>' +
       '<p><b>Gdje padne.</b> Predmet se odbije od skele, ograde ili rasvjete i odskoči od poda, pa ne pada točno ' +
         'ispod radnika: krug u koji pada raste s visinom. Zona ispod mora pokriti cijeli taj krug. <i>Zatvorena</i> zona ' +
         'je ona u koju nitko ne ulazi dok netko radi iznad, i netko na to pazi; sama traka nije zatvorena zona, kroz ' +
@@ -122,7 +124,8 @@
       '<p><b>Radnik.</b> Pad s 2 m za osobu od 80 kg je oko 1570 J: i to je dovoljno za tešku ozljedu. Ljestve su brze, ' +
         'ali na njima ništa ne zaustavlja pad; na skeli to čini ograda, u košari ograda i pojas. Zato ograda i pojas ' +
         'idu prije brzine. Ljestve, skele i podizne platforme koriste samo oni koji su za to osposobljeni ' +
-        '(osposobljavanje za rad na siguran način prema Zakonu o zaštiti na radu, koji vrijedi za sve na setu); rukovanje ' +
+        '(osposobljavanje za rad na siguran način prema Zakonu o zaštiti na radu, koji štiti radnike i, ako ne propisuje ' +
+        'drukčije, osobe koje za poslodavca rade a nisu kod njega u radnom odnosu); rukovanje ' +
         'podiznom platformom posao je osposobljenog rukovatelja, a stranica pokazuje samo što zaustavlja pad.</p>' +
       '<p><b>Tjedan.</b> Trenutci padova i tko je u tom trenutku ispod nasumični su, ali isti za svaku mjeru: kad ' +
         'uključiš zonu ili uzicu, gledaš isti tjedan s tom mjerom. Jedan pad rijetko nekoga pogodi; kroz tjedan se ' +
@@ -175,9 +178,9 @@
       eLine: '{m} kg × 9.81 m/s² × {h} m = {e} J',
       speedLine: 'at the floor {v} m/s ({kmh} km/h)',
       band_0: 'a bad knock',
-      band_1: 'injures badly without a hard hat',
+      band_1: 'can injure badly without a hard hat',
       band_2: 'dangerous even with a hard hat',
-      bandScale: 'Impact energy (made-up bands)',
+      bandScale: 'Impact energy (rough bands)',
       side: 'From the side',
       landR: 'lands up to {r} m',
       zoneTag_taped: 'tape {z} m',
@@ -232,8 +235,10 @@
 
       explain: '<p><b>The energy of a drop.</b> Something dropped from a height <i>h</i> reaches the floor with E = m·g·h: ' +
         'a 1 kg clamp from 6 m carries about 59 J and lands at about 11 m/s (39 km/h). Twice the height, twice the ' +
-        'energy; twice the mass, likewise. Even a 0.5 kg spanner from 10 m carries 49 J. The bands on the scale (10 J and ' +
-        '100 J) are made up for this page, like every number on it.</p>' +
+        'energy; twice the mass, likewise. Even a 0.5 kg spanner from 10 m carries 49 J, as much as ' +
+        'the blow that an ordinary industrial hard hat is tested with (the standard EN 397, basic type). That is why the ' +
+        'upper line on the scale is at 50 J. It is a test of the hat, not of the person: a weaker blow is not harmless to ' +
+        'whoever wears it either. The line at 10 J is made up for this page.</p>' +
       '<p><b>Where it lands.</b> A falling object glances off the platform, a rail or a lamp and bounces off the floor, ' +
         'so it does not land straight below the worker: the circle where it can land grows with the height. The zone ' +
         'below has to cover all of it. A <i>closed</i> zone is one nobody enters while someone works above, and someone ' +
@@ -245,8 +250,8 @@
       '<p><b>The worker.</b> A fall from 2 m for a person of 80 kg is about 1570 J: already enough for a serious ' +
         'injury. A ladder is quick, but nothing on it stops a fall; on a platform the rails do, in a lift\'s basket the ' +
         'rails and a harness. So rails and harnesses come before speed. Ladders, platforms and lifts are used only by ' +
-        'those trained for them (training for safe work under the Croatian occupational safety law, which applies to ' +
-        'everyone on set); operating a lift is the work of a trained operator, and the page shows only what stops a ' +
+        'those trained for them (training for safe work under the Croatian occupational safety law, which protects ' +
+        'employees and, unless it says otherwise, people who work for the employer without being employed there); operating a lift is the work of a trained operator, and the page shows only what stops a ' +
         'fall.</p>' +
       '<p><b>The week.</b> The moments of the drops and who is under them are random, but the same for every control: ' +
         'switch on the zone or the tether and you see the same week with it. One drop rarely hits anyone; over a week ' +

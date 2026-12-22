@@ -34,9 +34,10 @@ explorer.
 - **The worker's own fall** is shown as energy (80 kg·g·h: 1570 J at 2 m) and what stops it (nothing on a ladder, rails
   on a platform, rails and a harness in a lift), not as a probability. Preset 6 and the caption at ≤ 3 m carry "even
   2 m is not low"; the explanation says "rails and harnesses come before speed".
-- **Energy bands (10 J, 100 J) are made up** and labelled so on the stage ("made-up bands") and in the explanation.
-  They anchor the concept's "enough to injure badly without a hard hat" (59 J falls in the middle band) and add
-  "dangerous even with a hard hat" above 100 J (the lamp from 6 m, 147 J), so no band reads as safe. A hard hat is not a
+- **Energy bands (10 J, 50 J):** "rough bands" on the stage. 10 J is made up. 50 J is just above the 49 J blow of the
+  EN 397 test of a basic industrial hard hat (https://jspsafety.helpjuice.com/en_GB/en-3972025-impact-testing-explained);
+  until the audit of 2026-12-22 it was a made-up 100 J, so a 59 J clamp read as harmless under a hat. The test measures
+  the hat, not the person, and the explanation says so; no band reads as safe. A hard hat is not a
   param (PPE, the last layer; the concept lists the other controls).
 - **Controls**: two columns where they fit; the three-way choices, the toggles and the zone take the whole width. The
   "another week" button sits on the stage (week card), the kit's settings reset is hidden (the transport bar's R does
@@ -64,9 +65,8 @@ Loanwords from the owner's list: *key grip*, *gaffer* (foot line), *video villag
 
 ## Unchecked (*(check)*)
 
-- Directive 2009/104/EC Annex II §4 (work at height: collective protection before personal; ladders only for low-risk,
-  short use) and Directive 89/391/EEC (general principles of prevention): cited from memory, not read on EUR-Lex for
-  this page; no figure from them is on the page.
+- Checked 2026-12-22: Directive 2009/104/EC Annex II, 4.1.2 (ladders only for low-risk, short use), http://publications.europa.eu/resource/celex/32009L0104
+  Not checked: Directive 89/391/EEC (general principles of prevention), from memory; no figure from them is on the page.
 - The Croatian rules for ladders, platforms and lifts and the training to operate a lift (catalogue §4.14): the
   Zakon o zaštiti na radu (Narodne novine) and its rulebooks on work at height and on work equipment; names, numbers and
   current amendments not checked. The page names only the law and "training for safe work", without articles.
@@ -74,7 +74,7 @@ Loanwords from the owner's list: *key grip*, *gaffer* (foot line), *video villag
   nothing from it on the page.
 - Every rate, share, mass and radius is illustrative (the page says so in the foot line and the explanation): drops
   1.5 / 1.0 / 0.5 / 0.25 per hour, 20 hours of work above in the week, the shares 5 / 20 / 40 %, tape halving the share,
-  R(h) = 0.5 + 0.3·h, the worker 80 kg, the items 0.5 / 1 / 2.5 kg, the bands 10 J and 100 J.
+  R(h) = 0.5 + 0.3·h, the worker 80 kg, the items 0.5 / 1 / 2.5 kg, the 10 J line.
 
 ## Numbers check
 

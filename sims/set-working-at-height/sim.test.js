@@ -20,8 +20,8 @@ test('tie-break (rule 2): an energy on a band boundary belongs to the band above
   assert.equal(logic.band(10), 1);
   assert.equal(logic.band(10 - 1e-12), 1, 'within EPS counts as on the boundary');
   assert.equal(logic.band(9.999), 0);
-  assert.equal(logic.band(100), 2);
-  assert.equal(logic.band(99.999), 1);
+  assert.equal(logic.band(50), 2);
+  assert.equal(logic.band(49.999), 1);
   assert.equal(logic.band(0), 0);
 });
 
@@ -73,11 +73,13 @@ test('rule 1: E = m·g·h and v = √(2gh); a 1 kg clamp from 6 m is 58.86 J at 
   near(logic.speed(6), 10.8499, 1e-4);
   const s = D({ item: 'clamp', height: 6 });
   near(s.energy, 58.86);
-  assert.equal(s.band, 1);
+  assert.equal(s.band, 2, '59 J: more than the 49 J a basic hard hat is tested with');
   near(D({ item: 'spanner', height: 10 }).energy, 49.05);
   near(D({ item: 'lamp', height: 10 }).energy, 245.25);
   assert.equal(D({ item: 'lamp', height: 6 }).band, 2, '147 J: even with a hard hat');
   assert.equal(D({ item: 'spanner', height: 2 }).band, 0, '9.81 J: a knock');
+  assert.equal(D({ item: 'spanner', height: 10 }).band, 1, '49.05 J: the test blow itself, below the line');
+  assert.equal(D({ height: 2 }).band, 1, 'preset low: 19.62 J');
   near(D({ item: 'clamp', height: 4 }).energy, 2 * D({ item: 'clamp', height: 2 }).energy, 1e-9, 'twice the height, twice the energy');
 });
 
