@@ -35,7 +35,7 @@ course material. Each is already reflected in the task file concerned, unless it
     reuse it, and `lnx-container-volumes` reuses the overlayfs layer stack.
 - **Thin course material** (presets derived, rules marked *(check)*): netfilter, CoW filesystems, cgroups,
   alert states, deploy strategies, live migration, bonding (cited from man pages and vendor docs). Book gaps:
-  job control, `2>&1 > file` order, symlink rules, the SELinux `user_tmp_t` denial; no Croatian term for
+  job control, `2>&1 > file` order, symlink rules, the SELinux `user_home_t` denial (httpd); no Croatian term for
   "inode" in the book. Many NLA Croatian terms are marked *(check)* for the NLA author or the glossary.
 - **Kept out as second concepts:** firewalld runtime vs permanent, Alertmanager grouping, post-copy migration.
 
