@@ -146,7 +146,9 @@
         'dešifrirao, inače se odbacuje. AllowedIPs je dakle i tablica usmjeravanja i [[access control list]].</p>' +
         '<p><em lang="en">Roaming</em> (promjena mreže): <em lang="en">endpoint</em> (krajnja točka, adresa i ' +
         'priključak) sudionika uči se iz vanjske adrese zadnjeg <b>provjerenog</b> paketa. Sudionik može promijeniti ' +
-        'mrežu bez nove konfiguracije, a paket s lažnom adresom ne prolazi provjeru i ništa ne mijenja. ' +
+        'mrežu bez nove konfiguracije, a paket koji napadač izmisli bez ključa sesije ne prolazi provjeru i ništa ' +
+        'ne mijenja. Sama vanjska adresa nije zaštićena: tko presretne pravi paket, može mu promijeniti izvor, ali ' +
+        'sadržaj ne može pročitati ni izmijeniti. ' +
         'Paket koji ne prođe provjeru ne dobiva odgovor, pa se tunel izvana teško otkriva.</p>'
     },
     en: {
@@ -282,9 +284,10 @@
         'inner source must lie in the AllowedIPs of the peer whose key decrypted it, or it is dropped. So ' +
         'AllowedIPs is both a routing table and an [[access control list]].</p>' +
         '<p>Roaming: a peer\'s endpoint (address and port) is learned from the outer address of its latest ' +
-        '<b>authenticated</b> packet. A peer can change networks without new configuration, and a packet with a ' +
-        'forged address fails the check and changes nothing. A packet that fails gets no reply, so the tunnel is ' +
-        'hard to probe from outside.</p>'
+        '<b>authenticated</b> packet. A peer can change networks without new configuration, and a packet made up ' +
+        'without the session key fails the check and changes nothing. The outer address itself is not protected: ' +
+        'whoever intercepts a genuine packet can change its source, but cannot read or alter the contents. A packet ' +
+        'that fails gets no reply, so the tunnel is hard to probe from outside.</p>'
     }
   };
   if (typeof module === 'object' && module.exports) module.exports = strings;

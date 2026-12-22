@@ -12,8 +12,7 @@ Class: stepper. Model: `sim.js` (pure). Tests: `sim.test.js`. Words: `strings.js
 - **[WG]** J. A. Donenfeld, *WireGuard: Next Generation Kernel Network Tunnel* (the whitepaper, NDSS 2017).
   §2 "Cryptokey Routing" and §2.1 "Endpoints and Roaming"; §5 "Protocol & Cryptography" (Noise_IK, 1-RTT,
   message types: handshake initiation 1, response 2, cookie reply 3, transport data 4); "Silence is a Virtue".
-  Read from memory, not re-fetched offline: section numbers and the silence section's number are *(check)* (the task
-  says §5.3; my memory puts "Silence is a Virtue" at §5.1 and cookies at §5.3).
+  "Silence is a Virtue" is §5.1 (the task says §5.3). https://www.wireguard.com/papers/wireguard.pdf
 - **[URM18]** `uvod-u-racunalne-mreze/book/chapters/18-kiberneticka-sigurnost.md`, „Šifriranje prometa: VPN, TLS i
   dvije vrste enkripcije": a VPN gives confidentiality, authentication and integrity; gateway-to-gateway and
   host-to-gateway (here: B is a gateway with a LAN behind it, A a host).
@@ -85,7 +84,7 @@ the other way round. `dropReason`: `noEndpoint`, `noPeer`, `otherPeer`, `allowed
 1. **A peer is its static public key** [WG §2]: there are no certificates and no user names. B identifies the
    initiator by the static public key inside the Initiation and looks it up among its configured peers. A key that is
    not configured gets no response (rule 5). The state has no certificate or user field.
-2. **The handshake is 1-RTT** [WG §5, Noise_IK] *(check round names)*: Initiation (A→B: A's ephemeral public key in
+2. **The handshake is 1-RTT** [WG §5, Noise_IK] (message names: https://www.wireguard.com/protocol/): Initiation (A→B: A's ephemeral public key in
    clear, A's static public key encrypted to B's static public key, an encrypted timestamp) and Response (B→A: B's
    ephemeral public key, an empty encrypted payload). After these two messages both sides hold the same pair of
    symmetric session keys (k1 for A→B, k2 for B→A). No third handshake message.
@@ -98,10 +97,11 @@ the other way round. `dropReason`: `noEndpoint`, `noPeer`, `otherPeer`, `allowed
    to a second peer moves it there (the later assignment wins) *(check)*; the scene has no duplicate.
 4. **Roaming** [WG §2.1]: a peer's endpoint is set from the outer source address of the most recent
    **authenticated** packet from that peer (a handshake message or transport data that decrypts with that peer's
-   key). A peer can change address without reconfiguration; a packet that does not authenticate (a spoofed source)
-   changes nothing. The endpoint is updated on authentication, before the inner-source check of rule 3, so a packet
-   dropped by AllowedIPs still updates it *(check: order taken from the reference implementation's receive path,
-   from memory)*.
+   key). A peer can change address without reconfiguration; a packet that does not authenticate (made up without
+   the session key) changes nothing. The outer source itself is not authenticated: whoever intercepts a genuine packet
+   can change it, but cannot read or alter the payload (§2.1). The endpoint is updated on authentication, before the inner-source check of rule 3, so a packet
+   dropped by AllowedIPs still updates it (the order of the reference implementation:
+   https://github.com/torvalds/linux/blob/master/drivers/net/wireguard/receive.c).
 5. **Silence** [WG "Silence is a Virtue"]: with nothing to send, nothing is sent (step 1 sends nothing); a packet
    that is unsolicited, does not authenticate, or is dropped by the AllowedIPs check gets no reply. No chart row is
    ever a reply to a dropped or unauthenticated packet.

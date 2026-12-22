@@ -25,9 +25,13 @@ plus kit view **K4** (rule table, `kit/ruletable.js`, mode *most specific*) for 
   learns nothing and keeps the old (now stale, dashed) endpoint; the caption says so.
 - **Endpoint before the AllowedIPs check**: a packet that authenticates updates the endpoint even when its inner
   source is then dropped (roam with `allowedOk` off). This follows the whitepaper's "most recent correctly
-  authenticated packet" and the reference implementation's receive order (from memory) *(check)*.
+  authenticated packet" and the reference implementation's receive order
+  (https://github.com/torvalds/linux/blob/master/drivers/net/wireguard/receive.c: the endpoint is set before the
+  AllowedIPs source lookup).
 - **Spoofing** (rule 4, second half) is a model function (`receiveData` with a wrong key) with tests, and a sentence in
-  the explanation; it is not a step, since the task fixes the steps.
+  the explanation; it is not a step, since the task fixes the steps. The explanation speaks of a packet made up without
+  the session key, not of a forged address: the outer source is not authenticated, so someone who intercepts a genuine
+  packet can change it (https://www.wireguard.com/papers/wireguard.pdf §2.1).
 - **Silence** (rule 5) shows as: nothing on the wire at step 1; the drop note "dropped, no reply"; no B message after
   any drop; nothing sent without an endpoint.
 - **Handshake fields** (ephemeral key in clear, A's static key encrypted to B, encrypted timestamp; Response: ephemeral
@@ -66,15 +70,18 @@ plus kit view **K4** (rule table, `kit/ruletable.js`, mode *most specific*) for 
 
 ## Unchecked *(check)*
 
-- Whitepaper section numbers: the task says §5.3 for silence; my memory puts "Silence is a Virtue" at §5.1 and cookies
-  (DoS mitigation) at §5.3.
-- Round and message names (Initiation, Response; transport data) and that both sides hold the keys after the Response
-  (strictly, the responder waits for the initiator's first data packet before it sends with them; out of scope).
 - Longest prefix match between peers, and that the same prefix assigned to a second peer moves to it.
-- Endpoint updated before the inner-source check (see Decisions).
 - UDP 51820 as the conventional port.
 - Croatian terms: sudionik (peer), usmjeravanje po ključu (cryptokey routing), krajnja točka (endpoint), roaming /
   promjena mreže (task).
+
+Checked since:
+
+- "Silence is a Virtue" is §5.1 of the whitepaper, not the task's §5.3: https://www.wireguard.com/papers/wireguard.pdf
+- Message names (Initiation, Response, transport data), and both sides hold the keys after the Response (strictly, the
+  responder waits for the initiator's first data packet before it sends with them; out of scope):
+  https://www.wireguard.com/protocol/
+- The endpoint is updated before the inner-source check: see Decisions.
 
 ## Term pairs
 
