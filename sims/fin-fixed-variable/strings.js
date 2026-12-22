@@ -15,7 +15,7 @@
       nBlocks: ['{n} blok', '{n} bloka', '{n} blokova'],
       nPlaces: ['{n} mjesto', '{n} mjesta', '{n} mjesta'],
       eur: '{n}\u00a0€',
-      pct: '{n} %',
+      pct: '{n} %',
       perMonth: '{v} mjesečno',
       perUser: '{v} po korisniku',
       headCost: 'Trošak mjesečno',
@@ -37,7 +37,7 @@
       lineSvc: '{n} × {p}',
       avgBig: 'prosjek {v}',
       avgNone: 'nema korisnika',
-      avgParts: 'fiksno {f} + blokovi {s} + rad {v}',
+      avgParts: 'fiksno {f} + blokovi {s} + varijabilno {v}',
       nextEdge: 'sljedeći: {m}, otvara {k}. blok',
       nextPlain: 'sljedeći: {m}',
       beRange: '{a}–{b} korisnika',
@@ -53,12 +53,12 @@
       resEven: 'Obje koštaju jednako',
       resNone: 'Bez korisnika ostaje samo fiksni trošak',
       resNoneFree: 'Bez korisnika i bez fiksnog troška nema se što platiti',
-      foot: 'Blok kapaciteta {s} mjesečno za {k} korisnika pri punoj iskorištenosti; rad {v} po korisniku mjesečno.',
+      foot: 'Blok kapaciteta {s} mjesečno za {k} korisnika pri punoj iskorištenosti; varijabilni trošak {v} po korisniku mjesečno.',
       illustrative: 'Iznosi su izmišljeni, ali uvjerljivi.',
       pFewUsers: 'Malo korisnika',
-      pFewUsersHint: 'Sto korisnika: fiksni trošak dijeli se na malo njih i prosjek je 42 € po korisniku.',
+      pFewUsersHint: 'Sto korisnika: fiksni trošak dijeli se na malo njih i prosjek je 42 € po korisniku.',
       pStepEdge: 'Na rubu bloka',
-      pStepEdgeHint: 'Četiristo korisnika popunilo je pet blokova: sljedeći otvara šesti i košta 502 €.',
+      pStepEdgeHint: 'Četiristo korisnika popunilo je pet blokova: sljedeći otvara šesti i košta 502 €.',
       pGrown: 'Tisuću korisnika',
       pGrownHint: 'Fiksni trošak raspoređen na mnogo korisnika: vlastita platforma postaje jeftinija od usluge.',
       pHeadroom: 'Puno rezerve',
@@ -92,13 +92,13 @@
         'stoji dok se blok ne napuni, a onda skoči.</p>' +
         '<p><b>Prosječni trošak</b> po korisniku je ukupni trošak podijeljen brojem korisnika. Fiksni dio pada kako ' +
         'korisnika ima više, pa vlastita platforma postaje jeftinija po korisniku. <b>Granični trošak</b> je ono što ' +
-        'doda sljedeći korisnik: obično samo varijabilni trošak (ovdje 2 €), daleko ispod prosjeka, a kad otvara novi ' +
-        'blok, cijeli blok (502 €). Tko pita „koliko košta još jedan korisnik?”, treba granični, ne prosječni trošak.</p>' +
+        'doda sljedeći korisnik: obično samo varijabilni trošak (ovdje 2 €), daleko ispod prosjeka, a kad otvara novi ' +
+        'blok, cijeli blok (502 €). Tko pita „koliko košta još jedan korisnik?”, treba granični, ne prosječni trošak.</p>' +
         '<p><b>Točka pokrića</b> je broj korisnika pri kojem vlastita platforma košta koliko i usluga. Udžbenička ' +
         'formula: fiksni trošak ÷ marža po korisniku, gdje je marža cijena usluge umanjena za varijabilni trošak i ' +
         'trošak bloka po korisniku. Sa stepenastim troškom to nije jedna točka nego pojas: vlastita je jeftinija tik ' +
         'prije svakog novog bloka, a tek od nekog broja korisnika trajno.</p>' +
-        '<p><b>Iskorištenost</b> odlučuje koliko blok stoji po korisniku. Neiskorištena rezerva košta: pri 50 % plaćaš ' +
+        '<p><b>Iskorištenost</b> odlučuje koliko blok stoji po korisniku. Neiskorištena rezerva košta: pri 50 % plaćaš ' +
         'dvostruki kapacitet i usluga može uvijek biti jeftinija. Premalo rezerve košta drugačije: blizu pune ' +
         'iskorištenosti čekanja naglo rastu (simulator „Kašnjenje pri gotovo punoj iskorištenosti”).</p>' +
         '<p>Iznosi su mjesečni, bez ulaganja i amortizacije (to su zasebne stranice), a cijena usluge ne pada s ' +
