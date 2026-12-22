@@ -4,14 +4,14 @@
    (first mention; [[=term]] later ones). *word* in a caption is an English term in italics (the page turns it into
    <em lang="en">). Message names, host names, cipher suites and error texts are data, put in by the page.
    Croatian terms follow the books: rukovanje, certifikat, upozorenje TLS-a, kriptografska politika sustava (UL ch21);
-   šifrarnik (UL ch21); vrijeme kruženja (URM ch13); razmjena ključeva (task). The title and subtitle come from sim.json. */
+   šifrarnik (UL ch21); kružno vrijeme (URM ch6); razmjena ključeva (task). The title and subtitle come from sim.json. */
 (function (root) {
   'use strict';
 
   var strings = {
     hr: {
       stage: 'Dva rukovanja jedno uz drugo: TLS 1.2 i TLS 1.3',
-      rttMs: 'Vrijeme kruženja (RTT)',
+      rttMs: 'Kružno vrijeme (RTT)',
       rttFmt: '{v} ms',
       clientOffers: 'Klijent nudi',
       clientOffersHint: 'Je li 1.1 dopušten, odlučuje kriptografska politika sustava na klijentu.',
@@ -91,7 +91,7 @@
       failLocal: 'Na klijentu, lokalno: ništa nije poslano, poslužitelj nije ni pitan.',
       failRemote: 'S poslužitelja: upozorenje TLS-a, odgovor s druge strane veze.',
 
-      cap0: 'Lijevo TLS 1.2, desno TLS 1.3: isti klijent, isti poslužitelj, isto vrijeme kruženja. Jedan korak je jedan let poruka, u oba stupca u isto vrijeme. Pritisni →.',
+      cap0: 'Lijevo TLS 1.2, desno TLS 1.3: isti klijent, isti poslužitelj, isto kružno vrijeme. Jedan korak je jedan let poruka, u oba stupca u isto vrijeme. Pritisni →.',
       cap1: 'Prvo TCP: SYN i SYN, ACK, jedan krug ({ms} ms). TLS ne zamjenjuje TCP nego stoji na njemu. Treći segment, ACK, odlazi zajedno s ClientHello i nije nacrtan.',
       cap2: 'ClientHello: ime poslužitelja, inačice i šifrarnici koje klijent nudi, sve čitljivo. TLS 1.3 odmah šalje i svoj dio razmjene ključeva (*key share*), pa poslužitelj već ima ključeve.',
       cap3: 'TLS 1.2: poslužitelj šalje ServerHello, certifikat i svoj dio razmjene ključeva, sve nešifrirano. TLS 1.3: već u drugom letu poslužitelj šalje svoj dio razmjene ključeva, a sve iza ServerHello, pa i certifikat, putuje šifrirano.',
@@ -115,7 +115,7 @@
         '[[certificate]] veže poslužiteljev javni ključ uz ime <span translate="no">www1.lab.example</span>; da drži pripadni privatni ključ, ' +
         'poslužitelj dokazuje potpisom (ServerKeyExchange u 1.2, CertificateVerify u 1.3).</p>' +
         '<p><strong>Krugovi.</strong> U TLS-u 1.2 poslužitelj tek u drugom letu pošalje svoj dio razmjene, klijent svoj u trećem, ' +
-        'i tek nakon poslužiteljeva Finished šalje podatke: dva kruga za TLS (<i lang="en">round-trip time</i>, vrijeme kruženja, RTT). ' +
+        'i tek nakon poslužiteljeva Finished šalje podatke: dva kruga za TLS (<i lang="en">round-trip time</i>, kružno vrijeme, RTT). ' +
         'U TLS-u 1.3 klijent svoj dio šalje već u ClientHello, pa je jedan krug dovoljan, a sve iza ServerHello, i certifikat, putuje šifrirano.</p>' +
         '<p><strong>Šifrarnik.</strong> <i lang="en">Cipher suite</i> (šifrarnik) u 1.2 imenuje i razmjenu ključeva i potpis ' +
         '(<span translate="no">ECDHE-RSA-…</span>); u 1.3 samo šifru i sažetak, jer razmjena ide u <i lang="en">key share</i>, ' +

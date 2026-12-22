@@ -20,7 +20,7 @@ Class: stepper. Model: `sim.js` (pure). Tests: `sim.test.js`. Words: `strings.js
 - **[URM18]** `uvod-u-racunalne-mreze/book/chapters/18-kiberneticka-sigurnost.md`, "Šifriranje prometa: VPN, TLS i
   dvije vrste enkripcije": asymmetric for the agreement, symmetric for the data.
 - **[URM13]** `uvod-u-racunalne-mreze/book/chapters/13-transportni-sloj.md`: the book's term for RTT is *vrijeme
-  kruženja*.
+  kruženja*; the page uses *kružno vrijeme* (ch6), as the other transport sims do.
 - **[5246]** RFC 5246 §7.3 (TLS 1.2 full handshake, figure 1), §7.4.9 (Finished), Appendix E.1 (a server that supports
   only versions above the client's sends `protocol_version`).
 - **[8446]** RFC 8446 §2 (TLS 1.3 handshake, figure 1: `{}` = protected with keys from the handshake secret), §4.1.2

@@ -45,8 +45,8 @@ Rules and expected numbers: `SPEC.md`.
 - **`suites` toggle** (not in the task's params): `book-versions` must differ from `side-by-side` by a param, and its only
   difference is showing the book's cipher-suite names. Off by default; disabled with a reason when the client offers 1.1.
 - **`clientOffers` values** are ids `modern`, `old-allowed`, `old-forbidden` with the task's three labels.
-- **RTT term:** the task suggests *povratno vrijeme (check URM ch13)*; URM ch13 says **vrijeme kruženja**, so the page
-  uses that.
+- **RTT term:** the task suggests *povratno vrijeme (check URM ch13)*; URM ch13 says *vrijeme kruženja* and ch6 *kružno vrijeme*. The
+  page uses **kružno vrijeme**, as `tcp-window`, `tcp-retransmit` and `http-versions` do.
 - **The task caption** for 1.3 is used at step 3 (first sentence) and step 4 ("the client sends data after one round
   trip"), because its two halves happen in different flights.
 - The 1.2 cipher suite is shown in the book's spelling `ECDHE-RSA-AES256-GCM-SHA384`, as the task asks; the registry name
@@ -58,7 +58,7 @@ Rules and expected numbers: `SPEC.md`.
   *rukovanje*), "Šire o temi" (1.2 / 1.3 cipher suites, "no protocols available" vs alert 70, crypto policy, RFC 8996),
   Primjer 5.
 - `uvod-u-racunalne-mreze/book/chapters/18-kiberneticka-sigurnost.md` "Šifriranje prometa …" (asymmetric for the
-  agreement, symmetric for the data); ch13 for *vrijeme kruženja*.
+  agreement, symmetric for the data); ch6 for *kružno vrijeme*.
 - RFC 5246 §7.3, §7.4.9, Appendix E.1; RFC 8446 §2, §4.1.2, §6.2; RFC 8996. RFC 9846 as the book's current TLS 1.3
   document *(check: its section numbers are taken from the book's citation, not read in the RFC)*.
 - The diagrams in `uvod-u-linux/assets/diagrams/chapter-21/` are about the chain of trust and the reverse proxy, not the
@@ -105,7 +105,7 @@ Rules and expected numbers: `SPEC.md`.
 |---|---|---|
 | key exchange | razmjena ključeva | task, URM ch18 ("razmjena ključa") |
 | cipher suite | šifrarnik | UL ch21 |
-| round-trip time (RTT) | vrijeme kruženja | URM ch13 (ch6 and `tcp-window` say *kružno vrijeme*; `tcp-congestion` asked for the same pair) |
+| round-trip time (RTT) | kružno vrijeme | URM ch6 (ch13 says *vrijeme kruženja*); the same in the other transport sims |
 | key share | javni dio ključa | none *(check)* |
 
 `handshake`, `certificate`, `TLS alert`, `system-wide cryptographic policy` are in the glossary and used as `[[…]]`.
