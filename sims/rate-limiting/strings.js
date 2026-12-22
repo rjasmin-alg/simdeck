@@ -82,7 +82,8 @@
       explain: '<p><i>Rate limiting</i> (ograničavanje brzine) propušta u prosjeku najviše r zahtjeva u sekundi. Obje ' +
         'kantice ovdje imaju istu brzinu r; razlikuju se u tome što rade s <i>burst</i> (nalet), mnogo zahtjeva odjednom.</p>' +
         '<p><b><i>Token bucket</i> (kantica sa žetonima).</b> Žetoni pristižu brzinom r, a u kanticu stane najviše b. ' +
-        'Zahtjev koji nađe žeton prolazi odmah i uzima ga; inače je odbijen. To je <i>policing</i> (odbacivanje viška). ' +
+        'Zahtjev koji nađe žeton prolazi odmah i uzima ga; inače je odbijen. Kad se višak ovako odbija, to je <i>policing</i> (odbacivanje viška). Žetoni mogu ' +
+        'i zadržati višak dok ne stigne novi žeton, a tada oblikuju promet (vidi dolje). ' +
         'Puna kantica propušta nalet do b zahtjeva odjednom, a dugoročno ne više od r u sekundi.</p>' +
         '<p><b><i>Leaky bucket</i> (kantica koja curi)</b>, ovdje kao red čekanja s q mjesta: zahtjev ulazi u red, a iz ' +
         'reda izlazi jedan svakih 1/r sekundi. Pun red odbacuje. Izlaz je ravnomjeran, a nalet postaje čekanje. To je ' +
@@ -168,7 +169,8 @@
       explain: '<p><i>Rate limiting</i> lets through at most r requests a second on average. Both buckets here have the ' +
         'same rate r; they differ in what they do with a <i>burst</i>, many requests at once.</p>' +
         '<p><b><i>Token bucket</i>.</b> Tokens arrive at rate r, and the bucket holds at most b. A request that finds a ' +
-        'token passes at once and takes it; otherwise it is rejected. This is <i>policing</i>. A full bucket lets a burst ' +
+        'token passes at once and takes it; otherwise it is rejected. Rejecting the excess like this is <i>policing</i>. Tokens can ' +
+        'also hold the excess back until a new token arrives, and then they shape traffic (see below). A full bucket lets a burst ' +
         'of up to b requests through at once, and in the long run no more than r a second.</p>' +
         '<p><b><i>Leaky bucket</i></b>, here as a queue with q places: a request joins the queue, and one leaves every 1/r ' +
         'seconds. A full queue drops. The output is smooth, and a burst becomes delay. This is <i>shaping</i>.</p>' +

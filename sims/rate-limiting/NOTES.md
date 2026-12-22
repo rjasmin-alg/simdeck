@@ -95,6 +95,9 @@ None.
 - Tests: 25, one or more per rule; each rule broken once in the model (id order reversed, refill after arrivals, no
   leak before arrivals, instant release frees a place, no cap at b, half a token passes, no leak spacing, queue
   q + 1): every mutation failed at least one test, the tie-breaks each failed their own.
+- **Mutation "no leak before arrivals" never ends:** without the first `leak(now)` in `step()` the due queue head stays,
+  so `continue` repeats for ever (checked 2026-12-22 on a copy: no end in 5 s; the real model always ends). Run
+  mutations of this file with a time limit, e.g. `timeout 60 node --test …`, or the test process hangs.
 - `npm run gate -- rate-limiting`: pass (61/61 browser checks, 0 exceptions). Screenshots reviewed: 1920×1080
   light, dark, grayscale in hr and en, 375×812, plus each preset's end step and r = 5, b = q = 10.
 

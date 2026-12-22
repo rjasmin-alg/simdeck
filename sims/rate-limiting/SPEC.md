@@ -44,7 +44,8 @@ t = 0.5 (n − 1) s and everything after the previous step's instant: every even
 
 ## Rules
 
-1. **Token bucket (policing).** Tokens accrue at r per second, continuously, up to b. A request that finds ≥ 1 token
+1. **Token bucket (policing).** (As a meter with a dropper; the same token count can also "be used to define a shaping
+   profile", RFC 3290 A.4, https://www.rfc-editor.org/rfc/rfc3290.txt, and the explanation says so.) Tokens accrue at r per second, continuously, up to b. A request that finds ≥ 1 token
    passes at once and takes one; otherwise it is rejected and gone (no retry). (RFC 2697 §3, token bucket C;
    Tanenbaum & Wetherall §5.4.2) *(check)*
 2. **Burst through a full bucket.** A full bucket lets up to b requests through at one instant. Over any interval of
