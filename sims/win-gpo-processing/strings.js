@@ -162,10 +162,12 @@
         'da tisuće klijenata ne pitaju kontroler domene u istoj minuti. Kontroler domene osvježava svakih 5 minuta. ' +
         '<code>gpupdate</code> pokreće prolaz u pozadini odmah.</p>' +
         '<p>Svaku vrstu postavki primjenjuje svoje <em lang="en">client-side extension</em> (proširenje na klijentu). ' +
-        'Većina ih preskače GPO u kojem se ništa nije promijenilo; sigurnosne se postavke ionako ponovno primjenjuju svakih 16 sati. ' +
+        'Većina ih preskače GPO u kojem se ništa nije promijenilo; sigurnosne se postavke ionako ponovno primjenjuju svakih 16 sati, ' +
+        'a <em lang="en">preferences</em> (preference) zadano pri svakom osvježavanju. ' +
         'Preusmjeravanje mapa i instalacija softvera mijenjaju ono s čim korisnik upravo radi, pa se primjenjuju samo u ' +
         '<b>sinkronom</b> prolazu u prvom planu: prijava odnosno pokretanje čeka da završe. U pozadini samo zatraže da ' +
-        'sljedeća prijava (pokretanje) bude sinkrona.</p>' +
+        'sljedeća prijava (pokretanje) bude sinkrona. Među preferencama je iznimka mapiranje pogona: i ono traži sinkronu ' +
+        'prijavu, a osvježavanje u pozadini ga ne obrađuje.</p>' +
         '<p>Uz <em lang="en">fast logon optimization</em> (optimizacija brze prijave, zadano na klijentima) prijava i ' +
         'pokretanje ne čekaju mrežu, pa su asinkroni. Zato izmjena preusmjeravanja mapa traži <b>dvije</b> prijave, a ' +
         'dodijeljeni paket dva pokretanja, ako prije toga nije bilo prolaza u pozadini. Postavka „uvijek čekaj mrežu pri ' +
@@ -320,9 +322,10 @@
         '90 minutes plus a random offset of 0 to 30 minutes, so that thousands of clients do not ask a domain controller in ' +
         'the same minute. A domain controller refreshes every 5 minutes. <code>gpupdate</code> runs a background pass now.</p>' +
         '<p>Each kind of setting is applied by its own <em>client-side extension</em>. Most of them skip a GPO in which nothing ' +
-        'changed; security settings are reapplied every 16 hours anyway. Folder Redirection and Software Installation change ' +
+        'changed; security settings are reapplied every 16 hours anyway, and <em>preferences</em>, by default, at every refresh. Folder Redirection and Software Installation change ' +
         'what the user is working with, so they apply only in a <b>synchronous</b> foreground pass: the logon or startup waits ' +
-        'for them. In the background they only ask for the next logon (startup) to be synchronous.</p>' +
+        'for them. In the background they only ask for the next logon (startup) to be synchronous. Drive maps are the ' +
+        'exception among preferences: they too need a synchronous logon, and a background refresh does not process them.</p>' +
         '<p>With <em>fast logon optimization</em> (the default on clients) logon and startup do not wait for the network, so ' +
         'they are asynchronous. That is why a Folder Redirection change takes <b>two</b> logons, and an assigned package two ' +
         'restarts, when no background pass came first. The setting “Always wait for the network at computer startup and ' +

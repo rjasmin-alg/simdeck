@@ -63,7 +63,8 @@ expected numbers: `SPEC.md`.
    "gpupdate /force applies everything without logoff" and the article's one-logon case.
 6. **Drive Maps** (task rule 2, "check: drive-map preferences run in background"): the article says the opposite —
    the Drive Maps preference extension requires synchronous processing and is *not* called in the background. It is
-   not on the page (one CSE per edited setting); noted here and in the report.
+   not on the page's table (one CSE per edited setting); since 2026-12-22 the explanation says it, as
+   `win-gpo-targeting` and `win-gpo-slow-link` do.
 7. **Rule 7 tie-break unreachable from the page**: no schedule makes a logon and a refresh fall in the same minute
    (PC07's first refresh is at 80–110, the logons at 30/60/10; DC01's refreshes at 3 + 5k). Tested on model states
    (SPEC T1, T2).
@@ -83,20 +84,24 @@ expected numbers: `SPEC.md`.
   Software Installation and Folder Redirection; computer Software Installation); `/sync`.
 - Microsoft Learn, "Group Policy refresh interval for computers" (title confirmed by search; 90 min, random offset
   0–30 min, also at startup; text seen in search snippets only).
+- Microsoft Learn, Policy CSP ADMX_GroupPolicy: "every 90 minutes, with a random offset of 0 to 30 minutes"; domain
+  controllers "every five minutes"; no Drive Maps in a background refresh
+  <https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-grouppolicy>.
+- Microsoft Learn, "Group Policy preferences": "By default, preference items are reapplied every time Group Policy
+  refreshes" <https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences>.
+- Security settings every 16 hours, changed or not:
+  <https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc784268(v=ws.10)>.
+- Servers process synchronously in the foreground:
+  <https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc780527(v=ws.10)>.
 - "Always wait for the network at computer startup and logon" (Computer Configuration\Administrative
   Templates\System\Logon), named in the article above.
 
 ## Unchecked *(check)*
 
-- DC refresh every 5 min with no offset: only a secondary source (ITPro Today) seen for the 5 min; offset 0 is the
-  model's.
-- A domain controller (a server) processes synchronously in the foreground: fast logon optimisation is described as
-  a client feature; the page disables the toggle on DC01.
+- No random offset on a domain controller: the model's (the 5 min itself is confirmed, see Sources).
 - `gpupdate` does not restart the refresh timer.
 - `gpupdate /force` makes Folder Redirection and Software Installation signal even when unchanged (commonly observed:
   `/force` asks to log off when Folder Redirection is configured).
-- Security settings reapplied every 16 hours even if unchanged (the article's table does not say it; never reached on
-  the axis).
 - The change tracking per setting rather than per GPO version (see Decisions).
 - Croatian terms below.
 

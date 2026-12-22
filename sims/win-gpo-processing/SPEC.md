@@ -54,8 +54,8 @@ change is still not applied.
    random offset of 0–30 min; on a domain controller every 5 min with no offset. The offset is
    `Simdeck.rng(seed).int(31)`, one draw per scheduled refresh in order. Seed 3 draws 22, 1, 14: PC07, started at
    −10, refreshes at −10 + 90 + 22 = **102**. *Source: Microsoft Learn "Group Policy refresh interval for computers"
-   (title checked: 90 min, offset 0–30 min). DC 5 min: "Group Policy refresh interval for domain controllers"
-   (check: only a secondary source seen; offset 0 is the model's).*
+   (title checked: 90 min, offset 0–30 min). DC 5 min: policy reference ADMX_GroupPolicy ("every
+   five minutes"; NOTES.md, Sources); offset 0 on a DC is the model's (check).*
 3. **What a pass does per CSE.** A CSE whose part is not processed: *not run*. A CSE with nothing new (applied
    version = GPO version) and no `/force`: *skipped, unchanged*. Otherwise, if the CSE needs a synchronous pass and
    this pass is not one (every background pass and `gpupdate` is asynchronous, a foreground pass may be either): it
@@ -66,8 +66,8 @@ change is still not applied.
    signalling), "How Fast Logon Optimization affects CSE processing".*
 4. **Fast logon optimisation** (on by default on clients): a foreground pass is asynchronous unless the part's
    `syncNext` flag is set. With it off ("Always wait for the network at computer startup and logon" enabled), every
-   foreground pass is synchronous. A domain controller always processes synchronously in the foreground *(check:
-   fast logon optimisation is a client feature)*. After a synchronous foreground pass the part's flag is cleared.
+   foreground pass is synchronous. A domain controller always processes synchronously in the foreground (fast
+   logon optimisation is a client feature; servers process synchronously, NOTES.md, Sources). After a synchronous foreground pass the part's flag is cleared.
    Consequence: a Folder Redirection change takes **two logons** and an assigned package **two restarts** when no
    background pass came first (the article's example 1), and **one** when a background refresh or `gpupdate` came
    first (example 2).
@@ -76,7 +76,9 @@ change is still not applied.
    setting, unchanged ones too; Folder Redirection and Software Installation still only signal *(check: `/force`
    makes them signal even when unchanged)*. *Source: Microsoft Learn "gpupdate" (`/force`, `/logoff`, `/boot`, `/sync`).*
 6. **Unchanged is skipped.** Most CSEs skip when nothing they handle changed; Security is reapplied every 16 hours
-   anyway *(check)*, which no run here reaches (the axis ends before t = 300).
+   anyway, which no run here reaches (the axis ends before t = 300). Preferences are reapplied at every refresh by
+   default, except Drive Maps, which needs a synchronous logon and is not processed in the background (said in the
+   explanation; `win-gpo-targeting`, `win-gpo-slow-link`).
 7. **Timer restart.** A foreground pass (logon or restart) restarts the refresh timer: next = t + 90 + a new offset
    (DC: t + 5). A refresh restarts it the same way.
 
