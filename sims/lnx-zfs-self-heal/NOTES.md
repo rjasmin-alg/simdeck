@@ -52,12 +52,16 @@ single-disk ends at CKSUM 2 (re-read); pool/vdev counters added; scan line in by
 - OpenZFS zfsprops(7) `checksum` (fletcher4 default, sha256) and `copies`; zfsconcepts(7) and zpoolconcepts(7)
   (self-healing on mirrors); zpool-scrub(8) (a scrub reads all data, repairs from redundancy); zpool-status(8)
   (READ/WRITE/CKSUM, `-v`, "Permanent errors have been detected in the following files:", "No known data errors",
-  "scrub repaired … with N errors", "scrub in progress"): from memory, not re-read *(check)*.
+  "scrub repaired … with N errors", "scrub in progress"): the exact wording is from memory, not re-read *(check)*.
+  Checked 2026-12-22: fletcher4 and `copies` (https://github.com/openzfs/zfs/blob/master/man/man7/zfsprops.7),
+  the scrub (https://github.com/openzfs/zfs/blob/master/man/man8/zpool-scrub.8).
 - Whether the mirror vdev and pool lines count a CKSUM error when every copy fails: from memory of real outputs
   *(check)*.
 - md(4) `mismatch_cnt` (sectors re-written, or that would be, for check; may overcount by page size), `sync_action`,
   `last_sync_action`; drivers/md/raid1.c `process_checks` (the first device with a good read is the primary; repair
-  copies it over the others): from memory *(check)*. md's read balancing is modelled as alternation.
+  copies it over the others): checked 2026-12-22 in https://man7.org/linux/man-pages/man4/md.4.html ("a value
+  of 128 could simply mean that a single 64KB check found an error", so the page says 8 per block is the model's) and
+  https://github.com/torvalds/linux/blob/master/drivers/md/raid1.c; `last_sync_action` values from memory *(check)*. md's read balancing is modelled as alternation.
 - `single-page-labs/zfs-btrfs-topology-lab.html`: "scrub checksummed data and repair when a redundant good copy
   exists"; its vocabulary only.
 

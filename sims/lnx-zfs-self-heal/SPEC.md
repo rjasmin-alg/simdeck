@@ -48,8 +48,8 @@ model can hold (tested).
 6. **md RAID 1 has no checksums.** A read takes one copy and returns it unchecked; a check compares the copies and
    adds 8 sectors to `mismatch_cnt` per differing 4K block, free blocks included (md does not know which blocks are in
    use), and changes nothing; `repair` writes the first device's copy over the other where they differ, right or wrong.
-   On md the per-block scrub walk is a check. (md(4) `mismatch_cnt`, `sync_action` *(check)*; drivers/md/raid1.c
-   `process_checks` takes the first device with a good read as the primary *(check)*)
+   On md the per-block scrub walk is a check. (md(4) `mismatch_cnt`, `sync_action`, https://man7.org/linux/man-pages/man4/md.4.html; drivers/md/raid1.c
+   `process_checks` takes the first device with a good read as the primary)
 7. **Tie-breaks:** the copy on the first device of the vdev (copy 1) is read first, and a read stops at the first good
    copy (so a read never sees damage on the other copy); a scrub reads all copies; if both are bad the block is reported
    once (one permanent entry, one count on the pool line, the file listed once), not per copy. md reads alternate
@@ -91,7 +91,7 @@ Defaults = preset 1: `sim.json` `steps` 10.
   pool and vdev lines can show larger and different counts *(check)*.
 - **`mismatch_cnt` grows by 8 per differing 4K block** (the block's sectors). Real raid1 adds the sectors of its whole
   resync window (up to 64K, 128 sectors), so real counts come in multiples of up to 128 and two damaged blocks in one
-  window count once; per block is kept here so the count follows the picture *(check)*.
+  window count once; per block is kept here so the count follows the picture; the page says so (https://man7.org/linux/man-pages/man4/md.4.html).
 - **A read always takes the first copy** (rule 7). Real ZFS mirrors balance reads across the disks; the explanation
   says "here always the first".
 - **Scan line** prints bytes (`8K`), as the real output does; the caption says the number of blocks. The real line also

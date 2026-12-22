@@ -128,7 +128,8 @@
         'ne gleda. Kad nijedna kopija ne odgovara, greška je trajna i <code>zpool status -v</code> navodi datoteku.</p>' +
         '<p>Jedan disk grešku otkrije, ali je nema odakle popraviti, osim ako skup podataka čuva dvije kopije ' +
         '(<code>copies=2</code>). Zrcalo md RAID 1 nema zbrojeva: kad se kopije razlikuju, <code>check</code> samo ' +
-        'broji razliku (<code>mismatch_cnt</code>, u sektorima), a <code>repair</code> prepiše kopiju s prvog diska, ' +
+        'broji razliku (<code>mismatch_cnt</code>, u sektorima; ovdje 8 po bloku od 4K, a stvarni md broji cijelu ' +
+        'provjerenu jedinicu, npr. 128), a <code>repair</code> prepiše kopiju s prvog diska, ' +
         'ispravnu ili ne.</p>' +
         '<p>Tri zablude: zrcalo uvijek zna koja je kopija ispravna (samo uz zbrojeve); <em lang="en">scrub</em> je ' +
         'sigurnosna kopija (popravlja iz zalihosti, ne vraća obrisano); nema grešaka čitanja, dakle nema ni loših ' +
@@ -254,7 +255,8 @@
         'error is permanent and <code>zpool status -v</code> names the file.</p>' +
         '<p>A single disk detects the error but has nothing to repair from, unless the dataset keeps two copies ' +
         '(<code>copies=2</code>). An md RAID 1 mirror has no checksums: when the copies differ, <code>check</code> only ' +
-        'counts the difference (<code>mismatch_cnt</code>, in sectors), and <code>repair</code> writes the first ' +
+        'counts the difference (<code>mismatch_cnt</code>, in sectors; here 8 per 4K block, while real md counts the whole ' +
+        'unit it checked, e.g. 128), and <code>repair</code> writes the first ' +
         'disk\'s copy over the other, good or not.</p>' +
         '<p>Three misconceptions: a mirror always knows which copy is right (only with checksums); a scrub is a backup ' +
         '(it repairs from redundancy, it does not bring back deleted data); no read errors means no bad data.</p>'
