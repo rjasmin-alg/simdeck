@@ -143,10 +143,10 @@
         'Isključi ga tek nakon nekoliko neuspjelih provjera zaredom, a vrati nakon nekoliko uspješnih. Do tada pokvaren ' +
         'poslužitelj i dalje dobiva zahtjeve: mrtav poslužitelj ne nestaje odmah.</p>' +
         '<p><b>502</b> i <b>504</b> šalje posrednik, a [[status code]] imenuje njegovu ulogu: kvar je iza njega. ' +
-        '502: poslužitelj je odbio vezu (usluga ne radi) ili ju je prekinuo. 504: veza je prihvaćena, ali odgovor nije ' +
+        '502: posrednik od poslužitelja nije dobio ispravan odgovor; ovdje je poslužitelj odbio vezu (usluga ne radi) ili ju je prekinuo. 504: veza je prihvaćena, ali odgovor nije ' +
         'stigao na vrijeme (ovdje čeka 6 s). Kod 502 ne znači da je pokvaren posrednik.</p>' +
         '<p><b>Pojednostavljeno:</b> devet zahtjeva po jedan u sekundi, odgovor za 2 s (spori b2 za 5 s), ' +
-        'otkazati može samo b2, posrednik ne ponavlja neuspjeli zahtjev na drugom poslužitelju; težine, red čekanja i ' +
+        'otkazati može samo b2, zahtjev u istoj sekundi kad i provjera ide prije nje, posrednik ne ponavlja neuspjeli zahtjev na drugom poslužitelju; težine, red čekanja i ' +
         'konzistentni hash nisu u modelu.</p>'
     },
     en: {
@@ -277,10 +277,10 @@
         'failed checks in a row, and up again after a few passed ones. Until then a broken backend still gets ' +
         'requests: a dead backend is not removed at once.</p>' +
         '<p><b>502</b> and <b>504</b> are sent by the proxy, and the [[status code]] names its role: the fault is ' +
-        'behind it. 502: the backend refused the connection (the service is down) or cut it. 504: the connection was ' +
+        'behind it. 502: the proxy got no valid response from the backend; here the backend refused the connection (the service is down) or cut it. 504: the connection was ' +
         'accepted but no response came in time (here, 6 s). A 502 does not mean the proxy is broken.</p>' +
         '<p><b>Simplified:</b> nine requests one per second, a response in 2 s (the slow b2 in 5 s), only b2 ' +
-        'can fail, and the proxy does not retry a failed request on another backend; weights, queuing and consistent ' +
+        'can fail, a request in the same second as a check goes before it, and the proxy does not retry a failed request on another backend; weights, queuing and consistent ' +
         'hashing are not in the model.</p>'
     }
   };

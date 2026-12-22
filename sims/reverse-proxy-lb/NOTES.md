@@ -73,17 +73,17 @@ per-backend rows), so the page draws in HTML and CSS, with one SVG layer for the
 - UL ch21 also uses "uravnotežitelj opterećenja" for *load balancer*.
 - NLA `meta/toc.md` T54 (Raspodjela opterećenja; chapters not written).
 - HAProxy Configuration Manual (`balance roundrobin|leastconn|source`, `cookie`, `check inter fall rise`, defaults
-  2 s / 3 / 2) and nginx `ngx_http_upstream_module` (`least_conn`, `ip_hash`): from memory, no network in this session.
+  2 s / 3 / 2): checked, https://www.haproxy.org/download/3.0/doc/configuration.txt. nginx
+  `ngx_http_upstream_module` (`least_conn`, `ip_hash`): from memory.
   No product name appears on the page.
 - Numbers: every preset computed with the model before the page was written (a script over `initial()`), then pinned
   in `sim.test.js`.
 
 ## Unchecked *(check)*
 
-- HAProxy's health-check defaults (`inter 2s`, `fall 3`, `rise 2`) and that least-connections ties are broken round
-  robin there: from memory.
-- "Removing a backend remaps most clients" holds for these three hash values; with plain modulo it holds in general
-  only on average.
+- Checked: HAProxy's health-check defaults (`inter` 2000 ms, `fall` 3, `rise` 2) and its least-connections ties ("Round-robin
+  is performed within groups of servers of the same load"), https://www.haproxy.org/download/3.0/doc/configuration.txt.
+- Computed: with plain modulo, going from 3 backends to 2 moves 4 of the 6 residues modulo 6 (on average most clients).
 - Croatian terms not in the books: "provjera ispravnosti" (health check), "kružna raspodjela" (round robin),
   "vezana sjednica" (sticky session), "hash izvora" (source hash).
 
