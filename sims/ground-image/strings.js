@@ -19,7 +19,7 @@
       ground: 'Tlo',
       groundPerfect: 'savršeno',
       groundAverage: 'prosječno',
-      groundPoor: 'loše',
+      groundPoor: 'vrlo loše',
       t: 'Vrijeme ωt',
       degVal: '{v}°',
 
@@ -37,11 +37,11 @@
       preset_halfHint: 'Jedna latica na 30°, nula ravno gore',
       preset_high: 'Visoko: 2 λ',
       preset_highHint: 'Četiri latice, najniža na 7°: daleki skok',
-      preset_highPoor: '2 λ, loše tlo',
+      preset_highPoor: '2 λ, vrlo loše tlo',
       preset_highPoorHint: 'Nule se pune, dio snage ostaje u tlu',
       preset_gp: 'Groundplane',
       preset_gpHint: 'λ/4 nad savršenim tlom: 36,5 Ω, najjače uz obzor',
-      preset_gpPoor: 'Groundplane, loše tlo',
+      preset_gpPoor: 'Groundplane, vrlo loše tlo',
       preset_gpPoorHint: 'Obzor utihne, latica se diže',
 
       legendWave: 'val sada (prazno: poništava se)',
@@ -122,9 +122,9 @@
         '<p><b>Stvarno tlo.</b> Odbija samo dio vala, s koeficijentom refleksije koji ovisi o kutu i polarizaciji (Fresnel). ' +
         'Odbijeni val je slabiji od izravnog, pa se nule ne mogu potpuno zatvoriti, a dio snage ostaje u tlu. Uz obzor svako ' +
         'stvarno tlo okreće val (koeficijent −1): okomita antena tu gubi polje i najjača se latica diže; najmanji odraz okomito ' +
-        'polariziranog vala je oko pseudo-Brewsterova kuta (13° za prosječno, 23° za loše tlo).</p>' +
+        'polariziranog vala je oko pseudo-Brewsterova kuta (13° za prosječno, 23° za vrlo loše tlo).</p>' +
         '<p><b>Pojednostavljeno.</b> Ravno, jednoliko tlo; samo daleko polje i odraz ravnog vala, bez površinskog vala; ' +
-        'konstante tla na 7 MHz (prosječno εr = 13, σ = 0,005 S/m; loše εr = 5, σ = 0,001 S/m). ' +
+        'konstante tla na 7 MHz (prosječno εr = 13, σ = 0,005 S/m; vrlo loše εr = 5, σ = 0,001 S/m). ' +
         'Za dipole odbijeni val djeluje natrag na napajanje kao slika, a što tlo upije gubi se; groundplane ima savršene ' +
         'radijale (36,5 Ω), a sve što ne stigne do neba gubi se u tlu. Slika valova izjednačuje svjetlinu s udaljenošću.</p>' +
         '<p>Izvori: Balanis, <em>Antenna Theory</em>, pogl. 4.7–4.8 (antena iznad tla, slika, odraz na tlu); Kraus, ' +
@@ -143,7 +143,7 @@
       ground: 'Ground',
       groundPerfect: 'perfect',
       groundAverage: 'average',
-      groundPoor: 'poor',
+      groundPoor: 'very poor',
       t: 'Time ωt',
       degVal: '{v}°',
 
@@ -161,11 +161,11 @@
       preset_halfHint: 'One lobe at 30°, a null straight up',
       preset_high: 'High: 2 λ',
       preset_highHint: 'Four lobes, the lowest at 7°: a long hop',
-      preset_highPoor: '2 λ, poor ground',
+      preset_highPoor: '2 λ, very poor ground',
       preset_highPoorHint: 'The nulls fill in, power stays in the ground',
       preset_gp: 'Ground plane',
       preset_gpHint: 'λ/4 over a perfect ground: 36.5 Ω, strongest on the horizon',
-      preset_gpPoor: 'Ground plane, poor ground',
+      preset_gpPoor: 'Ground plane, very poor ground',
       preset_gpPoorHint: 'The horizon goes quiet, the lobe lifts',
 
       legendWave: 'the wave now (blank: cancelled)',
@@ -251,9 +251,9 @@
         'the polarization (Fresnel). The reflected wave is weaker than the direct one, so the nulls cannot close completely, ' +
         'and part of the power stays in the ground. At grazing angles every real ground flips the wave (coefficient −1): a ' +
         'vertical antenna loses its field along the horizon and its strongest lobe lifts; vertically polarized waves reflect ' +
-        'least near the pseudo-Brewster angle (13° for the average ground, 23° for the poor one).</p>' +
+        'least near the pseudo-Brewster angle (13° for the average ground, 23° for the very poor one).</p>' +
         '<p><b>Simplified.</b> A flat, uniform ground; the far field and plane-wave reflection only, no ground (surface) wave; ' +
-        'ground constants at 7 MHz (average εr = 13, σ = 0.005 S/m; poor εr = 5, σ = 0.001 S/m). For the ' +
+        'ground constants at 7 MHz (average εr = 13, σ = 0.005 S/m; very poor εr = 5, σ = 0.001 S/m). For the ' +
         'dipoles the reflected wave acts back on the feed as the image does, and what the ground absorbs is lost; the ground ' +
         'plane has perfect radials (36.5 Ω), and whatever does not reach the sky is lost in the ground. The wave picture evens ' +
         'out its brightness with distance.</p>' +

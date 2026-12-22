@@ -14,7 +14,7 @@ numbers are in `SPEC.md`; the task's "Model and presets" section was empty and S
   height starts at λ/4 (lower end on the ground): the slider's minimum depends on the antenna, and the model clamps too.
 - **One drawn plane**: the elevation pattern across the horizontal wire (where it beams); the verticals are the same all
   round. The wave picture is that plane from the side, the wire seen end-on.
-- **Grounds**: perfect, average (ε_r 13, σ 0.005 S/m), poor (ε_r 5, σ 0.001 S/m), at **7 MHz** (λ = 42.83 m). 7 MHz
+- **Grounds**: perfect, average (ε_r 13, σ 0.005 S/m), very poor (id `poor`; ε_r 5, σ 0.001 S/m), at **7 MHz** (λ = 42.83 m). 7 MHz
   rather than 14 MHz because near-vertical incidence (the low dipole's short hop) is a 40 m and 80 m practice; at
   14 MHz a near-vertical wave usually passes through the ionosphere. The heights are also shown in metres at 7 MHz.
 - **Real ground: the reflection-coefficient model** (far field only, plane-wave Fresnel coefficients relative to a
@@ -69,7 +69,8 @@ numbers are in `SPEC.md`; the task's "Model and presets" section was empty and S
   *(check section and eq. numbers; the book was not at hand, every number was recomputed)*.
 - J. D. Kraus, *Antennas*: the ground as a mirror, tables of mutual resistance of side-by-side and collinear half-wave
   dipoles (R₁₂ collinear 26.4 Ω with the ends touching) *(check chapter)*.
-- Ground constants: the usual "average" and "very poor" grounds of amateur antenna handbooks; ITU-R P.527 for the
+- Ground constants: "Average" and "Very Poor" in the ARRL Antenna Book's table (p. 3-6), as given by Cebik,
+  https://antenna2.github.io/cebik/content/amod/amod11.html; ITU-R P.527 for the
   ranges *(check)*.
 - 50ohm-contents-hr: kut zračenja, groundplane antena, dijagram zračenja, dobitak, dBi (catalogue §4.15 "settled").
 - `sims/skip-distance` (the hop), `sims/antenna-array` and `sims/dipole-length` (the copied models).
@@ -114,7 +115,7 @@ numbers are in `SPEC.md`; the task's "Model and presets" section was empty and S
   - *(check)* **zrcalna slika** (image antenna; the catalogue's own *(check)*).
   - *(check)* **latica** (lobe), as in `gain-directivity` ("bočna latica").
   - *(check)* **zračenje gotovo okomito uvis (NVIS)** (near-vertical incidence skywave).
-  - *(check)* **savršeno / prosječno / loše tlo** (perfect / average / poor ground).
+  - *(check)* **savršeno / prosječno / vrlo loše tlo** (perfect / average / very poor ground).
   - *(check)* **koeficijent refleksije** (reflection coefficient), only in the explanation.
   - *(check)* **pseudo-Brewsterov kut** (pseudo-Brewster angle), only in the explanation.
   - *(check)* **ulazni otpor** (feed resistance) and **radijali** (radials).
@@ -133,7 +134,7 @@ numbers are in `SPEC.md`; the task's "Model and presets" section was empty and S
 | image antenna | zrcalna slika | *(check)* |
 | lobe | latica | *(check)* |
 | near-vertical incidence skywave | zračenje gotovo okomito uvis (NVIS) | *(check)* |
-| perfect / average / poor ground | savršeno / prosječno / loše tlo | *(check)* |
+| perfect / average / very poor ground | savršeno / prosječno / vrlo loše tlo | *(check)* |
 | reflection coefficient | koeficijent refleksije | *(check)* |
 | pseudo-Brewster angle | pseudo-Brewsterov kut | *(check)* |
 | feed resistance | ulazni otpor | *(check)* |

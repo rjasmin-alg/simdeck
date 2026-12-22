@@ -26,8 +26,10 @@ is lost in it.
   radiates best); the vertical antennas are the same in every vertical plane. The pattern is symmetric about the zenith,
   so elevations are read in 0 … 90°.
 - **Grounds** (`ground`), at 7 MHz (λ = 42.83 m; the frequency matters only for the real grounds' permittivity and for
-  the metres shown): `perfect` (a perfect conductor), `average` (ε_r = 13, σ = 0.005 S/m), `poor` (ε_r = 5,
-  σ = 0.001 S/m) *(check: the usual "average" and "very poor" values of antenna handbooks; ITU-R P.527)*. Complex
+  the metres shown): `perfect` (a perfect conductor), `average` (ε_r = 13, σ = 0.005 S/m), `poor` (shown
+  as "very poor", ε_r = 5, σ = 0.001 S/m). Names and values: the table in L. B. Cebik, "A Ground Is Just a Ground",
+  https://antenna2.github.io/cebik/content/amod/amod11.html, adapted from the ARRL Antenna Book, p. 3-6 (Average 0.005 S/m,
+  13; Poor 0.002 S/m, 12–14; Very Poor 0.001 S/m, 5). Complex
   permittivity ε = ε_r − j·60·σ·λ = ε_r − j·18000·σ/f(MHz): average 13 − 12.86j, poor 5 − 2.57j.
 
 ## 2. Model (ground.js, pure, promotable next to current-pattern.js and array-factor.js)
