@@ -195,8 +195,8 @@
     },
     en: {
       stage: 'Vessels of water',
-      audLabel: 'For whom',
-      audGroup: 'Show for',
+      audLabel: 'For',
+      audGroup: 'View for',
       audTeacher: 'Teacher',
       audAdult: 'Adult',
       audChild: 'Child',
