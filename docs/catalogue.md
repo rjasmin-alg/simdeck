@@ -327,7 +327,7 @@ ratings. Re-rank by filling in Int; the ranking page does the sorting.
 
 <!-- status:begin (tools/catalogue/status.py) -->
 
-**Status, 2026-12-21** (the Status column after each ID; `python3 tools/catalogue/status.py` rewrites it): **460 of 498 entries are live**, 28 w3, 5 not adopted, 3 w3 · held, 2 w1 · held.
+**Status, 2026-12-22** (the Status column after each ID; `python3 tools/catalogue/status.py` rewrites it): **460 of 498 entries are live**, 28 w3, 5 not adopted, 3 w3 · held, 2 w1 · held.
 
 | Area | Entries | Live | To build (wave) |
 |---|---|---:|---|
