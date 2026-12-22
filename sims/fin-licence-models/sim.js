@@ -111,12 +111,13 @@
     }
     var lapse = null;
     if (p.lapse > 0) {
-      var current = options(Object.assign({}, p, { lapse: 0 }));
-      var totalCurrent = Lg.roundMoney(Lg.sums(current.perp.rows, H).cash);
+      // The purchases are the same with or without the lapse, so the extra cash is the back-fee minus the maintenance
+      // skipped; taken from the two amounts as shown, so the three numbers in the caption agree (rule 11).
+      var skipped = o.perp.skipped, paid = o.perp.parts[o.perp.backYear].back;
       lapse = {
         from: p.lapse, to: p.lapse + p.gap - 1, back: o.perp.backYear,
-        skipped: o.perp.skipped, paid: o.perp.parts[o.perp.backYear].back,
-        extra: atP.cash - totalCurrent
+        skipped: skipped, paid: paid,
+        extra: Lg.roundMoney(paid) - Lg.roundMoney(skipped)
       };
     }
     return {

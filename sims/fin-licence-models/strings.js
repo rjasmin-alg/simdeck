@@ -96,9 +96,9 @@
         'zbrojevi plaćenog novca sijeku se u godini od koje pretplata plaća više. Rast broja korisnika pomiče ' +
         'prijelaz kasnije, jer se svaka nova trajna licenca kupuje po punoj cijeni; kratko razdoblje ide u prilog ' +
         'pretplati.</p>' +
-        '<p><b>Prekid održavanja.</b> Preskočeno održavanje štedi danas, ali nema novih verzija ni podrške. Za ' +
-        'povratak se obično plaćaju sve propuštene godine, i to po novoj cijeni, uz naknadu za ponovnu aktivaciju: ' +
-        'prekid na kraju stoji više.</p>' +
+        '<p><b>Prekid održavanja.</b> Preskočeno održavanje štedi danas, ali nema novih verzija ni podrške. Uvjeti ' +
+        'povratka ovise o proizvođaču: često se plaćaju propuštene godine uz naknadu za ponovnu aktivaciju, a negdje treba ' +
+        'kupiti novu licencu. Ovdje se propuštene godine plaćaju po novoj cijeni, uz naknadu: prekid na kraju stoji više.</p>' +
         '<p><b>Po korisniku ili po jezgri.</b> Licenca po korisniku raste s brojem ljudi; licenca po jezgri raste s ' +
         'opremom. Zamjena poslužitelja novima s više jezgri (manji se često više ne prodaju) povećava broj licenci, a da ' +
         'nije došao nijedan novi korisnik.</p>' +
@@ -197,8 +197,9 @@
         'growth moves the crossing later, because every new perpetual licence is bought at full price; a short ' +
         'horizon favours the subscription.</p>' +
         '<p><b>Letting maintenance lapse.</b> Skipping maintenance saves money today, but brings no new versions ' +
-        'and no support. Coming back usually means paying every missed year, at the new price, plus a ' +
-        'reinstatement fee: the lapse ends up costing more.</p>' +
+        'and no support. The terms of coming back depend on the vendor: often the missed years plus a reinstatement fee, ' +
+        'sometimes a new licence. Here the missed years are paid at the new price, plus the fee: the lapse ends up costing ' +
+        'more.</p>' +
         '<p><b>Per user or per core.</b> A per-user licence grows with the people; a per-core licence grows with ' +
         'the hardware. Refreshing the servers with new ones that have more cores (the smaller ones are often no longer ' +
         'sold) raises the licence count without a single new user.</p>' +

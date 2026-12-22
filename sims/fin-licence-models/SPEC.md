@@ -63,8 +63,8 @@ All amounts in euros, computed in floating point, rounded only for display (rule
 5. **Maintenance** in year y = licences held × list price_y × `maint`, an expense of that year; none in a lapsed year.
 6. **Lapse and back-fees.** Years `lapse` … `lapse` + `gap` − 1 pay no maintenance (licences are still bought if the
    need grows). In the return year R = `lapse` + `gap` the back-fee = (sum of the licences held in each missed year)
-   × list price_R × `maint` × (1 + 20 %), an expense of year R, on top of that year's maintenance. *(check: practice
-   varies; some vendors charge the missed years at the old prices, some a higher fee, some require buying anew.)*
+   × list price_R × `maint` × (1 + 20 %), an expense of year R, on top of that year's maintenance. This is one
+   form of it: terms depend on the vendor, and some require a new licence (`NOTES.md`, Sources); the page says so.
 7. **Subscription** in year y = need_y × list price_y × `sub`: paid and expensed that year; nothing on the balance
    sheet.
 8. **Crossing year** (tie-breaks): the first year from which the subscription's cash paid so far, rounded to the
@@ -74,8 +74,8 @@ All amounts in euros, computed in floating point, rounded only for display (rule
 9. **Cheaper option:** the least cash paid by year H, rounded; both on a tie.
 10. **Changed mark:** a change of the crossing year or of the cheaper option, after a param change, is highlighted.
 11. **Caption:** `capCross` (crossing year, totals) or `capNever`; then at most two notes in this order: `nLapse`
-    (years lapsed, maintenance skipped, the back-fee and the extra over staying current = total cash with the lapse
-    − total cash without it), the metric note (`nCoreRefresh` per core with a refresh within the horizon, `nCore` per
+    (years lapsed, maintenance skipped, the back-fee and the extra over staying current = the back-fee −
+    the maintenance skipped, both as shown; the purchases are the same, so this is the whole difference in cash), the metric note (`nCoreRefresh` per core with a refresh within the horizon, `nCore` per
     core otherwise, `nUser` per user: users and cores in year 1 and year H), then `nExpense` (year 1 of the perpetual
     licence: cash paid vs expensed).
 12. **Display:** euros to the euro, half away from zero (ledger `roundMoney`, sums tidied to a millionth).
@@ -96,7 +96,7 @@ Defaults: growth 10 %, maintenance 20 %, rise 3 %, horizon 7, subscription 40 %,
 Cash so far, preset 1: perpetual 96 000, 122 368, 152 243, 185 986, 224 524, 267 834, 316 934; subscription 32 000,
 68 256, 109 334, 155 841, 208 604, 268 330, 335 961. Preset 3: perpetual 96 000, 122 368, 131 704, 142 194, 235 620,
 278 931, 328 030; back-fee 54 889 in year 5 ((242 + 266) × 400 × 1.03⁴ × 0.2 × 1.2), maintenance skipped 43 792,
-11 096 more than staying current. Preset 4: perpetual 96 000, 137 200, 158 418, 363 851, 417 875, 529 165, 653 347;
+11 097 more than staying current. Preset 4: perpetual 96 000, 137 200, 158 418, 363 851, 417 875, 529 165, 653 347;
 subscription 32 000, 73 200, 115 636, 220 538, 328 587, 458 425, 611 264. Counts (growth 10 %): users 200, 220, 242,
 266, 293, 322, 354; cores 64, 80, 80, 192, 192, 224, 256 (refresh 4) or 64, 80, 80, 96, 96, 112, 128 (none).
 Expense of the perpetual licence by year, preset 1 (amortisation, maintenance): (16 000, 16 000), (17 648, 18 128),
@@ -114,7 +114,7 @@ refresh year ⟳; a jump in cores per server underlined.
 
 - "The subscription is cheaper: 160 € against 400 €." (Preset 1: by year 6 it has paid more.)
 - "The perpetual licence costs 96 000 € this year." (In cash; in profit and loss 32 000 €, the rest is an asset.)
-- "Skipping maintenance saves money." (Preset 3: 11 096 € more in all, and two years without updates.)
+- "Skipping maintenance saves money." (Preset 3: 11 097 € more in all, and two years without updates.)
 - "Licences grow with the users." (Presets 4, 5: per core they grow with the hardware; a refresh doubles them.)
 - "Owning is always cheaper in the long run." (Presets 4, 6: not within the horizon.)
 

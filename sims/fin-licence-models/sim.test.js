@@ -164,9 +164,22 @@ test('rule 6: a lapse skips maintenance; the return pays the missed licence-year
   near(s.lapse.paid, (242 + 266) * list5 * 0.2 * 1.2);
   assert.equal(R(s.lapse.paid), 54889);
   assert.equal(R(s.lapse.skipped), 43792);
-  assert.equal(s.lapse.extra, 11096);
+  assert.equal(s.lapse.extra, 11097);
   assert.equal(s.years[4].perp.back, s.lapse.paid);
   assert.deepEqual([s.lapse.from, s.lapse.to, s.lapse.back], [3, 4, 5]);
+});
+
+test('rule 11: the extra is the back-fee minus the skipped maintenance as shown, and the whole difference in cash', () => {
+  for (const metric of ['user', 'core']) for (const growth of [0, 7, 10, 30]) for (const maint of [10, 17, 20, 30]) {
+    for (const rise of [0, 2.5, 3, 10]) for (const horizon of [3, 7, 10]) for (const lapse of [2, 3, 5]) for (const gap of [1, 2, 3]) {
+      const s = logic.compute({ metric, growth, maint, rise, horizon, lapse, gap }), l = s.lapse;
+      if (!l) continue;
+      assert.equal(l.extra, R(l.paid) - R(l.skipped));
+      const without = logic.compute({ metric, growth, maint, rise, horizon, lapse: 0 });
+      const cash = (x) => x.years.reduce((a, y) => a + y.perp.cash, 0);
+      near(cash(s) - cash(without), l.paid - l.skipped, 1e-6);
+    }
+  }
 });
 
 test('rule 6: licences bought while lapsed pay no maintenance until the return, then count in the back-fees', () => {

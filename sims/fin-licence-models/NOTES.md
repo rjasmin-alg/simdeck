@@ -30,7 +30,9 @@ soft dependency `fin-capex-opex`). Rules and expected numbers: `SPEC.md`.
   decision (no updates, a security question) and out of scope; the explanation says lapsing loses updates and support.
 - **Back-fee rule:** missed licence-years at the return year's price plus a 20 % reinstatement fee (SPEC rule 6).
   The "extra over staying current" in the caption is the whole difference in cash over the horizon, so it includes
-  the price rise between the missed years and the return.
+  the price rise between the missed years and the return. It is the back-fee minus the skipped maintenance, each as
+  shown (until 2026-12-22 it was the difference of the two rounded cash totals, 328 030 − 316 934 = 11 096, one euro
+  off the 54 889 − 43 792 beside it).
 - **Controls:** the panel holds four sliders (growth, maintenance, price rises, horizon) and the presets; metric,
   refresh and the lapse are button groups on the stage (the pattern of `fin-lease-vs-buy`, for the one-screen fit).
   The subscription share (40 % of the list price) is a hidden param (URL only).
@@ -60,16 +62,19 @@ soft dependency `fin-capex-opex`). Rules and expected numbers: `SPEC.md`.
 - Subscriptions and maintenance as period expenses: same.
 - Maintenance as a yearly share of the list price (commonly 15–25 %), reinstatement with back-maintenance and a fee,
   per-user vs per-core licence metrics: general vendor licensing practice; not tied to any one vendor *(check)*.
+- Terms of coming back after a lapse vary: one published set of terms allows a renewal without a new licence only "as
+  long as the SA coverage has not expired"
+  (https://www.microsoft.com/licensing/terms/product/PurchasingandRenewingSoftwareAssurance, read 2026-12-22). So the page
+  calls missed years plus a fee common, not the rule; the 20 % and the new price are the page's own assumption.
 - Numbers: made up but plausible, checked with a Decimal script (end of `SPEC.md`) before coding, then by the preset
   tests. No local course material exists for FIN.
 
 ## Unchecked *(check)*
 
 - The 15–25 % maintenance range in the explanation, and the 40 % subscription share as "plausible".
-- Back-fee practice (rule 6): missed years at the return year's price plus 20 %; vendors vary (old prices, other
-  fees, or buying anew).
-- Amortisation over 5 years and a full year's amortisation in the purchase year (bought on the year's first day); some
-  firms use 3 years for software, or start the month after purchase.
+- That firms commonly use 3 years for software, or start the month after purchase. (IAS 38 ¶ 97–98 ask for the useful
+  life and a method that follows the pattern of use, and fix no number, so 5 years is an allowed assumption: Regulation
+  (EU) 2023/1803, http://publications.europa.eu/resource/celex/32023R1803, read 2026-12-22.)
 - The refresh doubling cores per server while keeping the server count, and "the smaller servers are often no
   longer sold" in the explanation.
 - "A subscription is all expense": a subscription paid a year ahead is briefly a prepayment; at yearly resolution
