@@ -52,7 +52,8 @@ memory)*.
    The short window makes the alert stop soon after the problem stops.
 4. **Budget used by an incident** = error rate × duration, in minutes of full failure (20 min at 100 % = 20 min;
    1 h at 1.44 % = 0.864 min). The month's total is the integral of the (capped) error rate.
-5. **Tie-break:** a burn rate exactly at a threshold fires (≥). The budget is exhausted at the first instant the
+5. **Tie-break:** a burn rate exactly at a threshold fires (≥). The SRE workbook's expressions compare strictly (`>`), so
+   preset 2 would not page there; the explanation says so (https://sre.google/workbook/alerting-on-slos/). The budget is exhausted at the first instant the
    errors so far reach it (≥).
 6. dc-sim's `ErrorBudgetTracker.burn_rate` (`src/dc_sim/org/error_budget.py`) is the breached fraction of checkpoints
    in a rolling window, a different definition; this page uses the SRE ratio of rule 2 (NOTES.md).

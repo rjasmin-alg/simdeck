@@ -10,7 +10,7 @@
 
   var strings = {
     hr: {
-      stage: 'Proračun greške, pogreške kroz 30 dana, uvećani detalj oko kursora, brzine trošenja i uzbune',
+      stage: 'Proračun pogrešaka, pogreške kroz 30 dana, uvećani detalj oko kursora, brzine trošenja i uzbune',
       month: 'Stopa pogrešaka po satu kroz 30 dana, incidenti, kursor i kada je koja uzbuna bila uključena',
       zoom: 'Uvećani detalj oko kursora: stopa pogrešaka po minuti i uzbune',
       dec: ',',
@@ -53,9 +53,9 @@
       dDays: ['{v} dan', '{v} dana', '{v} dana'],
       when: 'dan {d}, {hm}',
       onDay: '{d}. dana u {hm}',
-      since: 'uključen {d}. dana u {hm}',
+      since: 'uključena {d}. dana u {hm}',
 
-      budgetTitle: 'Proračun greške',
+      budgetTitle: 'Proračun pogrešaka',
       budgetLeft: '{left} od {budget} min preostalo',
       budgetUsed: 'potrošeno {pct}',
       budgetGone: 'potrošen {day}',
@@ -66,7 +66,7 @@
       zoomTitle: 'Detalj: {from} – {to}',
       rowFast: 'hitna, brzo',
       rowSlow: 'hitna, sporo',
-      rowTicket: 'zahtjev',
+      rowTicket: 'prijava',
       incLabel: '{i}: {dur}, {rate}',
 
       w5m: '5 min',
@@ -78,23 +78,23 @@
       now: 'Sada: {when}',
       gFast: 'Hitna uzbuna: brzo trošenje',
       gSlow: 'Hitna uzbuna: sporo trošenje',
-      gTicket: 'Zahtjev',
+      gTicket: 'Prijava',
       thr: 'prag {v}',
       lampPage: 'HITNO',
-      lampTicket: 'ZAHTJEV',
+      lampTicket: 'PRIJAVA',
       lampOff: 'ugašena',
       changed: 'promijenjena',
       burnWord: 'brzina',
 
       aFast: 'hitna uzbuna (brzo trošenje)',
       aSlow: 'hitna uzbuna (sporo trošenje)',
-      aTicket: 'zahtjev',
+      aTicket: 'prijava',
 
-      cEmpty: 'Ciljana razina usluge (*SLO*) {slo} kroz 30 dana daje proračun greške (*error budget*) od {budget} min potpunog ispada. Dodaj incident ili odaberi primjer.',
+      cEmpty: 'Ciljana razina usluge (*SLO*) {slo} kroz 30 dana daje proračun pogrešaka (*error budget*) od {budget} min potpunog ispada. Dodaj incident ili odaberi primjer.',
       cPage: '{when}: brzina trošenja {long} kroz {lw} i {short} kroz {sw}, obje ≥ {thr}: {alert}. Dosad je potrošeno {used} od {budget} min ({pct}).',
       cCleared: '{when}: kroz {lw} brzina je i dalje {long}, ali kroz {sw} pala je na {short}, ispod {thr}: {alert} je prestala. Kratki prozor gasi uzbunu ubrzo nakon što problem prestane.',
-      cSlowBurn: '{rate} pogrešaka nikoga ne budi, a ipak uz brzinu trošenja {burn} proračun nestaje {day}: uhvati ga tek zahtjev, {tday}.',
-      cTicket: '{when}: brzina {long} kroz 3 dana i {short} kroz 6 h, obje ≥ 1: zahtjev, nikoga se ne budi. Dosad je potrošeno {used} od {budget} min ({pct}).',
+      cSlowBurn: '{rate} pogrešaka nikoga ne budi, a ipak uz brzinu trošenja {burn} proračun nestaje {day}: uhvati ga tek prijava, {tday}.',
+      cTicket: '{when}: brzina {long} kroz 3 dana i {short} kroz 6 h, obje ≥ 1: prijava, nikoga se ne budi. Dosad je potrošeno {used} od {budget} min ({pct}).',
       cExhausted: 'Proračun od {budget} min nestaje {day}: incidenti troše {usedAll} min ({pctAll}). Prva uzbuna: {alert}, {first}.',
       cExhaustedNone: 'Proračun od {budget} min nestaje {day}: incidenti troše {usedAll} min ({pctAll}), a nijedna uzbuna nije stigla.',
       cQuiet: 'Brzina trošenja kroz sat najviše je {peak}: nijedna uzbuna cijeli mjesec, a potrošeno je {usedAll} od {budget} min ({pctAll}). Tako i treba: za to proračun postoji.',
@@ -102,14 +102,15 @@
 
       explain: '<p><i lang="en">Service level objective</i> (ciljana razina usluge, SLO) kaže koliki udio vremena ili ' +
         'zahtjeva mora biti ispravan, npr. 99,9 % kroz 30 dana. Ostatak je <b><i lang="en">error budget</i></b> ' +
-        '(proračun greške): (1 − SLO) × prozor = 0,1 % od 43 200 min = <b>43,2 min</b> potpunog ispada (ili isti ' +
+        '(proračun pogrešaka): (1 − SLO) × prozor = 0,1 % od 43 200 min = <b>43,2 min</b> potpunog ispada (ili isti ' +
         'udio neuspjelih zahtjeva). Incident troši stopa pogrešaka × trajanje.</p>' +
         '<p><b><i lang="en">Burn rate</i></b> (brzina trošenja) = stopa pogrešaka u prozoru / (1 − SLO). Brzina 1 ' +
         'troši točno cijeli proračun kroz cijeli prozor; 14,4 troši 2 % mjesečnog proračuna u jednom satu.</p>' +
         '<p>Uzbuna s više prozora: <b>hitna uzbuna</b> (<i lang="en">page</i>) kad je brzina ≥ 14,4 kroz 1 h ' +
-        '<b>i</b> kroz 5 min, ili ≥ 6 kroz 6 h i kroz 30 min; <b>zahtjev</b> (<i lang="en">ticket</i>) kad je ≥ 1 ' +
+        '<b>i</b> kroz 5 min, ili ≥ 6 kroz 6 h i kroz 30 min; <b>prijava</b> (<i lang="en">ticket</i>) kad je ≥ 1 ' +
         'kroz 3 dana i kroz 6 h. Dugi prozor traži da je potrošeno dovoljno proračuna da vrijedi nekoga probuditi; ' +
-        'kratki prozor gasi uzbunu ubrzo nakon što problem prestane. Brzina točno na pragu uključuje uzbunu.</p>' +
+        'kratki prozor gasi uzbunu ubrzo nakon što problem prestane. U ovom modelu uzbunu pali i ' +
+        'brzina točno na pragu (≥); priručnik „The Site Reliability Workbook” uspoređuje strogo (>), pa ondje primjer 2 ne bi upalio uzbunu.</p>' +
         '<p>Zablude: „99,9 % dopušta nekoliko sekundi dnevno, nema se što planirati” (to je 43 min mjesečno, a 20 ' +
         'minuta ispada odnese gotovo polovicu); „uzbuna na svaku pogrešku” (budi ljude zbog onoga što proračun ' +
         'pokriva); „kratki ispad je bezopasan” (primjer 1).</p>' +
@@ -215,8 +216,9 @@
         'budget over the whole window; burn 14.4 spends 2 % of a 30-day budget in one hour.</p>' +
         '<p>Multiwindow alerts: <b>page</b> when the burn is ≥ 14.4 over 1 h <b>and</b> over 5 min, or ≥ 6 over 6 h ' +
         'and over 30 min; <b>ticket</b> when it is ≥ 1 over 3 days and over 6 h. The long window asks for enough ' +
-        'budget spent to be worth waking someone; the short window ends the alert soon after the problem ends. A ' +
-        'burn exactly at the threshold fires.</p>' +
+        'budget spent to be worth waking someone; the short window ends the alert soon after the problem ends. In ' +
+        'this model a burn exactly at the threshold fires too (≥); "The Site Reliability Workbook" compares strictly (>), so ' +
+        'example 2 would not fire there.</p>' +
         '<p>Misconceptions: "99.9 % allows a few seconds a day, nothing to plan" (it is 43 min a month, and a 20-minute ' +
         'outage takes almost half); "alert on any error" (it wakes people for what the budget covers); "a short ' +
         'outage is harmless" (example 1).</p>' +

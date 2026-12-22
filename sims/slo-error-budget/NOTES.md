@@ -40,13 +40,13 @@ budget bar and the burn gauges are HTML. Rules and expected numbers: `SPEC.md`.
 - **Captions** (pure `captionKey`, SPEC.md "Captions"): the task's en caption is `slowBurn` ("0.2 % errors never wake
   anyone, yet at burn rate 2 the month's budget is gone on day 15 at 00:00: the ticket alert, on since day 1, 12:00,
   is the one that catches it."); its rate is the month's peak 1 h error rate and its burn the peak 3-day burn. The
-  task's hr caption ("SLO 99,9 % kroz 30 dana daje proračun greške od 43,2 minute. Dvadeset minuta ispada potrošilo
+  task's hr caption ("SLO 99,9 % kroz 30 dana daje proračun pogrešaka od 43,2 minute. Dvadeset minuta ispada potrošilo
   je gotovo polovicu.") is split: the first sentence is the empty-start caption (`cEmpty`), the second is what
   `cPage` says at the outage preset ("Dosad je potrošeno 20 od 43,2 min (46 %).").
 - **"Changed"** marks a lamp whose state differs from the state drawn before the last change (yellow ring and ink
   outline, `.sd-changed`, plus the word in its tooltip). A redraw of the same state keeps the marks.
 - **Colour is never alone:** pages and tickets have their own strip rows with labels; a lamp that is on is solid
-  with the word PAGE/TICKET (HITNO/ZAHTJEV), off is dashed with "off"; a gauge over its threshold is a solid fill,
+  with the word PAGE/TICKET (HITNO/PRIJAVA), off is dashed with "off"; a gauge over its threshold is a solid fill,
   under it an outlined bar, and the value is always written.
 - **Panel fit at 1920×1080:** presets in two columns (as amdahl), the action buttons side by side, no hints in the
   settings; how to click and drag is in the explanation.
@@ -73,7 +73,8 @@ budget bar and the burn gauges are HTML. Rules and expected numbers: `SPEC.md`.
   Risk", ch. 4 "Service Level Objectives" *(check chapter numbers)*.
 - B. Beyer, N. R. Murphy, D. K. Rensin, K. Kawahara, S. Thorne (eds.), *The Site Reliability Workbook*, O'Reilly 2018,
   ch. 5 "Alerting on SLOs": burn rate, multiwindow multi-burn-rate alerts, 14.4 / 6 / 1 with 1 h + 5 min, 6 h + 30 min,
-  3 d + 6 h *(check chapter number; the thresholds and windows are as the task states them)*.
+  3 d + 6 h (thresholds, windows and budget shares checked 2026-12-22,
+  https://sre.google/workbook/alerting-on-slos/; its expressions use a strict `>`, this page ≥).
 - NLA toc (`napredna-linux-administracija/meta/toc.md`): T40 "SLI, SLO i proračun greške" and T37 (uzbunjivanje);
   the chapters are not written yet, so the Croatian terms are the toc's and the task's.
 - dc-sim: `src/dc_sim/org/error_budget.py` (`ErrorBudgetTracker.burn_rate` = the breached fraction of checkpoints in a
@@ -93,11 +94,11 @@ Missing from `kit/glossary.js` (only *error rate* — stopa pogrešaka — is th
 |---|---|---|
 | service level objective (SLO) | ciljana razina usluge | NLA T40 *(check)* |
 | service level indicator (SLI) | pokazatelj razine usluge | NLA T40 *(check)*; in aliases only |
-| error budget | proračun greške | NLA T40 (fin-downtime-cost writes "proračun pogrešaka") |
+| error budget | proračun pogrešaka | as fin-downtime-cost and *stopa pogrešaka*; the NLA toc (T40) writes "proračun greške" |
 | burn rate | brzina trošenja (proračuna) | task *(check)* |
 | alert | uzbuna | NLA T37 |
 | page | hitna uzbuna | task *(check)* |
-| ticket | zahtjev | task *(check)* |
+| ticket | prijava | not "zahtjev" (the task's word): the page also counts failed requests, "zahtjevi" *(check)* |
 | window | vremenski prozor | task |
 
 ## Shared requests
