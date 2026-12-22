@@ -371,12 +371,12 @@
       vessel(el, s.big, bx, CBASE, inBig, { lines: lines });
       var bw = V.width(d.seg);
       if (audience !== 'child' && !s.hide) {
-        var lastY = -9;
+        var lastY = -9; // the pot's handle sticks out 2 cm: its numbers stand past it
         for (var j = 1; j <= Math.min(s.k, s.full); j++) {
           var yj = V.level(d.seg, d.cap, j * s.u);
           if ((yj - lastY) / CH * 100 < 4.2) continue;
           lastY = yj;
-          labs.push(labAt(CW, CH, bx - bw / 2 - 0.4, CBASE - yj, String(j), { side: '' }));
+          labs.push(labAt(CW, CH, bx - bw / 2 - (s.big === 'pot' ? 2.4 : 0.4), CBASE - yj, String(j), { side: '' }));
         }
       }
       // the small vessel: full while there is more to pour, keeping what did not fit at the end

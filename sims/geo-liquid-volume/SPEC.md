@@ -111,7 +111,7 @@ Pour mode offers all but `dl`; cup mode fills `bottle`, `jug` or `pot` with `cup
     "1 l", 13 → "1 l 3 dl", 23 → "2 l 3 dl", 40 → "4 l", 50 → "5 l". +1 dl, −1 dl, +1 l (+10), −1 l (−10) are
     refused past 0 or 50 (`limit`; −1 l below 10 dl is refused, not cut to 0).
 11. **A full bottle** (litre): the reading has a whole litre and no dl when n is a multiple of 10 and n > 0; the
-    page says 10 dl = 1 l there.
+    page says 10 dl = 1 l there. A bottle here is full at its top mark; the shoulder and the neck above it stay empty.
 12. **Ask first** (`hide`): pour, the amounts and capacities are "?" (the levels stay; the pour's verdict, rule 5,
     is shown, since pouring answered it); cup, the count is "?" until the big vessel is full, and the units' sizes in
     dl are hidden; litre, the reading is "?". V shows. The class estimates first ("procjenjivanje").
