@@ -32,6 +32,9 @@ none of K1–K4, so the page draws it (SVG shapes without text, HTML labels).
 - **Hybrid** (step 11) is one row: Alice holds a fresh key S, the network carries one ciphertext of S (Bob's padlock)
   and "3 ×" data ciphertexts (key S), with the line "1 × public key, 3 × key S"; Bob unlocks S and reads 3 messages;
   Eve has all four and reads none. S is not in the ring: it is per conversation, not part of the group's bill.
+- **The public key is an open padlock**, the same drawing as in `digital-signature`; `diffie-hellman` uses a closed one
+  for "secret".
+- **The "changed" ring** of counters, chips and keys hugs the edge (no halo): the halo covered the labels beside them.
 - **Eve takes Bob's public key when it is published** (step 6), not at step 8: public means everyone. Step 8's caption
   is the task's.
 - **Presets** start at step 0, except `newcomer` (step 9, so → shows the join) and `hybrid` (step 10, so → shows the
