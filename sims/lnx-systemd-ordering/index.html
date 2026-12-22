@@ -262,7 +262,10 @@
 [data-sim="lnx-systemd-ordering"] .so-bar[data-st="disabled"] .so-sym { color: var(--danger); }
 [data-sim="lnx-systemd-ordering"] .so-bar[data-st="crash"] { border-color: var(--danger); }
 [data-sim="lnx-systemd-ordering"] .so-bar[data-st="crash"] .so-sym { color: var(--danger); }
-[data-sim="lnx-systemd-ordering"] .so-bar .so-again { color: var(--ok); font-weight: 700; }
+/* a crash that is restarted: a short box, and ↻ on the running line that starts again after it */
+[data-sim="lnx-systemd-ordering"] .so-bar.so-restarts { margin: 0 1.45rem 0 0.15rem; }
+[data-sim="lnx-systemd-ordering"] .so-bar.so-restarts .so-sym { min-width: 0; }
+[data-sim="lnx-systemd-ordering"] .so-again { position: absolute; right: 0.12rem; top: 50%; transform: translateY(-50%); background: var(--panel); color: var(--ok); font-weight: 700; line-height: 1; }
 [data-sim="lnx-systemd-ordering"] .so-res[data-st="crashed"] .so-sym,
 [data-sim="lnx-systemd-ordering"] .so-res[data-st="disabled"] .so-sym { color: var(--danger); }
 [data-sim="lnx-systemd-ordering"] .so-th.so-th-late { border-left: 0.25rem double var(--c1); }
@@ -633,8 +636,9 @@
         var cell = h('div', { class: 'so-cell' + (k <= limit && (mine ? mine.action === 'restart' : boot === 'active') ? ' so-run' : '') });
         if (mine && k <= limit) {
           var again = mine.action === 'restart';
-          cell.append(h('div', { class: 'so-bar sd-hatch', dataset: { st: 'crash' }, 'aria-label': t('unitLabel', { unit: id, state: t(again ? 'restarted' : 'stCrashed') }) },
-            h('span', { class: 'so-sym', 'aria-hidden': 'true' }, '✗'), again ? h('span', { class: 'so-again', 'aria-hidden': 'true' }, '↻') : null));
+          cell.append(h('div', { class: 'so-bar sd-hatch' + (again ? ' so-restarts' : ''), dataset: { st: 'crash' }, 'aria-label': t('unitLabel', { unit: id, state: t(again ? 'restarted' : 'stCrashed') }) },
+            h('span', { class: 'so-sym', 'aria-hidden': 'true' }, '✗')));
+          if (again) cell.append(h('span', { class: 'so-again', 'aria-hidden': 'true' }, '↻'));
         }
         rows.push(cell);
       });

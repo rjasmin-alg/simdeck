@@ -177,11 +177,13 @@ or a Windows preset); with `os: 'lnx'` (the default) every lnx result above is u
   `HKLM\SYSTEM\CurrentControlSet\Services\<name>\Start` 2 / 3 / 4 and `DelayedAutostart` = 1. *(check: titles and
   values from memory, not read during this task.)*
 - **[MS-SCM]** Win32 "Service Control Manager", "Service Startup" (automatically started services, delayed
-  auto-start after the others, about 2 minutes; `DependOnService`: the SCM starts the services a service depends on
-  first). *(check)*
+  auto-start after the others "plus a short delay", with "no specific time guarantee"; `DependOnService`: the SCM starts the services a service depends on
+  first, a demand-start one too). <https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info>,
+  <https://learn.microsoft.com/en-us/windows/win32/services/automatically-starting-services>
 - **[MS-ERR]** "System Error Codes": 1058 `ERROR_SERVICE_DISABLED` ("The service cannot be started, either because
   it is disabled or because it has no enabled devices associated with it."), 1068
-  `ERROR_SERVICE_DEPENDENCY_FAIL` ("The dependency service or group failed to start."). *(check)*
+  `ERROR_SERVICE_DEPENDENCY_FAIL` ("The dependency service or group failed to start.").
+  <https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--1000-1299->
 - **[MS-REC]** "sc.exe failure" and the Services console's Recovery tab: first failure, second failure, subsequent
   failures → Take No Action / Restart the Service / Run a Program / Restart the Computer; "Reset fail count after N
   days"; "Restart service after N minutes". *(check)*
@@ -195,7 +197,7 @@ or a Windows preset); with `os: 'lnx'` (the default) every lnx result above is u
   written out, the registry values for `AppSvc` and `DbSvc` (`Start`, `DelayedAutostart`, `DependOnService`), `DbSvc`'s
   recovery actions, and the state. A dependency is drawn as what it is: a requirement line labelled `DependOnService`
   and an ordering arrow labelled "order". The service manager is the root and is not drawn.
-- **Timeline:** as the host, a lane per service; the first slot of the delayed pass is headed "slot n · +2 min"
+- **Timeline:** as the host, a lane per service; the first slot of the delayed pass is headed "slot n · after the delay"
   with a double line; then one column per crash of `DbSvc` ("crash n"): a hatched box with ✗, and ↻ when the
   recovery action restarted it. The replay (`P`) runs through the crash columns too.
 - **States:** running ●, failed to start ✗ (hatched), dependency failed (1068) ⊘ (dashed), disabled (1058) ⊗
@@ -227,12 +229,13 @@ or a Windows preset); with `os: 'lnx'` (the default) every lnx result above is u
   service nobody depends on is just stopped. In `compute`, a unit with `disabled` in the transaction gets the state
   `disabled` and blocks a `requires`/`depends` dependent ordered after it, as a failed unit does (rule 3).
 - **W4. Stopping** asks to stop the dependents first [derived; `net stop` behaviour *(check)*; a direct stop
-  request fails with 1051 `ERROR_DEPENDENT_SERVICES_RUNNING` while dependents run *(check)*]. In the explanation
+  request fails with 1051 `ERROR_DEPENDENT_SERVICES_RUNNING` while dependents run,
+  <https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-controlservice>]. In the explanation
   only; the page does not stop services.
 - **W5. Delayed start** [MS-SCM]: units that only the root's link to a delayed unit reaches (the delayed unit and
   what only it pulls in) start in the delayed pass, whose first slot is 1 + the latest slot of every other unit
-  (`delayedFrom`). A delayed service an early unit depends on is started at once, with it. "About 2 minutes" is a
-  label on the slot, not a time the model keeps *(check)*.
+  (`delayedFrom`). A delayed service an early unit depends on is started at once, with it. "After the delay" is
+  a label on the slot: Microsoft gives no figure, so the page gives none.
 - **W6. Recovery actions** [MS-REC]: a running service crashes n times (n = 1–3, `wFault`); crash k takes the action
   for the first, second or subsequent failure (k ≥ 3). "Restart the Service" starts it again (after 1 minute);
   "Take No Action" leaves it stopped (`crashed`), so later crashes cannot happen. The fail count resets after a set number of days

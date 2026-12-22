@@ -207,11 +207,16 @@ Task `docs/tasks/w3/win-services.md`, thread t-0468. Five presets (`win-manual-d
 
 - Microsoft Learn "sc.exe config", "sc.exe failure", Win32 "Service Control Manager", "Service Startup",
   "Automatically Starting Services", "System Error Codes (1000-1299)": titles and contents **from memory, not read
-  during this task** (no network in an unattended thread) *(check all)*: start types and registry values 2/3/4 and
-  `DelayedAutostart`; delayed start about 2 minutes after the automatic ones *(check)*; the SCM starts dependencies
-  first, even Manual ones; 1058 and 1068 and their texts *(check)*; recovery actions per first/second/subsequent
-  failure, reset after N days, restart after N minutes *(check)*; a crash does not stop dependents *(check)*; stopping
-  a service asks to stop its dependents first *(check)*.
+  during this task** (no network in an unattended thread). Read in the audit of 2026-12-22, under
+  <https://learn.microsoft.com/en-us/windows/win32/>: `api/winsvc/ns-winsvc-service_delayed_auto_start_info`,
+  `api/winsvc/ns-winsvc-service_failure_actionsw`, `api/winsvc/nf-winsvc-controlservice`,
+  `services/automatically-starting-services`, `debug/system-error-codes--1000-1299-`; what stays marked was not found
+  there: start types and registry values 2/3/4 and
+  `DelayedAutostart` *(check)*; delayed start after the automatic ones "plus a short delay" (no figure, so the page
+  no longer says 2 minutes); the SCM starts dependencies
+  first, even Manual ones; 1058 and 1068 and their texts; recovery actions per failure count and the reset period, the
+  console's wording in days and minutes *(check)*; a crash does not stop dependents *(check)*; stopping
+  a service needs its dependents stopped first (1051), `net stop`'s prompt *(check)*.
 - `uvod-u-linux` ch10 for the Croatian terms (*usluga*, *ovisnost*, "upravitelj usluga") and the one-line comparison
   with `Restart=`.
 - Croatian Windows interface words (Automatski, Automatski (odgođeno pokretanje), Ručno, Onemogućeno, "Ponovno

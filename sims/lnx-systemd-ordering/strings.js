@@ -148,7 +148,7 @@
       wDepLabel: 'ovisnost',
       wOrderLabel: 'redoslijed',
       wLane: 'usluga',
-      slotDelayed: 'korak {n} · +2 min',
+      slotDelayed: 'korak {n} · nakon odgode',
       crashCol: 'pad {n}',
       stRunning: 'radi',
       stWFailed: 'nije se pokrenula',
@@ -162,7 +162,7 @@
       cWinManualDep: '`DbSvc` je ručna usluga, ali ovisi o njoj automatska `AppSvc`: upravitelj usluga je pokreće prvu (`DbSvc`: korak {db}, `AppSvc`: korak {app}).',
       cWinDepFailed: 'Na Windowsima ovisnost znači i redoslijed: nema `Requires=` bez `After=`. `AppSvc` čeka `DbSvc`, koja se ne pokrene u koraku {db}, pa se `AppSvc` uopće ne pokreće (pogreška 1068).',
       cWinDisabledDep: '`DbSvc` je onemogućena: ne pokreće se ni kad je traži ovisna usluga (1058), pa se ni `AppSvc` ne pokreće (1068). Ručna bi se pokrenula; onemogućena nikad.',
-      cWinDelayed: '`AppSvc` ima odgođeno pokretanje: kreće tek nakon svih automatskih usluga, oko 2 minute kasnije, u koraku {app}; `DbSvc`, o kojoj ovisi, upravitelj pokreće neposredno prije nje (korak {db}).',
+      cWinDelayed: '`AppSvc` ima odgođeno pokretanje: kreće tek nakon svih automatskih usluga i kratke odgode, u koraku {app}; `DbSvc`, o kojoj ovisi, upravitelj pokreće neposredno prije nje (korak {db}).',
       cWinDelayedPulled: '`DbSvc` ima odgođeno pokretanje, ali o njoj ovisi automatska `AppSvc`: upravitelj je pokreće odmah, u koraku {db}, prije `AppSvc` (korak {app}).',
       cWinOrdered: '`AppSvc` ovisi o `DbSvc`: upravitelj usluga prvo pokreće `DbSvc` (korak {db}), a `AppSvc` tek kad ona krene (korak {app}).',
       cWinNoDep: 'Bez ovisnosti `AppSvc` ne čeka `DbSvc`: svaka kreće sama (`DbSvc`: korak {db}, `AppSvc`: korak {app}).',
@@ -173,7 +173,7 @@
       cWinRestarted: 'Pad {n}: radnja oporavka je „Ponovno pokreni uslugu“, pa upravitelj nakon 1 minute ponovno pokreće `DbSvc` i ona radi. Upravitelj broji padove dok brojač ne poništi (ovdje nakon 1 dana).',
       cWinGaveUp: 'Pad {n}: radnja oporavka je „Ne poduzimaj ništa“, pa `DbSvc` ostaje zaustavljena. `AppSvc` i dalje radi bez svoje baze: pad usluge ne zaustavlja usluge koje o njoj ovise.',
       cWinGaveUpAlone: 'Pad {n}: radnja oporavka je „Ne poduzimaj ništa“, pa `DbSvc` ostaje zaustavljena.',
-      cWinDelayedAuto: '`AppSvc` ima odgođeno pokretanje: kreće tek nakon svih automatskih usluga, oko 2 minute kasnije, u koraku {app}; `DbSvc`, o kojoj ovisi, automatska je i već radi od koraka {db}.',
+      cWinDelayedAuto: '`AppSvc` ima odgođeno pokretanje: kreće tek nakon svih automatskih usluga i kratke odgode, u koraku {app}; `DbSvc`, o kojoj ovisi, automatska je i već radi od koraka {db}.',
       cReplayCrash: 'Pad {n}: `DbSvc` pada; radnja oporavka: {action}.',
 
       explain: '<p>Pri podizanju systemd pokreće zadani [[target]] (ovdje <code>multi-user.target</code>) i u ' +
@@ -192,7 +192,7 @@
         'jedinicu; da neuspjeh jedinice iz <code>Wants=</code> zaustavlja onu koja ju je tražila.</p>',
       explainWin: '<p>Na Windowsima usluge pokreće upravitelj usluga (<i>Service Control Manager</i>). Svaka usluga ima ' +
         'način pokretanja: <b>Automatski</b> (upravitelj je pokreće pri podizanju), <b>Automatski (odgođeno pokretanje)</b> ' +
-        '(pokreće je tek nakon svih automatskih, oko 2 minute kasnije), <b>Ručno</b> (pokreće je korisnik, program ili usluga ' +
+        '(pokreće je tek nakon svih automatskih i kratke odgode, bez zajamčenog trenutka), <b>Ručno</b> (pokreće je korisnik, program ili usluga ' +
         'koja o njoj ovisi) i <b>Onemogućeno</b> (ne pokreće se nikako). U registru je to vrijednost <code>Start</code>: ' +
         '2, 3 ili 4, a odgođeno je 2 uz <code>DelayedAutostart</code> = 1.</p>' +
         '<p>Usluga navodi svoje ovisnosti u vrijednosti <code>DependOnService</code>. Takva [[dependency]] je zahtjev i redoslijed u jednom: prije usluge upravitelj pokreće ' +
@@ -341,7 +341,7 @@
       wDepLabel: 'dependency',
       wOrderLabel: 'order',
       wLane: 'service',
-      slotDelayed: 'slot {n} · +2 min',
+      slotDelayed: 'slot {n} · after the delay',
       crashCol: 'crash {n}',
       stRunning: 'running',
       stWFailed: 'failed to start',
@@ -355,7 +355,7 @@
       cWinManualDep: '`DbSvc` is a manual service, but the automatic `AppSvc` depends on it: the service manager starts it first (`DbSvc`: slot {db}, `AppSvc`: slot {app}).',
       cWinDepFailed: 'On Windows a dependency also means order: there is no `Requires=` without `After=`. `AppSvc` waits for `DbSvc`, which fails to start in slot {db}, so `AppSvc` does not start at all (error 1068).',
       cWinDisabledDep: '`DbSvc` is disabled: it does not start even when a dependent service asks for it (1058), so `AppSvc` does not start either (1068). A manual one would start; a disabled one never does.',
-      cWinDelayed: '`AppSvc` has a delayed start: it starts only after all automatic services, about 2 minutes later, in slot {app}; the service manager starts `DbSvc`, which it depends on, just before it (slot {db}).',
+      cWinDelayed: '`AppSvc` has a delayed start: it starts only after all automatic services and a short delay, in slot {app}; the service manager starts `DbSvc`, which it depends on, just before it (slot {db}).',
       cWinDelayedPulled: '`DbSvc` has a delayed start, but the automatic `AppSvc` depends on it: the service manager starts it at once, in slot {db}, before `AppSvc` (slot {app}).',
       cWinOrdered: '`AppSvc` depends on `DbSvc`: the service manager starts `DbSvc` first (slot {db}), and `AppSvc` only once it is running (slot {app}).',
       cWinNoDep: 'Without a dependency `AppSvc` does not wait for `DbSvc`: each starts by itself (`DbSvc`: slot {db}, `AppSvc`: slot {app}).',
@@ -366,7 +366,7 @@
       cWinRestarted: 'Crash {n}: the recovery action is “Restart the Service”, so after 1 minute the service manager starts `DbSvc` again and it runs. The service manager counts the crashes until it resets the count (here after 1 day).',
       cWinGaveUp: 'Crash {n}: the recovery action is “Take No Action”, so `DbSvc` stays stopped. `AppSvc` keeps running without its database: a crash does not stop the services that depend on it.',
       cWinGaveUpAlone: 'Crash {n}: the recovery action is “Take No Action”, so `DbSvc` stays stopped.',
-      cWinDelayedAuto: '`AppSvc` has a delayed start: it starts only after all automatic services, about 2 minutes later, in slot {app}; `DbSvc`, which it depends on, is automatic and has been running since slot {db}.',
+      cWinDelayedAuto: '`AppSvc` has a delayed start: it starts only after all automatic services and a short delay, in slot {app}; `DbSvc`, which it depends on, is automatic and has been running since slot {db}.',
       cReplayCrash: 'Crash {n}: `DbSvc` crashes; recovery action: {action}.',
 
       explain: '<p>At boot, systemd starts the default [[target]] (here <code>multi-user.target</code>) and gathers into a ' +
@@ -385,7 +385,7 @@
         'unit; that a failed <code>Wants=</code> unit stops the unit that asked for it.</p>',
       explainWin: '<p>On Windows the Service Control Manager starts the services. Each service has a start type: ' +
         '<b>Automatic</b> (the service manager starts it at boot), <b>Automatic (Delayed Start)</b> (started only after all ' +
-        'the automatic ones, about 2 minutes later), <b>Manual</b> (started by a user, a program or a service that depends ' +
+        'the automatic ones and a short delay, with no guaranteed moment), <b>Manual</b> (started by a user, a program or a service that depends ' +
         'on it) and <b>Disabled</b> (never started). In the registry it is the value <code>Start</code>: 2, 3 or 4, and ' +
         'delayed is 2 with <code>DelayedAutostart</code> = 1.</p>' +
         '<p>A service lists what it depends on in the value <code>DependOnService</code>. Such a [[dependency]] is requirement and order in one: before a service, the ' +
