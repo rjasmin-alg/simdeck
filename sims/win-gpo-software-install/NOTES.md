@@ -54,21 +54,29 @@ Thread t-0460, 2026-11-15. Task `docs/tasks/w3/win-gpo-software-install.md`.
 
 ## Sources
 
-- Microsoft Learn, "Group Policy software installation overview" *(check title)*: MSI and transforms only, UNC path,
+- Microsoft Learn, "Group Policy software installation overview" *(check title)*: MSI and transforms, UNC path,
   assign vs publish, publish not for computers, advertise and install on first use, "Install this application at
   logon", "Uninstall this application when it falls out of the scope of management".
 - Microsoft Learn, "Use Group Policy to remotely install software" *(check title)*: the share must be readable by the
   computer accounts (Domain Computers) for computer assignment; installs at startup.
 - Microsoft Learn, "Understand the Effect of Fast Logon Optimization and Fast Startup on Group Policy" (title checked
   in `win-gpo-processing`): Software Installation needs a synchronous foreground pass; signals in the background.
+- Microsoft Learn, previous versions, on software installation (read 2026-12-22): "Published applications can be either
+  Windows Installer .msi files or text-based .zap files"
+  <https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc782152(v=ws.10)>.
+- MS-GPSI, package flags: auto-install by file extension is a flag of a package
+  <https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpsi/1a5c13d1-0833-4efe-94aa-4e446e3e7ce1>.
 - `sims/win-gpo-processing/SPEC.md` rules 3–5 (`@ 9026db3`), `sims/win-gpo-slow-link` (Software Installation skipped
   over a slow link).
 
 ## Unchecked *(check)*
 
 - The two documentation titles above (no network in this thread).
-- Fast logon optimisation delays **user**-assigned and published packages to the second logon, as it does for the
-  computer (SPEC rule 6).
+- **Open: a published package and fast logon.** The page makes a published package wait for the second logon (SPEC
+  rule 6), because the Software Installation extension needs a synchronous pass. But publishing changes nothing on the
+  client during Group Policy processing (cc782152, Sources): the package is only listed in "Get programs". Whether it
+  is listed there already after the first, asynchronous logon needs a test on a real client. For user-assigned
+  packages the rule holds (the fast logon article names the extension, not a part).
 - T1: computer and user assignment of the same package → the computer install wins, the user pass finds it.
 - Rule 7 detail: the removal of an out-of-scope package also waits for a synchronous pass under fast logon.
 - Publish + "Auto-install this application by file extension activation" on by default (mentioned, not modelled).

@@ -39,10 +39,11 @@ Its **foreground event** is `boot` for PC07 and `logon` for ana.
 
 ## Rules
 
-1. **Only Windows Installer packages from a UNC path.** A deployment takes an `.msi` on a UNC share,
+1. **Windows Installer packages from a UNC path.** A deployment takes an `.msi` on a UNC share,
    `\\server\share\…` (`.mst` transforms are added to a package, never deployed alone); a local path, a transform
    alone or another installer is refused
-   (`deployable(path)`). The scene's package is deployable. *Source: Microsoft Learn, "Group Policy software
+   (`deployable(path)`). Outside the model, said in the explanation: another setup program can be published to users,
+   never assigned, through a `.zap` text file (cc782152, NOTES.md). The scene's package is deployable. *Source: Microsoft Learn, "Group Policy software
    installation overview" (check title); "Use Group Policy to remotely install software" (check title).*
 2. **Assign to computer**: Software Installation installs the package in the computer's synchronous startup pass,
    before the logon screen, running as SYSTEM, so the share is read with the **computer** account (Domain Computers

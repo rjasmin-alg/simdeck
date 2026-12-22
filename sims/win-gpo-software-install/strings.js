@@ -144,8 +144,9 @@
       legFailed: 'nije uspjelo',
       legChanged: 'promijenjeno u ovom koraku',
       explain:
-        '<p>Pravila grupe postavljaju samo pakete <em lang="en">Windows Installer</em> (MSI, po želji s transformacijama), i to s ' +
-        'UNC putanje dijeljene mape, jer ih klijent čita preko mreže. Paket se može postaviti na tri načina:</p>' +
+        '<p>Pravila grupe postavljaju pakete <em lang="en">Windows Installer</em> (MSI, po želji s transformacijama), i to s ' +
+        'UNC putanje dijeljene mape, jer ih klijent čita preko mreže. Druge instalacijske programe mogu samo objaviti korisniku, ' +
+        'preko tekstualne datoteke <code>.zap</code>. Paket se može postaviti na tri načina:</p>' +
         '<ul><li><b>Dodijeliti računalu</b> (<em lang="en">assign</em>): instalira se pri pokretanju, prije zaslona za prijavu, ' +
         'kao SYSTEM, dakle pod računom računala. Zato grupa Domain Computers mora smjeti čitati dijeljenu mapu; prava korisnika tu ne ' +
         'pomažu. Instaliran je za sve koji se prijave na to računalo.</li>' +
@@ -298,8 +299,9 @@
       legFailed: 'failed',
       legChanged: 'changed in this step',
       explain:
-        '<p>Group Policy deploys only Windows Installer packages (MSI, optionally with transforms), and from the UNC path of a ' +
-        'share, because the client reads them over the network. A package can be deployed three ways:</p>' +
+        '<p>Group Policy deploys Windows Installer packages (MSI, optionally with transforms) from the UNC path of a share, ' +
+        'because the client reads them over the network. Other setup programs can only be published to users, through a ' +
+        '<code>.zap</code> text file. A package can be deployed three ways:</p>' +
         '<ul><li><b>Assigned to the computer</b>: it installs at startup, before the logon screen, as SYSTEM, that is under the ' +
         'computer account. So Domain Computers must be able to read the share; the users\' rights do not help here. It is ' +
         'installed for everyone who logs on to that computer.</li>' +
