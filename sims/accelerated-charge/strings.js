@@ -91,7 +91,8 @@
 
       explain: '<p>Naboj u mirovanju ima ravne, radijalne silnice. Ali polje u točki udaljenoj r ne zna gdje je naboj <em>sada</em>: ' +
         'vijest o njemu putuje brzinom svjetlosti c, pa polje pokazuje gdje je naboj bio u trenutku t − r/c ' +
-        '(kašnjenje, <em lang="en">retardation</em>).</p>' +
+        '(kašnjenje, <em lang="en">retardation</em>). Dok se naboj giba jednoliko, polje iz tadašnjeg položaja i brzine točno pogađa ' +
+        'gdje je naboj sada, pa silnice pokazuju njegov sadašnji položaj; tek promjena brzine to pokvari.</p>' +
         '<p>Gurne li se naboj, vijest o tome širi se kao ljuska debljine c·τ. Unutar nje silnice idu od novog položaja, ' +
         'izvan nje od starog, a u ljusci se lome i idu gotovo poprijeko. To je J. J. Thomsonova slika: u ljusci je ' +
         '<i>E</i><sub>θ</sub> / <i>E</i><sub>r</sub> = a·r·sin θ / c², pa poprečni dio pada kao 1/r, a radijalni kao 1/r². Daleko ostaje samo poprečni dio, ' +
@@ -193,7 +194,8 @@
 
       explain: '<p>A charge at rest has straight, radial field lines. But the field at a distance r does not know where the ' +
         'charge is <em>now</em>: the news travels at the speed of light c, so the field shows where the charge was at ' +
-        't − r/c (retardation).</p>' +
+        't − r/c (retardation). While the charge moves steadily, its position and speed at that time already give where it is ' +
+        'now, so the lines point from its present position; only a change of speed breaks this.</p>' +
         '<p>Push the charge and the news spreads as a shell c·τ thick. Inside it the lines point from the new position, ' +
         'outside from the old one, and in the shell they kink and run almost sideways. That is J. J. Thomson\'s picture: ' +
         'in the shell <i>E</i><sub>θ</sub> / <i>E</i><sub>r</sub> = a·r·sin θ / c², so the transverse part falls as 1/r and the radial part as 1/r². Far ' +

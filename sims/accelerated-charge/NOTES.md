@@ -54,9 +54,9 @@ native explorer; nothing copied from anywhere, so `sim.json` has no `credits`. T
 
 ## Sources
 
-- E. M. Purcell, D. J. Morin, *Electricity and Magnetism*, 3rd ed., Cambridge 2013: §5.6 or §5.7 (the field of a charge
-  that starts or stops) and appendix H (radiation by an accelerated charge, E_θ = q·a·sin θ/(4πε0·c²·r)). *(check section
-  and equation numbers: from memory, the book was not at hand)*
+- E. M. Purcell, D. J. Morin, *Electricity and Magnetism*, 3rd ed., Cambridge 2013: §5.7 (field of a charge
+  that starts or stops, p. 251) and appendix H (radiation by an accelerated charge, p. 812; E_θ = q·a·sin θ/(4πε0·c²·r)).
+  Section numbers from the publisher's contents list: https://assets.cambridge.org/97811070/14022/toc/9781107014022_toc.pdf
 - D. J. Griffiths, *Introduction to Electrodynamics*, 4th ed.: §10.3 (retarded time, Liénard–Wiechert potentials),
   eq. 10.72 (E of a moving point charge), 10.73 (B = 𝓇̂ × E / c), 10.75 (uniform motion); §11.1.2 (the oscillating
   electric dipole, far zone only, eq. 11.18), §11.2.1 (the Larmor field). *(check equation numbers)*
