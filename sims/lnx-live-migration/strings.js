@@ -38,7 +38,7 @@
       pDirtyFaster: 'Brže od veze',
       pDirtyFasterHint: 'Prljanje 150 MiB/s, veza 110 MiB/s: svaki krug šalje cijeli radni skup',
       pAutoConverge: 'Prigušivanje',
-      pAutoConvergeHint: 'Isto, ali gost se prigušuje dok prljanje ne padne ispod propusnosti',
+      pAutoConvergeHint: 'Isto, ali gost se svaki krug prigušuje sve jače, pa se krugovi smanjuju',
       p1gbeQuiet: '1 GbE, miran',
       p1gbeQuietHint: 'Prljanje 50 MiB/s, veza 110 MiB/s: šest krugova',
 
@@ -114,9 +114,9 @@
         'omjer D/B prethodnoga: krugovi se smanjuju samo ako gost prlja sporije nego što veza kopira. Kad ostatak stane u ' +
         'granicu za <em lang="en">downtime</em> (vrijeme prekida), gost se zaustavi i ostatak se kopira ' +
         '(<em lang="en">stop-and-copy</em>, zaustavi i kopiraj).</p>' +
-        '<p>Ako se krugovi ne smanjuju, seoba se nakon zadanog broja krugova završi prisilno, s dugom pauzom, ili se gost ' +
+        '<p>Ako se krugovi ne smanjuju, seoba sama ne završava: ili se gost prisilno zaustavi nakon zadane granice (ovdje broj krugova, u praksi vrijeme), uz dugu pauzu, ili se ' +
         'priguši (<em lang="en">auto-converge</em>): od kruga 2 dobiva 20 % manje procesora, pa svaki krug još 10 % ' +
-        'manje, dok prljanje ne padne ispod propusnosti. ' +
+        'manje, sve dok ostatak ne stane u granicu prekida. ' +
         'Brža veza pomaže samo ako prestigne prljanje; prekid je nula samo ako gost ništa ne prlja; trajanje ne ovisi samo o veličini ' +
         'memorije.</p>'
     },
@@ -147,7 +147,7 @@
       pDirtyFaster: 'Beats the link',
       pDirtyFasterHint: 'Dirtying 150 MiB/s, link 110 MiB/s: every round sends the whole working set',
       pAutoConverge: 'Throttled',
-      pAutoConvergeHint: 'The same, but the guest is throttled until dirtying drops below the bandwidth',
+      pAutoConvergeHint: 'The same, but the guest is throttled harder every round, so the rounds shrink',
       p1gbeQuiet: '1 GbE, quiet',
       p1gbeQuietHint: 'Dirtying 50 MiB/s, link 110 MiB/s: six rounds',
 
@@ -217,9 +217,9 @@
         '<p>A round lasts data sent / bandwidth (1 GbE carries about 110 MiB/s, 10 GbE about 1000 MiB/s), and meanwhile the guest dirties dirty rate × duration. So every round is ' +
         'D/B of the one before: the rounds shrink only if the guest dirties more slowly than the link copies. Once the ' +
         'remainder fits the <em>downtime</em> limit, the guest is paused and the rest is copied (<em>stop-and-copy</em>).</p>' +
-        '<p>If the rounds do not shrink, the migration is forced after the set number of rounds, with a long pause, or the ' +
+        '<p>If the rounds do not shrink, the migration does not end by itself: either the guest is paused by force after a set limit (here a number of rounds, in practice a time), with a long pause, or the ' +
         'guest is throttled (<em>auto-converge</em>): from round 2 it gets 20 % less CPU, then 10 % less every round, ' +
-        'until dirtying drops below the bandwidth. A faster ' +
+        'until the remainder fits the downtime limit. A faster ' +
         'link helps only if it outruns the dirtying; the downtime is zero only if the guest dirties nothing; and the time depends on more than the ' +
         'memory size.</p>'
     }

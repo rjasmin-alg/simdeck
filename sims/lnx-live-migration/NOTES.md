@@ -70,14 +70,13 @@ result card are the page's own HTML.
   (chapters not written yet).
 - QEMU documentation "Migration framework" (pre-copy, stop-and-copy) *(check)*; QMP `migrate-set-parameters`:
   `downtime-limit` default 300 ms, `cpu-throttle-initial` 20, `cpu-throttle-increment` 10, `max-cpu-throttle` 99,
-  `max-bandwidth` *(check: from memory, not opened in this session)*.
-- libvirt `virsh` manual: `migrate --live --timeout` (with the suspend action), `migrate-setmaxdowntime` *(check)*.
+  `max-bandwidth`: read from a running QEMU 8.2.2 with `query-migrate-parameters` (2026-12-22).
+- libvirt `virsh` manual: `migrate --live --timeout` (with the suspend action): https://www.libvirt.org/manpages/virsh.html; `migrate-setmaxdowntime` *(check)*.
 - C. Clark et al., "Live Migration of Virtual Machines", NSDI 2005: iterative pre-copy, writable working set *(check)*.
 - The five preset numbers are derived and were checked with `sim.js` against the task's figures (all match: SPEC.md).
 
 ## Unchecked *(check)*
 
-- Every QEMU/libvirt default above (not read from the documents in this session; no network).
 - Rule 6's proportional dirtying under throttle is a simplification (stated on the page's explanation only as "gets
   less CPU"; SPEC.md says so).
 - Croatian terms marked *(check)* in the task: pretkopiranje, prljava stranica, vrijeme prekida.

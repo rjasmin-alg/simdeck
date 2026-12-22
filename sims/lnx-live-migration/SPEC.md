@@ -33,17 +33,19 @@ Units: MiB and seconds. Rounds are numbered from 0 and counted including round 0
    *(check)*.
 3. **Stop-and-copy.** Before every round after round 0: if remaining / B ≤ L, the guest is paused and the
    remaining dirty memory is copied; downtime = remaining / B. QEMU `downtime-limit` (QMP `migrate-set-parameters`),
-   default 300 ms *(check)*; libvirt `virsh migrate-setmaxdowntime`.
+   default 300 ms (QMP `query-migrate-parameters`, QEMU 8.2.2); libvirt `virsh migrate-setmaxdowntime`.
 4. **Convergence needs D < B.** Rounds shrink by the factor D/B (until the cap W no longer binds); with D ≥ B round 0
    already dirties at least M ≥ W, so every later round resends exactly W. Derived from rules 1–2; it is not a separate
    branch in the code, and the tests check it as a consequence.
 5. **Forced.** When R rounds have run and rule 3 still does not hold, the guest is paused and the rest is copied,
-   whatever the downtime. Models `virsh migrate --timeout` with the suspend action *(check)*; QEMU itself would keep
+   whatever the downtime. Models `virsh migrate --timeout` with the suspend action
+   (https://www.libvirt.org/manpages/virsh.html; a time limit there, a round limit here); QEMU itself would keep
    iterating. Rule 3 is tested first: if the remainder fits after round R − 1, the outcome is `converged`.
 6. **Auto-converge.** From round 2 the vCPUs are throttled 20 %, then +10 % per round (capped at 99 %); the dirty
    rate in round *i* is D · (100 − throttle_i) / 100. QEMU `cpu-throttle-initial` 20, `cpu-throttle-increment` 10,
-   `max-cpu-throttle` 99 *(check)*. A simplification: real dirtying is not exactly proportional to CPU time, and QEMU
-   starts throttling from its own dirty-ratio heuristic, not at a fixed round.
+   `max-cpu-throttle` 99 (the same query). A simplification: real dirtying is not exactly proportional to CPU time, and QEMU
+   starts throttling from its own dirty-ratio heuristic, not at a fixed round, and raises the throttle only while the
+   dirtying stays above it (https://github.com/qemu/qemu/blob/master/migration/ram.c); the model adds 10 % every round.
 7. **Tie-breaks.** The stop test uses ≤: remaining exactly at the limit (L · B / 1000 MiB) stops. It is evaluated as
    remaining · 1000 ≤ L · B so that whole numbers compare exactly. Round 0 never stops early, however small M / B is.
 
