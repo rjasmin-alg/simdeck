@@ -168,8 +168,10 @@
   font-weight: 700;
   white-space: nowrap;
 }
-[data-sim="wifi-roaming"] .wr-mark small { position: absolute; bottom: 100%; padding: 0 0.2rem; background: var(--bg); font-size: var(--fs-sm); }
-[data-sim="wifi-roaming"] .wr-mark.wr-below small { top: 100%; bottom: auto; }
+/* beside the mark, on the side the new AP's curve does not climb to: over the curve the letters are lost */
+[data-sim="wifi-roaming"] .wr-mark small { position: absolute; bottom: 100%; right: 50%; padding: 0 0.2rem; background: var(--bg); font-size: var(--fs-sm); }
+[data-sim="wifi-roaming"] .wr-mark.wr-right small { right: auto; left: 50%; }
+[data-sim="wifi-roaming"] .wr-mark.wr-below small { top: 100%; right: auto; bottom: auto; }
 [data-sim="wifi-roaming"] .wr-mark.sd-changed { border-radius: var(--radius-sm); padding: 0.1rem 0.15rem; }
 [data-sim="wifi-roaming"] .wr-mark.sd-changed small { background: var(--hl); color: var(--on-hl); }
 [data-sim="wifi-roaming"] .wr-mark.wr-ahead small { background: transparent; }
@@ -418,7 +420,7 @@
     s.allRoams.forEach(function (r) {
       var sym = r.reason === 'lost' ? '✕' : r.reason === 'btm' ? '✉◆' : '◆';
       over.push(h('div', { class: 'wr-at', style: { left: pctX(r.x), top: pctY(r.rssiTo) } },
-        h('span', { class: 'wr-mark' + (r.reason === 'lost' ? ' wr-lost' : '') + (r.x > x0 ? ' wr-ahead' : '') + (r.x === x0 ? ' sd-changed' : '') },
+        h('span', { class: 'wr-mark' + (r.reason === 'lost' ? ' wr-lost' : '') + (L.rssi(r.to, r.x + 1) < r.rssiTo ? ' wr-right' : '') + (r.x > x0 ? ' wr-ahead' : '') + (r.x === x0 ? ' sd-changed' : '') },
           sym, h('small', { translate: 'no' }, r.from + '→' + r.to))));
     });
     // the client's dots on each curve

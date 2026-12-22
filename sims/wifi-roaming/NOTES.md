@@ -66,11 +66,13 @@ distribution system, Reassociation Request/Response, "the AP notifies the distri
 - Numbers checked with a scratch script over all presets (and a sweep of custom triggers for the link-lost case)
   before the page was written; all task numbers matched on the first run.
 
+Checked: −70 dBm and 8 dB while sending data (iPhone, iPad), https://support.apple.com/en-us/102002; −67 dBm at the cell
+edge for voice, https://www.cisco.com/en/US/docs/solutions/Enterprise/Mobility/emob30dg/Voice.html.
+
 ## Unchecked *(check)*
 
 - 802.11-2020 clause numbers (§11.3, §11.21.7, §13).
-- The vendor thresholds: −70 dBm / 8 dB, −67 dBm voice-grade, −80 dBm fair/poor, −75 dBm for the AP's request,
-  −90 dBm link lost (teaching values).
+- −80 dBm fair/poor, −75 dBm for the AP's request, −90 dBm link lost (teaching values).
 - Croatian terms marked below.
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
