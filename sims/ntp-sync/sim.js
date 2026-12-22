@@ -13,7 +13,7 @@
   var S = 1000000;                     // µs per s
   /** Rule 6: the book's configuration, "step if more than 1 s, only in the first 3 updates" (UL ch18). */
   var STEP_RULE = { threshold: 1 * S, limit: 3 };
-  /** Slew rate: at most 500 ppm, i.e. 0.5 ms per second (RFC 5905's frequency limit; check). */
+  /** Slew rate: at most 500 ppm, i.e. 0.5 ms per second (RFC 5905's frequency tolerance; programs differ, SPEC rule 6). */
   var SLEW_PPM = 500;
   /** The next exchange starts this long after the correction (a typical poll interval; polling is out of scope). */
   var NEXT_AFTER = 64 * S;

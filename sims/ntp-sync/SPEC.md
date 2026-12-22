@@ -27,14 +27,14 @@ page shows it as "true offset", next to the estimate.
 1. **Offset and delay** (RFC 5905 §8): θ = ((T2 − T1) + (T3 − T4)) / 2; δ = (T4 − T1) − (T3 − T2). T1 and T4 are
    read on the client's clock, T2 and T3 on the server's. With the true instants 0, dOut, dOut + proc and
    dOut + proc + dBack: T2 = T1 + trueOffset + dOut, T3 = T2 + proc, T4 = T1 + dOut + proc + dBack.
-2. **Asymmetry** (RFC 5905 §8, wording *(check)*): the formula assumes the same delay both ways. Then
+2. **Asymmetry** (RFC 5905 §8; the arithmetic is exact): the formula assumes the same delay both ways. Then
    θ = trueOffset + (dOut − dBack) / 2, so the estimate is wrong by (dOut − dBack) / 2, and since
    δ = dOut + dBack, the error is never more than δ / 2 in either direction. Equal delays give θ = trueOffset exactly.
 3. **Processing time** (RFC 5905 §8): T3 − T2 is subtracted from δ, so δ = dOut + dBack whatever `proc` is, and θ
    does not depend on `proc` (it cancels in (T2 − T1) + (T3 − T4)).
 4. **Stratum** (RFC 5905 §3, §7.3; UL ch18 "Vrijeme na sustavu", definition *stratum*): a server with its own
    reference clock is stratum 1; a machine synchronised to a stratum-n source becomes n + 1; 16 means unsynchronised.
-   A client of a stratum-15 source would be 16, i.e. unsynchronised *(check: RFC 5905 MAXSTRAT = 16)*; a client with no
+   A client of a stratum-15 source would be 16, i.e. unsynchronised (RFC 5905 MAXSTRAT = 16); a client with no
    usable source is 16. In exchange mode the client is 16 before its first update (`updateNo` = 1) and 2 after the
    correction; at a later update it is 2 throughout.
 5. **Source selection** (UL ch18 source list; the full selection algorithm is out of scope): a stratum-16 source is
@@ -42,15 +42,17 @@ page shows it as "true offset", next to the estimate.
    list's `±` column), then the name (a total order, so the selection is deterministic). This reproduces the book:
    `161.53.78.71` (stratum 1, ±2581 µs) over `161.53.78.72` (stratum 1, ±4699 µs); `232.184.183.46…` (stratum 2) and
    `gu.irb.hr` (stratum 3) are not selected. The tie-break by error bound stands in for the real algorithm's
-   distance and is a simplification *(check)*.
+   distance and is a simplification (RFC 5905 §11.2: sources that disagree with the majority are discarded first); the
+   explanation says so.
 6. **Correction** (UL ch18 "Kako se sat ispravlja", definitions *postupno usklađivanje*, *usklađivanje skokom*;
    `makestep 1.0 3`, chrony.conf(5) as cited there): step when |θ| is larger than 1 s **and** this is one of the first
    3 updates (update 1, 2 or 3); otherwise slew. A step sets the clock at once and may move it backwards (θ < 0); a
    slew runs the clock faster or slower until the difference is gone, so its reading never goes backwards. The slew
-   rate is 500 ppm, i.e. 0.5 ms per second *(check: RFC 5905's frequency limit, used here as the slew limit; the
-   daemon's own limit differs)*. A slew of θ takes |θ| / 0.0005: 5 s takes 10 000 s (2 h 46 min 40 s).
+   rate is 500 ppm, i.e. 0.5 ms per second (RFC 5905's frequency tolerance, used here as the slew limit; programs
+   differ, and chrony's default is 83 333 ppm: https://chrony-project.org/doc/4.6/chrony.conf.html). The page states the
+   rate wherever it shows the time. A slew of θ takes |θ| / 0.0005: 5 s takes 10 000 s (2 h 46 min 40 s).
 7. **Tie-breaks.** |θ| = 1.000 s exactly is not "larger than" the threshold: slewed (chrony.conf(5) says "larger
-   than" *(check)*). Update 3 is still one of the first three: it steps; update 4 slews. θ = 0 is a slew of nothing.
+   than"). Update 3 is still one of the first three: it steps; update 4 slews. θ = 0 is a slew of nothing.
 
 The next exchange (step 7) starts 64 s after the correction (a typical poll interval; polling is out of scope), on the
 clock as the correction left it: after a step the remaining true offset is −error; after a slew it is

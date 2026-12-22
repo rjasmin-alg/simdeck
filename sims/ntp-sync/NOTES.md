@@ -26,7 +26,10 @@ panels beside it.
   one step: all four timestamps and the new θ. After a step with asymmetric delays the next θ is 0 while the clock is
   still off by the old error (the same asymmetry hides it); the caption says so (`capNextHidden`).
 - **Slew rate 500 ppm** (0,5 ms/s), so 5 s takes 2 h 46 min 40 s and 64 s of slewing corrects 0,032 s. The rate is
-  RFC 5905's frequency tolerance used as the slew limit; real daemons differ *(check)*.
+  RFC 5905's frequency tolerance (https://www.rfc-editor.org/rfc/rfc5905.txt) used as the slew limit. Programs differ:
+  the service whose step rule the page quotes allows 83 333 ppm by default, which would take 5 s in 60 s
+  (https://chrony-project.org/doc/4.6/chrony.conf.html, maxslewrate). So the rule, the caption and the explanation
+  state the rate as this page's.
 - **Correction graph:** the client's clock minus true time over time; a step is a dotted vertical jump, a slew a ramp to
   the residual error, with the time it takes; step 7 adds a dot at +64 s. A backwards step is marked "the clock goes
   backwards!" in the correction panel and the caption explains the log consequence.
@@ -76,11 +79,15 @@ panels beside it.
 ## Unchecked *(check)*
 
 - RFC 5905 §8's wording of the δ/2 bound (SPEC rule 2); the arithmetic is exact.
-- `makestep`'s comparison is "larger than" (exactly 1,0 s is slewed) and its limit counts updates 1–3 as "the first 3"
-  (SPEC rules 6, 7): from the book's quotation and memory of the documentation.
-- 500 ppm as the slew rate (SPEC rule 6); a client of a stratum-15 source being 16 (RFC 5905 MAXSTRAT = 16).
-- The selection tie-break by the `±` bound (SPEC rule 5) is a simplification of the real algorithm.
 - Term *kašnjenje povratnog puta* (round-trip delay): the task marks it *(check)*.
+
+Checked since:
+
+- `makestep`'s comparison is "larger than" (exactly 1,0 s is slewed) and its limit counts the first clock updates (SPEC
+  rules 6, 7): https://chrony-project.org/doc/4.6/chrony.conf.html
+- A client of a stratum-15 source is 16 (MAXSTRAT = 16): https://www.rfc-editor.org/rfc/rfc5905.txt
+- The selection tie-break by the `±` bound (SPEC rule 5) is a simplification: the real algorithm first discards sources
+  that disagree with the majority, then ranks by stratum and distance (RFC 5905 §11.2). The explanation says so.
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables until added)
 

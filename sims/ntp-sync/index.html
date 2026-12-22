@@ -111,6 +111,10 @@
 [data-sim="ntp-sync"] .ns-lab[data-side="S"] { transform: translate(0.7rem, var(--dy, -50%)); }
 [data-sim="ntp-sync"] .ns-lab[data-v="up"] { --dy: -100%; }
 [data-sim="ntp-sync"] .ns-lab[data-v="down"] { --dy: 0%; }
+/* the next exchange on the graph: centred on its dot in the middle, and clear of the starting value beside it */
+[data-sim="ntp-sync"] .ns-lab[data-side="M"] { transform: translate(-50%, var(--dy, -50%)); text-align: center; }
+[data-sim="ntp-sync"] .ns-lab[data-v="far-up"] { --dy: calc(-100% - 0.5rem); }
+[data-sim="ntp-sync"] .ns-lab[data-v="far-down"] { --dy: 0.5rem; }
 [data-sim="ntp-sync"] .ns-dl { font-family: var(--mono); font-size: var(--fs-sm); background: var(--panel); padding: 0 0.2rem; }
 [data-sim="ntp-sync"] .ns-foot { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.3rem; }
 
@@ -454,8 +458,9 @@
     if (k.mode === 'slew') over.push(h('span', { class: 'ns-at ns-lab', translate: 'no', dataset: { side: 'C', v: 'up' }, style: { left: px(k.took) + '%', top: py(eEnd) + '%' } }, dur(k.took)));
     if (s.next) {
       var u = L.NEXT_AFTER, eN = -s.next.trueOffset;
+      var side = px(u) < 35 ? 'S' : px(u) > 65 ? 'C' : 'M';     // the label stays inside the graph
       g.appendChild(svg('circle', { class: 'ns-dot', cx: px(u) + '%', cy: py(eN) + '%', r: 6 }));
-      over.push(h('span', { class: 'ns-at ns-lab sd-changed', dataset: { side: 'S', v: py(eN) > 50 ? 'up' : 'down' }, style: { left: px(u) + '%', top: py(eN) + '%' } },
+      over.push(h('span', { class: 'ns-at ns-lab sd-changed', dataset: { side: side, v: py(eN) > 50 ? 'far-up' : 'far-down' }, style: { left: px(u) + '%', top: py(eN) + '%' } },
         t('plotNext'), ' ', data('+64 s', '')));
     }
     return h('div', { class: 'ns-graph' }, g, over);

@@ -63,7 +63,7 @@
 
       // correction
       corrTitle: 'Ispravak sata',
-      corrRule: 'Skok ako je |θ| veći od 1 s i ovo je jedno od prva 3 ažuriranja; inače postupno.',
+      corrRule: 'Skok ako je |θ| veći od 1 s i ovo je jedno od prva 3 ažuriranja; inače postupno, ovdje najviše 0,5 ms u sekundi.',
       corrUpdate: 'ažuriranje {n}',
       corrWait: 'Čeka izračun.',
       corrTook: 'traje {took}',
@@ -105,7 +105,7 @@
       presetBoot: 'Skok pri podizanju',
       presetBootHint: 'Sat kasni 5 s, prvo ažuriranje: sat skače.',
       presetLate: 'Kasno: postupno',
-      presetLateHint: 'Isto, deseto ažuriranje: usklađivanje traje satima.',
+      presetLateHint: 'Isto, deseto ažuriranje: usklađivanje ovdje traje satima.',
       presetChain: 'Lanac stratuma',
       presetChainHint: 'Popis izvora iz knjige: tko je izabran i koji je stratum klijenta.',
 
@@ -131,7 +131,7 @@
       capStepBack: '|θ| = {abs} s veći je od 1 s, a ovo je {n}. ažuriranje, jedno od prva 3: sat skače unatrag za {abs} s. Zapis nakon skoka dobiva raniju oznaku od zapisa prije njega.',
       capSlewSmall: '|θ| = {abs} s nije veći od 1 s: sat se usklađuje postupno, malo brže ili sporije tijekom {took}, i nikad ne ide unatrag.',
       capSlewExact: '|θ| = 1 s točno nije „veći od” 1 s: i to se usklađuje postupno, tijekom {took}.',
-      capSlewLate: '|θ| = {abs} s veći je od 1 s, ali ovo je {n}. ažuriranje, nakon prva 3: sat se usklađuje postupno. Trebat će {took}; sve to vrijeme sat nije točan, ali ne ide unatrag.',
+      capSlewLate: '|θ| = {abs} s veći je od 1 s, ali ovo je {n}. ažuriranje, nakon prva 3: sat se usklađuje postupno. Uz 0,5 ms u sekundi trebat će {took}; sve to vrijeme sat nije točan, ali ne ide unatrag.',
       capJoined: 'Klijent sad ima izvor: stratum 1 + 1 = 2.',
       capNextStep: '64 s kasnije, {n}. ažuriranje: θ = {theta} s. Skok je sat ispravio odjednom.',
       capNextHidden: '64 s kasnije, {n}. ažuriranje: θ = {theta} s, a sat ipak odstupa {err} s. Isti nejednaki putevi tu grešku skrivaju.',
@@ -161,10 +161,12 @@
         'jednaki, θ je kriv za polovicu razlike, a nikad više od δ / 2. Tu grešku nijedna sljedeća razmjena ne otkriva.</p>' +
         '<p>Sat se ispravlja na dva načina. [[step]] sat odmah postavlja i smije ga vratiti unatrag; [[slew]] ga ubrzava ' +
         'ili usporava, pa ne ide unatrag, ali dugo nije točan. Ovdje vrijedi pravilo iz knjige: skok ako je |θ| veći od ' +
-        '1 s, i to samo u prva 3 ažuriranja, dok se stroj podiže; poslije uvijek postupno.</p>' +
+        '1 s, i to samo u prva 3 ažuriranja, dok se stroj podiže; poslije uvijek postupno. Najveća brzina usklađivanja ' +
+        'ovisi o programu: ovdje je 0,5 ms u sekundi, a neki dopuštaju i više od stotinu puta bržu.</p>' +
         '<p><i>stratum</i> kaže koliko je koraka izvor udaljen od sata koji vrijeme doista mjeri: ' +
         '[[time server]] s vlastitim referentnim satom je stratum 1, stroj usklađen s izvorom stratuma n postaje n + 1, a 16 ' +
-        'znači nije usklađen. Stratum 1 ne znači najtočnije vrijeme, nego jedan korak do referentnog sata.</p>'
+        'znači nije usklađen. Stratum 1 ne znači najtočnije vrijeme, nego jedan korak do referentnog sata. ' +
+        'Izbor izvora ovdje je pojednostavnjen: stvarni klijent prvo odbaci izvore čije se vrijeme ne slaže s većinom.</p>'
     },
     en: {
       stage: 'An NTP exchange between a client and a time server',
@@ -217,7 +219,7 @@
       calcWait: 'Offset and delay are computed once all four timestamps are in.',
 
       corrTitle: 'Correcting the clock',
-      corrRule: 'Step if |θ| is larger than 1 s and this is one of the first 3 updates; otherwise slew.',
+      corrRule: 'Step if |θ| is larger than 1 s and this is one of the first 3 updates; otherwise slew, here at most 0.5 ms per second.',
       corrUpdate: 'update {n}',
       corrWait: 'Waits for the calculation.',
       corrTook: 'takes {took}',
@@ -256,7 +258,7 @@
       presetBoot: 'Step at boot',
       presetBootHint: 'The clock is 5 s behind, update 1: the clock steps.',
       presetLate: 'Late: slew',
-      presetLateHint: 'The same at update 10: the correction takes hours.',
+      presetLateHint: 'The same at update 10: the correction takes hours here.',
       presetChain: 'Stratum chain',
       presetChainHint: 'The book\'s source list: which one is selected, and the client\'s stratum.',
 
@@ -280,7 +282,7 @@
       capStepBack: '|θ| = {abs} s is larger than 1 s, and this is update {n}, one of the first 3: the clock steps back by {abs} s. An entry logged after the step gets an earlier timestamp than the one before it.',
       capSlewSmall: '|θ| = {abs} s is not larger than 1 s: the clock is slewed, run a little faster or slower for {took}, and never goes backwards.',
       capSlewExact: '|θ| = exactly 1 s is not "larger than" 1 s: this too is slewed, for {took}.',
-      capSlewLate: '|θ| = {abs} s is larger than 1 s, but this is update {n}, past the first 3: the clock is slewed. It will take {took}; all that time the clock is wrong, but it never goes backwards.',
+      capSlewLate: '|θ| = {abs} s is larger than 1 s, but this is update {n}, past the first 3: the clock is slewed. At 0.5 ms per second it will take {took}; all that time the clock is wrong, but it never goes backwards.',
       capJoined: 'The client now has a source: stratum 1 + 1 = 2.',
       capNextStep: '64 s later, update {n}: θ = {theta} s. The step fixed the clock at once.',
       capNextHidden: '64 s later, update {n}: θ = {theta} s, yet the clock is still {err} s off. The same unequal paths hide that error.',
@@ -310,10 +312,13 @@
         'error.</p>' +
         '<p>The clock is corrected in one of two ways. A [[step]] sets it at once and may move it backwards; a [[slew]] runs ' +
         'it faster or slower, so it never goes backwards, but it is wrong for a long time. The rule here is the book\'s: ' +
-        'step if |θ| is larger than 1 s, and only in the first 3 updates, while the machine boots; after that always slew.</p>' +
+        'step if |θ| is larger than 1 s, and only in the first 3 updates, while the machine boots; after that always slew. ' +
+        'The fastest slew depends on the software: here 0.5 ms per second, while some allow more than a hundred times ' +
+        'that.</p>' +
         '<p>The <i>stratum</i> says how many hops a source is from a clock that really measures time: a [[time server]] with ' +
         'its own reference clock is stratum 1, a machine synchronised to a stratum-n source becomes n + 1, and 16 means ' +
-        'unsynchronised. Stratum 1 does not mean the most accurate time, only one hop from a reference clock.</p>'
+        'unsynchronised. Stratum 1 does not mean the most accurate time, only one hop from a reference clock. ' +
+        'Source selection is simplified here: a real client first discards sources whose time disagrees with the majority.</p>'
     }
   };
 
