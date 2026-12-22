@@ -49,10 +49,11 @@ New explorer (task `docs/tasks/w3/cmp-bia.md`, catalogue `cmp-bia` §4.13). Rule
   "maximum tolerable period of disruption", MTPD)*. Number only; the text is paid.
 - ISO/IEC 27001:2022, Annex A 5.30, ICT readiness for business continuity *(check)*.
 - NIS2, Directive (EU) 2022/2555, art. 21(2)(c): business continuity (backup management, disaster recovery) and
-  crisis management (EUR-Lex) *(check the official Croatian wording: "kontinuitet poslovanja … oporavak od
-  katastrofe")*.
+  crisis management (EUR-Lex, https://eur-lex.europa.eu/legal-content/HR/TXT/HTML/?uri=CELEX:32022L2555: "kontinuitet
+  poslovanja, kao što je upravljanje sigurnosnim kopijama i oporavak od katastrofe, te upravljanje krizama").
 - DORA, Regulation (EU) 2022/2554, art. 11, ICT business continuity policy; the BIA requirement is in art. 11(5)
-  *(check the paragraph)*.
+  (https://eur-lex.europa.eu/legal-content/HR/TXT/HTML/?uri=CELEX:32022R2554). Its Croatian text says "analiza učinka na
+  poslovanje"; the page keeps "analiza utjecaja na poslovanje" and gives DORA's wording once and as an alias.
 - faultline (`/home/rjasmin/projects/faultline/PEDAGOGY.md`, `js/engine/`): the hidden-dependency framing and
   "start from a broken estate, the counterfactual as a control". No code copied: the graph here is three fixed layers.
 - Every hour on the page is illustrative; the page says so.

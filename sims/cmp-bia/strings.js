@@ -131,7 +131,8 @@
         'ovisnosti; cijena zastoja.</p>' +
         '<p>Izvori: ISO 22301:2019, točka 8.2.2 (analiza utjecaja na poslovanje); ISO/IEC 27001:2022, kontrola ' +
         '5.30 (spremnost IKT-a za kontinuitet poslovanja); Direktiva (EU) 2022/2555 (NIS2), čl. 21. st. 2. t. (c) ' +
-        '(kontinuitet poslovanja i oporavak od katastrofe); Uredba (EU) 2022/2554 (DORA), čl. 11.</p>'
+        '(kontinuitet poslovanja i oporavak od katastrofe); Uredba (EU) 2022/2554 (DORA), čl. 11. ' +
+        'st. 5. (ondje pod nazivom „analiza učinka na poslovanje”).</p>'
     },
     en: {
       stage: 'Business impact analysis: processes, applications, infrastructure',
@@ -257,7 +258,8 @@
         'RTO; hidden dependencies; the cost of downtime.</p>' +
         '<p>Sources: ISO 22301:2019, clause 8.2.2 (business impact analysis); ISO/IEC 27001:2022, control 5.30 ' +
         '(ICT readiness for business continuity); Directive (EU) 2022/2555 (NIS2), art. 21(2)(c) (business ' +
-        'continuity and disaster recovery); Regulation (EU) 2022/2554 (DORA), art. 11.</p>'
+        'continuity and disaster recovery); Regulation (EU) 2022/2554 (DORA), art. 11(5) ' +
+        '(business impact analysis).</p>'
     }
   };
 
