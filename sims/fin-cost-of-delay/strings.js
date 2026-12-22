@@ -53,6 +53,7 @@
       r_small: 'Najkraći prvi',
       r_value: 'Najvrjedniji prvi',
       r_ratio: 'Vrijednost tjedno ÷ trajanje',
+      r_ratioShort: 'Po omjeru',
       ruleLabel: 'Poredaj: {r}, ukupno {v}',
       extra: '+{v}',
       bestMark: '★ najmanje',
@@ -83,20 +84,20 @@
         'gubi manje: projekti su poredani po vrijednosti izgubljenoj tjedno ÷ trajanju, od najvećeg.',
       capWorse: 'Ovim redoslijedom gubi se {total} dok svi projekti ne budu gotovi. Poredani po vrijednosti izgubljenoj ' +
         'tjedno ÷ trajanju, isti bi projekti izgubili {best}, {extra} manje.',
-      nSwap: 'Najveća pojedinačna ušteda: „{b}” ispred „{a}” štedi {s}.',
+      nSwap: 'Najveća ušteda zamjenom dvaju susjeda: „{b}” ispred „{a}” štedi {s}.',
       nTie: '„{a}” i „{b}” imaju isti omjer: svejedno je koji ide prvi, zbroj se ne mijenja.',
       explain: '<p><i lang="en">Cost of delay</i> (<b>trošak kašnjenja</b>) je vrijednost koju projekt ne donosi za ' +
         'svaki tjedan dok nije gotov: ušteda koje nema, prodaja koja izostaje, vrijeme ljudi koje se i dalje gubi. ' +
         'Ovdje svaki projekt gubi svoju vrijednost tjedno od danas do isporuke, pa je njegov gubitak vrijednost ' +
         'tjedno × tjedan isporuke.</p>' +
         '<p>Jedan tim radi projekte jedan za drugim, pa ono što ide prvo odgađa sve iza sebe. Zamjena dvaju susjeda, ' +
-        'A pa B u B pa A, mijenja zbroj za (vrijednost tjedno od B × tjedni od A) − (vrijednost ' +
+        'A pa B u B pa A, smanjuje zbroj za (vrijednost tjedno od B × tjedni od A) − (vrijednost ' +
         'tjedno od A × tjedni od B), pa B treba ići prvi točno kad mu je vrijednost tjedno ÷ trajanje veća. Redoslijed po ' +
         '<b>vrijednosti tjedno ÷ trajanju</b>, od najvećeg, zato gubi najmanje (Smithovo pravilo iz 1956.; u ' +
         'agilnom planiranju <i lang="en">weighted shortest job first</i>, ponderirano najkraći posao prvi, ili CD3).</p>' +
         '<p>Jednostavna pravila su posebni slučajevi. <b>Najkraći prvi</b> je uvijek najbolji kad svi projekti gube ' +
         'jednako tjedno, a <b>najvrjedniji prvi</b> kad svi jednako traju; inače su najbolji samo slučajno. ' +
-        '<b>Najduži prvi</b> i <b>tko najglasnije traži</b> ne gledaju ni jedno ni drugo. Šrafirani dio svake trake, gubitak dok se sam projekt ' +
+        '<b>Najduži prvi</b> gleda trajanje, ali naopako, a <b>tko najglasnije traži</b> ne gleda ni vrijednost ni trajanje. Šrafirani dio svake trake, gubitak dok se sam projekt ' +
         'radi, jednak je u svakom redoslijedu; pomiče se samo čekanje.</p>' +
         '<p>Iznosi su izmišljeni. Stvarna vrijednost tjedno je procjena; neki projekti gube brže kako se bliži rok, ' +
         'timovi rade više projekata odjednom, a projekti ovise jedni o drugima. To je izvan ovog modela, kao i ' +
@@ -149,6 +150,7 @@
       r_small: 'Shortest first',
       r_value: 'Most valuable first',
       r_ratio: 'Value per week ÷ duration',
+      r_ratioShort: 'By the ratio',
       ruleLabel: 'Sort: {r}, total {v}',
       extra: '+{v}',
       bestMark: '★ least',
@@ -179,19 +181,19 @@
         'projects are in order of value lost per week ÷ duration, largest first.',
       capWorse: 'This order loses {total} until every project is done. Ordered by value lost per week ÷ duration, the ' +
         'same projects would lose {best}, {extra} less.',
-      nSwap: 'The biggest single saving: "{b}" before "{a}" saves {s}.',
+      nSwap: 'The biggest saving from swapping two neighbours: "{b}" before "{a}" saves {s}.',
       nTie: '"{a}" and "{b}" have the same ratio: either can go first, the total does not change.',
       explain: '<p><i>Cost of delay</i> is the value a project fails to deliver for every week it is not done: savings ' +
         'not made, sales not taken, staff time still wasted. Here each project loses its value per week from today ' +
         'until it is delivered, so its loss is value per week × the week it is delivered.</p>' +
         '<p>One team does the projects one after another, so whatever goes first delays everything behind it. ' +
-        'Swapping two neighbours, A then B into B then A, changes the total by (B\'s value per week × A\'s weeks) − ' +
+        'Swapping two neighbours, A then B into B then A, lowers the total by (B\'s value per week × A\'s weeks) − ' +
         '(A\'s value per week × B\'s weeks), so B should go first exactly when its value per week ÷ duration is ' +
         'larger. Ordering by <b>value per week ÷ duration</b>, largest first, therefore loses the least (Smith\'s rule ' +
         'of 1956; in agile planning <i>weighted shortest job first</i>, or CD3).</p>' +
         '<p>The simple rules are special cases. <b>Shortest first</b> is always best when every project loses the same ' +
         'per week, and <b>most valuable first</b> when they all take equally long; otherwise they are best only by ' +
-        'chance. <b>Longest first</b> and <b>who asks loudest</b> look at neither. The hatched part of each band, lost while the project itself is being ' +
+        'chance. <b>Longest first</b> looks at the duration, but the wrong way round, and <b>who asks loudest</b> looks at neither. The hatched part of each band, lost while the project itself is being ' +
         'built, is the same in every order; only the waiting moves.</p>' +
         '<p>The amounts are made up. Real values per week are estimates; some projects lose value faster as a ' +
         'deadline nears, teams work on several projects at once, and projects depend on each other. Those are outside ' +

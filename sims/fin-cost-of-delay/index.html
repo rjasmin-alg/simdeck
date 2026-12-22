@@ -26,8 +26,8 @@
     "en": "Cost of delay: which project first"
   },
   "concept": {
-    "hr": "tjedan čekanja košta; prvi ide projekt s najvećom vrijednošću tjedno ÷ trajanje",
-    "en": "every week a project waits loses value; order by value per week ÷ duration"
+    "hr": "Tjedan čekanja košta; prvi ide projekt s najvećom vrijednošću tjedno ÷ trajanje",
+    "en": "Every week a project waits loses value; order by value per week ÷ duration"
   },
   "summary": {
     "hr": "Poredaj tri do pet projekata u redu jednog tima i prati koliko vrijednosti izgube dok čekaju, prema redoslijedu po glasnoći, veličini ili omjeru.",
@@ -158,11 +158,13 @@
 }
 [data-sim="fin-cost-of-delay"] .cd-blabel {
   position: absolute;
-  padding-left: 0.35rem;
+  margin-left: 0.2rem;   /* clear of the band's edge; opaque, so the dashed line stops behind the words */
+  padding: 0 0.15rem;
   transform: translateY(50%);
+  background: var(--bg);
   font-size: var(--fs-sm);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.05;
   white-space: nowrap;
 }
 [data-sim="fin-cost-of-delay"] .cd-best { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -389,7 +391,7 @@
     var match = s.rules.filter(function (r) { return r.mine; })[0];
     var mine = h('div', { class: 'cd-rule' + (chg.indexOf('outcome') >= 0 ? ' sd-changed' : ''),
       dataset: { k: 'mine', mine: 'true', best: String(s.outcome === 'best') } },
-      h('span', { class: 'cd-rname' }, t('r_mine'), match ? h('span', { class: 'cd-rx' }, ' ' + t('sameAs', { r: t('r_' + match.id) })) : null),
+      h('span', { class: 'cd-rname' }, t('r_mine'), match ? h('span', { class: 'cd-rx' }, ' ' + t('sameAs', { r: t(match.id === 'ratio' ? 'r_ratioShort' : 'r_' + match.id) })) : null),
       h('span', { class: 'cd-num cd-rval', translate: 'no' }, money(s.total),
         h('span', { class: 'cd-rx' }, ' ' + extra({ best: s.outcome === 'best', extra: s.extra }))),
       bar(s.total));

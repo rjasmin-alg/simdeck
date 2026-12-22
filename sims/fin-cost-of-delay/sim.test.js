@@ -102,6 +102,33 @@ test('rule 1e: a rule row is "your order" only when the sequence is the same, no
   assert.deepEqual(rule(v, 'ratio').ids, ['sso', 'portal', 'invoice', 'dash', 'erp']);
 });
 
+test('rule 7: the explanation says the swap lowers the total by the formula, and the model agrees', () => {
+  // the worked example: portal (6000 a week, 8 weeks) then invoice (3000, 2 weeks)
+  const [a, b] = items(['portal', 6000, 8], ['invoice', 3000, 2]);
+  const formula = b.cd * a.d - a.cd * b.d;   // (B's value per week × A's weeks) − (A's value per week × B's weeks)
+  assert.equal(formula, 12000);
+  assert.equal(M.schedule([a, b]).total - M.schedule([b, a]).total, formula, 'the total falls by it');
+  const text = (lang) => strings[lang].explain.replace(/<[^>]+>/g, '');
+  assert.ok(text('en').includes("lowers the total by (B's value per week × A's weeks) − (A's value per week × B's weeks)"));
+  assert.ok(text('hr').includes('smanjuje zbroj za (vrijednost tjedno od B × tjedni od A) − (vrijednost tjedno od A × tjedni od B)'));
+});
+
+test('rule 1d: in every preset the saving named is the largest of all neighbour swaps, from the totals themselves', () => {
+  const want = { loud: 12000, big: 40000, quick: 8000, ratio: null, 'same-value': 24000, 'same-size': 16000 };
+  for (const x of logic.presets) {
+    const s = logic.compute(x.params);
+    const q = s.rows.map((r) => ({ id: r.id, cd: r.cd, d: r.d }));
+    const saves = q.slice(1).map((_, i) => {
+      const o = q.slice();
+      [o[i], o[i + 1]] = [o[i + 1], o[i]];
+      return s.total - M.schedule(o).total;
+    });
+    const top = Math.max(...saves);
+    assert.equal(s.swap ? s.swap.save : null, top > 0 ? top : null, x.id);
+    assert.equal(s.swap ? s.swap.save : null, want[x.id], x.id);
+  }
+});
+
 // review additions (a fresh reviewer's mutations that the tests above missed)
 
 test('rule 1c: the first tied pair in the ratio order, not the last and not by queue place; also when not best and at n=4', () => {

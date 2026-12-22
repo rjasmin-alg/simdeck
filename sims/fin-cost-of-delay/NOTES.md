@@ -28,7 +28,7 @@ numbers: `SPEC.md`.
   "add a project" would need dynamic params.
 - **"Best" means the least total**, not the ratio rule's exact sequence: with equal ratios either order is best, and
   the caption says so (`nTie`).
-- **The biggest single saving** (`nSwap`) names one neighbour swap and what it saves, so a student who is not at the
+- **The biggest saving from swapping two neighbours** (`nSwap`) names one neighbour swap and what it saves, so a student who is not at the
   best gets one concrete next move, not the answer.
 - **Loudness** is a 1–5 choice per project with words (quietly … very loudly) and who asks (the board, sales, …),
   deliberately unrelated to value.
@@ -47,6 +47,8 @@ numbers: `SPEC.md`.
   59–66: the ratio rule for the least weighted sum of completion times.
 - M. L. Pinedo, *Scheduling: Theory, Algorithms, and Systems*: WSPT optimal for 1 || Σ w_j C_j by adjacent pairwise
   interchange.
+- The same theorem with the interchange proof, open access: *Elements of Scheduling*, Theorem 4.1,
+  https://arxiv.org/pdf/2001.06005 (swapping i, j lowers the total by w_j p_i − w_i p_j).
 - D. G. Reinertsen, *The Principles of Product Development Flow* (2009): cost of delay; weighted shortest job first.
 - The optimum is also checked by brute force in the tests (every order, every preset at n = 3, 4, 5, and 300 random
   queues), so the page does not rest on the citation.

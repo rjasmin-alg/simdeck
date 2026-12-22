@@ -54,9 +54,9 @@ loudness not in its list takes the default; a `proj` that is not in play becomes
    - c. **"Best" is a total, not a sequence:** the queue is the best when its total equals the least total; with two
      projects of equal ratio either can go first. Whenever the projects in play have such a pair (best queue or not),
      the caption names the first one in the ratio order (`nTie`).
-   - d. **The biggest single saving** is the neighbour swap that saves the most; of equal savings the earlier one; a
+   - d. **The biggest saving from swapping two neighbours** is the neighbour swap that saves the most; of equal savings the earlier one; a
      swap that saves 0 is no saving; none is named when the queue is the best.
-   - e. **"Your order = <rule>"**: the "your order" row names a rule only when that rule gives the very same
+   - e. **"Your order = <rule>"**: the "your order" row names a rule (the ratio rule by a short name, `r_ratioShort`) only when that rule gives the very same
      sequence, not merely the same total; when several do, the first in the rule list.
    - f. **No rounding anywhere else:** euros per week and weeks are whole, so every amount is a whole number of euros.
 2. **The schedule:** the team works the queue in order with no gaps: a project starts when the one before is done
@@ -74,7 +74,7 @@ loudness not in its list takes the default; a `proj` that is not in play becomes
    rule: Smith 1956; Pinedo, *Scheduling*, the single-machine total weighted completion time problem *(check: theorem
    number)*). The tests check it against every order (brute force) for every preset at n = 3, 4, 5 and 300 random
    queues of 2–6 projects.
-7. **Swapping neighbours** a (first) and b changes the total by cd_b × d_a − cd_a × d_b and nothing else, so b
+7. **Swapping neighbours** a (first) and b lowers the total by cd_b × d_a − cd_a × d_b (negative: raises it) and nothing else, so b
    should go first exactly when cd_b ÷ d_b > cd_a ÷ d_a; that is the proof of rule 6 (adjacent interchange).
 8. **The queue and the order string:** the queue is `order` read left to right, keeping the projects in play. A new
    queue is written back as its letters followed by the letters not in play in their present order. A string is made
@@ -98,7 +98,7 @@ loudness not in its list takes the default; a `proj` that is not in play becomes
 The five rules on the base projects (presets 1–4): loud 329 000, longest 321 000, shortest 222 000, most valuable
 273 000, ratio 213 000 €. Preset 1 in detail (start → done, lost): erp 0 → 12, 48 000; dash 12 → 16, 32 000; portal
 16 → 24, 144 000; invoice 24 → 26, 78 000; sso 26 → 27, 27 000; waiting 218 000 + building 111 000 = 329 000 €. The
-biggest single saving there: invoice before portal, 3 000 × 8 − 6 000 × 2 = 12 000 €. Preset 4: invoice 0 → 2, 6 000;
+biggest saving from a neighbour swap there: invoice before portal, 3 000 × 8 − 6 000 × 2 = 12 000 €. Preset 4: invoice 0 → 2, 6 000;
 sso 2 → 3, 3 000; portal 3 → 11, 66 000; dash 11 → 15, 30 000; erp 15 → 27, 108 000. Preset 3's saving: portal before
 dash, 8 000 €. With three projects (portal, invoice, erp) in the loud order: 234 000 €, least 154 000 €.
 
@@ -108,7 +108,7 @@ same numbers as the tests.
 ## Captions
 
 Main sentence: `capBest` (the queue is the best: "no order of these projects loses less") or `capWorse` (the total,
-what the ratio order would lose and the difference). Notes, in this order: `nSwap` (the biggest single saving, rule
+what the ratio order would lose and the difference). Notes, in this order: `nSwap` (the biggest neighbour saving, rule
 1d) when the queue is not the best; `nTie` (two projects with the same ratio, rule 1c) when there is such a pair.
 
 ## Legend
