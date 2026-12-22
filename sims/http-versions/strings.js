@@ -65,14 +65,14 @@
         'njega nema ničeg drugog što bi zapelo.',
 
       explain: '<p><b>HTTP/1.1</b> na jednoj vezi šalje jedan zahtjev i čeka odgovor prije sljedećeg (preglednici ne šalju zahtjeve u nizu bez čekanja). Više objekata ' +
-        'odjednom dobiva samo s više veza, a svaka plaća svoje [[handshake]]: TCP i TLS, po jedno kružno vrijeme (RTT).</p>' +
+        'odjednom dobiva samo s više veza, a svaka plaća svoje [[handshake]]: TCP i TLS 1.3, po jedno kružno vrijeme (RTT).</p>' +
         '<p><b>HTTP/2</b> šalje sve zahtjeve odjednom na <b>jednoj</b> TCP vezi, svaki kao svoj tok: to je ' +
         '<i>multiplexing</i> (multipleksiranje). <b>HTTP/3</b> radi isto preko QUIC-a, koji ide preko UDP-a i uspostavlja ' +
         'vezu i TLS u jednom kružnom vremenu. Metode, statusni kodovi i [[request and response]] isti su u sve tri ' +
         'inačice; mijenja se samo kako putuju.</p>' +
         '<p>TCP predaje bajtove samo pravim redom. Kad se izgubi segment, sve iza njega na toj vezi čeka ponovni prijenos, ' +
         'pa u HTTP/2 jedan gubitak zaustavi <b>sve</b> tokove: <i>head-of-line blocking</i> (zastoj na čelu reda). ' +
-        'QUIC predaje svaki tok zasebno, pa kad se izgubi QUIC paket, čeka samo tok kojem je pripadao. „UDP je nepouzdan” vrijedi za ' +
+        'QUIC predaje svaki tok zasebno, pa kad se izgubi QUIC paket, čekaju samo tokovi čiji su podaci bili u njemu. „UDP je nepouzdan” vrijedi za ' +
         'UDP, ne za QUIC: pouzdanost QUIC gradi sam.</p>' +
         '<p>HTTP/2 nije uvijek brži: uz gubitak (primjer 3) pet od šest objekata stiže kasnije nego preko šest HTTP/1.1 ' +
         'veza.</p>' +
@@ -137,14 +137,14 @@
 
       explain: '<p><b>HTTP/1.1</b> sends one request on a connection and waits for the response before the next (browsers do not pipeline requests). It gets ' +
         'several objects at once only by opening more connections, and each pays for its own [[handshake]]: TCP and ' +
-        'TLS, one round-trip time (RTT) each.</p>' +
+        'TLS 1.3, one round-trip time (RTT) each.</p>' +
         '<p><b>HTTP/2</b> sends all requests at once on <b>one</b> TCP connection, each as its own stream: ' +
         '<i>multiplexing</i>. <b>HTTP/3</b> does the same over QUIC, which runs over UDP and sets up the connection and ' +
         'TLS in one round trip. The methods, the status codes and the [[request and response]] are the same in all ' +
         'three versions; only how they travel changes.</p>' +
         '<p>TCP hands bytes over only in order. When a segment is lost, everything behind it on that connection waits ' +
         'for the retransmission, so in HTTP/2 one loss stops <b>every</b> stream: <i>head-of-line blocking</i>. QUIC ' +
-        'delivers each stream on its own, so when a QUIC packet is lost only the stream it belonged to waits. "UDP is unreliable" is ' +
+        'delivers each stream on its own, so when a QUIC packet is lost, only the streams with data in it wait. "UDP is unreliable" is ' +
         'true of UDP, not of QUIC: QUIC builds its reliability itself.</p>' +
         '<p>HTTP/2 is not always faster: with a loss (preset 3) five of the six objects arrive later than over six ' +
         'HTTP/1.1 connections.</p>' +

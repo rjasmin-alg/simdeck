@@ -58,15 +58,18 @@ pattern, not a kit view yet), so the page draws the three waterfalls in HTML and
   reliability ("UDP je nepouzdan" is about UDP itself).
 - URM `13-transportni-sloj.md` "TCP: uspostava veze i trostruko rukovanje" (handshake before data).
 - URM `06-fizicki-sloj.md` (kružno (round-trip) vrijeme).
-- RFC 9113 §1, §5; RFC 9114 §1; RFC 9000 §2.2, §7; RFC 9001 §4; RFC 8446 §2; RFC 9293 §3.5: from memory, no network
-  in this session.
+- RFC 9113 §1, §5; RFC 9114 §1; RFC 9000 §2.2, §7; RFC 9001 §4; RFC 8446 §2; RFC 9293 §3.5: section numbers checked
+  against https://www.rfc-editor.org/rfc/ (rfc9113.txt, rfc9114.txt, rfc9000.txt, rfc9001.txt, rfc8446.txt, rfc9293.txt).
+- RFC 9000 §13: a lost packet with several streams "blocks all those streams from making progress"; the model puts one
+  object's data in a packet, the explanation says it for several.
 - Numbers: every preset computed with the model before the page was written, then pinned in `sim.test.js`.
 
 ## Unchecked *(check)*
 
 - "A browser opens about 6 connections per host" (the hint says "up to 6"): common browser practice, not a standard.
-- RFC 9113 §1's wording on TCP head-of-line blocking; all RFC section numbers above are from memory.
-- TLS 1.3 over TCP as exactly 1 RTT after the TCP handshake (no TCP Fast Open, no 0-RTT): the model's assumption.
+- Checked: "TCP head-of-line blocking is not addressed by this protocol" (https://www.rfc-editor.org/rfc/rfc9113.txt §1).
+- Checked: a full TLS 1.3 handshake takes 1 RTT after TCP's (https://www.rfc-editor.org/rfc/rfc8446.txt §2); no TCP Fast
+  Open and no 0-RTT is the model's assumption. TLS 1.2 takes two (rfc5246.txt §7.3), so the page names 1.3.
 - The Croatian terms "zastoj na čelu reda" (simdeck, not in the books) and "tok" for stream (URM ch14 does not name
   streams; "tok" is the usual Croatian).
 
