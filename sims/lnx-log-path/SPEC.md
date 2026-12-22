@@ -50,13 +50,13 @@ same as demosrv1's; the book does not show it.
    **Tie-break:** terms are read left to right and each term sets the severity set of the facilities it names, so the
    **last term that names a facility decides** for it (`*` names every facility): in
    `*.info;mail.none;authpriv.none;cron.none`, `authpriv.info` is decided by `authpriv.none` → no match; with the terms
-   reversed (`authpriv.none;*.info`) it would match (sysklogd selector semantics, rsyslog doc "sysklogd format"
-   *(check)*). The deciding term is reported (`event.term`) so the page can outline it.
+   reversed (`authpriv.none;*.info`) it would match (sysklogd selector semantics, rsyslog doc "sysklogd format",
+   NOTES.md). The deciding term is reported (`event.term`) so the page can outline it.
 4. **A severity matches itself and every more severe one** (numerically ≤): `*.info` takes `info` (6) … `emerg` (0),
    not `debug` (7); `*.debug` and `*.*` take everything; `*.emerg` only `emerg` (rsyslog doc "sysklogd format",
-   rsyslog.conf(5) *(check)*). Boundary: `info` matches `*.info` (6 ≤ 6); `debug` does not (7 > 6).
+   rsyslog.conf(5)). Boundary: `info` matches `*.info` (6 ≤ 6); `debug` does not (7 > 6).
 5. **Every rule is evaluated, in file order, and every matching rule fires**; a message can land in several places. No
-   first match (that needs a `stop` action, which the book config has none of) (rsyslog doc *(check)*).
+   first match (that needs a `stop` action, which the book config has none of) (rsyslog.conf(5), NOTES.md).
 6. **Numbers** (RFC 5424 §6.2.1): severity 0 emerg, 1 alert, 2 crit, 3 err, 4 warning, 5 notice, 6 info, 7 debug;
    facility kern 0, user 1, mail 2, daemon 3, cron 9, authpriv 10. `PRI = facility × 8 + severity`: `user.notice` =
    `<13>`, `authpriv.info` = `<86>`, `cron.info` = `<78>`, `user.emerg` = `<8>`, `user.debug` = `<15>`, `kern.info` =
@@ -69,7 +69,7 @@ same as demosrv1's; the book does not show it.
    rsyslogd lines at 18:09:20 (suspended ×2, cannot connect ×2, "no working…"); the model keeps one of each of the
    first two kinds. The book does not show when the message was sent (only the order of the commands), so the captions
    quote the client's journal and do not say this message caused the suspension. At 18:10:43 the server has the 18:08:39 and 18:09:03 lines and no third (UL "Zapisi koji
-   odlaze s računala", Primjer 2). What happened to the message in between depends on the queue and no output shows
+   odlaze s računala", Primjer 2). What happened to the message in between depends on the queue and the action's retries (`action.resumeRetryCount`) and no output shows
    it: the model records `remote` in `records` as `unknown`, never as lost or delivered.
 
 ## Senders
@@ -83,7 +83,7 @@ The sender follows the facility (a sender's facility is its own, so each facilit
 | mail | `logger -t proba -p mail.<sev> …` | `proba[57063]` | poruka iz 13. poglavlja | syslog | derived |
 | authpriv | sshd-session | `sshd-session[57230]` | Accepted publickey for student from 192.168.122.1 | syslog | UL cuts it after `for stu`; the rest derived |
 | cron | CROND | `CROND[55240]` | (root) CMD (run-parts /etc/cron.hourly) | syslog | UL cuts it after `run-parts /`; the rest derived |
-| daemon | systemd | `systemd[1]` | Started session-701.scope - Session 701 of User student. | journal | UL cuts it after `Session`; the rest derived from the session-689 line; facility *(check)* |
+| daemon | systemd | `systemd[1]` | Started session-701.scope - Session 701 of User student. | journal | UL cuts it after `Session`; the rest derived from the session-689 line; facility 3 seen in `journalctl _PID=1 -o json` |
 | kern | the kernel | `kernel` (no PID) | virtio_net virtio0 enp1s0: renamed from eth0 | kernel | UL "Zapisi o mrežnim sučeljima" (`journalctl -k`); its severity is the param *(check)* |
 
 `logger` can send any facility except `kern` (a user process's `kern` becomes `user`), so `kern` comes from the

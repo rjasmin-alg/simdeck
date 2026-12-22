@@ -66,10 +66,18 @@ The rule table is kit view K4 (`kit/ruletable.js`); the rest of the scene is dra
   `odakle-se-vidi-prekid.svg`.
 - RFC 5424 §6.2.1: facility and severity numbers, PRI = facility × 8 + severity. Linux numbers cron 9, authpriv 10.
 - Selector semantics, last term naming a facility decides; a severity takes itself and every more severe one: rsyslog
-  doc "sysklogd format" / rsyslog.conf(5), from memory *(check)*.
-- Every rule fires, no first match without `stop`: rsyslog doc, from memory *(check)*.
-- systemd logging with facility `daemon` and `_TRANSPORT=journal` *(check)*; the kernel entry `_TRANSPORT=kernel`,
-  `SYSLOG_FACILITY=0` *(check)*; a user process's `kern` becoming `user` *(check)*.
+  doc "sysklogd format" (https://docs.rsyslog.com/doc/configuration/sysklogd_format.html: "all messages of the specified
+  priority and higher"; selectors go left to right, each can overwrite the ones before).
+- Every rule fires, no first match without `stop`: rsyslog.conf(5) (https://man7.org/linux/man-pages/man5/rsyslog.conf.5.html:
+  "Unless processing is stopped with the stop statement, all rules are evaluated for every message").
+- `emerg` on the terminals: by default journald forwards it to wall too (journald.conf(5),
+  https://man7.org/linux/man-pages/man5/journald.conf.5.html: "By default, only forwarding to wall is enabled",
+  `MaxLevelWall=` defaults to `emerg`). The page says so at rule `*.emerg` and still counts the terminals once.
+- What happens to a message while the server is down: the queue and `action.resumeRetryCount` (default 0;
+  https://docs.rsyslog.com/doc/configuration/actions.html).
+- systemd logging with facility `daemon` and `_TRANSPORT=journal`, the kernel entry `_TRANSPORT=kernel`,
+  `SYSLOG_FACILITY=0`: seen with `journalctl -o json` on a Linux host, 2026-12-22. A user process's `kern` becomes `user`:
+  logger(1), https://man7.org/linux/man-pages/man1/logger.1.html.
 - The kernel line `virtio_net virtio0 enp1s0: renamed from eth0`: UL "Zapisi o mrežnim sučeljima" (`journalctl -k`).
 - Made up: the tail of the `sshd-session` line (`dent from 192.168.122.1`; the book cuts it after `for stu`), the client message's PID 9512 and the server-up text
   "treća poruka s klijenta".
