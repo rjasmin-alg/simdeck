@@ -73,7 +73,7 @@ coordinator to add with `"src": "simdeck"`:
 | en | hr |
 |---|---|
 | harmonic | harmonik |
-| fundamental | osnovni val (also 1. harmonik) |
+| fundamental | osnovni harmonik (also 1. harmonik; as in `fourier`) |
 | overtone | viši val |
 | square wave | pravokutni signal |
 | Fourier approximation | Fourierova aproksimacija |

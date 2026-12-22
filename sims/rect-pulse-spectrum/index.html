@@ -182,7 +182,10 @@
     var px = X(st.peak.x), py = Y(st.peak.y);
     svg.append(s('line', { class: 'rp-peak-guide', x1: px, x2: pad.l + cw, y1: py, y2: py }));
     svg.append(s('circle', { class: 'rp-peak', cx: px, cy: py, r: 0.45 * rem }));
-    svg.append(s('text', { class: 'rp-peak-label', x: X(Math.PI / 2), y: py - 0.5 * rem, 'text-anchor': 'middle' }, num(st.peak.y, 3)));
+    // The height stands over the level line; where the frame leaves no room (N = 1, and a phone's low plot) it goes
+    // below the line, past the jump at π, where neither curve runs.
+    var room = py - 1.2 * rem >= pad.t;
+    svg.append(s('text', { class: 'rp-peak-label', x: X(room ? Math.PI / 2 : 5 * Math.PI / 4), y: py + (room ? -0.5 : 1) * rem, 'text-anchor': 'middle' }, num(st.peak.y, 3)));
     box.replaceChildren(svg);
   }
 

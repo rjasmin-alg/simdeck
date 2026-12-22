@@ -16,7 +16,7 @@
       n: 'Najviši harmonik N',
       nHint: 'Samo neparni: 1, 3, 5 … 499. Strelice pomiču za jedan harmonik.',
       // presets
-      presetFundamental: 'Samo osnovni val (N = 1)',
+      presetFundamental: 'Samo osnovni harmonik (N = 1)',
       presetFundamentalHint: 'Jedan sinus, amplituda 4/π ≈ 1,27',
       presetThree: 'Osnovni i 3. harmonik',
       presetThreeHint: 'Treći harmonik izravnava vrh',
@@ -44,17 +44,17 @@
       ghostNote: '; crtkano: neparni harmonici koji još nisu u zbroju',
       axisK: 'harmonik k',
       // captions
-      captionOne: 'N = {n}: samo osnovni val, sinus amplitude 4/π ≈ 1,27. Pravokutni signal od njega preuzima periodu, ali ne i ravan vrh ni strme bridove.',
-      captionThree: 'N = {n}: osnovni val i 3. harmonik s trećinom njegove amplitude. Vrh se spljošti, a brid postaje strmiji; uz skok zbroj prebacuje za {o} % skoka.',
-      captionFew: 'N = {n}: zbroj neparnih harmonika 1, 3 … {k}. Najviši ima amplitudu 1/{k} osnovnog vala. Svaki novi harmonik izravnava vrh i strmi brid, ali uz skok ostaje prebačaj od {o} % skoka.',
+      captionOne: 'N = {n}: samo osnovni harmonik, sinus amplitude 4/π ≈ 1,27. Pravokutni signal od njega preuzima periodu, ali ne i ravan vrh ni strme bridove.',
+      captionThree: 'N = {n}: osnovni i 3. harmonik s trećinom amplitude osnovnog. Vrh se spljošti, a brid postaje strmiji; uz skok zbroj prebacuje za {o} % skoka.',
+      captionFew: 'N = {n}: zbroj neparnih harmonika 1, 3 … {k}. Najviši ima amplitudu 1/{k} osnovnog harmonika. Svaki novi harmonik izravnava vrh i strmi brid, ali uz skok ostaje prebačaj od {o} % skoka.',
       captionMany: 'N = {n}: {count}. Valovitost je sve uža, ali prebačaj uz skok ne nestaje: {o} % skoka, prema granici od oko 9 % (Gibbsov fenomen).',
       // attribution (CC BY 4.0)
       credit: 'Prema apletu s <a href="https://50ohm.de">50ohm.de</a>, © 50ohm.de-Autorenteam, AJW-Referat des DARC e.V., <a href="https://creativecommons.org/licenses/by/4.0/deed.hr">CC BY 4.0</a>; preveden i prilagođen za simdeck.',
       explain:
-        '<p>Čisti sinus sadrži samo svoj <b>osnovni val</b> (1. harmonik, f<sub>0</sub>). Signal koji odstupa od sinusnog oblika sadrži i cjelobrojne višekratnike N · f<sub>0</sub>, <b>više harmonike</b>.</p>' +
+        '<p>Čisti sinus sadrži samo svoj <b>osnovni harmonik</b> (1. harmonik, f<sub>0</sub>). Signal koji odstupa od sinusnog oblika sadrži i cjelobrojne višekratnike N · f<sub>0</sub>, <b>više harmonike</b>.</p>' +
         '<p>Simetrični pravokutni signal sadrži samo <b>neparne harmonike</b> (1, 3, 5 …), s amplitudom koja pada kao 1/k: 3. harmonik ima trećinu amplitude osnovnog, 5. petinu. Fourierov red mu je (4/π) · (sin x + sin 3x / 3 + sin 5x / 5 + …). Takav signal nastaje npr. kad prepobuđeno pojačalo odsiječe vrhove sinusa, pa u spektru odašiljača nastaju neparni harmonici.</p>' +
         '<p>Na mjestu skoka zbroj uvijek prolazi kroz sredinu (0). Neposredno uz skok on prebacuje i podbacuje: to je <b>Gibbsov fenomen</b>. S više harmonika prebačaj postaje uži, ali ne pada ispod oko 9 % skoka (ovdje skok iznosi 2, pa vrh doseže oko 1,18).</p>' +
-        '<p>Spektralni analizator prikazuje upravo donji dijagram: signal u frekvencijskom području, s amplitudom svakog harmonika.</p>'
+        '<p>Spektralni analizator prikazuje isto što i donji dijagram, signal u frekvencijskom području, ali razinu svakog harmonika obično u decibelima.</p>'
     },
     en: {
       stage: 'Fourier approximation of a square wave and its spectrum',
@@ -94,7 +94,7 @@
         '<p>A pure sine contains only its <b>fundamental</b> (the 1st harmonic, f<sub>0</sub>). A signal that departs from the sine shape also contains whole multiples N · f<sub>0</sub>, the <b>harmonics</b>.</p>' +
         '<p>A symmetric square wave contains only the <b>odd harmonics</b> (1, 3, 5 …), with an amplitude that falls as 1/k: the 3rd harmonic has a third of the fundamental\'s amplitude, the 5th a fifth. Its Fourier series is (4/π) · (sin x + sin 3x / 3 + sin 5x / 5 + …). Such a signal arises, for example, when an overdriven amplifier clips the peaks of a sine, and odd harmonics then appear in the transmitter\'s spectrum.</p>' +
         '<p>At the jump itself the sum always passes through the middle (0). Right next to the jump it overshoots and undershoots: the <b>Gibbs phenomenon</b>. With more harmonics the overshoot gets narrower, but it never falls below about 9 % of the jump (the jump here is 2, so the peak reaches about 1.18).</p>' +
-        '<p>A spectrum analyser shows exactly the lower plot: the signal in the frequency domain, with the amplitude of each harmonic.</p>'
+        '<p>A spectrum analyser shows what the lower plot shows, the signal in the frequency domain, but usually with the level of each harmonic in decibels.</p>'
     }
   };
 
