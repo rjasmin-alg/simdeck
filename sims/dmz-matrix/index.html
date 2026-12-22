@@ -101,7 +101,8 @@
 [data-sim="dmz-matrix"] .dm-fw span { padding: 0 0.3rem; background: var(--bg); border-radius: var(--radius-sm); }
 [data-sim="dmz-matrix"] .dm-link { position: relative; display: flex; align-items: center; }
 [data-sim="dmz-matrix"] .dm-link-v { grid-column: 1; justify-content: center; }
-[data-sim="dmz-matrix"] .dm-link-v::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 0.2rem solid var(--ink); }
+/* one line behind the firewall box from Internet to LAN: row 3 can be taller than the box */
+[data-sim="dmz-matrix"] .dm-scene::before { content: ''; grid-column: 1; grid-row: 2 / 5; justify-self: center; border-left: 0.2rem solid var(--ink); }
 [data-sim="dmz-matrix"] .dm-link-v span { position: relative; left: 3.2rem; color: var(--muted); white-space: nowrap; }
 [data-sim="dmz-matrix"] .dm-link-1 { grid-row: 2; }
 [data-sim="dmz-matrix"] .dm-link-3 { grid-row: 4; }
@@ -199,7 +200,7 @@
 [data-sim="dmz-matrix"] .sd-swatch[data-shape='dm-reply'] { border-style: dashed; }
 [data-sim="dmz-matrix"] .sd-swatch[data-shape='dm-reply']::after { content: '↩'; }
 [data-sim="dmz-matrix"] .sd-swatch[data-shape='dm-pass'] { border: 0; background: transparent; }
-[data-sim="dmz-matrix"] .sd-swatch[data-shape='dm-pass']::after { content: '━▶'; color: var(--ok); }
+[data-sim="dmz-matrix"] .sd-swatch[data-shape='dm-pass']::after { content: '━▶'; }
 [data-sim="dmz-matrix"] .sd-swatch[data-shape='dm-drop'] { border: 0; background: transparent; }
 [data-sim="dmz-matrix"] .sd-swatch[data-shape='dm-drop']::after { content: '━✕▌'; color: var(--danger); }
 [data-sim="dmz-matrix"] .sd-swatch[data-shape='dm-state'] { border: 0; background: transparent; }

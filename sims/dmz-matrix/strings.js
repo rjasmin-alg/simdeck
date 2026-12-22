@@ -61,7 +61,7 @@
       hint_stateless: 'Iste ćelije, ali vatrozid ne pamti veze: prolazi li odgovor?',
       'preset_web-compromised': 'Provaljen web poslužitelj',
       'hint_web-compromised': 'Napadač je na web poslužitelju u DMZ-u. Što od LAN-a doseže?',
-      'preset_any-any': '„Privremeno“ any',
+      'preset_any-any': '„Privremeno” any',
       'hint_any-any': 'Pravilo any iz interneta u LAN, ostavljeno nakon privremene potrebe, i udp/161 prema svim zonama.',
       'preset_rdp-forward': 'tcp/3389 za jedno računalo',
       'hint_rdp-forward': 'Internet → LAN tcp/3389 (udaljena radna površina), zamišljeno za jedno računalo u LAN-u.',
