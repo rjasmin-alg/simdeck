@@ -75,8 +75,9 @@ Earth radii) and with no distances shown.
 
 - Added: the height slider, the distances, the to-scale drawing, the plot, presets, the explanation (above).
 - Default height 300 km: the original has no height (its ring is at 0.8 R); F2 is the region the section's figure uses.
-- English: "skip distance" is the catalogue's and the title; the text says "hop distance" too, since in some English
-  books "skip distance" means the shortest hop at a given frequency (the dead zone's edge, another sim). The German
+- English: "skip distance" is the catalogue's and the title; the text calls the geometric length "hop distance" and
+  gives the strict meaning of "skip distance", the shortest distance at which a sky wave of a given frequency comes
+  back (NEETS module 10, https://tpub.com/neets/book10/40f.htm; the zone inside it is another sim). The German
   "Sprungdistanz" and the Croatian "skok-udaljenost" mean the geometric hop, as here.
 - The original's label "Kut zračenja α" is kept; its intro's "plići / strmiji" became the presets' flat / steep.
 

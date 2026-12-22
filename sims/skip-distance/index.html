@@ -186,9 +186,12 @@
       var a0 = [tx[0] + ar * Math.cos(aH), tx[1] + ar * Math.sin(aH)], a1 = [tx[0] + ar * Math.cos(aR), tx[1] + ar * Math.sin(aR)];
       svg.append(s('path', { class: 'sk-arc', d: 'M' + a0[0].toFixed(1) + ',' + a0[1].toFixed(1) + ' A' + ar + ',' + ar + ' 0 0 0 ' + a1[0].toFixed(1) + ',' + a1[1].toFixed(1) }));
     }
-    // α named just above the ray, clear of the ground
-    var am = aR - 0.3, la = [tx[0] + (ar + 1.2 * rem) * Math.cos(am), tx[1] + (ar + 1.2 * rem) * Math.sin(am)];
-    if (roomy) svg.append(s('text', { class: 'sk-label sk-halo', x: la[0], y: la[1] + 0.4 * rem, 'text-anchor': 'middle' }, 'α = ' + deg(st.angle)));
+    // α named just above the ray, clear of the ground; for a steep ray, whose turning point would cover it there,
+    // in the free space left of the ray
+    var steep = st.angle >= 45;
+    var am = aR - 0.3, la = steep ? [Math.min(tx[0], turn[0]) - 1.1 * rem, tx[1] - 3.2 * rem]
+      : [tx[0] + (ar + 1.2 * rem) * Math.cos(am), tx[1] + (ar + 1.2 * rem) * Math.sin(am) + 0.4 * rem];
+    if (roomy) svg.append(s('text', { class: 'sk-label sk-halo', x: la[0], y: la[1], 'text-anchor': steep ? 'end' : 'middle' }, 'α = ' + deg(st.angle)));
     svg.append(s('circle', { class: 'sk-turn', cx: turn[0], cy: turn[1], r: 0.45 * rem }));
     // the transmitter: a mast with a triangle at its foot; where the ray lands: a hollow ring
     var up = [Math.sin(-THC), -Math.cos(THC)];
