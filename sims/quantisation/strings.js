@@ -13,10 +13,10 @@
     hr: {
       stage: 'Sinus od 1 Hz: vremenski kontinuirani signal i izlaz A/D i D/A pretvarača',
       // controls
-      rate: 'Vremenska kvantizacija',
-      rateHint: 'Brzina uzorkovanja: koliko puta u sekundi A/D pretvarač mjeri signal.',
-      bits: 'Kvantizacija vrijednosti',
-      bitsHint: 'Broj bitova po uzorku: n bitova daje 2ⁿ razina.',
+      rate: 'Brzina uzorkovanja fs',
+      rateHint: 'Koliko puta u sekundi A/D pretvarač mjeri signal.',
+      bits: 'Broj bitova',
+      bitsHint: 'Kvantizacija: n bitova po uzorku daje 2ⁿ razina.',
       sps: ['{n} uzorak/s', '{n} uzorka/s', '{n} uzoraka/s'],
       bitCount: ['{n} bit', '{n} bita', '{n} bitova'],
       levelCount: ['{n} razina', '{n} razine', '{n} razina'],
@@ -44,7 +44,7 @@
       axisTime: 'vrijeme',
       // captions
       caption: '{rate}: jedan uzorak svakih {ts}. {bits}: {levels}, razmak {delta}, pa svaki uzorak odstupa najviše {err} od izvornog signala.',
-      captionLimit: '{rate}: oba uzorka u periodi padaju na prolaske kroz nulu, pa izlaz ne pokazuje sinus nego ravnu crtu tik iznad nule. Za sinus treba više od dva uzorka po periodi.',
+      captionLimit: '{rate}: oba uzorka u periodi padaju na prolaske kroz nulu, pa izlaz ne pokazuje sinus nego ravnu crtu na {q}, prvoj razini iznad nule. Za sinus treba više od dva uzorka po periodi.',
       // attribution (CC BY 4.0)
       credit: 'Prema apletu s <a href="https://50ohm.de">50ohm.de</a> (skripta: DL9MJ), © 50ohm.de-Autorenteam, AJW-Referat des DARC e.V., <a href="https://creativecommons.org/licenses/by/4.0/deed.hr">CC BY 4.0</a>; preveden i prilagođen za simdeck.',
       explain:
@@ -56,10 +56,10 @@
     },
     en: {
       stage: 'A 1 Hz sine: the continuous-time signal and the output of the A/D and D/A converters',
-      rate: 'Time quantisation',
-      rateHint: 'Sampling rate: how many times a second the A/D converter measures the signal.',
-      bits: 'Value quantisation',
-      bitsHint: 'Bits per sample: n bits give 2ⁿ levels.',
+      rate: 'Sampling rate fs',
+      rateHint: 'How many times a second the A/D converter measures the signal.',
+      bits: 'Bits per sample',
+      bitsHint: 'Quantisation: n bits per sample give 2ⁿ levels.',
       sps: ['{n} sample/s', '{n} samples/s'],
       bitCount: ['{n} bit', '{n} bits'],
       levelCount: ['{n} level', '{n} levels'],
@@ -83,7 +83,7 @@
       legendOutput: 'D/A converter output (steps)',
       axisTime: 'time',
       caption: '{rate}: one sample every {ts}. {bits}: {levels}, {delta} apart, so each sample is off the original signal by at most {err}.',
-      captionLimit: '{rate}: both samples in a period land on zero crossings, so the output shows no sine, only a flat line just above zero. A sine needs more than two samples per period.',
+      captionLimit: '{rate}: both samples in a period land on zero crossings, so the output shows no sine, only a flat line at {q}, the first level above zero. A sine needs more than two samples per period.',
       credit: 'After an applet from <a href="https://50ohm.de">50ohm.de</a> (script: DL9MJ), © 50ohm.de-Autorenteam, AJW-Referat des DARC e.V., <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; translated and adapted for simdeck.',
       explain:
         '<p>Digitising an analogue signal involves two properties: at which instants the signal is measured, and how precisely the measured values can be written down.</p>' +

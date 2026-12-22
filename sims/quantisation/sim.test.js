@@ -110,6 +110,15 @@ test('two samples per period both land on zero crossings: the output is flat, th
   assert.equal(at({ rate: 2 }).atLimit, false);
 });
 
+test('at two samples per period the flat line is at Δ/2, the first level above zero, and the caption gives that level', () => {
+  for (let bits = logic.BITS_MIN; bits <= logic.BITS_MAX; bits++) {
+    const st = at({ rate: 1, bits });
+    for (const s of st.samples) assert.equal(s.q, st.delta / 2, `${bits} bits`);
+  }
+  assert.equal(at({ rate: 1, bits: 1 }).samples[0].q, 0.5, 'one bit: +50 %, not just above zero');
+  for (const lang of ['hr', 'en']) assert.ok(strings[lang].captionLimit.includes('{q}'), lang);
+});
+
 test('params are clamped to the slider ranges and taken as whole numbers', () => {
   assert.equal(at({ rate: 0 }).fs, 2);
   assert.equal(at({ rate: 12 }).fs, 1024);

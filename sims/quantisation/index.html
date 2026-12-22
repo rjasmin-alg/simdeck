@@ -105,6 +105,8 @@
 
   // Numbers in the page's language: a decimal comma in Croatian.
   function num(x) { var s = String(x); return Simdeck.lang === 'hr' ? s.replace('.', ',') : s; }
+  // A count with its thousands grouped from five digits on: 65 536 in Croatian, 65,536 in English.
+  function count(n) { return n < 10000 ? String(n) : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? '\u00a0' : ','); }
   // A percentage of the amplitude (x is a fraction): three significant digits, trailing zeros dropped.
   function pct(x) { return t('pct', { v: num(parseFloat((x * 100).toPrecision(3))) }); }
   // A time in ms, up to three decimals (62,5 ms, 0,977 ms).
@@ -184,10 +186,10 @@
     caption: function (c) {
       var st = c.state;
       var b = function (x) { return h('b', null, x); };
-      if (st.atLimit) return t.parts('captionLimit', { rate: b(t.n('sps', st.fs)) });
+      if (st.atLimit) return t.parts('captionLimit', { rate: b(t.n('sps', st.fs)), q: b(pct(st.samples[0].q)) });
       return t.parts('caption', {
         rate: b(t.n('sps', st.fs)), ts: b(ms(st.ts)), bits: b(t.n('bitCount', st.bits)),
-        levels: b(t.n('levelCount', st.levels)), delta: b(pct(st.delta)), err: b(pct(st.errorBound))
+        levels: b(t.n('levelCount', st.levels, { n: count(st.levels) })), delta: b(pct(st.delta)), err: b(pct(st.errorBound))
       });
     }
   });

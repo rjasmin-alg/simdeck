@@ -32,7 +32,7 @@ here on. The first commit on the branch holds the original as-is, so `git log -p
 
 - **Class `explorer`** (playbook §10.4): two sliders, no sequence to step through. The demo is the six presets
   (keys 1–6): fine, coarse in time, coarse in value, both, one bit, two samples per period.
-- **Sliders as the original**: time quantisation 2^1 … 2^10 samples/s (param `rate` = the exponent), value
+- **Sliders as the original**: sampling rate 2^1 … 2^10 samples/s (param `rate` = the exponent), value
   quantisation 1 … 16 bits. A 1 Hz sine over 1 s, values in % of the amplitude, y axis ±120 %.
 - **Default 16 samples/s, 16 bits**, as the German refactor (the Croatian copy starts at 1024 samples/s, where the
   steps cannot be seen).
@@ -73,8 +73,8 @@ applet). For the coordinator to add with `"src": "simdeck"`:
 | sample | uzorak |
 | sampling rate | brzina uzorkovanja |
 | quantisation | kvantizacija |
-| time quantisation | vremenska kvantizacija |
-| value quantisation | kvantizacija vrijednosti |
+| sampling rate | brzina uzorkovanja |
+| bits per sample | broj bitova |
 | continuous-time / discrete-time | vremenski kontinuiran / vremenski diskretan |
 | continuous-value / discrete-value | vrijednosno kontinuiran / vrijednosno diskretan |
 | A/D converter, D/A converter | A/D pretvarač, D/A pretvarač |
