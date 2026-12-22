@@ -67,17 +67,18 @@ block grid** (`kit/blockgrid.js`, kit 0.6.0). Rules and expected numbers: `SPEC.
 - **build-rm numbers:** the base layer is 1 MB + 1 KB, so the image is 151 MB after the install and stays 151 MB after
   the `rm` layer; the task says "image total stays ≈ 150 MB". The build adds 150 MB (gcc 1 MB + cc1 99 MB + the
   package cache 50 MB) and the container from the finished image sees 101 MB.
-- **Two containers, lookup line:** in `two-containers` the line from one container's row down to the image passes the
-  other container's rows (the row labels and the caption say whose lookup it is). Side-by-side stacks would need the
-  image layers drawn twice, which would contradict rule 8, and K3 links cannot join two grids.
+- **Two containers, lookup line:** in `two-containers` the line goes round the other container's rows, at the right side
+  of the column (`.ov-detour`, a grid item; K3 links only run straight down). Until the 2026-12-22 audit it ran through
+  them, as if B searched A's upper layer. Side-by-side stacks would need the image layers drawn twice, which would
+  contradict rule 8.
 
 ## Sources
 
 - Linux kernel documentation "Overlay Filesystem" (`Documentation/filesystems/overlayfs.rst`): upper and lower,
-  "Directories", "Non-directories" (copy-up, `metacopy=on` off by default), "whiteouts and opaque directories": from
-  memory, not re-read online *(check)*.
-- OCI Image Format Specification, "Image Layer Filesystem Changeset": `.wh.<name>`, `.wh..wh..opq`: from memory
-  *(check)*.
+  "Directories", "Non-directories" (copy-up, `metacopy=on` off by default), "whiteouts and opaque directories": read
+  at https://docs.kernel.org/filesystems/overlayfs.html and run on Linux 6.8 (2026-12-22).
+- OCI Image Format Specification, "Image Layer Filesystem Changeset": `.wh.<name>`:
+  https://github.com/opencontainers/image-spec/blob/main/layer.md; `.wh..wh..opq` from memory *(check)*.
 - Container storage documentation on the overlay driver (image layers as shared lowers, one upper per container): from
   memory *(check)*.
 - NLA `meta/toc.md` T11–T13 (kontejner, slike, slojevi, `Containerfile`); UL ch02 „slika sustava" (the glossary's

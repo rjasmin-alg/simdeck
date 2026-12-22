@@ -103,6 +103,30 @@
   height: 1.1rem;
   background: linear-gradient(135deg, var(--ink) 50%, transparent 50%);
 }
+/* the lookup line past the other container's row (two-containers, 2.6rem cells): out of the cell's right side, down
+   beside the column, back into the side of the next cell */
+[data-sim="lnx-overlayfs-layers"] .ov-detour {
+  position: relative;
+  z-index: 4;
+  justify-self: end;
+  width: 1rem;
+  margin: 1.3rem -1rem 1.3rem 0;
+  border: 0.15rem solid var(--ink);
+  border-left: none;
+  pointer-events: none;
+}
+[data-sim="lnx-overlayfs-layers"] .ov[data-rows="6"] .sd-bg-aside { padding-left: 1.5rem; }
+[data-sim="lnx-overlayfs-layers"] .ov-detour-now { border-width: 0.25rem; }
+[data-sim="lnx-overlayfs-layers"] .ov-detour::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: translateY(calc(50% + 0.07rem));
+  border: 0.4rem solid transparent;
+  border-left: none;
+  border-right: 0.55rem solid var(--ink);
+}
 /* a name that vanished from the view in this step */
 [data-sim="lnx-overlayfs-layers"] .ov-gone { text-decoration: line-through; }
 [data-sim="lnx-overlayfs-layers"] .ov-sub { display: inline-flex; gap: 0.5rem; align-items: center; }
@@ -348,14 +372,18 @@
     last.layers.slice().reverse().forEach(function (l) { rows.push(layerRow(s, p, l.id, cols)); });
 
     // the lookup of this step: down one column from what the container sees to the layer that answered
-    var links = [];
+    var links = [], detours = [];
     var lsMiss = s.cmd && s.cmd.op === 'ls' && s.result && s.result.what === 'missing';
     if (s.lookup && s.cmd && (LINK_OPS.indexOf(s.cmd.op) >= 0 || lsMiss)) {
       var col = cols.indexOf(s.cmd.path);
       var path = ['merged:' + s.cmd.c].concat(s.lookup.visited);
       var miss = s.result && s.result.what === 'missing';
+      var at = function (id) { return rows.findIndex(function (r) { return r.id === id; }); };
       for (var k = 1; k < path.length; k++) {
         var end = k === path.length - 1;
+        // the other container's rows are not part of this lookup: go round them, at the side of the column
+        var a = at(path[k - 1]), b = at(path[k]);
+        if (b - a > 1) { detours.push({ from: a, to: b, col: col, now: end }); continue; }
         links.push({ from: { row: path[k - 1], cell: col }, to: { row: path[k], cell: col }, now: end, broken: end && miss });
       }
     }
@@ -382,6 +410,13 @@
       cellHeight: rows.length > 5 ? '2.6rem' : rows.length > 4 ? '2.8rem' : '3.3rem', cellWidth: 'minmax(0, 12rem)', cellWidthPhone: 'minmax(5.5rem, max-content)',
       rows: rows, links: links
     });
+    if (detours.length) {
+      var el = grid.querySelector('.sd-bg-grid'), labs = el.querySelectorAll('.sd-bg-label');
+      detours.forEach(function (d) {   // a grid item from the middle of one row to the middle of the other
+        el.append(h('div', { class: 'ov-detour' + (d.now ? ' ov-detour-now' : ''), 'aria-hidden': 'true',
+          style: { gridColumn: String(2 + d.col), gridRow: labs[d.from].style.gridRow.split(' ')[0] + ' / ' + (parseInt(labs[d.to].style.gridRow, 10) + 1) } }));
+      });
+    }
     var prompt = s.cmd ? (s.cmd.c !== L.BUILD ? s.cmd.c : null) : (s.containers[0] ? s.containers[0].id : null);
     var cmd = h('div', { class: 'ov-cmd' },
       prompt ? h('span', { class: 'ov-prompt', translate: 'no' }, prompt + ' $') : null,
