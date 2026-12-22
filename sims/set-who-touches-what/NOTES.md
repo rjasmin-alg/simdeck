@@ -31,18 +31,18 @@ native explorer: twelve problems, twelve choices each, the state a pure function
   `set-crew` yet). It has electric, grip, camera, sound, props and production, but not art, costume, make-up or
   locations, which this page needs. Rather than change the copy, `departments.js` adds four heads with the crew's
   shape (`via: 'ad1'`) and the "who owns what" table. See "Shared requests".
-- **Twelve problems, every department at least once.** The task's five (flag shadow, cup, cable, wet costume, lamp by
-  a curtain) plus one per remaining department and a second grip one (the dolly track). The harms cover the four kinds
+- **Twelve problems, every department at least once.** The task's five (flag shadow, cup, cable, wet costume, lamp; since the
+  audit the cable lies in nobody's way and the lamp is off, because as dangers they were stops, not ownership questions) plus one per remaining department and a second grip one (the dolly track). The harms cover the four kinds
   the task names (the stand without its bag, the continuity error, the burn, the camera setting changed) and damage to
   property (the coat, the parquet, the gate).
 - **The camera's cards** are named in the explanation (who owns them) but have no problem of their own: the obvious
   one (someone takes out a card) is `set-card-handoff`'s concept. The monitor problem carries the "camera setting
   changed" harm instead.
-- **Fixes are named, never taught.** "An electrician runs it along the wall and covers the crossing", "Electric
-  switches it off, lets it cool and moves it", "Production sends the driver": what the department does, in one clause,
+- **Fixes are named, never taught.** "An electrician runs it along the other side of the room", "Electric
+  moves it, wearing gloves", "Production sends the driver": what the department does, in one clause,
   with no method (task: specialist work from outside).
-- **The 'dangerous right now' exception** (a curtain catching fire, a stand falling: call stop, don't wait for the
-  owner) is one paragraph of the explanation, pointing at set-stop-for-safety's concept, not a branch of the model.
+- **The 'dangerous right now' exception** (a curtain smoking, a stand without a sandbag, a cable in the exit: call stop, don't wait
+  for the owner; the threshold of set-stop-for-safety, since the audit of 2026-12-22) is one paragraph of the explanation, pointing at set-stop-for-safety's concept, not a branch of the model.
 - **Croatian without the learner's gender.** The second person stays in the present tense ("Pomakneš stativ…"),
   and "on your own" is "na svoju ruku", not "sam/sama". In Croatian the owning department is labelled "Odjel", not
   "Vlasnik", because the armchair problem has a house owner (vlasnik) too.
@@ -57,13 +57,13 @@ who trains crews:
 - Department names: *Rasvjeta* (electric), *Grip*, *Kamera*, *Ton*, *Scenografija* (art), *Rekvizita* (props),
   *Kostim*, *Maska* (make-up), *Lokacije*, *Produkcija* *(check: whether crews say "maska" or "šminka", "odjel
   rasvjete" or "elektrika")*.
-- Heads: *DoP* (as in set-chain-of-command), *snimatelj zvuka*, *scenograf* (for the art director), *rekviziter*
-  (props master, as in set-chain-of-command), *kostimograf* (for the costume supervisor), *šef maske*, *location
+- Heads: *DoP* (as in set-chain-of-command), *snimatelj zvuka*, *scenograf* (production designer), *rekviziter*
+  (props master, as in set-chain-of-command), *kostimograf* (costume designer), *šef maske*, *location
   manager* (or "voditelj lokacija"), *direktor filma* (for the production manager; the catalogue's gloss) *(check
   each)*.
 - Equipment: *flag* (catalogue: flag *(check)*), *stativ*, *vreća s pijeskom* (as in set-stop-for-safety; catalogue:
   stand or stativ, sandbag or vreća *(check)*), *dolly tračnice* *(check)*, *odašiljač bežičnog mikrofona*
-  *(check: crews may say "bodypack" or "odašiljač")*, *prijelazni most za kabele* for a cable ramp *(check)*,
+  *(check: crews may say "bodypack" or "odašiljač")*,
   *Pripravnik* for the AD trainee (as in set-chain-of-command).
 - *prvi asistent režije* as the once-only gloss of 1st AD (as in the sibling pages) *(check)*.
 - "Ti si" with role nouns in the masculine (*Pripravnik*, *Električar*, *Pomoćni rekviziter*), as the sibling pages

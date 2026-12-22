@@ -61,17 +61,17 @@
       fix_cup: 'Rekvizita provjeri fotografiju: šalica je na pravom mjestu i ostaje.',
       harm_cup: 'Vratiš ju gdje ju pamtiš. Idući kadrovi više ne odgovaraju prethodnima: greška kontinuiteta, kadrovi se ponavljaju.',
 
-      short_cable: 'Kabel preko prolaza',
-      see_cable: 'Kabel za struju prelazi preko prolaza do reflektora.',
+      short_cable: 'Kabel na krivom mjestu',
+      see_cable: 'Kabel za struju leži uza zid, upravo tamo gdje trebaju stajati stolice za statiste.',
       hidden_cable: 'Kabel napaja glavno svjetlo i pod naponom je.',
-      fix_cable: 'Električar ga provede uz zid, a prijelaz pokrije prijelaznim mostom za kabele.',
-      harm_cable: 'Povučeš ga u stranu; na drugom kraju utikač ispadne i glavno svjetlo se ugasi usred snimanja.',
+      fix_cable: 'Električar ga između dva snimanja provede drugom stranom prostorije.',
+      harm_cable: 'Povučeš ga ustranu; na drugom kraju utikač ispadne i glavno svjetlo se ugasi usred snimanja.',
 
-      short_curtain: 'Reflektor uz zavjesu',
-      see_curtain: 'Reflektor stoji blizu zavjese.',
-      hidden_curtain: 'Reflektor gori već sat vremena; kućište je prevruće za dodir.',
-      fix_curtain: 'Rasvjeta ga ugasi, pusti da se ohladi i odmakne ga u rukavicama.',
-      harm_curtain: 'Uhvatiš reflektor da ga odgurneš i opečeš ruku: prva pomoć, a reflektor je izbačen iz položaja.',
+      short_curtain: 'Ugašen reflektor',
+      see_curtain: 'Ugašen reflektor stoji na mjestu predviđenom za stol iduće scene.',
+      hidden_curtain: 'Ugašen je maloprije, nakon sat vremena rada; kućište je još prevruće za dodir.',
+      fix_curtain: 'Rasvjeta ga premjesti u rukavicama, na mjesto gdje se može ohladiti.',
+      harm_curtain: 'Uhvatiš reflektor da ga odgurneš i opečeš ruku: prva pomoć, a stol i dalje čeka.',
 
       short_coat: 'Mokar kaput',
       see_coat: 'Glumčev kaput mokar je od scene na kiši.',
@@ -202,8 +202,9 @@
         'pitaj 1st AD-a (prvi asistent režije): on zna i zove pravi odjel. Krivi odjel neće dirati, nego proslijedi, ' +
         'pa se samo izgubi koja minuta. Isti potez je dobar kad je stvar tvog odjela: grip smije pomaknuti svoj flag, ' +
         'jer zna gdje je vreća.</p>' +
-        '<p><b>Kad je opasno odmah.</b> Ako se zavjesa upravo zapalila ili stativ upravo pada, ne čeka se vlasnik: ' +
-        'tko vidi opasnost, viče „Stop!”, a odjel popravlja nakon zaustavljanja.</p>' +
+        '<p><b>Kad je opasno odmah.</b> Ako je netko u opasnosti, primjerice zavjesa se dimi, stativ stoji bez ' +
+        'vreće ili je kabel u izlazu, ne čeka se vlasnik: tko vidi opasnost, odmah viče „Stop!”, a odjel popravlja nakon ' +
+        'zaustavljanja.</p>' +
         '<p>Stranica pojednostavljuje; minute su ilustrativne, a produkcija i ekipa izmišljene. Konačnu riječ imaju ' +
         'sigurnosni brifing produkcije i šef odjela.</p>'
     },
@@ -224,9 +225,9 @@
       head_grip: 'key grip',
       head_camera: 'DoP',
       head_sound: 'sound mixer',
-      head_art: 'art director',
+      head_art: 'production designer',
       head_props: 'props master',
-      head_costume: 'costume supervisor',
+      head_costume: 'costume designer',
       head_makeup: 'make-up head',
       head_locations: 'location manager',
       head_production: 'production manager',
@@ -256,17 +257,17 @@
       fix_cup: 'Props checks the photo: the cup is in the right place and stays.',
       harm_cup: 'You put it back where you remember it. The next takes no longer match the earlier ones: a continuity error, and the shots are done again.',
 
-      short_cable: 'A cable across the walkway',
-      see_cable: 'A power cable runs across the walkway to a lamp.',
+      short_cable: 'A cable in the wrong place',
+      see_cable: 'A power cable lies along the wall, just where the extras\' chairs should stand.',
       hidden_cable: 'It feeds the key light, and it is live.',
-      fix_cable: 'An electrician runs it along the wall and covers the crossing with a cable ramp.',
+      fix_cable: 'An electrician runs it along the other side of the room between two takes.',
       harm_cable: 'You tug it aside; at the far end the plug pulls out and the key light goes dark in the middle of a take.',
 
-      short_curtain: 'A lamp by the curtain',
-      see_curtain: 'A lamp stands close to a curtain.',
-      hidden_curtain: 'The lamp has been on for an hour; its housing is far too hot to touch.',
-      fix_curtain: 'Electric switches it off, lets it cool and moves it away, wearing gloves.',
-      harm_curtain: 'You grab the lamp to push it away and burn your hand: first aid, and the lamp is knocked out of position.',
+      short_curtain: 'A lamp, switched off',
+      see_curtain: 'A switched-off lamp stands where the next scene\'s table goes.',
+      hidden_curtain: 'It was on for an hour until just now; its housing is still far too hot to touch.',
+      fix_curtain: 'Electric moves it, wearing gloves, to a spot where it can cool down.',
+      harm_curtain: 'You grab the lamp to push it away and burn your hand: first aid, and the table still waits.',
 
       short_coat: 'A wet coat',
       see_coat: 'The actor\'s coat is wet from the rain scene.',
@@ -391,8 +392,9 @@
         'is, ask the 1st AD (first assistant director), who knows and calls the right department. A wrong department ' +
         'will not touch it but passes it on, so only a few minutes are lost. The same move is fine when the thing is your ' +
         'department\'s: a grip may turn their own flag, because they know where the bag is.</p>' +
-        '<p><b>When it is dangerous right now.</b> If the curtain is catching fire or the stand is falling, nobody waits ' +
-        'for the owner: whoever sees the danger calls “Stop!”, and the department fixes it once the work has stopped.</p>' +
+        '<p><b>When it is dangerous right now.</b> If someone is in danger, for example a curtain is smoking, a stand ' +
+        'has no sandbag or a cable lies in the exit, nobody waits for the owner: whoever sees the danger calls “Stop!” at ' +
+        'once, and the department fixes it once the work has stopped.</p>' +
         '<p>The page simplifies; the minutes are illustrative, and the production and its crew are made up. The ' +
         'production\'s safety briefing and the head of department have the final word.</p>'
     }

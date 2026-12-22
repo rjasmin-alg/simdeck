@@ -52,8 +52,8 @@ strategies (all to the owner, all to the 1st AD, all yourself) for the same pers
 ## Rules
 
 1. **Departments and heads** (in this order everywhere): electric (gaffer, `gaf`), grip (key grip, `kg`), camera
-   (DoP, `dop`), sound (sound mixer, `snd`), art (art director, `artd`), props (props master, `pmast`), costume
-   (costume supervisor, `cos`), make-up (make-up head, `mu`), locations (location manager, `loc`), production
+   (DoP, `dop`), sound (sound mixer, `snd`), art (production designer, `artd`), props (props master, `pmast`), costume
+   (costume designer, `cos`), make-up (make-up head, `mu`), locations (location manager, `loc`), production
    (production manager, `prod`). The six crew heads come from `crew.headOf`; the four added heads are not in the
    crew model (shared request in NOTES.md). The 1st AD's department (`ad`) owns no thing.
 2. **Who owns what** (the catalogue's list): electric: lamp, power, cable; grip: stand, flag, track, rigging,
@@ -67,8 +67,8 @@ strategies (all to the owner, all to the 1st AD, all yourself) for the same pers
    |---|---|---|---|---|---|
    | 1 | flag: a flag's shadow on the actor | flag → grip | 2 | injury (the stand, moved off its sandbag, tips onto the stand-in) | 20 |
    | 2 | cup: the cup has moved | prop → props | 2 | continuity (put back from memory; the next takes do not match) | 30 |
-   | 3 | cable: a cable across the walkway | cable → electric | 3 | spoiled (tugged aside, the plug pulls out, the key light goes dark mid-take) | 10 |
-   | 4 | curtain: a lamp by the curtain | lamp → electric | 2 | injury (a burn from the hot housing) | 20 |
+   | 3 | cable: a cable along the wall where chairs should go (in nobody's way: a cable across a walkway or an exit is a stop, set-stop-for-safety) | cable → electric | 3 | spoiled (tugged aside, the plug pulls out, the key light goes dark mid-take) | 10 |
+   | 4 | curtain: a switched-off lamp, still hot, where a table should go (the id is from an earlier wording; a lamp close to a curtain is a stop) | lamp → electric | 2 | injury (a burn from the hot housing) | 20 |
    | 5 | coat: a wet coat | clothing → costume | 5 | damage (hung by a hot lamp, it scorches) | 45 |
    | 6 | monitor: the picture looks dark | camera → camera | 2 | spoiled (a camera setting changed; every take after it wrong, seen at the end of the day) | 40 |
    | 7 | pack: a transmitter shows | transmitter → sound | 3 | spoiled (pushed lower, the cable rubs; no usable sound) | 15 |
@@ -145,7 +145,7 @@ open (dashed).
 
 Departments: Rasvjeta / Electric, Grip, Kamera / Camera, Ton / Sound, Scenografija / Art, Rekvizita / Props, Kostim /
 Costume, Maska / Make-up, Lokacije / Locations, Produkcija / Production. Heads: gaffer, key grip, DoP, snimatelj
-zvuka / sound mixer, scenograf / art director, rekviziter / props master, kostimograf / costume supervisor, šef maske /
+zvuka / sound mixer, scenograf / production designer, rekviziter / props master, kostimograf / costume designer, šef maske /
 make-up head, location manager, direktor filma / production manager. 1st AD (prvi asistent režije, once, in the
 explanation). Croatian forms *(check)*: NOTES.md "For the owner".
 
@@ -157,7 +157,8 @@ explanation). Croatian forms *(check)*: NOTES.md "For the owner".
   minutes are lost.
 - "Never touch anything on set": the same move is right when the thing is your department's (preset grip).
 - "Not my department, so not my business": you still say something, to the owner or the 1st AD; and when it is
-  dangerous right now, you call stop (set-stop-for-safety), which the explanation says once.
+  dangerous right now, you call stop (set-stop-for-safety), which the explanation says once, with that page's threshold:
+  a smoking curtain, a stand without a sandbag, a cable in the exit, not only an accident already happening.
 
 ## Out of scope
 
