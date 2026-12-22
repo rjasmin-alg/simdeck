@@ -201,7 +201,7 @@
   function add(a, v, s) { return [a[0] + v[0] * s, a[1] + v[1] * s]; }
   function cm(n) { return t('cmFmt', { n: n }); }
   function lenText(d) {
-    if (d.exact) return t('lenCm', { cm: d.cm });
+    if (d.exact) return '= ' + t('lenCm', { cm: d.cm });
     return d.mm ? t('lenAbout', { cm: d.cm, mm: d.mm }) : t('lenAboutCm', { cm: d.cm });
   }
   /** The pencil after k twelfths of a turn (anticlockwise from the right). */
@@ -355,7 +355,9 @@
     var e = norm([P0[0] - S[0], P0[1] - S[1]]);
     // the radius named beside it (at the start above it: the ruler is below)
     var side = s.sweep === 0 ? [-e[1], e[0]] : [e[1], -e[0]];
-    pp.lab(add(add(S, e, r / 2), side, 0.7), 'r = ' + cm(r), 0, 0, { len: '' });
+    // on a phone the paper is small: at the start the name goes below the ruler, clear of the compass
+    var low = s.sweep === 0 && window.matchMedia('(max-width: 900px), (max-aspect-ratio: 1/1)').matches;
+    pp.lab(add(add(S, e, r / 2), side, low ? -2 : 0.7), 'r = ' + cm(r), 0, 0, { len: '' });
     pp.compass(S, P0);
     pp.dot(S);
     pp.lab(S, 'S', -1.1, s.sweep === 0 ? -0.9 : 0.9);
@@ -370,7 +372,8 @@
     pp.circle(S, r, 'gc-disc');
     pp.circle(S, r, 'gc-circle');
     pp.lab(add(S, norm([-1, 1]), r + 0.8), 'k', 0, 0, { c: '1', big: '' });
-    if (r >= 2) pp.lab([S[0], S[1] - r * 0.6], t('wDisc'), 0, 0, { word: '' });
+    var down = !s.hide && s.where !== 'on' && Math.abs(T[0] - S[0]) > Math.abs(T[1] - S[1]) && T[1] > S[1]; // the radius goes down there
+    if (r >= 2) pp.lab([S[0] - (down ? r * 0.45 : 0), S[1] - r * 0.6], t('wDisc'), 0, 0, { word: '' });
     if (s.hide || s.centre) {
       // the radius to the right: r, without giving the answer away
       var K0 = [S[0] + r, S[1]];
@@ -382,7 +385,14 @@
       pp.line(S, T, 'gc-st');
       if (s.where !== 'on') pp.line(K, T, 'gc-miss');
       pp.compass(S, K);
-      pp.lab(add(add(S, e, Math.min(r, Math.sqrt(s.d2)) / 2), nrm, -0.8), 'r', 0, 0, { len: '' });
+      if (s.where === 'on') pp.lab(add(add(S, e, r / 2), nrm, -0.8), 'r', 0, 0, { len: '' });
+      else {
+        // ST is not the radius: the radius is drawn on its own, straight across or up and down, whichever is farthest
+        // from the line ST, and r stands beside it (the whole circle is on the paper, so its end is too)
+        var side = Math.abs(e[0]) > Math.abs(e[1]), rd = side ? [0, down ? -1 : 1] : [e[0] > 0 ? -1 : 1, 0];
+        pp.line(S, add(S, rd, r), 'gc-radius');
+        pp.lab(add(S, rd, r / 2), 'r', side ? 0.8 : 0, side ? 0 : -0.9, { len: '' });
+      }
       if (s.where === 'out' && s.miss < 10) pp.lab(add(T, e, 1.5), t('mmFmt', { n: s.miss }), 0, 0, { bad: '' }); // past T, off the names
     }
     // S and T named beside the way from S to T (on its right), so the names stay off the radius and the miss
@@ -463,6 +473,7 @@
   }
 
   // ── captions (SPEC, Legend and captions) ──
+  var CLOSE = 2; // mm: a miss this small is hard to see by eye
   function caption(c) {
     var s = c.state, A = audience;
     var out = [];
@@ -485,14 +496,14 @@
       if (A === 'child') { put(t(s.where === 'in' ? 'cInC' : s.where === 'on' ? 'cOnC' : 'cOutC')); return out; }
       if (s.right === false) {
         if (s.ask === 'circle' && s.where === 'in') putHl(t('cMistIn'));
-        else if (s.ask === 'circle' && s.where === 'out') putHl(t('cMistNear'));
-        else if (s.ask === 'circle' && s.where === 'on') putHl(t('cMistSlant', { r: r }));
+        else if (s.ask === 'circle' && s.where === 'out') { if (s.miss <= CLOSE) putHl(t('cMistNear')); }
+        else if (s.ask === 'circle' && s.where === 'on') { if (s.s[0] !== s.t[0] && s.s[1] !== s.t[1]) putHl(t('cMistSlant', { r: r })); }
         else if (s.ask === 'disc' && s.where === 'on') putHl(t('cMistEdge'));
         else if (s.ask === 'disc' && s.where === 'in') putHl(t('cMistDiscIn'));
         else if (s.ask === 'disc' && s.where === 'out') putHl(t('cMistDiscOut'));
       }
       put(t(s.centre ? 'cCentre' : s.where === 'in' ? 'cIn' : s.where === 'on' ? 'cOn' : 'cOut'));
-      if (s.where === 'out' && s.miss < 10) put(t('cMiss', { mm: t('mmFmt', { n: s.miss }) }));
+      if (s.where === 'out' && s.miss <= CLOSE) put(t('cMiss', { mm: t('mmFmt', { n: s.miss }) }));
       if (A === 'adult') put(t('whyPoint'));
       return out;
     }

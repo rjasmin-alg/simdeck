@@ -13,7 +13,7 @@ numbers: `SPEC.md`. Builds on the squared-paper model of `geo-lines` (catalogue 
 - **Exact answers.** Corners are whole, the radius is a whole number of cm, so "is T on the circle?" compares
   |ST|² with r², two whole numbers: never a pixel tolerance. The near-miss preset (T(17, 7), r 5) is truly 1 mm
   outside (√26 = 5.099 cm).
-- **One square is 1 cm** (the ruler's ticks, as in geo-lines). Lengths that are not whole are written "oko 5 cm 1 mm":
+- **One square is 1 cm** (the ruler's ticks, as in geo-lines). Lengths that are not whole are written "≈ 5 cm 1 mm":
   grade 3 knows mm (D.3.1), decimals come later.
 - **The compass is opened on the ruler** (mode `circle`, step 0): the ruler lies under the radius with 0 at S and r
   at the pencil, the way the school sets a radius. The radius is therefore a whole number of cm (1–6; 6 just fits

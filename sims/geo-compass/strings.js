@@ -74,8 +74,8 @@
 
       // lengths
       lenCm: '{cm} cm',
-      lenAbout: 'oko {cm} cm {mm} mm',
-      lenAboutCm: 'oko {cm} cm',
+      lenAbout: '≈ {cm} cm {mm} mm',
+      lenAboutCm: '≈ {cm} cm',
       mmFmt: '{n} mm',
 
       // mode circle: top
@@ -96,9 +96,9 @@
       ptCentre: 'T je u središtu S.',
       ptOn: 'T je na kružnici.',
       ptOut: 'T je izvan kružnice.',
-      cmpLess: '|ST| = {d}, kraće od r = {r}',
-      cmpEq: '|ST| = {d} = r',
-      cmpMore: '|ST| = {d}, dulje od r = {r}',
+      cmpLess: '|ST| {d}, kraće od r = {r}',
+      cmpEq: '|ST| {d} = r',
+      cmpMore: '|ST| {d}, dulje od r = {r}',
       toCircle: 'Kružnici k:',
       toDisc: 'Krugu:',
       yes: 'pripada',
@@ -233,8 +233,8 @@
       wGiven: 'given',
 
       lenCm: '{cm} cm',
-      lenAbout: 'about {cm} cm {mm} mm',
-      lenAboutCm: 'about {cm} cm',
+      lenAbout: '≈ {cm} cm {mm} mm',
+      lenAboutCm: '≈ {cm} cm',
       mmFmt: '{n} mm',
 
       cirSay0: 'The compass is open to {r}. Turn it around S!',
@@ -253,9 +253,9 @@
       ptCentre: 'T is at the centre S.',
       ptOn: 'T is on the circle.',
       ptOut: 'T is outside the circle.',
-      cmpLess: '|ST| = {d}, shorter than r = {r}',
-      cmpEq: '|ST| = {d} = r',
-      cmpMore: '|ST| = {d}, longer than r = {r}',
+      cmpLess: '|ST| {d}, shorter than r = {r}',
+      cmpEq: '|ST| {d} = r',
+      cmpMore: '|ST| {d}, longer than r = {r}',
       toCircle: 'To the circle k:',
       toDisc: 'To the disc:',
       yes: 'belongs',

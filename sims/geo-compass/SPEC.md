@@ -33,7 +33,7 @@ the miss in mm) is pure and string-free, ready to be added to `models/squared-pa
   - **MAT OŠ C.3.2** (geo-lines): perpendicular lines with the set square → step 4 of the construction.
   - **MAT OŠ D.3.1**: cm and mm, and "Duljinu dužine zapisuje matematičkim znakovima" → |ST| = 5 cm, |AB| = a.
   - Kept out (later grades): degrees (a turn is shown in twelfths, never in degrees), the diameter (promjer is not
-    in C.4.3), decimals (a length that is not whole is "about 5 cm 1 mm"), formulas for perimeter and area.
+    in C.4.3), decimals (a length that is not whole is "≈ 5 cm 1 mm"), formulas for perimeter and area.
 
 ## The paper
 
@@ -74,8 +74,8 @@ carries the length); the model is the same.
 5. **Belonging** (tie-break): T belongs to the circle (kružnica) only when it is on it; it belongs to the disc (krug)
    when it is inside or on it: the circle is the disc's edge and belongs to the disc. The centre belongs to the disc,
    not to the circle.
-6. **Lengths in cm and mm**: |ST| is written in whole cm when d² is a perfect square, else "about c cm m mm", rounded
-   to the nearest millimetre (√26 = 5.099 → about 5 cm 1 mm; √8 → about 2 cm 8 mm). How far T misses the circle:
+6. **Lengths in cm and mm**: |ST| is written in whole cm when d² is a perfect square, else "≈ c cm m mm", rounded
+   to the nearest millimetre (√26 = 5.099 → ≈ 5 cm 1 mm; √8 → ≈ 2 cm 8 mm). How far T misses the circle:
    |d − r| in whole mm, 0 only when d² = r², at least 1 otherwise (tie-break: a difference under half a millimetre
    is never written as 0 mm; on this paper with r ≤ 6 the smallest difference is 0.83 mm, which rounds to 1 anyway).
 7. **The class's answer** (`point`): `yes` / `no` to the question `ask`; right when it matches rule 5. Only mode
@@ -117,12 +117,13 @@ carries the length); the model is the same.
 ## Legend and captions
 
 Legend: circle (kružnica, a line), disc (krug, coloured inside), radius (polumjer, dashed). Colour is never alone:
-S, T, A–D are named; the radius carries r and its length; the disc is coloured and named; inside / on / outside is
+S, T, A–D are named; the radius carries r (when T is not on the circle, ST is not the radius, so the dashed radius is
+drawn apart from it); the disc is coloured and named; inside / on / outside is
 said in words in the answer box with ✓ / ✗ only on the class's answer; the gap between T and the circle is a red segment (with its mm when T is outside by less than 1 cm). The page's
 view has a margin of 0.6 × 0.3 squares around the sheet, so a circle touching the sheet's edge is drawn whole.
 A square's sides are all labelled a. Named mistakes (teacher and adult, when the class's answer was wrong): asked
-about the circle: inside answered yes (`inside`, `centre`), outside answered yes (`near`), on answered no
-(`slanted`); asked about the disc: on answered no (`edge`), inside answered no, outside answered yes.
+about the circle: inside answered yes (`inside`, `centre`), outside answered yes (`near`; only for a miss of at most 2 mm, as is
+"hard to see by eye"), on answered no (`slanted`; only when T is neither straight across nor straight above or below S); asked about the disc: on answered no (`edge`), inside answered no, outside answered yes.
 
 Three audiences (`Simdeck.paperColumns.audience`): **teacher** (every control, ask first with the class's answer
 buttons, the typical mistake highlighted), **adult** (adds a "why": the circle is all points r from S; the disc
