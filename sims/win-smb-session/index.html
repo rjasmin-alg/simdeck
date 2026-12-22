@@ -236,7 +236,8 @@
     if (e.tcp) {
       r.label = 'TCP'; r.muted = true; r.fields = ':' + e.port; r.re = { S: t('reConnected') }; r.seen = t('sTcp');
     } else if (e.name === 'NEGOTIATE') {
-      if (e.response) { r.fields = smb(e.dialect); r.seen = t('sDialect'); }
+      if (e.fail) { r.fields = e.status; r.seen = t('sDenied'); }
+      else if (e.response) { r.fields = smb(e.dialect); r.seen = t('sDialect'); }
       else { r.fields = span(e.offer); r.seen = t('sOffer'); }
     } else if (e.auth) {
       r.fields = e.auth;
@@ -378,7 +379,9 @@
       case 'negotiate': return rich('cap2', { offer: data(s.offered.map(dname).join(', '), '') });
       case 'negotiated': {
         if (s.outcome === 'no-dialect') {
-          return rich('cap3Fail', { offer: data(span(s.offered), ''), min: data(dname(s.range[0]), '') });
+          var refused = e.filter(function (x) { return x.status; })[0];
+          return rich(refused ? 'cap3FailError' : 'cap3Fail', { offer: data(span(s.offered), ''), min: data(dname(s.range[0]), ''),
+            status: refused ? data(refused.status, '') : '' });
         }
         var parts = rich('cap3', { d: data(s.dialect === '1' ? '1' : s.dialect, '') });
         parts.push(' ');

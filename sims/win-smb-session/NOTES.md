@@ -105,14 +105,20 @@ expected numbers: `SPEC.md`.
 
 ## Unchecked *(check)*
 
-- The server's exact reaction to no common dialect (TCP reset vs. an error response); the page says it closes the
-  connection.
-- The server's exact reaction to a bad signature (`STATUS_ACCESS_DENIED` vs. a dropped connection); the page says
-  "rejected".
-- `RejectUnencryptedAccess` defaulting to on (Tree Connect from 2.x to an encrypted share denied).
-- Pre-authentication integrity: a changed Negotiate makes the session keys differ and the session fail.
-- Default signing policy by role (explanation text): DCs require it; hardened paths for SYSVOL and NETLOGON; newer
-  releases require it more widely.
+Only the terms marked below. The rest was read in the sources:
+
+- No common dialect: an SMB1-only client is disconnected without a reply (MS-SMB2 §3.3.5.3.2,
+  https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/00a5a917-e5f9-4d31-a0d5-a5ee7209c61f);
+  a client that offers SMB2 gets `STATUS_NOT_SUPPORTED` (§3.3.5.4,
+  https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/b39f253e-4963-40df-8dff-2f9040ebbeb1).
+- A bad signature: `STATUS_ACCESS_DENIED`, and the server may also disconnect (§3.3.5.2.4,
+  https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/85df1680-2ee7-4d25-a916-a982371ddc75);
+  the page says "rejected".
+- `RejectUnencryptedAccess` is on by default, and pre-authentication integrity hashes Negotiate and Session Setup into
+  the key derivation (https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-security).
+- Default signing policy by role: DCs require it, hardened paths for SYSVOL and NETLOGON
+  (https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing-overview); newer releases require it
+  more widely (https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing).
 - 3.1.1's always-signed final SESSION_SETUP response and TREE_CONNECT request (MS-SMB2 §3.3.5.5.3, §3.2.4.2.4), from
   the review; modelled. Whether the TREE_CONNECT *response* is signed too is not modelled (it follows the setting).
 

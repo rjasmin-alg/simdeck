@@ -37,9 +37,10 @@ The server's highest dialect is always 3.1.1.
 2. **Dialect.** The server picks the highest dialect in both the client's offer and its own range (MS-SMB2
    §3.3.5.4). **Tie-break:** a client that supports SMB1 and 2.1 against a server that allows SMB1 gets 2.1, never
    SMB1. **Tie-break:** no common dialect (client offers only SMB1, server minimum SMB2; or client up to 2.1, server
-   minimum 3.0) → negotiation fails, the server closes the connection, no session; outcome `no-dialect`, 3 steps
-   (Microsoft *Stop using SMB1*: a client with only SMB1 cannot connect to a server with SMB1 removed). The exact
-   server reaction (reset vs. error) is *(check)*.
+   minimum 3.0) → negotiation fails, no session; outcome `no-dialect`, 3 steps
+   (Microsoft *Stop using SMB1*: a client with only SMB1 cannot connect to a server with SMB1 removed). The
+   server closes the connection to an SMB1-only client without a reply (MS-SMB2 §3.3.5.3.2) and answers a client that
+   offers SMB2 with the error `STATUS_NOT_SUPPORTED` (§3.3.5.4).
 3. **Features fixed by the dialect.** Signing exists in every dialect; encryption only in 3.x (3.0, 3.0.2, 3.1.1);
    pre-authentication integrity only in 3.1.1 (MS-SMB2 §3.3.5.4; Microsoft *SMB security enhancements*).
 4. **Session Setup.** The user authenticates (the Kerberos AP exchange of win-kerberos, one folded step: the AP-REQ
@@ -54,18 +55,18 @@ The server's highest dialect is always 3.1.1.
      `off` → not signed.
    **3.1.1 exception:** the final SESSION_SETUP response and the TREE_CONNECT request are always signed, required or
    not: the first proves the pre-authentication hash, the second protects the tree connect (MS-SMB2 §3.3.5.5.3,
-   §3.2.4.2.4) *(check)*.
+   §3.2.4.2.4).
    A signed message carries a signature made with a key derived from the session key; a receiver that finds the
    signature wrong rejects the message (MS-SMB2 §3.1.5.1, §3.3.5.2.4). The server's exact reply to a bad signature
-   (an error or a dropped connection) is *(check)*; the page says "rejected".
+   is `STATUS_ACCESS_DENIED`, with an optional disconnect (§3.3.5.2.4); the page says "rejected".
 6. **Encryption.** The `encryption` toggle is FS01's per-share setting for `projects` (Microsoft *SMB encryption*).
    Settled at Tree Connect: the response says the share needs encryption; from then on every message on the tree is
    encrypted, which also authenticates it (an altered message fails to decrypt). With a 2.x or SMB1 dialect the
    share refuses the Tree Connect with `ACCESS_DENIED`: unencrypted access is rejected by default
-   (`RejectUnencryptedAccess`) *(check)*; outcome `tree-denied`, 7 steps.
+   (`RejectUnencryptedAccess`); outcome `tree-denied`, 7 steps.
 7. **Pre-authentication integrity** (3.1.1): both sides hash every Negotiate and Session Setup message and mix the
    hash into the key derivation, so a changed Negotiate (an offer with the newer dialects removed, a downgrade) makes
-   the keys differ and the session fails (Microsoft *Pre-authentication integrity in SMB 3.1.1*) *(check)*. It does
+   the keys differ and the session fails (Microsoft *SMB security enhancements*). It does
    **not** prevent a downgrade to SMB1 (Microsoft *SMB security enhancements*): when SMB1 is both offered and allowed,
    the tamperer note says so. Shown as a feature chip and in the tamperer note; no preset alters the Negotiate.
 8. **Tamper** (toggle): after one good request on the tree, a man in the middle alters a WRITE request (step 9).
@@ -84,7 +85,7 @@ One step = one message, one pair of messages or one settlement:
 |---|---|---|
 | 1 | `tcp` | PC07 → FS01: TCP connection to port 445 |
 | 2 | `negotiate` | NEGOTIATE request: the offered dialects |
-| 3 | `negotiated` | NEGOTIATE response: the chosen dialect (or, with no common dialect, FS01 closes the connection: end) |
+| 3 | `negotiated` | NEGOTIATE response: the chosen dialect (or, with no common dialect, an error response, or for an SMB1-only client a closed connection: end) |
 | 4 | `session-req` | SESSION_SETUP request with the Kerberos AP-REQ (folded) |
 | 5 | `session` | SESSION_SETUP response with the AP-REP: session key on both sides, user known |
 | 6 | `settled` | a note on each lane: signing on or off |

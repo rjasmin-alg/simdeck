@@ -33,7 +33,11 @@ test('rule 2 tie-break: no common dialect fails negotiation in 3 steps, no sessi
     assert.equal(s.user, null);
     assert.equal(s.sessionKey, false);
     assert.equal(s.tree, null);
-    assert.deepEqual(names(s), ['TCP>', 'NEGOTIATE>', 'note@S:no-dialect']);
+    // an SMB1-only client is disconnected without a reply; a client with SMB2 gets an error response
+    const smb1Only = over.clientOffers === 'smb1';
+    assert.deepEqual(names(s), ['TCP>', 'NEGOTIATE>', smb1Only ? 'note@S:no-dialect' : 'NEGOTIATE<'], JSON.stringify(over));
+    assert.equal(s.log[2].status, smb1Only ? undefined : 'NOT_SUPPORTED');
+    assert.equal(s.log[2].fail, true);
   }
   // even with every other option on, it stays an outcome
   const s = end({ clientOffers: 'smb1', serverMin: 'smb2', signing: 'required', encryption: true, tamper: true });

@@ -128,9 +128,12 @@
           var d = pickDialect(s.offered, s.range);
           s.phase = 'negotiated';
           if (d === null) {
-            // tie-break: no common dialect, no session; the server closes the connection
+            // tie-break: no common dialect, no session. A client that speaks SMB2 gets an error response (MS-SMB2
+            // §3.3.5.4); with an SMB1-only client the server disconnects without a reply (§3.3.5.3.2).
             s.outcome = 'no-dialect';
-            rows.push({ kind: 'note', lane: 'S', what: 'no-dialect', fail: true });
+            if (s.offered.some(function (x) { return x !== '1'; })) {
+              rows.push({ kind: 'msg', name: 'NEGOTIATE', from: 'S', to: 'C', response: true, status: 'NOT_SUPPORTED', fail: true });
+            } else rows.push({ kind: 'note', lane: 'S', what: 'no-dialect', fail: true });
             break;
           }
           s.dialect = d;
