@@ -60,8 +60,8 @@ task names none, and a field strip is not one of K1–K4. Rules and expected num
   CSMA/CD paragraph on the 64-octet minimum (footnote emory-slottime), Primjer 1 (01-00-5E-00-00-01 is multicast).
 - URM `assets/diagrams/ch04-enkapsulacija-dekapsulacija.svg` (frame with header and trailer).
 - IEEE 802.3 clause 3: §3.2.6 Length/Type, §3.2.8 Pad, §3.2.9 FCS *(check clause numbers; not read here)*.
-- RFC 826 (ARP packet; 28 octets for IPv4 over Ethernet) *(check)*. EtherType values 0x0800, 0x0806, 0x86DD from the
-  IEEE registry *(check)*.
+- RFC 826 (ARP packet; 28 octets for IPv4 over Ethernet), https://www.rfc-editor.org/rfc/rfc826.txt. EtherType values 0x0800, 0x0806, 0x86DD from the
+  registry: https://www.iana.org/assignments/ieee-802-numbers/ieee-802-numbers-1.csv.
 - CRC-32: the standard reflected CRC (as zlib), test vector "123456789" → 0xCBF43926 (tested).
 
 ## Checks

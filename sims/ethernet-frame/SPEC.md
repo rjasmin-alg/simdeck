@@ -65,7 +65,8 @@ params. The state carries the derived fields the page draws instead.
 6. **Length/type:** a value ≥ 0x0600 (1536) is an EtherType; a value ≤ 1500 is a length. Tie-breaks: 1500 →
    length, 1536 → type, 1501–1535 → neither (`'undefined'`; the task does not say, IEEE 802.3 leaves the range
    undefined *(check)*). EtherTypes on the page: 0x0800 IPv4, 0x0806 ARP, 0x86DD IPv6. IEEE 802.3 §3.2.6
-   *(check clause number)*; EtherType values from the IEEE registry *(check)*. The page only offers EtherTypes; the
+   *(check clause number)*; EtherType values from the IANA copy of the registry,
+   https://www.iana.org/assignments/ieee-802-numbers/ieee-802-numbers-1.csv. The page only offers EtherTypes; the
    rule is shown as the tag "≥ 0x0600 → type" and tested in the model.
 7. **FCS** = CRC-32 over destination through pad, computed by the sender and recomputed by the receiver; a mismatch
    means the frame is discarded silently, nothing goes back to the sender. Standard reflected CRC-32 (polynomial
@@ -96,8 +97,8 @@ params. The state carries the derived fields the page draws instead.
 
 Also: 0 B of data → pad 46, frame 64, FCS 0xD54BFF0D. CRC-32("123456789") = 0xCBF43926.
 
-Sizes: ARP request for IPv4 over Ethernet is 28 octets (RFC 826: 8 octets of fixed fields + 2·6 + 2·4)
-*(check)*; IPv4 + TCP with no data and no options is 20 + 20 = 40 octets.
+Sizes: ARP request for IPv4 over Ethernet is 28 octets (RFC 826: 8 octets of fixed fields + 2·6 + 2·4,
+https://www.rfc-editor.org/rfc/rfc826.txt); IPv4 + TCP with no data and no options is 20 + 20 = 40 octets.
 
 ## Params
 
