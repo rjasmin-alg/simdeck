@@ -147,7 +147,7 @@
 
       explain:
         '<p><b>Klijenti upisuju sami sebe.</b> Računalo s Windowsima samo upisuje svoj zapis A u zonu: pri pokretanju, kad ' +
-        'se promijeni adresa ili obnovi najam, na ručni zahtjev i periodički. Administrator ne ' +
+        'se promijeni adresa ili obnovi zakup, na ručni zahtjev i periodički. Administrator ne ' +
         'dodaje svako računalo ručno.</p>' +
         '<p><b>Redoslijed.</b> Klijent pita za SOA svojeg imena i šalje ažuriranje poslužitelju koji se javi (u zoni ' +
         'integriranoj u AD to može biti svaki DC). Prvo šalje nepotpisano; ako je odbijeno (REFUSED), dogovara sigurnosni ' +
