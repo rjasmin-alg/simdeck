@@ -148,6 +148,10 @@
     return Math.min(hi, Math.max(lo, v));
   }
 
+  // The AF signal is called too strong (`strong`, tank in place) when the envelope swings to nearly nothing (m of at
+  // least STRONG_M) or a second-order line at fc ± 2 fm reaches STRONG_2ND of the weaker sideband. Both are choices.
+  var STRONG_M = 0.9, STRONG_2ND = 0.15;
+
   var defaults = { fm: 500, am: 5, tank: true };   // am in tenths of a volt (0.5 V, as the original)
 
   /** Presets (keys 1–5, in this order). The page adds the labels. */
@@ -173,13 +177,15 @@
     // envelope over the whole recording: the carrier's peaks at its highest and lowest
     var hi = Math.max.apply(null, sim.out), lo = Math.min.apply(null, sim.out);
     var peaks = carrierPeaks(sim.out);
+    var depth = peaks.max + peaks.min > 0 ? (peaks.max - peaks.min) / (peaks.max + peaks.min) : 0;
     return {
       fm: fm, am: am, amt: amt, tank: tank,
       fc: C.fc, f0: tankF0(), q: tankQ(),
       bandLo: tankF0() * (1 - 1 / (2 * tankQ())), bandHi: tankF0() * (1 + 1 / (2 * tankQ())),
       lsb: C.fc - fm, usb: C.fc + fm,
       aCarrier: at(C.fc), aLsb: at(C.fc - fm), aUsb: at(C.fc + fm), aNf: at(fm),
-      depth: peaks.max + peaks.min > 0 ? (peaks.max - peaks.min) / (peaks.max + peaks.min) : 0,
+      depth: depth,
+      strong: tank && am > 0 && (depth >= STRONG_M || Math.max(at(C.fc - 2 * fm), at(C.fc + 2 * fm)) >= STRONG_2ND * Math.min(at(C.fc - fm), at(C.fc + fm))),
       envMax: peaks.max, envMin: peaks.min,
       vMax: hi, vMin: lo,
       dtView: DT * EVERY,

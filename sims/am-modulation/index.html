@@ -120,8 +120,8 @@
   var SVG = 'http://www.w3.org/2000/svg';
   var sim = null;
 
-  // Numbers in the page's language: a decimal comma in Croatian.
-  function num(x) { var s = String(x); return Simdeck.lang === 'hr' ? s.replace('.', ',') : s; }
+  // Numbers in the page's language: a decimal comma in Croatian, a real minus sign.
+  function num(x) { var s = String(x).replace('-', '−'); return Simdeck.lang === 'hr' ? s.replace('.', ',') : s; }
   function trim(x, d) { return num(parseFloat(x.toFixed(d))); }
   function freq(f) { return f >= 1000 ? t('khz', { v: trim(f / 1000, 2) }) : t('hz', { v: trim(f, 0) }); }
   function volts(x) { return t('volt', { v: num(x.toFixed(2)) }); }
@@ -236,7 +236,7 @@
     presets: L.presets.map(function (x) { return { id: x.id, label: t(labels[x.id]), hint: t(labels[x.id] + 'Hint'), params: x.params }; }),
     legend: [
       { c: 1, label: t('legendOut') },
-      { c: 3, label: t('legendNf') },
+      { c: 3, shape: 'hollow', label: t('legendNf') },
       { c: 1, label: t('legendCarrier') },
       { c: 2, shape: 'round', label: t('legendSide') },
       { c: 4, shape: 'hollow', label: t('legendBand') }
@@ -256,13 +256,13 @@
     caption: function (c) {
       var st = c.state;
       var b = function (x) { return h('b', null, x); };
-      if (st.am === 0) return t.parts('captionNoNf', { fc: b(freq(st.fc)), ac: b(volts(st.aCarrier)) });
+      if (st.am === 0) return [].concat(t.parts('captionNoNf', { fc: b(freq(st.fc)), ac: b(volts(st.aCarrier)) }), st.tank ? [] : t('captionNoNfNoTank'));
       var parts = t.parts('caption', {
         fc: b(freq(st.fc)), ac: b(volts(st.aCarrier)), lsb: b(freq(st.lsb)), usb: b(freq(st.usb)),
         al: b(volts(st.aLsb)), au: b(volts(st.aUsb)), fm: b(freq(st.fm))
       });
       // the depth is read from the envelope, which only the tank's clean carrier has
-      return [].concat(parts, st.tank ? t.parts('captionDepth', { m: b(num(st.depth.toFixed(2))) }) : t('captionNoTank'));
+      return [].concat(parts, st.tank ? t.parts('captionDepth', { m: b(num(st.depth.toFixed(2))) }) : t('captionNoTank'), st.strong ? t('captionStrong') : []);
     }
   });
 

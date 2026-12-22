@@ -54,7 +54,7 @@ under `/assets/circuitjs/`, a GWT build of about 12 MB, GPL-2.0-or-later) with t
   browser. Converged: ¼ of the step or 4× the run-in moves no line by 0.1 % (tested).
 - **Class `explorer`** (playbook §10.4): settings, nothing to step through. The demo is the five presets: 500 Hz
   (the original), 1 kHz (the section's "change NF to 1 kHz": the sidebands move), no tank (the section's "remove the
-  tank": mixing products appear), no NF (carrier only), strong NF (m ≈ 0.96).
+  tank": mixing products appear), no NF (no sidebands), strong NF (m ≈ 0.96).
 - **Controls**: NF frequency 250–2500 Hz in 50 Hz steps (multiples of the 50 Hz bin, at least one period in the 4 ms
   view), NF amplitude 0–1.5 V in 0.1 V (param `am` in tenths, so presets and URL are exact), tank on/off. The carrier
   stays at 10 kHz, 2 V: the tank is tuned to it. Removing the tank leaves the 6.8 kΩ load, as deleting L and C in the
@@ -94,7 +94,7 @@ with `"src": "simdeck"`:
 | sideband (lower / upper) | bočni pojas (donji / gornji) |
 | tank circuit (parallel) | (paralelni) titrajni krug |
 | high-pass filter | visokopropusni filtar |
-| envelope (of a modulated signal) | omotnica |
+| envelope (of a modulated signal) | ovojnica |
 | modulation depth | stupanj modulacije |
 | mixing product | produkt miješanja |
 | AF / RF | NF / VF |

@@ -95,6 +95,23 @@ test('a stronger AF signal deepens the modulation and strengthens the sidebands'
   for (let i = 1; i < depths.length; i++) assert.ok(depths[i] > depths[i - 1], depths.join(' '));
 });
 
+test('the AF signal counts as too strong at the strong preset, not at the others nor without the tank', () => {
+  assert.equal(strong.strong, true);
+  const line = (s, f) => s.spectrum[Math.round(f / s.bin)];
+  assert.ok(line(strong, strong.fc + 2 * strong.fm) > 0.15 * strong.aUsb, 'a second-order line stands beside the sideband');
+  assert.ok(line(base, base.fc + 2 * base.fm) < 0.1 * base.aUsb);
+  for (const p of logic.presets) if (p.id !== 'strong') assert.equal(logic.initial(p.params).strong, false, p.id);
+  assert.equal(at({ am: 15, tank: false }).strong, false);
+});
+
+test('the texts match the spectrum: harmonics stay without AF, so no text says "only the carrier"', () => {
+  const line = (s, f) => s.spectrum[Math.round(f / s.bin)];
+  const bare = at({ am: 0, tank: false });
+  assert.ok(line(bare, 2 * bare.fc) > 0.4 * bare.aCarrier, '20 kHz is half as tall as the carrier');
+  assert.doesNotMatch(strings.hr.captionNoNf + strings.hr.presetNoNfHint, /samo nositelj/);
+  assert.doesNotMatch(strings.en.captionNoNf + strings.en.presetNoNfHint, /only the carrier/i);
+});
+
 test('the tank suppresses the mixing products: without it the carrier harmonics come through', () => {
   const k20 = 20000 / base.bin, k30 = 30000 / base.bin;
   assert.ok(noTank.spectrum[k20] > 3 * base.spectrum[k20], `${noTank.spectrum[k20]} vs ${base.spectrum[k20]}`);
