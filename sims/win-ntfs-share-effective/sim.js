@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Model for win-ntfs-share-effective: folder D:\Prodaja shared as \\FS1\Prodaja. A user's token (user, groups with
    nesting expanded, well-known groups), the folder's NTFS ACL evaluated in canonical order (explicit deny, explicit
-   allow, inherited deny, inherited allow; the first ACE that mentions a right decides it), the share's ACL (allows
-   add up, any deny wins), and the effective access: over the network the stricter of the two, right by right;
+   allow, inherited deny, inherited allow; the first ACE that mentions a right decides it), the share's ACL read
+   by the same rule (denies first), and the effective access: over the network the stricter of the two, right by right;
    locally NTFS alone. An explorer: initial(params) is the whole model, no steps. Rules and expected results: SPEC.md.
    Pure: no DOM, no Math.random, no Date, no timers. State is plain JSON. The page loads this as a classic script
    (window.SimLogic); node tests require() it. */
@@ -60,7 +60,6 @@
 
   function has(list, x) { return list.indexOf(x) >= 0; }
   function inOrder(set) { return ATOMS.filter(function (a) { return has(set, a); }); }
-  function union(a, b) { return inOrder(a.concat(b)); }
 
   /** The scene's users for these params. Every domain user is in Domain Users (the primary group). */
   function usersOf(p) {
@@ -71,13 +70,13 @@
     ];
   }
 
-  /** The share's ACL (SPEC §1). */
+  /** The share's ACL in canonical order: denies before allows (SPEC §1; a share has no inherited entries). */
   function shareOf(p) {
     var rows = [
       { principal: 'Administrators', level: 'full', type: 'allow' },
       { principal: 'Everyone', level: SHARE_ALLOW[p.shareEveryone] ? p.shareEveryone : 'full', type: 'allow' }
     ];
-    if (p.shareDenyEveryone) rows.push({ principal: 'Everyone', level: 'change', type: 'deny' });
+    if (p.shareDenyEveryone) rows.unshift({ principal: 'Everyone', level: 'change', type: 'deny' });
     return rows;
   }
 
@@ -127,11 +126,18 @@
   /** NTFS check (SPEC rules 2–4): walk the ACEs in canonical order; for each atom the first ACE that matches a SID
       in the token and mentions it decides it (deny → refused, allow → granted); an atom no ACE mentions is refused
       (implicit deny). Returns { atoms, by: { atom: row index | -1 }, rows: [{ match, decided: [atoms] }] }. */
-  function evalNtfs(acl, names) {
+  function evalNtfs(acl, names) { return walk(acl, names, function (ace) { return NTFS_MASK[ace.rights]; }); }
+
+  /** Share check (SPEC rule 5): the same walk over the share's ACL, with the share's levels. */
+  function evalShare(acl, names) {
+    return walk(acl, names, function (ace) { return (ace.type === 'deny' ? SHARE_DENY : SHARE_ALLOW)[ace.level]; });
+  }
+
+  function walk(acl, names, maskOf) {
     var by = {}, granted = [];
     var rows = acl.map(function (ace, i) {
       var match = has(names, ace.principal), decided = [];
-      if (match) NTFS_MASK[ace.rights].forEach(function (a) {
+      if (match) maskOf(ace).forEach(function (a) {
         if (by[a] !== undefined) return;
         by[a] = i;
         decided.push(a);
@@ -141,30 +147,6 @@
     });
     ATOMS.forEach(function (a) { if (by[a] === undefined) by[a] = -1; });
     return { atoms: inOrder(granted), by: by, rows: rows };
-  }
-
-  /** Share check (SPEC rule 5): every matching allow adds its level; any matching deny removes what it denies,
-      whatever the order. by: { atom: [row indices that decided it] } (the denies if denied, else the allows). */
-  function evalShare(acl, names) {
-    var allowed = [], denied = [], allowBy = {}, denyBy = {};
-    var match = acl.map(function (ace) { return has(names, ace.principal); });
-    acl.forEach(function (ace, i) {
-      if (!match[i]) return;
-      var mask = ace.type === 'deny' ? SHARE_DENY[ace.level] : SHARE_ALLOW[ace.level];
-      mask.forEach(function (a) {
-        var to = ace.type === 'deny' ? denyBy : allowBy;
-        (to[a] = to[a] || []).push(i);
-      });
-      if (ace.type === 'deny') denied = union(denied, mask); else allowed = union(allowed, mask);
-    });
-    var atoms = allowed.filter(function (a) { return !has(denied, a); });
-    var by = {};
-    ATOMS.forEach(function (a) { by[a] = denyBy[a] ? denyBy[a] : allowBy[a] ? allowBy[a] : []; });
-    var rows = acl.map(function (ace, i) {
-      var decided = ATOMS.filter(function (a) { return has(by[a], i); });
-      return { match: match[i], decided: decided };
-    });
-    return { atoms: atoms, by: by, rows: rows };
   }
 
   /** Levels on/off for an atom set: a level holds when all its atoms do. */
@@ -188,15 +170,13 @@
 
   /** Which ACE rows decided a level (SPEC §3 "decided by"): when held, the rows that supplied its atoms; when
       refused, the rows that refused one of its atoms, or [] for "no ACE grants it" (implicit deny). */
-  function levelDeciders(levels, atoms, byAtom, kind) {
+  function levelDeciders(levels, atoms, byAtom) {
     var out = {};
     LEVELS.forEach(function (l) {
       var mask = NTFS_MASK[l], rows = [];
-      var add = function (list) { list.forEach(function (i) { if (i >= 0 && !has(rows, i)) rows.push(i); }); };
-      if (levels[l]) mask.forEach(function (a) { add(kind === 'share' ? byAtom[a] : [byAtom[a]]); });
-      else mask.forEach(function (a) {
-        if (has(atoms, a)) return;
-        add(kind === 'share' ? byAtom[a] : [byAtom[a]]);
+      mask.forEach(function (a) {
+        if (!levels[l] && has(atoms, a)) return;
+        if (byAtom[a] >= 0 && !has(rows, byAtom[a])) rows.push(byAtom[a]);
       });
       out[l] = rows.sort(function (a, b) { return a - b; });
     });
@@ -221,7 +201,7 @@
     var ntfsLevels = levelsOf(n.atoms);
     var ntfsEff = {
       atoms: n.atoms, levels: ntfsLevels, name: nameOf(n.atoms),
-      deciders: levelDeciders(ntfsLevels, n.atoms, n.by, 'ntfs'),
+      deciders: levelDeciders(ntfsLevels, n.atoms, n.by),
       rows: n.rows.map(function (r, i) { return { match: r.match, decided: r.decided, mark: marksOf(n.rows)[i] }; }),
       implicit: !n.rows.some(function (r) { return r.match; })
     };
@@ -236,7 +216,7 @@
       var marks = marksOf(s.rows);
       shareEff = {
         atoms: s.atoms, levels: shareLevels, name: nameOf(s.atoms), shareName: shareNameOf(s.atoms),
-        deciders: levelDeciders(shareLevels, s.atoms, s.by, 'share'),
+        deciders: levelDeciders(shareLevels, s.atoms, s.by),
         rows: s.rows.map(function (r, i) { return { match: r.match, decided: r.decided, mark: marks[i] }; }),
       };
       shareEff.rows.forEach(function (r, i) { r.levels = LEVELS.filter(function (l) { return has(shareEff.deciders[l], i); }); });

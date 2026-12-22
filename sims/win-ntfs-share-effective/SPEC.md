@@ -34,13 +34,15 @@ chips, each on when all its atoms are granted:
 Source: Microsoft, "File and folder permissions" (Modify = Read & execute + Write + Delete; Full Control adds
 change permissions and take ownership) *(check)*. The atom split is the model's simplification of the access mask.
 
-**Share ACL** (`\\FS1\Prodaja`), in this order:
+**Share ACL** (`\\FS1\Prodaja`), in canonical order (Windows writes a deny before the allows: the output in Microsoft's
+Block-SmbShareAccess example lists it first,
+https://learn.microsoft.com/en-us/powershell/module/smbshare/block-smbshareaccess):
 
 | # | Principal | Level | Type | When |
 |---|---|---|---|---|
-| 1 | Administrators | Full Control | allow | always |
-| 2 | Everyone | `shareEveryone`: Read / Change / Full Control (default Full Control) | allow | always |
-| 3 | Everyone | Change | deny | `shareDenyEveryone` (default off) |
+| 1 | Everyone | Change | deny | `shareDenyEveryone` (default off; the rows below move up without it) |
+| 2 | Administrators | Full Control | allow | always |
+| 3 | Everyone | `shareEveryone`: Read / Change / Full Control (default Full Control) | allow | always |
 
 A share allow grants the whole level (its atoms above). A share deny removes what its box stands for: Deny Read
 removes `r x`, Deny Change removes what Change adds over Read (`w d`), Deny Full Control removes everything
@@ -72,26 +74,32 @@ ACL of a volume root grants Users read access; this scene's admin removed it (st
    (Microsoft, "Order of ACEs in a DACL"). For each right, the first ACE that matches a SID in the token and
    mentions the right decides it: a deny refuses it, an allow grants it; later ACEs no longer change it
    ("How DACLs Control Access to an Object"). Rights allowed by different ACEs add up.
+   - Every inherited ACE here comes from one folder (`D:\`). With several levels the parent's ACEs come before the
+     grandparent's, denies first within each level, so a nearer allow beats a farther deny; that is
+     `win-ntfs-inheritance`. https://learn.microsoft.com/en-us/windows/win32/secauthz/order-of-aces-in-a-dacl
    - Tie-break: ACEs in the same canonical group keep their written order; the first decides, a later one that
      would have said the same is marked "too late". The result is the same either way (same type).
 3. **Explicit before inherited.** Follows from rule 2: an explicit allow on `D:\Prodaja` is read before a deny
    inherited from `D:\`, so it wins. An explicit deny is read before every allow, so it beats them all.
 4. **Implicit deny.** A right no matching ACE mentions is refused ("How DACLs Control Access…"). With no matching
    ACE at all, the table's implicit row decides: no access.
-5. **Share.** Every matching allow adds its level; any matching deny removes what it denies, whatever its position
-   (deny wins; the share has no explicit/inherited split). No matching ACE → no access.
+5. **Share.** The same walk as rule 2 over the share's ACL: denies stand before allows, the first ACE that matches and
+   mentions a right decides it, allows add up (the share has no explicit/inherited split). "The order of ACEs in a DACL
+   is important": https://learn.microsoft.com/en-us/windows/win32/secauthz/how-dacls-control-access-to-an-object
+   No matching ACE → no access.
 6. **Effective.** Over the network a right needs both the share and NTFS (the more restrictive of the two, right by
-   right); locally only NTFS applies ("Share and NTFS permissions on a file server" *(check)*).
+   right); locally only NTFS applies (https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc754178(v=ws.11):
+   "The more restrictive permissions are then applied.").
    - "Decided by": compare the level chips. Effective = NTFS ≠ share → NTFS is stricter; = share ≠ NTFS → share is
      stricter; = both → the same; = neither → each takes something away. Local → NTFS alone.
 7. **Level equivalence.** Share Read ≈ NTFS Read & execute, Change ≈ Modify, Full Control ≈ Full Control (task;
-   Microsoft *(check)*).
+   the table on the same Microsoft page, cc754178).
 8. **Default share permission.** A new share gives Everyone Read (Microsoft *(check)*): preset `default-share`.
 
 **Row marks** (K4 rule table, the page's own marks, `docs/sim-ui.md` §12 "a rule of the page's own"): a matching ACE
 that decided at least one right **decides** (▶, outlined) and lists the chips it decided; a matching ACE that decided
-nothing is **too late** (▽, struck); an ACE whose principal is not in the token is "–". On the share every
-matching allow that still grants something decides (allows add up), and every matching deny decides. The implicit
+nothing is **too late** (▽, struck); an ACE whose principal is not in the token is "–". The share
+table uses the same marks. The implicit
 row decides only when no ACE matches.
 
 **Chip deciders.** A chip that is on lists the ACEs that supplied its atoms; a chip that is off lists the ACEs that

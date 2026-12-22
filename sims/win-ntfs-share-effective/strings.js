@@ -101,7 +101,7 @@
       ph_none: 'ništa',
 
       // tables
-      shareTitle: 'Dozvole dijeljenja {unc}',
+      shareTitle: 'Dozvole dijeljenja {unc}, kanonskim redom',
       ntfsTitle: 'NTFS dozvole {path}, kanonskim redom',
       colPrincipal: 'Tko',
       colLevel: 'Dozvola',
@@ -151,14 +151,15 @@
         '<p><strong>NTFS</strong> čita stavke kanonskim redom: izravne zabrane, izravne dozvole, naslijeđene ' +
         'zabrane, naslijeđene dozvole. O svakom pravu odlučuje prva stavka koja ga spominje: <em lang="en">deny</em> (zabrana) ga ' +
         'uskraćuje, <em lang="en">allow</em> (dozvola) ga daje. Zato izravna zabrana pobjeđuje svaku dozvolu, ali izravna dozvola ' +
-        'pobjeđuje naslijeđenu zabranu. Prava iz različitih stavki zbrajaju se; pravo koje nitko ne daje je uskraćeno.</p>' +
+        'pobjeđuje naslijeđenu zabranu. Prava iz različitih stavki zbrajaju se; pravo koje nitko ne daje je uskraćeno. ' +
+        'Ovdje su sve naslijeđene stavke s jednog mjesta, D:\\; kad ih je više, prvo dolaze stavke najbliže mape.</p>' +
         '<p><strong>Dijeljenje</strong> ima samo tri razine: <em lang="en">Read</em> (čitanje) ≈ NTFS <em lang="en">Read &amp; execute</em> ' +
         '(čitanje i izvršavanje), <em lang="en">Change</em> (promjena) ≈ <em lang="en">Modify</em> (izmjena), <em lang="en">Full Control</em> ' +
-        '(potpuno upravljanje). Dozvole svih SID-ova zbrajaju se, a zabrana za bilo koji SID uklanja svoju razinu. ' +
+        '(potpuno upravljanje). I taj se popis čita istim redom: zabrane stoje prije dozvola, a dozvole svih SID-ova zbrajaju se. ' +
         'Provjerava se samo pri pristupu preko mreže.</p>' +
         '<p><strong>Efektivni pristup</strong> preko mreže stroži je od dvaju, pravo po pravo; lokalno vrijedi samo NTFS. ' +
         'Zato se dozvole dijeljenja i NTFS dozvole ne zbrajaju.</p>' +
-        '<p>Ovo nije „prva stavka koja se poklapa odlučuje” kao u popisu pravila usmjernika (simulator <em>rule-first-match</em>): ' +
+        '<p>Ovo nije „prva stavka koja se poklapa odlučuje” kao u popisu pravila usmjernika (simulator <a href="../rule-first-match/index.html">Odlučuje prvi pogodak</a>): ' +
         'NTFS čita dalje za prava o kojima još nije odlučeno.</p>' +
         '<p>Pojednostavljeno: prava su pet dijelova (čitanje, izvršavanje, pisanje, brisanje, dozvole i vlasništvo). ' +
         '<em>Deny Write</em> uklanja samo pisanje; brisanje iz <em>Modify</em> ostaje, ali <em>Modify</em> više nije potpun.</p>'
@@ -249,7 +250,7 @@
       phs_full: 'Full Control',
       ph_none: 'nothing',
 
-      shareTitle: 'Share permissions {unc}',
+      shareTitle: 'Share permissions {unc}, in canonical order',
       ntfsTitle: 'NTFS permissions {path}, in canonical order',
       colPrincipal: 'Principal',
       colLevel: 'Permission',
@@ -296,13 +297,15 @@
         '<p><strong>NTFS</strong> reads the ACEs in canonical order: explicit deny, explicit allow, inherited deny, inherited ' +
         'allow. Each right is decided by the first ACE that mentions it: a deny refuses it, an allow grants it. So an explicit ' +
         'deny beats every allow, but an explicit allow beats an inherited deny. Rights from different ACEs add up; a right ' +
-        'nobody grants is refused.</p>' +
+        'nobody grants is refused. Here every inherited ACE comes from one place, D:\\; with several, those of the nearest folder ' +
+        'come first.</p>' +
         '<p><strong>The share</strong> has only three levels: Read ≈ NTFS Read &amp; execute, Change ≈ Modify, Full Control. ' +
-        'Allows from all SIDs add up, and a deny for any SID removes its level. It is checked only over the network.</p>' +
+        'This list is read the same way: denies stand before allows, and allows from all SIDs add up. It is checked only over ' +
+        'the network.</p>' +
         '<p><strong>Effective access</strong> over the network is the stricter of the two, right by right; locally only NTFS ' +
         'applies. So share and NTFS permissions do not add up.</p>' +
-        '<p>This is not "the first matching rule decides" as in a router\'s access list (the <em>rule-first-match</em> ' +
-        'simulator): NTFS reads on for the rights not decided yet.</p>' +
+        '<p>This is not "the first matching rule decides" as in a router\'s access list (the <a href="../rule-first-match/index.html">First match ' +
+        'wins</a> simulator): NTFS reads on for the rights not decided yet.</p>' +
         '<p>Simplified: rights are five parts (read, execute, write, delete, permissions and ownership). Deny Write removes ' +
         'writing only; the delete part of Modify stays, but Modify is no longer complete.</p>'
     }
