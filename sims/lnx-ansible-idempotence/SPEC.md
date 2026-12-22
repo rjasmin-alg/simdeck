@@ -63,7 +63,7 @@ recap counts only the tasks shown.
    run.
 2. **A task states the desired state; the module acts only on a difference** [UL, AM]: present → `ok`, absent →
    acts and reports `changed`. `copy` compares the content: same → `ok`. *Note on the page:* `command:`/`shell:`
-   tasks are not idempotent by themselves (always `changed`) [AM].
+   tasks are not idempotent by themselves (`changed` on every run unless `creates`, `removes` or `changed_when` says otherwise) [AM].
 3. **Plain create commands fail on an existing object** [P]: `mkdir /srv/app` → exit 1 ("File exists"),
    `useradd deploy` → exit 9 ("already exists"). Nothing on the host changes.
 4. **`set -e`** [UL, P]: on, the script stops at the first failing line; the lines after it do not run (`skipped`)
@@ -97,8 +97,8 @@ Steps = `runs` × items (1, 3, 3, 2) + 1 with the edit. `sim.json` `steps` is th
 
 ## Presets and expected numbers
 
-Checked by running the model before the page (`sim.test.js`, "presets"); derived from the rules, not from a running
-ansible-core *(check)*. Recap is `ok/changed/failed`.
+Checked by running the model before the page (`sim.test.js`, "presets"); derived from the rules; the recap counting
+was run on ansible-core 2.16.3. Recap is `ok/changed/failed`.
 
 | id | params | steps | A after | A exit per run | B after | B recap per run |
 |---|---|---|---|---|---|---|
@@ -110,7 +110,7 @@ ansible-core *(check)*. Recap is `ok/changed/failed`.
 
 Variations (tested): `three-tasks` with `setE` off → run 2 exit 9 (useradd runs and fails too). `drift` without the
 edit → A holds the line twice. `three`, 3 runs, edit → 10 steps; A exits 0, 1, 1; B 3/3/0, 3/1/0, 3/0/0.
-In `handler` run 1 the recap counts the handler: `ok=2 changed=2` *(check)*.
+In `handler` run 1 the recap counts the handler: `ok=2 changed=2` (run on ansible-core 2.16.3).
 
 ## Captions
 

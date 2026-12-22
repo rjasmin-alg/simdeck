@@ -33,7 +33,7 @@ concept: a script run twice breaks things; a declarative task doesn't. Rules and
   result is wrong" when a line is duplicated, or "both hosts are now identical". Run 2 of `append-twice` is the task's
   caption verbatim in both languages.
 - **Misconceptions** (task): "Ansible is idempotent by itself" — one sentence in the explanation (`command:`/`shell:`
-  always report changed); "exit 0 means correct" — `append-twice` and the "still wrong" caption; "a script can't be
+  report changed on every run unless `creates`, `removes` or `changed_when` says otherwise); "exit 0 means correct" — `append-twice` and the "still wrong" caption; "a script can't be
   idempotent" — `guarded-script`.
 - **Preset entries** in `sim.json`: `three-tasks` (set -e and the failing `mkdir`) and `handler`.
 - **Short labels for the one-screen fit** (the Croatian panel was 2 px too tall): plays `redak`, `tri`, `s provjerama`,
@@ -71,8 +71,8 @@ None: `models/` has nothing for configuration management. `sim.js` is pure over 
 - NLA `meta/toc.md` T30 ("Ansible — inventar, playbook, uloge, i što idempotentnost stvarno traži"). The NLA glossary
   has no Ansible terms yet *(check when T30 is written)*.
 - Ansible module pages (`lineinfile`, `file`, `user`, `copy`, `service`, `command`), "Handlers: running operations on
-  change", PLAY RECAP counting: from the documentation as known, not re-read online in this session and not run
-  against ansible-core *(check)*.
+  change": from the documentation as known. PLAY RECAP counting, the handler in it, and `command` with and without
+  `creates`: run on ansible-core 2.16.3 (2026-12-22).
 - useradd(8) EXIT VALUES (9: username already in use); mkdir(1) (exit > 0, GNU coreutils 1, "File exists"); POSIX
   `set -e` and its `&&`/`||` exception.
 
