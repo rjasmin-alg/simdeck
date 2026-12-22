@@ -2,7 +2,7 @@
    Every visible string of yagi, in both languages (docs/sim-ui.md §9). Same keys in hr and en.
    {name} is a placeholder. The title and subtitle come from sim.json (title, concept).
    Croatian terms: 50ohm-contents-hr where it has them (Yagi-Uda antena, zračitelj, reflektor, direktor, parazitni
-   elementi, glavni i stražnji režanj, nosač, kut otvora, impedancija napajanja, omjer naprijed-natrag, dobitak, dBi, dBd,
+   elementi, nosač, impedancija napajanja, omjer naprijed-natrag, dobitak, dBi, dBd,
    dijagram zračenja); the rest are marked (check) in NOTES.md. */
 (function (root) {
   'use strict';
@@ -46,7 +46,7 @@
       legendWave: 'val sada (+ i −; prazno gdje se poništava)',
       legendPat: 'Yagi antena (dBi)',
       legendDipole: 'dipol λ/2',
-      legendMain: 'glavni režanj',
+      legendMain: 'glavna latica',
       legendBar: 'ovaj broj direktora',
 
       mapTitle: 'Valovi odozgo',
@@ -65,12 +65,12 @@
       roleD: 'D{k}',
       ampVal: '{v}×',
 
-      rowMain: 'glavni režanj',
+      rowMain: 'glavna latica',
       rowGain: 'dobitak',
       rowDbd: 'prema dipolu λ/2',
       rowFb: 'naprijed-natrag',
-      rowBwE: 'kut otvora E',
-      rowBwH: 'kut otvora H',
+      rowBwE: 'širina snopa E',
+      rowBwH: 'širina snopa H',
       rowZ: 'impedancija napajanja',
       rowAlone: 'sam zračitelj',
       rowBoom: 'duljina nosača',
@@ -84,7 +84,7 @@
       none: '—',
       bwAll: 'svukrug',
       zVal: '{r} {s} j{x} Ω',
-      units: 'Elementi su vodoravni, debljine 0,005 λ, okomiti na nosač; zračitelj je dug 0,475 λ, blizu rezonancije. Naprijed je prema direktorima (desno). Kut otvora na −3 dB. Bez gubitaka, pa je dobitak jednak usmjerenosti.',
+      units: 'Elementi su vodoravni, debljine 0,005 λ, okomiti na nosač; zračitelj je dug 0,475 λ, blizu rezonancije. Naprijed je prema direktorima (desno). Širina snopa na −3 dB. Bez gubitaka, pa je dobitak jednak usmjerenosti.',
 
       main_single: 'Napaja se samo zračitelj, dipol od {le}: zrači jednako naprijed i natrag, {dbi}, a impedancija napajanja mu je {z}. Dodaj reflektor ili direktor.',
       main_fwd: 'Napaja se samo zračitelj; njegovo polje inducira {ind}, a valovi se zbrajaju naprijed.',

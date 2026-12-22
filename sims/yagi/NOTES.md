@@ -107,9 +107,9 @@ numbers are in `SPEC.md`; the task's "Model and presets" section was empty and S
 | driven element | zračitelj | 50ohm-contents-hr |
 | reflector / director | reflektor / direktor | 50ohm-contents-hr |
 | parasitic element | parazitni element | 50ohm-contents-hr |
-| main lobe / back lobe | glavni režanj / stražnji režanj | 50ohm-contents-hr |
+| main lobe / back lobe | glavna latica / stražnja latica | the other antenna sims; 50ohm-contents-hr: režanj *(check)* |
 | boom | nosač | 50ohm-contents-hr |
-| beamwidth | kut otvora | 50ohm-contents-hr |
+| beamwidth | širina snopa | 50ohm-contents-hr (also: kut otvora) |
 | feed impedance | impedancija napajanja | 50ohm-contents-hr |
 | front-to-back ratio | omjer naprijed-natrag | 50ohm-contents-hr |
 | induced current | inducirana struja | *(check)* |
