@@ -27,16 +27,16 @@ stepper. Model: `sim.js` (pure). Tests: `sim.test.js`. Words: `strings.js`.
   `dnat` "only valid in the prerouting and output chains"; "All future packets in this connection will also be
   mangled, and rules should cease being examined"; masquerade "uses the outgoing interface's IP address").
 - **[wiki]** nftables wiki, "Netfilter hooks" (the hook diagram), "Configuring chains", "Performing Network Address
-  Translation (NAT)". *(check: not reachable offline; the man page above covers every rule that cites them)*
+  Translation (NAT)". (The first two read as web.archive.org copies; the third *(check: not reachable)*, the man page above covers it.)
 - **[sysctl]** Linux kernel documentation, "IP Sysctl", `ip_forward` ("Forward Packets between interfaces"); with it
   off, the input route lookup of a non-local destination fails before the `forward` hook (`ip_route_input_slow`,
-  `IN_DEV_FORWARD`). *(check: from memory of the kernel source, not re-read)*
+  `IN_DEV_FORWARD`; read in net/ipv4/route.c, v6.8).
 - **[rfc5737]** documentation addresses: `198.51.100.0/24` (TEST-NET-2) and `203.0.113.0/24` (TEST-NET-3).
 - **[ct]** conntrack's NAT on later packets: the translation stored with the first packet is applied at the
   destination-NAT points (prerouting, output) and the source-NAT points (postrouting, input), in both directions;
   a reply is translated back. A connection whose first packet is dropped is never recorded (an unconfirmed entry is
-  destroyed). *(check: from memory of `nf_nat_core.c`/`nf_conntrack_core.c`, not re-read; consistent with [nft8]
-  "All future packets in this connection will also be mangled")*
+  destroyed). (Read in `nf_nat_core.c`, `nf_nat_proto.c` and `nf_conntrack_proto.c`, v6.8; consistent with [nft8]
+  "All future packets in this connection will also be mangled".)
 - No course text: NLA T08 has no chapter yet; every preset is derived.
 
 ## Scene
@@ -118,11 +118,11 @@ box and does that box's work:
 | 1 | Paths: to a local address `prerouting → route → input`; through `prerouting → route → forward → postrouting`; local `route-out → output → postrouting`. | nft8 Table 1 | `rule 1` ×3 |
 | 2 | The routing decision uses the destination **after** prerouting's DNAT: `198.51.100.10:8080` DNATed to `10.0.0.5:80` goes through `forward`, not `input`. | nft8 Table 1, NAT STATEMENTS | `rule 2` |
 | 3 | DNAT in prerouting (and output); SNAT/masquerade in postrouting. So the `forward` filter sees the new destination and the old source. | nft8 NAT STATEMENTS | `rule 3` ×2 |
-| 4 | Within a hook, base chains run in ascending priority. **Tie-break:** equal priority → nft(8) does not fix the order (the kernel keeps registration order, from memory of `nf_hook_entries_grow`, *(check)*); the model runs them by chain name and the page warns. | nft8 Table 6; tie: *(check)* | tie-break `rule 4` ×2 |
+| 4 | Within a hook, base chains run in ascending priority. **Tie-break:** equal priority → "The order of chains with the same priority value is undefined" (nft(8)); the model runs them by chain name and the page warns. | nft8 Table 6; tie: nft8, wiki | tie-break `rule 4` ×2 |
 | 5 | Within a chain, first match top-down; no match → the chain's policy (default accept). First match per chain, not for the whole path. | nft8 CHAINS | `rule 5` ×2 |
 | 6 | `accept` ends only the current base chain (later chains at the same hook and later hooks still run); `drop` is final. | nft8 VERDICT STATEMENT | tie-break `rule 6` ×2 |
 | 7 | NAT chains see only the first packet of a connection; conntrack applies the same translation to later packets and reverses it for replies. No preset sends a second packet in the original direction, so on the page rule 7 shows on replies (the tests also call `ctTranslate` for one). | nft8 Table 5, NAT STATEMENTS; ct | `rule 7` ×2 |
-| 8 | `ip_forward` = 0: a packet whose route is not local is dropped at the routing decision and never reaches `forward`; local delivery and locally generated packets are not affected. | sysctl *(check)* | tie-break `rule 8` ×2 |
+| 8 | `ip_forward` = 0: a packet whose route is not local is dropped at the routing decision and never reaches `forward`; local delivery and locally generated packets are not affected. | sysctl, route.c | tie-break `rule 8` ×2 |
 
 Tie-breaks first in the tests: rule 4 (equal priority), rule 6 (accept not final), rule 8 (local traffic with
 forwarding off).

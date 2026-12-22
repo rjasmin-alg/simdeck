@@ -57,13 +57,16 @@ one table per chain in run order. Rules and expected numbers: `SPEC.md`.
   still be dropped later by another hook … or another forward base chain that has a higher priority number"; drop
   "no further chains or hooks are evaluated"), "NAT STATEMENTS" (where snat/masquerade/dnat are valid; "All future
   packets in this connection will also be mangled").
-- nftables wiki pages "Netfilter hooks", "Configuring chains", "Performing NAT" *(check: not reachable offline; every
-  rule above rests on the man page)*.
-- Linux "IP Sysctl" `ip_forward`; the drop at the input route lookup with forwarding off *(check: from memory of
-  `ip_route_input_slow`, not re-read)*.
-- Equal priorities: nft(8) does not say; "order undefined" is the task's statement *(check)*.
+- nftables wiki pages "Netfilter hooks" and "Configuring chains" (https://wiki.nftables.org/wiki-nftables/, read as
+  web.archive.org copies); "Performing NAT" *(check: not reachable; every rule above rests on the man page)*.
+- Linux "IP Sysctl" `ip_forward`; the drop at the input route lookup with forwarding off is `ip_route_input_slow`,
+  https://raw.githubusercontent.com/torvalds/linux/v6.8/net/ipv4/route.c.
+- Equal priorities: nft(8), https://www.netfilter.org/projects/nftables/manpage.html: "The order of chains with the same
+  priority value is undefined."
 - Conntrack's reverse translation points (dst at prerouting/output, src at postrouting/input) and the removal of an
-  unconfirmed entry on drop *(check: from memory of the kernel's nf_nat/nf_conntrack core, not re-read)*.
+  unconfirmed entry on drop (`nf_confirm` is hooked only at postrouting and input):
+  https://raw.githubusercontent.com/torvalds/linux/v6.8/net/netfilter/nf_nat_proto.c, nf_nat_core.c and
+  nf_conntrack_proto.c.
 - RFC 5737 documentation addresses. No course text (NLA T08 has no chapter).
 
 ## Checks
@@ -91,7 +94,7 @@ one table per chain in run order. Rules and expected numbers: `SPEC.md`.
   instead of client / server, which was wrong for `lan-out` and `local-out`; the explanation's "every filter sees the
   old source" (now the filter in `forward` and everything before `srcnat`) and DNAT in `output` (the route is looked
   up again); "not tracked yet" on the card when the lookup simply has not happened, and "removed" after a drop; the
-  tie warning ("the documentation does not fix the order"); Croatian captions saying "praćenje veza" instead of
+  tie warning ("the documentation does not fix the order", since 2026-12-22 "the order between them is undefined"); Croatian captions saying "praćenje veza" instead of
   "conntrack"; "Zatim i odgovor", "Drugi lanac na kuki input", "LAN prolazi, ostalo drop", "filtar" throughout, the
   *chain* term introduced before "bazni lanac"; the English legend as verbs like the Croatian one.
 
