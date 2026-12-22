@@ -98,7 +98,7 @@
       ways: ways,
       savingPaper: by.monthly.paid - by.upfront.paid,
       saving: saving,
-      savingR: D.roundMoney(saving),
+      savingR: by.monthly.costR - by.upfront.costR,   // from the two costs as shown, so the three agree (rule 10)
       verdict: D.sign(saving),
       tied: Q.tiedUp(by.monthly.points, by.upfront.points)
     };

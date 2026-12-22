@@ -17,13 +17,13 @@
       terms: 'Rok plaćanja',
       termsN: '{n} dana',
       termsNow: 'odmah',
-      pYearUpfront: 'Godina unaprijed, 10 % popusta',
-      pYearUpfrontHint: 'Prva godina plaćena odjednom: 10 % popusta vrijedi kao 26 % godišnje.',
-      pThreeYears: 'Tri godine unaprijed, 10 % popusta',
-      pThreeYearsHint: 'Istih 10 %, ali za tri godine unaprijed: ispod troška kapitala od 8 %.',
-      pBiggerDiscount: 'Tri godine, 15 % popusta',
+      pYearUpfront: 'Godina unaprijed, 10 % popusta',
+      pYearUpfrontHint: 'Prva godina plaćena odjednom: 10 % popusta vrijedi kao 26 % godišnje.',
+      pThreeYears: 'Tri godine unaprijed, 10 % popusta',
+      pThreeYearsHint: 'Istih 10 %, ali za tri godine unaprijed: ispod troška kapitala od 8 %.',
+      pBiggerDiscount: 'Tri godine, 15 % popusta',
       pBiggerDiscountHint: 'Popust se isplati, ali rezerva pada ispod najmanje rezerve.',
-      pTwoYears: 'Dvije godine, 12 % popusta',
+      pTwoYears: 'Dvije godine, 12 % popusta',
       pTwoYearsHint: 'Isplati se, a rezerva ostaje iznad najmanje rezerve.',
       pLongTerms: 'Rok plaćanja 90 dana',
       pLongTermsHint: 'Kao primjer 1, ali plaćanje 90 dana nakon računa: isti trošak u knjigama, novac odlazi kasnije.',
@@ -32,6 +32,7 @@
       legMonthly: 'mjesečno plaćanje',
       legUpfront: 'plaćanje unaprijed',
       legFloor: 'najmanja rezerva',
+      legBest: 'manje',
       legChanged: 'odluka se promijenila',
       tileRate: 'Popust kao godišnja kamatna stopa',
       rateSub: '{d} popusta za plaćanje {months} unaprijed',
@@ -69,7 +70,7 @@
       capTake: 'Popust od {d} za plaćanje {months} unaprijed vrijedi kao {r} godišnje, više od troška kapitala od {c}: danas to uštedi {s} (na papiru {p}).',
       capSkip: 'Popust od {d} za plaćanje {months} unaprijed vrijedi kao {r} godišnje, manje od troška kapitala od {c}: danas to košta {s} više, iako na papiru štedi {p}.',
       capEven: 'Popust od {d} za plaćanje {months} unaprijed vrijedi kao {r} godišnje, točno koliko i trošak kapitala: svejedno je kako se plaća.',
-      capNoDiscount: 'Bez popusta plaćanje {months} unaprijed ne donosi ništa (0 %), a uz trošak kapitala od {c} danas košta {s} više: novac je samo vezan.',
+      capNoDiscount: 'Bez popusta plaćanje {months} unaprijed ne donosi ništa (0 %), a uz trošak kapitala od {c} danas košta {s} više: novac je samo vezan.',
       nBelowFloor: 'Rezerva pada na {low} {when}, ispod najmanje rezerve od {f}.',
       nOverdrawn: 'Rezerva pada na {low} {when}: račun je u minusu.',
       nTied: 'Plaćanje unaprijed veže do {x}; rezerva ne pada ispod {low}.',
@@ -80,8 +81,8 @@
         'odjednom, posuđuje dobavljaču novac koji bi inače plaćao mjesec po mjesec, a popust je kamata na tu ' +
         'posudbu. Stopa je ona uz koju plaćanje unaprijed i mjesečno plaćanje danas vrijede jednako ' +
         '(<i>implicitna godišnja kamatna stopa</i>, engl. <i lang="en">implied annual rate</i>).</p>' +
-        '<p>Istih 10 % ne znači isto: za godinu unaprijed novac je prosječno vezan oko pola godine, pa je stopa ' +
-        'oko 26 %; za tri godine prosječno oko godinu i pol, pa je stopa samo 7,6 %. Usporedi je s ' +
+        '<p>Istih 10 % ne znači isto: za godinu unaprijed novac je prosječno vezan oko pola godine, pa je stopa ' +
+        'oko 26 %; za tri godine prosječno oko godinu i pol, pa je stopa samo 7,6 %. Usporedi je s ' +
         '<i>troškom kapitala</i> (engl. <i lang="en">cost of capital</i>), onim što bi novac poduzeća zaradio ' +
         'ili koštao drugdje. Ako je stopa veća, popust se isplati; ako je manja, novac drugdje vrijedi više.</p>' +
         '<p><b>Rok plaćanja pomiče novac, a ne trošak.</b> Uz rok od 30, 60 ili 90 dana (engl. <i lang="en">net ' +
@@ -94,8 +95,8 @@
         'novac odjednom odlazi iz <i>novčane rezerve</i>, a proračun ga vraća tek kroz godine. Ako rezerva padne ' +
         'ispod najmanje koju financije traže, popust koji se na papiru isplati može biti preskup. A plaćeni ' +
         'novac je zarobljen: ako dobavljač propadne ili usluga više nije potrebna, teško ga je vratiti.</p>' +
-        '<p>Isto pravilo vrijedi za popust za brže plaćanje jednog računa: 2 % za plaćanje 20 dana ranije ' +
-        'vrijedi kao oko 45 % godišnje.</p>'
+        '<p>Isto pravilo vrijedi za popust za brže plaćanje jednog računa: 2 % za plaćanje 20 dana ranije ' +
+        'vrijedi kao oko 45 % godišnje.</p>'
     },
     en: {
       stage: 'A contract paid monthly or upfront: the discount\'s rate, the cost and the cash buffer',
@@ -124,6 +125,7 @@
       legMonthly: 'paid monthly',
       legUpfront: 'paid upfront',
       legFloor: 'minimum buffer',
+      legBest: 'lower amount',
       legChanged: 'the verdict changed',
       tileRate: 'The discount as a yearly interest rate',
       rateSub: '{d} off for paying {months} upfront',

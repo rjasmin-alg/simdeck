@@ -272,6 +272,8 @@
   height: 0.3rem; border: 0; border-radius: 0;
   background: repeating-linear-gradient(90deg, var(--c2) 0 0.45em, transparent 0.45em 0.7em);
 }
+[data-sim="fin-prepay-discount"] .sd-swatch[data-shape="pd-best"] { position: relative; background: color-mix(in srgb, var(--ok) 16%, var(--panel)); border-color: var(--ok); }
+[data-sim="fin-prepay-discount"] .sd-swatch[data-shape="pd-best"]::after { content: '✓'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.8em; font-weight: 700; color: var(--ok); line-height: 1; }
 [data-sim="fin-prepay-discount"] .sd-swatch[data-shape="pd-monthly"] { height: 0.3rem; border: 0; border-radius: 0; background: var(--c1); }
 
 /* Phone and portrait: the stage grows with its content; the rate tile and the board stack. */
@@ -550,7 +552,7 @@
     var up = s.ways[1];
     var out = t.parts(k.key, {
       d: b(pct(p.discount)), months: b(t.n('monthsN', s.n)), r: b(rateText(s)), c: b(pct(p.coc)),
-      s: b(money(Math.abs(s.saving))), p: b(money(s.savingPaper))
+      s: b(money(Math.abs(s.savingR))), p: b(money(s.savingPaper))
     });
     k.notes.forEach(function (key) {
       var vars = {
@@ -591,6 +593,7 @@
       { shape: 'pd-monthly', label: t('legMonthly') },
       { shape: 'pd-upfront', label: t('legUpfront') },
       { shape: 'pd-floor', label: t('legFloor') },
+      { shape: 'pd-best', label: t('legBest') },
       { shape: 'hl', label: t('legChanged') }
     ],
     render: render,

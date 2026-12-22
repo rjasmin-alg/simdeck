@@ -70,7 +70,8 @@ Time t is in months from signing; month i (0…35) starts at t = i.
     = 0: **even** (r = c). Because the difference has one sign change, the sign of the saving and of r − c always
     agree (checked over the whole param grid: 15 006 combinations, terms 0 and 90, no disagreement; the only
     zero savings on the grid are d = 0 with c = 0). The verdict is the rounded saving, so floating-point noise never
-    decides it.
+    decides it. The saving *shown* is the difference of the two costs as shown (each rounded to the euro), so the three
+    numbers on the page agree; it can be one euro off the exact saving, and on the grid it never has another sign.
 11. **Display.** Amounts rounded to the euro. r with one decimal, or two or three when fewer would read as equal to
     c while the verdict says above or below (on the grid: K = 3, d = 5.5 %, c = 4 % → 3.996 %; K = 3, d = 11 %,
     c = 8.5 % → 8.504 %). On the grid of K, d and c (terms do not matter), 13 combinations need two decimals and these
@@ -88,10 +89,10 @@ All: price 60 000 €/yr, terms 30 days, cost of capital 8 %, buffer 200 000 €
 | # | id | K | d | r (implied) | paid upfront / in total | cost today monthly / upfront | saving today | lowest upfront (month) | verdict, notes |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `year-upfront` | 1 | 10 % | 26.47 % | 54 000 / 174 000 | 160 231 / 156 321 | +3 910 | 151 000 (0.986) | take; ties up 49 000 |
-| 2 | `three-years` (default) | 3 | 10 % | 7.64 % | 162 000 / 162 000 | 160 231 / 160 978 | −748 | 43 000 (0.986) | skip; below the minimum |
-| 3 | `bigger-discount` | 3 | 15 % | 12.17 % | 153 000 / 153 000 | 160 231 / 152 035 | +8 195 | 52 000 (0.986) | take, but below the minimum |
+| 2 | `three-years` (default) | 3 | 10 % | 7.64 % | 162 000 / 162 000 | 160 231 / 160 978 | −747 | 43 000 (0.986) | skip; below the minimum |
+| 3 | `bigger-discount` | 3 | 15 % | 12.17 % | 153 000 / 153 000 | 160 231 / 152 035 | +8 196 | 52 000 (0.986) | take, but below the minimum |
 | 4 | `two-years` | 2 | 12 % | 14.64 % | 105 600 / 165 600 | 160 231 / 154 291 | +5 940 | 99 400 (0.986) | take; ties up 100 600 |
-| 5 | `long-terms` (90 days) | 1 | 10 % | 26.47 % | 54 000 / 174 000 | 158 216 / 154 356 | +3 861 | 161 000 (2.959) | take; same r and expense as 1, cash later |
+| 5 | `long-terms` (90 days) | 1 | 10 % | 26.47 % | 54 000 / 174 000 | 158 216 / 154 356 | +3 860 | 161 000 (2.959) | take; same r and expense as 1, cash later |
 | 6 | `no-discount` | 3 | 0 % | 0 % | 180 000 / 180 000 | 160 231 / 178 865 | −18 634 | 25 000 (0.986) | no discount; below the minimum |
 
 The monthly plan's lowest balance is 200 000 at t = 0 in every preset (with 30-day terms it sits at 205 000
@@ -105,7 +106,7 @@ how long the money is paid early); preset 2 turns to "take" at c = 7.5 %.
 ## Legend
 
 Monthly (solid line, ●, `--c1`), upfront (dashed line, ■, `--c2`), the minimum (dotted line, `--danger`), the
-lowest point of each plan (its mark with the amount), take or skip (✓ / ✗ beside the verdict), changed (highlight).
+lowest point of each plan (its mark with the amount), the lower amount (✓ on a green cell), take or skip (✓ / ✗ beside the verdict), changed (highlight).
 
 ## Misconceptions targeted
 

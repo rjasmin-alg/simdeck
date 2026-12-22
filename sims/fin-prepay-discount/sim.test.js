@@ -61,6 +61,21 @@ test('rule 10 tie-break: a saving that rounds to 0 is "even", and only then', ()
   assert.equal(D.sign(-0.5), -1);
 });
 
+test('rule 10: the saving shown is the difference of the two costs shown, in every preset, and never hides the verdict', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  assert.match(html, /s: b\(money\(Math\.abs\(s\.savingR\)\)\)/, 'the caption prints savingR');
+  for (const x of logic.presets) {
+    const s = S(x.params);
+    assert.equal(s.savingR, D.roundMoney(s.ways[0].cost) - D.roundMoney(s.ways[1].cost), x.id);
+  }
+  for (const price of [12000, 60000, 600000]) for (const years of [1, 2, 3]) for (const terms of [0, 90]) {
+    for (let discount = 0; discount <= 30; discount += 0.5) for (let coc = 0; coc <= 20; coc += 0.5) {
+      const s = S({ price, years, terms, discount, coc });
+      assert.equal(Math.sign(s.savingR), s.verdict, `${price} ${years} ${terms} ${discount} ${coc}`);
+    }
+  }
+});
+
 test('rule 11: the rate gets more decimals only when fewer would read as equal to the cost of capital', () => {
   assert.equal(logic.rateDigits(S({})), 1, '7.6 % against 8 %');
   const a = S({ years: 1, discount: 5, coc: 12 });   // 11.97 % reads 12.0 % at one decimal
@@ -238,10 +253,10 @@ test('presets give the numbers in SPEC.md', () => {
   const want = {
     //                 rate %   upfront  paid    cost mon  cost up  saving  low up  low t   below  verdict
     'year-upfront':    [26.472, 54000, 174000, 160231, 156321, 3910, 151000, 0.986, false, 1],
-    'three-years':     [7.642, 162000, 162000, 160231, 160978, -748, 43000, 0.986, true, -1],
-    'bigger-discount': [12.168, 153000, 153000, 160231, 152035, 8195, 52000, 0.986, true, 1],
+    'three-years':     [7.642, 162000, 162000, 160231, 160978, -747, 43000, 0.986, true, -1],
+    'bigger-discount': [12.168, 153000, 153000, 160231, 152035, 8196, 52000, 0.986, true, 1],
     'two-years':       [14.640, 105600, 165600, 160231, 154291, 5940, 99400, 0.986, false, 1],
-    'long-terms':      [26.472, 54000, 174000, 158216, 154356, 3861, 161000, 2.959, false, 1],
+    'long-terms':      [26.472, 54000, 174000, 158216, 154356, 3860, 161000, 2.959, false, 1],
     'no-discount':     [0, 180000, 180000, 160231, 178865, -18634, 25000, 0.986, true, -1]
   };
   assert.deepEqual(logic.presets.map((x) => x.id), Object.keys(want));
