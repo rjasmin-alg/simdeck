@@ -46,7 +46,7 @@
 
       legendDemand: 'potražnja',
       legendBaseline: 'osnovni kapacitet',
-      legendReserved: 'rezervirani',
+      legendReserved: 'naručeni kapacitet',
       legendSpot: 'spot',
       legendOrder: 'narudžba → isporuka',
       legendSat: 'zasićeno',
@@ -105,7 +105,9 @@
         '(prekidiva instanca) jeftiniji je kapacitet koji davatelj smije oduzeti; oduzet blok ne vraća se sam. ' +
         'To nije samo jeftiniji kapacitet: ne može se planirati unaprijed. <em lang="en">Reserved capacity</em> ' +
         '(rezervirani kapacitet) ostaje, ali se čeka.</p>' +
-        '<p>Smanjivanje kapaciteta, predviđanje i trošak nisu dio ovog prikaza.</p>'
+        '<p>Pojednostavljenje: svaki takt računa se iznova, bez reda nagomilanog u zasićenim taktovima. U stvarnosti ' +
+        'kašnjenje ostaje visoko i nakon dolaska kapaciteta, dok se taj red ne isprazni. Smanjivanje kapaciteta, ' +
+        'predviđanje i trošak nisu dio ovog prikaza.</p>'
     },
     en: {
       stage: 'Demand and capacity of one service per tick, capacity orders, utilisation and p99 against the target',
@@ -144,7 +146,7 @@
 
       legendDemand: 'demand',
       legendBaseline: 'baseline capacity',
-      legendReserved: 'reserved',
+      legendReserved: 'ordered capacity',
       legendSpot: 'spot',
       legendOrder: 'order → online',
       legendSat: 'saturated',
@@ -201,7 +203,9 @@
         'blocks, and they come back when the rack does. A <em>spot instance</em> (preemptible) is cheaper capacity ' +
         'the provider may take back; a reclaimed block does not come back by itself. It is not just cheaper ' +
         'capacity: it cannot be planned for. <em>Reserved capacity</em> stays, but has to be waited for.</p>' +
-        '<p>Scaling in, prediction and cost are not part of this picture.</p>'
+        '<p>A simplification: each tick is computed afresh, without the queue built up in the saturated ticks. In reality ' +
+        'latency stays high after the capacity arrives, until that queue drains. Scaling in, prediction and cost are not ' +
+        'part of this picture.</p>'
     }
   };
 

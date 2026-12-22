@@ -55,6 +55,8 @@ The SLO is p99 ≤ **1 s** (both yamls' `p99_latency_target: 1.0`; the spike sce
    `test_scheduled_spot_preemption_zeroes_capacity_from_that_tick`).
 4. **ρ and p99** per tick from `utilisation-latency`: ρ = demand / capacity; p99 = ln 100 × (1 + cv²)/2 /
    (capacity × (1 − min(ρ, 0.999))); `saturated = ρ ≥ 1` (the page shows "∞" instead of the clamped number).
+   No queue is carried from one tick to the next, which the explanation states: in `slow-scaler` ticks 2–5 would leave
+   (16 − 10) × 4 = 24 units of work waiting, and tick 6 has only 6.9 to spare, so its real p99 would be far above 0.67 s.
 5. **Tie-break:** ρ exactly 0.8 does **not** trigger the autoscaler (strict >). The spike scenario's quiet ticks sit
    on it: demand 8 on capacity 10.
 6. **Pre-provisioned** (policy `pre`, derived): the demand plan is known ahead, failures and preemptions are not. For

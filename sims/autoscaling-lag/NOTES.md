@@ -28,7 +28,8 @@ viewBox), redrawn by a `ResizeObserver`. Rules and expected numbers: `SPEC.md`.
   the plan's), its amount, an arrow to the tick online and a dashed drop to that tick's capacity. An order placed
   before the run starts at the left edge with "tick −2"; one that comes online after the run ends at the right edge
   with "→ tick 11". Orders that would overlap take another lane.
-- **Capacity drawing:** each active block stacked (baseline solid, reserved striped, spot dotted; racks labelled A/B,
+- **Capacity drawing:** each active block stacked (baseline solid, ordered striped (the legend's "ordered
+  capacity": the autoscaler's orders and the reserved block alike), spot dotted; racks labelled A/B,
   spot "spot"), the capacity step line on top, blocks down (domain outage) or reclaimed (spot) as dashed empty
   ghosts above with "down"/"reclaimed". Demand is a narrow solid bar; saturated ticks cap it red with "∞", and the p99
   strip shows "∞" under an arrow. With labelled blocks (the spot scenario) the demand bar sits right of centre, so the
