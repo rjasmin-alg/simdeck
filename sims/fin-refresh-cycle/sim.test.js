@@ -225,6 +225,18 @@ test('rule 9: shown series add up to the rounded total; rounding is half away fr
   }
 });
 
+test('rule 9: the rounding note shows exactly when the rounded rows miss the total', () => {
+  const gap = (over) => logic.roundingGap(S(over).chosen);
+  assert.equal(gap({ cycle: 5 }), true);    // 233 + 64 + 112 = 409, total 408
+  assert.equal(gap({ cycle: 8 }), true);    // 149 + 143 + 214 = 506, total 507
+  for (const x of logic.presets) assert.equal(logic.roundingGap(logic.compute(x.params).chosen), false, x.id);
+  for (let n = 2; n <= 8; n++) {            // never off by more than the euro the note names
+    const d = S({ cycle: n }).chosen;
+    const off = Math.abs([d.capital, d.supRep, d.staff].reduce((a, v) => a + As.roundMoney(v), 0) - As.roundMoney(d.total));
+    assert.ok(off <= 1, `cycle ${n}: off by ${off}`);
+  }
+});
+
 test('rule 10: changed marks: the economic life and the totals that moved', () => {
   assert.deepEqual(logic.changed(null, S({})), []);
   assert.deepEqual(logic.changed(S({}), S({})), []);

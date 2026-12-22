@@ -199,7 +199,14 @@
     };
   }
 
+  /** Rule 9: whether the three rounded per-device rows miss the rounded total (cost: a point of the curve). */
+  function roundingGap(cost) {
+    var r = As.roundMoney;
+    return r(cost.capital) + r(cost.supRep) + r(cost.staff) !== r(cost.total);
+  }
+
   var logic = {
+    roundingGap: roundingGap,
     FLEET: FLEET, PRICE: PRICE, KEEP: KEEP, WARRANTY: WARRANTY, SUPPORT: SUPPORT, REPAIR: REPAIR, FAIL1: FAIL1,
     FAILGROW: FAILGROW, HOURS_FAIL: HOURS_FAIL, HOURLY: HOURLY, YEARS: YEARS,
     CYCLE_MIN: CYCLE_MIN, CYCLE_MAX: CYCLE_MAX, SLOW_MAX: SLOW_MAX, SLOW_STEP: SLOW_STEP,

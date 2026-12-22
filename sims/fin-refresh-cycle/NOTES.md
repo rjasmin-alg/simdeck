@@ -77,7 +77,7 @@ model shared with `fin-depreciation`). Rules and expected numbers: `SPEC.md`.
 - The illustrative cost curve: resale halving each year, failure growth × 1.5, 6 h per failure, the slowdown in
   hours per year of age, 40 € an hour. Plausible orders of magnitude for business laptops, not sourced.
 - Whether the course wants lost staff time in the economic-life total at all (the toggle lets the lecturer choose).
-- The Croatian terms below, in particular "ekonomski vijek trajanja", "postupna zamjena", "skupina" for a cohort,
+- The Croatian terms below, in particular "postupna zamjena", "skupina" for a cohort,
   "zid isplata" for the spending wall, "trošak u poslovnim knjigama".
 
 ## Term pairs (not in `kit/glossary.js`; for the coordinator, `"src": "simdeck"`)

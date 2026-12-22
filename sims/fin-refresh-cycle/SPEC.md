@@ -80,7 +80,8 @@ for display (rule 9).
    peak ÷ the ten-year average cash.
 9. **Display rounding.** Whole euros, half away from zero, never −0. Per-device amounts (failure rate, support and repairs, staff time, the straight-line amount (1 200 − *R*(*n*)) ÷ *n*, which equals `asset.js`'s schedule to a millionth) are summed untidied and tidied once summed, so a sum on an exact .5 boundary rounds as the exact fraction does (checked over all 630 param combinations against the script below). A ten-year series is shown as differences of
    its rounded cumulative sums, so the shown years add up to the shown ten-year total. Per-device amounts are
-   rounded separately.
+   rounded separately; when the rounded rows miss the rounded total (`roundingGap`, e.g. a cycle of 5 years: 233 + 64 +
+   112 against 408), a note under them says so.
 10. **Changed mark.** When a param change changes the economic life, its ★ label is marked changed; a total row
     whose shown value changed is marked too: the chosen cycle's total per device a year (left) and the ten-year cash,
     expense, staff time and the peak ratio (right).

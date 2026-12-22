@@ -175,6 +175,8 @@
 [data-sim="fin-refresh-cycle"] .sd-swatch[data-shape="rc-chosen"] { background: transparent; border: 0.12rem solid var(--ink); outline: 0.2rem solid var(--ink); outline-offset: 0.12rem; }
 [data-sim="fin-refresh-cycle"] .sd-swatch[data-shape="rc-econ"] { display: none; }
 
+[data-sim="fin-refresh-cycle"] .rc-gap { flex: none; padding: 0 0.3rem; }
+
 /* Phone and portrait: the panels stack, the stage grows with its content. */
 @media (max-width: 900px), (max-aspect-ratio: 1/1) {
   [data-sim="fin-refresh-cycle"] .sd-stage { height: auto; container-type: inline-size; }
@@ -359,7 +361,8 @@
         { k: 'suprep', label: t('rowSupRep'), value: money(d.supRep) },
         { k: 'staffAvg', label: t('rowStaff'), value: money(d.staff) },
         { k: 'total', label: t('rowTotal', { years: t.n('nYears', s.p.cycle) }), value: money(d.total) }
-      ], chg));
+      ], chg),
+      L.roundingGap(d) ? h('p', { class: 'rc-line rc-gap' }, t('roundNote')) : null);
     var right = h('section', { class: 'rc-panel', dataset: { p: 'fleet' } },
       h('div', { class: 'rc-head' }, h('h2', { class: 'rc-title' }, t('fleetTitle')), h('p', { class: 'rc-line' }, t('fleetLine', { n: L.FLEET }))),
       fleetChart(s),
