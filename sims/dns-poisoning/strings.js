@@ -17,7 +17,7 @@
       roleR: 'pamti odgovore',
       laneF: 'Lažni pošiljatelj',
       roleF: 'izvan puta: ne vidi upit',
-      laneA: 'Mjerodavni',
+      laneA: 'Autoritativni',
       roleA: 'zona grafo.hr',
       kAsk: 'upit',
       kQuery: 'upit',
