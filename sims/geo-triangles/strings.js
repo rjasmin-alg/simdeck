@@ -197,7 +197,7 @@
     en: {
       stage: 'A triangle on paper: a construction by compass, or vertices on squared paper',
 
-      audLabel: 'For whom',
+      audLabel: 'For',
       audGroup: 'View for',
       audTeacher: 'Teacher',
       audAdult: 'Adult',
