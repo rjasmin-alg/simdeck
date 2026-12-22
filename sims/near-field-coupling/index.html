@@ -44,8 +44,8 @@
 [data-sim="near-field-coupling"] .nf-main { position: relative; min-width: 0; min-height: 0; }
 [data-sim="near-field-coupling"] .nf-main svg, [data-sim="near-field-coupling"] .nf-sch svg, [data-sim="near-field-coupling"] .nf-per svg { position: absolute; inset: 0; }
 [data-sim="near-field-coupling"] .nf-side { display: flex; flex-direction: column; gap: 0.35rem; min-height: 0; }
-[data-sim="near-field-coupling"] .nf-sch { position: relative; flex: 0 0 10.5rem; }
-[data-sim="near-field-coupling"] .nf-per { position: relative; flex: 1 1 0; min-height: 8rem; }
+[data-sim="near-field-coupling"] .nf-sch { position: relative; flex: 0 1 10.5rem; min-height: 9rem; }
+[data-sim="near-field-coupling"] .nf-per { position: relative; flex: 1 1 0; min-height: 7rem; }
 [data-sim="near-field-coupling"] svg text { font-family: var(--sans); font-size: var(--fs-sm); fill: var(--ink); }
 [data-sim="near-field-coupling"] svg text.nf-title { font-size: var(--fs-md); font-weight: 700; }
 [data-sim="near-field-coupling"] svg text.nf-big { font-size: var(--fs-lg); font-weight: 700; }
@@ -267,9 +267,20 @@
       if (y < pad.t + 1.2 * r0 || y > pad.t + ch - 0.4 * r0) return;
       svg.append(s('text', { class: 'nf-halo nf-title', x: X(d.r) + dx, y: y - 0.55 * r0, 'text-anchor': anchor }, text));
     }
-    // keep the label off the receiver's diamond: of a few places on the left, the one farthest from it
-    var li = [10, 25, 40].reduce(function (a, b) { return Math.abs(X(data[b].r) - X(st.r)) > Math.abs(X(data[a].r) - X(st.r)) + 2 * r0 ? b : a; });
-    label(data[li], on + 'Near', t('slope3'), 'start', 0.3 * r0);
+    // 1/r³ stands before λ/2π, where the curve does fall so, and off the receiver's diamond: of the places left, the one
+    // farthest from it; with no such place it goes under the dotted line past λ/2π, clear of the curve
+    var lw = 2.2 * r0, end = st.inf ? Infinity : X(st.cross) - 0.2 * r0;
+    var free = [1, 10, 25, 40].filter(function (i) {
+      var x = X(data[i].r) + 0.3 * r0, rx = X(st.r);
+      return x + lw <= end && (rx + 0.8 * r0 < x || rx - 0.8 * r0 > x + lw);
+    });
+    if (free.length) {
+      var li = free.reduce(function (a, b) { return Math.abs(X(data[b].r) - X(st.r)) > Math.abs(X(data[a].r) - X(st.r)) + 2 * r0 ? b : a; });
+      label(data[li], on + 'Near', t('slope3'), 'start', 0.3 * r0);
+    } else {
+      var past = data.filter(function (d) { return X(d.r) > end + 2.6 * r0 && Math.abs(X(d.r) - lw / 2 - X(st.r)) > lw / 2 + 0.8 * r0; })[0];
+      if (past) svg.append(s('text', { class: 'nf-halo nf-title', x: X(past.r) - 0.3 * r0, y: Y(past[on + 'Near']) + 1.1 * r0, 'text-anchor': 'end' }, t('slope3')));
+    }
     if (!st.inf) label(data[data.length - 12], on + 'Far', t(on === 'axis' ? 'slope2' : 'slope1'), 'end', 0);
     if (st.inf) svg.append(s('text', { class: 'nf-big nf-halo', x: pad.l + cw - 0.6 * r0, y: pad.t + 1.8 * r0, 'text-anchor': 'end' }, t('cInf')));
 

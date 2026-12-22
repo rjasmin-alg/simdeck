@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Every visible string of near-field-coupling, in both languages (docs/sim-ui.md §9). Same keys in hr and en.
    {name} is a placeholder. The title and subtitle come from sim.json (title, concept).
-   Croatian terms: 50ohm-contents-hr where it has them (reaktivno blisko polje, zračeće blisko polje, daleko polje,
+   Croatian terms: 50ohm-contents-hr where it has them (reaktivno blisko polje, daleko polje,
    magnetska antena, spregnute zavojnice, jalov, dijagram zračenja); the rest are marked (check) in NOTES.md. */
 (function (root) {
   'use strict';
@@ -48,7 +48,7 @@
       plotTitle: 'Napon na prijamnoj petlji (amplituda) prema udaljenosti r',
       plotTitleShort: 'Napon V prema udaljenosti r',
       zoneNear: 'reaktivno blisko polje',
-      zoneMid: 'zračeće blisko polje',
+      zoneMid: 'prijelazno područje',
       zoneFar: 'daleko polje',
       zoneAll: 'sve je blisko polje',
       tickCross: 'λ/2π',
@@ -96,7 +96,7 @@
       p_nearShort: 'Reaktivno blisko polje (r < λ/2π = {cross}): petlje su spregnute kao labavi transformator.',
       cap_axisNear: 'Na osi je sprega {ratio} jača nego pored, a daleko polje tu je nula: mjerač blizu antene ne mjeri njezin dijagram zračenja.',
 
-      explain: '<p>Mala petlja (<em>magnetska antena</em>) kroz koju teče izmjenična struja ima oko sebe magnetsko polje. ' +
+      explain: '<p>Mala loop antena (<em>magnetska antena</em>) je petlja, mnogo manja od valne duljine. Kad kroz nju teče izmjenična struja, oko nje je magnetsko polje. ' +
         'Druga petlja u tom polju dobiva napon, V = −dΦ/dt. Polje male petlje ima tri dijela: ' +
         'dio koji pada kao 1/r³ (statičko polje petlje, kao kod magneta), dio 1/r² i dio 1/r, koji jedini zrači. ' +
         'Sva tri su jednaka na kr = 1, tj. na r = λ/2π.</p>' +
@@ -109,7 +109,9 @@
         'a na 140 kHz do 341 m. Domet ne određuje granica zone, nego strmi pad 1/r³: 60 dB po dekadi udaljenosti. ' +
         'Radioveza koristi dio 1/r, koji pada samo 20 dB po dekadi.</p>' +
         '<p><b>Iza λ/2π</b> preuzima zračenje, 1/r, a faza napona kasni za r/c. Promijenite frekvenciju: granica λ/2π se pomiče, ' +
-        'a s njom i lom krivulje. S beskonačnom c zračenja nema, a blisko polje ostaje isto: sprega u bliskom polju nije slabo zračenje.</p>' +
+        'a s njom i lom krivulje. S beskonačnom c zračenja nema, a blisko polje ostaje isto: sprega u bliskom polju nije slabo zračenje. ' +
+        'Između λ/2π i λ je samo prijelaz: zasebno zračeće blisko polje, u kojem se dijagram zračenja mijenja s udaljenošću, ' +
+        'ima tek antena koja nije malena prema λ.</p>' +
         '<p><b>Na osi petlje</b> blisko polje je dvostruko jače nego u ravnini petlje, a daleko polje je nula (dijagram male petlje ' +
         'ima nulu duž osi). Mjerač držan blizu antene zato pogrešno pokazuje njezin dijagram zračenja; sprega na osi i sprega pored ' +
         'jednake su na r = 0,375 λ.</p>' +
@@ -158,7 +160,7 @@
       plotTitle: 'Voltage on the receiving loop (amplitude) against distance r',
       plotTitleShort: 'Voltage V against distance r',
       zoneNear: 'reactive near field',
-      zoneMid: 'radiating near field',
+      zoneMid: 'transition zone',
       zoneFar: 'far field',
       zoneAll: 'all of it is near field',
       tickCross: 'λ/2π',
@@ -220,7 +222,8 @@
         'uses the 1/r part, which falls only 20 dB per decade.</p>' +
         '<p><b>Past λ/2π</b> radiation takes over, 1/r, and the voltage\'s phase lags by r/c. Change the frequency: the boundary ' +
         'λ/2π moves, and the bend in the curve with it. With c infinite there is no radiation, and the near field stays the same: ' +
-        'near-field coupling is not weak radiation.</p>' +
+        'near-field coupling is not weak radiation. Between λ/2π and λ there is only a transition: a separate radiating near field, ' +
+        'where the pattern changes with distance, exists only for an antenna that is not small beside λ.</p>' +
         '<p><b>On the loop\'s axis</b> the near field is twice as strong as in the loop\'s plane, while the far field is zero (a small ' +
         'loop\'s pattern has a null along its axis). So a meter held close to an antenna misreads its pattern; the coupling on the ' +
         'axis and beside are equal at r = 0.375 λ.</p>' +

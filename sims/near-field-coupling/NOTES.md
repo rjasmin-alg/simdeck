@@ -92,10 +92,10 @@ numbers are in `SPEC.md`.
   c-infinite plumbing, receiver marker and schematic field directions. It found, all fixed:
   - the caption's "twice as far, k times less" showed 2ⁿ of the local slope (3.6 at 3.55 m where the real ratio is
     2.12): now the real V(r)/V(2r), state `div`, tested;
-  - on the axis in the radiating near field the caption said "the radiated part, falling as 1/r, takes over", false
+  - on the axis in the transition zone the caption said "the radiated part, falling as 1/r, takes over", false
     on the axis: new sentence `p_midAxis`;
   - with c infinite the table still showed λ and r/λ: now only f and r;
-  - the 1/r³ label could sit on the receiver's diamond (phone, default): now the farthest of three places;
+  - the 1/r³ label could sit on the receiver's diamond (phone, default): now the farthest of a few places (before λ/2π, or under the dotted line past it);
   - `norm` gave index 0 for null, '' and true instead of the default: fixed, tested;
   - SPEC's model-limit percentages and the near-row tolerance were misstated; the slope overshoots 3 and 1 (3.155 at
     kr 0.518, 0.845 at 1.932), which the default's n = 3.08 shows: SPEC says why, a test pins both extremes;
@@ -103,7 +103,7 @@ numbers are in `SPEC.md`.
     added for each.
   - Suggestions taken: "no delay" only for kr < 0.5, within 5° of ±90° (new `p_nearEdge` from there to the boundary, where
     the phase moves to 122° beside); "±90°" in the explanation; Croatian "pogrešno pokazuje", "titra tamo-amo", "od {Q} jalove snage koja
-    titra"; phone x axis labels every other decade. Left as is: the "radiating near field" name does not fit on the
+    titra"; phone x axis labels every other decade. Left as is: the middle zone's name does not fit on the
     plot at 14 MHz on a desktop (λ/2π … λ is about 130 px); the table names the zone.
 - `npm run gate -- near-field-coupling`: all rules pass; screenshots at 1920×1080 light, dark, grayscale and 375×812 in
   both languages reviewed, plus every preset at 1920×1080.
@@ -115,6 +115,9 @@ Terms not settled (used as below, each *(check)*):
 - *(check)* **sprega u bliskom polju** (near-field coupling) — the catalogue's own title, marked *(check "sprega")*.
   50ohm uses "sprega" only for feedback and mechanical coupling, but has "spregnute zavojnice" (coupled coils); the page
   says "petlje su spregnute kao namoti labavog transformatora". Alternatives: "induktivna veza", "vezanje".
+- *(check)* **prijelazno područje** (transition zone, λ/2π … λ; no hit in 50ohm).
+- **mala loop antena** for the antenna, **petlja** for the conductor (as in `polarization-mismatch`): 50ohm has "loop
+  antena" 29 times, "mala petlja" never; the owner may prefer another form.
 - *(check)* **međuinduktivitet** (mutual inductance): only in `aliases`, not on the page.
 - *(check)* **prijamna / odašiljačka petlja** (receiving / transmitting loop); **magnetska antena** is 50ohm's.
 - *(check)* **labavi transformator** (loose transformer, i.e. weakly coupled).
@@ -127,9 +130,9 @@ Terms not settled (used as below, each *(check)*):
 | English | Croatian | Status |
 |---|---|---|
 | reactive near field | reaktivno blisko polje | 50ohm-contents-hr |
-| radiating near field | zračeće blisko polje | 50ohm-contents-hr |
+| transition zone | prijelazno područje | *(check)* |
 | far field | daleko polje | 50ohm-contents-hr |
-| magnetic antenna (small loop) | magnetska antena | 50ohm-contents-hr |
+| small loop antenna, magnetic antenna | mala loop antena, magnetska antena | 50ohm-contents-hr |
 | coupled coils | spregnute zavojnice | 50ohm-contents-hr |
 | near-field coupling | sprega u bliskom polju | *(check)*, catalogue |
 | mutual inductance | međuinduktivitet | *(check)* |

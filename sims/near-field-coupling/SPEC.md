@@ -99,7 +99,8 @@ reflected impedance of a transformer): the explanation says so; the model has no
 
 ## 5. Zones
 
-Reactive near field r < λ/2π, radiating near field λ/2π … λ, far field from λ (**tie-break: a boundary belongs to
+Reactive near field r < λ/2π, transition zone λ/2π … λ (not "radiating near field", which need not exist
+for an antenna not large beside λ: IEV 712-02-04), far field from λ (**tie-break: a boundary belongs to
 the outer zone**), as in `dipole-field`. With c infinite everything is "near".
 
 ## 6. Presets
@@ -128,11 +129,11 @@ voltage bar. Play runs 5° every 70 ms (a period in 5 s); reduced motion jumps 4
   dotted ink, labelled 1/r³ and 1/r or 1/r²); vertical marks at λ/2π and λ; the receiver as a diamond on its curve.
   Zone names over the plot. The y axis in volts, labelled every factor of 1000 (V, mV, µV, nV, pV, fV, aV).
 - Caption: the reading (V, n, what doubling r does), then one zone sentence: near field with "no delay" for kr < 0.5 (phase
-  within 5° of ±90°), near the boundary from kr = 0.5 (the phase moves from 95° to 122° beside, −92° to −102° on the axis), radiating near field (on the axis: the
+  within 5° of ±90°), near the boundary from kr = 0.5 (the phase moves from 95° to 122° beside, −92° to −102° on the axis), transition zone (on the axis: the
   1/r² part, no 1/r), far field (on the axis: the pattern's null), c infinite; on the axis close in (axis ÷ beside > 1)
   the pattern-null sentence replaces the energy clause.
 - Table with c infinite: no λ, no r/λ and no λ/2π (λ is only a ruler there).
-- Terms: reaktivno blisko polje, zračeće blisko polje, daleko polje (50ohm-contents-hr); sprega / induktivna sprega
+- Terms: reaktivno blisko polje, daleko polje (50ohm-contents-hr); prijelazno područje *(check)*; sprega / induktivna sprega
   *(check)*, međuinduktivitet *(check)*, petlja / petljasta antena (loop antenna; 50ohm "loop antena").
 
 ## 9. Misconceptions targeted
