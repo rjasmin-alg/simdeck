@@ -86,7 +86,7 @@
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: 8.2rem repeat(var(--cols), minmax(0, 1fr));
+  grid-template-columns: 8.2rem repeat(var(--cols), minmax(0, 1fr)) 4.6rem;   /* the last one: inflow ↑ / outflow ↓ */
   grid-template-rows: minmax(6rem, 1fr) auto auto auto auto;
   column-gap: 0.35rem;
 }
@@ -110,7 +110,9 @@
 [data-sim="fin-npv-discounting"] .npv-zero { position: absolute; left: 0; right: 0; border-top: 0.2rem solid var(--ink); }
 [data-sim="fin-npv-discounting"] .npv-dir {
   position: absolute;
-  right: 0.3rem;
+  right: 0;
+  white-space: nowrap;
+  background: var(--bg);
   font-size: var(--fs-sm);
   color: var(--muted);
   font-weight: 700;
@@ -190,7 +192,7 @@
   [data-sim="fin-npv-discounting"] .npv-big { font-size: 1.4rem; }
   [data-sim="fin-npv-discounting"] .npv-scroll { overflow-x: auto; }
   [data-sim="fin-npv-discounting"] .npv-chart {
-    grid-template-columns: 6.5rem repeat(var(--cols), minmax(5.6rem, 1fr));
+    grid-template-columns: 6.5rem repeat(var(--cols), minmax(5.6rem, 1fr)) 4.6rem;
     grid-template-rows: 15rem auto auto auto auto;
     padding-top: 0.7rem;
   }
@@ -266,6 +268,7 @@
   function tiles(s, chg) {
     var p = s.p;
     var lost = D.roundMoney(s.lost);
+    var judged = s.kind === 'both';   // only an investment is judged against the cost of capital (SPEC.md rule 10)
     var base = (1 + p.rate / 100).toFixed(3).replace(/\.?0+$/, '');
     if (Simdeck.lang === 'hr') base = base.replace('.', ',');
     return h('div', { class: 'npv-tiles' },
@@ -276,8 +279,8 @@
       h('div', { class: 'npv-tile' + (chg.indexOf('sign') >= 0 ? ' sd-changed' : ''), dataset: { c: '2', k: 'npv' } },
         h('span', { class: 'npv-tile-label' }, t.parts('tileNpv', { rate: data(pct(p.rate)) })),
         h('span', { class: 'npv-big', translate: 'no' }, money(s.npv, true)),
-        h('span', { class: 'npv-verdict', dataset: { s: String(s.sign) } },
-          (s.sign > 0 ? '✓ ' : s.sign < 0 ? '✗ ' : '= ') + t(s.sign > 0 ? 'verdictPos' : s.sign < 0 ? 'verdictNeg' : 'verdictZero')),
+        s.kind === 'none' ? null : h('span', { class: 'npv-verdict', dataset: { s: judged ? String(s.sign) : 'none' } },
+          (!judged ? '' : s.sign > 0 ? '✓ ' : s.sign < 0 ? '✗ ' : '= ') + t(L.verdictKey(s))),
         lost !== 0 ? h('span', { class: 'npv-sub' }, t.parts(lost > 0 ? 'npvLost' : 'npvAdded', { x: data(money(Math.abs(lost))) })) : null),
       h('div', { class: 'npv-tile', dataset: { c: '8', k: 'euro' } },
         h('span', { class: 'npv-tile-label' }, t.parts('tileEuro', { n: data(p.years) })),

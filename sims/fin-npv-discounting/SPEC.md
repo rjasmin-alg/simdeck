@@ -45,12 +45,16 @@ All amounts are euros. Computation is in floating point; rounding happens only f
 8. **Changed mark.** When a param change flips the NPV sign (rule 5) the NPV tile is marked changed (`flipped`).
 9. **Mirror** (button, key M): reverses the flows of years 1…`years` (year 0 and years after the horizon stay). The
    nominal sum is unchanged; the NPV generally is not.
+10. **Only an investment is judged.** The verdict compares with the cost of capital only when the flows that count
+    (years 0…`years`) have at least one outflow and one inflow (`kind` 'both'). Only inflows (`in`): nothing is
+    invested, the NPV is just the value today of future money. Only outflows (`out`): nothing comes back, the NPV is
+    the value today of all the costs. No flow at all (`none`): no verdict.
 
 ## Presets (expected numbers checked with exact fractions by the script at the end of this file)
 
 | # | id | flows (€), years 0…n | rate | Σ nominal | NPV | verdict |
 |---|---|---|---|---|---|---|
-| 1 | `euro-later` | 0, 0, 0, 0, 0, 100 000 | 8 % | +100 000 | +68 058 (DF(5) = 0.681) | > 0 |
+| 1 | `euro-later` | 0, 0, 0, 0, 0, 100 000 | 8 % | +100 000 | +68 058 (DF(5) = 0.681) | none: only inflows (rule 10) |
 | 2 | `upgrade` | −120 000, 35 000 × 5 | 8 % | +55 000 | +19 745 | > 0 |
 | 3 | `dear-money` | as `upgrade` | 15 % | +55 000 | −2 675 | < 0: positive on paper, negative today |
 | 4 | `just-the-rate` | −100 000, 108 000 (`years` 1) | 8 % | +8 000 | 0 | = 0 (rule 5 tie-break) |
@@ -68,7 +72,7 @@ outflow below (position and sign), changed (highlight).
 ## Captions (built from the state)
 
 One sentence on the rate ("At 8 %, 1 € at the end of year 5 is worth 0.68 € today"), one on the two sums, one on
-the verdict (> 0 / < 0 / = 0). Extra notes: rate 0 ("nothing is discounted: NPV = the sum on paper"); positive on
+the verdict (> 0 / < 0 / = 0, or only inflows / only outflows, rule 10). Extra notes: rate 0 ("nothing is discounted: NPV = the sum on paper"); positive on
 paper but NPV < 0 ("time ate the gain"); no flows at all.
 
 ## Misconceptions targeted

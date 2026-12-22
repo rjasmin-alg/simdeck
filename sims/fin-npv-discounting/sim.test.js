@@ -147,6 +147,30 @@ test('rule 8: the sign flip is marked, other changes are not', () => {
   assert.deepEqual(logic.flipped(null, a), []);
 });
 
+test('rule 10: only inflows or only outflows are not judged against the cost of capital; every preset gets its own text', () => {
+  const both = (p) => { const s = logic.compute(p); return [s.kind, logic.verdictKey(s), logic.captionKey(s).key]; };
+  const want = {
+    'euro-later': ['in', 'verdictIn', 'capIn'],
+    'upgrade': ['both', 'verdictPos', 'capPos'],
+    'dear-money': ['both', 'verdictNeg', 'capNeg'],
+    'just-the-rate': ['both', 'verdictZero', 'capZero'],
+    'late-payoff': ['both', 'verdictPos', 'capPos'],
+    'early-payoff': ['both', 'verdictPos', 'capPos']
+  };
+  assert.deepEqual(logic.presets.map((x) => x.id), Object.keys(want));
+  for (const x of logic.presets) assert.deepEqual(both(x.params), want[x.id], x.id);
+  assert.deepEqual(both(P(flows([-120000, -10000, -10000]))), ['out', 'verdictOut', 'capOut']);
+  assert.equal(logic.compute(P(flows([]))).kind, 'none');
+  // only the flows inside the horizon count (rule 4)
+  assert.equal(logic.compute(P(Object.assign(flows([-1000, 0, 0, 5000]), { years: 2 }))).kind, 'out');
+  assert.equal(logic.compute(P(Object.assign(flows([1000, 0, 0, -5000]), { years: 2 }))).kind, 'in');
+  // the note on 0 % stays
+  assert.deepEqual(logic.captionKey(logic.compute(P(Object.assign(flows([0, 1000]), { rate: 0 })))), { key: 'capIn', notes: ['nRateZero'] });
+  for (const lang of ['hr', 'en']) for (const k of ['verdictIn', 'verdictOut', 'capIn', 'capOut']) {
+    assert.doesNotMatch(strings[lang][k], /trošk\w+ kapitala|trošak kapitala|cost of capital|ulaganje donosi|investment earns/, `${lang} ${k}`);
+  }
+});
+
 test('captions: verdict and notes', () => {
   assert.deepEqual(logic.captionKey(logic.compute(preset('upgrade'))), { key: 'capPos', notes: [] });
   assert.deepEqual(logic.captionKey(logic.compute(preset('dear-money'))), { key: 'capNeg', notes: ['nTimeAte'] });

@@ -63,6 +63,14 @@
     return CF_KEYS.slice(0, p.years + 1).map(function (k) { return p[k]; });
   }
 
+  /** Rule 10: an investment needs money going out and money coming in. 'in': only inflows (nothing is invested);
+      'out': only outflows (nothing comes back); 'none': no flow at all; else 'both'. */
+  function kindOf(flows) {
+    var plus = flows.some(function (x) { return x > 0; });
+    var minus = flows.some(function (x) { return x < 0; });
+    return plus && minus ? 'both' : plus ? 'in' : minus ? 'out' : 'none';
+  }
+
   /** Everything the page shows, from the params. */
   function compute(params) {
     var p = normalise(params);
@@ -81,7 +89,8 @@
       nominalSign: D.sign(nominal),
       lost: nominal - npv,                      // what discounting took off the sum on paper
       euroLater: D.factor(r, p.years),          // rule 7
-      empty: flows.every(function (x) { return x === 0; })
+      empty: flows.every(function (x) { return x === 0; }),
+      kind: kindOf(flows)                       // rule 10
     };
   }
 
@@ -99,12 +108,21 @@
     return prev.sign !== next.sign ? ['sign'] : [];
   }
 
+  /** The verdict under the NPV: against the cost of capital only when there is an investment to judge (rule 10). */
+  function verdictKey(s) {
+    if (s.kind === 'in') return 'verdictIn';
+    if (s.kind === 'out') return 'verdictOut';
+    return s.sign > 0 ? 'verdictPos' : s.sign < 0 ? 'verdictNeg' : 'verdictZero';
+  }
+
   /** Caption: the verdict key and the notes that apply, in order. */
   function captionKey(s) {
     if (s.empty) return { key: 'capEmpty', notes: [] };
     var notes = [];
     if (s.p.rate === 0) notes.push('nRateZero');
     else if (s.nominalSign > 0 && s.sign < 0) notes.push('nTimeAte');
+    if (s.kind === 'in') return { key: 'capIn', notes: notes };
+    if (s.kind === 'out') return { key: 'capOut', notes: notes };
     return { key: s.sign > 0 ? 'capPos' : s.sign < 0 ? 'capNeg' : 'capZero', notes: notes };
   }
 
@@ -120,6 +138,7 @@
     flowsOf: flowsOf,
     mirror: mirror,
     flipped: flipped,
+    verdictKey: verdictKey,
     captionKey: captionKey
   };
 
