@@ -18,12 +18,12 @@ far a packet to it travels. No steps: the typed address, the example's address l
   16 bits, a hex digit over each nibble, the address's bits over the prefix's bits. Bits inside the prefix that agree
   are lit; the first differing bit (unassigned address against its nearest row) is dashed with ✕; bits outside the
   prefix are dotted. Multicast: the flags and scope nibbles are tagged; ULA: bit 7, L, is tagged. Rows drawn: the
-  16-bit groups that hold the prefix (one for /3, /7, /8, /10; two for /20, /32); for /128 the first and the last group,
+  16-bit groups that hold the prefix (one for /3, /7, /8, /10; two for /20, /32; the first two and the last for /96); for /128 the first and the last group,
   with the bits between summarised ("all zero" when they are), and when the first differing bit lies between
   them, its group replaces the first one (`::1:0` against `::/128`: bits 96–111, ✕ at 111; "bits 0–95: all zero").
 - **Topology** (bottom): host H (source) and neighbour N on link L1; router R1; host H2 on link L2; router R2 at the
   site border; server S on the internet. The site is a dashed box around L1, R1, L2 and R2. The reach is shaded in the
-  type's colour and stripe pattern; every node says ✓ gets it or – does not; the node where the packet stops carries
+  type's colour and stripe pattern; every node says ✓ in reach or – out of reach (? when the scope has no fixed region); the node where the packet stops carries
   ⛔ and why.
 
 ## Params
@@ -46,9 +46,10 @@ far a packet to it travels. No steps: the typed address, the example's address l
    | unique local (ULA) | `fc00::/7` | site | RFC 4193 §3; URM ch10 |
    | multicast | `ff00::/8` | by scope (rule 4) | RFC 4291 §2.7; URM ch10 |
    | documentation | `2001:db8::/32` | none | RFC 3849 |
-   | documentation | `3fff::/20` | none | RFC 9637 *(check; added, see NOTES)* |
+   | documentation | `3fff::/20` | none | RFC 9637 (added, see NOTES) |
+   | translation to IPv4 (NAT64) | `64:ff9b::/96` | global | RFC 6052; IANA special-purpose registry (globally reachable) |
    | global unicast (GUA) | `2000::/3` | global | IANA IPv6 Address Space; URM ch10 |
-   | everything else: not assigned for unicast | — | none | IANA IPv6 Address Space |
+   | everything else: outside the ranges in the table | — | none | IANA IPv6 Address Space |
 
    **Tie-break:** the longest prefix wins, so `2001:db8::/32` and `3fff::/20` beat `2000::/3`. Equal lengths never
    compete (the only equal pair, the two /128 rows, are disjoint). `matches` lists every row that contains the
@@ -63,14 +64,15 @@ far a packet to it travels. No steps: the typed address, the example's address l
    10). `fe80::/10` covers `fe80` to `febf`; `fec0` differs in bit 9. The strip shows the compared bits.
 3. **Reach of unicast** (where a packet *to* the address can travel from H):
 
-   | reach | nodes that get it | stops at | source |
+   | reach | nodes in reach | stops at | source |
    |---|---|---|---|
    | host | H | H (never leaves it) | RFC 4291 §2.5.3 |
    | link | H, N, R1 | R1 (does not forward) | RFC 4291 §2.5.6: "Routers must not forward any packets with Link-Local source or destination addresses to other links." |
    | site | H, N, R1, H2, R2 | R2 (filters at the border) | RFC 4193 §4.1 (routed inside the site), §4.3 (site border routers and firewalls should not forward ULA outside the site) |
    | global | all six | — | URM ch10 |
-   | none | — (no node is its destination) | `::` and multicast scope 0: H, not sent (rule 5, RFC 4291 §2.7); documentation and not assigned: R1, which drops it (H sends it to its router; RFC 3849 asks operators to filter the documentation prefix, and nobody routes unassigned space) | RFC 3849, RFC 4291 §2.5.2, IANA |
-   | admin | — (a dashed "?" over the site: the border is set by the administrator) | — | RFC 4291 §2.7 (multicast only) |
+   | none | — (no node is its destination) | `::` and multicast scope 0: H, not sent (rule 5, RFC 4291 §2.7); documentation and everything else: R1, which drops it (H sends it to its router; RFC 3849 asks operators to filter the documentation prefix, and nobody routes unassigned space) | RFC 3849, RFC 4291 §2.5.2, IANA |
+   | realm | — ("?" on every node: the border follows from the network technology) | — | RFC 7346 §2 (multicast only) |
+   | admin | — ("?" on every node: the border is set by the administrator) | — | RFC 4291 §2.7 (multicast only) |
 
    Reach lists are prefixes of the node order H, N, R1, H2, R2, S (tested). `stopWhy` names the reason shown at the
    stop: `host`, `link`, `site`, `none` (not sent) or `unrouted` (R1 drops it).
@@ -82,7 +84,7 @@ far a packet to it travels. No steps: the typed address, the example's address l
    | 0 | reserved | none (a packet to it must not be sent, and is dropped) |
    | 1 | interface-local | host |
    | 2 | link-local | link |
-   | 3 | realm-local | admin |
+   | 3 | realm-local | realm |
    | 4 | admin-local | admin |
    | 5 | site-local | site |
    | 8 | organization-local | site (an organisation may span several sites; the picture has one: note) |
@@ -90,7 +92,7 @@ far a packet to it travels. No steps: the typed address, the example's address l
    | f | reserved | global (RFC 4291: treated as global) |
    | 6, 7, 9–d | unassigned | admin |
 
-   Well-known groups named on the card (IANA IPv6 Multicast Address Space *(check: from memory, no network)*):
+   Well-known groups named on the card (IANA IPv6 Multicast Address Space):
    `ff02::1` all nodes, `ff02::2` all routers, `ff05::1:3` all DHCP servers, `ff0e::101` NTP (ff0X::101), and any
    `ff02::1:ffXX:XXXX` solicited node (RFC 4291 §2.7.1).
 5. **`::` is never a destination**; a host puts it as the source only before it has an address (RFC 4291 §2.5.2).
@@ -111,8 +113,8 @@ far a packet to it travels. No steps: the typed address, the example's address l
 |---|---|---|---|
 | `four` | `2001:db8:85a3::8a2e:370:7334`, `fe80::1`, `fc00::1`, `ff02::1` | documentation (none; GUA format, tie-break), link-local (link), ULA L = 0 (site), multicast scope 2 (link) | URM ch10 Primjer 2; documentation from RFC 3849 |
 | `two-on-one` | `fe80::204:61ff:fe9d:f156`, `2a02:c7f:5a3e:1:204:61ff:fe9d:f156` | link-local (N yes, S no), GUA (S yes); the same interface ID | URM ch10 Primjer 1 and "Koju će od tih adresa…"; the GUA prefix is chosen (NOTES) |
-| `bits-not-digits` | `3ffe::1`, `4000::1` | GUA (global); not assigned (none, nearest 2000::/3, bit 1) | URM ch10 Pitanja 10 |
-| `multicast-scopes` | `ff02::1`, `ff02::2`, `ff05::1:3`, `ff0e::101` | link, link, site, global | RFC 4291 §2.7; IANA multicast registry *(check)* |
+| `bits-not-digits` | `3ffe::1`, `4000::1` | GUA (global); outside the table (none, nearest 2000::/3, bit 1) | URM ch10 Pitanja 10 |
+| `multicast-scopes` | `ff02::1`, `ff02::2`, `ff05::1:3`, `ff0e::101` | link, link, site, global | RFC 4291 §2.7; IANA multicast registry |
 | `special` | `::1`, `::` | host; none (never a destination) | URM ch10; RFC 4291 §2.5.2, §2.5.3 |
 
 All the preset addresses are already in RFC 5952 form (tested). Default = `four`'s first address.

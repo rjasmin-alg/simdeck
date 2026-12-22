@@ -16,7 +16,7 @@ tie-breaks and expected numbers: `SPEC.md`.
   the first address; the list is a row of buttons under the field ("In this example:"), the address shown pressed.
   So one preset shows Primjer 2's four addresses one by one without typing.
 - **Layout.** Left: the address box and the prefix table; right: the type card and the bit strip; across the bottom
-  the topology. The table needs nine rows at 1920×1080: the field's hint ("Enter gives the keys back") went into the
+  the topology. The table needs ten rows at 1920×1080: the field's hint ("Enter gives the keys back") went into the
   explanation, list buttons use the small mono size, and the topology's region titles sit on their borders.
 - **Bit strip** in rows of 16 bits (one row for /3 … /10, two for /20 and /32; /128 shows the first and last group and
   summarises the 96 bits between). A 32-bit single row did not fit the right column. A hex digit sits over each nibble
@@ -24,10 +24,10 @@ tie-breaks and expected numbers: `SPEC.md`.
   rule 1) and marks the first differing bit with ✕: `4000::1` against `2000::/3` shows bit 1.
 - **Reach on the topology:** nested regions (site ⊃ links), shaded in the type's series colour and its own stripe
   direction (GUA 45°, link-local vertical, ULA horizontal, multicast dots; special types have no shading, a slashed
-  swatch). Every node also says ✓ gets it / – does not, and the node where the packet stops carries ⛔ and the
+  swatch). Every node also says ✓ in reach / – out of reach (reach, not delivery: a unicast packet has one owner), and the node where the packet stops carries ⛔ and the
   reason (R1 does not forward, R2 filters, never leaves H, not sent). Colour is never alone; checked in grayscale.
 - **"changed" (`hl`)** marks the matched prefix bits, the winning table row and the compared digits of the full form.
-- **Neighbour N, host H2 and server S** are added to the task's H, L1, R1, L2, R2 and cloud, so "who gets it" has
+- **Neighbour N, host H2 and server S** are added to the task's H, L1, R1, L2, R2 and cloud, so "who is in reach" has
   someone on each region (the `two-on-one` preset's neighbour and server).
 - **Reach vs scope.** The table column and the card say *Domet* / *Reach* (where a packet travels); *Doseg* /
   *Scope* is kept for the multicast scope nibble, as the task's term list gives "scope — doseg".
@@ -38,13 +38,13 @@ tie-breaks and expected numbers: `SPEC.md`.
 
 ## Deviations from the task
 
-- **`3fff::/20` added as a second documentation row** (RFC 9637, 2024, *(check: from memory, no network this
-  session)*). Without it `3fff::1` would show as a GUA reaching the internet. `3ffe::1` (the `bits-not-digits`
+- **`3fff::/20` added as a second documentation row** (RFC 9637, 2024, https://www.rfc-editor.org/rfc/rfc9637.txt). Without it `3fff::1` would show as a GUA reaching the internet. `3ffe::1` (the `bits-not-digits`
   preset) is outside it, so the task's numbers are unchanged. The explanation names it in one clause.
 - **Reach values `admin` and the multicast scopes beyond the task's five.** The task lists 1, 2, 5, 8, e. A typed
   address can carry any nibble, so the model follows RFC 4291 §2.7 for all 16: 0 reserved → none (dropped), f
-  reserved → global (the RFC says treat as global), 3 realm-local (RFC 7346), 4 admin-local and the unassigned ones →
-  reach `admin`: no fixed region, drawn as a dashed "?" over the site, "set by the administrator".
+  reserved → global (the RFC says treat as global), 3 realm-local → reach `realm` (its border is derived automatically,
+  https://www.rfc-editor.org/rfc/rfc7346.txt §2), 4 admin-local and the unassigned ones → reach `admin`: both have no
+  fixed region, so every node says "?" and a line under the nodes says who or what sets the border.
 - **Organisation scope (8) is drawn as the site** with a note that an organisation may span several sites; the
   task's reach enum has no `org`, and the picture has one site.
 - **State fields** beyond the task's list: `full`, `groups`, `group` (legend series), `matches` (every matching row),
@@ -55,8 +55,11 @@ tie-breaks and expected numbers: `SPEC.md`.
   destination to its router; R1 drops it (filtered, no route). `stopWhy: 'unrouted'`, "R1 drops it". From the review.
 - **Not modelled, by scope:** the 54 zero bits RFC 4291 §2.5.6 requires after `fe80::/10` (`fe80:1::1` shows as
   link-local without comment); the multicast flags' validity (`ff2e::1`, P = 1 with T = 0, RFC 3306); IPv4-mapped
-  (`::ffff:0:0/96`) and NAT64 (`64:ff9b::/96`) addresses typed in hex show as "not assigned", because the task puts
-  IPv4-mapped addresses out of scope (the dotted form is refused with a reason).
+  (`::ffff:0:0/96`), discard-only (`100::/64`) and SRv6 (`5f00::/16`) addresses show as "everything else": the IANA
+  registry lists none of them as globally reachable, so "no route on the internet" holds.
+- **NAT64 (`64:ff9b::/96`) has its own row** (audit 2026-12-22): the IANA special-purpose registry
+  (https://www.iana.org/assignments/iana-ipv6-special-registry/) marks it globally reachable, so "nobody routes it" was
+  wrong. A translator drops packets for non-global IPv4 addresses (RFC 6052 §3.1), which the caption says. The dotted form is still refused with a reason.
 - **Notes beyond the task:** `fec0::/10` says it was the old site-local range (RFC 3879); unassigned addresses name
   their nearest prefix; well-known groups are named (all nodes, all routers, all DHCP servers, NTP, solicited node).
 - **The `two-on-one` GUA is `2a02:c7f:5a3e:1:204:61ff:fe9d:f156`**: the task says "the GUA value is derived". It is
@@ -76,18 +79,17 @@ tie-breaks and expected numbers: `SPEC.md`.
   (the address/neighbour/server idea, not copied).
 - RFC 4291 §2.2 (text forms), §2.5.2 (unspecified), §2.5.3 (loopback), §2.5.6 (link-local, routers must not forward),
   §2.7 (multicast, flags and scope nibbles, reserved 0 and F), §2.7.1 (solicited node); RFC 7346 (realm-local scope 3);
-  RFC 4193 §3, §3.1 (L bit), §4.1 (routing inside the site), §4.3 (border filtering); RFC 3849 (2001:db8::/32); RFC 9637 (3fff::/20)
-  *(check)*; RFC 3879 (site-local deprecated); RFC 5952 §4 (text form); IANA IPv6 Address Space and IPv6 Multicast
-  Address Space *(check: group names from memory)*.
+  RFC 4193 §3, §3.1 (L bit), §4.1 (routing inside the site), §4.3 (border filtering); RFC 3849 (2001:db8::/32); RFC 9637 (3fff::/20); RFC 3879 (site-local deprecated); RFC 5952 §4 (text form); IANA IPv6 Address Space and IPv6 Multicast
+  Address Space (https://www.iana.org/assignments/ipv6-multicast-addresses/).
 - `compress` and `full` are copied from `sims/ipv6-slaac/sim.js @ 06c1f7e` (marked in the code); `parse` is new
   (slaac's does not validate).
 - Numbers checked with Python's `ipaddress` before coding (SPEC "Numbers checked").
 
 ## Unchecked *(check)*
 
-- The fresh reviewer confirmed from memory RFC 9637 (`3fff::/20`), the RFC 3879 date, the scope values, `ff05::1:3`
-  and `ff0X::101`, and placed the border filtering in RFC 4193 §4.3 (not §4.1, which is routing inside the site).
-  Neither of us had network access: still unchecked against the documents themselves.
+- Checked against the documents on 2026-12-22: RFC 9637, the RFC 3879 date (IANA IPv6 Address Space: "Deprecated by
+  [RFC 3879] in September 2004"), the scope values (RFC 4291 §2.7, RFC 7346), `ff05::1:3` and `ff0X::101` (IANA), the border
+  filtering in RFC 4193 §4.3.
 - Croatian terms marked below.
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
@@ -109,7 +111,7 @@ tie-breaks and expected numbers: `SPEC.md`.
 
 ## Checks
 
-- Tests: 28 (tie-breaks first: longest match for both documentation prefixes, the exact /128 rows, the nearest-row
+- Tests: 30 (tie-breaks first: longest match for both documentation prefixes, the exact /128 rows, the nearest-row
   share and its tie; then rules 1–7, the presets' expected types and reach, the scene, the template's generic block).
   Mutation pass: 41 scripted mutations of `sim.js` (prefix lengths, reach per row, sort order, scope nibble position
   and each scope's reach, L bit, nearest share and tie, RFC 5952 tie and single-group rules, each parse refusal,

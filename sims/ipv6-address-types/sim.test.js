@@ -73,9 +73,19 @@ test('rule 1: each prefix and its type', () => {
   };
   for (const [a, type] of Object.entries(cases)) assert.equal(of(a).type, type, a);
   assert.deepEqual(logic.ROWS.map((r) => r.prefix + '/' + r.len),
-    ['::/128', '::1/128', 'fe80::/10', 'fc00::/7', 'ff00::/8', '2001:db8::/32', '3fff::/20', '2000::/3']);
+    ['::/128', '::1/128', 'fe80::/10', 'fc00::/7', 'ff00::/8', '2001:db8::/32', '3fff::/20', '64:ff9b::/96', '2000::/3']);
   assert.equal(of('4000::1').matchedPrefix, null);
   assert.equal(of('4000::1').reach, 'none');
+});
+
+test('rule 1: 64:ff9b::/96 (NAT64, RFC 6052) is globally reachable and carries an IPv4 address', () => {
+  const s = of('64:ff9b::c000:221');
+  assert.deepEqual([s.type, s.matchedPrefix, s.reach, s.stopAt, s.v4, s.note], ['nat64', '64:ff9b::/96', 'global', null, '192.0.2.33', 'nat64-v4']);
+  assert.equal(of('64:ff9b::1').type, 'nat64');
+  assert.equal(of('64:ff9b::1:0:0').type, 'other', 'bit 95 is inside the /96');
+  assert.deepEqual(of('64:ff9b::1:0:0').nearest, { row: 'nat64', same: 95, diff: 95 });
+  assert.equal(of('64:ff9b:1::1').type, 'other', '64:ff9b:1::/48 is local use, not globally reachable');
+  assert.equal(of('2a02::1').v4, null);
 });
 
 test('rule 1: the boundaries of each prefix, first and last address inside and the next one out', () => {
@@ -165,7 +175,9 @@ test('rule 4: multicast reach follows the scope nibble', () => {
 test('rule 4: reserved and administrator-defined scopes', () => {
   assert.deepEqual([of('ff00::1').reach, of('ff00::1').note], ['none', 'scope-0']);
   assert.deepEqual([of('ff0f::1').reach, of('ff0f::1').note], ['global', 'scope-f']);
-  for (const n of ['3', '4', '6', '7', '9', 'a', 'b', 'c', 'd']) {
+  // realm-local: the border is derived from the network technology, not configured (RFC 7346 §2)
+  assert.deepEqual([of('ff03::1').reach, of('ff03::1').note, of('ff03::1').stopAt], ['realm', 'scope-realm', null]);
+  for (const n of ['4', '6', '7', '9', 'a', 'b', 'c', 'd']) {
     const s = of('ff0' + n + '::1');
     assert.equal(s.reach, 'admin', n);
     assert.equal(s.note, 'scope-admin', n);
@@ -301,7 +313,7 @@ test('the scene: six nodes, each reach a prefix of the node order', () => {
 // ── generic checks every sim keeps ──
 
 test('state is JSON-safe for every preset and a few typed addresses', () => {
-  const ps = logic.PRESETS.map((x) => x.params).concat([{ addr: '4000::1' }, { addr: 'zzz' }, { addr: 'ff04::1' }, { showBits: false }]);
+  const ps = logic.PRESETS.map((x) => x.params).concat([{ addr: '4000::1' }, { addr: 'zzz' }, { addr: 'ff04::1' }, { addr: 'ff03::1' }, { addr: '64:ff9b::1' }, { showBits: false }]);
   for (const over of ps) {
     const s = at(over);
     assert.deepEqual(JSON.parse(JSON.stringify(s)), s);
@@ -329,7 +341,7 @@ test('every type, scope, group, note and error code has its strings', () => {
   Object.values(logic.SCOPES).forEach((s) => need.push('scope_' + s.name));
   need.push('scope_unassigned');
   ['all-nodes', 'all-routers', 'dhcp-servers', 'ntp', 'solicited-node'].forEach((g) => need.push('grp_' + g));
-  ['org-scope', 'scope-f', 'scope-0', 'scope-admin', 'ula-l1', 'ula-l0', 'doc-in-gua', 'gua-bits', 'never-destination',
+  ['org-scope', 'scope-f', 'scope-0', 'scope-admin', 'scope-realm', 'nat64-v4', 'ula-l1', 'ula-l0', 'doc-in-gua', 'gua-bits', 'never-destination',
     'site-local-deprecated', 'nearest'].forEach((n) => need.push('note_' + n));
   ['empty', 'prefix', 'zone', 'dotted', 'chars', 'double', 'colon', 'long', 'count'].forEach((e) => need.push('err_' + e));
   Object.keys(logic.REACH).forEach((r) => need.push('reach_' + r));
@@ -339,6 +351,7 @@ test('every type, scope, group, note and error code has its strings', () => {
   logic.ROWS.concat([logic.OTHER]).forEach((r) => need.push('cap_' + r.id));
   Object.keys(logic.REACH).forEach((r) => need.push('mc_' + r));
   ['host', 'link', 'site', 'none', 'unrouted'].forEach((w) => need.push('stop_' + w));
+  need.push('adminMark', 'realmMark');
   for (const k of need) assert.ok(keys.includes(k), k);
 });
 

@@ -109,7 +109,7 @@
 
 /* ── the prefix table ── */
 [data-sim="ipv6-address-types"] .at-table { grid-area: table; display: flex; flex-direction: column; overflow: hidden; }
-[data-sim="ipv6-address-types"] .at-table table { width: 100%; border-collapse: separate; border-spacing: 0 0.08rem; font-size: 1rem; line-height: 1.25; }
+[data-sim="ipv6-address-types"] .at-table table { width: 100%; border-collapse: separate; border-spacing: 0 0.02rem; font-size: 1rem; line-height: 1.12; }
 [data-sim="ipv6-address-types"] .at-table th { text-align: left; color: var(--muted); font-weight: 700; padding: 0 0.4rem; }
 [data-sim="ipv6-address-types"] .at-table td { padding: 0.04rem 0.4rem; border-block: 0.1rem solid transparent; white-space: nowrap; }
 [data-sim="ipv6-address-types"] .at-table td:first-child { display: flex; align-items: center; gap: 0.45rem; border-left: 0.1rem solid transparent; border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
@@ -166,6 +166,9 @@
 [data-sim="ipv6-address-types"] .at-bit[data-tag="scope"], [data-sim="ipv6-address-types"] .at-bit[data-tag="L"] { border: 0.16rem solid var(--ink); border-bottom-width: 0.35rem; color: var(--ink); font-weight: 700; }
 [data-sim="ipv6-address-types"] .at-tag { font-size: var(--fs-sm); font-weight: 700; text-align: center; white-space: nowrap; border-top: 0.14rem solid var(--ink); }
 [data-sim="ipv6-address-types"] .at-diffmark { font-size: var(--fs-sm); color: var(--danger); font-weight: 700; text-align: center; }
+/* three groups drawn (the /96): lower cells, so that the last one fits */
+[data-sim="ipv6-address-types"] .at-segs[data-tight] { gap: 0.1rem; }
+[data-sim="ipv6-address-types"] .at-segs[data-tight] .at-bit { height: 1.4rem; }
 [data-sim="ipv6-address-types"] .at-gap { color: var(--muted); font-size: var(--fs-sm); padding-left: 5.2rem; }
 
 /* ── the topology: nested regions, shaded by reach ── */
@@ -181,12 +184,12 @@
   min-width: 0;
 }
 [data-sim="ipv6-address-types"] .at-reg > b { position: absolute; top: -0.75em; left: 0.6rem; padding: 0 0.3rem; background: var(--bg); font-size: var(--fs-sm); line-height: 1.4; border-radius: var(--radius-sm); }
-[data-sim="ipv6-address-types"] .at-reg[data-kind="site"] { flex: 1 1 auto; border-style: dashed; border-width: 0.18rem; }
+[data-sim="ipv6-address-types"] .at-reg[data-kind="site"] { flex: 1 1 auto; border-style: dashed; border-width: 0.18rem; padding-top: 1.05rem; }
 [data-sim="ipv6-address-types"] .at-reg[data-kind="inet"] { flex: 0 1 auto; border-radius: 2.2rem; }
 [data-sim="ipv6-address-types"] .at-row { display: flex; align-items: center; gap: 0.4rem; flex: 1 1 auto; }
 [data-sim="ipv6-address-types"] .at-wire { flex: 1 1 0.8rem; min-width: 0.8rem; align-self: center; border-top: 0.2rem solid var(--ink); }
 [data-sim="ipv6-address-types"] .at-reg[data-kind="link"] .at-row { gap: 0.6rem; }
-/* reach shading: the type's series colour in the type's stripe pattern, plus a ✓ on every node that gets it */
+/* reach shading: the type's series colour in the type's stripe pattern, plus a ✓ on every node in reach */
 [data-sim="ipv6-address-types"] [data-on] {
   --a: color-mix(in srgb, var(--sw) 34%, var(--bg));
   --b: color-mix(in srgb, var(--sw) 10%, var(--bg));
@@ -227,15 +230,10 @@
 }
 [data-sim="ipv6-address-types"] .at-stop::before { content: '⛔ '; }
 [data-sim="ipv6-address-types"] .at-admin {
-  position: absolute;
-  inset: 0.5rem 0.3rem 0.3rem;
-  display: grid;
-  place-items: center;
-  border: 0.22rem dashed var(--ink);
-  border-radius: var(--radius);
-  pointer-events: none;
+  text-align: center;
+  line-height: 1.2;
 }
-[data-sim="ipv6-address-types"] .at-admin span { padding: 0 0.4rem; background: var(--bg); border-radius: var(--radius-sm); font-weight: 700; }
+[data-sim="ipv6-address-types"] .at-admin span { padding: 0 0.4rem; border: 0.16rem dashed var(--ink); border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: 700; }
 
 /* legend swatches: the shading patterns */
 [data-sim="ipv6-address-types"] .sd-swatch[data-shape^="at-"] { --a: color-mix(in srgb, var(--sw) 45%, var(--bg)); --b: color-mix(in srgb, var(--sw) 10%, var(--bg)); border-color: var(--sw); }
@@ -320,7 +318,7 @@
 
   var SERIES = { gua: 'var(--c1)', ll: 'var(--c2)', ula: 'var(--c3)', mc: 'var(--c4)', special: 'var(--c8)' };
   /** Which regions are shaded for a reach (rule 3/4). */
-  var SHADE = { host: ['H'], link: ['L1', 'R1'], site: ['site'], global: ['site', 'inet'], none: [], admin: [] };
+  var SHADE = { host: ['H'], link: ['L1', 'R1'], site: ['site'], global: ['site', 'inet'], none: [], realm: [], admin: [] };
   var ROUTERS = { R1: 1, R2: 1 };
 
   /** Data (addresses, prefixes, bits) is not language: the word check skips translate="no". */
@@ -434,6 +432,7 @@
       var d = s.full[0];
       return t.parts('note_gua-bits', { d: code(d), b: code(s.bits.slice(0, 4)) });
     }
+    if (s.note === 'nat64-v4') return t.parts('note_nat64-v4', { v4: code(s.v4) });
     if (s.note === 'nearest') {
       var r = L.rowOf(s.nearest.row);
       return t.parts('note_nearest', { p: code(r.prefix + '/' + r.len), same: s.nearest.same, len: r.len, diff: s.nearest.diff });
@@ -444,11 +443,16 @@
   // ── the bit strip ──
   /** The row the strip compares with: the matched one, or the nearest for an unassigned address. */
   function refRow(s) { return s.type === 'other' ? L.rowOf(s.nearest.row) : L.rowOf(s.type); }
-  /** Bit ranges [from, to) to draw: whole 16-bit groups covering the prefix; for a /128, the first and last group. */
+  /** Bit ranges [from, to) to draw: whole 16-bit groups covering the prefix; for a /128, the first and last group; for
+      the /96, its first two (64:ff9b) and then its last group or the one with the first differing bit. */
   function segmentsOf(len, diff) {
     if (len === 128) {
       // the first and the last group; when the first differing bit falls between them, its group instead of the first
       return diff >= 16 && diff < 112 ? [[diff - diff % 16, diff - diff % 16 + 16], [112, 128]] : [[0, 16], [112, 128]];
+    }
+    if (len === 96) {
+      return [0, 16, 32, 48, 64, 80].filter(function (b) { return b < 32 || (diff >= 0 ? diff >= b && diff < b + 16 : b === 80); })
+        .map(function (b) { return [b, b + 16]; });
     }
     var out = [];
     for (var a = 0; a < Math.max(16, Math.ceil(len / 16) * 16); a += 16) out.push([a, a + 16]);
@@ -532,7 +536,7 @@
       h('div', { class: 'at-strip-head' }, h('h3', null, t('stripTitle')),
         h('span', null, label, ': ', t('stripSame', { same: same, len: row.len }))),
       full,
-      h('div', { class: 'at-segs' }, out)
+      h('div', { class: 'at-segs', dataset: segs.length > 2 ? { tight: '' } : {} }, out)
     ]);
   }
 
@@ -543,10 +547,11 @@
     if (got) ds.got = '';
     if (ROUTERS[id]) ds.router = '';
     if (SHADE[s.reach].indexOf(id) >= 0) { ds.on = ''; ds.group = s.group; }
+    var open = s.reach === 'admin' || s.reach === 'realm';       // no fixed region: the picture cannot say who is in it
     var stop = s.stopAt === id ? h('span', { class: 'at-stop' }, t('stop_' + s.stopWhy)) : null;
     return h('div', { class: 'at-node', dataset: ds, style: { '--sw': sw(s.group) } },
       h('b', { translate: 'no' }, id), h('small', null, t('role_' + id)),
-      stop || h('span', { class: 'at-got' }, got ? '✓ ' + t('gets') : '– ' + t('getsNot')));
+      stop || h('span', { class: 'at-got' }, open ? '?' : got ? '✓ ' + t('gets') : '– ' + t('getsNot')));
   }
   function region(s, id, kind, title, children) {
     var ds = { kind: kind };
@@ -561,7 +566,7 @@
         wire(), node(s, 'R1'), wire(),
         region(s, 'L2', 'link', t('l2Title'), h('div', { class: 'at-row' }, node(s, 'H2'))),
         wire(), node(s, 'R2')),
-      s.reach === 'admin' ? h('div', { class: 'at-admin' }, h('span', null, '? ' + t('adminMark'))) : null
+      s.reach === 'admin' || s.reach === 'realm' ? h('div', { class: 'at-admin' }, h('span', null, '? ' + t(s.reach + 'Mark'))) : null
     ]);
     var inet = region(s, 'inet', 'inet', t('netTitle'), h('div', { class: 'at-row' }, node(s, 'S')));
     put(ui.topo, [site, wire(), inet]);
@@ -578,6 +583,7 @@
       v.scope = t('scope_' + s.scope);
       v.rest = t('mc_' + s.reach);
     }
+    if (s.type === 'nat64') v.v4 = code(s.v4);
     if (s.type === 'other') {
       var r = L.rowOf(s.nearest.row);
       v.prefix = code(r.prefix + '/' + r.len);

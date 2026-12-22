@@ -74,6 +74,7 @@
     { id: 'multicast', prefix: 'ff00::', len: 8, reach: null, group: 'mc' },
     { id: 'doc', prefix: '2001:db8::', len: 32, reach: 'none', group: 'special' },
     { id: 'doc2', prefix: '3fff::', len: 20, reach: 'none', group: 'special' },
+    { id: 'nat64', prefix: '64:ff9b::', len: 96, reach: 'global', group: 'gua' },  // RFC 6052: IPv4 in the last 32 bits
     { id: 'gua', prefix: '2000::', len: 3, reach: 'global', group: 'gua' }
   ];
   /** The implicit last row: anything no prefix above matches. */
@@ -81,13 +82,14 @@
   ROWS.forEach(function (r) { r.bits = bitsOf(parse(r.prefix).groups); });
 
   /** Rule 4: the multicast scope nibble (RFC 4291 §2.7, RFC 7346 for 3). Scopes the RFC leaves to the administrator
-      (3, 4 and the unassigned ones) have no fixed region: reach 'admin'. 0 is reserved (dropped); F is reserved and
+      (4 and the unassigned ones) have no fixed region: reach 'admin'. 3 has none either, but its border follows from the
+      network technology (RFC 7346 §2: derived automatically): reach 'realm'. 0 is reserved (dropped); F is reserved and
       treated as global. Organization-local (8) spans the sites of one organisation: this topology has one site. */
   var SCOPES = {
     0: { name: 'reserved', reach: 'none' },
     1: { name: 'interface-local', reach: 'host' },
     2: { name: 'link-local', reach: 'link' },
-    3: { name: 'realm-local', reach: 'admin' },
+    3: { name: 'realm-local', reach: 'realm' },
     4: { name: 'admin-local', reach: 'admin' },
     5: { name: 'site-local', reach: 'site' },
     8: { name: 'organization-local', reach: 'site' },
@@ -141,6 +143,7 @@
     site: { nodes: ['H', 'N', 'R1', 'H2', 'R2'], stop: 'R2' },
     global: { nodes: NODES.slice(), stop: null },
     none: { nodes: [], stop: 'H' },
+    realm: { nodes: [], stop: null },
     admin: { nodes: [], stop: null }
   };
 
@@ -166,6 +169,7 @@
       scopeNibble: null,
       mcGroup: null,
       lBit: null,
+      v4: null,
       nearest: null,
       reach: row.reach,
       note: null
@@ -177,12 +181,15 @@
       s.reach = sc.reach;
       s.mcGroup = groupOf(groups, addr);
       s.note = s.scopeNibble === 8 ? 'org-scope' : s.scopeNibble === 15 ? 'scope-f' : s.scopeNibble === 0 ? 'scope-0'
-        : sc.reach === 'admin' ? 'scope-admin' : null;
+        : sc.reach === 'admin' ? 'scope-admin' : sc.reach === 'realm' ? 'scope-realm' : null;
     } else if (row.id === 'ula') {
       s.lBit = (groups[0] >> 8) & 1;                          // rule 6: bit 7, right after the /7
       s.note = s.lBit ? 'ula-l1' : 'ula-l0';
     } else if (row.id === 'doc' || row.id === 'doc2') {
       s.note = 'doc-in-gua';                                  // rule 1: it is in 2000::/3 too, the longer prefix wins
+    } else if (row.id === 'nat64') {
+      s.v4 = [groups[6] >> 8, groups[6] & 0xff, groups[7] >> 8, groups[7] & 0xff].join('.');
+      s.note = 'nat64-v4';
     } else if (row.id === 'gua') {
       s.note = 'gua-bits';                                    // rule 2: the first three bits are 001
     } else if (row.id === 'unspecified') {
