@@ -222,7 +222,9 @@
     var packets = s.msgs.map(function (m) {
       return m.kind === 'withdraw'
         ? { from: m.from, to: m.to, label: t('chipWithdraw'), c: COLOUR[m.from], cast: 'broadcast' }
-        : { from: m.from, to: m.to, label: pathChip(m), c: COLOUR[m.from], drop: m.result === 'loop', at: 0.5 };
+        : { from: m.from, to: m.to, label: pathChip(m), c: COLOUR[m.from], drop: m.result === 'loop',
+            // both ways on one link: each chip nearer its sender, so the two stay apart
+            at: s.msgs.some(function (x) { return x.from === m.to && x.to === m.from; }) ? 0.32 : 0.5 };
     });
     // phone order: top to bottom, left to right
     nodes.sort(function (x, y) { return POS[x.id][1] - POS[y.id][1] || POS[x.id][0] - POS[y.id][0]; });
