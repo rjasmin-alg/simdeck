@@ -77,7 +77,7 @@
       colRport: 'udaljeni port',
       colTakes: 'prima',
       colOwner: 'program',
-      colBytes: 'bajtovi',
+      colBytes: 'okteti',
       colMark: 'ovaj segment',
       takesAny: 'sve',
       listenAct: 'nova veza',
@@ -100,7 +100,7 @@
       c0Many: 'Četiri klijenta otvorit će pet veza prema {dst}. Poslužitelj ima jedan socket koji osluškuje.',
       c0Clash: 'Kartica 1 na {host} otvorit će vezu s porta 51000. Što ako OS i kartici 2 dâ isti broj?',
       c0Quic: 'Preglednik na {host} otvorit će TCP vezu i UDP tok prema {dst}, oba s porta 51002.',
-      cOpen: '{prog} na {host} otvara vezu: OS bira slobodan izvorni port {port} iz dinamičkog raspona i šalje SYN na {dst}.',
+      cOpen: '{prog} na {host} otvara vezu: OS bira slobodan izvorni port {port} i šalje SYN na {dst}.',
       cOpenForced: '{prog} na {host} otvara vezu: OS opet daje izvorni port {port} i šalje SYN na {dst}.',
       cOpenUdp: '{prog} na {host} šalje prvi UDP datagram s porta {port} na {dst}; UDP nema SYN.',
       rNewFirst: 'Tablica nema nijedne veze; socket koji osluškuje {lis} prima SYN, pa poslužitelj dodaje redak {n}.',
@@ -137,8 +137,9 @@
         'tek ako je nema, <i>socket</i> koji osluškuje (<code translate="no">LISTEN</code>), a on uzima samo SYN, početak nove veze; ' +
         'ako nema ni njega, TCP odgovara s RST, a UDP s ICMP porukom „<i>port</i> nedostupan”.</p>' +
         '<p>Zato poslužitelj može na jednom <i>portu</i> 443 voditi tisuće veza: sve imaju isti lokalni <i>socket</i>, a razlikuju se ' +
-        'po udaljenom. Klijentov OS za svaku novu vezu bira slobodan <i>port</i> iz dinamičkog raspona 49152–65535 ' +
-        '(sistemski su 0–1023, korisnički 1024–49151), pa se dvije kartice istog preglednika razlikuju po izvornom <i>portu</i>, ' +
+        'po udaljenom. Klijentov OS za svaku novu vezu bira slobodan <i>port</i> iz svojeg raspona ' +
+        'privremenih <i>portova</i>. IANA je za njih predvidjela dinamički raspon 49152–65535 (sistemski su 0–1023, korisnički ' +
+        '1024–49151), a neki sustavi koriste širi, npr. 32768–60999. Zato se dvije kartice istog preglednika razlikuju po izvornom <i>portu</i>, ' +
         'a dva računala smiju koristiti isti broj jer im se razlikuje adresa. TCP 443 i UDP 443 su različiti <i>socketi</i>: ' +
         'protokol je dio ključa. Kad bi dva para bila potpuno ista, to bi bila jedna veza, a ne dvije.</p>' +
         '<p>Zablude: „poslužitelj na jednom <i>portu</i> poslužuje samo jednog klijenta”; „IP adresa sama kaže kojem programu idu ' +
@@ -235,7 +236,7 @@
       c0Many: 'Four clients will open five connections to {dst}. The server has one listening socket.',
       c0Clash: 'Tab 1 on {host} will open a connection from port 51000. What if the OS gives tab 2 the same number?',
       c0Quic: 'The browser on {host} will open a TCP connection and a UDP flow to {dst}, both from port 51002.',
-      cOpen: '{prog} on {host} opens a connection: the OS picks a free source port {port} from the dynamic range and sends a SYN to {dst}.',
+      cOpen: '{prog} on {host} opens a connection: the OS picks a free source port {port} and sends a SYN to {dst}.',
       cOpenForced: '{prog} on {host} opens a connection: the OS hands out source port {port} again and sends a SYN to {dst}.',
       cOpenUdp: '{prog} on {host} sends the first UDP datagram from port {port} to {dst}; UDP has no SYN.',
       rNewFirst: 'The table has no connection yet; the listening socket {lis} takes the SYN, so the server adds row {n}.',
@@ -272,8 +273,9 @@
         'none, a listening socket (<code translate="no">LISTEN</code>), which takes only a SYN, the start of a new connection; if ' +
         'there is none of those either, TCP answers with RST and UDP with an ICMP port unreachable message.</p>' +
         '<p>That is why a server can run thousands of connections on one port 443: they all share the same local socket ' +
-        'and differ in the remote one. The client OS gives every new connection a free port from the dynamic range ' +
-        '49152–65535 (system ports are 0–1023, user ports 1024–49151), so two tabs of one browser differ in their source ' +
+        'and differ in the remote one. The client OS gives every new connection a free port from its own range ' +
+        'of temporary ports. IANA set aside the dynamic range 49152–65535 for them (system ports are 0–1023, user ports ' +
+        '1024–49151), and some systems use a wider one, e.g. 32768–60999. So two tabs of one browser differ in their source ' +
         'port, and two hosts may use the same number because their addresses differ. TCP 443 and UDP 443 are different ' +
         'sockets: the protocol is part of the key. If two pairs were exactly the same, they would be one connection, not two.</p>' +
         '<p>Misconceptions: "a server can serve only one client per port"; "the IP address alone tells which program gets ' +

@@ -78,11 +78,12 @@ picks its own ports).
 2. **A connection is a pair of sockets; with the protocol, the 5-tuple** [rfc9293 §3.4.1, urm13 Primjer 2]. A row
    matches when protocol, local IP, local port, remote IP and remote port are all equal (a `*` in a listening row
    matches anything).
-3. **The client OS gives every new connection a free port from the dynamic range** [rfc6335, urm13 "Brojevi
+3. **The client OS gives every new connection a free port from its range of temporary ports; the model takes IANA's
+   dynamic range** [rfc6335, urm13 "Brojevi
    portova"]. The scripted opens use the book's numbers; an open without one (the student's, `port-clash` tab 2) gets
    the host's next free port after the last one it used, per protocol, wrapping at 65535 to 49152; a fresh host starts
    at 49152. *(Linux starts from a hashed offset in 32768–60999 [linux]; the model's sequential pick keeps the demo
-   deterministic.)*
+   deterministic. The explanation names both ranges.)*
 4. **Replies swap the roles** [urm13 Primjer 1]: source = the server's IP and port (443, 22, 41800), destination = the
    client's IP and dynamic port.
 5. **Order on arrival, and the tie-break** [rfc9293 §3.10.7]: protocol and full 4-tuple against the connections
