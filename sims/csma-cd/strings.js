@@ -84,7 +84,7 @@
       capCollSame: '{ids} imaju isti k = {k}, pa nakon odbrojavanja šalju istodobno: opet kolizija.',
       capJam: 'Svaka to primijeti dok šalje, pošalje signal ometanja i stane.',
       capDrawsSame: 'Svaka broji kolizije svog okvira: sada je n = {n}, pa biraju k između 0 i {max}: {list}.',
-      capDrawsMixed: 'Svaki bira k prema svom n: {list}.',
+      capDrawsMixed: 'Svaka bira k prema svom n: {list}.',
       drawItem: '{id} k = {k}',
       drawItemN: '{id} (n = {n}, 0…{max}) k = {k}',
       capTie: '{ids} imaju isti k: sudarit će se opet.',
