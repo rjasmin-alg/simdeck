@@ -150,9 +150,10 @@ From the glossary: *recovery point* — točka oporavka, *restore test* — prob
   the incident with earlier damage is in the SPEC and the explanation; the plural `unfinished` caption; preset names
   equal to the `sim.json` entries; "ishod se promijenio"; "sinkrona replika"; tests for the surviving mutations
   (`after` at the boundary, failures after the incident, `replicaGood` with failed runs, the replica's position with
-  detection 0, worst case with a job longer than the interval, every preset's date, weekday and RTO). Noted, not
-  changed: phase labels may cross the service-back and target lines; on the phone the incident label can cross the
-  red line.
+  detection 0, worst case with a job longer than the interval, every preset's date, weekday and RTO). Noted: phase
+  labels may cross the service-back and target lines (since 2026-12-22 all words are drawn above the lines with a halo
+  of the background, so no line runs through a word). The caption's definitions follow NIST SP 800-34 Rev. 1:
+  https://csrc.nist.gov/glossary/term/recovery_point_objective and …/recovery_time_objective.
 - Not checked: a real projector and a lecturer at the page; ISO 22300 wording.
 
 ## Time

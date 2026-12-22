@@ -54,7 +54,7 @@
 }
 [data-sim="rpo-rto"] .rr-plot { position: relative; min-height: 22rem; }
 [data-sim="rpo-rto"] .rr-plot svg { position: absolute; inset: 0; overflow: visible; touch-action: none; }
-[data-sim="rpo-rto"] .rr-plot text { font-family: var(--sans); font-size: var(--fs-sm); fill: var(--ink); }
+[data-sim="rpo-rto"] .rr-plot text { font-family: var(--sans); font-size: var(--fs-sm); fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 7; stroke-linejoin: round; }
 [data-sim="rpo-rto"] .rr-plot .rr-muted { fill: var(--muted); }
 [data-sim="rpo-rto"] .rr-plot .rr-big { font-size: var(--fs-md); font-weight: 700; }
 [data-sim="rpo-rto"] .rr-plot .rr-ok { fill: var(--ok); }
@@ -80,7 +80,7 @@
 [data-sim="rpo-rto"] .rr-bracket[data-ok='1'] { stroke: var(--ok); }
 [data-sim="rpo-rto"] .rr-bracket[data-ok='0'] { stroke: var(--danger); }
 [data-sim="rpo-rto"] .rr-changed { fill: var(--hl); stroke: var(--ink); stroke-width: 2; }
-[data-sim="rpo-rto"] .rr-plot .rr-on-hl { fill: var(--on-hl); }
+[data-sim="rpo-rto"] .rr-plot .rr-on-hl { fill: var(--on-hl); stroke: none; }
 [data-sim="rpo-rto"] .rr-phase { stroke: var(--ink); stroke-width: var(--line-w); }
 [data-sim="rpo-rto"] .rr-phase[data-p='detect'] { fill: url(#rr-dots); stroke: var(--c3); stroke-width: 3; }
 [data-sim="rpo-rto"] .rr-phase[data-p='decide'] { fill: url(#rr-hatch); stroke: var(--c4); stroke-width: 3; }
@@ -384,12 +384,14 @@
     verdictLabel(svg, rpoText, st.rpoMet, flipped.rpo, narrow ? 4 : xI - 0.5 * rem, y.rpoLabel, narrow ? 'start' : 'end', W, narrow);
     verdictLabel(svg, rtoText, st.rtoMet, flipped.rto, narrow ? 4 : xI + 0.5 * rem, y.rtoLabel, 'start', W, narrow);
 
-    // the incident: a red line over everything, its label and a handle to drag it
+    // the incident: a red line, its label and a handle to drag it
     svg.append(s('line', { class: 'rr-incident', x1: xI, x2: xI, y1: y.rpoBr - 0.6 * fs, y2: y.rtoBr }));
     var incEl = s('text', { x: xI + 0.5 * rem, y: y.rpoBr + 1.6 * big, class: 'rr-big rr-bad' }, t('incidentLabel') + ' ' + when(I, p.week));
     var iw = textW(svg, incEl);
     if (narrow && xI + 0.5 * rem + iw > W - 2) incEl.setAttribute('x', Math.max(2, W - 2 - iw));
     else if (xI + 0.5 * rem + iw > W - 2) { incEl.setAttribute('x', xI - 0.5 * rem); incEl.setAttribute('text-anchor', 'end'); }
+    // words above every line, each with a halo of the background, so no line crosses a label
+    svg.querySelectorAll('text').forEach(function (e) { svg.append(e); });
     var handle = s('g', { 'aria-hidden': 'true' },
       s('rect', { class: 'rr-grab', x: xI - 1.2 * rem, y: y.rpoBr, width: 2.4 * rem, height: y.phaseTop - y.rpoBr }),
       s('circle', { class: 'rr-handle', cx: xI, cy: y.axis, r: 0.75 * rem }),

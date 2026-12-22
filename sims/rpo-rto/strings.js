@@ -92,8 +92,8 @@
 
       cBoth: 'Izgubljeni podaci: {loss} (cilj {rpo}) {rpoV}. Vrijeme prekida: {down} (cilj {rto}) {rtoV}.',
       cFailed: '{every}, ali zadnja koja se može vratiti je od {date}: izgubljeno je {loss} podataka.',
-      cDetect: 'Ciljna točka oporavka ({rpoTerm}) mjeri koliko podataka gubite, ciljno vrijeme oporavka ({rtoTerm}) ' +
-        'koliko vremena. Ovdje je samo otkrivanje trajalo {d}, a cilj je {rto}.',
+      cDetect: 'Ciljna točka oporavka ({rpoTerm}) kaže koliko podataka smijete izgubiti, ciljno vrijeme oporavka ({rtoTerm}) ' +
+        'koliko dugo usluga smije stajati. Ovdje je samo otkrivanje trajalo {d}, a cilj je {rto}.',
       cDamaged: ['Šteta je počela u {start}: {n} kopija poslije toga nosi je u sebi. Zadnja dobra je od {date}, izgubljeno je {loss}.',
         'Šteta je počela u {start}: {n} kopije poslije toga nose je u sebi. Zadnja dobra je od {date}, izgubljeno je {loss}.',
         'Šteta je počela u {start}: {n} kopija poslije toga nosi je u sebi. Zadnja dobra je od {date}, izgubljeno je {loss}.'],
@@ -208,8 +208,8 @@
 
       cBoth: 'Data lost: {loss} (target {rpo}) {rpoV}. Time down: {down} (target {rto}) {rtoV}.',
       cFailed: '{every}, but the last one that restores is from {date}: {loss} of data lost.',
-      cDetect: 'The recovery point objective ({rpoTerm}) measures how much data you lose, the recovery time objective ' +
-        '({rtoTerm}) how much time. Here detection alone took {d}, and the target is {rto}.',
+      cDetect: 'The recovery point objective ({rpoTerm}) says how much data you may lose, the recovery time objective ' +
+        '({rtoTerm}) how long the service may be down. Here detection alone took {d}, and the target is {rto}.',
       cDamaged: ['The damage began at {start}: {n} copy after that carries it. The last good one is from {date}, {loss} lost.',
         'The damage began at {start}: {n} copies after that carry it. The last good one is from {date}, {loss} lost.'],
       cUnfinished: ['The copy of {when} was still being written when the system stopped, so it does not count. The last good one is from {date}: {loss} lost.',
