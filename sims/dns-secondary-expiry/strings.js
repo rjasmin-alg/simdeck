@@ -26,7 +26,7 @@
       roleS: 'sekundarni',
       pUp: '▲ radi',
       pDown: '✕ isključen',
-      sOk: '✓ mjerodavan',
+      sOk: '✓ autoritativan',
       sRetry: '↻ ponavlja pokušaje',
       sExpired: '✕ istekao: SERVFAIL',
       serialLbl: 'serijski broj',
@@ -124,14 +124,14 @@
       capNoop: '{t}: bez učinka.',
       capCheck: '{t}, {kind}:',
       capTransfer: '{p} ima serijski broj {sp}, veći od {ss} na {s}, pa {s} preuzima zonu (prijenos zone) i odsad daje {value}.',
-      capReload: '{p} opet odgovara, pa {s} ponovno preuzima cijelu zonu (prijenos zone) i opet je mjerodavan.',
+      capReload: '{p} opet odgovara, pa {s} ponovno preuzima cijelu zonu (prijenos zone) i opet je autoritativan.',
       capCurrent: 'broj {sp} na {p} jednak je onome na {s}, pa {s} zadržava svoju kopiju.',
       capCurrentDiff: 'broj {sp} na {p} jednak je onome na {s}, pa {s} zadržava svoju kopiju, iako {p} za ime {name} ima {pv}, a {s} {sv}. Uspoređuju se brojevi, a ne sadržaj.',
       capRestart: 'Provjera je uspjela, pa se rok isteka računa ispočetka: sad pada na {exp}.',
       capFailRefresh: '{p} ne odgovara. {s} prelazi na ponovne pokušaje svakih {retry} i dotle odgovara iz kopije; rok isteka ostaje {exp}.',
       capFailRetry: '{p} i dalje ne odgovara; sljedeći pokušaj za {retry}. Do isteka je ostalo {left}.',
       capFailExpired: '{p} ne odgovara; {s} i dalje vraća SERVFAIL.',
-      capExpired: '{t}: od zadnjeg uspješnog osvježavanja prošlo je EXPIRE = {expire}. Sekundarni prestaje biti mjerodavan i na svaki upit vraća SERVFAIL.',
+      capExpired: '{t}: od zadnjeg uspješnog osvježavanja prošlo je EXPIRE = {expire}. Sekundarni prestaje biti autoritativan i na svaki upit za tu zonu vraća SERVFAIL.',
       capExpiredMore: 'Pokušaj u istoj sekundi također nije uspio; {s} nastavlja pokušavati svakih {retry}.',
       capRunRetry: '{span}: još {n}; {p} ni na jedan ne odgovara. Klijent cijelo vrijeme dobiva odgovor iz kopije i ne vidi nikakvu razliku. Do isteka je ostalo {left}.',
       capRunRetryExpired: '{span}: još {n}; {p} ni na jedan ne odgovara, a {s} i dalje vraća SERVFAIL.',
@@ -188,7 +188,7 @@
 
       explain: '<p>Zona se uređuje na jednom poslužitelju; to je [[primary server]]. Sekundarni poslužitelj, ' +
         '[[=secondary server]], zonu dobiva od primarnog i odgovara iz svoje kopije; čin u kojem je dobiva zove se ' +
-        '[[zone transfer]]. Oba su mjerodavna, svaki je [[authoritative server]]; razlika je samo u tome odakle im ' +
+        '[[zone transfer]]. Svaki je od njih [[authoritative server]]; razlika je samo u tome odakle mu ' +
         'podaci.</p>' +
         '<p>Četiri broja iz zapisa SOA upravljaju sekundarnim. Svakih <code>REFRESH</code> sekundi on pita primarni za ' +
         'serijski broj (<code>SERIAL</code>). Ako je broj na primarnom veći, preuzima zonu; ako nije, zadržava svoju ' +
@@ -196,7 +196,7 @@
         'I provjera s istim brojem je uspješna.</p>' +
         '<p>Ako primarni ne odgovori, sekundarni pokušava ponovno svakih <code>RETRY</code> sekundi i dotle odgovara iz ' +
         'kopije, kao da se ništa nije dogodilo. Tek kad od zadnje uspješne provjere prođe <code>EXPIRE</code> sekundi, ' +
-        'prestaje biti mjerodavan i na svaki upit vraća <code>SERVFAIL</code>. Sekundarni je zato [[cache]] s rokom ' +
+        'prestaje biti autoritativan i na svaki upit za tu zonu vraća <code>SERVFAIL</code>. Sekundarni je zato [[cache]] s rokom ' +
         'trajanja, a ne pričuvna kopija koja preživi primarni: mrtvi primarni obori zonu, samo kasnije. Rok se računa od ' +
         'zadnje uspješne provjere, ne od zadnjeg prijenosa zone.</p>' +
         '<p>Model: jedan sekundarni, bez obavijesti NOTIFY, pa izmjene stižu samo pri osvježavanju. Vrijeme teče od ' +
@@ -205,10 +205,10 @@
       explainSplit: '<p><strong>Dva primarna.</strong> Zona ima jedan [[primary server]]: na njemu se uređuje, a ' +
         'sekundarni od njega preuzimaju kopiju, [[zone transfer]]. Kad su dva poslužitelja oba primarna za istu zonu i ' +
         'nijedan drugome ne prenosi zonu, ništa ih ne uspoređuje: svaki odgovara iz svoje kopije i svaki se izjašnjava ' +
-        'kao autoritet zastavicom <code>aa</code>, <i>authoritative answer</i> (mjerodavan odgovor). Zastavica kaže tko ' +
-        'tvrdi da je mjerodavan, ali ne i je li tvrdnja istinita.</p>' +
+        'kao autoritet zastavicom <code>aa</code>, <i>authoritative answer</i> (autoritativan odgovor). Zastavica kaže tko ' +
+        'tvrdi da je autoritativan, ali ne i je li tvrdnja istinita.</p>' +
         '<p>Klijent ne bira odgovor: pita poslužitelj imena koji mu je dodijeljen (DHCP, opcija 6), i to je jedini razlog ' +
-        'zašto vidi baš taj. Ono što razriješi jedno računalo nije „ono što zona kaže”. Tko je za zonu mjerodavan i što ' +
+        'zašto vidi baš taj. Ono što razriješi jedno računalo nije „ono što zona kaže”. Tko je za zonu autoritativan i što ' +
         'tvrdi, provjerava se tako da se svakom poslužitelju koji se za nju izjašnjava izravno pošalje <i>non-recursive ' +
         'query</i> (nerekurzivni upit). Dva primarna nisu ni zalihost: zalihost su dvije kopije iste zone, a ovo su ' +
         'dvije zone s istim imenom, <i>split-brain</i> (razdvojeni mozak).</p>' +
@@ -332,7 +332,7 @@
       capFailRefresh: '{p} does not answer. {s} switches to retries every {retry} and meanwhile answers from its copy; the expiry deadline stays at {exp}.',
       capFailRetry: '{p} still does not answer; next retry in {retry}. Time left until the expiry: {left}.',
       capFailExpired: '{p} does not answer; {s} still answers SERVFAIL.',
-      capExpired: '{t}: EXPIRE = {expire} have passed since the last successful refresh. The secondary stops being authoritative and answers SERVFAIL to every query.',
+      capExpired: '{t}: EXPIRE = {expire} have passed since the last successful refresh. The secondary stops being authoritative and answers SERVFAIL to every query for the zone.',
       capExpiredMore: 'The retry in the same second failed too; {s} keeps trying every {retry}.',
       capRunRetry: '{span}: another {n}; {p} answers none of them. All this time the client gets answers from the copy and sees no difference. Time left until the expiry: {left}.',
       capRunRetryExpired: '{span}: another {n}; {p} answers none of them, and {s} still answers SERVFAIL.',
@@ -396,7 +396,7 @@
         'arrives. A check with the same serial is a success too.</p>' +
         '<p>If the primary does not answer, the secondary tries again every <code>RETRY</code> seconds and meanwhile ' +
         'answers from its copy as if nothing had happened. Only when <code>EXPIRE</code> seconds have passed since the ' +
-        'last successful check does it stop being authoritative and answer <code>SERVFAIL</code> to every query. A ' +
+        'last successful check does it stop being authoritative and answer <code>SERVFAIL</code> to every query for the zone. A ' +
         'secondary is therefore a [[cache]] with a timer, not a backup that survives the primary: a dead primary takes ' +
         'the zone down, only later. The clock runs from the last successful check, not from the last zone transfer.</p>' +
         '<p>The model: one secondary, no NOTIFY messages, so changes arrive only at a refresh. Time runs from the start ' +

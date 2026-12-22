@@ -41,7 +41,7 @@ equal): `lastOk` = 0, `expireAt` = EXPIRE, `nextRefresh` = REFRESH.
    `expireAt` = t + EXPIRE, next refresh at t + REFRESH.
 3. **Retry.** If P does not answer, S stops the refresh timer and tries again every `RETRY` seconds (RFC 1035
    §3.3.13 `RETRY`); `expireAt` stays where it was.
-4. **Expire.** When `t ≥ lastOk + EXPIRE`, S stops being authoritative and answers SERVFAIL (RFC 1035 §3.3.13
+4. **Expire.** When `t ≥ lastOk + EXPIRE`, S stops being authoritative and answers SERVFAIL for that zone (RFC 1035 §3.3.13
    `EXPIRE`; UL ch19: "koliko dugo sekundarni smije odgovarati kad primarnog nema"). **Tie-break:** at exactly
    `lastOk + EXPIRE` the zone is expired. After the expiry S keeps retrying every RETRY; when a retry gets an answer,
    S takes the whole zone again (a transfer, whatever the serials) and is authoritative again *(check)*.

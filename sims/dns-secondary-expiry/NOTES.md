@@ -42,8 +42,8 @@ expected numbers: `SPEC.md`. Drawn by the page: no kit view has a time axis (Sha
   05:02); loom goes off at 20:00 ("in the evening", the task). The expiry is Tue 2026-11-24 17:02, the S6 brief's
   Tuesday. The page shows the transfer date next to the last successful check, so that the expiry visibly counts
   from the check.
-- **`authoritative` = mjerodavan** as the task's Terms say; the glossary's *authoritative server* (autoritativni
-  poslužitelj, UL) is named once in the explanation, as in `dns-ttl-cache`.
+- **`authoritative` = autoritativan**, the glossary's word (*authoritative server* = autoritativni poslužitelj, UL), as
+  in every DNS sim; the task's Terms had URM's word.
 
 ## Deviations from the task
 
@@ -100,7 +100,8 @@ Croatian wording; the client's address and "14 d" wrapping at 1920×1080.
 
 - That a secondary whose zone has expired takes the whole zone again (rather than comparing serials) when the primary
   answers. Common behaviour; RFC 1035 does not say.
-- RFC 1982 and RFC 5936 section numbers are from memory.
+- RFC 5936 (AXFR) is cited from memory. RFC 1982 §3.2 "Comparison" is checked
+  (https://www.rfc-editor.org/rfc/rfc1982.txt).
 - The exact moment loom goes off on 2026-11-10 (the task says "in the evening"; 20:00 chosen) *(derived)*.
 
 ## Term pairs (missing from `kit/glossary.js`; written out in both tables)
@@ -111,7 +112,7 @@ Croatian wording; the client's address and "14 d" wrapping at 1920×1080.
 | refresh (`REFRESH`) | osvježavanje | task Terms; UL ch19 ("osvježiti") |
 | retry (`RETRY`) | ponovni pokušaj | task Terms; UL ch19 ("ponavljanje neuspjelog osvježavanja") |
 | expire (`EXPIRE`) | istek | task Terms |
-| authoritative (of a secondary) | mjerodavan | task Terms (URM); the glossary has *authoritative server* = autoritativni poslužitelj (UL) |
+| authoritative (of a secondary) | autoritativan | the glossary's *authoritative server* = autoritativni poslužitelj (UL) |
 
 Used from the glossary: *primary server*, *secondary server*, *zone transfer*, *authoritative server*, *cache*.
 
@@ -175,12 +176,13 @@ console errors, no unfilled placeholder, every word from the tables, and the E k
 (light, dark, grayscale, phone, both languages).
 
 Term pairs (missing from `kit/glossary.js`; written out in both tables): *non-recursive query* — nerekurzivni upit
-(UL ch19 "rekurzivni"; task Terms); *authoritative answer (aa)* — mjerodavan odgovor (task Terms); *split-brain* —
+(UL ch19 "rekurzivni"; task Terms); *authoritative answer (aa)* — autoritativan odgovor (after the glossary's *authoritative server*); *split-brain* —
 razdvojeni mozak (task Terms). Used from the glossary: *primary server*, *zone transfer*; *zone apex* (vrh zone) is
 said in the captions in plain words.
 
-Unchecked *(check)*: RFC 1034 §4.3.2 step 3 and RFC 9499 §6 wording are from memory (no network in this session);
-the AA flag in an answer to a recursive query from a server that is also authoritative is from UL ch19's example.
+Checked: RFC 1034 §4.3.2 step 3 (authoritative data and referrals, https://www.rfc-editor.org/rfc/rfc1034.txt) and RFC
+9499 "Primary server" ("Any authoritative server configured to be the source of zone transfer for one or more
+[secondary] servers", https://www.rfc-editor.org/rfc/rfc9499.txt). Unchecked *(check)*: the AA flag in an answer to a recursive query from a server that is also authoritative is from UL ch19's example.
 
 Shared requests: none new. (The kit could hide `type: 'button'` params with `visible`, as it does other params; the
 page hides E/K/V by CSS on `aria-keyshortcuts`.)
