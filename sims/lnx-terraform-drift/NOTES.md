@@ -27,9 +27,9 @@ concept: desired vs state vs real; plan shows the diff. Rules and expected numbe
 - **Tool output stays English** (data, `translate="no"`), as students will see it; the narration around it (the
   hand change, the configuration edit, the outside-change heading, phases) is translated.
 - **The plan output block** follows the tool's shape (`# addr will be updated in-place`, `~ resource "vm" "web" {`,
-  aligned `=`, `# forces replacement`, `# (N unchanged attributes hidden)`, `}`), attributes in name order as the
+  aligned `=`, `# forces replacement`, the unchanged `name`, `# (N unchanged attributes hidden)`, `}`), attributes in name order as the
   tool prints them; the cards draw `name` first (rule 8d). Output over 10 lines flows into two columns
-  (`edit-config` step 4 has 17), so the grid keeps its height.
+  (`edit-config` step 4 has 18), so the grid keeps its height.
 - **`showState` off** folds the state column to a narrow dashed strip saying it still exists and plan compares
   with it; the plan output is the same (a test checks the model ignores the toggle).
 - **Hand marks:** the person icon stays on a hand-changed value (and on a hand-made object) until a later apply;
@@ -71,10 +71,10 @@ promotable for a desired-versus-actual compare; the two models do not share code
 
 - **Not run against the tool.** A run of OpenTofu with a local provider (to capture the exact output of each preset)
   was attempted and refused by this session's permission check (downloading and running an external binary), so
-  the output wording is from the documentation as known *(check)*: "Objects have changed outside of …", "has
-  changed", "has been deleted", "(because … is not in configuration)", "(N unchanged attributes hidden)", "No
-  changes. Your infrastructure matches the configuration.", "Apply complete! Resources: …", the `state rm` and
-  import messages, and that `apply -refresh-only` reports `0 added, 0 changed, 0 destroyed`.
+  the plan wording ("Objects have changed outside of …", "has changed", "has been deleted", "(because … is not in
+  configuration)", "No changes. Your infrastructure matches the configuration.") was compared with the source instead
+  (2026-12-22): https://github.com/hashicorp/terraform/blob/main/internal/command/jsonformat/plan.go. From the
+  documentation as known *(check)*: "Apply complete! Resources: …", the `state rm` and import messages, and that `apply -refresh-only` reports `0 added, 0 changed, 0 destroyed`.
 - **Provider-specific, generic here:** the name-conflict error text (each provider words it differently; some allow
   equal names and make a duplicate, said in the explanation); which attributes force replacement.
 - The order in which apply carries out independent resources: the tool runs them in parallel; the model uses

@@ -148,7 +148,10 @@ The output panel prints each step as the tool family does, as data (English, `tr
 state... [id=…]`; the outside-change note (its heading translated, "outside of the tool" instead of the product
 name); per resource `# addr will be created | updated in-place | destroyed | must be replaced` (destroy adds
 `# (because addr is not in configuration)`), then the `resource "type" "name" { … }` block with attributes in name
-order, `=` aligned, `# forces replacement`, `# (N unchanged attributes hidden)`; `Plan: …` or `No changes. Your
+order, `=` aligned, `# forces replacement`, an unchanged `name` with no symbol (the tool always prints
+`id`, `name` and `tags`:
+https://github.com/hashicorp/terraform/blob/main/internal/command/jsonformat/computed/renderers/block.go; `id` is left
+out here), `# (N unchanged attributes hidden)` for the rest; `Plan: …` or `No changes. Your
 infrastructure matches the configuration.`; `Apply complete! Resources: …`. Errors and the import/state rm messages
 are worded generically *(check)*. Over 10 lines, the output flows into two columns.
 

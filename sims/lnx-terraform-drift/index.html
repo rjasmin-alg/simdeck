@@ -426,7 +426,8 @@
 
   function ln(text, cls) { return h('div', { class: 'tf-ln' + (cls ? ' ' + cls : ''), translate: 'no' }, text); }
 
-  /** One resource block as the tool prints it: attributes in name order, '=' aligned, unchanged ones counted. */
+  /** One resource block as the tool prints it: attributes in name order, '=' aligned; unchanged ones are
+      counted, except name, which the tool always prints (with no symbol). */
   function block(addr, sym, rowsIn, hidden) {
     var parts = addr.split('.'), rows = rowsIn.slice().sort(function (a, b) { return a.key < b.key ? -1 : 1; });
     var w = rows.reduce(function (m, x) { return Math.max(m, x.key.length); }, 0);
@@ -440,9 +441,10 @@
     return out;
   }
 
-  function changed(addr, diffs, sym) {
-    return block(addr, sym, diffs.map(function (d) { return { key: d.key, sym: '~', text: val(d.from) + ' -> ' + val(d.to), forces: d.forces }; }),
-      L.keysOf(L.typeOf(addr)).length - diffs.length);
+  function changed(addr, diffs, sym, attrs) {
+    var rows = diffs.map(function (d) { return { key: d.key, sym: '~', text: val(d.from) + ' -> ' + val(d.to), forces: d.forces }; });
+    if (!diffs.some(function (d) { return d.key === 'name'; })) rows.push({ key: 'name', sym: ' ', text: val(attrs.name) });
+    return block(addr, sym, rows, L.keysOf(L.typeOf(addr)).length - rows.length);
   }
   function whole(addr, attrs, sym) {
     return block(addr, sym, Object.keys(attrs).map(function (k) {
@@ -458,7 +460,7 @@
       case 'outsideHead': return h('div', { class: 'tf-ln tf-ln-note' }, t('outsideHead'));
       case 'outside':
         if (l.change === 'deleted') return [ln('  # ' + l.addr + ' has been deleted', 'tf-ln-head')].concat(whole(l.addr, s.state[l.addr].attrs, '-'));
-        return [ln('  # ' + l.addr + ' has changed', 'tf-ln-head')].concat(changed(l.addr, l.diffs, '~'));
+        return [ln('  # ' + l.addr + ' has changed', 'tf-ln-head')].concat(changed(l.addr, l.diffs, '~', s.state[l.addr].attrs));
       case 'action': {
         var head = [ln('  # ' + l.addr + ' ' + WILL[l.action], 'tf-ln-head')];
         if (l.action === 'create') return head.concat(whole(l.addr, s.config[l.addr], '+'));
@@ -467,7 +469,7 @@
           var from = s.refreshed && s.refreshed[l.addr] ? s.refreshed[l.addr].attrs : s.state[l.addr].attrs;
           return head.concat(whole(l.addr, from, '-'));
         }
-        return head.concat(changed(l.addr, l.diffs, SYM[l.action]));
+        return head.concat(changed(l.addr, l.diffs, SYM[l.action], s.config[l.addr]));
       }
       case 'summary': return ln('Plan: ' + l.add + ' to add, ' + l.change + ' to change, ' + l.destroy + ' to destroy.', 'tf-ln-sum');
       case 'nochanges': return ln('No changes. Your infrastructure matches the configuration.', 'tf-ln-sum');
