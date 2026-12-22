@@ -81,7 +81,7 @@
 [data-sim="set-stand-tipping"] .st-verdict[data-tips] { border-style: dashed; border-color: var(--danger); background: var(--danger); color: var(--bg); }
 [data-sim="set-stand-tipping"] .st-verdict[data-tips]::before { content: '⚠ '; }
 [data-sim="set-stand-tipping"] .st-verdict:not([data-tips])::before { content: '✓ '; }
-[data-sim="set-stand-tipping"] .st-banner { position: absolute; left: 50%; top: 3.2rem; transform: translateX(-50%); z-index: 1; max-width: 90%; padding: 0.2rem 0.8rem; border: 0.2rem dashed var(--danger); border-radius: var(--radius); background: var(--panel); font-weight: 700; text-align: center; }
+[data-sim="set-stand-tipping"] .st-banner { order: 1; margin: 0 auto; max-width: 90%; padding: 0.2rem 0.8rem; border: 0.2rem dashed var(--danger); border-radius: var(--radius); background: var(--panel); font-weight: 700; text-align: center; }
 [data-sim="set-stand-tipping"] .st-banner::before { content: '⚑ '; color: var(--danger); }
 
 [data-sim="set-stand-tipping"] svg .sv-ground { stroke: var(--ink); stroke-width: 4; }
@@ -455,13 +455,14 @@
     render: function (c) {
       var s = c.state, p = s.params;
       var head = h('div', { class: 'st-sidehead' },
+        s.overLimit ? h('div', { class: 'st-banner' }, t('banner')) : null,
         h('span', { class: 'st-small' }, t('side')),
         h('span', { class: 'st-verdict', dataset: s.tips ? { tips: '' } : {} },
           s.tips ? t('verdictTips') : t('verdictStands') + ' · ' + t('share', { pct: num(100 * s.ratio, 0) })));
       c.stage.replaceChildren(h('div', { class: 'st' },
         h('p', { class: 'st-top' }, h('span', { class: 'st-formula', translate: 'no' }, t('formula'))),
         h('div', { class: 'st-body' },
-          h('div', { class: 'st-side' }, head, s.overLimit ? h('div', { class: 'st-banner' }, t('banner')) : null, sideView(s)),
+          h('div', { class: 'st-side' }, head, sideView(s)),
           h('div', { class: 'st-right' },
             balance(s),
             h('div', { class: 'st-mid' },

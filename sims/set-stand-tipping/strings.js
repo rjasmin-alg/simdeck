@@ -100,7 +100,8 @@
       explain: '<p><b>Dva momenta.</b> Stativ se prevrće preko <i>ruba prevrtanja</i>, crte između dviju nogu na ' +
         'strani na koju ga gura vjetar. Prevrće ga <b>moment prevrtanja</b>: sila vjetra na glavi puta njezina visina ' +
         '(M = F × h) i težina glave puta njezin pomak od stupa. Drži ga <b>moment stabilnosti</b>: težina stativa, ' +
-        'glave i vreća puta njihova udaljenost od ruba. Kad je prvi veći, stativ se prevrne.</p>' +
+        'glave i vreća puta njihova udaljenost od ruba. Kad je prvi veći, stativ se prevrne. ' +
+        'Stativ kod 90 % još stoji, ali nema rezerve: u praksi se ne radi blizu granice.</p>' +
         '<p><b>Vjetar raste s kvadratom brzine.</b> Sila vjetra na plohu je F = ½·ρ·Cd·A·v²: dvostruko veća ploha, ' +
         'dvostruko veća sila; dvostruko jači vjetar, <b>četiri puta</b> veća sila. Okvir od 1,8 m teži 7 kg, ali pri ' +
         '7 m/s hvata 119 N. Udar vjetra kratko je jači od prosjeka, i baš tada se stativ prevrne: zato je velik ' +
@@ -219,7 +220,8 @@
         'the wind pushes it toward. The <b>overturning moment</b> tips it: the wind\'s push on the head times its ' +
         'height (M = F × h), and the head\'s weight times its offset from the column. The <b>restoring moment</b> holds ' +
         'it: the weight of the stand, the head and the bags times their distance from the edge. When the first is ' +
-        'larger, the stand tips.</p>' +
+        'larger, the stand tips. A stand at 90 % still stands but has no margin: in practice nobody works close to the ' +
+        'limit.</p>' +
         '<p><b>Wind grows with the square of the speed.</b> The wind\'s push on a surface is F = ½·ρ·Cd·A·v²: twice ' +
         'the area, twice the push; twice the wind speed, <b>four times</b> the push. The 1.8 m frame weighs 7 kg but ' +
         'catches 119 N at 7 m/s. A gust is briefly stronger than the average, and that is when a stand goes: a large ' +
