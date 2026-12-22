@@ -50,7 +50,8 @@ Month 0 is the start: an empty catalogue, nothing installed. Steps 1–12 are th
    automatic approval rules are out of scope: the wizard would skip updates such a rule approved, rule 3). Content is downloaded on approval.
 4. **Scan and install.** Every client that is present scans: its report records what it needs (rule 2), then it
    installs the newest approved, not declined update of each of its families. `neededBy` of each update = the number
-   of clients whose last report lists it as needed. An absent client keeps its old report.
+   of clients whose last report lists it as needed. An absent client keeps its old report. In month 1 the laptops
+   that will be away report and leave before they install (rule 7).
 5. **Cleanup** (only with "monthly cleanup" on): first decline superseded updates (rule 3, if on), then delete
    unneeded update files (rule 4, if on).
 
@@ -83,8 +84,11 @@ Month 0 is the start: an empty catalogue, nothing installed. Steps 1–12 are th
    various software update related issues on both the server and client sides".)
 6. **Content.** Client CU 0.7 GB, server CU 0.7 GB, framework 0.1 GB (task, toy); definitions are counted but their
    content is not stored.
-7. **Offline machines.** `offlinePcs` laptops report in month 1, are away in months 2–4 and report again in month 5
-   ("come back after 3 months"). While away their month-1 report stands, so what it lists as needed is not declined.
+7. **Offline machines.** `offlinePcs` laptops report in month 1 what they need and leave before installing, are away in
+   months 2–4 and report again in month 5 ("come back after 3 months"). While away their month-1 report stands, so what
+   it lists as needed is not declined. They have installed nothing, so the report is true: a real client sends an
+   install's result soon after the install (MS-WUSP 3.2.4, NOTES.md), so a report of "needed" that lasts for months
+   means a machine that never installed.
 
 ## Tie-breaks
 
@@ -111,7 +115,7 @@ Per month: 93 updates. Month-end values (active / superseded open / declined, GB
 | `no-cleanup` | cleanup off | 4 / 89 / 0, 1.5 GB, 93 | 4 / 182 / 0, 3.0, 186 | 4 / 461 / 0, 7.5, 465 | **4 / 1112 / 0, 18.0 GB, 1116 (×12)** |
 | `monthly-cleanup` | cleanup on | 4 / 89 / 0, 1.5, 93 | 4 / 89 / 93, 1.5, 93 | 4 / 89 / 372, 1.5, 93 | **4 / 89 / 1023, 1.5 GB, 93 (×1)** |
 | `decline-no-delete` | cleanup on, delete off | as monthly | 3.0 GB | 7.5 GB | **4 / 89 / 1023, 18.0 GB, 93** |
-| `offline-machine` | cleanup on, 2 laptops | 4 / 89 / 0, 1.5, 93 | 4 / 181 / 1, 2.3, 185 | 4 / 181 / 280, 2.3, 185 | 4 / 89 / 1023, 1.5, 93 |
+| `offline-machine` | cleanup on, 2 laptops | 4 / 89 / 0, 1.5, 93 | 4 / 181 / 1, 2.3, 185 | 4 / 273 / 188, 3.1, 277 | 4 / 89 / 1023, 1.5, 93 |
 
 - no-cleanup month 12: 24 CUs (22 superseded), 12 framework (11 superseded), 1080 definitions (1079 superseded);
   content 24 × 0.7 + 12 × 0.1 = 18.0 GB; scan 1116 vs 93 = ×12 (the task's numbers).
@@ -119,8 +123,9 @@ Per month: 93 updates. Month-end values (active / superseded open / declined, GB
   definitions, all superseded by now), keeps this month's 89 superseded definitions (T1). Superseded open = 89 (under
   one month's worth), content = this month's CUs and framework = 1.5 GB, scan flat at 93.
 - offline-machine: months 2–4 the laptops' month-1 report holds CL-01, FW-01 and the 90 DF-01 (92 updates, 0.8 GB;
-  SV-01 goes, no laptop needs it). Month 5 they report again: the 92 are declined; they now need months 4–5, so
-  CL-04, FW-04, DF-04-* (92) are held one run. Month 6: 185 declined, back to 89 / 1.5 GB / 93.
+  SV-01 goes, no laptop needs it). Month 5 they report again, with nothing installed: they still need the 92 and
+  now also CL-04, FW-04, DF-04-* (92), so 184 are held (1.6 GB) and only SV-04 goes; superseded open 89 + 184 = 273,
+  3.1 GB, scan 277. They then install month 5's. Month 6: 184 + 93 = 277 declined, back to 89 / 1.5 GB / 93.
 
 ## Presets (12 steps each)
 

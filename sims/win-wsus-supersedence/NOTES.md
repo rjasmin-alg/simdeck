@@ -25,9 +25,11 @@ labels, a gauge). Rules, tie-breaks and expected numbers: `SPEC.md`.
   update of its families, released by its last scan, not declined, newer than what it had installed at that scan. The
   report is taken before the install, so a present client needs only this month's updates; superseded ones are
   needed only by a stale or returning report.
-- **Offline machines:** "machines that come back after 3 months" is read as: they report in month 1, are away in
-  months 2–4 and report again in month 5. Their month-1 report holds CL-01, FW-01 and the 90 DF-01 (92 updates) in
-  months 2–4; on return they need months 4–5, so CL-04, FW-04 and DF-04-* are held one more run.
+- **Offline machines:** "machines that come back after 3 months" is read as: they report in month 1 what they need, leave
+  before installing, are away in months 2–4 and report again in month 5. Their month-1 report holds CL-01, FW-01 and the
+  90 DF-01 (92 updates) in months 2–4; on return they still need those and also month 4's, so 184 are held one more run.
+  Until the audit (2026-12-22) they installed in month 1 and the server still counted those updates as needed; a real
+  client reports an install soon after it (MS-WUSP 3.2.4, <https://msdn.microsoft.com/en-us/library/cc252004.aspx>).
 - **Decline before delete** in one run (rule 4): an update declined in a run loses its files in the same run.
 - **Scan cost** is the count of updates not declined, shown with the factor against month 1 (toy, proportional).
 - **Toggles:** "decline" and "delete files" are disabled with a reason while the monthly cleanup is off (they apply
@@ -47,9 +49,9 @@ labels, a gauge). Rules, tie-breaks and expected numbers: `SPEC.md`.
 - **The task's second caption** reads "Declining shrank the catalogue clients scan" ("katalog koji klijenti
   provjeravaju"): declined updates stay in the catalogue and in its bars, so "shrank the catalogue" alone was wrong
   on the page.
-- **`offline-machine`** holds the month-1 updates in months 2–4 and also month 4's for one run after the return (a
-  returning machine reports what it lacks). The task's sentence ("not declined until they report the newer cumulative
-  update; then declined at the next run") holds for month 1's.
+- **`offline-machine`** holds the month-1 updates in months 2–5 and also month 4's in month 5 (a returning machine reports what
+  it lacks before it installs). The task's sentence ("not declined until they report the newer cumulative update; then
+  declined at the next run") holds: both go in month 6.
 - **State fields added:** `seq`, `supersededAt`, `declinedAt`, `files` on each update; `newest`, `history`, `last`.
 - **Model reuse:** `models/` has no WSUS model, and `win-wsus-flow`'s model is an event-time week (hours) that does not
   fit a monthly timeline. The update and client objects follow its shape; no code was copied. The reusable part here
@@ -74,7 +76,7 @@ labels, a gauge). Rules, tie-breaks and expected numbers: `SPEC.md`.
 - **Numbers:** an independent script (per-month formulas from the rules, not the model) produced the four presets'
   month-by-month catalogue, GB and scan values; the model matches it exactly. `sim.test.js` pins months 1, 2, 5 and 12
   of every preset, every month of `monthly-cleanup` and months 1–6 and 12 of `offline-machine`.
-- **Tests:** 27: six tie-breaks, one or more per rule, the four presets, the generic block.
+- **Tests:** 28: six tie-breaks, one or more per rule, the four presets, the generic block.
 - **Mutations** (one at a time, 26): dropping the supersede link, ignoring the superseding update's approval, 30 days
   as 0 or 2 months, age from supersededAt (the task's wording), need ignored, `>=` for `>`, report month ignored,
   report after install, away ignored, away one month shorter, delete hitting every superseded update, delete before

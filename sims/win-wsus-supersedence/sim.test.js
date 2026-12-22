@@ -41,10 +41,10 @@ test('T2: last month\'s cumulative update, superseded this month, is declined in
 
 test('T3: the scan comes before the cleanup: a returning machine\'s report counts in the same month\'s run', () => {
   const s4 = at(OFFLINE, 4), s5 = at(OFFLINE, 5);
-  assert.equal(U(s4, 'CL-01').declined, false);
+  assert.equal(U(s4, 'CL-04').neededBy, 10, 'the old report does not know CL-04: only the present PCs need it');
   assert.deepEqual(s5.last.back, ['LT-1', 'LT-2']);
-  assert.equal(U(s5, 'CL-01').declined, true);
-  assert.equal(U(s5, 'CL-01').declinedAt, 5);
+  assert.equal(U(s5, 'CL-04').neededBy, 2);
+  assert.equal(U(s5, 'CL-04').declined, false, 'held by the report made this month');
 });
 
 test('T4: decline before delete: an update declined in a run loses its files in the same run', () => {
@@ -58,7 +58,7 @@ test('T5: a declined update is not reported as needed and not installed; an abse
   assert.ok(s.updates.filter((u) => u.declined).every((u) => u.neededBy === 0));
   const lt = at(OFFLINE, 3).clients.find((c) => c.id === 'LT-1');
   assert.equal(lt.report.month, 1);
-  assert.equal(lt.installed.client, 1);
+  assert.equal(lt.installed.client, 0, 'it left before installing');
   // a returning laptop installs the newest client CU, never a declined one
   const back = s.clients.find((c) => c.id === 'LT-1');
   assert.equal(back.installed.client, 5);
@@ -114,8 +114,9 @@ test('rule 2: declining superseded updates never leaves a present client without
   for (const over of [MONTHLY, OFFLINE, NO_DELETE, { monthlyCleanup: true, offlinePcs: 5 }]) {
     for (let n = 1; n <= 12; n++) {
       const s = at(over, n);
+      const gone = s.last.left;   // rule 7: reported this month and left before installing
       for (const f of Object.keys(s.newest)) assert.equal(s.updates[s.newest[f]].declined, false, `newest ${f} never declined`);
-      for (const c of s.clients.filter((c) => logic.present(c, n))) {
+      for (const c of s.clients.filter((c) => logic.present(c, n) && !gone.includes(c.id))) {
         for (const f of Object.keys(c.installed)) assert.equal(c.installed[f], s.updates[s.newest[f]].seq);
       }
     }
@@ -161,10 +162,12 @@ test('rule 3d: a superseded update still needed by an away machine is held, then
   }
   assert.equal(U(at(OFFLINE, 3), 'CL-02').declined, true, 'the laptops never reported CL-02');
   const s5 = at(OFFLINE, 5);
-  assert.deepEqual(s5.last.heldCU, ['CL-04', 'FW-04'], 'back: they need month 4 and 5 now');
+  assert.deepEqual(s5.last.heldCU, ['CL-01', 'FW-01', 'CL-04', 'FW-04'], 'back with nothing installed: they still need month 1, and month 4');
+  assert.equal(U(s5, 'CL-01').neededBy, 2);
   assert.equal(U(s5, 'CL-04').neededBy, 2);
-  assert.equal(U(at(OFFLINE, 6), 'CL-04').declined, true);
-  assert.equal(at(OFFLINE, 6).last.declined, 185);
+  const s6 = at(OFFLINE, 6);
+  for (const id of ['CL-01', 'FW-01', 'CL-04', 'FW-04']) assert.equal(U(s6, id).declinedAt, 6, id);
+  assert.equal(s6.last.declined, 277);
 });
 
 test('rule 4: declining alone frees no disk space; delete removes only declined updates\' files', () => {
@@ -201,6 +204,22 @@ test('rule 6: content per month: 0.7 + 0.7 + 0.1 GB, definitions store nothing, 
   assert.equal(s.last.downloadedGB, 1.5);
   assert.ok(s.updates.filter((u) => u.family === 'defs').every((u) => u.contentGB === 0 && !u.files));
   assert.equal(U(s, 'CL-01').files, true);
+});
+
+test('rule 7: the laptops report in month 1 and leave before installing: what is held is what they really lack', () => {
+  const s1 = at(OFFLINE, 1);
+  assert.deepEqual(s1.last.left, ['LT-1', 'LT-2']);
+  assert.deepEqual(at(OFFLINE, 2).last.left, []);
+  assert.deepEqual(at({}, 1).last.left, []);
+  for (let n = 1; n <= 4; n++) {
+    const s = at(OFFLINE, n);
+    for (const c of s.clients.filter((c) => c.away)) {
+      assert.equal(c.report.month, 1);
+      assert.deepEqual(c.installed, { client: 0, framework: 0, defs: 0 }, `month ${n}: nothing installed`);
+      assert.ok(s.updates.filter((u) => logic.needs(c, u)).every((u) => u.seq > c.installed[u.family]), 'needed and not installed');
+    }
+  }
+  assert.equal(at(OFFLINE, 5).clients.find((c) => c.id === 'LT-1').installed.client, 5, 'installed on return');
 });
 
 test('rule 7: the laptops are away in months 2–4 and back in month 5', () => {
@@ -246,16 +265,16 @@ test('preset decline-no-delete: catalogue as monthly, disk 18 GB', () => {
   }
 });
 
-test('preset offline-machine: 92 held in months 2–4, released in month 5', () => {
+test('preset offline-machine: 92 held in months 2–4, 184 in month 5, released in month 6', () => {
   const s = at(OFFLINE, 12);
   assert.deepEqual(row(s, 1), [4, 89, 0, 1.5, 93]);
   assert.deepEqual(row(s, 2), [4, 181, 1, 2.3, 185]);
   assert.deepEqual(row(s, 3), [4, 181, 94, 2.3, 185]);
   assert.deepEqual(row(s, 4), [4, 181, 187, 2.3, 185]);
-  assert.deepEqual(row(s, 5), [4, 181, 280, 2.3, 185]);
+  assert.deepEqual(row(s, 5), [4, 273, 188, 3.1, 277]);
   assert.deepEqual(row(s, 6), [4, 89, 465, 1.5, 93]);
   assert.deepEqual(row(s, 12), [4, 89, 1023, 1.5, 93]);
-  assert.deepEqual(s.history.map((h) => h.held), [0, 92, 92, 92, 92, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(s.history.map((h) => h.held), [0, 92, 92, 92, 184, 0, 0, 0, 0, 0, 0, 0]);
 });
 
 test('offlinePcs without cleanup changes nothing in the catalogue', () => {

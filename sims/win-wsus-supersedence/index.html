@@ -411,6 +411,7 @@
       else if (s.month === L.MONTHS) out.push(t('capYear', { open: s.catalogue.supersededOpen, gb: gb(s.contentGB), scan: s.scanCost, x: num(L.relScan(s).toFixed(1)) }));
       else out.push(html('capSupersedeHtml'));
       function add(x) { out.push(' '); out = out.concat(x); }
+      if (ev.left.length) add(parts('capLeft', { list: ids(ev.left) }, ev.left.length));
       if (!ev.ran) { if (s.month > 1 && s.month < L.MONTHS) add(t.n('capOpen', s.catalogue.supersededOpen)); return out; }
       if (!p.declineSuperseded) { add(t('capNoDecline')); return out; }
       if (s.month === 1) { add(t('capKept')); return out; }

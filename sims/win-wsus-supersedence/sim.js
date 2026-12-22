@@ -22,7 +22,7 @@
   var MIN_AGE = 1;           // months on the server before cleanup may decline a superseded update (30 days, rule 3)
   var ONLINE_PCS = 10;       // workstations that report every month
   var SERVERS = 2;           // member servers that report every month
-  var AWAY_FROM = 2;         // the offline laptops report in month 1, are away in months 2–4 and back in month 5
+  var AWAY_FROM = 2;         // the offline laptops report in month 1 and leave before installing; back in month 5
   var AWAY_TO = 4;
 
   function two(n) { return (n < 10 ? '0' : '') + n; }
@@ -108,12 +108,14 @@
     },
 
     /** (4): present clients scan (the report records what they need) and then install the newest approved,
-        not declined update of each of their families; cumulative, so it replaces every older one. */
+        not declined update of each of their families; cumulative, so it replaces every older one. In the last month
+        before they are away the laptops report and leave before installing (rule 7). */
     scan: function (s, m, ev) {
       s.clients.forEach(function (c) {
         if (!logic.present(c, m)) { ev.away.push(c.id); return; }
         if (c.away && m === AWAY_TO + 1) ev.back.push(c.id);
         c.report = { month: m, installed: JSON.parse(JSON.stringify(c.installed)) };
+        if (c.away && m === AWAY_FROM - 1) { ev.left.push(c.id); return; }
         Object.keys(c.installed).forEach(function (f) {
           var best = c.installed[f];
           s.updates.forEach(function (u) { if (u.family === f && u.approved && !u.declined && u.seq > best) best = u.seq; });
@@ -174,7 +176,7 @@
       var m = n;
       s.month = m;
       s.cleanup = { monthly: !!p.monthlyCleanup, declineSuperseded: !!p.declineSuperseded, deleteFiles: !!p.deleteFiles };
-      var ev = { month: m, released: [], superseded: [], downloadedGB: 0, away: [], back: [], ran: false, declined: 0,
+      var ev = { month: m, released: [], superseded: [], downloadedGB: 0, left: [], away: [], back: [], ran: false, declined: 0,
         declinedCU: [], held: 0, heldCU: [], freedGB: 0 };
       logic.release(s, m, ev);
       logic.approve(s, m, ev);

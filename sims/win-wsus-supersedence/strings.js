@@ -55,7 +55,7 @@
       deleteHint: 'Briše datoteke odbijenih ažuriranja.',
       needsCleanup: 'Radi samo kad je čišćenje uključeno.',
       offlinePcs: 'Odsutna prijenosna računala',
-      offlineHint: 'Javljaju se u 1. mjesecu, odsutna su od 2. do 4., vraćaju se u 5.',
+      offlineHint: 'U 1. mjesecu jave što trebaju i odu prije instalacije; vraćaju se u 5.',
       presetNo: 'Bez čišćenja',
       presetNoHint: 'Godina bez ikakvog čišćenja',
       presetMonthly: 'Čišćenje svaki mjesec',
@@ -84,10 +84,12 @@
       capHeldOne: ['{n} ažuriranje ostaje: zadnji izvještaj računala {list} iz 1. mjeseca kaže da ga treba.',
         '{n} ažuriranja ostaju: zadnji izvještaj računala {list} iz 1. mjeseca kaže da ih treba.',
         '{n} ažuriranja ostaje: zadnji izvještaj računala {list} iz 1. mjeseca kaže da ih treba.'],
-      capBack: ['{list} se vratilo: novi izvještaj oslobađa ažuriranja iz 1. mjeseca. Sad treba ona iz 4. mjeseca, pa ta ' +
-        'čekaju iduće čišćenje.', '{list} su se vratila: novi izvještaj oslobađa ažuriranja iz 1. mjeseca. Sad trebaju ona ' +
-        'iz 4. mjeseca, pa ta čekaju iduće čišćenje.', '{list} su se vratila: novi izvještaj oslobađa ažuriranja iz 1. ' +
-        'mjeseca. Sad trebaju ona iz 4. mjeseca, pa ta čekaju iduće čišćenje.'],
+      capLeft: ['{list} javilo je što treba i otišlo prije instalacije.', '{list} javila su što trebaju i otišla prije instalacije.',
+        '{list} javila su što trebaju i otišla prije instalacije.'],
+      capBack: ['{list} se vratilo: javlja da treba ažuriranja iz 1. i 4. mjeseca, a zatim instalira najnovije. Zato ta ' +
+        'ažuriranja čekaju iduće čišćenje.', '{list} su se vratila: javljaju da trebaju ažuriranja iz 1. i 4. mjeseca, a zatim ' +
+        'instaliraju najnovije. Zato ta ažuriranja čekaju iduće čišćenje.', '{list} su se vratila: javljaju da trebaju ' +
+        'ažuriranja iz 1. i 4. mjeseca, a zatim instaliraju najnovije. Zato ta ažuriranja čekaju iduće čišćenje.'],
       capYear: 'Nakon godine: {open} zamijenjenih neodbijenih, {gb} GB na disku, a svaka provjera klijenta prolazi {scan} ' +
         'ažuriranja (×{x} u odnosu na 1. mjesec).',
       explainHtml: '<p>Svaki mjesec stiže novo <i>cumulative update</i> (kumulativno ažuriranje, CU) za klijentski i za ' +
@@ -98,7 +100,7 @@
         'kad je na poslužitelju barem 30 dana i kad ga nijedan klijent u zadnjem izvještaju ne traži. Odbijanje ne briše ' +
         'datoteke: to radi zasebna opcija „uklanjanje nepotrebnih datoteka”.</p>' +
         '<p>Računalo koje se dugo ne javi drži svoj stari izvještaj: ažuriranja koja je tada trebalo ne odbijaju se dok se ' +
-        'ne vrati i javi da ima novije.</p>' +
+        'ne vrati i javi da ima novije. Prijenosna računala ovdje su javila što trebaju i otišla prije instalacije.</p>' +
         '<p><b>Zablude.</b> „Odbijanje zamijenjenih ostavlja računala nezakrpana”: ne za kumulativna, najnovije sadrži sve. ' +
         '„WSUS se sam čisti”: ne, čišćenje treba pokretati. „Odbijanje oslobađa disk”: ne, tek brisanje datoteka.</p>' +
         '<p><b>Pojednostavljeno.</b> U pravom čarobnjaku ažuriranje koje je odobrilo automatsko pravilo ostaje odobreno i ' +
@@ -154,7 +156,7 @@
       deleteHint: 'Deletes the files of declined updates.',
       needsCleanup: 'Works only when the cleanup is on.',
       offlinePcs: 'Laptops away',
-      offlineHint: 'They report in month 1, are away in months 2 to 4 and come back in month 5.',
+      offlineHint: 'In month 1 they report what they need and leave before installing; back in month 5.',
       presetNo: 'No cleanup',
       presetNoHint: 'A year without any cleanup',
       presetMonthly: 'Monthly cleanup',
@@ -179,9 +181,10 @@
         '{n} updates stay: the last report of {list}, from month 1, says they need them.'],
       capHeldOne: ['{n} update stays: the last report of {list}, from month 1, says it needs it.',
         '{n} updates stay: the last report of {list}, from month 1, says it needs them.'],
-      capBack: ['{list} is back: its new report releases month 1\'s updates. It now needs month 4\'s, so those wait for ' +
-        'the next cleanup.', '{list} are back: their new report releases month 1\'s updates. They now need month 4\'s, so ' +
-        'those wait for the next cleanup.'],
+      capLeft: ['{list} reported what it needs and left before installing.', '{list} reported what they need and left before installing.'],
+      capBack: ['{list} is back: it reports that it needs the updates of months 1 and 4, then installs the newest. So those ' +
+        'updates wait for the next cleanup.', '{list} are back: they report that they need the updates of months 1 and 4, then ' +
+        'install the newest. So those updates wait for the next cleanup.'],
       capYear: 'After a year: {open} superseded and not declined, {gb} GB on disk, and each client scan evaluates {scan} ' +
         'updates (×{x} vs month 1).',
       explainHtml: '<p>Every month brings a new <i>cumulative update</i> (CU) for the client and for the server OS: it holds every ' +
@@ -192,7 +195,8 @@
         'approved, it has been on the server 30 days or more, and no client\'s last report says it is needed. Declining ' +
         'deletes no files: a separate option, "delete unneeded update files", does.</p>' +
         '<p>A machine that does not report for a long time keeps its old report: the updates it needed then are not ' +
-        'declined until it comes back and reports that it has a newer one.</p>' +
+        'declined until it comes back and reports that it has a newer one. The laptops here reported what they need and left ' +
+        'before installing.</p>' +
         '<p><b>Misconceptions.</b> "Declining superseded updates leaves machines unpatched": not for cumulative ones, the ' +
         'newest holds everything. "WSUS cleans itself": no, the cleanup must be run. "Declining frees disk space": no, ' +
         'only deleting the files does.</p>' +
