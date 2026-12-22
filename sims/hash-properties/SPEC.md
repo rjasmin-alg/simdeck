@@ -127,8 +127,8 @@ Digest focus, by edit kind (n = differing bits):
 - more: "Ulazi se razlikuju u više znakova; … a duljina je ista: 64 znaka."
 
 Toy focus:
-- collision: task caption extended with the pair, "Sažetak od 8 bitova prvi se put ponovio već kod 22. poruke:
-  poruka 5 i poruka 22 daju 0x84." / "The 8-bit digest repeated already at message 22: …" (English avoids the
+- collision: task caption extended with the pair, "Sažetak od 8 bitova prvi se put ponovio kod 22. poruke:
+  poruka 5 i poruka 22 daju 0x84." / "The 8-bit digest first repeated at message 22: …" (English avoids the
   ordinal "22nd", whose suffix would be a separate word for every number).
 - none yet: "Poruka: n. Sažetak od 8 bitova još se nije ponovio; prva kolizija očekuje se oko 20. poruke." ("Poruka: n"
   is a label, so no plural forms are needed for any n.)

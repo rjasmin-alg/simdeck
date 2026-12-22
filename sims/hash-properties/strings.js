@@ -68,7 +68,7 @@
       capOne: 'Promijenjen je jedan znak, a u sažetku se promijenilo {n} od 256 bitova.',
       capNewline: 'Jedina razlika je znak novog retka na kraju B, a u sažetku se razlikuje {n} od 256 bitova.',
       capMore: 'Ulazi se razlikuju u više znakova; u sažetku se razlikuje {n} od 256 bitova, a duljina je ista: 64 znaka.',
-      capToyHit: 'Sažetak od {bits} bitova prvi se put ponovio već kod {j}. poruke: {mi} i {mj} daju {value}.',
+      capToyHit: 'Sažetak od {bits} bitova prvi se put ponovio kod {j}. poruke: {mi} i {mj} daju {value}.',
       capToyNone: 'Poruka: {n}. Sažetak od {bits} bitova još se nije ponovio; prva kolizija očekuje se oko {exp}. poruke.',
 
       explain: '<p><i lang="en">Hash function</i> (funkcija sažimanja) od ulaza bilo koje duljine računa ' +
@@ -144,7 +144,7 @@
       capOne: 'One character changed, and {n} of the 256 digest bits flipped.',
       capNewline: 'The only difference is a newline at the end of B, and {n} of the 256 digest bits differ.',
       capMore: 'The inputs differ in more than one character; {n} of the 256 digest bits differ, and the length is the same: 64 characters.',
-      capToyHit: 'The {bits}-bit digest repeated already at message {j}: {mi} and {mj} both give {value}.',
+      capToyHit: 'The {bits}-bit digest first repeated at message {j}: {mi} and {mj} both give {value}.',
       capToyNone: 'Messages: {n}. The {bits}-bit digest has not repeated yet; the first collision is expected around message {exp}.',
 
       explain: '<p>A hash function computes a hash (digest) of fixed length from an input of any length: SHA-256 always gives ' +
