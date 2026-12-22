@@ -58,10 +58,10 @@
 [data-sim="osi-tcpip-map"] .om-row {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   align-content: start;
-  gap: 0.15rem 0.5rem;
+  gap: 0.15rem;
   min-height: 0;
   padding: 0.25rem 0.5rem 0.25rem 1.1rem;
   border: var(--line-w) solid var(--line);
@@ -87,11 +87,13 @@
 }
 [data-sim="osi-tcpip-map"] .om-hit:hover { background: var(--panel); }
 [data-sim="osi-tcpip-map"] .om-hit:focus-visible { outline: max(3px, 0.18rem) solid var(--focus); outline-offset: -0.2rem; }
+/* the name and its unit share a line; a unit that does not fit goes under the name, whole */
+[data-sim="osi-tcpip-map"] .om-rowhead { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 0.4rem; }
 [data-sim="osi-tcpip-map"] .om-name { position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 1.1rem; font-weight: 700; }
 [data-sim="osi-tcpip-map"] .om-num { display: inline-block; min-width: 1.2em; font-family: var(--mono); }
-[data-sim="osi-tcpip-map"] .om-pdu { position: relative; color: var(--muted); font-style: italic; text-align: right; }
+[data-sim="osi-tcpip-map"] .om-pdu { position: relative; color: var(--muted); font-style: italic; white-space: nowrap; margin-left: auto; }
 [data-sim="osi-tcpip-map"] .om-cov { display: none; position: relative; color: var(--muted); font-family: var(--mono); }
-[data-sim="osi-tcpip-map"] .om-chips { position: relative; grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.3rem; min-height: 0; }
+[data-sim="osi-tcpip-map"] .om-chips { position: relative; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.3rem; min-height: 0; }
 
 /* cards: in the tray and on a row */
 [data-sim="osi-tcpip-map"] .om-chip,
@@ -224,17 +226,20 @@
 [data-sim="osi-tcpip-map"] .sd-swatch[data-shape="wrong"]::after { content: '✕'; color: var(--danger); }
 [data-sim="osi-tcpip-map"] .sd-swatch[data-shape="both"] { background: transparent; border-color: var(--warn); border-style: double; border-width: 0.2rem; }
 [data-sim="osi-tcpip-map"] .sd-swatch[data-shape="both"]::after { content: '≈'; color: var(--warn); }
+[data-sim="osi-tcpip-map"] .sd-swatch[data-shape="moved"] { background: transparent; border-color: var(--muted); border-style: dotted; }
+[data-sim="osi-tcpip-map"] .sd-swatch[data-shape="moved"]::after { content: '→'; }
 [data-sim="osi-tcpip-map"] .sd-swatch[data-shape="ok"],
 [data-sim="osi-tcpip-map"] .sd-swatch[data-shape="wrong"],
-[data-sim="osi-tcpip-map"] .sd-swatch[data-shape="both"] { display: inline-grid; place-items: center; font-weight: 700; line-height: 1; }
+[data-sim="osi-tcpip-map"] .sd-swatch[data-shape="both"],
+[data-sim="osi-tcpip-map"] .sd-swatch[data-shape="moved"] { display: inline-grid; place-items: center; font-weight: 700; line-height: 1; }
 
 @media (max-width: 900px), (max-aspect-ratio: 1/1) {
   [data-sim="osi-tcpip-map"] .sd-stage { height: auto; container-type: inline-size; }
   [data-sim="osi-tcpip-map"] .om { height: auto; padding: 0.4rem; gap: 0.3rem; }
-  [data-sim="osi-tcpip-map"] .om-row { grid-template-columns: minmax(0, 1fr); min-height: 4.2rem; padding-left: 0.8rem; }
+  [data-sim="osi-tcpip-map"] .om-row { min-height: 4.2rem; padding-left: 0.8rem; }
   [data-sim="osi-tcpip-map"] .om-row::before { width: 0.4rem; }
   [data-sim="osi-tcpip-map"] .om-name { font-size: 1rem; white-space: normal; overflow-wrap: anywhere; }
-  [data-sim="osi-tcpip-map"] .om-pdu { text-align: left; }
+  [data-sim="osi-tcpip-map"] .om-pdu { margin-left: 0; white-space: normal; }
   [data-sim="osi-tcpip-map"] .om-band { font-size: 1rem; clip-path: none; }
   [data-sim="osi-tcpip-map"] .om-head { flex-wrap: wrap; gap: 0 0.4rem; }
   [data-sim="osi-tcpip-map"] .om-chip { padding: 0.1rem 0.35rem; }
@@ -431,9 +436,9 @@
         onmousedown: noFocus,
         onclick: function () { drop(rowId); }
       }),
-      h('span', { class: 'om-name' }, model === 'osi' ? h('span', { class: 'om-num' }, rowId.slice(1)) : null, ' ', t('row_' + rowId),
+      h('span', { class: 'om-rowhead' }, h('span', { class: 'om-name' }, model === 'osi' ? h('span', { class: 'om-num' }, rowId.slice(1)) : null, ' ', t('row_' + rowId),
         model === 'tcpip' ? h('span', { class: 'om-cov' }, ' · ', covText(cov)) : null),
-      h('span', { class: 'om-pdu' }, t('pdu_' + rowId)),
+        h('span', { class: 'om-pdu' }, t('pdu_' + rowId))),
       h('span', { class: 'om-chips' }, items.map(function (it) {
         var ch = page.last && page.last.kind === 'placed' && page.last.card === it.id && page.last.row === it.row && it.v !== 'moved';
         return chip(it, cards, ch);
@@ -515,7 +520,7 @@
       dataset: { models: models.join(' ') },
       style: {
         gridTemplateColumns: cols.join(' '),
-        gridTemplateRows: 'auto repeat(' + nTracks + (phone ? ', minmax(3.4rem, auto)) auto' : ', minmax(0, 1fr))')
+        gridTemplateRows: 'auto repeat(' + nTracks + (phone ? ', minmax(3.4rem, auto)) auto' : ', minmax(min-content, 1fr))')   // a row with two lines of cards grows, empty rows give way
       }
     }, kids));
   }
@@ -621,6 +626,7 @@
       { shape: 'ok', label: t('legendOk') },
       { shape: 'both', label: t('legendBoth') },
       { shape: 'wrong', label: t('legendWrong') },
+      { shape: 'moved', label: t('legendMoved') },
       { shape: 'hl', label: t('legendChanged') }
     ],
 

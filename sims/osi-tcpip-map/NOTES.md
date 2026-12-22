@@ -44,7 +44,7 @@ table: `SPEC.md`.
 
 - **Legend without the four layer colours.** With them the header legend wrapped the title onto two lines and the
   panel no longer fitted at 1920×1080. Every row names its layer next to its colour stripe, so the stage carries that
-  key itself; the legend keeps bracket, ✓, ≈, ✕ and "just placed".
+  key itself; the legend keeps bracket, ✓, ≈, ✕, → (the answer of a card not placed) and "just placed".
 - **`set` has a fifth value, `extra`,** for the `extra-devices` preset (hub, AP, L3 switch, firewall): the task's four
   sets had no tray for it.
 - **TLS added to the protocols tray** (10 cards, not 9), because rule 6 defines its behaviour and a rule without a
