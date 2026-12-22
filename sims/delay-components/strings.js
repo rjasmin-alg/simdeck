@@ -70,6 +70,7 @@
       received: 'trenutak primitka',
       total: 'ukupno kašnjenje',
       notToScale: 'kraća traka nije u mjerilu',
+      widened: 'najuži dijelovi trake prošireni su da se vide',
 
       termTr: '<i lang="en">transmission delay</i> (kašnjenje prijenosa)',
       termPr: '<i lang="en">propagation delay</i> (kašnjenje širenja)',
@@ -103,7 +104,8 @@
         'pa oko 4,9 µs po km), u bakru oko 0,66 c, kroz zrak i svemir c.</p>' +
         '<p><i lang="en">Processing delay</i> (kašnjenje obrade) vrijeme je da usmjernik pregleda zaglavlje i odluči kamo ' +
         'paket ide. <i lang="en">Queuing delay</i> (kašnjenje čekanja u redu) vrijeme je koje paket čeka dok izlaz ne bude ' +
-        'slobodan. Ono ovisi o prometu: vrijeme na usmjerniku raste kao <b>D = D0 / (1 − U)</b>, gdje je U opterećenje. ' +
+        'slobodan. Ono ovisi o prometu: vrijeme na usmjerniku raste kao <b>D = D0 / (1 − U)</b>, gdje je U opterećenje, ' +
+        'a D0 vrijeme prijenosa jednog paketa na praznoj vezi (L / R). Formula vrijedi za nasumične dolaske paketa, a obradu ne uračunava. ' +
         'Pri 50 % udvostruči se, a kako U ide prema 100 %, raste prema beskonačnosti. To je ' +
         '<i lang="en">congestion</i> (zagušenje).</p>' +
         '<p>Česte zablude: brža veza ne ubrzava signal, samo brže stavlja bitove na vezu. Udaljenost ne mijenja ' +
@@ -174,6 +176,7 @@
       received: 'received',
       total: 'total delay',
       notToScale: 'the shorter bar is not to scale',
+      widened: 'the narrowest parts of the bar are widened so they can be seen',
 
       termTr: 'transmission delay',
       termPr: 'propagation delay',
@@ -207,7 +210,8 @@
         'copper about 0.66 c, through air and space c.</p>' +
         '<p><b>Processing delay</b> is the time the router needs to read the header and decide where the packet goes. ' +
         '<b>Queuing delay</b> is the time the packet waits until the way out is free. It depends on traffic: the time at ' +
-        'the router grows as <b>D = D0 / (1 − U)</b>, where U is the load. At 50 % it doubles, and as U nears 100 % it ' +
+        'the router grows as <b>D = D0 / (1 − U)</b>, where U is the load and D0 the time to transmit ' +
+        'one packet on an idle link (L / R). The formula assumes packets arriving at random and leaves processing out. At 50 % it doubles, and as U nears 100 % it ' +
         'grows without bound. That is <b>congestion</b>.</p>' +
         '<p>Common mistakes: a faster link does not make the signal travel faster, it only puts the bits on sooner. ' +
         'Distance does not change transmission. Latency is not one number of a link but a sum over every hop. How the ' +

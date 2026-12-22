@@ -256,6 +256,11 @@
 
   // ── the time bars ──
   var MIN_REM = 2.1;     // room for a segment's number
+  /** True when a segment is drawn wider than its share of the time (raised to the minimum width). */
+  function widened(st, minShare) {
+    var ts = st.segments.map(function (x) { return x.t; });
+    return L.barLayout(ts, minShare).some(function (w, i) { return st.total > 0 && w > ts[i] / st.total + 0.005; });
+  }
   function bar(st, share, minShare, ch, barPx, rem) {
     var widths = L.barLayout(st.segments.map(function (x) { return x.t; }), minShare);
     var VAL_REM = 7.5;     // room for the number and the value; narrower segments keep the number only
@@ -289,7 +294,10 @@
           h('span', { class: 'dc-recv', style: right ? { right: (100 - 100 * nowShare) + '%' } : { left: 'calc(' + (100 * nowShare) + '% + 0.6rem)' } },
             right ? t('received') + ' ▲' : '◀ ' + t('received')))),
       h('span', { class: 'dc-total dc-total-big' }, t('ms', { v: msv(st.total) })));
-    if (clamped) out.push(h('span'), h('span', { class: 'dc-scale' }, t('notToScale')));
+    var notes = [];
+    if (clamped) notes.push(t('notToScale'));
+    if (widened(st, minShareFor(nowShare)) || (bst && widened(bst, minShareFor(len(bst))))) notes.push(t('widened'));
+    if (notes.length) out.push(h('span'), h('span', { class: 'dc-scale' }, notes.join('; ')));
     return out;
   }
 

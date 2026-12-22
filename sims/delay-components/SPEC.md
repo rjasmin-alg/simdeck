@@ -72,7 +72,7 @@ medium (the book's "same link" framing). `segments` is the six rows above, `{ n,
   segment gets 1/6. Equal times get equal shares.
 - **Two bars, one scale**: each bar's length is its total over the larger total, but never shorter than six
   minimum widths plus a little, so a 1.5 ms bar beside a 239 ms bar stays readable (it is drawn not to scale, and
-  says so).
+  says so). When any segment is raised to the minimum width, the page says that too (`widened`).
 - **Load cap**: a load above 0.95 is taken as 0.95 (the slider stops there anyway).
 
 ## Params

@@ -19,7 +19,9 @@ numbers: `SPEC.md`. Drawn by the page in HTML and CSS: no kit view draws a time 
   index (`?distance=18` is 100 km).
 - **Both bars on one scale**, each as long as its total over the larger total, but never shorter than six segment
   numbers' room; when one is clamped, the page says "the shorter bar is not to scale". The satellite preset (1.48 ms
-  → 239.2 ms) and near-far (0.045 → 68.6 ms) show it; busy-router (1.24 → 2.32 ms) is fully to scale.
+  → 239.2 ms) and near-far (0.045 → 68.6 ms) show it; in busy-router (1.24 → 2.32 ms) the bar
+  lengths are to scale. Within a bar the narrowest segments are raised to a minimum width (0.02 ms and 0 ms are drawn
+  as wide as 0.1 ms there), and the page says so (`widened`).
 - **Values in the bar**: a segment at least 7.5 rem wide writes its value next to its number; every value is in the
   six numbered cells under the bar (the task: "each labelled with its value in ms"; a 0.012 ms segment has no room).
 - **All six segments are always drawn**, zero-length ones too (a 0 ms queue keeps its number at the minimum width),
@@ -87,12 +89,16 @@ starts at 0), layout boundary comparisons.
 
 ## Unchecked *(check)*
 
-- Fibre group index N = 1.468 (typical for G.652 fibre at 1310/1550 nm; the book cites only the formula).
 - Copper velocity factor 0.66 (typical for twisted pair; not in the book).
-- GEO altitude 35 786 km (standard value; not in the book).
 - Processing 0.02 ms default (the task: derived, unchecked).
 - The book's "about 600 ms" for a satellite call against 477 ms round trip of propagation alone: the rest is
   ground segments, processing and coding, which the sim does not model.
+
+Settled (audit 2026-12-22):
+
+- Fibre group index 1.468: 1.4676 at 1310 nm, 1.4682 at 1550 nm
+  (https://www.corning.com/media/worldwide/coc/documents/Fiber/product-information-sheets/PI-1424-AEN.pdf).
+- GEO altitude 35 786 km: computed from GM and the sidereal day (35 786.03 km above the equator).
 
 ## Term pairs (missing from `kit/glossary.js`; written out in both tables)
 
