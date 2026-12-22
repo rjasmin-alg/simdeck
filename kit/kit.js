@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
 
-  var VERSION = '0.8.0';
+  var VERSION = '0.8.1';
   var hasDom = typeof document !== 'undefined';
 
   // ── pure core ──
@@ -287,7 +287,8 @@
   /** t(key, vars): the string in the page's language, {placeholders} filled and [[terms]] expanded as text. */
   function t(key, vars) { return expandTerms(format(pick(lookup(key), vars && vars.n), vars), i18n.lang, i18n.glossary, 'text', missingTerm); }
   /** t.n(key, n, vars): plural forms ['{n} bit', '{n} bita', '{n} bitova'] picked by n. */
-  t.n = function (key, n, vars) { return t(key, Object.assign({ n: n }, vars || {})); };
+  // the count picks the form, even when vars.n shows it formatted ("26 384") or is another number
+  t.n = function (key, n, vars) { return expandTerms(format(pick(lookup(key), n), Object.assign({ n: n }, vars || {})), i18n.lang, i18n.glossary, 'text', missingTerm); };
   /** t.html(key, vars): for trusted markup in the table (explanations); [[terms]] in italics. */
   t.html = function (key, vars) { return expandTerms(format(pick(lookup(key), vars && vars.n), vars), i18n.lang, i18n.glossary, 'html', missingTerm); };
   /** t.parts(key, vars): like t, but vars may be nodes; returns [strings and nodes] for h() and captions. */

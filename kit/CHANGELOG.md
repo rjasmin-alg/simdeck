@@ -3,6 +3,7 @@
 
 One line per change; the kit only grows (playbook §4). Rules and API: `docs/sim-ui.md`.
 
+- **0.8.1** (2026-12-22): `t.n(key, n, vars)` picks the plural form by its count argument even when `vars.n` shows the count formatted ("26 384" always took the 5+ form) or holds another number; on a projector the header stays on one row, a long legend wraps inside its own box and the tools stay top right (they wrapped to a second row on 183 of 840 page views); the audience switch stays on one row; K3: the changed ring of a span no longer covers the number under it.
 - **0.8.0** (2026-11-20): a dark-theme button in the header tools (`.sd-themebtn`, icons `moon` and `sun`, string `theme`): the visitor's choice is stored as `simdeck.theme` (and `ossim.theme`) and wins over the OS until they pick the OS's theme again; `?theme=` still wins over both and is not stored; `onTheme` also fires for the button and for a choice made in another tab. docs/sim-ui.md, Light and dark. The site's pages share it through `site/lang.js`.
 - **0.7.0** (2026-11-12): view K5, paper columns: `kit/papercolumns.js` (`Simdeck.paperColumns`, `.audience`, `.power`, `.digits`, `.numeral`, `.checkSpec`, `.layout`, `.rowCells`), its section in `kit.css` (`.sd-paper`, `.sd-paper-box`, swatches `pc-band`, `pc-carry`), tests in `kit/papercolumns.test.js`, docs/sim-ui.md §14; the audience switch with one storage key for the `ari-` pages. Pilot `ari-column-addition` moved onto it.
 - **0.6.1** (2026-11-05): the home page became the tree of subjects (learn.json) and the old home page moved to

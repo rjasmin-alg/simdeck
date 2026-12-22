@@ -73,3 +73,19 @@ test('the page check fails visible text that is not from the tables', { skip }, 
     b.done();
   }
 });
+
+test('t.n picks the plural form by its count, not by a formatted or different vars.n', { skip }, async () => {
+  const b = await chromium.launch();
+  try {
+    const p = await b.newPage();
+    await p.addScriptTag({ path: join(ROOT, 'kit', 'kit.js') });
+    const got = await p.evaluate(() => {
+      const f = ['{n} jedan', '{n} dva', '{n} pet'];
+      const t = window.Simdeck.useStrings({ hr: { k: f }, en: { k: ['{n} one', '{n} many'] } });
+      const hr = window.Simdeck.lang === 'hr';
+      return { hr, out: [t.n('k', 1234, { n: '1 234' }), t.n('k', 26381, { n: '26 381' }), t.n('k', 3, { n: 7 }), t.n('k', 5)] };
+    });
+    assert.equal(got.hr, true, 'the default language is Croatian');
+    assert.deepEqual(got.out, ['1 234 dva', '26 381 jedan', '7 dva', '5 pet']);
+  } finally { await b.close(); }
+});

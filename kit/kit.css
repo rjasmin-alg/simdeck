@@ -232,6 +232,14 @@ kbd, .sd-kbd {
 .sd-swatch[data-shape='dash'] { height: 0.3rem; border: 0; border-radius: 0; background: repeating-linear-gradient(90deg, var(--ink) 0 0.3em, transparent 0.3em 0.48em); }
 .sd-swatch[data-shape='line'] { height: 0.3rem; border: 0; border-radius: 0; background: var(--ink); }
 .sd-tools { display: flex; gap: 0.4rem; }
+/* On a projector the header is one row: a long legend wraps inside its own box, so the tools stay top right and the
+   stage and panel keep their height. */
+@media (min-width: 901px) and (min-aspect-ratio: 1/1) {
+  .sd-header { flex-wrap: nowrap; }
+  .sd-back, .sd-tools { flex: none; }
+  .sd-titles { flex: 1 0 34rem; }
+  .sd-legend { flex: 0 1 auto; min-width: 0; gap: 0.1rem 0.8rem; }
+}
 
 /* ── stage and caption ── */
 .sd-stagecol {
@@ -792,6 +800,8 @@ kbd, .sd-kbd {
 .sd-paper .sd-pc-asidebg { position: relative; z-index: 0; background: var(--bg); margin: 0 -1px -1px 1px; }
 /* the audience switch in the header */
 .sd-pc-aud { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--fs-sm); }
+.sd-pc-aud { flex: none; }
+.sd-pc-aud .sd-seg { flex-wrap: nowrap; }
 .sd-pc-aud .sd-seg button { min-height: 2.4rem; padding: 0 0.7rem; font-size: var(--fs-sm); }
 /* legend swatches: the current column, a carry */
 .sd-swatch[data-shape='pc-band'] { background: color-mix(in srgb, var(--c1) 18%, var(--bg)); border: 0.2rem solid var(--ink); }
@@ -861,6 +871,8 @@ kbd, .sd-kbd {
 .sd-bg-span[data-style='dashed'] { border-style: dashed; }
 .sd-bg-span[data-style='dotted'] { border-style: dotted; }
 .sd-bg-span[data-c] { border-color: var(--sw); }
+/* the changed ring stays inside the span, so it does not cover the number in the band under it */
+.sd-bg .sd-bg-span.sd-changed { outline: 0.22rem solid var(--ink); outline-offset: -0.2rem; box-shadow: 0 0 0 0.2rem var(--hl); }
 .sd-bg-span[data-open='end'], .sd-bg-span[data-open='both'] { border-right-width: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .sd-bg-span[data-open='start'], .sd-bg-span[data-open='both'] { border-left-width: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .sd-bg-num { text-align: center; font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; overflow: hidden; min-width: 0; }
