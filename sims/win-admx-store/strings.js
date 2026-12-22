@@ -111,7 +111,7 @@
         'na svojem računalu. Dva administratora s različitim verzijama sustava zato vide isti GPO različito: vrijednost za koju ' +
         'uređivač nema ADMX i dalje se primjenjuje, ali je vidljiva samo u izvještaju kao <em lang="en">Extra Registry Settings</em> ' +
         'i ne može se urediti nazivom.</p>' +
-        '<p>Kad postoji mapa <code>\\\\domena\\SYSVOL\\domena\\Policies\\PolicyDefinitions</code>, svi uređivači GPO-a domene čitaju samo nju i ' +
+        '<p>Kad postoji mapa <code>\\\\domena\\SYSVOL\\domena\\Policies\\PolicyDefinitions</code>, svi uređivači GPO-a domene zadano čitaju samo nju i ' +
         'zanemaruju lokalne mape, i kad su one novije. Spremište se ne puni samo: administrator u njega kopira skup predložaka ' +
         '(ADMX i jezične mape poput <code>en-US</code> i <code>hr-HR</code>), a noviji skup može pojedine datoteke preimenovati ili ' +
         'ukloniti. Uz svaki ADMX treba ADML iste verzije u jeziku uređivača; ako ga nema, uređivač uzima <code>en-US</code>, a ako je ' +
@@ -221,7 +221,7 @@
         '<p>Without a <em>Central Store</em> each editor reads <code>%SystemRoot%\\PolicyDefinitions</code> on its own machine. Two ' +
         'admins on different system versions therefore see the same GPO differently: a value whose ADMX the editor lacks still ' +
         'applies, but shows only in the report as <em>Extra Registry Settings</em> and can\'t be edited by name.</p>' +
-        '<p>Once <code>\\\\domain\\SYSVOL\\domain\\Policies\\PolicyDefinitions</code> exists, every editor of a domain GPO reads only that and ignores ' +
+        '<p>Once <code>\\\\domain\\SYSVOL\\domain\\Policies\\PolicyDefinitions</code> exists, by default every editor of a domain GPO reads only that and ignores ' +
         'its local folder, even a newer one. The store does not fill itself: an admin copies a template set into it (the ADMX and ' +
         'language folders such as <code>en-US</code> and <code>hr-HR</code>), and a newer set may rename or remove some files. Each ' +
         'ADMX needs an ADML of the same version in the editor\'s language; without one the editor falls back to <code>en-US</code>, ' +

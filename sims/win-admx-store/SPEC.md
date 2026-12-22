@@ -16,13 +16,14 @@ Task: `docs/tasks/w3/win-admx-store.md`; catalogue `win-admx-store` (§4.5.2). C
 
 | # | id | Registry value (data) | Defined in | In the older set | In the newer set |
 |---|---|---|---|---|---|
-| 1 | `cmd` | `HKCU\Software\Policies\Microsoft\Windows\System` `DisableCMD` = 1 | `System.admx` | revision 1 | revision 2 (more policies) |
+| 1 | `cmd` | `HKCU\Software\Policies\Microsoft\Windows\System` `DisableCMD` = 1 | `Shell-CommandPrompt-RegEditTools.admx` | revision 1 | revision 2 (more policies) |
 | 2 | `autoplay` | `HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer` `NoDriveTypeAutoRun` = 255 | `AutoPlay.admx` | revision 1 | revision 1 (unchanged) |
 | 3 | `laps` | `HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\LAPS` `BackupDirectory` = 2 | `LAPS.admx` | absent | revision 1 |
 
-A template **set** is `{ System, AutoPlay[, LAPS] }` with a revision per file; an ADML folder of a set holds one ADML
-per ADMX of that set, at the same revision. Revisions are illustrative (derived): the newer `System.admx` adds
-policies, so its strings are not all in the older `System.adml`. Registry paths and value names *(check)*.
+A template **set** is `{ Shell-CommandPrompt-RegEditTools, AutoPlay[, LAPS] }` with a revision per file; an ADML folder of a set holds one ADML
+per ADMX of that set, at the same revision. Revisions are illustrative (derived): the newer `Shell-CommandPrompt-RegEditTools.admx` adds
+policies, so its strings are not all in the older `Shell-CommandPrompt-RegEditTools.adml`. Files,
+registry paths and value names: `NOTES.md`, Sources.
 
 ## Params
 
@@ -42,13 +43,13 @@ how the "resource … could not be found" error arises (rule 5b).
    applies all three values whatever templates exist anywhere. *(Microsoft Learn, central store article: the
    templates are for the Group Policy tools; that clients do not read ADMX is standard textbook knowledge, check.)*
 2. **No Central Store:** each editor reads its own local `PolicyDefinitions` (ADMX and ADML).
-3. **Central Store present:** every editor of a domain GPO reads it **only** (the local-policy editor never uses it); its local folder is ignored, even when the local files
-   are newer *(check: the article says the store is "checked by the Group Policy tools by default"; the
-   exclusive use is the commonly documented behaviour since the Vista/Server 2008 tools)*. **Tie-break:** the store
+3. **Central Store present:** by default every editor of a domain GPO reads it **only** (the local-policy editor never uses it); its local folder is ignored, even when the local files
+   are newer. The registry value `EnableLocalStoreOverride` on the admin's machine turns this off (NOTES.md,
+   Sources); not modelled, so the page says "by default". **Tie-break:** the store
    wins over a newer local folder.
 4. **A value whose ADMX the source lacks** (file absent, or a revision older than the value needs) still applies on
    clients; the editor shows it only as **"Extra Registry Settings"** (in the settings report), with its key, and can't
-   edit it by name *(check)*. **Tie-break:** a missing ADMX is decided first; ADML problems only matter for ADMX that
+   edit it by name. **Tie-break:** a missing ADMX is decided first; ADML problems only matter for ADMX that
    are there.
 5. **Language files.** For each ADMX the editor needs the ADML of the same revision:
    - a. in the editor's language folder → names in that language;
@@ -56,7 +57,7 @@ how the "resource … could not be found" error arises (rule 5b).
      referenced in attribute displayName could not be found" (the article's known issue about an incompatible ADML);
      its values are not shown by name. **Tie-break:** a wrong-revision ADML is an error, not a reason to fall back;
    - c. no ADML for that file in the editor's language → **fall back to `en-US`** if it has the matching ADML (names
-     in English) *(check: fallback of current editors)*; else the ADMX fails to load as in b;
+     in English); else the ADMX fails to load as in b;
    - d. `en-US` itself never falls back (it is the fallback).
    Local folders hold `en-US` and `hr-HR` of their own set, so without a store rule 5 never fires; the `hrAdml`
    param describes the store's folder only (once there is a store, its language folders are the admin's job).
@@ -88,7 +89,7 @@ In every preset and every param combination the client applies 3 of 3 values (ru
 Preset 5 is a fifth preset beyond the task's four: the only way to show the error (rule 5b) without an extra param.
 
 Captions (both languages; the first that applies):
-1. an error row: "ADM-x can't load System.admx: …"
+1. an error row: "ADM-x can't load Shell-CommandPrompt-RegEditTools.admx: …"
 2. the editors disagree, one sees an extra registry setting (task's caption 2, generalised to which editor and which value);
 3. a store with the older set and `ADM-A` too sees an extra setting: the store wins over its newer local files;
 4. a fallback row: names in English because the store has no `hr-HR` ADML;

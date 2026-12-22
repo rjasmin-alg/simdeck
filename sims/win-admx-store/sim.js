@@ -8,14 +8,14 @@
 
   /** Template sets: one revision per ADMX file (SPEC.md, "Scene"; revisions illustrative). */
   var SETS = {
-    old: { System: 1, AutoPlay: 1 },
-    new: { System: 2, AutoPlay: 1, LAPS: 1 }
+    old: { 'Shell-CommandPrompt-RegEditTools': 1, AutoPlay: 1 },
+    new: { 'Shell-CommandPrompt-RegEditTools': 2, AutoPlay: 1, LAPS: 1 }
   };
-  var FILES = ['System', 'AutoPlay', 'LAPS'];
+  var FILES = ['Shell-CommandPrompt-RegEditTools', 'AutoPlay', 'LAPS'];
 
   /** The GPO's Registry.pol: three configured values, each described by one ADMX from a revision on. */
   var VALUES = [
-    { id: 'cmd', hive: 'HKCU', key: 'Software\\Policies\\Microsoft\\Windows\\System', name: 'DisableCMD', data: 1, admx: 'System', needs: 1 },
+    { id: 'cmd', hive: 'HKCU', key: 'Software\\Policies\\Microsoft\\Windows\\System', name: 'DisableCMD', data: 1, admx: 'Shell-CommandPrompt-RegEditTools', needs: 1 },
     { id: 'autoplay', hive: 'HKLM', key: 'Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer', name: 'NoDriveTypeAutoRun', data: 255, admx: 'AutoPlay', needs: 1 },
     { id: 'laps', hive: 'HKLM', key: 'Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\LAPS', name: 'BackupDirectory', data: 2, admx: 'LAPS', needs: 1 }
   ];

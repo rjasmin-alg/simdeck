@@ -8,10 +8,10 @@ views: `SPEC.md`. No kit view is named by the task; the stage is plain HTML (thr
 
 - **Class: explorer**, steps 0. The task offers "reference with toggles" or explorer; a reference page has no params,
   and this one needs three.
-- **Three values from three ADMX files.** `DisableCMD` (`System.admx`), `NoDriveTypeAutoRun` (`AutoPlay.admx`) and
+- **Three values from three ADMX files.** `DisableCMD` (`Shell-CommandPrompt-RegEditTools.admx`), `NoDriveTypeAutoRun` (`AutoPlay.admx`) and
   `BackupDirectory` (`LAPS.admx`, newer set only). They give the task's "ADM-B sees two and an Extra Registry
-  Settings entry" and, through the revised `System.admx`, the language error. Revisions are illustrative: the newer
-  `System.admx` is revision 2 (it adds policies), `AutoPlay.admx` is unchanged.
+  Settings entry" and, through the revised `Shell-CommandPrompt-RegEditTools.admx`, the language error. Revisions are illustrative: the newer
+  `Shell-CommandPrompt-RegEditTools.admx` is revision 2 (it adds policies), `AutoPlay.admx` is unchanged.
 - **No file counts.** The task's "412 files (derived)" is not shown: the number is unchecked and the concept does not
   need it. Each folder shows the three ADMX that matter and its language folders.
 - **No OS versions named.** "Newer templates" and "older templates"; the concept does not depend on which release.
@@ -24,7 +24,7 @@ views: `SPEC.md`. No kit view is named by the task; the stage is plain HTML (thr
   revision in the editor's language is an error, not a fallback (tie-break, rule 5b).
 - **Fifth preset `stale-lang`** beyond the task's four: it shows the error (✕), a Croatian name and an en-US fallback
   side by side. `store-old` selects value 3 on ADM-A, so the card says at once that `LAPS.admx` is in ADM-A's local
-  folder but not read; `stale-lang` selects value 1 on ADM-A (the stale `hr-HR\System.adml`).
+  folder but not read; `stale-lang` selects value 1 on ADM-A (the stale `hr-HR\Shell-CommandPrompt-RegEditTools.adml`).
 - **Selection** is a hidden `select` param (`sel`, kept in the URL), as in `win-ad-structure`. Clicking a row selects
   it; clicking it again clears it. "Changed" ignores selection changes.
 - **"Changed"** marks the editor rows whose kind, language or fallback differs from the view before the last
@@ -79,17 +79,21 @@ inside the stage.
   default"; "The ADM folder is no longer created in a GPO … domain controllers don't store or replicate redundant
   copies of .adm files"; a known issue where an incompatible ADML gives "Resource '$(string ID=…)' referenced in
   attribute displayName could not be found".
+- Default order and its override (read 2026-12-22): "Group Policy settings show as Extra Registry Settings", with
+  `EnableLocalStoreOverride`, and what the report shows for a value without its ADMX
+  <https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/group-policy-settings-show-as-extra-registry-settings>.
+- Fallback to the `en-US` ADML
+  <https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/wrong-error-for-missing-adml-files>.
+- `DisableCMD` is defined in `Shell-CommandPrompt-RegEditTools.admx`
+  <https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-shellcommandpromptregedittools>
+  (until 2026-12-22 the page said `System.admx`). `NoDriveTypeAutoRun`
+  <https://learn.microsoft.com/en-us/windows/win32/shell/autoplay-reg>. LAPS `BackupDirectory`
+  <https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-policy-settings>.
 - "Managing Group Policy ADMX files step-by-step guide": not opened.
 
 ## Unchecked *(check)*
 
-- Exclusive use of the store (the local folder ignored, even when newer): the article says only "checked by default".
-- Fallback to `en-US` ADML when the editor's language has none (and from which editor version on).
-- "Extra Registry Settings" is how the settings report shows a value without its ADMX, and the editor can't edit it.
 - Clients need no ADMX to apply Administrative Templates settings (standard, not in the article).
-- Registry paths and value names: `HKCU\Software\Policies\Microsoft\Windows\System\DisableCMD`,
-  `HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer\NoDriveTypeAutoRun` (255),
-  `HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\LAPS\BackupDirectory` (2 = Active Directory).
 - That `LAPS.admx` is absent from the older set (it came with a later template release).
 - Croatian setting names (`Spriječi pristup naredbenom retku`, `Isključi automatsku reprodukciju`, `Konfiguriraj
   direktorij za sigurnosnu kopiju lozinke`): written for the sim, not taken from a hr-HR ADML.

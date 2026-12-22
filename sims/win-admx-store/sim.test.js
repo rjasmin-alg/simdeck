@@ -43,12 +43,12 @@ test('tie-break rule 4: a missing ADMX is decided before any language question',
 
 test('tie-break rule 4: an ADMX older than the value needs counts as missing', () => {
   const loc = { kind: 'local', set: 'old', langs: { 'en-US': 'old' } };
-  const r = logic.row(loc, { id: 'x', admx: 'System', needs: 2 }, 'en-US');
+  const r = logic.row(loc, { id: 'x', admx: 'Shell-CommandPrompt-RegEditTools', needs: 2 }, 'en-US');
   assert.equal(r.show, 'extra');
   assert.equal(r.admxRev, 1);
-  assert.equal(logic.row(loc, { id: 'x', admx: 'System', needs: 1 }, 'en-US').show, 'named');
+  assert.equal(logic.row(loc, { id: 'x', admx: 'Shell-CommandPrompt-RegEditTools', needs: 1 }, 'en-US').show, 'named');
   // even when the ADML would fail (a newer hr-HR ADML), an ADMX too old for the value is decided first
-  assert.equal(logic.row({ set: 'old', langs: { 'en-US': 'old', 'hr-HR': 'new' } }, { id: 'x', admx: 'System', needs: 2 }, 'hr-HR').show, 'extra');
+  assert.equal(logic.row({ set: 'old', langs: { 'en-US': 'old', 'hr-HR': 'new' } }, { id: 'x', admx: 'Shell-CommandPrompt-RegEditTools', needs: 2 }, 'hr-HR').show, 'extra');
   assert.equal(logic.adml({ set: 'old', langs: { 'en-US': 'old' } }, 'LAPS', 'en-US').reason, 'no-admx');
 });
 
@@ -57,19 +57,19 @@ test('tie-break rule 5b: an ADML of the wrong revision is an error, not a reason
   const r = ed(s, 'A').rows[0];
   assert.equal(r.show, 'error');
   assert.deepEqual(r.adml, { ok: false, lang: 'hr-HR', set: 'old', reason: 'revision', has: 1, wants: 2 },
-    'en-US has the matching System.adml, but the hr-HR one is found first');
+    'en-US has the matching Shell-CommandPrompt-RegEditTools.adml, but the hr-HR one is found first');
 });
 
 test('tie-break rule 5d: an en-US editor never falls back', () => {
   const loc = { kind: 'store', set: 'new', langs: { 'hr-HR': 'new' } };
-  const a = logic.adml(loc, 'System', 'en-US');
+  const a = logic.adml(loc, 'Shell-CommandPrompt-RegEditTools', 'en-US');
   assert.equal(a.ok, false);
   assert.equal(a.reason, 'missing');
 });
 
 test('tie-break rule 5c: the fallback ADML must match too, else the file fails to load', () => {
   const loc = { kind: 'store', set: 'new', langs: { 'en-US': 'old' } };
-  assert.deepEqual(logic.adml(loc, 'System', 'hr-HR'), { ok: false, lang: 'en-US', set: 'old', reason: 'revision', has: 1, wants: 2 });
+  assert.deepEqual(logic.adml(loc, 'Shell-CommandPrompt-RegEditTools', 'hr-HR'), { ok: false, lang: 'en-US', set: 'old', reason: 'revision', has: 1, wants: 2 });
   assert.deepEqual(logic.adml(loc, 'LAPS', 'hr-HR'), { ok: false, lang: 'hr-HR', set: null, reason: 'missing', wants: 1 });
   assert.equal(logic.adml(loc, 'AutoPlay', 'hr-HR').fallback, true, 'AutoPlay is the same revision in both sets');
 });
@@ -114,8 +114,10 @@ test('rule 4: a value whose ADMX the source lacks is an extra registry setting; 
   assert.equal(r.show, 'extra');
   assert.equal(r.admx, 'LAPS');
   assert.deepEqual(ed(s, 'B').count, { named: 2, extra: 1, error: 0, fallback: 0 });
-  assert.deepEqual(Object.keys(logic.SETS.old), ['System', 'AutoPlay']);
-  assert.deepEqual(Object.keys(logic.SETS.new), ['System', 'AutoPlay', 'LAPS']);
+  assert.equal(logic.VALUES[0].name, 'DisableCMD');
+  assert.equal(logic.VALUES[0].admx, 'Shell-CommandPrompt-RegEditTools', 'the file that defines DisableCMD');
+  assert.deepEqual(Object.keys(logic.SETS.old), ['Shell-CommandPrompt-RegEditTools', 'AutoPlay']);
+  assert.deepEqual(Object.keys(logic.SETS.new), ['Shell-CommandPrompt-RegEditTools', 'AutoPlay', 'LAPS']);
 });
 
 test('rule 5a: the editor\'s language folder with the matching ADML gives names in that language', () => {
@@ -149,10 +151,10 @@ test('rule 5: an older hr-HR copy in an older store is simply the matching one',
 
 test('rule 5b: an error names the file that fails to load, once', () => {
   const s = at({ store: 'new', uiLang: 'hr-HR', hrAdml: 'old' });
-  assert.deepEqual(ed(s, 'A').errors, ['System']);
+  assert.deepEqual(ed(s, 'A').errors, ['Shell-CommandPrompt-RegEditTools']);
   assert.deepEqual(ed(s, 'A').count, { named: 2, extra: 0, error: 1, fallback: 1 });
   const R = (show, admx) => ({ show, admx });
-  assert.deepEqual(logic.errorFiles([R('error', 'System'), R('named', 'AutoPlay'), R('error', 'System'), R('error', 'LAPS')]), ['System', 'LAPS']);
+  assert.deepEqual(logic.errorFiles([R('error', 'Shell-CommandPrompt-RegEditTools'), R('named', 'AutoPlay'), R('error', 'Shell-CommandPrompt-RegEditTools'), R('error', 'LAPS')]), ['Shell-CommandPrompt-RegEditTools', 'LAPS']);
 });
 
 test('rule 6: the store holds what was copied; ADM-A\'s newer local set never reaches it', () => {
@@ -178,7 +180,7 @@ test('situation: the first caption that applies (SPEC.md order)', () => {
   assert.deepEqual(at(preset('store-new')).situation, { kind: 'storeSame' });
   assert.deepEqual(at(preset('store-old')).situation, { kind: 'storeOld', admin: 'A', value: 'laps', admx: 'LAPS' });
   assert.deepEqual(at(preset('language')).situation, { kind: 'fallback' });
-  assert.deepEqual(at(preset('stale-lang')).situation, { kind: 'error', admin: 'A', file: 'System', both: true });
+  assert.deepEqual(at(preset('stale-lang')).situation, { kind: 'error', admin: 'A', file: 'Shell-CommandPrompt-RegEditTools', both: true });
   assert.equal(at({ store: 'none', uiLang: 'hr-HR' }).situation.kind, 'disagree', 'no store, hr-HR: the local folders still differ');
   assert.equal(at({ store: 'old', uiLang: 'hr-HR' }).situation.kind, 'storeOld', 'an extra setting outranks a fallback');
   assert.equal(logic.situation({ store: null, editors: [ed(at({ store: 'new' }), 'A'), ed(at({ store: 'new' }), 'B')] }).kind, 'localSame');
