@@ -14,8 +14,9 @@
     hr: {
       stage: 'Sinusni titraji jedan do drugoga, njihov zbroj (vremensko područje) i njihove amplitude (frekvencijski spektar)',
       // controls
-      count: 'Broj frekvencija',
-      countHint: 'Koliko se harmonika (1 Hz, 2 Hz, 3 Hz …) zbraja.',
+      count: 'Najviši višekratnik',
+      upTo: 'do {v}',
+      countHint: 'U zbroj mogu ući harmonici do te frekvencije.',
       sel: 'Odabrani harmonik',
       amp: 'Amplituda',
       phase: 'Faza',
@@ -31,8 +32,8 @@
       presetSineHint: 'Samo osnovni harmonik od 1 Hz: jedna crta u spektru',
       presetSquare: 'Pravokutni',
       presetSquareHint: 'Neparni višekratnici, amplituda 1/n',
-      presetSquare30: '30 frekvencija',
-      presetSquare30Hint: 'Pravokutni s 30 frekvencija: više harmonika daje strmije bridove; prebačaj na bridovima ostaje',
+      presetSquare30: 'Do 30 Hz',
+      presetSquare30Hint: 'Pravokutni do 30 Hz: više harmonika daje strmije bridove; prebačaj na bridovima ostaje',
       presetSquarePhase: 'Druge faze',
       presetSquarePhaseHint: 'Isti spektar: amplitude pravokutnog signala, faze pomaknute za 90°',
       presetSawtooth: 'Pilasti',
@@ -67,15 +68,16 @@
       credit: 'Prema apletu s <a href="https://50ohm.de">50ohm.de</a>, © 50ohm.de-Autorenteam, AJW-Referat des DARC e.V., <a href="https://creativecommons.org/licenses/by/4.0/deed.hr">CC BY 4.0</a>; preveden i prilagođen za simdeck.',
       explain:
         '<p>Isti se signal može prikazati na dva načina. U <em lang="en">time domain</em> (vremensko područje) na osi X je vrijeme, a na osi Y napon. U <em lang="en">frequency domain</em> (frekvencijsko područje) na osi X je frekvencija, a na osi Y koliko je ta frekvencija jaka: to je <em lang="en">spectrum</em> (frekvencijski spektar). Čisti sinus u spektru je jedna crta.</p>' +
-        '<p>Svaki se periodični signal može složiti od sinusnih titraja na višekratnicima osnovne frekvencije, svaki sa svojom <em lang="en">amplitude</em> (amplituda) i <em lang="en">phase</em> (faza). Najniži je <em lang="en">fundamental</em> (osnovni harmonik), ostali su viši <em lang="en">harmonics</em> (harmonici). Fourierova transformacija ide obrnutim putem: iz signala u vremenu računa amplitude i faze; brza Fourierova transformacija (FFT) to radi učinkovito.</p>' +
+        '<p>Svaki se periodični signal može složiti od svoje srednje vrijednosti (ovdje 0) i sinusnih titraja na višekratnicima osnovne frekvencije, svaki sa svojom <em lang="en">amplitude</em> (amplituda) i <em lang="en">phase</em> (faza). Najniži je <em lang="en">fundamental</em> (osnovni harmonik), ostali su viši <em lang="en">harmonics</em> (harmonici). Fourierova transformacija ide obrnutim putem: iz signala u vremenu računa amplitude i faze; brza Fourierova transformacija (FFT) to radi učinkovito.</p>' +
         '<p>Primjeri: <b>pravokutni</b> signal ima neparne višekratnike (f, 3f, 5f …) s amplitudama 1/n, <b>pilasti</b> sve višekratnike s 1/n, a <b>trokutasti</b> opet samo neparne, ali s 1/n², pa viši harmonici brže slabe. Oštri bridovi traže visoke frekvencije: s više harmonika brid je strmiji, ali uz njega ostaje prebačaj od oko 9 % skoka.</p>' +
         '<p>Faza mijenja oblik, ali ne i spektar amplituda: „Druge faze” ima iste crte kao pravokutni signal, a izgleda sasvim drukčije.</p>' +
         '<p>Zato se pravokutni signal ne smije dovesti izravno na antenu: odašiljao bi i na svim neparnim višekratnicima i ometao druge službe. Niskopropusni filtar propušta osnovni harmonik, a više harmonike potiskuje.</p>'
     },
     en: {
       stage: 'Sine waves side by side, their sum (the time domain) and their amplitudes (the frequency spectrum)',
-      count: 'Number of frequencies',
-      countHint: 'How many harmonics (1 Hz, 2 Hz, 3 Hz …) are added.',
+      count: 'Highest multiple',
+      upTo: 'up to {v}',
+      countHint: 'Harmonics up to this frequency can enter the sum.',
       sel: 'Selected harmonic',
       amp: 'Amplitude',
       phase: 'Phase',
@@ -90,8 +92,8 @@
       presetSineHint: 'The 1 Hz fundamental alone: one line in the spectrum',
       presetSquare: 'Square',
       presetSquareHint: 'Odd multiples, amplitude 1/n',
-      presetSquare30: '30 frequencies',
-      presetSquare30Hint: 'Square with 30 frequencies: more harmonics make steeper edges; the overshoot at the edges stays',
+      presetSquare30: 'Up to 30 Hz',
+      presetSquare30Hint: 'Square up to 30 Hz: more harmonics make steeper edges; the overshoot at the edges stays',
       presetSquarePhase: 'Other phases',
       presetSquarePhaseHint: 'Same spectrum: the square wave’s amplitudes, phases moved by 90°',
       presetSawtooth: 'Sawtooth',
@@ -122,7 +124,7 @@
       credit: 'After an applet from <a href="https://50ohm.de">50ohm.de</a>, © 50ohm.de-Autorenteam, AJW-Referat des DARC e.V., <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; translated and adapted for simdeck.',
       explain:
         '<p>The same signal can be shown in two ways. In the <em lang="en">time domain</em> the x axis is time and the y axis voltage. In the <em lang="en">frequency domain</em> the x axis is frequency and the y axis how strong that frequency is: the <em lang="en">spectrum</em>. A pure sine is a single line in the spectrum.</p>' +
-        '<p>Any periodic signal can be built from sine waves at multiples of a base frequency, each with its own <em lang="en">amplitude</em> and <em lang="en">phase</em>. The lowest is the <em lang="en">fundamental</em>, the others are the higher <em lang="en">harmonics</em>. The Fourier transform goes the other way: from the signal over time it computes the amplitudes and phases; the fast Fourier transform (FFT) does it efficiently.</p>' +
+        '<p>Any periodic signal can be built from its mean value (0 here) and sine waves at multiples of a base frequency, each with its own <em lang="en">amplitude</em> and <em lang="en">phase</em>. The lowest is the <em lang="en">fundamental</em>, the others are the higher <em lang="en">harmonics</em>. The Fourier transform goes the other way: from the signal over time it computes the amplitudes and phases; the fast Fourier transform (FFT) does it efficiently.</p>' +
         '<p>Examples: a <b>square</b> wave has the odd multiples (f, 3f, 5f …) at 1/n, a <b>sawtooth</b> every multiple at 1/n, and a <b>triangle</b> again only the odd ones, but at 1/n², so its higher harmonics fade faster. Sharp edges need high frequencies: with more harmonics the edge gets steeper, but an overshoot of about 9 % of the jump stays beside it.</p>' +
         '<p>Phase changes the shape, not the amplitude spectrum: “Other phases” has the same lines as the square wave and looks quite different.</p>' +
         '<p>This is why a square wave must never go straight to an antenna: it would also transmit on every odd multiple and disturb other services. A low-pass filter passes the fundamental and suppresses the higher harmonics.</p>'

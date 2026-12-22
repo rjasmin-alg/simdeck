@@ -30,7 +30,7 @@ branch holds the original as-is, so `git log -p` shows the change.
 ## Decisions
 
 - **Class `explorer`** (playbook §10.4): sliders, no sequence. The 3–5 minute demo is the eight presets (keys 1–8)
-  and the three views: sine → square → 30 frequencies (steeper edge, overshoot stays) → other phases (same
+  and the three views: sine → square → up to 30 Hz (steeper edge, overshoot stays) → other phases (same
   spectrum, other signal) → sawtooth → triangle → all equal → empty (build one by hand).
 - **The original's model kept**: up to 30 harmonics at 1 … 30 Hz over one period of 1 s, amplitude 0 … 1 and phase
   per harmonic, component a · sin(2π n t − φ); default 9 harmonics; its presets Minimum (now "Empty"), Maximum

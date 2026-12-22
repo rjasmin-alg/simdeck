@@ -252,7 +252,7 @@
   // ── controls: count, the selected harmonic, and that harmonic's amplitude and phase ──
   var params = [
     { key: 'count', type: 'range', label: t('count'), hint: t('countHint'), min: L.COUNT_MIN, max: L.MAX, step: 1,
-      format: function (v) { return t.n('harmonics', v); } },
+      format: function (v) { return t('upTo', { v: hz(v) }); } },
     { key: 'sel', type: 'range', label: t('sel'), min: 1, max: function (p) { return p.count; }, step: 1,
       format: function (v) { return hz(v); } }
   ];
