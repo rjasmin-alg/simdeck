@@ -72,6 +72,8 @@
   overflow: hidden;
 }
 [data-sim="subnet-mask"] .sm-part.sm-host { border-bottom-style: dashed; }
+/* two host bits are narrower than the label: it starts clear of the boundary bar and runs past the last column */
+[data-sim="subnet-mask"] .sm-part.sm-narrow { overflow: visible; text-align: left; padding-left: 0.4rem; }
 [data-sim="subnet-mask"] .sm-bit {
   display: grid;
   place-items: center;
@@ -142,6 +144,8 @@
   [data-sim="subnet-mask"] .sm-bit { font-size: 14px; border: 0; border-radius: 1px; height: 1.3rem; overflow: hidden; }
   [data-sim="subnet-mask"] .sm-bit.sm-h { border-bottom: 2px dashed var(--ink); }
   [data-sim="subnet-mask"] .sm-part { font-size: 14px; }
+  /* no room for the label over so few narrow bits: the dashed line stays, the legend names it */
+  [data-sim="subnet-mask"] .sm-part.sm-few { overflow: hidden; text-indent: 100vw; }
   [data-sim="subnet-mask"] .sm-arp { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
@@ -247,7 +251,7 @@
       var cells = [];
       // row 1: the two parts, labelled over their bits
       if (p > 0) cells.push(h('div', { class: 'sm-part', style: { gridColumn: grid(0) + ' / ' + (grid(p - 1) + 1), '--r': '1' } }, t('partNet'), ' /', data(String(p))));
-      cells.push(h('div', { class: 'sm-part sm-host', style: { gridColumn: grid(p) + ' / ' + (grid(31) + 1), '--r': '1' } }, t('partHost')));
+      cells.push(h('div', { class: 'sm-part sm-host' + (32 - p < 3 ? ' sm-narrow' : '') + (32 - p < 7 ? ' sm-few' : ''), style: { gridColumn: grid(p) + ' / ' + (grid(31) + 1), '--r': '1' } }, t('partHost')));
       cells = cells.concat(
         row(2, 'rowAddr', s.addr, p, {}),
         row(3, 'rowMask', s.mask, p, {}),
