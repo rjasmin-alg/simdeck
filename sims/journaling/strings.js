@@ -27,9 +27,9 @@
       crash0: 'prije prvog',
       noCrash: 'ne nestaje',
       disk: 'Veličina diska (za provjeru)',
-      disk1g: '1 GB',
-      disk100g: '100 GB',
-      disk10t: '10 TB',
+      disk1g: '1 GiB',
+      disk100g: '100 GiB',
+      disk10t: '10 TiB',
 
       // presets
       presetNoneLeak: 'Bez dnevnika: izgubljen blok',
@@ -73,7 +73,7 @@
       rowJournal: 'dnevnik',
       rowBitmap: 'bitmapa',
       rowBitmapNew: 'nova bitmapa',
-      rowInodes: 'inodovi',
+      rowInodes: 'inodei',
       rowData: 'podaci',
       asideCommitted: 'potvrđena',
       asideDiscarded: 'odbačena',
@@ -117,7 +117,7 @@
       capStart: 'Datoteka {f} ima jedan blok (4). Dodajemo joj drugi: na disku se moraju promijeniti tri bloka, inode ({I}), bitmapa ({B}) i blok podataka ({Db}). Ovaj način za to izdaje {n}.',
       capStartNone: 'Bez dnevnika blokovi idu ravno na svoja mjesta, ovim redom: {list}.',
       capStartWriteback: 'Inode i bitmapa prvo idu u *journal* (dnevnik); podaci nisu poredani s njim.',
-      capStartOrdered: 'Inode i bitmapa prvo idu u *journal* (dnevnik), a podaci na svoje mjesto prije ičega u dnevniku.',
+      capStartOrdered: 'Inode i bitmapa prvo idu u *journal* (dnevnik), a podaci na svoje mjesto prije potvrde transakcije, ovdje i prije dnevnika.',
       capStartData: 'Sve tri nove kopije idu prvo u *journal* (dnevnik), a tek onda na svoja mjesta.',
       capStartCow: '*Copy-on-write* (kopiranje pri pisanju): ništa na što pokazuje trenutačni korijen ne prepisuje se, nove kopije idu u slobodne blokove.',
       capPlan: 'Struja će nestati nakon zapisa {k}.',
@@ -136,7 +136,7 @@
       wBNone: 'nova bitmapa na svoje mjesto: bit 5 je postavljen.',
       wBCp: 'kontrolna točka: nova bitmapa na svoje mjesto (bit 5 postavljen).',
       wDbNone: 'blok podataka {Db} u blok 5.',
-      wDbOrdered: 'blok podataka {Db} na svoje mjesto (blok 5), prije ičega u dnevniku.',
+      wDbOrdered: 'blok podataka {Db} na svoje mjesto (blok 5); ondje mora biti prije potvrde (TxE).',
       wDbWriteback: 'blok podataka {Db} tek sada na svoje mjesto (blok 5). Dotad je potvrđena transakcija pokazivala na blok sa starim sadržajem.',
       wDbData: 'kontrolna točka: blok podataka {Db} na svoje mjesto, drugi put.',
       wDbCow: 'blok podataka {Db} u slobodni blok 5; staro stablo ga ne vidi.',
@@ -146,7 +146,7 @@
       wroot: 'korijenski pokazivač prelazi na novo stablo, jednim atomarnim upisom sektora. Od sada vrijedi nova verzija.',
       wrelease: 'stari inode i stara bitmapa više nisu dio stabla: postaju slobodan prostor.',
       capBarrier: 'Barijera: disk je prije ovoga potvrdio sve prethodne zapise.',
-      capNowBad: 'Da struja nestane sada, bitmapa i inodovi se ne bi slagali.',
+      capNowBad: 'Da struja nestane sada, bitmapa i inodei se ne bi slagali.',
       capNowStale: 'Datoteka sada pokazuje na tuđe stare podatke.',
 
       // captions: the crash
@@ -159,7 +159,7 @@
       capFsck: 'Pri priključivanju: bez dnevnika datotečni sustav ne zna je li neka promjena bila u tijeku, pa provjera (fsck, chkdsk) čita sve metapodatke. Na disku od {size} to je {reads}.',
       capFixLeak: 'Bit {b} je postavljen, a nijedan inode ne pokazuje na blok {b}: bit se briše.',
       capFixDangling: 'Inode pokazuje na blok {b}, a bitmapa ga vodi kao slobodan: bit se postavlja.',
-      capFixNone: 'Bitmapa i inodovi se slažu: nema se što popraviti.',
+      capFixNone: 'Bitmapa i inodei se slažu: nema se što popraviti.',
       capFsckStale: 'Što je u bloku 5, provjera ne može znati: datoteka sada završava tuđim starim sadržajem, a disk je konzistentan.',
       capReplay: 'Pri priključivanju dnevnik ima potvrđenu transakciju ({TxB} i {TxE}), pa se {list} ponovno zapisuju na svoja mjesta. Pročitano je {reads}.',
       capListIB: 'inode i bitmapa',
@@ -186,12 +186,12 @@
         'podataka. Disk ih upisuje jedan po jedan. Ako struja nestane između dva zapisa, disk ostaje u stanju koje nije ni ' +
         'staro ni novo: bit zauzet bez vlasnika (izgubljen blok) ili inode koji pokazuje na blok s tuđim starim sadržajem.</p>' +
         '<p><b>Bez dnevnika</b> (ext2, FAT, exFAT) datotečni sustav nakon pada ne zna što je bilo u tijeku, pa provjera ' +
-        '(fsck, chkdsk) čita sve inodove i bitmape. Trajanje raste s veličinom diska. Provjera vjeruje inodovima i ' +
+        '(fsck, chkdsk) čita sve inodee i bitmape. Trajanje raste s veličinom diska. Provjera vjeruje inodeima i ' +
         'usklađuje bitmapu: disk postaje konzistentan, ali ne nužno ispravan.</p>' +
         '<p>Uz [[journaling]] datotečni sustav najprije upiše namjeru u <em lang="en">journal</em> (dnevnik): [[transaction]] počinje zapisom ' +
         'TxB, slijede kopije blokova, a TxE je potvrđuje. Tek tada [[checkpoint]] piše blokove na njihova mjesta. Pri ' +
-        'priključivanju se potvrđena transakcija primijeni ponovno, a nepotvrđena odbaci; čita se nekoliko blokova, ne cijeli ' +
-        'disk. To radi samo uz <em lang="en">write barrier</em> (barijera pisanja): TxE smije stići na disk tek kad je sve ' +
+        'priključivanju se potvrđena transakcija primijeni ponovno, a nepotvrđena odbaci; čita se nekoliko blokova, ne svi ' +
+        'metapodaci. To radi samo uz <em lang="en">write barrier</em> (barijera pisanja): TxE smije stići na disk tek kad je sve ' +
         'prije njega na disku. Predmemorija koja laže o tome ruši cijelu ideju.</p>' +
         '<p>ext3 i ext4 imaju tri načina. <b>data</b> (data=journal) piše i podatke u dnevnik, pa svaki blok podataka ' +
         'piše dvaput. <b>ordered</b> (zadano) u dnevnik piše samo metapodatke, a podatke na mjesto prije potvrde. ' +
@@ -225,9 +225,9 @@
       crash0: 'before the first',
       noCrash: 'never',
       disk: 'Disk size (for the check)',
-      disk1g: '1 GB',
-      disk100g: '100 GB',
-      disk10t: '10 TB',
+      disk1g: '1 GiB',
+      disk100g: '100 GiB',
+      disk10t: '10 TiB',
 
       presetNoneLeak: 'No journal: a leaked block',
       presetNoneLeakHint: 'Data first, crash after write 2: bit 5 is set, the inode is not written.',
@@ -309,7 +309,7 @@
       capStart: 'File {f} has one block (4). We append a second one: three blocks on disk must change, the inode ({I}), the bitmap ({B}) and the data block ({Db}). This mode issues {n} for it.',
       capStartNone: 'Without a journal the blocks go straight to their home locations, in this order: {list}.',
       capStartWriteback: 'The inode and the bitmap go to the journal first; the data is not ordered with it.',
-      capStartOrdered: 'The inode and the bitmap go to the journal first, and the data goes home before anything enters the journal.',
+      capStartOrdered: 'The inode and the bitmap go to the journal first, and the data goes home before the transaction is committed, here even before the journal.',
       capStartData: 'All three new copies go to the journal first, and only then to their home locations.',
       capStartCow: 'Copy-on-write: nothing the current root points to is overwritten; the new copies go to free blocks.',
       capPlan: 'The power will fail after write {k}.',
@@ -327,7 +327,7 @@
       wBNone: 'the new bitmap goes home: bit 5 is set.',
       wBCp: 'checkpoint: the new bitmap goes home (bit 5 set).',
       wDbNone: 'the data block {Db} into block 5.',
-      wDbOrdered: 'the data block {Db} goes home (block 5) before anything enters the journal.',
+      wDbOrdered: 'the data block {Db} goes home (block 5); it must be there before the commit (TxE).',
       wDbWriteback: 'the data block {Db} goes home (block 5) only now. Until now the committed transaction pointed at a block with old contents.',
       wDbData: 'checkpoint: the data block {Db} goes home, the second time.',
       wDbCow: 'the data block {Db} into free block 5; the old tree does not see it.',
@@ -379,8 +379,8 @@
         'inodes and makes the bitmap agree: the disk becomes consistent, not necessarily correct.</p>' +
         '<p>With [[journaling]] the filesystem first writes its intent into the journal: a [[transaction]] begins with TxB, the copies of the ' +
         'blocks follow, and TxE commits it. Only then does the [[checkpoint]] write the blocks to their home locations. ' +
-        'On mount a committed transaction is replayed and an uncommitted one discarded; a few blocks are read, not the ' +
-        'whole disk. It works only with a write barrier: TxE may reach the disk only once everything before it is on the ' +
+        'On mount a committed transaction is replayed and an uncommitted one discarded; a few blocks are read, not ' +
+        'all the metadata. It works only with a write barrier: TxE may reach the disk only once everything before it is on the ' +
         'disk. A cache that lies about that breaks the whole idea.</p>' +
         '<p>ext3 and ext4 have three modes. <b>data</b> (data=journal) writes the data into the journal too, so every ' +
         'data block is written twice. <b>ordered</b> (the default) journals only the metadata and writes the data home ' +

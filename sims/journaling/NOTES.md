@@ -55,12 +55,16 @@ See SPEC.md "Sources": OSTEP ch. 42; ext4(5) `data=` modes (read on this machine
 
 ## *(check)*
 
-- FAT and exFAT have no journal (repair by a full scan).
-- NTFS journals metadata in `$LogFile`; JFS journals metadata only.
-- APFS is copy-on-write; ReFS uses allocate-on-write for its metadata.
-- Kernel `Documentation/admin-guide/ext4.rst` carries the same mode text as ext4(5) (only the man page was read).
+- JFS journals metadata only.
 - mke2fs default blocks per group 32768 for 4 KiB blocks (derived from one bitmap block per group).
 - The rough fsck time (reads × 4 KiB at 100 MB/s) is an order of magnitude only; a real check also walks directories.
+
+Verified: FAT and exFAT have no journal, NTFS journals metadata only
+(https://learn.microsoft.com/en-us/windows/win32/fileio/filesystem-functionality-comparison); APFS is copy-on-write
+(Apple's APFS FAQ, archived); ReFS uses allocate-on-write for its metadata, for file data only with integrity streams
+(https://learn.microsoft.com/en-us/windows-server/storage/refs/integrity-streams); ext3/ext4 modes and "data … prior to
+its metadata being committed" for `ordered` (https://docs.kernel.org/admin-guide/ext4.html). `ordered` needs the data on
+disk before the commit, not before the journal: the model's order is one valid choice, and the captions say so.
 
 ## Term pairs (missing from `kit/glossary.js`)
 

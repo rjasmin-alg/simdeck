@@ -147,7 +147,7 @@ longer). Journal recovery: 2 + slots read (3 … 7 blocks) whatever the disk siz
 
 ## Presets (verified with a node script before the page; `sim.test.js` asserts each)
 
-| # | id | Params | Steps | Recovery | Reads (100 GB) | After recovery |
+| # | id | Params | Steps | Recovery | Reads (100 GiB) | After recovery |
 |---|---|---|---|---|---|---|
 | 1 | `none-leak` | none, data-first, crash after 2 (Db, B on disk, I not) | 5 | full check: bit 5 set, no owner → cleared | 411 200 | consistent; append lost; no stale; no leak |
 | 2 | `none-garbage` | none, metadata-first, crash after 1 (only I) | 4 | full check: inode → 5, bitmap free → bit 5 set | 411 200 | consistent; file ends with `X` (stale); append lost |
@@ -163,13 +163,13 @@ but free) and stale; the journal presets and `cow-before-root` consistent with t
 
 ## Which filesystem does what (explanation only)
 
-- No journal, repair by a full scan: ext2, FAT, exFAT *(check: FAT and exFAT have no journal)*. fsck / chkdsk.
+- No journal, repair by a full scan: ext2, FAT, exFAT. fsck / chkdsk.
 - ext3 and ext4: all three journal modes, `data=journal`, `data=ordered` (the default), `data=writeback` (ext4(5),
-  read on this machine; kernel `Documentation/admin-guide/ext4.rst` has the same text *(check)*).
-- Metadata journal only: NTFS (`$LogFile`) *(check)*, XFS (its log, "read only during mount … to complete operations
+  read on this machine; kernel `Documentation/admin-guide/ext4.rst` has the same text).
+- Metadata journal only: NTFS (`$LogFile`), XFS (its log, "read only during mount … to complete operations
   that were in progress at the time of the crash", xfs(5); hence `fsck.xfs` "simply exits with a zero exit status",
   fsck.xfs(8) and UL ch11), JFS *(check)*. How each keeps stale data out of files is its own and out of scope.
-- Copy-on-write instead of a journal: ZFS, Btrfs, APFS *(check)*; ReFS for its metadata *(check)*.
+- Copy-on-write instead of a journal: ZFS, Btrfs, APFS; ReFS for its metadata.
 - Soft updates (UFS): one sentence in the explanation (OSTEP §42.4).
 
 ## Out of scope
