@@ -246,7 +246,7 @@
   var audience = 'teacher';
 
   var SIGN = { add: '+', sub: '−', mul: '·', div: ':' };
-  var F = L.fmt;
+  function F(v) { return L.fmt(v, Simdeck.lang); }
 
   /** t.parts, but a node that fills two placeholders is cloned for the second (the kit returns the same node twice). */
   function tp(key, vars) {
@@ -262,10 +262,12 @@
   function num(v) { return h('span', { class: 'ut-num', translate: 'no' }, String(v)); }
   function pct(x) { return (x * 100).toFixed(3) + '%'; }
   function sent(a, op, b, c) { return a + ' ' + SIGN[op] + ' ' + b + ' = ' + c; }
-  function list(vs) { return vs.map(F).join(', '); }
+  /** Numbers in a list; semicolons where the numbers have commas of their own (12,396; 12,397). */
+  function listSep(vs) { return Simdeck.lang === 'en' && vs.some(function (v) { return v >= 10000; }) ? '; ' : ', '; }
+  function list(vs) { return vs.map(F).join(listSep(vs)); }
   function numList(vs) { return h('span', { class: 'ut-num ut-list', translate: 'no' }, list(vs)); }
   /** A list for the caption: a long one as its first three, …, its last two. */
-  function shortList(vs) { return vs.length > 8 ? list(vs.slice(0, 3)) + ', …, ' + list(vs.slice(-2)) : list(vs); }
+  function shortList(vs) { return vs.length > 8 ? list(vs.slice(0, 3)) + listSep(vs) + '…' + listSep(vs) + list(vs.slice(-2)) : list(vs); }
   function capList(vs) { return h('span', { class: 'ut-num ut-list', translate: 'no' }, shortList(vs)); }
   /** The phone layout (the media query below): the line scrolls inside its box instead. */
   function narrowStage() { return window.matchMedia('(max-width: 900px), (max-aspect-ratio: 1/1)').matches; }
@@ -384,7 +386,7 @@
   }
 
   // ── an inequality ──
-  function ineqText(s) { return L.taskText(s); }
+  function ineqText(s) { return L.taskText(s, Simdeck.lang); }
   function halfText(s, hf) { return s.letter + (hf.rel === 'lt' ? ' < ' : ' > ') + F(hf.b); }
 
   function ineqTop(s) {
@@ -466,7 +468,7 @@
     var s = c.state;
     var kids = s.mode === 'ineq'
       ? [ineqTop(s), lineBox(s), resBox(s)]
-      : [h('section', { class: 'ut-box ut-top', role: 'group', 'aria-label': t('sentenceLabel', { s: L.taskText(s) }) }, sentenceBox(s), stepsBox(s)), barBox(s), readsBox(s)];
+      : [h('section', { class: 'ut-box ut-top', role: 'group', 'aria-label': t('sentenceLabel', { s: L.taskText(s, Simdeck.lang) }) }, sentenceBox(s), stepsBox(s)), barBox(s), readsBox(s)];
     c.stage.replaceChildren(h('div', { class: 'ut', dataset: { aud: audience, mode: s.mode } }, kids));
     syncPanel(c);
   }
@@ -486,7 +488,7 @@
         return out;
       }
       if (!s.count) { add(tp('i1None', { lo: lo(), hi: hi() })); return out; }
-      if (child) add(tp('i1C', { list: capList(s.solutions) }));
+      if (child) add(tp(s.count === 1 ? 'i1C1' : 'i1C', { list: capList(s.solutions) }));
       else {
         add(tp('i1', { x: X(), list: capList(s.solutions), count: t.n('nSol', s.count), lo: lo(), hi: hi() }));
         add(tp('i1Bounds', { lo: lo(), hi: hi() }));
@@ -575,7 +577,7 @@
   function syncPanel(c) {
     if (!field) return;
     field.host.hidden = audience === 'child';
-    var want = L.taskText(c.state);
+    var want = L.taskText(c.state, Simdeck.lang);
     if (document.activeElement !== field.input && squash(field.input.value) !== squash(want)) { field.input.value = want; field.clear(); }
   }
   function buildAudience() {

@@ -179,6 +179,7 @@
       iWrong: 'Krivo označeno: {list}.',
       iMissing: 'Nedostaje: {list}.',
       i1C: 'To su {list}.',
+      i1C1: 'To je {list}.',
       iWrongC: 'Krivo: {list}.',
 
       explain: '<p><b>Jedna činjenica, tri zapisa.</b> 89 + 691 = 780 možemo zapisati i kao 780 − 691 = 89 i kao ' +
@@ -254,7 +255,7 @@
       p_wrong: 'b = 780 + 89?',
       p_between: '694 > c > 688',
       p_ends: 'Do 688 and 694 fit?',
-      p_big: '12 395 < b < 12 402',
+      p_big: '12,395 < b < 12,402',
       ph_minus: 'The subtrahend is unknown.',
       ph_plus: 'An addend is unknown.',
       ph_minuend: 'The same fact, the minuend unknown.',
@@ -357,6 +358,7 @@
       iWrong: 'Marked wrongly: {list}.',
       iMissing: 'Missing: {list}.',
       i1C: 'They are {list}.',
+      i1C1: 'It is {list}.',
       iWrongC: 'Wrong: {list}.',
 
       explain: '<p><b>One fact, three ways to write it.</b> 89 + 691 = 780 can also be written as 780 − 691 = 89 and as ' +

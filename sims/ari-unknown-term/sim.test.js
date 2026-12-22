@@ -374,6 +374,12 @@ test('the task as the field writes it, numbers grouped from 10 000 on', () => {
   assert.equal(logic.fmt(9999), '9999');
   assert.equal(logic.fmt(10000), '10 000');
   assert.equal(logic.fmt(1000000), '1 000 000');
+  // English groups with a comma, and only from 10 000 up
+  assert.deepEqual([9999, 10000, 1000000].map((v) => logic.fmt(v, 'en')), ['9999', '10,000', '1,000,000']);
+  const big = S({ mode: 'ineq', lo: 12395, hi: 12402, dir: 'lt', letter: 'b' });
+  assert.equal(logic.taskText(big, 'en'), '12,395 < b < 12,402');
+  assert.deepEqual(logic.parseTask('12,395 < b < 12,402'), logic.parseTask('12395 < b < 12402'));
+  assert.ok(logic.parseTask('1,2 + a = 7').error);
   // what the field writes, it reads back as the same task
   for (const pr of logic.PRESETS) {
     const s = S(pr.params);

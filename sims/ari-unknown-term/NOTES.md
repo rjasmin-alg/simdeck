@@ -38,7 +38,7 @@ New explorer (task `docs/tasks/w3/ari-unknown-term.md`, catalogue §4.17, wave 3
   688…694, the typical mistake of counting the bounds). Bounds at most 20 apart, so every number stays clickable; a
   crowded projector line (7-digit numbers) stands its labels upright, and on a phone the line scrolls inside its box.
 - **Numbers to a million** (B.4.1's 12 395 < b < 12 402 and 5871 + a = 7820; A.4.1), grouped by spaces from 10 000 on
-  as the curriculum writes them (5871, 12 395). No 0 in multiplication and division (x · 0 = 0 holds for every x: the
+  as the curriculum writes them (5871, 12 395); English pages write a comma (12,395), as the sibling pages do. No 0 in multiplication and division (x · 0 = 0 holds for every x: the
   task field says so), no remainders (A.3.3 is its own topic).
 - **Words**: *jednakost / nejednakost*, *nepoznati član*, *provjera*, never *jednadžba* (B.4.1: "ne upoznaje se
   sustavno linearna jednadžba"). The letter is free (b, s, a, f, c, x …), any letter typed is used.

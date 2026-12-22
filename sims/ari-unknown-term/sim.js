@@ -70,11 +70,12 @@
     return { count: count, head: 3, tail: 1, elided: true };
   }
 
-  /** Whole numbers written as in the curriculum: 5871, 12 395 (groups of three from 10 000 on, a no-break space). */
-  function fmt(n) {
+  /** Whole numbers as each language writes them, in groups of three from 10 000 on: 5871, 12 395 (the curriculum; a
+      no-break space), English 12,395. */
+  function fmt(n, lang) {
     var s = String(n);
     if (Math.abs(n) < 10000) return s;
-    return s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'en' ? ',' : '\u00a0');
   }
 
   var logic = {
@@ -249,6 +250,7 @@
      */
     parseTask: function (text) {
       var s = String(text == null ? '' : text)
+        .replace(/(\d),(?=\d{3}(?!\d))/g, '$1')   // English groups: 12,395
         .replace(/[\s   ]+/g, '')
         .replace(/[−–—]/g, '-').replace(/[·×⋅∙*]/g, '*').replace(/[÷/]/g, ':');
       if (!s) return { error: 'empty' };
@@ -307,14 +309,15 @@
       return { task: task };
     },
 
-    /** The task as the field writes it. */
-    taskText: function (s) {
+    /** The task as the field writes it, in the page's language. */
+    taskText: function (s, lang) {
+      var f = function (v) { return fmt(v, lang); };
       var sign = { add: '+', sub: '−', mul: '·', div: ':' };
       if (s.mode === 'ineq') {
         var rel = s.dir === 'lt' ? ' < ' : ' > ';
-        return s.dir === 'lt' ? fmt(s.lo) + rel + s.letter + rel + fmt(s.hi) : fmt(s.hi) + rel + s.letter + rel + fmt(s.lo);
+        return s.dir === 'lt' ? f(s.lo) + rel + s.letter + rel + f(s.hi) : f(s.hi) + rel + s.letter + rel + f(s.lo);
       }
-      var t = s.values.map(function (v, i) { return i === s.u ? s.letter : fmt(v); });
+      var t = s.values.map(function (v, i) { return i === s.u ? s.letter : f(v); });
       return t[0] + ' ' + sign[s.op] + ' ' + t[1] + ' = ' + t[2];
     }
   };
