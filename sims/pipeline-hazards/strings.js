@@ -102,7 +102,7 @@
         'dohvaćene iza njega su s krivog puta i poništavaju se (<i lang="en">flush</i>, poništavanje): dva izgubljena takta svaki put, ' +
         'koliko god često se grana. Osnovna struktura kod Pattersona i Hennessyja odlučuje tek u fazi MEM (tri takta), a ' +
         'razrješavanje već u fazi ID smanjuje gubitak na jedan takt; ' +
-        'dinamičko predviđanje grananja pogađa smjer unaprijed: vidi simulator ' +
+        'dinamičko predviđanje grananja pogađa smjer unaprijed. Što takav rad unaprijed ostavi za sobom pokazuje simulator ' +
         '<a href="../hw-side-effects/index.html">Nuspojave sklopovlja</a>.</p>' +
         '<p>Broj taktova = 5 + (n − 1) + zastoji + poništene instrukcije. Izvan opsega: strukturni hazardi, iznimke, više ' +
         'instrukcija po taktu i priručna memorija.</p>'
@@ -202,7 +202,8 @@
         'fetched after it are on the wrong path and are flushed: two lost cycles every time, however often it branches. ' +
         'Patterson and Hennessy\'s basic pipeline decides even later, in MEM (three cycles), and resolving in ID cuts the ' +
         'loss to one cycle; dynamic branch prediction guesses the ' +
-        'direction ahead: see the simulator <a href="../hw-side-effects/index.html">Hardware side effects</a>.</p>' +
+        'direction ahead. What such running ahead leaves behind is shown in the simulator ' +
+        '<a href="../hw-side-effects/index.html">Hardware side effects</a>.</p>' +
         '<p>Cycles = 5 + (n − 1) + stalls + flushed instructions. Out of scope: structural hazards, exceptions, issuing ' +
         'several instructions per cycle, and caches.</p>'
     }

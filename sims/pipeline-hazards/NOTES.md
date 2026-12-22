@@ -72,7 +72,9 @@ expected numbers: `SPEC.md`.
   the second), §4.8 (branch predicted not taken; the basic pipeline decides the branch in MEM and discards IF, ID and EX, 3
   instructions; the optimised branch decides in ID with one flush) *(check: section numbers and titles in the
   edition at hand)*. The task's resolution in EX with 2 flushed is a common teaching simplification between the two
-  (see Deviations).
+  (see Deviations). The MEM and ID decisions and their costs are confirmed by lecture slides made from the book,
+  https://userpages.cs.umbc.edu/jtang/cs411.s24/lectures/L17PipelineHazards.pdf ("In simplest design, conditional branching
+  is resolved during MEM stage"; "Could move decision earlier, to ID stage").
 - J. L. Hennessy, D. A. Patterson, *Computer Architecture: A Quantitative Approach*, Appendix C (stall diagrams with
   "stall" in the held cycles) *(check: appendix and figure)*.
 - No local course material (task).
