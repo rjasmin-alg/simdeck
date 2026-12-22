@@ -73,15 +73,15 @@ forgets).
   172.16.5.30 = 2 886 731 038 (read and matched).
 - URM book, `chapters/14-aplikacijski-sloj.md` l. 687: the RFC 3596 quote "in network byte order" (read; out of
   scope on the page).
-- RFC 791 Appendix B "Data Transmission Order"; RFC 1700 "Data Notations" (network order: most significant octet
-  first) *(check: not reread for this task; the rule is standard)*.
+- RFC 791 Appendix B "Data Transmission Order"; RFC 1700 "Data Notations" (network order: "the most
+  significant octet is" sent first; read 2026-12-22, https://www.rfc-editor.org/rfc/rfc791.txt and .../rfc1700.txt).
 - D. Cohen, "On Holy Wars and a Plea for Peace", IEN 137, 1980 (the terms big-endian / little-endian)
   *(check: not reread)*.
 - Intel 64 and IA-32 SDM Vol. 1 §1.3.1 "Bit and Byte Order" (little-endian) *(check: section number not
   reverified)*. On the page only as "most desktop and server processors".
 - POSIX `arpa/inet.h`: `htonl`, `htons`, `ntohl`, `ntohs` convert between host and network byte order. That they
   are identity functions on a big-endian host is how implementations behave; the standard's text only says
-  "convert" *(check)*.
+  "convert" (read: https://pubs.opengroup.org/onlinepubs/9699919799/functions/htonl.html).
 - Numbers checked with Python `struct` (2026-11-13): 0xAC10051E = 2 886 731 038; LE 1E 05 10 AC; raw 0x1E0510AC =
   503 648 428 = 30.5.16.172; 443 = 0x01BB, raw 0xBB01 = 47 873; 0x0A0B0C0D = 168 496 141, raw 0x0D0C0B0A =
   218 893 066; "HTTP" = 48 54 54 50.
@@ -111,3 +111,7 @@ parentheses at first mention, in the explanation). Proposed glossary entries (`"
 
 Started 03:27 (2026-11-13, brief written), SPEC 03:31, first gate pass about 03:38, review fixes, final gate pass and
 commit 03:45: about 20 minutes by the system clock.
+
+## Audit fixes (2026-12-22)
+
+- At 16 bits the "sent first" arrow ends under the second octet; it used to run on under the two empty places.

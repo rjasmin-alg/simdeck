@@ -146,6 +146,9 @@
   min-height: 1rem;
 }
 
+/* 16 bits: two octets are sent, so the arrow ends under the second */
+[data-sim="endianness"] .en-arrow[data-n='2'] { grid-column: 2 / 4; }
+
 /* ── the reader ── */
 [data-sim="endianness"] .en-read {
   grid-column: 1 / -1;
@@ -195,6 +198,7 @@
   [data-sim="endianness"] .en-read { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 0.4rem; }
   [data-sim="endianness"] .en-lbl, [data-sim="endianness"] .en-badge, [data-sim="endianness"] .en-res { grid-column: 1 / -1; }
   [data-sim="endianness"] .en-arrow { grid-column: 1 / -1; }
+  [data-sim="endianness"] .en-arrow[data-n='2'] { grid-column: 1 / 3; }
   [data-sim="endianness"] .en-cell .en-hex { font-size: 1.5rem; }
   [data-sim="endianness"] .en-val-big { font-size: 1.5rem; }
   [data-sim="endianness"] .en-res-main { font-size: 1.1rem; }
@@ -329,7 +333,7 @@
     });
     return [h('div', { class: 'en-lbl' }, h('b', null, t('rowWire')), h('small', null, t('rowWireSub')))]
       .concat(pad(cells, s.wire.length), [h('span', { class: 'en-note-empty' }),
-        h('span', { class: 'en-note-empty' }), h('div', { class: 'en-arrow' }, t('firstSent')), h('span', { class: 'en-note-empty' })]);
+        h('span', { class: 'en-note-empty' }), h('div', { class: 'en-arrow', dataset: { n: String(s.wire.length) } }, t('firstSent')), h('span', { class: 'en-note-empty' })]);
   }
 
   function readBlock(s, p, changed) {
