@@ -46,14 +46,15 @@ test('RAID1 takes the first PVs that each hold a whole copy, skipping a fuller o
   assert.deepEqual(t.lvs[1].disks, [1, 2]);
 });
 
-test('RAID5 parity rotates: row r has its parity on member r mod n', () => {
+test('RAID5 is left symmetric: parity from the last member back, the data starts after it', () => {
   const s = at({ layout: 'raid5', disks: 3, width: 3, diskPE: 8, size: 6 });
   for (let r = 0; r < 3; r++) {
-    s.disks.forEach((d, di) => assert.equal(d.extents[r].role === 'parity', di === r % 3, `row ${r} disk ${di}`));
+    s.disks.forEach((d, di) => assert.equal(d.extents[r].role === 'parity', di === 2 - r, `row ${r} disk ${di}`));
   }
-  // Data LEs fill each row left to right, skipping the parity member.
-  assert.deepEqual(s.disks.map((d) => d.extents[0].le), [null, 0, 1]);
-  assert.deepEqual(s.disks.map((d) => d.extents[1].le), [2, null, 3]);
+  // Each row's data restarts on the member after the parity and wraps around.
+  assert.deepEqual(s.disks.map((d) => d.extents[0].le), [0, 1, null]);
+  assert.deepEqual(s.disks.map((d) => d.extents[1].le), [3, null, 2]);
+  assert.deepEqual(s.disks.map((d) => d.extents[2].le), [null, 4, 5]);
 });
 
 // ── allocation rules ──
@@ -181,9 +182,9 @@ test('counters: raw, allocated, free, logical and the ratio of the original pres
   }
 });
 
-test('RAID member devices: rimage per copy or member, stripe lane per stripe', () => {
+test('RAID member devices: rimage per copy or member; a striped LV has none', () => {
   assert.deepEqual(preset('raid1').lvs[0].members.map((m) => m.name), ['important_rimage_0', 'important_rimage_1']);
-  assert.deepEqual(preset('striped').lvs[0].members.map((m) => m.name), ['scratch_stripe_0', 'scratch_stripe_1', 'scratch_stripe_2']);
+  assert.equal(preset('striped').lvs[0].members, undefined);
   assert.equal(preset('basic').lvs[0].members, undefined);
 });
 

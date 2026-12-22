@@ -18,7 +18,7 @@
       presetSpan: 'Dva diska',
       presetSpanHint: 'VG na dva diska: linearni LV veći od jednog diska prelazi na drugi',
       presetStriped: 'Vrpčanje',
-      presetStripedHint: 'Vrpčanje, kao RAID0: logički ekstenti naizmjence na tri diska',
+      presetStripedHint: 'Vrpčanje, kao RAID0: podaci naizmjence na tri diska',
       presetRaid1: 'RAID1 zrcalo',
       presetRaid1Hint: 'Svaki logički ekstent na oba diska: logička veličina naspram potrošenih fizičkih ekstenata',
       presetRaid5: 'RAID5',
@@ -77,7 +77,6 @@
       nodeLuks: 'šifrirani {disk}',
       nodePV: '{n} PE',
       nodeVG: '{pvs} PV · slobodno {free} PE',
-      memberStripe: 'traka {i}',
       memberRaid1: 'kopija {i}',
       memberRaid5: 'član {i}: podaci i paritet',
       typeLinear: 'linearni',
@@ -99,9 +98,9 @@
       le: ['{n} logički ekstent', '{n} logička ekstenta', '{n} logičkih ekstenata'],
       pe: ['{n} fizički ekstent', '{n} fizička ekstenta', '{n} fizičkih ekstenata'],
       ruleLinear: 'Linearni LV uzima slobodne fizičke ekstente redom, disk za diskom.',
-      ruleStriped: 'Vrpčanje izmjenjuje logičke ekstente na {n} PV-a: LE 0 na prvom, LE 1 na drugom i tako redom.',
+      ruleStriped: 'Vrpčanje dijeli podatke na male trake (zadano 64 KiB) i redom ih piše na {n} PV-a. Karta je pojednostavljena: ovdje je jedna traka cijeli ekstent.',
       ruleRaid1: 'RAID1 sprema svaki logički ekstent na {n} PV-a, u {n} primjerka.',
-      ruleRaid5: 'RAID5 na {n} PV-a: svaki red nosi {d} podatkovna ekstenta i jedan paritetni, a paritet se iz reda u red seli na sljedeći PV.',
+      ruleRaid5: 'RAID5 na {n} PV-a: svaki red nosi {d} podatkovne trake i jednu paritetnu, a paritet se iz reda u red seli na prethodni PV. Karta je pojednostavljena: ovdje je jedna traka cijeli ekstent.',
       ruleThin: 'Tanki bazen uzima fizičke ekstente odmah; tanki LV-ovi iz njega dobivaju blokove tek kad se na njih piše.',
       resultLv: 'LV {lv}: {le} na {pe}.',
       resultThinOver: 'Tanki LV-ovi obećavaju {le}, više nego što bazen ima.',
@@ -127,11 +126,13 @@
         'na njemu je [[file system]].</p>' +
         '<h3>Logički i fizički ekstenti</h3>' +
         '<p>Logički ekstenti (LE) običnog LV-a preslikavaju se na fizičke ekstente grupe. Vrpčanje (<em lang="en">striping</em>) ' +
-        'ih izmjenjuje na više PV-ova. RAID dodaje kopije ili [[parity]], pa jedan logički ekstent troši više fizičkih.</p>' +
+        'naizmjence piše male trake podataka na više PV-ova. RAID dodaje kopije ili [[parity]], pa jedan logički ekstent troši više fizičkih.</p>' +
         '<ul>' +
         '<li><b>RAID1</b>, [[mirroring]]: svaki logički ekstent ima kopiju na drugom PV-u, pa je upotrebljivi prostor manji od sirovog.</li>' +
         '<li><b>RAID5</b>: podaci i [[=parity]] raspoređeni su na barem tri uređaja; u svakom redu jedan uređaj nosi paritet.</li>' +
         '</ul>' +
+        '<p>Pojednostavljeno: LVM uz svakog člana RAID-a sprema i mali podvolumen s metapodacima (<code>_rmeta</code>), pa je ' +
+        'stvarno zauzeće za nekoliko ekstenata veće nego na karti.</p>' +
         '<h3>Šifriranje ispod ili iznad</h3>' +
         '<ul>' +
         '<li><b>LUKS ispod LVM-a</b>: disk → LUKS → PV → VG → LV. Metapodaci LVM-a i svi LV-ovi su unutar šifriranog sloja.</li>' +
@@ -139,7 +140,8 @@
         '</ul>' +
         '<h3>Tanki bazen</h3>' +
         '<p>Tanki bazen (<em lang="en">thin pool</em>) je posebni LV iz kojega tanki LV-ovi (<em lang="en">thin LV</em>) dobivaju ' +
-        'blokove tek kad se na njih piše. Zbroj njihovih virtualnih veličina smije biti veći od bazena.</p>' +
+        'blokove tek kad se na njih piše. Zbroj njihovih virtualnih veličina smije biti veći od bazena. ' +
+        'Metapodaci bazena, koji također zauzimaju ekstente, ovdje nisu prikazani.</p>' +
         '<h3>Za predavanje</h3>' +
         '<p>Kreni od <i>Osnovni LVM</i>, pa povećaj broj diskova i LV. Prebaci na RAID1 i usporedi logičku veličinu s ' +
         'potrošenim fizičkim ekstentima. Na kraju usporedi oba redoslijeda LUKS-a.</p>' +
@@ -153,7 +155,7 @@
       presetSpan: 'Spanned VG',
       presetSpanHint: 'A linear LV larger than one disk continues on the next',
       presetStriped: 'Striped',
-      presetStripedHint: 'Striping, RAID0-like: logical extents alternate across three disks',
+      presetStripedHint: 'Striping, RAID0-like: data alternates across three disks',
       presetRaid1: 'RAID1 mirror',
       presetRaid1Hint: 'Every logical extent on both disks: logical size against physical extents consumed',
       presetRaid5: 'RAID5',
@@ -212,7 +214,6 @@
       nodeLuks: 'encrypted {disk}',
       nodePV: '{n} PEs',
       nodeVG: '{pvs} PV · {free} PEs free',
-      memberStripe: 'stripe lane {i}',
       memberRaid1: 'copy {i}',
       memberRaid5: 'data/parity member {i}',
       typeLinear: 'linear',
@@ -234,9 +235,9 @@
       le: ['{n} logical extent', '{n} logical extents'],
       pe: ['{n} physical extent', '{n} physical extents'],
       ruleLinear: 'A linear LV takes free physical extents in order, one disk after the other.',
-      ruleStriped: 'Striping alternates logical extents across {n} PVs: LE 0 on the first, LE 1 on the second, and so on.',
+      ruleStriped: 'Striping cuts the data into small chunks (64 KiB by default) and writes them to {n} PVs in turn. The map is simplified: here one chunk is a whole extent.',
       ruleRaid1: 'RAID1 stores every logical extent on {n} PVs, {n} copies of each.',
-      ruleRaid5: 'RAID5 on {n} PVs: each row holds {d} data extents and one parity extent, and the parity moves to the next PV in each row.',
+      ruleRaid5: 'RAID5 on {n} PVs: each row holds {d} data chunks and one parity chunk, and the parity moves to the previous PV in each row. The map is simplified: here one chunk is a whole extent.',
       ruleThin: 'A thin pool takes physical extents now; thin LVs get blocks from it only when data is written.',
       resultLv: 'LV {lv}: {le} on {pe}.',
       resultThinOver: 'The thin LVs promise {le}, more than the pool holds.',
@@ -261,12 +262,14 @@
         'allocatable capacity. A [[logical volume]] (LV) is a block device assembled from the group\'s extents; ' +
         'it carries a [[file system]].</p>' +
         '<h3>Logical and physical extents</h3>' +
-        '<p>The logical extents (LEs) of a normal LV map onto physical extents of the group. Striping alternates them ' +
-        'across several PVs. RAID adds copies or [[parity]], so one logical extent uses more than one physical extent.</p>' +
+        '<p>The logical extents (LEs) of a normal LV map onto physical extents of the group. Striping writes small ' +
+        'chunks of data to several PVs in turn. RAID adds copies or [[parity]], so one logical extent uses more than one physical extent.</p>' +
         '<ul>' +
         '<li><b>RAID1</b>, [[mirroring]]: every logical extent has a copy on another PV, so usable capacity is lower than raw capacity.</li>' +
         '<li><b>RAID5</b>: data and [[=parity]] are striped across at least three devices; in each row one device holds the parity.</li>' +
         '</ul>' +
+        '<p>Simplified: LVM also keeps a small metadata sub-volume (<code>_rmeta</code>) beside each RAID member, so real ' +
+        'usage is a few extents higher than on the map.</p>' +
         '<h3>Encryption below or above</h3>' +
         '<ul>' +
         '<li><b>LUKS below LVM</b>: disk → LUKS → PV → VG → LV. The LVM metadata and every LV are inside the encrypted layer.</li>' +
@@ -274,7 +277,7 @@
         '</ul>' +
         '<h3>Thin pool</h3>' +
         '<p>A thin pool is a special LV from which thin LVs receive blocks on demand. The sum of their virtual sizes ' +
-        'may exceed the pool.</p>' +
+        'may exceed the pool. The pool\'s metadata, which takes extents too, is not shown here.</p>' +
         '<h3>In the lecture</h3>' +
         '<p>Start with <i>Basic LVM</i>, then add disks and grow the LV. Switch to RAID1 and compare the logical size with ' +
         'the physical extents consumed. Finally compare both LUKS stacking orders.</p>' +

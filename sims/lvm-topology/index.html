@@ -289,13 +289,12 @@
     }
     layers.push(layer(t('layerPV'), st.disks.map(function (d) { return node(3, d.pv, t('nodePV', { n: d.extents.length })); })));
     layers.push(layer(t('layerVG'), [node(4, st.vg, t('nodeVG', { pvs: st.disks.length, free: st.free }))]));
-    // RAID member devices (the original's "Show RAID member devices", now always on for striped and RAID LVs).
+    // RAID member devices (the original's "Show RAID member devices", now always on for RAID LVs).
     {
       var ms = [];
       st.lvs.forEach(function (lv) {
         (lv.members || []).forEach(function (m) {
-          var sub = lv.type === 'striped' ? t('memberStripe', { i: m.lane + 1 })
-            : lv.type === 'raid1' ? t('memberRaid1', { i: m.lane + 1 }) : t('memberRaid5', { i: m.lane + 1 });
+          var sub = lv.type === 'raid1' ? t('memberRaid1', { i: m.lane + 1 }) : t('memberRaid5', { i: m.lane + 1 });
           ms.push(node(lv.index + 1, m.name, sub, 'lv-member'));
         });
       });

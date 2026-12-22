@@ -62,7 +62,7 @@
     return { placed: out };
   }
 
-  /** Striped: logical extent k on lane k mod n, row floor(k / n); the first n PVs that have free PEs. */
+  /** Striped, drawn with one extent per chunk (LVM's chunks are 64 KiB by default; the page says so): logical extent k on lane k mod n, row floor(k / n); the first n PVs that have free PEs. */
   function allocStriped(disks, size, n) {
     var groups = freeByDisk(disks).filter(function (g) { return g.free.length; });
     if (groups.length < n) return { error: { code: 'needPVs', n: n } };
@@ -87,18 +87,20 @@
     return { placed: out };
   }
 
-  /** RAID5: n members, n − 1 data extents and one parity extent per row; parity on member (row mod n). */
+  /** RAID5, LVM's default raid5_ls (left symmetric): n members, n − 1 data extents and one parity extent per row. The
+      parity starts on the last member and moves one back per row; the row's data starts after it and wraps around
+      ("rotating parity 0 with data restart", lvmraid(7); ALGORITHM_LEFT_SYMMETRIC in the kernel's raid5.c). */
   function allocRaid5(disks, size, n) {
     var groups = freeByDisk(disks).filter(function (g) { return g.free.length; });
     if (groups.length < n) return { error: { code: 'needPVs', n: n } };
     var sel = groups.slice(0, n), rows = size / (n - 1), out = [], le = 0;
     if (sel.some(function (g) { return g.free.length < rows; })) return { error: { code: 'rowSpace', rows: rows, n: n } };
     for (var r = 0; r < rows; r++) {
-      var parity = r % n;
-      for (var lane = 0; lane < n; lane++) {
-        var pe = sel[lane].free[r];
-        if (lane === parity) out.push({ disk: sel[lane].disk, pe: pe, le: null, role: 'parity', row: r, lane: lane });
-        else out.push({ disk: sel[lane].disk, pe: pe, le: le++, role: 'raid', row: r, lane: lane });
+      var parity = n - 1 - r % n;
+      out.push({ disk: sel[parity].disk, pe: sel[parity].free[r], le: null, role: 'parity', row: r, lane: parity });
+      for (var k = 0; k < n - 1; k++) {
+        var lane = (parity + 1 + k) % n;
+        out.push({ disk: sel[lane].disk, pe: sel[lane].free[r], le: le++, role: 'raid', row: r, lane: lane });
       }
     }
     return { placed: out };
@@ -111,11 +113,11 @@
     return allocLinear(disks, lv.size); // linear and thin pool
   }
 
-  /** The hidden sub-volumes the original showed with "Show RAID member devices". */
+  /** The hidden sub-volumes of a RAID LV. A striped LV has none: its segment maps straight to the PVs. */
   function membersOf(lv) {
     var out = [];
     for (var i = 0; i < lv.width; i++) {
-      out.push({ name: lv.name + (lv.type === 'striped' ? '_stripe_' : '_rimage_') + i, lane: i });
+      out.push({ name: lv.name + '_rimage_' + i, lane: i });
     }
     return out;
   }
@@ -199,7 +201,7 @@
         if (lv.disks.indexOf(x.disk) < 0) lv.disks.push(x.disk);
       });
       lv.disks.sort(function (a, b) { return a - b; });
-      if (usesWidth(lv.type)) lv.members = membersOf(lv);
+      if (lv.type === 'raid1' || lv.type === 'raid5') lv.members = membersOf(lv);
     });
 
     // Thin LVs: virtual size only; they take blocks from the pool on demand, so no PEs now.

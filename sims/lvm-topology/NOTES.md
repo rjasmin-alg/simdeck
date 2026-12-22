@@ -13,7 +13,7 @@ v2 is canonical, v1 `lvm-topology-lab.html` is not adopted). The simdeck copy is
   virtual size. Every disk is a PV in one VG.
 - **Model kept** from the original: the four allocators (linear: free PEs in disk order; striped: LE k on lane
   k mod n, row ⌊k/n⌋, on the first n PVs with free space; RAID1: n whole copies on the first n PVs that each hold the
-  LV; RAID5: n − 1 data and one parity extent per row, parity on member r mod n), RAID5 needs ≥ 3 members, a thin
+  LV; RAID5: n − 1 data and one parity extent per row, parity rotating by row), RAID5 needs ≥ 3 members, a thin
   pool is a linear allocation and thin LVs take no PEs, the eight presets with their numbers and names (vg_demo/data,
   vg_span/archive, vg_fast/scratch, vg_safe/important, vg_raid/media, vg_secret/private, vg_host/public+secret,
   vg_cloud/thinpool+vm01+vm02), the command translation and the four counters.
@@ -34,7 +34,14 @@ v2 is canonical, v1 `lvm-topology-lab.html` is not adopted). The simdeck copy is
   URL keeps any state (kit URL state), which replaces the export.
 - **Striped and RAID5 sizes round up to whole rows** instead of the original's "size must be divisible by …" error,
   and the caption says so ("Size rounded up: 10 → 12 LE"). A slider would hit the error on most values; `lvcreate`
-  itself rounds a striped size up to the stripe boundary. *(check)* that it rounds RAID5 the same way.
+  itself rounds striped and RAID5 sizes to the stripe boundary (`_round_to_stripe_boundary`,
+  https://raw.githubusercontent.com/lvmteam/lvm2/main/lib/metadata/lv_manip.c).
+- **RAID5 parity order** is LVM's default `raid5_ls`, left symmetric (lvmraid(7),
+  https://man7.org/linux/man-pages/man7/lvmraid.7.html; `ALGORITHM_LEFT_SYMMETRIC` in the kernel's
+  `drivers/md/raid5.c`): parity on the last member first, then one back per row. The original had member r mod n.
+- **Simplified, and said on the page:** one chunk is drawn as a whole extent (LVM's stripe size is 64 KiB by default,
+  `DEFAULT_STRIPESIZE` in lvm2 `lib/config/defaults.h`); the RAID `_rmeta` sub-volumes and the thin pool's metadata
+  take no PEs here.
 - **RAID1 extents show their LE number** on every copy (the original labelled them M1/M2), so the same numbers on
   both disks show that each LE is stored twice; the copy is in the hover title.
 - **Logical extents count what a filesystem sees:** thin LVs by virtual size, the thin pool not at all. The original
@@ -43,7 +50,8 @@ v2 is canonical, v1 `lvm-topology-lab.html` is not adopted). The simdeck copy is
 - **PE size fixed at 4 MiB** (LVM's default; said in the explanation). The original's PE size select only changed
   the MiB figures, and the panel must fit at 1920×1080 with seven controls. The model keeps `peMiB` (tested), so it
   can come back as a control or a preset param.
-- **"Show RAID member devices" is always on** for striped and RAID LVs (same reason: panel space); the "Show PE
+- **"Show RAID member devices" is always on** for RAID LVs; a striped LV has no hidden members
+  (its segment's areas are the PVs: lvm2 `lib/striped/striped.c`, `add_areas_line` in `lib/activate/dev_manager.c`) (same reason: panel space); the "Show PE
   numbers" and "Show topology arrows" toggles dropped (numbers always shown; the layer labels carry ↓).
 - **LUKS above with the thin layout** encrypts the first thin LV (vm01) only; there is no second plain LV there.
 - **Commands use `-l <extents>`** for every `lvcreate` (the original's presets did; its form used `-L <MiB>M`), and
@@ -58,8 +66,7 @@ v2 is canonical, v1 `lvm-topology-lab.html` is not adopted). The simdeck copy is
 - The original page (model, presets, commands, concept guide, hints).
 - UL book (`~/projects/uvod-u-linux`) ch. 12 for the Croatian terms: fizički volumen, grupa volumena, logički
   volumen, vrpčanje (*striping*), zrcaljenje.
-- *(check)* RAID5 rounding in `lvcreate` (above). Rounding of striped LVs to the stripe boundary is from memory of
-  `lvcreate`'s "Rounding size … up to stripe boundary size" message, not re-read in the man page here.
+- lvm2 source for the rounding to the stripe boundary ("Rounding size … to stripe boundary size"; link above).
 
 ## Term pairs (missing from kit/glossary.js; written out in strings.js)
 
