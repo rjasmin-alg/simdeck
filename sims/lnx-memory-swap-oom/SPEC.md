@@ -39,7 +39,8 @@ default 600) through a small mapping helper.
    to buff/cache; the rest replaces older reclaimable cache (least recently used first), so buff/cache stops at
    1483. free drops, **available does not move**. The backup's own anonymous memory is left out (RSS 0): file pages
    are cache, not the reader's RSS. UL ch12 (free(1): "priručne spreme i međuspremnike"); kernel
-   `Documentation/filesystems/proc.rst` `MemAvailable` *(check: not opened)*.
+   `Documentation/filesystems/proc.rst` `MemAvailable` ("the size of the file LRU lists",
+   https://raw.githubusercontent.com/torvalds/linux/v6.8/Documentation/filesystems/proc.rst).
 3. **An allocation takes free memory first, then reclaims clean page cache** (least recently used first), never the
    unreclaimable 159. Kernel mm documentation *(check: not opened)*.
 4. **Swap.** If cache is exhausted and swap has room, the least recently used anonymous pages go to swap: those of the
@@ -53,14 +54,16 @@ default 600) through a small mapping helper.
    is never picked. The victim may be a process other than the asker. Its RAM and swap are freed; if the victim is
    another process, the allocation then completes from the freed memory; if it is the asker, the asker dies with what
    it had and its request is never met. Repeat while still short (with these params one kill always suffices: see
-   below). Linux `mm/oom_kill.c` `oom_badness()` *(check: the source is not on this machine)*; what **is checked**:
+   below). Linux `mm/oom_kill.c` `oom_badness()`, read in v6.8
+   (https://raw.githubusercontent.com/torvalds/linux/v6.8/mm/oom_kill.c: rss + swap entries + page tables,
+   `adj *= totalpages / 1000`); also **checked**:
    the prototype `long oom_badness(struct task_struct *p, unsigned long totalpages)` and `struct oom_control`'s
    `totalpages`, `chosen`, `chosen_points` in `/usr/src/linux-headers-6.8.0-136/include/linux/oom.h`;
    `OOM_SCORE_ADJ_MIN (-1000)` in `include/uapi/linux/oom.h` ("disables oom killing"); proc_pid_oom_score_adj(5):
    "The value of oom_score_adj is added to the badness score … −1000 … equivalent to disabling OOM-killing entirely
    for that task". The man page's "root processes are given 3% extra" is from older kernels and is not modelled.
 6. **Tie-break.** Equal badness → the **later-started** process is picked: the kernel walks the task list in creation
-   order and replaces its choice when `points >= chosen_points` (`oom_evaluate_task`, *check*). The model walks the
+   order and replaces its choice when `points >= chosen_points` (`oom_evaluate_task` skips a task only when `points < chosen_points`, v6.8). The model walks the
    processes in start order and replaces on ≥ (`pickVictim`).
 
 ### Edge cases

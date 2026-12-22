@@ -24,6 +24,8 @@ page's own HTML (text at 1:1, no SVG).
   after it got db's memory).
 - **Kernel log line:** `Out of memory: Killed process 2102 (db)`, the start of the real line (the kernel goes on with
   total-vm, anon-rss, … which the page leaves out). PIDs are fixed: backup 2101, db 2102, build 2103.
+- **Every bar segment is at least as wide as its label** (`min-width: max-content`, as in `lnx-page-cache`), so no name or
+  MiB is cut; the scale bends a little there, the MiB are written in each segment.
 - **Names:** `backup`, `db`, `build`: generic roles, no product (COMMON §1). The commands shown are the subject:
   `free -m` (the book's listing) and `oom_score_adj`.
 - **Panel layout:** six presets in two columns (as `amdahl` and `delay-components` do) so the presets and five
@@ -64,12 +66,12 @@ page's own HTML (text at 1:1, no SVG).
 - Numbers: an independent closed-form script (in the session's scratchpad) gave the six presets' numbers before the
   model was written; they are now in `sim.test.js`.
 
+- Linux v6.8, **read** 2026-12-22 (URLs in SPEC.md): `mm/oom_kill.c` (`oom_badness`, `oom_evaluate_task`; a tie goes to
+  the later task), `proc.rst` `MemAvailable`.
+
 ## Unchecked *(check)*
 
-- `mm/oom_kill.c` itself (`oom_badness` body: rss + swap entries + page tables, `adj *= totalpages / 1000`;
-  `oom_evaluate_task` replacing on `points >= chosen_points`; the task-list walk in creation order): not on this
-  machine, only the headers are.
-- Kernel `Documentation/filesystems/proc.rst` (`MemAvailable` estimate) and the mm reclaim documentation (rule 3).
+- The kernel's mm reclaim documentation (rule 3).
 - Croatian "ubojica OOM" for *OOM killer* (the task marks it *check*; no course book uses it yet).
 
 ## Term pairs (missing from `kit/glossary.js`; written out in both tables until added)
