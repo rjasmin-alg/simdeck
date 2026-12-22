@@ -120,7 +120,7 @@
         'status 0, a ne 143: program je izašao sam.',
       capHanging: 'Vrijeme prolazi, a funkcija za hvatanje je zaglavila: ps i dalje pokazuje {pid}. SIGTERM nije ništa ' +
         'promijenio, a ni drugi SIGTERM ne bi.',
-      capKillLeft: 'SIGTERM je stigao, ali program za njega ima vlastiti postupak i odlučio je ne završiti. Tek SIGKILL, ' +
+      capKillLeft: 'SIGTERM je stigao, ali program za njega ima vlastitu funkciju, a ona je zaglavila. Tek SIGKILL, ' +
         'koji se ne može uhvatiti, prekida ga — i za sobom ostavlja bravu. Status {n}.',
       capKillPlain: 'nohup je promijenio samo SIGHUP. SIGKILL se ne može ni uhvatiti ni zanemariti, pa prekida i {pid}. ' +
         'Nijedna ljuska ga ne čeka: roditelj mu je PID 1.',
@@ -267,7 +267,7 @@
         'not 143: the program exited by itself.',
       capHanging: 'Time passes, but the handler hangs: ps still shows {pid}. SIGTERM changed nothing, and a second SIGTERM ' +
         'would not either.',
-      capKillLeft: 'SIGTERM arrived, but the program has its own handler for it and chose not to exit. Only SIGKILL, which ' +
+      capKillLeft: 'SIGTERM arrived, but the program has its own handler for it, and that handler hangs. Only SIGKILL, which ' +
         'cannot be caught, ends it — and leaves the lock file behind. Status {n}.',
       capKillPlain: 'nohup changed only SIGHUP. SIGKILL can be neither caught nor ignored, so it ends {pid} too. No shell ' +
         'waits for it: its parent is PID 1.',
