@@ -47,7 +47,8 @@ Task `docs/tasks/w1/tcp-window.md`, catalogue `urm-window` ("window size vs thro
 - **Stage:** the path folded in two rows, one slot per millisecond of the round trip: segments go right on the top row
   (first half of the round trip), acknowledgments come back left on the bottom row (second half). Then a 16-ms timeline
   (link busy with the segment number / idle cross-hatched; a row of acknowledgment marks), and facts: what the path
-  holds, in flight / window, link busy, achieved throughput so far, and the limit with what limits.
+  holds, in flight / window, link busy, the average rate so far (above the limit in the first
+  round trip, before the sender has had to wait, so it is not called achieved throughput), and the limit with what limits.
 - **Colour is not the only carrier:** segment = solid fill with its number; idle = cross-hatch, dotted border, "–";
   acknowledgment = round shape and ✓; segment on the way = hatch, acknowledgment on the way back = round and ✓; empty
   slot = dashed with its millisecond. Checked in the grayscale screenshot.
