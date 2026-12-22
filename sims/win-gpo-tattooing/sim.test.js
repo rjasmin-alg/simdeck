@@ -127,6 +127,22 @@ test('rule 5: a "policy" written outside the Policies keys (old ADM) tattoos; in
   assert.equal(logic.userChange(applied({}), adm, 0).ok, true, 'and the user may change it');
 });
 
+test('rule 8: at a refresh an unchanged GPO\'s policy is skipped: no row read, nothing written', () => {
+  const s = at({ script: 'edit' }, 3);
+  assert.equal(s.items.policy.code, 'same');
+  assert.equal(s.items.policy.row, -1);
+  assert.deepEqual(s.items.policy.hits, logic.ROWS.map(() => null));
+  assert.equal(s.registry[POL], 1);
+  // not rewritten: a value deleted meanwhile stays deleted
+  const gone = applied({});
+  gone.registry[POL] = null;
+  assert.equal(logic.pass(gone, true).policy.after, null);
+  assert.equal(gone.registry[POL], null);
+  // a computer that never applied it writes it; an unlinked GPO is still a change
+  assert.equal(at({}, 1).items.policy.row, 0);
+  assert.equal(logic.pass(applied({}), false).policy.code, 'remove');
+});
+
 test('rule 7: unlinking alone changes nothing on the PC; the next refresh does', () => {
   const before = at({}, 1), s = at({}, 2);
   assert.equal(s.event.kind, 'unlink');
@@ -184,7 +200,7 @@ test('preset user-edit', () => {
   assert.deepEqual(run(PRESET['user-edit']), [
     '0 logon | write 1 r1 | write 1 r7',
     '30 edit | untouched 1 | userSet 0',
-    '100 refresh | same 1 r1 | overwrite 1 r7'
+    '100 refresh | same 1 | overwrite 1 r7'
   ]);
 });
 
@@ -192,7 +208,7 @@ test('preset apply-once', () => {
   assert.deepEqual(run(PRESET['apply-once']), [
     '0 logon | write 1 r1 | write 1 r7',
     '30 edit | untouched 1 | userSet 0',
-    '100 refresh | same 1 r1 | once 0 r6'
+    '100 refresh | same 1 | once 0 r6'
   ]);
 });
 

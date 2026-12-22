@@ -72,11 +72,17 @@
   /**
    * One processing pass over the items (rules 1–3, 5). Mutates s.registry and s.history; returns
    * { [item id]: { code, row, hits, before, after } }. code: write | same | overwrite | once | remove | tattoo | none.
+   * same: the policy was applied before and its GPO has not changed since (no script edits the GPO), so the extension
+   * skips it: no row is read, nothing is written (rule 8).
    */
   function pass(s, applies) {
     var out = {};
     ITEMS.forEach(function (item) {
       var path = pathOf(item), before = s.registry[path];
+      if (item.kind === 'policy' && applies && s.history[item.id]) {
+        out[item.id] = { code: 'same', row: -1, hits: ROWS.map(function () { return null; }), before: before, after: before };
+        return;
+      }
       var r = ruleFor(item, applies, s.itemFlags, s.history[item.id]);
       var act = ROWS[r.row].act, code;
       if (act === 'write') {

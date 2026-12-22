@@ -11,7 +11,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GPO: pravila i preference (tetoviranje) · simdeck</title>
-<meta name="description" content="Jedan GPO s pravilom i preferencom za ana na PC07: odspoji GPO i vrijednost u ključu Policies nestaje, a ProxyMode ostaje. Korisnik mijenja, osvježavanje vraća.">
+<meta name="description" content="Jedan GPO s pravilom i preferencom za korisnika ana na PC07: odspoji GPO i vrijednost u ključu Policies nestaje, a ProxyMode ostaje. Izmjenu vraća osvježavanje.">
 <link rel="stylesheet" href="../../kit/kit.css">
 <script src="../../kit/kit.js"></script>
 <script src="../../kit/ruletable.js"></script>
@@ -31,7 +31,7 @@
     "en": "When the GPO goes away, a policy reverts; a preference stays"
   },
   "summary": {
-    "hr": "Jedan GPO s pravilom i preferencom za ana na PC07: odspoji GPO i vrijednost u ključu Policies nestaje, a ProxyMode ostaje. Korisnik mijenja, osvježavanje vraća.",
+    "hr": "Jedan GPO s pravilom i preferencom za korisnika ana na PC07: odspoji GPO i vrijednost u ključu Policies nestaje, a ProxyMode ostaje. Izmjenu vraća osvježavanje.",
     "en": "One GPO with a policy and a preference for ana on PC07: unlink it and the Policies value goes, ProxyMode stays. The user edits it; a refresh puts it back."
   },
   "tags": [
@@ -271,7 +271,7 @@
     if (it.code === 'overwrite' || it.code === 'userSet') {
       vars = { before: data(it.before == null ? '–' : it.before), after: data(it.after == null ? '–' : it.after), user: data(USER) };
     }
-    var quiet = it.code === 'waits' || it.code === 'none' || it.code === 'untouched';
+    var quiet = it.code === 'waits' || it.code === 'none' || it.code === 'untouched' || it.code === 'same';
     var word = it.code === 'tattoo'
       ? h('span', { class: 'tt-tattoo' }, ico('drop'), t(OUT_WORDS[it.code]))
       : h('span', null, t.parts(OUT_WORDS[it.code], vars));
@@ -328,7 +328,7 @@
 
   function renderTable(c) {
     var s = c.state;
-    var isPass = !!(s.items && s.items.policy.hits);
+    var isPass = !!(s.items && s.items.pref.hits);
     var header = !s.event ? t('markStart') : isPass
       ? t.parts('markPass', { time: h('span', null, t('evTime', { t: s.event.t })), event: eventWord(s.event) })
       : t('markNone');
@@ -347,10 +347,12 @@
       markLabel: header,
       rows: L.ROWS.map(function (r, i) {
         var isPol = r.kind === 'policy';
-        var mark = null;
+        var mark = null, note = null;
         if (isPass) {
           var hit = s.items[isPol ? 'policy' : 'pref'].hits[i];
           mark = hit === true ? 'win' : hit === false ? 'no' : 'skip';
+          // rule 8: the GPO has not changed, so its policy is skipped: row 1 would hold, but nothing is written
+          if (isPol && r.applies && s.items.policy.code === 'same') { mark = 'pending'; note = [h('span', null, t('outSame'))]; }
         }
         return {
           no: h('span', { class: 'tt-rk', 'aria-label': t(isPol ? 'kindPolicy' : 'kindPref') }, ico(isPol ? 'lock' : 'pencil'), data(i + 1)),
@@ -360,7 +362,8 @@
           },
           action: h('span', null, t(ACT_WORDS[i])),
           hit: null,
-          mark: mark
+          mark: mark,
+          note: note
         };
       }),
       at: isPass ? 'all' : -1,

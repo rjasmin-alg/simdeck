@@ -48,11 +48,17 @@ rewritten at processing, cannot be modified by a non-administrator; ADM settings
 7. **Unlinking changes nothing on the PC by itself.** The client learns of it at its next processing pass (from
    `win-gpo-processing`).
 
+8. **An unchanged GPO's policy is skipped.** At a refresh the Administrative Templates extension reapplies its settings
+   only if one of its GPOs, or the list of GPOs, has changed. No script edits the GPO, so at a refresh with the GPO
+   still linked the policy is `same`: no row is read, nothing is written, the value stays. Preferences are reapplied
+   every time (rule 3). `gpupdate /force` is out of scope. *Source: Microsoft Learn, "Group Policy processing"
+   (`NOTES.md`, Sources).*
+
 ## What a pass does with an item (rule table, first match, top down)
 
 | # | item | GPO applies | condition | → |
 |---|---|---|---|---|
-| 1 | policy | yes | – | write the value (enforced) |
+| 1 | policy | yes | – | write the value (enforced); skipped when the GPO is unchanged (rule 8) |
 | 2 | policy | no | value under a Policies key | delete the value: default again |
 | 3 | policy | no | value outside the Policies keys (old ADM) | leave it: tattoo |
 | 4 | preference | no | *Remove this item…* | delete the value |
@@ -75,7 +81,7 @@ Steps: 3 (`unlink`, `edit`), 2 (`unlinkAtRefresh`, `try`). `sim.json` `steps` = 
 
 ## Outcome codes per item and step
 
-Policy: `write` (absent → 1), `same` (1 rewritten), `remove`, `tattoo` (rule 5), `none` (nothing to do), `waits`
+Policy: `write` (absent → 1), `same` (GPO unchanged: skipped, still 1; rule 8), `remove`, `tattoo` (rule 5), `none` (nothing to do), `waits`
 (no pass this step), `blocked` (ana tried: refused), `untouched` (ana changed something else).
 Preference: `write`, `overwrite` (ana's 0 → 1), `same`, `once` (not reapplied), `remove`, `tattoo`, `none`,
 `waits`, `userSet` (ana set 0).
@@ -86,14 +92,14 @@ Preference: `write`, `overwrite` (ana's 0 → 1), `same`, `once` (not reapplied)
 |---|---|---|---|---|
 | `unlink` | defaults | policy write → 1 (row 1); pref write → 1 (row 7) | t = 30 unlink: both `waits`, 1 / 1 | policy remove → absent (row 2); pref tattoo, 1 (row 5) |
 | `remove-flag` | `removeWhenNotApplied` | as above, action Replace | as above | policy remove (row 2); pref remove → absent (row 4) |
-| `user-edit` | `script: edit` | write / write | t = 30 ana sets 0: policy `untouched` 1, pref `userSet` 0 | policy same 1 (row 1); pref overwrite 0 → 1 (row 7) |
-| `apply-once` | `script: edit`, `applyOnce` | write / write (row 7, first time) | ana sets 0 | policy same (row 1); pref `once`, stays 0 (row 6) |
+| `user-edit` | `script: edit` | write / write | t = 30 ana sets 0: policy `untouched` 1, pref `userSet` 0 | policy same 1 (skipped, no row); pref overwrite 0 → 1 (row 7) |
+| `apply-once` | `script: edit`, `applyOnce` | write / write (row 7, first time) | ana sets 0 | policy same (skipped, no row); pref `once`, stays 0 (row 6) |
 | `policy-locked` | `script: try` | write / write | t = 30: policy `blocked` (stays 1, Control Panel refused); pref `userSet` 0 | – (2 steps) |
 | (no preset) | `script: unlinkAtRefresh` | write / write | t = 100 unlink + refresh: policy remove; pref tattoo 1 (rule 6) | – |
 
 ## Tests (`sim.test.js`)
 
 Tie-break first (rule 6: an unlink and a refresh in one event run the refresh without the GPO, also with the
-Remove option), then one test per rule (1–5, 7), the rule-table order (row 4 before 5, row 6 before 7), the five
+Remove option), then one test per rule (1–5, 7, 8), the rule-table order (row 4 before 5, row 6 before 7), the five
 presets' numbers above, step counts, and the template's generic block (determinism, JSON-safe state, replay,
 strings tables match).

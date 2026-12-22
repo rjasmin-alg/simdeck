@@ -34,7 +34,7 @@
       writesTo: 'upisuje u registar računala {pc}',
       noValue: 'nema vrijednosti',
       outWrite: 'upisano',
-      outSame: 'upisano ponovno',
+      outSame: 'nepromijenjeno: preskočeno',
       outOverwrite: 'prepisano: {before} → {after}',
       outOnce: 'nije ponovno primijenjeno',
       outRemove: 'obrisano',
@@ -74,7 +74,7 @@
       markStart: 'Prolaz',
       markSkip: 'ne čita se',
 
-      capStart: 'GPO {gpo} ima jedno *policy* (pravilo) i jednu *preference* (preferencu), obje stavke za {user} na {pc}. Još ništa nije ' +
+      capStart: 'GPO {gpo} ima jedno *policy* (pravilo) i jednu *preference* (preferencu), obje stavke za korisnika {user} na {pc}. Još ništa nije ' +
         'primijenjeno; → pokreće prijavu.',
       capLogon: 't = {t}, prijava: obje stavke su primijenjene. Pravilo upisuje {pv} u ključ Policies, a preferenca {fv} u običan ključ {key}.',
       capLogonReplace: 'Uz „Ukloni ovu stavku…” radnja je *Replace* (zamijeni): obriši i upiši ponovno.',
@@ -165,7 +165,7 @@
       writesTo: 'writes to the registry of {pc}',
       noValue: 'no value',
       outWrite: 'written',
-      outSame: 'written again',
+      outSame: 'unchanged: skipped',
       outOverwrite: 'overwritten: {before} → {after}',
       outOnce: 'not reapplied',
       outRemove: 'deleted',

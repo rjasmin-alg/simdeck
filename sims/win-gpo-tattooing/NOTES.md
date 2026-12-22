@@ -32,6 +32,8 @@ slots and the "what ana sees" boxes are the page's own. Rules, tie-break and exp
   blog: the original value is not retained).
 - **Remove needs history.** The model removes a preference only if this computer recorded it as applied (KB 3060859:
   a local history per machine). Reached only in a model test; on the page every run applies the item at the logon.
+- **An unchanged policy is skipped at a refresh** (rule 8, since 2026-12-22; before, the page said "written again").
+  Row 1 then carries "unchanged: skipped" without the deciding mark, rows 2 and 3 are "not read".
 - **Rule 5 (old ADM)** is row 3 of the table and a model test; no preset or param reaches it. It shows that the
   location of the value, not the word "policy", decides.
 - **Policy attempt (`try`).** ana's attempt to open Control Panel is refused while `NoControlPanel = 1`; the model
@@ -74,6 +76,9 @@ slots and the "what ana sees" boxes are the page's own. Rules, tie-break and exp
 - Microsoft Learn, previous versions, "Administrative templates overview for GPMC" (cc779058; found and read by the
   fresh reviewer): the Policies trees "are secure and cannot be modified by a non-administrator", are cleaned and the
   policies rewritten at processing; ADM settings outside them "are known as preferences" and persist (rules 4, 5).
+- Microsoft Learn, "Group Policy processing" (read 2026-12-22): "a client-side extension reapplies policy settings only
+  if it detects a change to one of its GPOs or to its list of GPOs" (rule 8)
+  <https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing>.
 - `sims/win-gpo-processing` (90 min refresh interval plus a random offset).
 
 ## Unchecked *(check)*
