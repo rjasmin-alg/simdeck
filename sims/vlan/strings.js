@@ -77,18 +77,18 @@
         'priključak istog VLAN-a. {dst} prima okvir.',
       captionExitHeld: 'Do SW2 ne stiže ništa, pa {dst} ne prima ništa. Računala VLAN-a {v} na jednom ' +
         'preklopniku odsječena su od onih na drugom, kao da veze između preklopnika uopće nema.',
-      captionDoneTrunk: 'Jedan kabel nosi oba VLAN-a: to može samo trunk, jer svaki okvir na njemu nosi oznaku ' +
-        'svog VLAN-a.',
+      captionDoneTrunk: 'Jedan kabel nosi oba VLAN-a: to može samo trunk. Ovdje svaki okvir na njemu nosi ' +
+        'oznaku svog VLAN-a; bez oznake bi išao samo nativni VLAN.',
       captionDoneAccess: 'Pristupna veza nosi točno jedan VLAN: VLAN {cut} tiho je odsječen.',
       explain: '<p>VLAN dijeli jednu preklopljenu mrežu na više logičkih mreža. Svaki <em lang="en">access ' +
         'port</em> (pristupni priključak) dodijeljen je točno jednom VLAN-u: okvir koji na njega stigne ide u taj ' +
-        'VLAN, bez iznimke, i na njemu se ništa ne označava. Krajnja računala ne znaju čitati oznaku i ne znaju ni ' +
-        'da VLAN-ovi postoje.</p>' +
+        'VLAN, bez iznimke, i na njemu se ništa ne označava. Krajnja računala na takvom priključku oznaku ne vide i ' +
+        'ne moraju znati da VLAN-ovi postoje.</p>' +
         '<p>Kad promet dvaju VLAN-ova mora proći istim fizičkim kabelom, kabel mora nekako reći kojem VLAN-u ' +
         'pripada svaki okvir. To radi <em>trunk</em> priključak: preklopnik okviru umeće 802.1Q oznaku od 4 okteta ' +
         'odmah iza izvorišne adrese, a u njoj VLAN identifikator (VID). Preklopnik na drugom kraju po oznaci zna ' +
-        'kojem VLAN-u okvir pripada i skida je prije nego ga preda pristupnom priključku. Oznaku umeće i skida ' +
-        'preklopnik, nikad računalo koje okvir šalje ili prima.</p>' +
+        'kojem VLAN-u okvir pripada i skida je prije nego ga preda pristupnom priključku. Oznaku ovdje umeće i skida ' +
+        'preklopnik, a ne računalo koje okvir šalje ili prima.</p>' +
         '<p>Postavi li se veza između preklopnika kao pristupni priključak, ona nosi samo svoj jedan VLAN. Promet ' +
         'svakog drugog VLAN-a nema kuda izaći prema drugom preklopniku i tiho nestaje, bez ikakve poruke o ' +
         'pogrešci.</p>'
@@ -162,16 +162,16 @@
         'same VLAN. {dst} gets the frame.',
       captionExitHeld: 'Nothing reaches SW2, so {dst} gets nothing. The VLAN {v} hosts on one switch are cut off ' +
         'from those on the other, as if there were no link between the switches at all.',
-      captionDoneTrunk: 'One cable carries both VLANs: only a trunk can do that, because every frame on it wears ' +
-        'its VLAN\'s tag.',
+      captionDoneTrunk: 'One cable carries both VLANs: only a trunk can do that. Here every frame on it carries ' +
+        'its VLAN\'s tag; only the native VLAN would go untagged.',
       captionDoneAccess: 'An access link carries exactly one VLAN: VLAN {cut} is silently cut off.',
       explain: '<p>A VLAN splits one switched network into several logical networks. Every access port belongs to ' +
         'exactly one VLAN: a frame that arrives on it goes into that VLAN, without exception, and nothing on it is ' +
-        'tagged. End hosts cannot read a tag and do not even know VLANs exist.</p>' +
+        'tagged. End hosts on such a port never see the tag and need not know that VLANs exist.</p>' +
         '<p>When the traffic of two VLANs has to cross the same physical cable, the cable must somehow say which ' +
         'VLAN each frame belongs to. A trunk port does that: the switch inserts a 4-byte 802.1Q tag right after the ' +
         'source address, carrying the VLAN identifier (VID). The switch at the other end reads the VLAN from the ' +
-        'tag and removes it before handing the frame to an access port. The switch adds and removes the tag, never ' +
+        'tag and removes it before handing the frame to an access port. Here the switch adds and removes the tag, not ' +
         'the host that sends or receives the frame.</p>' +
         '<p>If the link between the switches is set as an access port, it carries its one VLAN only. Every other ' +
         'VLAN\'s traffic has no way out towards the other switch and silently disappears, with no error message ' +
