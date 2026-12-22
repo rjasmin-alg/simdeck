@@ -239,7 +239,8 @@
     if (topo === 'tree') return { cols: 9, rows: rows, pos: { H1: [0, 0, 1], S1: [3, 0, 2], H2: [0, 2, 1], S2: [2, 2, 2], S3: [5, 2, 2], H3: [8, 2, 1] } };
     // the triangle on the left; R between it and the second network (S4, H4) on the right
     if (topo === 'routed') return { cols: 9, rows: rows, pos: { H1: [0, 0, 1], S1: [2, 0, 2], S2: [0, 2, 2], S3: [3, 2, 2], R: [6, 1, 1], S4: [7, 0, 2], H4: [8, 2, 1] } };
-    return { cols: 9, rows: rows, pos: { H1: [0, 0, 1], S1: [3, 0, 2], S2: [0, 2, 2], S3: [5, 2, 2], H3: [8, 2, 1] } };
+    // H3 above S3's corner, not beside it: S2–S3 needs the width for its BPDUs between the two port labels
+    return { cols: 9, rows: rows, pos: { H1: [0, 0, 1], S1: [3, 0, 2], S2: [0, 2, 2], S3: [6, 2, 2], H3: [8, 1, 1] } };
   }
 
   /** A switch is shown as the root when it believes it is and every switch linked to it agrees (one tree per network). */
@@ -321,7 +322,7 @@
     var showBpdus = s.mode === 'stp' && ['claims', 'round', 'stable', 'cut', 'aged'].indexOf(s.phase) >= 0;
     if (showBpdus) {
       s.bpdus.forEach(function (m) {
-        via(m.link, m.from, m.to, { label: vecText(scene, m.vec), c: COLOUR[m.from], drop: m.result === 'ignored' });
+        via(m.link, m.from, m.to, { label: vecText(scene, m.vec), c: COLOUR[m.from], at: m.link === 'S2-S3' ? 0.5 : 0.6, drop: m.result === 'ignored' });
       });
     }
     if (frameHops) {
