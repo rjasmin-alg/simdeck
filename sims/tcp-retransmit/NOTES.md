@@ -60,9 +60,12 @@ beside it (the layout the K1 consumer sketch of t-0101 planned for this sim).
   RFC 6582 §3.2 (partial ACK).
 - Numbers checked with a scratch script over every preset at RTT 100 and 300 ms before the page was written.
 
+Checked at <https://www.rfc-editor.org/rfc/> (`rfc9293.txt`, …): RFC 9293 §3.4, §3.8, §3.8.1; RFC 6298 §2, §3, §5;
+RFC 5681 §2, §3.2; RFC 6582 §3.2. SACK (RFC 2018 §1, on by default in current systems) is left out and the explanation
+says so.
+
 ## Unchecked *(check)*
 
-- RFC section numbers are from memory (no network in this session); the URM chapters quote RFC 9293 §3.8 and §3.8.1.
 - `no-buffer` and rule 4b are derived (task: "derived, unchecked").
 - The 375-byte segments of `book-fast` are derived so that the book's ACK numbers fit (4125 + 375 = 4500, … 6000).
 - Croatian terms marked *(check)* below.

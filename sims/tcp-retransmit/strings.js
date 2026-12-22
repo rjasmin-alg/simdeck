@@ -113,7 +113,7 @@
       capAlready: 'Segment {seg} donosi podatke koje B već ima. B ih ne uzima drugi put i ponavlja ACK {n}.',
       capSegLost: 'Segment {seg} se izgubio na putu. B ne zna da je uopće poslan, a A to još ne zna.',
       capAckLost: 'Potvrda ACK {n} se izgubila na putu. A za nju ne zna.',
-      capAckNew: 'Stiže ACK {n}: sve do okteta {n} je potvrđeno. A briše brojač duplih potvrda i ponovno pokreće rok ({rto}) za podatke koji još čekaju.',
+      capAckNew: 'Stiže ACK {n}: potvrđeni su svi okteti prije {n}. A briše brojač duplih potvrda i ponovno pokreće rok ({rto}) za podatke koji još čekaju.',
       capAckCovers: 'Pokriva i ono što je potvrđivala izgubljena ACK {m}: potvrda je kumulativna, pa se ništa ne šalje ponovno.',
       capSample: 'Uzorak kružnog vremena: {ms} ms.',
       capKarn: 'Karn: segment je poslan više puta, pa A iz ove potvrde ne uzima uzorak kružnog vremena (ne zna na koju kopiju odgovara).',
@@ -135,6 +135,8 @@
         '<p>Kad se segment izgubi, primatelj ne šalje poruku o tome što nedostaje. Svaki segment koji stigne iza rupe ' +
         'samo ponovi isti broj potvrde: to je <i>duplicate ACK</i> (dupla potvrda). Hoće li segmente iza rupe sačuvati, ' +
         'stvar je implementacije; norma to preporučuje i današnji TCP ih čuva. Primjer bez međuspremnika pokazuje zašto.</p>' +
+        '<p>Ovdje nema selektivnih potvrda (SACK): današnji TCP uz broj potvrde javlja i koje je oktete primio iza rupe, pa ' +
+        'pošiljatelj zna što nedostaje.</p>' +
         '<p>Pošiljatelj ima dva načina da sazna za gubitak. <b><i>Retransmission timeout</i> (rok za ponovni prijenos, RTO):</b> ako potvrda ne prijeđe ' +
         'najstariji nepotvrđeni oktet prije isteka roka, pošiljatelj taj segment šalje ponovno i rok udvostručuje. Ovdje rok ' +
         'kreće od 1 s; inače se računa iz izmjerenog kružnog vremena. <b><i>Fast retransmit</i> (brzi ponovni prijenos):</b> treća dupla potvrda ' +
@@ -265,6 +267,8 @@
         '<p>When a segment is lost, the receiver sends no message about what is missing. Every segment that arrives after the ' +
         'gap just repeats the same ACK number: a <i>duplicate ACK</i>. Whether the segments after the gap are kept is up to ' +
         'the implementation; the standard recommends it and today\'s TCPs do. The example without a buffer shows why.</p>' +
+        '<p>Selective acknowledgments (SACK) are left out here: today\'s TCPs also report which bytes they hold after the gap, ' +
+        'so the sender knows what is missing.</p>' +
         '<p>The sender learns of a loss in two ways. <b>Retransmission timeout (RTO):</b> if no ACK passes the oldest ' +
         'unacknowledged byte before the timer expires, the sender resends that segment and doubles the timer. Here the ' +
         'timer starts at 1 s; normally it is computed from the measured round-trip time. <b>Fast retransmit:</b> a third ' +
