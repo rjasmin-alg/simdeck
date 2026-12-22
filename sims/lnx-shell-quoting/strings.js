@@ -122,7 +122,8 @@
       nZamjenaLines: 'Kad IFS sadrži samo prelazak u novi redak, svaki redak ispisa je jedno polje, pa je svako ime cijelo.',
       explain: '<p>Prije nego što pokrene naredbu, ljuska redak provede kroz propisane korake, uvijek istim redom: ' +
         'reže ga na riječi; zatim slijedi [[expansion]]: zamjena tilde, <i lang="en">parameter expansion</i> (zamjena ' +
-        'parametra) i [[command substitution]]; rezultati tih zamjena izvan dvostrukih navodnika prolaze ' +
+        'parametra) i [[command substitution]]; postoji i aritmetičko proširenje, <code>$((…))</code>, ali ga ova ' +
+        'stranica ne prikazuje; rezultati tih zamjena izvan dvostrukih navodnika prolaze ' +
         '[[field splitting]] po znakovima iz varijable <code>IFS</code>; zatim <i lang="en">pathname expansion</i> ' +
         '(razrješavanje staza); i tek na kraju <i lang="en">quote removal</i> (uklanjanje navodnika). Ono što ostane su argumenti naredbe.</p>' +
         '<p>Ono što se zove [[quoting]] ne označava tekst nego znakovima oduzima posebno značenje. Jednostruki čuvaju svaki znak ' +
@@ -133,7 +134,7 @@
         'drugi tek u razdvajanju na polja, i to samo ako proširenje nije bilo u dvostrukim navodnicima. Prazno ' +
         'proširenje izvan navodnika ne daje nijedno polje: argument nestaje. Razrješavanje staza dolazi poslije ' +
         'razdvajanja, pa ime s razmakom koje je dao uzorak ostaje cijelo.</p>' +
-        '<p>Česte zablude: „navodnici štite vrijednost” (oni samo koraku razdvajanja oduzimaju materijal); „uvijek ' +
+        '<p>Česte zablude: „navodnici štite vrijednost” (oni samo razdvajanju na polja i razrješavanju staza oduzimaju materijal); „uvijek ' +
         'stavi navodnike” (popis treba razdvajanje — pitanje je: je li ovo jedna vrijednost ili popis?); „razmaci koje ' +
         'sam upisao i oni u varijabli su isti”.</p>'
     },
@@ -250,7 +251,8 @@
       nZamjenaWhole: 'The output has no IFS character, so the whole output is one item, with a newline inside.',
       nZamjenaLines: 'When IFS holds only the newline, each line of output is one field, so every name stays whole.',
       explain: '<p>Before it starts a command, the shell takes the line through fixed stages, always in the same order: ' +
-        'it cuts it into words; it performs [[expansion]] (tilde, parameter expansion and [[command substitution]]); ' +
+        'it cuts it into words; it performs [[expansion]] (tilde, parameter expansion and [[command substitution]]; there is also ' +
+        'arithmetic expansion, <code>$((…))</code>, which this page does not show); ' +
         'the results of those that were not inside double quotes go through [[field splitting]] at the characters in ' +
         'the variable <code>IFS</code>; then pathname expansion; and only at the end quote removal. What is left are the ' +
         'command\'s arguments.</p>' +
@@ -262,7 +264,7 @@
         'stage, the second only in field splitting, and only when the expansion was not inside double quotes. An empty ' +
         'unquoted expansion gives no field at all: the argument disappears. Pathname expansion comes after splitting, ' +
         'so a name with a space that a pattern produced stays whole.</p>' +
-        '<p>Common mistakes: “quotes protect a value” (they only take material away from splitting); “always quote ' +
+        '<p>Common mistakes: “quotes protect a value” (they only take material away from field splitting and pathname expansion); “always quote ' +
         'everything” (a list needs splitting — ask: is this one value or a list?); “the spaces I typed and the spaces ' +
         'in a variable are the same”.</p>'
     }

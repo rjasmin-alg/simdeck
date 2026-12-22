@@ -56,9 +56,8 @@ numbers: `SPEC.md`.
 - `quoted` has no effect on `jednostruki` (disabled with a reason); the task names it as a global toggle.
 - Steps read as described above (6 kit steps, 7 states).
 - Sorting is by code point, not the locale's collation; the presets' names are lowercase ASCII, where they agree.
-- **English title** kept as the catalogue's "Quoting and word splitting", although the page (and the Croatian title)
-  says "field splitting" / "razdvajanje na polja", POSIX's term. "word splitting" is an alias too. *(owner: rename
-  to "Quoting and field splitting"?)*
+- **English title** is "Quoting and field splitting", POSIX's term (§2.6.5) and the page's own; the catalogue had
+  "Quoting and word splitting". bash's name, "word splitting", stays an alias.
 
 ## Sources
 
