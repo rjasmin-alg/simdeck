@@ -121,12 +121,14 @@
 }
 [data-sim="ssh-tunnels"] .tn-end[data-fail] { border-style: dashed; border-color: var(--danger); }
 [data-sim="ssh-tunnels"] .tn-seg { position: relative; flex: 1 1 0; min-width: 1.5rem; align-self: stretch; display: flex; align-items: center; justify-content: center; min-height: 1.9rem; }
-/* the tag sits on the line, on the page background, so a row is one line high */
+/* the tag sits on the line, on the page background; a tag wider than its segment wraps */
 [data-sim="ssh-tunnels"] .tn-tag {
   position: relative; z-index: 1; max-width: calc(100% - 1.3rem); padding: 0 0.2rem; background: var(--bg); border-radius: var(--radius-sm);
-  font-size: var(--fs-sm); line-height: 1.2; text-align: center; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: var(--fs-sm); line-height: 1.2; text-align: center; color: var(--muted);
 }
 [data-sim="ssh-tunnels"] .tn-tag:empty { display: none; }
+/* the server's cell is the narrow one: two short lines leave the line and its arrow visible */
+[data-sim="ssh-tunnels"] .tn-cell[data-c="srv"] .tn-seg[data-k="loop"] .tn-tag { width: min-content; }
 [data-sim="ssh-tunnels"] .tn-line { position: absolute; left: 0.55rem; right: 0.55rem; top: 50%; height: 0; margin-top: -0.1rem; border-top: 0.2rem solid var(--ink); }
 [data-sim="ssh-tunnels"] .tn-seg[data-k="net"] .tn-line { border-top-style: dashed; }
 [data-sim="ssh-tunnels"] .tn-seg[data-k="fail"] .tn-line { border-top-style: dashed; border-top-color: var(--danger); }

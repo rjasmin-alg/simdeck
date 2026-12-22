@@ -72,18 +72,23 @@ the hosts, the encrypted pipe and each connection's segments are the page's own 
 - UL `book/chapters/18-mrezne-usluge.md`, "Adresa na kojoj se čeka je odluka, a ne svojstvo" (the bind-address table:
   `127.0.0.1` → "samo procesi na ovom stroju", `0.0.0.0` → "svatko tko dođe do bilo koje adrese stroja").
 - RFC 4254 §7.1 (`tcpip-forward`, `forwarded-tcpip`), §7.2 (`direct-tcpip`); RFC 1928 (SOCKS 5 CONNECT); `ssh(1)`
-  `-L`, `-R`, `-D`; `sshd_config(5)` `GatewayPorts`: from memory, no network in this session.
+  `-L`, `-R`, `-D`; `sshd_config(5)` `GatewayPorts`: read at https://www.rfc-editor.org/rfc/rfc4254.txt,
+  https://www.rfc-editor.org/rfc/rfc1928.txt, https://man.openbsd.org/ssh.1 and https://man.openbsd.org/sshd_config.5.
 - NLA `meta/toc.md`: no SSH forwarding topic (the task says so); the NLA link comes from the catalogue.
+
+## Checked
+
+- The client sends the address `localhost` in `tcpip-forward` when no bind address is given (OpenSSH's
+  `channel_rfwd_bind_host`, https://raw.githubusercontent.com/openssh/openssh-portable/master/channels.c).
+- `GatewayPorts yes` on the server binds remote listeners to the wildcard address; `no` (the default) to loopback
+  only (https://man.openbsd.org/sshd_config.5).
+- Local and dynamic listeners bind to loopback by default (the client's own `GatewayPorts`, default `no`;
+  https://man.openbsd.org/ssh_config.5).
+- That the server connects to the target before it sends `OPEN_CONFIRMATION` (OpenSSH's non-blocking connect; RFC 4254
+  leaves the timing to the implementation): `channel_post_connecting` in the same channels.c.
 
 ## Unchecked *(check)*
 
-- The client sends the address `localhost` in `tcpip-forward` when no bind address is given (OpenSSH's
-  `channel_rfwd_bind_host`, from memory).
-- `GatewayPorts yes` on the server binds remote listeners to the wildcard address; `no` (the default) to loopback
-  only (from memory of `sshd_config(5)`).
-- Local and dynamic listeners bind to loopback by default (the client's own `GatewayPorts`, default `no`).
-- That the server connects to the target before it sends `OPEN_CONFIRMATION` (OpenSSH's non-blocking connect; RFC 4254
-  leaves the timing to the implementation).
 - `forwarded-tcpip` carries "address that was connected" = the address string of the request (`localhost`).
 - The Croatian terms below.
 
