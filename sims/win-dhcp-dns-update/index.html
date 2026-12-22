@@ -52,7 +52,7 @@
    Layout: left the zones, the DHCP settings and the message card; right the K1 chart. */
 [data-sim="win-dhcp-dns-update"] .dd {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr); /* the wider chart keeps "+PTR" off DC1's lifeline with four lanes */
   grid-template-rows: minmax(0, 1fr);
   gap: 1.2cqh 1.2cqw;
   height: 100%;
@@ -389,11 +389,11 @@
     return out;
   }
   function laneOf(by) { return by === 'client' ? 'client' : by; }
-  /** The chart's field: the record types only (+A, −PTR, +A+DHCID, ?DHCID +A); names are in the message card, so the
-      field stays between two lifelines with four lanes. */
+  /** The chart's field: the record types only (+A, −PTR); names, the DHCID and the condition are in the message card,
+      so the field stays between two lifelines. */
   function updField(u) {
-    var bits = u.adds.map(function (a) { return '+' + a.type; }).concat(u.deletes.map(function (d) { return '−' + d.type; }));
-    return data((u.prereq && u.prereq.dhcid ? '?DHCID ' : '') + bits.join(''), '');
+    var bits = u.adds.map(function (a) { return ['+', a.type]; }).concat(u.deletes.map(function (d) { return ['−', d.type]; }));
+    return data(bits.filter(function (b) { return b[1] !== 'DHCID'; }).map(function (b) { return b.join(''); }).join(''), '');
   }
   function rows(c) {
     var s = c.state, cl = s.clients[0], out = [];
@@ -430,7 +430,7 @@
       dir: c.dir,
       lanes: lanes(c),
       rows: rows(c),
-      timeWidth: '6rem',
+      timeWidth: '4.8rem',
       empty: t('chartEmpty'),
       earlier: function (n) { return t.n('earlier', n); }
     });

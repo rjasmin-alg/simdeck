@@ -172,8 +172,8 @@
       capDo: '{n}. {c} odašilje DISCOVER; {srv} nudi {ip}.',
       capDoFailover: '{n}. {c} odašilje DISCOVER. DHCP1 ne odgovara, ne radi; DHCP2 nudi {ip} iz svojeg dijela opsega.',
       capRaS0: '{n}. Windows klijent u opciji 81 traži da DHCP poslužitelj upiše samo PTR zapis; A zapis registrira sam. {srv} pristaje (S = 0).',
-      capRaS1: '{n}. {c} šalje opciju 81 sa S = 0, ali {srv} odgovara S = 1, O = 1: postavka je „uvijek”, pa A i PTR upisuje sam, a klijent ne šalje ništa.',
-      capRaNp: '{n}. {c} šalje opciju 81, a {srv} odgovara S = 1, O = 1: uz zaštitu imena (*Name Protection*) poslužitelj upisuje A i PTR za klijenta, uz zapis DHCID.',
+      capRaS1: '{n}. {c} šalje opciju 81 sa S = 0, ali {srv} odgovara S = 1, O = 1: postavka je „uvijek”, pa A i PTR upisuje sam. Windows 8.1 i noviji po zadanom svejedno šalju i svoj A zapis.',
+      capRaNp: '{n}. {c} šalje opciju 81, a {srv} odgovara S = 1, O = 1: uz zaštitu imena (*Name Protection*) poslužitelj upisuje A i PTR za klijenta, uz zapis DHCID. Windows svejedno šalje i svoj A.',
       capRaOff: '{n}. {c} šalje opciju 81, ali ACK je bez nje: {srv} ne ažurira DNS, pa {c} sam upisuje A i PTR.',
       capRaLegacy: '{n}. {c} u zahtjevu nema opciju 81. Uključeno je „I za klijente koji ne traže”, pa {srv} za njega upisuje A i PTR.',
       capRaNone: '{n}. {c} dobiva {ip}, ali bez opcije 81 nitko ne upisuje njegovo ime: nema ga u DNS-u.',
@@ -212,7 +212,8 @@
         '<p><b>Tko upisuje ime.</b> Kad klijent dobije adresu, netko mora u zonu upisati njegov zapis A (ime → adresa) i ' +
         'zapis PTR (adresa → ime, u obrnutoj zoni). Računalo s Windowsima u zahtjevu šalje <i lang="en">option 81</i> ' +
         '(opcija 81, puno ime klijenta) sa zastavicom S = 0: „A upisujem sam, ti upiši PTR”. Na zadanoj postavci ' +
-        '(<i lang="en">only if requested</i>) DHCP poslužitelj upisuje samo PTR; uz <i lang="en">always</i> upisuje i A. ' +
+        '(<i lang="en">only if requested</i>) DHCP poslužitelj upisuje samo PTR; uz <i lang="en">always</i> upisuje i A, ' +
+        'ali Windows 8.1 i noviji po zadanom svejedno šalju i svoj. U sigurnoj zoni to ažuriranje biva odbijeno ako je zapis stvorio poslužitelj. ' +
         'Pisač ili računalo bez opcije 81 ne dobiva ništa dok se ne uključi „i za klijente koji to ne traže”.</p>' +
         '<p><b>Vlasnik zapisa.</b> U zoni koja prima samo sigurna ažuriranja zapis ima [[access control list]]; vlasnik je ' +
         'račun koji ga je stvorio. Zapis koji je upisao DHCP1 pripada računu <span translate="no">DHCP1$</span>, pa drugi ' +
@@ -226,7 +227,8 @@
         'identiteta klijenta. Ime koje već postoji mijenja samo ako je DHCID tog klijenta, pa prijenosnik koji se nazove ' +
         'kao poslužitelj ne preuzima njegovo ime.</p>' +
         '<p><b>Istek zakupa.</b> Uz „obriši A i PTR” poslužitelj kod brisanja zakupa uklanja zapise koje je upisao. Zapis ' +
-        'A koji je klijent upisao sam ostaje do čišćenja zastarjelih zapisa.</p>' +
+        'A koji je klijent upisao sam ostaje do čišćenja zastarjelih zapisa. Pravi poslužitelj istekli zakup zadano čuva ' +
+        'još 4 sata; ovdje ga briše odmah.</p>' +
         '<p><b>Izvan ove stranice:</b> sigurno ažuriranje klijenta u detalje, starenje i čišćenje zapisa, mehanika ' +
         'DHCP-a s <i lang="en">failoverom</i>, DHCPv6.</p>'
     },
@@ -384,8 +386,8 @@
       capDo: '{n}. {c} broadcasts DISCOVER; {srv} offers {ip}.',
       capDoFailover: '{n}. {c} broadcasts DISCOVER. DHCP1 does not answer, it is down; DHCP2 offers {ip} from its own part of the scope.',
       capRaS0: '{n}. The Windows client uses option 81 to ask the DHCP server to register only the PTR record; it registers the A record itself. {srv} agrees (S = 0).',
-      capRaS1: '{n}. {c} sends option 81 with S = 0, but {srv} answers S = 1, O = 1: the setting is "always", so it writes A and PTR itself and the client sends nothing.',
-      capRaNp: '{n}. {c} sends option 81 and {srv} answers S = 1, O = 1: with Name Protection the server registers A and PTR for the client, with a DHCID record.',
+      capRaS1: '{n}. {c} sends option 81 with S = 0, but {srv} answers S = 1, O = 1: the setting is "always", so it writes A and PTR itself. By default, Windows 8.1 and later still sends its own A record too.',
+      capRaNp: '{n}. {c} sends option 81 and {srv} answers S = 1, O = 1: with Name Protection the server registers A and PTR for the client, with a DHCID record. Windows still sends its own A too.',
       capRaOff: '{n}. {c} sends option 81, but the ACK has none: {srv} does not update DNS, so {c} registers A and PTR itself.',
       capRaLegacy: '{n}. {c} has no option 81 in its request. "Also clients that do not ask" is on, so {srv} registers A and PTR for it.',
       capRaNone: '{n}. {c} gets {ip}, but without option 81 nobody registers its name: it is not in DNS.',
@@ -422,7 +424,9 @@
         '<p><b>Who registers the name.</b> When a client gets an address, someone has to write its A record (name → ' +
         'address) and its PTR record (address → name, in the reverse zone). A Windows computer sends option 81 (Client ' +
         'FQDN) with the S flag 0: "I write the A myself, you write the PTR". Under the default (only if requested) the ' +
-        'DHCP server writes the PTR only; under always it writes the A too. A printer or a host without option 81 gets ' +
+        'DHCP server writes the PTR only; under always it writes the A too, ' +
+        'but by default Windows 8.1 and later still sends its own as well; a secure zone refuses that one if the server ' +
+        'created the record. A printer or a host without option 81 gets ' +
         'nothing until "also for clients that do not request updates" is on.</p>' +
         '<p><b>The record\'s owner.</b> In a Secure only zone a record has an [[access control list]]; its owner is the ' +
         'account that created it. A record DHCP1 wrote belongs to <span translate="no">DHCP1$</span>, so a second server ' +
@@ -436,7 +440,8 @@
         'changes a name that exists only if the DHCID is that client\'s, so a laptop that calls itself after a server does ' +
         'not take the server\'s name.</p>' +
         '<p><b>Lease expiry.</b> With "discard A and PTR" the server removes the records it wrote when the lease is ' +
-        'deleted. An A record the client wrote itself stays until stale records are scavenged.</p>' +
+        'deleted. An A record the client wrote itself stays until stale records are scavenged. A real server keeps ' +
+        'an expired lease for 4 more hours by default; here it is deleted at once.</p>' +
         '<p><b>Not on this page:</b> the client\'s own secure update in detail, aging and scavenging, DHCP failover ' +
         'mechanics, DHCPv6.</p>'
     }

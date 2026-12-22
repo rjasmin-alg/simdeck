@@ -58,11 +58,12 @@ A query with its answer is one step for DHCP (the answer is not the point there)
    the server does what the client asked: the PTR only, and its ACK option 81 has S = 0. The client then registers its
    A record itself (its own secure update, `win-dns-dynamic-update`, drawn here as one signed UPDATE).
    **"Always dynamically update DNS records"** (*always*): the server updates A and PTR for every client that sends
-   option 81 and answers S = 1, O = 1 (it overrides the client), so the client sends no update.
+   option 81 and answers S = 1, O = 1 (it overrides the client). Windows 8.1 and later does not honour that answer and
+   still sends its own A update (NOTES.md, "Checked"); in a Secure only zone it is refused, since DHCP1 owns the name.
 3. **No option 81.** A client that sends no option 81 gets no records, unless **"Dynamically update DNS records for
    DHCP clients that do not request updates"** is on (default off (check)): then the server updates A and PTR.
 4. **"Discard A and PTR records when lease is deleted"** (default on (check)): when the lease expires and is deleted
-   (the grace period before deletion is not shown (check)), the server deletes the records it registered for that
+   (the grace period before deletion, 4 hours by default, is not modelled; the page says so), the server deletes the records it registered for that
    lease: A (and DHCID) in one UPDATE, PTR in another. Records the client registered itself stay (until scavenged,
    `win-dns-scavenging`). Off: everything stays.
 5. **Credentials.** The server writes with its computer account (`DHCP1$`) by default, or with the user set under
@@ -82,7 +83,7 @@ A query with its answer is one step for DHCP (the answer is not the point there)
    option-81 client (as *always*) and keeps a DHCID record beside the A (RFC 4701: a digest of the client's identifier
    and FQDN; shown here as "digest of <MAC>"). The forward update follows RFC 4703 §5.3: first "add A + DHCID if the
    name is not in use"; if the answer is YXDOMAIN, again "replace A if this name's DHCID is this client's". If that
-   fails (NXRRSET: another client's DHCID, or none), the server stops for this client: no A, no PTR (check).
+   fails (NXRRSET: another client's DHCID, or none), the server stops for this client: no A, no PTR (check). The client's own A update still follows, as under *always*.
    Legacy clients get the same treatment when "do not request updates" is on (check).
 9. **Leases.** 8 days (the Windows default (check)). Only the lease of the client this run is about is shown.
 
@@ -154,13 +155,13 @@ Checked by an independent hand model (Python) before `sim.js`; `sim.test.js` "pr
 | `printer-none` | client printer | DO, RA | 2 (6 with legacy) | nothing; with legacy `prn-3 A .53`, `53 PTR`, owner `DHCP1$` |
 | `failover-refused` | printer, legacy, failover | down, DO, RA, DHCP2 A REFUSED, DHCP2 PTR ✓ | 7 | `prn-3 A` still `.53` (`DHCP1$`); `88 PTR prn-3` (`DHCP2$`); `53 PTR` stale |
 | `lease-expiry` | other, legacy, expiry | expire, delete A ✓, delete PTR ✓ | 5 (1 with discard off) | `host-12` A and PTR gone (stay with discard off) |
-| `name-protection` | clash, nameProtection | DO, RA, A YXDOMAIN, A NXRRSET | 6 | `fs1 A 10.0.10.20` + DHCID unchanged; no PTR for .66 |
+| `name-protection` | clash, nameProtection | DO, RA, A YXDOMAIN, A NXRRSET, the laptop's own unsigned A REFUSED | 8 | `fs1 A 10.0.10.20` + DHCID unchanged; no PTR for .66 |
 
 Neighbours the page invites: failover with the dedicated user or with DnsUpdateProxy: 7, A → `.88`; the clash
 without Name Protection: 6, DHCP1 writes `66 PTR fs1`, the laptop's own unsigned A REFUSED; the clash under
-*always*: 6, DHCP1 overwrites `fs1` → `.66` (it owns the name); the Windows client with updates off: 6, both records
-owned by `WIN10-07$`; with Name Protection in failover: 9 (YXDOMAIN, then REFUSED). The largest of all
-864 combinations is 9. Default 6 = `sim.json` `steps`.
+*always*: 8, DHCP1 overwrites `fs1` → `.66` (it owns the name), the laptop's own A REFUSED; the Windows client with updates off: 6, both records
+owned by `WIN10-07$`; with Name Protection in failover: 11 (YXDOMAIN, then REFUSED, the client's own A REFUSED). The largest of all
+864 combinations is 11. Default 6 = `sim.json` `steps`.
 
 The task gives printer-none "5 + 3": with one step per DHCP exchange and two per DNS update the printer has 2, and 6
 with legacy (NOTES.md, "Deviations").

@@ -50,7 +50,7 @@ test('T2: DC1 checks the zone setting, then prerequisites, then the owner', () =
   const o = logic.applyUpdate(z, { prereq: { dhcid: { name: 'pc', data: 'm' } }, adds: [{ name: 'pc', type: 'A', data: '2' }], deletes: [] }, DHCP('DHCP2'), 1);
   assert.deepEqual([o.rcode, o.reason], ['REFUSED', 'owner']);
   assert.deepEqual(path(end({ event: 'failover', nameProtection: true })),
-    ['down', 'do', 'ra', 'U', 'YXDOMAIN', 'U', 'REFUSED', 'U', 'NOERROR']);
+    ['down', 'do', 'ra', 'U', 'YXDOMAIN', 'U', 'REFUSED', 'U', 'NOERROR', 'U', 'REFUSED']);
 });
 
 test('T3: the owner sits on the name; an open name is taken over, but not by a DnsUpdateProxy member', () => {
@@ -94,7 +94,7 @@ test('T4: switches that need others: updates off ignores legacy and Name Protect
 test('T5: the server sends first, A before PTR; then the client', () => {
   const ups = (s) => s.msgs.filter((e) => e.kind === 'update').map((e) => e.by + ':' + e.op);
   assert.deepEqual(ups(end({})), ['DHCP1:PTR', 'client:A']);
-  assert.deepEqual(ups(end({ mode: 'always' })), ['DHCP1:A', 'DHCP1:PTR']);
+  assert.deepEqual(ups(end({ mode: 'always' })), ['DHCP1:A', 'DHCP1:PTR', 'client:A']);
   assert.deepEqual(ups(end({ client: 'printer', legacy: true })), ['DHCP1:A', 'DHCP1:PTR']);
   assert.deepEqual(ups(end({ mode: 'off' })), ['client:A', 'client:PTR']);
   assert.deepEqual(ups(end({ event: 'failover' })), ['DHCP2:PTR', 'client:A']);
@@ -119,7 +119,7 @@ test('rule 1: a Windows client sends option 81 with S = 0; the host and the prin
   assert.equal(at({ client: 'clash' }, 2).msgs[1].opt81.fqdn, 'fs1.corp.example');
 });
 
-test('rule 2: on request the server writes the PTR (S = 0) and the client its A; always: the server both (S = 1, O = 1)', () => {
+test('rule 2: on request the server writes the PTR (S = 0) and the client its A; always: the server both (S = 1, O = 1), and Windows still sends its A', () => {
   const s = end({});
   assert.deepEqual(s.msgs[1].reply, { s: 0, o: 0 });
   assert.deepEqual(path(s), ['do', 'ra', 'U', 'NOERROR', 'U', 'NOERROR']);
@@ -130,6 +130,9 @@ test('rule 2: on request the server writes the PTR (S = 0) and the client its A;
   assert.deepEqual(a.msgs[1].reply, { s: 1, o: 1 });
   assert.equal(fwd(a, 'win10-07').owner, 'DHCP1$');
   assert.equal(rev(a, '57').owner, 'DHCP1$');
+  // Windows 8.1 and later ignores the override: its own A comes too and meets the server's record
+  assert.deepEqual(path(a), ['do', 'ra', 'U', 'NOERROR', 'U', 'NOERROR', 'U', 'REFUSED']);
+  assert.deepEqual([a.msgs[6].by, a.msgs[6].sender.principal, a.msgs[7].reason], ['client', 'WIN10-07$', 'owner']);
   assert.equal(end({ mode: 'off' }).msgs[1].reply, null, 'updates off: no option 81 in the ACK');
 });
 
@@ -213,7 +216,8 @@ test('rule 7: DnsUpdateProxy: no owner, so DHCP2 may write; the records stay ope
 
 test('rule 8: Name Protection: A + DHCID if the name is free; YXDOMAIN, then the DHCID must be this client\'s', () => {
   const s = end({ client: 'clash', nameProtection: true });
-  assert.deepEqual(path(s), ['do', 'ra', 'U', 'YXDOMAIN', 'U', 'NXRRSET']);
+  assert.deepEqual(path(s), ['do', 'ra', 'U', 'YXDOMAIN', 'U', 'NXRRSET', 'U', 'REFUSED']);
+  assert.deepEqual([s.msgs[6].by, s.msgs[7].reason, s.msgs[7].gaveUp], ['client', 'unsigned', true], 'the laptop still tries its own A');
   assert.deepEqual(s.msgs[2].update.prereq, { nxdomain: 'fs1' });
   assert.deepEqual(s.msgs[4].update.prereq, { dhcid: { name: 'fs1', data: '00-15-5D-0A-0A-66' } });
   assert.deepEqual(s.msgs[4].update.adds.map((a) => a.type), ['A'], 'the second try replaces the A only');
@@ -227,9 +231,9 @@ test('rule 8: Name Protection: A + DHCID if the name is free; YXDOMAIN, then the
   assert.equal(fwd(s, 'fs1', 'DHCID').data, '00-15-5D-0A-0A-20');
   assert.equal(rev(s, '66'), null);
   assert.deepEqual(s.msgs[1].reply, { s: 1, o: 1 });
-  // a free name: one try, A and DHCID, then the PTR; the client sends nothing
+  // a free name: one try, A and DHCID, then the PTR; the client's own A is refused
   const w = end({ nameProtection: true });
-  assert.deepEqual(path(w), ['do', 'ra', 'U', 'NOERROR', 'U', 'NOERROR']);
+  assert.deepEqual(path(w), ['do', 'ra', 'U', 'NOERROR', 'U', 'NOERROR', 'U', 'REFUSED']);
   assert.equal(fwd(w, 'win10-07', 'DHCID').data, logic.CLIENTS.windows.mac);
   // the same client again (its own DHCID): the second try passes the prerequisite
   const z = zone([R('pc', 'A', '1', 'DHCP1$'), R('pc', 'DHCID', 'm', 'DHCP1$')]);
@@ -291,10 +295,10 @@ test('times: day 3 10:00:00, one second per step; the expiry jumps to the lease 
   assert.deepEqual(x.msgs.map((e) => e.t), [0, 1, 2, 3, 4].map((k) => exp + k));
 });
 
-test('presets: windows-default 6, printer-none 2 (6), failover-refused 7, lease-expiry 5 (1), name-protection 6; at most 9', () => {
+test('presets: windows-default 6, printer-none 2 (6), failover-refused 7, lease-expiry 5 (1), name-protection 8; at most 11', () => {
   const cases = [[{}, 6], [{ client: 'printer' }, 2], [{ client: 'printer', legacy: true }, 6],
     [{ client: 'printer', legacy: true, event: 'failover' }, 7], [{ client: 'other', legacy: true, event: 'expiry' }, 5],
-    [{ client: 'other', legacy: true, event: 'expiry', discard: false }, 1], [{ client: 'clash', nameProtection: true }, 6]];
+    [{ client: 'other', legacy: true, event: 'expiry', discard: false }, 1], [{ client: 'clash', nameProtection: true }, 8]];
   for (const [over, n] of cases) assert.equal(logic.steps(P(over)), n, JSON.stringify(over));
   let max = 0, count = 0;
   for (const client of logic.CLIENT_IDS) for (const event of logic.EVENTS) for (const mode of logic.MODES)
@@ -307,7 +311,7 @@ test('presets: windows-default 6, printer-none 2 (6), failover-refused 7, lease-
         max = Math.max(max, n); count++;
       }
   assert.equal(count, 864);
-  assert.equal(max, 9);
+  assert.equal(max, 11);
 });
 
 // ── generic checks every sim keeps ──

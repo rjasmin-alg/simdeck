@@ -46,7 +46,8 @@ Rules and expected numbers: `SPEC.md`.
 - **Failover as two servers with their own parts of the scope.** The task has DHCP2 renew PRN-3 "with a new address
   10.0.10.88". A failover partner proper would keep 10.0.10.53 (`win-dhcp-failover`), so here DHCP1 is down, PRN-3
   restarts and asks from scratch, and DHCP2 offers from its own range. The refusal is the same either way.
-- **Step counts:** windows-default 6, failover-refused 7, lease-expiry 5 and name-protection 6 as the task says;
+- **Step counts:** windows-default 6, failover-refused 7, lease-expiry 5 as the task says; name-protection 8 (task 6: the
+  laptop's own refused A update follows);
   **printer-none 2, and 6 with legacy** (task "5 + 3"). With one step per DHCP exchange the printer without records has
   nothing after the ACK; with legacy it has two UPDATEs and two answers.
 - **Preset order:** windows-default, failover-refused, printer-none, lease-expiry, name-protection. The task's order
@@ -81,20 +82,31 @@ Rules and expected numbers: `SPEC.md`.
 - `npm run gate -- win-dhcp-dns-update`: passes; screenshots at 1920×1080 light, dark, grayscale and 375×812 in both
   languages reviewed.
 
+## Checked
+
+- A Windows client sends S = 0 ("By default, both values are 0"); under "always" the server answers S = 1, O = 1 (RFC
+  4702: the server sets O when its S differs), and the client still registers: "In Windows 8.1 and later versions, the
+  DHCP client doesn't honor the DHCP server's Option 81 O and S values. If the client is configured to update A
+  records, it continues to do this", and "the DHCP client can't update records that the DHCP server creates"
+  (https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/dns-registration-behavior-when-dhcp-server-manages-dynamic-dns-updates).
+  The article is about "always"; the model applies the same to Name Protection, which gives the same S and O answer.
+- DnsUpdateProxy: objects created by members are not secured, and the first writer outside the group becomes the owner
+  (https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd145315(v=ws.10)).
+- An expired lease is kept first: "by default the DHCP server waits 4 hours to delete expired leases"
+  (https://learn.microsoft.com/en-us/archive/blogs/platformspfe/windows-server-2012-r2-dhcp-expired-leases-not-getting-scavenged). The page deletes
+  it at once and says so.
+
 ## Unchecked *(check)*
 
 - The DNS tab defaults: "only if requested" on, "Discard A and PTR records when lease is deleted" on, "for DHCP
   clients that do not request updates" off; Name Protection off and available from Windows Server 2008 R2.
-- A Windows client's option 81 with S = 0 by default; under "always" the server answers S = 1, O = 1; with updates off
-  the ACK carries no option 81 and the client registers A and PTR itself.
+- With updates off the ACK carries no option 81 and the client registers A and PTR itself.
 - Name Protection: the server registers A and PTR for every option-81 client, as under "always"; legacy clients get the
   same treatment when that setting is on; after an NXRRSET conflict it writes no PTR either.
-- DnsUpdateProxy: "objects created by members have no security", and the next writer outside the group becomes the
-  owner; a member writing an open name leaves it open.
+- DnsUpdateProxy: a member writing an open name leaves it open.
 - After a refused A update the server still sends its PTR update (failover-refused depends on it).
 - The registration credentials make the user the owner of the records (`Set-DhcpServerDnsCredential`, the
   "DNS dynamic update registration credentials" dialog).
-- An expired lease is deleted at once here; Windows keeps it for a grace period first.
 - The 8-day default lease.
 - Croatian terms below.
 

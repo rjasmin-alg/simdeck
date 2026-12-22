@@ -133,7 +133,8 @@
   function plan(settings, client) {
     if (settings.mode === 'off') return { server: [], client: client.sendsOpt81 ? ['A', 'PTR'] : [], reply: null };
     if (client.sendsOpt81) {
-      if (settings.nameProtection || settings.mode === 'always') return { server: ['A', 'PTR'], client: [], reply: { s: 1, o: 1 } };
+      // the reply overrides the client, but Windows 8.1 and later does not honour it and still sends its own A
+      if (settings.nameProtection || settings.mode === 'always') return { server: ['A', 'PTR'], client: ['A'], reply: { s: 1, o: 1 } };
       return { server: ['PTR'], client: ['A'], reply: { s: 0, o: 0 } };
     }
     return { server: settings.legacyClients ? ['A', 'PTR'] : [], client: [], reply: null };
