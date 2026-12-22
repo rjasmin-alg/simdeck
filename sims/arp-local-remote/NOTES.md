@@ -68,7 +68,7 @@ view **K2: topology with moving packets**. Rules and expected numbers: `SPEC.md`
 | next hop | sljedeći skok *(check: task file marks it "check")* |
 | ARP table | ARP tablica |
 | ARP request / ARP reply | ARP zahtjev / ARP odgovor |
-| broadcast / unicast | emitirano / jednoodredišno |
+| broadcast / unicast | broadcast / unicast (untranslated, as in `subnet-mask` and `ipv6-ndp`) |
 
 ## Shared requests
 

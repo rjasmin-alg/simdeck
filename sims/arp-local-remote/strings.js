@@ -35,8 +35,8 @@
       presetMask28: 'Maska /28: dva paketa',
 
       // legend
-      legBroadcast: 'emitirani okvir',
-      legUnicast: 'jednoodredišni okvir',
+      legBroadcast: 'broadcast okvir',
+      legUnicast: 'unicast okvir',
       legEntry: 'zapis u ARP tablici',
       legDecision: 'lokalno ✓ / udaljeno → R',
       legChanged: 'promijenjeno u ovom koraku',
@@ -95,10 +95,10 @@
       capRemote: '{nd} ≠ {ns}: odredište je udaljeno. *Next hop* (sljedeći skok) je *default gateway* (zadani pristupnik) {hop}: A ARP-om traži njegovu MAC adresu, ne MAC adresu odredišta.',
       capMiss: 'A traži sljedeći skok {hop} u svojoj tablici, *ARP table* (ARP tablica): nema ga. A mora pitati.',
       capHit: 'A traži sljedeći skok {hop} u svojoj tablici, *ARP table* (ARP tablica): tu je, {mac}. ARP zahtjev nije potreban.',
-      capReq: '*ARP request* (ARP zahtjev), emitiran (*broadcast*) na ff:ff:ff:ff:ff:ff: „Tko ima {hop}? Javi {a}.“ Primaju ga sve stanice na segmentu.',
-      capHear: 'Emitirani okvir čuju {all}, ali samo {owner} ima adresu {hop}, pa samo {owner} odgovara, izravno računalu A. {owner} usput upisuje A u svoju ARP tablicu.',
+      capReq: '*ARP request* (ARP zahtjev) ide *broadcast*om na ff:ff:ff:ff:ff:ff: „Tko ima {hop}? Javi {a}.“ Primaju ga sve stanice na segmentu.',
+      capHear: '*Broadcast* okvir čuju {all}, ali samo {owner} ima adresu {hop}, pa samo {owner} odgovara, izravno računalu A. {owner} usput upisuje A u svoju ARP tablicu.',
       capRefreshed: ' {who} već ima zapis za A i samo ga osvježava.',
-      capRep: '*ARP reply* (ARP odgovor), jednoodredišno (*unicast*) od {owner} prema A: „{hop} je na {mac}.“ A ga upisuje u svoju ARP tablicu.',
+      capRep: '*ARP reply* (ARP odgovor) ide *unicast*om od {owner} prema A: „{hop} je na {mac}.“ A ga upisuje u svoju ARP tablicu.',
       capSendLocal: 'A šalje ping: odredišna MAC {mac} ({owner}), odredišna IP {dst}. Okvir ide ravno do {owner}.',
       capSendRemote: 'A šalje ping: odredišna MAC {mac} pripada pristupniku R, a odredišna IP ostaje {dst}. Što R radi dalje, druga je priča.',
       capNext: ' Slijedi paket {k}, prema {dst}.',
@@ -109,8 +109,8 @@
         'podmrežne maske (<em lang="en">subnet mask</em>) dobiva svoju mrežu, a istom maskom na odredišnoj adresi mrežu odredišta. ' +
         'Ako su jednake, odredište je lokalno i sljedeći skok je ono samo; inače je sljedeći skok zadani pristupnik ' +
         '(<em lang="en">default gateway</em>).</p>' +
-        '<p>ARP pita samo za sljedeći skok: za udaljenu adresu ne pita nikad, jer ARP ne izlazi sa segmenta. Zahtjev je ' +
-        'emitiran, čuju ga svi, ali odgovara samo vlasnik tražene adrese, jednoodredišno. Vlasnik usput upisuje onoga koji pita, ' +
+        '<p>ARP pita samo za sljedeći skok: za udaljenu adresu ne pita nikad, jer ARP ne izlazi sa segmenta. Zahtjev ' +
+        'ide <em lang="en">broadcast</em>om i čuju ga svi, ali odgovara samo vlasnik tražene adrese, <em lang="en">unicast</em>om. Vlasnik usput upisuje onoga koji pita, ' +
         'a onaj koji pita upisuje odgovor. Ako je sljedeći skok već u ARP tablici, zahtjeva nema.</p>' +
         '<p>U okviru odredišna MAC adresa pripada sljedećem skoku, a odredišna IP adresa ostaje konačno odredište. ' +
         'Kad je pristupnik samo sljedeći skok, njegova adresa ne ulazi u IP paket kao odredište.</p>'
