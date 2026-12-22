@@ -46,7 +46,7 @@ Explorer; topic `radio`, tags `radio-networks`, `modulation`, level `core`.
 
 - **Low-data-rate optimisation:** the task says DE = 1 "for SF11 and SF12 at 125 kHz". The model uses the data
   sheets' rule behind it, "symbol longer than 16 ms", which gives the same at 125 kHz and also turns DE on for SF12 at
-  250 kHz (16.384 ms) *(check)*. No preset is affected (SF12/250, 20 B: 28 symbols either way).
+  250 kHz (16.384 ms; data sheet, below). No preset is affected (SF12/250, 20 B: 28 symbols either way).
 - **Extra param `view`** (window / packet / symbols), shown as buttons under the plot, hidden in the panel (as
   `fsk-psk-ask`'s seed) to keep the panel on one screen at 1920×1080. In the URL like any param.
 - **`n` choice labels**: "slobodni prostor / izgrađeno" ("free space / built-up").
@@ -82,14 +82,15 @@ preset numbers agree:
   explanation's last paragraph. `related` names `lora-mesh` (the imported page).
 - Lora-Wideband-Decoder (PolyForm Noncommercial): catalogue seed, idea only; not opened.
 
+Checked: SNR limits −7.5 … −20 dB (Table 13) and the DE rule ("mandated when the symbol duration exceeds 16ms"),
+SX1276 data sheet, https://cdn.sparkfun.com/assets/7/7/3/2/2/SX1276_Datasheet.pdf; 1 % duty cycle at
+868.0–868.6 MHz, ETSI EN 300 220-2 v3.2.1 annex B, https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.02.01_60/en_30022002v030201p.pdf.
+
 ## Unchecked *(check)*
 
-- SNR limits −7.5 … −20 dB (data sheet table): from the task, not checked against the data sheet.
-- DE rule "T_s > 16 ms" (and so SF12 at 250 kHz): from memory of the data sheets, not checked.
-- 1 % duty cycle for the EU 868 MHz sub-band (ETSI EN 300 220): from the task, not checked.
 - NF 6 dB *(derived)* and the path-loss exponents 2 / 3.5 *(illustrative)*: the task's choices.
 - Sync-word offsets 3/16 and 4/16 of 2^SF: illustrative, not from a source.
-- Croatian terms marked (check) in the task: cvrkut (chirp), faktor širenja, vrijeme u eteru, radni ciklus, bilanca
+- Croatian terms marked (check) in the task: cvrkut (chirp), faktor širenja, vrijeme u eteru, bilanca
   veze.
 
 ## Term pairs (missing from `kit/glossary.js`; written out in both tables)
@@ -102,7 +103,7 @@ preset numbers agree:
 | bandwidth | širina pojasa | task file |
 | time on air | vrijeme u eteru *(check)* | task file |
 | sensitivity | osjetljivost | task file |
-| duty cycle | radni ciklus *(check)* | task file |
+| duty cycle | udio odašiljanja (as in lora-mesh) | coordinator, 2026-12-22 |
 | link budget | bilanca veze *(check)* | task file |
 | preamble | preambula | simdeck |
 

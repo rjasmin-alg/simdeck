@@ -64,7 +64,7 @@
       // bars
       barToa: 'Vrijeme u eteru',
       barRange: 'Domet prema SF7 / 125 kHz',
-      barWait: 'Šutnja nakon paketa (radni ciklus 1 %)',
+      barWait: 'Šutnja nakon paketa (udio odašiljanja 1 %)',
       barRef: 'SF7 na 125 kHz',
       refNote: 'oznaka: SF7 na 125 kHz; puna traka: SF12, 50 bajtova, 4/8',
       // table
@@ -84,7 +84,7 @@
       kbps: '{v} kbit/s',
       times: '× {v}',
       // captions
-      capSf7: 'SF7: svaki simbol traje {ts} i nosi 7 bitova. Paket od {pl} traje {toa}; nakon njega uređaj mora šutjeti {wait} (radni ciklus 1 %).',
+      capSf7: 'SF7: svaki simbol traje {ts} i nosi 7 bitova. Paket od {pl} traje {toa}; nakon njega uređaj mora šutjeti {wait} (udio odašiljanja 1 %).',
       capSf: 'SF{sf}: svaki simbol traje {ts} i nosi {sf} bitova. Paket od {pl} traje {toa}, {x} puta dulje nego na SF7, a domet raste tek oko {r} puta ({env}).',
       capSfDe: 'SF{sf}: svaki simbol traje {ts} i nosi {sf} bitova (podatkovni {d}: optimizacija za nisku brzinu). Paket od {pl} traje {toa}, {x} puta dulje nego na SF7, a domet raste tek oko {r} puta ({env}).',
       envFree: 'u slobodnom prostoru',
@@ -106,7 +106,7 @@
         'Signal ispod šuma ipak se prima. Iz toga slijedi <i>sensitivity</i> (osjetljivost) = −174 + 10·log<sub>10</sub>(BW) + 6 + SNR. ' +
         'Tih 12,5 dB <i>link budget</i> (bilance veze) između SF7 i SF12 daje oko 4 puta veći domet u slobodnom prostoru i oko 2,3 puta ' +
         'u izgrađenom području (prigušenje raste s 2. odnosno 3,5. potencijom udaljenosti, ilustrativno).</p>' +
-        '<p>U podpojasu 868 MHz koji ovdje uzimamo smije se odašiljati najviše 1 % vremena (<i>duty cycle</i>, radni ciklus). Pojednostavljeno: nakon paketa uređaj šuti 99 puta ' +
+        '<p>U podpojasu 868 MHz koji ovdje uzimamo smije se odašiljati najviše 1 % vremena (udio odašiljanja, <i>duty cycle</i>). Pojednostavljeno: nakon paketa uređaj šuti 99 puta ' +
         'dulje nego što je odašiljao. SF12 zato nije „bolji“: za oko 4 puta veći domet plaća se 23 puta duljim zauzećem kanala i ' +
         'čekanjem od dvije minute.</p>' +
         '<p>LoRa nije LoRaWAN: LoRa je modulacija (ovi cvrkuti), a LoRaWAN mrežni protokol iznad nje, s pristupnicima i mrežnim poslužiteljem.</p>'

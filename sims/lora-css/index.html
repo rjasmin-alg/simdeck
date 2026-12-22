@@ -100,9 +100,9 @@
 [data-sim="lora-css"] [data-c="2"] { --sw: var(--c2); }
 [data-sim="lora-css"] [data-c="3"] { --sw: var(--c3); }
 [data-sim="lora-css"] [data-c="4"] { --sw: var(--c4); }
-/* legend swatches of the drawing's own marks */
-[data-sim="lora-css"] .sd-swatch[data-shape='lc-up'] { border: 0; border-radius: 0; background: linear-gradient(to top right, transparent calc(50% - 2px), var(--c1) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)); }
-[data-sim="lora-css"] .sd-swatch[data-shape='lc-down'] { border: 0; border-radius: 0; background: linear-gradient(to bottom right, transparent calc(50% - 2px), var(--c2) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)); }
+/* legend swatches of the drawing's own marks; the painted line runs across the gradient's direction */
+[data-sim="lora-css"] .sd-swatch[data-shape='lc-up'] { border: 0; border-radius: 0; background: linear-gradient(to bottom right, transparent calc(50% - 2px), var(--c1) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)); }
+[data-sim="lora-css"] .sd-swatch[data-shape='lc-down'] { border: 0; border-radius: 0; background: linear-gradient(to top right, transparent calc(50% - 2px), var(--c2) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)); }
 [data-sim="lora-css"] .sd-swatch[data-shape='lc-brk'] { border: 2px solid var(--ink); border-bottom: 0; border-radius: 0; height: 0.5em; background: transparent; }
 [data-sim="lora-css"] .sd-swatch[data-shape='lc-wrap'] { width: 0.3rem; border: 0; border-radius: 0; background: repeating-linear-gradient(180deg, var(--ink) 0 0.15em, transparent 0.15em 0.35em); }
 
@@ -209,7 +209,12 @@
       svg.append(s('line', { class: 'lc-grid', x1: left, x2: left + pw, y1: Y(f), y2: Y(f) }));
       svg.append(s('text', { x: left - 0.3 * r, y: Y(f) + 0.3 * r, 'text-anchor': 'end' }, num(f, 0)));
     });
-    if (st.BW < 2 * F_AXIS) svg.append(s('text', { x: left + pw - 0.3 * r, y: Y(hi) - 0.35 * r, 'text-anchor': 'end', class: 'lc-brk' }, 'BW = ' + t('kHz', { v: num(st.BW, 0) })));
+    if (st.BW < 2 * F_AXIS) {
+      // at the right edge, or left of the packet's end line when that line would cross it
+      var bw = 'BW = ' + t('kHz', { v: num(st.BW, 0) }), bwX = left + pw - 0.3 * r, xEnd = X(st.toaMs);
+      if (st.toaMs < t1 - 1e-9 && xEnd > bwX - bw.length * 0.6 * r) bwX = Math.min(bwX, xEnd - 0.4 * r);
+      svg.append(s('text', { x: bwX, y: Y(hi) - 0.35 * r, 'text-anchor': 'end', class: 'lc-brk' }, bw));
+    }
     svg.append(s('text', { x: 1.0 * r, y: top + ph / 2, 'text-anchor': 'middle', transform: 'rotate(-90 ' + (1.0 * r) + ' ' + (top + ph / 2) + ')' }, t('axisFreq')));
     // time ticks
     var step = niceStep(win, Math.max(3, Math.min(6, Math.floor(pw / (5 * r))))), unitS = t1 >= 1000;

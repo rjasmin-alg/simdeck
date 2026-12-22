@@ -23,10 +23,10 @@ the documents (NOTES.md). Numbers in this file are checked by `sim.test.js` and 
 | `PREAMBLE` | 8 programmed preamble symbols | task, data sheet |
 | `SYNC` | 4.25 symbols added by the modem: 2 sync-word symbols and 2.25 down-chirps | data sheet (the 4.25 of the formula) |
 | header, CRC | explicit header (H = 0), CRC on (CRC = 1) | task |
-| `DE_MS` | 16 ms: low-data-rate optimisation on when T_s > 16 ms | data sheet *(check)*; see rule 3 |
+| `DE_MS` | 16 ms: low-data-rate optimisation on when T_s > 16 ms | data sheet (NOTES.md, Checked); see rule 3 |
 | `NF` | 6 dB receiver noise figure | task *(derived)* |
 | `KTB` | −174 dBm/Hz | thermal noise at 290 K |
-| `DUTY` | 1 % | ETSI EN 300 220, EU 868 MHz sub-band *(check)* |
+| `DUTY` | 1 % | ETSI EN 300 220-2 annex B, 868.0–868.6 MHz (NOTES.md) |
 | `PATH_N` | free space 2, built-up 3.5 | task *(illustrative)* |
 | `REF` | SF7 at 125 kHz | the range factor's and the bars' reference |
 | `WINDOW_MS` | 100 ms | the plot's fixed window |
@@ -52,14 +52,14 @@ the documents (NOTES.md). Numbers in this file are checked by `sim.test.js` and 
    - With DE on, a data symbol carries SF − 2 bits; the card and caption then say so beside the SF bits.
    - Payload and coding rate change only the time on air (and the bit rate through CR), never T_s, the SNR limit,
      the sensitivity or the range.
-4. **Below the noise** (data sheet table *(check)*). The demodulator still works at SNR −7.5 dB at SF7, 2.5 dB lower
+4. **Below the noise** (SX1276 data sheet, Table 13). The demodulator still works at SNR −7.5 dB at SF7, 2.5 dB lower
    per SF step, −20 dB at SF12. Sensitivity = −174 + 10·log₁₀(BW in Hz) + NF + SNR limit *(derived)*:
    SF7/125 −124.53 dBm, SF12/125 −137.03 dBm; doubling BW costs 10·log₁₀2 = 3.01 dB.
 5. **Range** *(illustrative)*. Range factor relative to SF7 at 125 kHz = 10^(Δ / (10·n)), Δ the dB of sensitivity
    gained over the reference, n = 2 (free space) or 3.5 (built-up). SF12/125: × 4.217 or × 2.276; SF7/500: × 0.5.
    The caption compares with SF7 at the **same** bandwidth and environment (`vsSf7`), so its "23 times longer, about
    4 times the range" holds at every BW.
-6. **Duty cycle** (ETSI EN 300 220 *(check)*). In the 1 % sub-band taken here the device stays silent
+6. **Duty cycle** (ETSI EN 300 220-2 annex B). In the 1 % sub-band taken here the device stays silent
    (1/0.01 − 1) = 99 × the time on air after a packet (simplified: the rule is an average over an hour; other 868 MHz
    sub-bands allow 0.1 % or 10 %).
 
