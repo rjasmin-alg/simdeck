@@ -89,11 +89,19 @@ or a general first-match model shared with `rule-first-match`, could take it unc
 - RFC 1035 §4.1.1 (RCODE 5 REFUSED, 3 NXDOMAIN).
 - `sims/win-dns-zone-types` (the zone and its servers).
 
+## Checked
+
+- DENY answers REFUSED and IGNORE sends no reply: "if the action is DENY, the server returns REFUSED", "If the action is
+  IGNORE, the DNS server drops the query"
+  (https://learn.microsoft.com/en-us/powershell/module/dnsserver/add-dnsserverqueryresolutionpolicy). The same page's
+  text on `-Action` says "Respond with SERV_FAIL", so the source disagrees with itself; the model keeps REFUSED.
+- *Split-brain* is Microsoft's word for the deliberate design (the pages above) and is also used for the fault that
+  `dns-secondary-expiry` shows; the explanation says so.
+
 ## Unchecked *(check)*
 
 - Server-level policies are evaluated before zone-level ones, and a server-level match ends the evaluation (the
   overview's flowchart was not read).
-- DENY answers REFUSED (the overview says a failure response); IGNORE sends no reply.
 - A name missing from the chosen scope gives NXDOMAIN, the name with another type NODATA (model choice).
 - The client subnet is matched on the EDNS client-subnet address when the query carries one.
 - Client subnets are not replicated by AD (policies are not: checked; zone scopes are: checked); Windows refuses a

@@ -42,7 +42,7 @@ access to it); `NOTES.md` lists them.
 3. **Levels.** Server-level policies are evaluated before zone-level ones (*(check)*). Zone-level policies apply only
    to queries for names in their zone (the zone's own name included). A matching server-level policy ends the
    evaluation: zone-level policies are not read.
-4. **Actions.** ALLOW answers from the policy's zone scope; DENY answers REFUSED *(check)*; IGNORE sends nothing, so the
+4. **Actions.** ALLOW answers from the policy's zone scope; DENY answers REFUSED (checked, NOTES.md); IGNORE sends nothing, so the
    client gets no reply and times out. A server-level query resolution policy may only DENY or IGNORE (Microsoft,
    "DNS Policies Overview", checked): the model refuses a server-level ALLOW. A name missing from the chosen scope
    answers NXDOMAIN; the name with another record type answers NOERROR without records (NODATA) (unreachable from the

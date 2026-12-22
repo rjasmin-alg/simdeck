@@ -161,7 +161,9 @@
         '<p>Podmreže klijenata i pravila postavljaju se na <b>svakom poslužitelju</b>: AD replicira zonu zajedno s njezinim ' +
         'opsezima, ali ne i njih. ' +
         'Drugi DNS poslužitelji imaju isto pod imenom <i>views</i>. Razdvojeni DNS složen od dvije odvojene zone radi isto, ' +
-        'ali se dvije kopije zapisa s vremenom nehotice razilaze. Usporedi <i translate="no">rule-first-match</i>.</p>'
+        'ali se dvije kopije zapisa s vremenom nehotice razilaze. Isti se izraz ' +
+        '<i>split-brain</i> rabi i za kvar, kad dva primarna poslužitelja nehotice drže različite zone istog imena. ' +
+        'Usporedi simulator „Odlučuje prvi pogodak”.</p>'
     },
 
     en: {
@@ -308,7 +310,8 @@
         'subnets overlap, the policy with the lower number wins, not the one with the narrower subnet.</p>' +
         '<p>Client subnets and policies are set on <b>each server</b>: AD replicates the zone with its scopes, not these. Other ' +
         'DNS servers offer the same as <i>views</i>. A split-brain built from two separate zones does the same, but its two ' +
-        'copies of the records drift apart by accident. Compare <i translate="no">rule-first-match</i>.</p>'
+        'copies of the records drift apart by accident. The same term, split-brain, is also used for a fault: two primaries that ' +
+        'hold different zones of one name by accident. Compare the simulator "First match wins".</p>'
     }
   };
 
