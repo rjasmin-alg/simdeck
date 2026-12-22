@@ -37,9 +37,10 @@ view **K4: rule table with the matching row**. Rules and expected numbers: `SPEC
   the ACL is a generic table (#, protocol, source, ports, destination, action), not a vendor's syntax. `pg_hba.conf`
   and its method names appear because the file is the subject (COMMON.md §1). The vendor named in Sources is only a
   source.
-- **Contrasts** (netfilter path, PAM flags, NTFS deny wins, block-before-allow host firewalls, longest prefix) are one
+- **Contrasts** (netfilter path, PAM flags, the NTFS entry order, block-before-allow host firewalls, longest prefix) are one
   paragraph of the explanation, generic, no product names. "Some host firewalls apply block rules before allow rules,
-  regardless of order" *(check)*.
+  regardless of order": Microsoft, https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/rules ("Explicit block rules take
+  precedence over any conflicting allow rules"). NTFS: entries are read in sequence and their order matters (https://learn.microsoft.com/en-us/windows/win32/secauthz/how-dacls-control-access-to-an-object); explicit entries come before inherited ones, denies before allows (https://learn.microsoft.com/en-us/windows/win32/secauthz/order-of-aces-in-a-dacl).
 - **Stateful filtering** is linked through `related: stateful-firewall` (the simdeck copy of the book's page), not
   duplicated.
 - **K4 layout:** queue (spans the full height) | rule table (pointer column with the request's number chip, #, match

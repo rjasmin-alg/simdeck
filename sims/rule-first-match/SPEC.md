@@ -130,7 +130,7 @@ Tested, no match (–); match (▶, thick outline); not evaluated (greyed, hatch
 
 ## Out of scope
 
-Stateful tracking (`stateful-firewall`), netfilter chains and hooks, PAM control flags, NTFS deny-wins, block-wins
+Stateful tracking (`stateful-firewall`), netfilter chains and hooks, PAM control flags, the NTFS entry order, block-wins
 host firewalls, longest-prefix routing; pg_hba options (`hostssl`, groups, `samehost`, user-name maps), reload after
 editing; ACLs bound to an interface and direction (one list judges both directions here); matching on TCP flags
 (an "established" check would narrow the reply rule of `stateless-reply` and drop its unsolicited request 3).

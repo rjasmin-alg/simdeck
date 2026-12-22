@@ -140,7 +140,8 @@
         '<p><strong>Zablude:</strong> „pobjeđuje najspecifičnije pravilo” (ne: prvo); „dodam ispravno pravilo na kraj i ' +
         'riješeno” (ne dolazi na red); „ako izabrano pravilo padne, proba se sljedeće” (ne proba se).</p>' +
         '<p><strong>Drukčija pravila:</strong> put paketa kroz više lanaca vatrozida u jezgri nije jedan popis; PAM gleda ' +
-        'zastavice modula; u NTFS-u zabrana pobjeđuje bez obzira na redoslijed; neki vatrozidi na računalu primjenjuju ' +
+        'zastavice modula; NTFS čita unose redom, ali poredane: izravne zabrane, izravna ' +
+        'dopuštenja, pa naslijeđeni unosi, zato izravno dopuštenje nadjačava naslijeđenu zabranu; neki vatrozidi na računalu primjenjuju ' +
         'pravila zabrane prije dopuštenja, bez obzira na redoslijed; usmjeravanje bira najdulji prefiks.</p>'
     },
     en: {
@@ -269,7 +270,8 @@
         '<p><strong>Misconceptions:</strong> “the most specific rule wins” (no: the first one); “add the correct rule at the ' +
         'end and it is fixed” (it never gets its turn); “if the chosen rule fails, the next one is tried” (it is not).</p>' +
         '<p><strong>Different rules elsewhere:</strong> a packet\'s path through the kernel firewall\'s several chains is not ' +
-        'one list; PAM follows its modules\' control flags; in NTFS a deny wins regardless of order; some host firewalls ' +
+        'one list; PAM follows its modules\' control flags; NTFS reads its entries in order, but sorted: explicit ' +
+        'denies, explicit allows, then inherited entries, so an explicit allow beats an inherited deny; some host firewalls ' +
         'apply block rules before allow rules, regardless of order; routing picks the longest prefix.</p>'
     }
   };
