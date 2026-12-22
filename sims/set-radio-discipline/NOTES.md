@@ -42,7 +42,7 @@ explorer (no steps): two minutes of radio traffic computed second by second from
   covers who stops and why).
 - **No real case.** Catalogue §4.14 lists this page under "No case needed".
 - **Panel fit:** the first layout was 105 px too tall in Croatian; the rate options became "1 min / 30 s / 15 s" under
-  the label "… javlja se svakih", the toggles got short names (the hints carry the detail), preset names are short
+  the label "Razmak između javljanja odjela", the toggles got short names (the hints carry the detail), preset names are short
   ("+ kratko, „copy”"), and the length slider lost its hint (its disabled reason still says why it is off with
   short messages).
 - **Lanes grow with their overlaps:** doubled transmissions are stacked in rows inside their lane (greedy, in start

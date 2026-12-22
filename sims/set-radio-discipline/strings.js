@@ -14,7 +14,7 @@
       channels: 'Razgovor unutar odjela',
       channels_one: 'na glavnom kanalu',
       channels_own: 'na kanalu odjela',
-      rate: 'Svaki odjel javlja se svakih',
+      rate: 'Razmak između javljanja odjela',
       rate_60: '1 min',
       rate_30: '30 s',
       rate_15: '15 s',
