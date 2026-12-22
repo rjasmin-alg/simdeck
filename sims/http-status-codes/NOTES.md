@@ -56,7 +56,7 @@ the RFC section. Five presets are the task's five views.
 - **Question 15** (301 vs 302) is close to the poster's own content: d301/d302 paraphrase the RFC and the book's
   text. The 302 note was first a direct 301-vs-302 contrast ("unlike 301, next time the old address is asked
   again"); it is now neutral ("temporary: the Location holds for this request").
-- **`(check)` is not on the page.** 429's RFC 6585 section is marked *(check)* here and in SPEC.md only: a builder's
+- **`(check)` is not on the page.** 429's RFC 6585 section was marked *(check)* here and in SPEC.md only: a builder's
   to-do marker is not for students.
 - **Accessibility:** card buttons take their accessible name from their content (code, phrase, meaning); reason
   phrases carry `lang="en"` on the Croatian page.
@@ -88,11 +88,11 @@ the RFC section. Five presets are the task's five views.
   §15.3.1, .2, .5, .7, §15.4 (Location; the POST→GET note on 301/302), §15.4.2, .3, .5, .8, .9, §15.5.1, .2, .4, .5,
   .6, .10, §15.6.1, .3, .4, .5. Read in `~/projects/uvod-u-racunalne-mreze/references/chapter-03/rfc9110.txt` on
   2026-11-09; every section number checked there.
-- RFC 6585 §4 (429 Too Many Requests, `Retry-After`): not available offline; from memory *(check)*.
+- RFC 6585 §4 (429 Too Many Requests, `Retry-After`): https://www.rfc-editor.org/rfc/rfc6585.txt.
 
 ## Unchecked
 
-- 429's section in RFC 6585 (§4) *(check)*.
+Nothing open. 429 is RFC 6585 §4 (https://www.rfc-editor.org/rfc/rfc6585.txt).
 
 ## Term pairs (not in `kit/glossary.js`; written out at first mention in the Croatian explanation, *English* (Croatian))
 

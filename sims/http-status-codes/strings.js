@@ -17,11 +17,11 @@
       core: 'Pet iz knjige',
       coreHint: '200, 301, 302, 404 i 500',
 
-      c1: 'informativni odgovor',
+      c1: 'informativni',
       c2: 'uspjeh',
       c3: 'preusmjeravanje',
-      c4: 'greška klijenta',
-      c5: 'greška poslužitelja',
+      c4: 'pogreška klijenta',
+      c5: 'pogreška poslužitelja',
       'w_nobody-yet': 'privremeno; konačni tek slijedi',
       'w_nobody': 'ničiji problem: uspjelo je',
       'w_client-acts': 'klijent mora nešto učiniti',
@@ -63,10 +63,10 @@
       d304: 'Uvjetni GET ili HEAD dao bi 200, ali uvjet nije ispunjen: klijentova kopija još vrijedi.',
       d307: 'Kao 302, ali klijent pri ponovnom slanju ne smije promijeniti metodu.',
       d308: 'Kao 301, ali klijent pri ponovnom slanju ne smije promijeniti metodu.',
-      d400: 'Poslužitelj ne može obraditi zahtjev zbog nečega što vidi kao grešku klijenta, npr. pogrešne sintakse.',
+      d400: 'Poslužitelj ne može obraditi zahtjev zbog nečega što vidi kao pogrešku klijenta, npr. pogrešne sintakse.',
       d401: 'Zahtjevu nedostaje valjana prijava; odgovor kaže kako se prijaviti (WWW-Authenticate).',
       d403: 'Poslužitelj je razumio zahtjev, ali ga odbija ispuniti; s istim podacima za prijavu ne treba ponavljati.',
-      d404: 'Izvorni poslužitelj nije našao traženi resurs (ili ne želi reći da postoji).',
+      d404: 'Ishodišni poslužitelj nije našao traženi resurs (ili ne želi reći da postoji).',
       d405: 'Metodu poslužitelj zna, ali je taj resurs ne podržava; zaglavlje Allow kaže koje podržava.',
       d409: 'Zahtjev je u sukobu s trenutačnim stanjem resursa, npr. izmjena starije inačice.',
       d429: 'Klijent je u zadanom vremenu poslao previše zahtjeva; Retry-After kaže koliko čekati.',
@@ -112,15 +112,15 @@
       pBookHint: '200, 301, 302, 404 i 500',
       pRedirect: 'Preusmjeravanje',
       pRedirectHint: 'GET /proizvodi → 301 → GET /katalog → 200',
-      pFault: 'Čija je greška?',
+      pFault: 'Čija je pogreška?',
       pFaultHint: '404 naspram 500 i 503',
       pCache: 'Uvjetni GET',
       pCacheHint: '304: ništa se ne preuzima ponovno',
       pAuth: '401 ili 403',
-      pAuthHint: 'Prijavi se naspram: ne',
+      pAuthHint: '401: prijavi se; 403: ne',
 
       capDefault: 'Prva znamenka kaže vrstu odgovora i čiji je problem; ostale dvije ga samo preciziraju. Klikni karticu za primjer.',
-      capBook: 'Pet kodova iz knjige: 200 uspjeh, 301 i 302 preusmjeravanje, 404 greška klijenta, 500 greška poslužitelja.',
+      capBook: 'Pet kodova iz knjige: 200 uspjeh, 301 i 302 preusmjeravanje, 404 pogreška klijenta, 500 pogreška poslužitelja.',
       capRedirect: '301 kaže samo da se resurs trajno preselio; kamo, kaže zaglavlje {loc}. Preglednik šalje novi zahtjev i tek na njega dobiva 200.',
       capFault: '404: poslužitelj radi i odgovorio je, samo toga nema; problem je u zahtjevu. 500 i 503: zahtjev je bio valjan, zakazao je poslužitelj.',
       capCache: 'Uvjetni GET: klijent šalje oznaku svoje kopije, poslužitelj vraća 304 bez tijela i ništa se ne preuzima ponovno.',
@@ -132,15 +132,15 @@
       capSel: '{code} · {meaning}.',
 
       explain: '<p>Uz svaki odgovor ide [[status code]], troznamenkasti broj koji kaže kako je zahtjev prošao. ' +
-        'Prva znamenka je klasa: 1xx privremeni odgovor, 2xx uspjeh, 3xx [[redirection]], 4xx greška koju čini <i lang="en">client</i> (klijent), 5xx greška koju čini <i lang="en">server</i> (poslužitelj). ' +
+        'Prva znamenka je klasa: 1xx privremeni odgovor, 2xx uspjeh, 3xx [[redirection]], 4xx pogreška koju čini <i lang="en">client</i> (klijent), 5xx pogreška koju čini <i lang="en">server</i> (poslužitelj). ' +
         'Ostale dvije znamenke ne razvrstavaju ništa: klijent koji kod ne poznaje čita ga kao x00 iste klase, pa je nepoznat 471 za njega 400.</p>' +
-        '<p>Kod je kratak; ostalo nosi [[header]]. Kod 301 nema nove adrese, nju nosi zaglavlje <code>Location</code>, i zato je preusmjeravanje dvije izmjene: ' +
+        '<p>Kod je kratak; ostalo nosi [[header]]. Kod 301 nema nove adrese, nju nosi zaglavlje <code>Location</code>, i zato su preusmjeravanje dvije razmjene: ' +
         '[[request and response]] na staru adresu, pa nov zahtjev na novu (Primjer 3 u knjizi). 301 i 308 su trajni, 302 i 307 privremeni; ' +
         '307 i 308 zadržavaju <i lang="en">method</i> (metodu), pa POST ostaje POST.</p>' +
         '<p>304 odgovara na uvjetni zahtjev: [[resource]] se nije promijenio, odgovor nema tijela, a klijent prikazuje kopiju iz [[cache]]. ' +
         '401 traži prijavu; 403 odbija i prijavljenog.</p>' +
         '<p>Česte zablude: 404 ne znači da <i lang="en">server</i> ne radi, jer je upravo on odgovorio; ' +
-        'problem je u zahtjevu koji je poslao <i lang="en">client</i>. Preusmjeravanje nije jedna izmjena nego dvije. 401 i 403 nisu isto.</p>'
+        'problem je u zahtjevu koji je poslao <i lang="en">client</i>. Preusmjeravanje nije jedna razmjena nego dvije. 401 i 403 nisu isto.</p>'
     },
     en: {
       stage: 'Poster of HTTP status codes, five classes',
@@ -250,7 +250,7 @@
       pCache: 'Conditional GET',
       pCacheHint: '304: nothing downloaded again',
       pAuth: '401 or 403',
-      pAuthHint: 'Authenticate against: no',
+      pAuthHint: '401: authenticate; 403: no',
 
       capDefault: 'The first digit says what kind of answer it is and whose problem; the other two only refine it. Click a card for an example.',
       capBook: 'The book\'s five codes: 200 success, 301 and 302 redirection, 404 client error, 500 server error.',

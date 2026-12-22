@@ -50,7 +50,7 @@ RFC 9110 *HTTP Semantics* §15, read in `~/projects/uvod-u-racunalne-mreze/refer
 | 404 | Not Found | §15.5.5 | ★ | `GET /katalog/stari` | `404 Not Found` | — |
 | 405 | Method Not Allowed | §15.5.6 | | `DELETE /katalog` | `405 Method Not Allowed` + `Allow: GET, HEAD` | — |
 | 409 | Conflict | §15.5.10 | | `PUT /cjenik` (changes to an older version) | `409 Conflict` | — |
-| 429 | Too Many Requests | RFC 6585 §4 *(check)* | | `GET /trazi?q=papir` | `429 Too Many Requests` + `Retry-After: 60` | — |
+| 429 | Too Many Requests | RFC 6585 §4 | | `GET /trazi?q=papir` | `429 Too Many Requests` + `Retry-After: 60` | — |
 | 500 | Internal Server Error | §15.6.1 | ★ | `GET /katalog` | `500 Internal Server Error` | — |
 | 502 | Bad Gateway | §15.6.3 | | `GET /katalog` | `502 Bad Gateway` (from the gateway) | — |
 | 503 | Service Unavailable | §15.6.4 | | `GET /katalog` | `503 Service Unavailable` + `Retry-After: 120` | — |
