@@ -187,15 +187,22 @@ test('rule 6: encryption and renaming to *.locked are mirrored; the array stays 
   assert.equal(blocks(s4, 'vdb')[3].data, logic.ENC, 'the survivor holds the same encrypted bytes');
 });
 
-test('rule 7: no active member: array failed, [2/0] [__], cat gives an I/O error, writes fail', () => {
+test('rule 7: the last member dies: array failed, mdstat still [2/1] [U_] without (F), broken; cat gives an I/O error, writes fail', () => {
   const s = at('two-failures', 3);
   assert.equal(s.array, 'failed');
-  assert.equal(box(s), '[2/0] [__]');
-  assert.equal(logic.mdstatLines(s.mdstat)[1], 'md0 : active raid1 vdc[1](F) vdb[0](F)');
+  assert.equal(box(s), '[2/1] [U_]', 'md does not mark its last member faulty');
+  assert.equal(logic.mdstatLines(s.mdstat)[1], 'md0 : broken raid1 vdc[1](F) vdb[0]');
+  assert.deepEqual(logic.active(s), [], 'but no member serves reads or takes writes');
   assert.deepEqual(s.cat, { exit: 1, out: null, err: 'eio', from: null });
   const w = logic.apply(s, C('tee', { file: 'proba.txt', data: 'x\n' }));
   assert.equal(w.ev.eio, true);
   assert.deepEqual(w.ev.to, []);
+  const f = logic.apply(s, C('fail', { disk: 'vdb' }));
+  assert.equal(f.ev.refused, true, '--fail of the dead last member is refused too');
+  // a disk that dies while another member works is marked (F), like --fail
+  const one = logic.apply(healthy(), C('die', { disk: 'vdb' })).s;
+  assert.equal(logic.mdstatLines(one.mdstat)[1], 'md0 : active raid1 vdc[1] vdb[0](F)');
+  assert.equal(box(one), '[2/1] [_U]');
 });
 
 test('rule 8: only a copy taken before the event restores; the restore is mirrored', () => {

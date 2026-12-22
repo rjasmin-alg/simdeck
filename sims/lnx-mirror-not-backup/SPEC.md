@@ -61,13 +61,13 @@ Before phase (a) of any command after `--create`, a running initial resync compl
 | 4 | `--re-add` brings a failed member back: it is resynced from the active member (every block copied, the ones that differ counted), `[2/2] [UU]`, `optimal`. | ch12 |
 | 5 | `rm` is a filesystem write: the directory entry goes (block 0 written on both members); the data blocks are freed, not erased (both disks still hold the bytes, nothing points at them). mdstat identical to the step before; `cat` fails `No such file or directory`, exit 1. | ch12 Primjer 3 / "Drugi je događaj kraći" |
 | 6 | An application writing wrong bytes, or a malicious program encrypting and renaming to `*.locked`, is a filesystem write like any other: both members hold the wrong bytes; mdstat `[2/2] [UU]`. Failing either member and reading the other gives the same wrong bytes. | derived from rule 1 |
-| 7 | When no member is active the array is `failed`: mdstat `[2/0] [__]` with `(F)` on both *(check)*; `cat` fails with an I/O error *(check)*; writes fail. | md(4) |
+| 7 | When the last working member dies the array is `failed` (`broken` in mdstat). md does not mark that member faulty: it keeps its `U` and gets no `(F)`, so `[2/1] [U_]` stays; `cat` fails with an I/O error *(check)*; writes fail. Kernels before 6.12 print `active` instead of `broken`. | https://github.com/torvalds/linux/blob/v6.12/drivers/md/raid1.c (`raid1_error`), https://github.com/torvalds/linux/blob/v6.12/drivers/md/md.c (`md_seq_show`) |
 | 8 | Only a copy outside the array, taken **before** the event, restores the file; the restore is again a filesystem write mirrored to both members. A copy taken after the delete has nothing to copy. | ch12 Primjer 3 ("treba potražiti drugi mehanizam"); ch23 *točka oporavka* |
 
 ### Tie-breaks
 
 - `--fail` on the **last** active member is refused (no change, `ev.refused`): md keeps the last working member of a
-  RAID 1 *(check: recent kernels)*. A disk that **dies** is not refused (rule 7), which is why `two-failures` uses a
+  RAID 1 (https://github.com/torvalds/linux/blob/v6.12/drivers/md/raid1.c, `raid1_error`). A disk that **dies** is not refused (rule 7), which is why `two-failures` uses a
   death for the second disk.
 - `--fail` of an already failed member, `--re-add` of a member that is not failed: no change (`ev.noop`).
 - `--re-add` with no active member left: refused.
@@ -87,7 +87,7 @@ Before phase (a) of any command after `--create`, a running initial resync compl
 | `book-primjer3` | blank disks, no array | 7 | `--create` (resync 9.6 %) → `mkfs.ext4` (resync done; block 0 on both) → `mount` → `tee proba.txt` (blocks 0, 1, 2 on both; `cat` "ovo je test") → `--fail vdc` (`[2/1] [U_]`, readable from vdb) → `--re-add vdc` (`[2/2] [UU]`, 0 blocks differed) → `rm -f` (block 0 on both, blocks 1–2 freed, `[2/2] [UU]` unchanged, `cat` exit 1) |
 | `corruption` | healthy mirror with proba.txt | 4 | application overwrites proba.txt with 12 wrong bytes (blocks 0–2 on both, `[UU]` unchanged) → `--fail vdb` (`[2/1] [_U]`, vdc gives the wrong bytes) → `--re-add vdb` (`[UU]`) → `--fail vdc` (`[U_]`, vdb gives the wrong bytes) |
 | `ransomware-mirror` | healthy mirror with proba.txt, vjezba.txt | 4 | encrypt proba.txt → proba.txt.locked (blocks 0–2 on both; `cat` No such file) → encrypt vjezba.txt (0, 3, 4) → README.txt written (0, 5, 6) → `--fail vdc`: the survivor holds the same `.locked` files |
-| `two-failures` | healthy mirror with proba.txt | 3 | `--fail vdc` (`[U_]`, readable) → `tee -a` a second line (vdb only; vdc stale) → vdb dies (`[2/0] [__]`, array failed, `cat` I/O error) |
+| `two-failures` | healthy mirror with proba.txt | 3 | `--fail vdc` (`[U_]`, readable) → `tee -a` a second line (vdb only; vdc stale) → vdb dies (still `[2/1] [U_]`, `broken`, array failed, `cat` I/O error) |
 | `with-backup` | blank disks, no array, an empty second machine | 9 | `book-primjer3`'s first six → `cp` proba.txt to the second machine → `rm -f` (as rule 5) → `cp` back (blocks 0, 1, 2 on both; `cat` "ovo je test") |
 
 The task file gave `two-failures` 4 steps and `with-backup` 8; see NOTES.md "Deviations".

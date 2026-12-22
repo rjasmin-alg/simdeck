@@ -38,6 +38,7 @@
       stNone: 'još ne postoji',
       dOk: 'u redu',
       dFailed: 'u kvaru',
+      dDead: 'ne radi',
       dResync: 'usklađuje se',
       dReads: 'čita se odavde',
 
@@ -78,7 +79,7 @@
       legFile: 'blok datoteke',
       legBad: 'pogrešan sadržaj',
       legFreed: 'oslobođeno, bajtovi ostali',
-      legDead: 'disk u kvaru (F)',
+      legDead: 'disk u kvaru',
       legResync: 'još nije usklađeno',
       legBoundary: 'granica zaštite',
 
@@ -106,7 +107,7 @@
       capRmBackup: 'Kopija na drugom stroju nije dirnuta.',
       capCorrupt: 'Aplikacija je spremila {f} s pogrešnim sadržajem. Za {md} je to obično pisanje: oba diska drže isto smeće, a {mdstat} i dalje kaže {box}.',
       capEncrypt: '{f} je šifrirana i preimenovana u {g}. To je pisanje kroz datotečni sustav: zrcalo ga upisuje na oba diska, {box}.',
-      capDie: 'Disk {d} je prestao raditi. U polju više nema nijednog ispravnog člana: polje je u kvaru, {box}, a {cat} javlja grešku. {c} ne pomaže: ispao je prije zadnjeg pisanja.',
+      capDie: 'Disk {d} je prestao raditi. Nijedan ispravan disk više nije dostupan: polje je u kvaru i {cat} javlja grešku. md zadnjeg člana ne označava kao (F), pa i dalje piše {box}. {c} ne pomaže: ispao je prije zadnjeg pisanja.',
       capBackup: '{cmd} sprema kopiju na drugi stroj. To je samo čitanje s polja. Ta kopija je [[recovery point]]: stanje kojem se možemo vratiti.',
       capRestore: 'Datoteka je vraćena s drugog stroja. I vraćanje je pisanje kroz datotečni sustav, pa ga zrcalo opet upisuje na oba diska. Datoteku je vratila [[backup]] izvan polja, ne zrcalo.',
       capCatOk: '{cat} ispisuje {out}.',
@@ -122,6 +123,9 @@
         'pisanja kroz datotečni sustav, iznad granice zaštite, i polje ih vjerno upisuje na oba diska. ' +
         '<code translate="no">/proc/mdstat</code> pritom kaže <code translate="no">[2/2] [UU]</code>: zdravo polje ne ' +
         'znači da su podaci ispravni.</p>' +
+        '<p>Ni zadnjem članu koji prestane raditi md ne upisuje (F), pa uz <code translate="no">[2/1] [U_]</code> čitanje ' +
+        'može javljati grešku. Polje u kvaru jezgra 6.12 i novije u <code translate="no">/proc/mdstat</code> piše kao ' +
+        '<code translate="no">broken</code>, a starije i dalje kao <code translate="no">active</code>.</p>' +
         '<p>Od takvih događaja štiti samo [[backup]] izvan polja, uzeta prije događaja: ona je ' +
         '[[recovery point]] kojoj se možemo vratiti. Razine RAID-a i paritet pokazuje simulator RAID i priručna ' +
         'memorija diska, a vrste kopija simulator Prirasna i diferencijalna kopija.</p>'
@@ -154,6 +158,7 @@
       stNone: 'does not exist yet',
       dOk: 'ok',
       dFailed: 'failed',
+      dDead: 'not working',
       dResync: 'resyncing',
       dReads: 'reads come from here',
 
@@ -191,7 +196,7 @@
       legFile: 'file block',
       legBad: 'wrong content',
       legFreed: 'freed, bytes still there',
-      legDead: 'failed disk (F)',
+      legDead: 'failed disk',
       legResync: 'not yet in sync',
       legBoundary: 'boundary of protection',
 
@@ -218,7 +223,7 @@
       capRmBackup: 'The copy on the second machine is untouched.',
       capCorrupt: 'An application saved {f} with wrong content. To {md} that is an ordinary write: both disks hold the same garbage, and {mdstat} still says {box}.',
       capEncrypt: '{f} was encrypted and renamed {g}. That is a write through the filesystem: the mirror writes it to both disks, {box}.',
-      capDie: 'Disk {d} has stopped working. No working member is left: the array has failed, {box}, and {cat} reports an error. {c} is no help: it dropped out before the last write.',
+      capDie: 'Disk {d} has stopped working. No working disk is left: the array has failed and {cat} reports an error. md does not mark its last member (F), so the box still says {box}. {c} is no help: it dropped out before the last write.',
       capBackup: '{cmd} saves a copy on a second machine. For the array that is only a read. That copy is a [[recovery point]]: a state we can go back to.',
       capRestore: 'The file is back from the second machine. A restore is a write through the filesystem too, so the mirror again writes it to both disks. A [[backup]] off the array brought the file back, not the mirror.',
       capCatOk: '{cat} prints {out}.',

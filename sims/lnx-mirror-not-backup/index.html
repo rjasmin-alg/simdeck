@@ -271,7 +271,7 @@
       aside: h('span', { class: mdCls + (prev && prev.array !== s.array ? ' mb-asnow' : '') }, (s.array === 'failed' ? '✕ ' : '') + t(mdState)) }];
 
     s.disks.forEach(function (d) {
-      var failed = d.status === 'failed';
+      var dead = d.status === 'dead', failed = dead || d.status === 'failed';
       var synced = s.mdstat.resync ? Math.max(1, Math.round(s.mdstat.resync.done / L.MD_BLOCKS * L.NBLK)) : L.NBLK;   // 9.6 % of 8 blocks: block 0
       var cells = ks.map(function (k) {
         var cell;
@@ -284,7 +284,7 @@
         return cell;
       });
       var aside;
-      if (failed) aside = h('span', { class: 'mb-role-bad' }, '(F) ' + t('dFailed'));
+      if (failed) aside = h('span', { class: 'mb-role-bad' }, (dead ? '✕ ' : '(F) ') + t(dead ? 'dDead' : 'dFailed'));
       else if (d.status === 'resync') aside = h('span', { class: 'mb-role' }, t('dResync') + ' ' + pct(s.mdstat.resync.pct));
       else aside = h('span', { class: 'mb-role' }, t('dOk') + (s.array === 'degraded' && s.cat.from === d.name ? ' · ' + t('dReads') : ''));
       if (prev && L.disk(prev, d.name).status !== d.status) aside = h('span', { class: 'mb-asnow' }, aside);

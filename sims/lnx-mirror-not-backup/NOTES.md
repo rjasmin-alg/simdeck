@@ -56,13 +56,18 @@ drawn on kit view **K3: block grid** (`kit/blockgrid.js`). Rules and expected nu
   is the README the S3 scenario mentions. The last step fails vdc to show the survivor is encrypted too.
 - **Legend:** see "Cell kinds" above.
 
+## Checked against the kernel source (2026-12-22)
+
+- The last member dies: `raid1_error` returns before setting Faulty unless `fail_last_dev` is set, so mdstat keeps
+  `vdb[0]` without `(F)` and `[2/1] [U_]` (https://github.com/torvalds/linux/blob/v6.12/drivers/md/raid1.c; v5.15 does
+  the same). The task's state model said `[2/0] [__]`; that was wrong. A disk that dies while the other works gets `(F)`.
+- `md_seq_show` prints `broken` for such an array from v6.12 (https://github.com/torvalds/linux/blob/v6.12/drivers/md/md.c);
+  v6.11 and older print `active`. `lnx-raid-rebuild` prints failed arrays the same way.
+- `--fail` of the last working member is refused for the same reason. No preset uses it.
+
 ## Unchecked *(check)*
 
-- Both members failed: `/proc/mdstat` drawn as `md0 : active raid1 vdc[1](F) vdb[0](F)` / `[2/0] [__]`, and `cat`
-  failing with `Input/output error`. Recent kernels (md/raid1 since about 5.19) keep the last device and mark the array
-  broken instead of faulty, so the real line may still read `[2/1] [U_]`. The task's own state model says `__`.
-- `--fail` of the last working member is refused in the model (no change). That is the current kernel behaviour as
-  far as I know. No preset uses it.
+- `cat` on the failed array giving exactly `Input/output error`.
 - `mdadm --re-add` output text `mdadm: re-add /dev/vdc to md0 succeed` is the book's. For `vdb` (corruption preset)
   the same wording with `vdb` is assumed.
 - A real `mount` of ext4 writes the superblock (mount count, time); the model writes nothing on `mount`.

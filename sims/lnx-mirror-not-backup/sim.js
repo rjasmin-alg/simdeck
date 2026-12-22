@@ -67,8 +67,9 @@
     for (var i = 0; i < s.disks.length; i++) if (s.disks[i].name === name) return s.disks[i];
     return null;
   }
-  /** Rule 1/3: the members that take writes and serve reads: every member not failed (a resyncing one included). */
-  function active(s) { return s.disks.filter(function (d) { return d.status !== 'failed'; }); }
+  /** Rule 1/3: the members that take writes and serve reads: every member not failed (a resyncing one included)
+      and not dead (rule 7: the last member has stopped working, but md does not mark it failed). */
+  function active(s) { return s.disks.filter(function (d) { return d.status !== 'failed' && d.status !== 'dead'; }); }
   function file(s, name) {
     if (!s.fs) return null;
     for (var i = 0; i < s.fs.files.length; i++) if (s.fs.files[i].name === name) return s.fs.files[i];
@@ -86,14 +87,15 @@
   }
 
   /** /proc/mdstat as fields: members newest first (vdc[1] vdb[0], as ch12 prints them), (F) on failed ones,
-      [n/of] active of raid devices, the map in role order (U in sync or resyncing, _ failed), the resync line. */
+      [n/of] active of raid devices, the map in role order (U in sync or resyncing, _ failed), the resync line.
+      A dead last member keeps its U and gets no (F); the array is then `broken` (rule 7). */
   function mdstat(s) {
     if (!s.created) return { created: false };
     var map = s.disks.map(function (d) { return d.status === 'failed' ? '_' : 'U'; }).join('');
     return {
-      created: true,
+      created: true, broken: arrayState(s) === 'failed',
       members: s.disks.slice().reverse().map(function (d) { return { name: d.name, role: DISKS.indexOf(d.name), F: d.status === 'failed' }; }),
-      n: active(s).length, of: s.disks.length, map: map,
+      n: map.split('U').length - 1, of: s.disks.length, map: map,
       resync: s.resync ? { done: s.resync.done, total: MD_BLOCKS, pct: pct1(s.resync.done), speed: RESYNC_SPEED } : null
     };
   }
@@ -101,7 +103,7 @@
   function mdstatLines(m) {
     if (!m.created) return ['Personalities : ', 'unused devices: <none>'];
     var out = ['Personalities : [raid1] ',
-      'md0 : active raid1 ' + m.members.map(function (x) { return x.name + '[' + x.role + ']' + (x.F ? '(F)' : ''); }).join(' '),
+      'md0 : ' + (m.broken ? 'broken' : 'active') + ' raid1 ' + m.members.map(function (x) { return x.name + '[' + x.role + ']' + (x.F ? '(F)' : ''); }).join(' '),
       '      ' + MD_BLOCKS + ' blocks super 1.2 [' + m.of + '/' + m.n + '] [' + m.map + ']'];
     if (m.resync) {
       // md's status_resync: per mille, x = per_milli / 50 '=' then '>' then 20 − x '.'; finish in whole seconds,
@@ -219,12 +221,12 @@
         break;
       case 'fail':                                                  // rule 3
         if (d.status === 'failed') { ev.noop = true; break; }
-        if (active(s).length === 1) { ev.refused = true; break; }  // md keeps the last working member (check)
+        if (active(s).length <= 1) { ev.refused = true; break; }  // md keeps the last member (raid1_error)
         d.status = 'failed';
         break;
       case 'die':                                                   // rule 7: a real disk death, not refused
-        if (d.status === 'failed') { ev.noop = true; break; }
-        d.status = 'failed';
+        if (d.status === 'failed' || d.status === 'dead') { ev.noop = true; break; }
+        d.status = active(s).length === 1 ? 'dead' : 'failed';      // md does not mark its last member (F)
         break;
       case 'readd':                                                 // rule 4
         if (d.status !== 'failed') { ev.noop = true; break; }
