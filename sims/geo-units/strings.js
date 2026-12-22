@@ -195,8 +195,8 @@
     en: {
       stage: 'Measuring: a ruler that zooms, a balance with weights and a table of units',
 
-      audLabel: 'For whom',
-      audGroup: 'Show for',
+      audLabel: 'For',
+      audGroup: 'View for',
       audTeacher: 'Teacher',
       audAdult: 'Adult',
       audChild: 'Child',
