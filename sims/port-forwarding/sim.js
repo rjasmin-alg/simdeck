@@ -383,7 +383,7 @@
       table: hop ? hop.table : w.start.table,
       forwards: hop ? hop.forwards : w.start.forwards,
       nextPort: null,
-      next: w.hops[n] ? { from: w.hops[n].from, to: w.hops[n].to } : null,
+      next: w.hops[n] ? { from: w.hops[n].from, to: w.hops[n].to, cmd: !!w.hops[n].cmd } : null,
       total: w.hops.length
     };
   }

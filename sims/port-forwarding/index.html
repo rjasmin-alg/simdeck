@@ -61,6 +61,7 @@
 [data-sim="port-forwarding"] .sd-topo-card .sd-topo-addr { grid-column: 1 / -1; white-space: nowrap; }
 [data-sim="port-forwarding"] .sd-topo-card .sd-topo-sub { grid-column: 1 / -1; }
 [data-sim="port-forwarding"] .sd-topo-card[data-id='K'] .sd-topo-mark,
+[data-sim="port-forwarding"] .sd-topo-card[data-id='C'] .sd-topo-mark,
 [data-sim="port-forwarding"] .sd-topo-card[data-id='W'] .sd-topo-mark { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); min-width: 2.6rem; height: 2.6rem; }
 [data-sim="port-forwarding"] .sd-swatch[data-shape='diamond'] { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--ink); }
 [data-sim="port-forwarding"] .pf-r { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: baseline; gap: 0 0.5rem; grid-column: 1 / -1; }
@@ -245,7 +246,7 @@
     }
     kids.push(h('div', { class: 'pf-side' },
       hop && hop.drop ? h('span', { class: 'pf-drop' }, t('hdrDropped')) : null,
-      h('p', { class: 'pf-next' }, s.next ? t.parts('nextHop', { from: bold(s.next.from), to: bold(s.next.to) }) : t('lastHop'))));
+      h('p', { class: 'pf-next' }, s.next && s.next.cmd ? t('nextCmd') : s.next ? t.parts('nextHop', { from: bold(s.next.from), to: bold(s.next.to) }) : t('lastHop'))));
     return h('section', { class: 'pf-box pf-pkt' }, kids);
   }
 

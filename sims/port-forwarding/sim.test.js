@@ -362,6 +362,13 @@ test('C4: a rule bound to 127.0.0.1 does not match a packet to 192.0.2.10 (addre
   assert.equal(logic.classify(CN, [], bound, pkt('tcp', CLI, ep(HOST, 8080)), 'out', false).rule, 'forward');
 });
 
+test('the next step of a container scene says when it is a command, not a packet', () => {
+  const next = (cscene, n) => at({ container: true, cscene }, n).next;
+  assert.deepEqual(next('taken', 0), { from: 'H', to: 'H', cmd: true });
+  assert.deepEqual(next('taken', 1), { from: 'H', to: 'H', cmd: true });
+  assert.deepEqual(next('taken', 2), { from: 'C', to: 'H', cmd: false });
+});
+
 test('C5: a second publish on host port 8080 is refused and the table stays; 8081 works', () => {
   const h = chops('taken');
   assert.deepEqual(flow(h), ['run web2 refused', 'run web2', 'C>H', 'H>web2']);

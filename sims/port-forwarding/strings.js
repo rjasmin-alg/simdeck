@@ -60,6 +60,7 @@
       fDst: 'Odredište',
       was: 'bilo',
       nextHop: 'Sljedeći korak: {from} → {to}',
+      nextCmd: 'Sljedeći korak: naredba na domaćinu',
       lastHop: 'Kraj primjera.',
 
       tableTr: 'Tablica prijevoda',
@@ -170,7 +171,8 @@
         '<p>R odlučuje uvijek istim redom: (1) zapis postojećeg spoja; (2) za paket na vanjsku adresu, prosljeđivanje; ' +
         '(3) inače odbacuje. Odlazni paket novog spoja dobiva novi zapis s prvim slobodnim vanjskim <i>portom</i> od 61000, ' +
         'a taj izbor preskače <i>portove</i> koji imaju prosljeđivanje. Prosljeđivanje mijenja samo odredište; R zapamti ' +
-        'spoj, pa odgovoru poslužitelja vraća izvor na vanjsku adresu koju je klijent pozvao.</p>' +
+        'spoj, pa odgovoru poslužitelja vraća izvor na vanjsku adresu koju je klijent pozvao. Ovaj R uz <i>port</i> ' +
+        'provjerava i drugu stranu spoja; neki NAT-ovi na otvoreni vanjski <i>port</i> propuštaju bilo koga.</p>' +
         '<p>Dva prosljeđivanja s istim protokolom na istom vanjskom <i>portu</i> R ne prihvaća: jedan vanjski <i>port</i> ' +
         'vodi do jednog unutarnjeg odredišta. Isti poslužitelj smije imati više prosljeđivanja.</p>' +
         '<p>Česte zablude. <b>NAT nije vatrozid</b>: paket izvana ne prolazi jer nema zapisa, a ne zato što ga nešto ' +
@@ -244,6 +246,7 @@
       fDst: 'Destination',
       was: 'was',
       nextHop: 'Next step: {from} → {to}',
+      nextCmd: 'Next step: a command on the host',
       lastHop: 'End of the example.',
 
       tableTr: 'Translation table',
@@ -355,7 +358,8 @@
         'address, a forward; (3) otherwise it drops the packet. An outbound packet of a new connection gets a new row with ' +
         'the first free outside port from 61000, and that choice skips the ports that have a forward. A forward rewrites ' +
         'the destination only; R remembers the connection, so the server\'s answer gets its source set back to the ' +
-        'outside address the client called.</p>' +
+        'outside address the client called. Besides the port, this R also checks the remote end of the connection; some NATs ' +
+        'let anyone in on an open outside port.</p>' +
         '<p>R refuses two forwards with the same protocol on one outside port: one outside port leads to one inside ' +
         'destination. The same server may have several forwards.</p>' +
         '<p>Common mistakes. <b>NAT is not a firewall</b>: a packet from outside does not get in because there is no ' +

@@ -41,7 +41,7 @@ Scenes (each packet is walked hop by hop; "answered" means the receiver replies 
 
 ## State
 
-`{ phase, scene, hop, table, forwards, nextPort, next, total }`, plain JSON. `hop` is the hop of this step (null at
+`{ phase, scene, hop, table, forwards, nextPort, next, total }`, plain JSON (in a container scene `next.cmd` says the next step is a command). `hop` is the hop of this step (null at
 step 0): `{ from, to, came, opener, pkt, was, decision, drop, deliver, flow, answer, called, unexpected, table }`;
 `pkt` is the packet on this wire, `was` the packet as it reached R (on a hop out of R), `decision` R's lookup (on a
 hop out of R, or on the hop that R drops): `{ rule, row, fwd, out, table, compare, fwdCompare, port }`. `table` rows

@@ -30,7 +30,8 @@ Task `docs/tasks/w3/port-forwarding.md` (catalogue `net-port-forwarding`, §4.1,
   (R → host, with the table pointer). A drop at R is shown on the arriving step, as the task's step counts need.
 - **Rule 2 matches the remote end too** (the book's "par (*port*, vanjsko odredište)"). `nat` matches the outside port
   alone (its fragment's behaviour), so `book` with port 61000 is dropped here and delivered to A there. The caption
-  says why (row 1 holds 61000 for 198.51.100.10:443).
+  says why (row 1 holds 61000 for 198.51.100.10:443), and both pages say that NATs differ here (RFC 4787 REQ-8,
+  RFC 5382 REQ-3).
 - **Rule 7 port skipping** ignores the protocol (a forwarded port is skipped for TCP and UDP alike), as the task says.
   It is a simplification: a real NAT reserves no ports for its forwards (the fresh reviewer's note; SPEC says so).
   `freePort`, like `nat`'s, does not keep separate TCP and UDP port spaces either.
@@ -83,7 +84,7 @@ Task `docs/tasks/w3/port-forwarding.md` (catalogue `net-port-forwarding`, §4.1,
   `port-forwarding`, `cgnat` and `lnx-container-ports` share one copy. `nat`'s inbound lookup ignores the remote end;
   an optional parameter would keep its behaviour.
 - **Glossary:** the pairs above, `"src": "simdeck"`.
-- **Kit (K2), optional:** a `diamond` node kind (the page draws K and W's diamond with page CSS on `data-id`), and a
+- **Kit (K2), optional:** a `diamond` node kind (the page draws K's, W's and C's diamond with page CSS on `data-id`), and a
   way to place a non-node box in a free grid cell (the page appends its own element to the topology grid and resets
   its placement for phones).
 
