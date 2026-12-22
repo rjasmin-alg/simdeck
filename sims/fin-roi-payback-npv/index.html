@@ -260,7 +260,7 @@
 [data-sim="fin-roi-payback-npv"] .sd-ctl[hidden] { display: none; }
 
 /* legend swatches of the page's own marks */
-[data-sim="fin-roi-payback-npv"] .sd-swatch[data-shape="rp-pb"] { border: 0; border-left: 0.2rem dashed var(--ink); border-radius: 0; background: transparent; width: 0.5rem; }
+[data-sim="fin-roi-payback-npv"] .sd-swatch[data-shape="rp-pb"] { border: 0; border-left: 0.2rem solid var(--c1); border-right: 0.2rem dashed var(--c2); border-radius: 0; background: transparent; width: 0.9rem; } /* A solid, B dashed, as drawn */
 [data-sim="fin-roi-payback-npv"] .sd-swatch[data-shape="rp-rate"] { border: 0; border-left: 0.25rem solid var(--accent); border-radius: 0; background: transparent; width: 0.5rem; }
 
 /* Phone and portrait: the stage grows with its content; the charts stack; the flows scroll sideways in their box. */
@@ -282,6 +282,7 @@
   }
   [data-sim="fin-roi-payback-npv"] .rp-prof { grid-template-columns: 5.2rem minmax(0, 1fr); grid-template-rows: 17rem 1.6rem; }
   [data-sim="fin-roi-payback-npv"] .rp-mlabel[data-k="swap"][data-edge="start"] { --lift: 1rem; } /* clear of an IRR label close by */
+  [data-sim="fin-roi-payback-npv"] .rp-mlabel[data-k="irr"][data-far="true"] { --lift: 0.8rem; } /* moved in from the edge: clear of its own curve */
 }
 </style>
 </head>
@@ -571,7 +572,7 @@
     // two projects' IRRs the lower one is labelled below-left, the higher one above-right.
     // Near an edge a label moves in, so it stays inside the plot (5.6rem is about its width).
     var beside = function (pct, v, below, text, k) {
-      return h('span', { class: 'rp-mlabel', translate: 'no', dataset: { edge: below ? 'end' : 'start', k: k }, style: {
+      return h('span', { class: 'rp-mlabel', translate: 'no', dataset: { edge: below ? 'end' : 'start', k: k, far: String(pct > 0.85 * max) }, style: {
         left: below ? 'max(' + x(pct) + ', 5.6rem)' : 'min(' + x(pct) + ', calc(100% - 5.6rem))',
         top: below ? 'calc(' + y(v) + ' + 0.75rem)' : 'max(0rem, calc(' + y(v) + ' - 2.1rem - var(--lift, 0rem)))'
       } }, text);
