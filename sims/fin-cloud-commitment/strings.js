@@ -50,7 +50,7 @@
       pCoverPeak: 'Obveza do vrha',
       pCoverPeakHint: 'Ugovoreno trinaest, koliko treba u prosincu: većinu godine plaćaš poslužitelje koji ne rade.',
       pThreeYears: 'Tri godine',
-      pThreeYearsHint: 'Ista potrošnja uz obvezu na tri godine: veći popust, točka pokrića pada na 50 %.',
+      pThreeYearsHint: 'Ista potrošnja uz obvezu na tri godine: veći popust, točka pokrića pada na 50 %.',
       pUsageFalls: 'Potrošnja padne',
       pUsageFallsHint: 'Od 2. godine ostaje četvrtina potrošnje, a obveza na tri godine i dalje se plaća.',
       legUsed: 'obveza iskorištena',
@@ -79,8 +79,8 @@
         'poslužitelja plaćati cijelo razdoblje, na godinu ili tri. Zauzvrat je cijena niža nego kod <i>plaćanja po ' +
         'potrošnji</i> (engl. <i lang="en">on demand</i>). Ugovoreni poslužitelj plaća se <b>radio ili ne</b>: ' +
         'mjesec u kojem ga ne trebaš i dalje košta.</p>' +
-        '<p><b>Točka pokrića</b> je ugovorena cijena podijeljena cijenom po potrošnji. Uz 30 % popusta to je 70 %: ' +
-        'ugovoreni poslužitelj isplati se ako radi više od 70 % vremena (više od 8,4 od 12 mjeseci). Uz 50 % popusta ' +
+        '<p><b>Točka pokrića</b> je ugovorena cijena podijeljena cijenom po potrošnji. Uz 30 % popusta to je 70 %: ' +
+        'ugovoreni poslužitelj isplati se ako radi više od 70 % vremena (više od 8,4 od 12 mjeseci). Uz 50 % popusta ' +
         'dovoljno je više od pola vremena. Ljestvica desno pokazuje za svaku razinu (prvi, drugi, … poslužitelj) koliki ' +
         'dio vremena radi; isplate se one čija traka prelazi točku pokrića.</p>' +
         '<p><b>Ugovori osnovno opterećenje, vrhove ostavi po potrošnji.</b> Najniži poslužitelji rade stalno, oni na ' +
