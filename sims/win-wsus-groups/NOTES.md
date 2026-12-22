@@ -66,20 +66,28 @@ numbers: `SPEC.md`.
   "Approving updates" (approval inheritance, conflicting approvals, deadlines, declining); Group Policy "Enable
   client-side targeting".
 
+## Checked 2026-12-22
+
+- Conflicts across groups, in this order: the deeper group; Install over Remove over the rest; a deadline over none and
+  the earlier over the later (https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ms747134(v=vs.85)).
+  The groups here are on one level, so depth is only in the explanation; one open case is in SPEC.md, rule 4.
+- Approvals reach child groups ("Same as Parent"), a deadline overrides the settings on the clients, a declined update is
+  no longer offered
+  (https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/manage/updates-operations).
+- Client-side targeting puts a computer in a named group only if it exists on the server, else Unassigned Computers;
+  it never creates the group
+  (https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/manage/managing-wsus-client-computers-and-wsus-computer-groups).
+- Quality updates: deferral up to 30 days, pause up to 35 days
+  (https://learn.microsoft.com/en-us/windows/deployment/update/waas-configure-wufb).
+
 ## Not checked *(check)*
 
-- Every Microsoft title above.
-- Client-side targeting puts a computer in a named group only if it exists on the server, else Unassigned Computers;
-  it never creates the group.
+- The Microsoft titles above that have no link in "Checked 2026-12-22".
 - Several groups in the policy value separated by `;` (supported by newer clients and servers); names compared without
   regard to case.
 - In server-side mode the policy's group name is ignored; in client-side mode the console cannot change membership.
-- Inheritance: a child group without its own approval is "same as parent"; its own approval overrides.
-- Conflicts across groups: Install beats Remove beats Not approved; the earliest deadline applies. The reviewer
-  recalls that Microsoft's text also gives an approval with a deadline priority over one without (a Remove with a
-  deadline beating an Install without); not modelled, no preset reaches it (Remove never has a deadline).
-- A declined update is offered to nobody and uninstalls nothing.
-- At the deadline the install is forced and the computer restarts (restart timing: `win-wsus-client-cycle`).
+- That declining uninstalls nothing.
+- That the computer restarts at the deadline (restart timing: `win-wsus-client-cycle`).
 - Model choices, not from a source: one contact per computer per day, the user asked the day after detection, the
   3-day postponement, all days in the script.
 
@@ -199,7 +207,7 @@ Four presets, keys 7–9 and a button: `rings-stop-at-1`, `no-rings`, `deferral-
 
 ### Not checked *(check)*
 
-- Every Microsoft title above; the 0–30-day quality-update deferral and the 35-day pause.
+- The Microsoft titles above that have no link in "Checked 2026-12-22".
 - The report delay (1 day), the install at the scan, the ring days 0/2/7 and the fleet: model choices from the task
   ("derived, unchecked").
 

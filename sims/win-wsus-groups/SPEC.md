@@ -68,13 +68,16 @@ On each day, in this order:
 2. **One mode at a time.** In server-side mode the Group Policy group name is ignored; in client-side mode the console
    cannot move computers (the move is rejected and nothing changes) *(check)*.
 3. **Inheritance.** A group with no approval of its own for an update takes its parent's ("same as parent"); a group's
-   own approval overrides the inherited one *(check)*. All Computers is everyone's ancestor, Unassigned Computers
-   included. A group with no approval anywhere up its chain is Not approved.
-4. **Several groups.** A computer's effective approval is the strongest of its groups': Install beats Remove, Remove
-   beats Not approved. Its deadline is the earliest deadline among the groups that give Install; a Remove approval's
-   deadline is not modelled (Microsoft, "Approving updates" *(check)*). Not modelled either: Microsoft's conflict text
-   may also give an approval *with* a deadline priority over one without (so a Remove with a deadline would beat an
-   Install without) *(check)*; no preset gives Remove a deadline.
+   own approval overrides the inherited one (updates-operations, see NOTES.md). All Computers is everyone's ancestor,
+   Unassigned Computers included. A group with no approval anywhere up its chain is Not approved.
+4. **Several groups.** Microsoft's order is: the deeper group in the tree, then the action, then the deadline
+   (https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ms747134(v=vs.85)). The groups a computer is
+   put in are all on one level here, so depth is not modelled; the explanation names it. Open: whether an Install that
+   Pilot only inherits from All Computers counts as All Computers' depth; then Kiosks' own Remove would win on PC-K1
+   (approve-all with `kioskRemove`), against tie-break 4 *(check)*. A computer's effective approval is the strongest
+   of its groups': Install beats Remove, Remove beats Not approved. Its deadline is the earliest deadline among the
+   groups that give Install; a Remove approval's deadline is not modelled. An approval with a deadline goes before one
+   without, but only after the action has been compared, so a Remove with a deadline does not beat an Install without.
 5. **Declined is global.** A declined update is offered to nobody, whatever the cells say; computers that installed it
    keep it (declining uninstalls nothing).
 6. **Acting on the approval** (KB-A and KB-B alike):

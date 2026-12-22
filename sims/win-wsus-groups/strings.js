@@ -193,8 +193,9 @@
         'neprovjereno ažuriranje odmah stiže i na kioske i na proizvodnju.</p>' +
         '<p><b>Nasljeđivanje.</b> Grupa bez svojeg odobrenja ima odobrenje roditelja („isto kao roditelj”); ' +
         'svoje odobrenje grupe ga nadjačava. All Computers je roditelj svima, i grupi Unassigned Computers.</p>' +
-        '<p><b>Više grupa.</b> Računalo u više grupa dobiva najjače odobrenje: instalirati pobjeđuje ukloniti, ' +
-        'ukloniti pobjeđuje nije odobreno. Od više rokova vrijedi najraniji.</p>' +
+        '<p><b>Više grupa.</b> Kad je računalo u više grupa, prednost ima odobrenje grupe koja je dublje u ' +
+        'stablu. Među grupama na istoj razini, kao ovdje, instalirati pobjeđuje ukloniti, a ukloniti pobjeđuje nije ' +
+        'odobreno. Odobrenje s rokom ima prednost pred onim bez roka, a raniji rok pred kasnijim.</p>' +
         '<p><b>Rok.</b> Bez roka korisnik smije odgađati (ovdje 3 dana). Na roku se ažuriranje instalira ' +
         'prisilno i računalo se ponovno pokreće.</p>' +
         '<p><b>Odbijanje</b> vrijedi za sve grupe odjednom: ažuriranje se više nikome ne nudi. ' +
@@ -388,8 +389,9 @@
         'the test: an untested update reaches the kiosks and production at once.</p>' +
         '<p><b>Inheritance.</b> A group with no approval of its own has its parent\'s ("same as parent"); the group\'s own ' +
         'approval overrides it. All Computers is everyone\'s parent, Unassigned Computers included.</p>' +
-        '<p><b>Several groups.</b> A computer in several groups gets the strongest approval: Install beats Remove, Remove ' +
-        'beats Not approved. Of several deadlines, the earliest applies.</p>' +
+        '<p><b>Several groups.</b> When a computer is in several groups, the approval of the group deeper in the tree ' +
+        'wins. Between groups on the same level, as here, Install beats Remove and Remove beats Not approved. An ' +
+        'approval with a deadline goes before one without, and an earlier deadline before a later one.</p>' +
         '<p><b>Deadline.</b> Without one, the user may postpone (here: 3 days). At the deadline the update installs by ' +
         'force and the computer restarts.</p>' +
         '<p><b>Declining</b> applies to every group at once: the update is offered to nobody any more. It uninstalls ' +
