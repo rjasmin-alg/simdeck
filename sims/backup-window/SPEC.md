@@ -38,6 +38,9 @@ All times are whole seconds: each transfer is rounded once (`Math.round`), so eq
    **Queue:** every day the seeding takes (⌈elapsed / 24 h⌉, by the chosen plan) adds one day's change to a queue.
    After seeding, each night drains `windowS − incrS`: catch-up = ⌈days × incrS / (windowS − incrS)⌉ nights.
    When `incrS ≥ windowS` the queue never drains ("never catches up"); it grows `incrS − windowS` a night.
+   This holds for a job that stops at the window's end. One left to run would end `incrS − windowS` into working hours
+   and, under 24 h, queue nothing; the caption and the tile say both. Each day is counted as changing different data, so
+   a real queue is shorter (the explanation says so).
 5. **Truck** = copy out (sizeTB × 10¹² / (localMBs × 10⁶) s) + `driveH` + the same copy in (task rule 5). With
    `seedBy: truck` the first full goes by truck and the queue counts the truck's days; the nightly increments go
    over the link.
@@ -90,7 +93,7 @@ Numbers checked with a script before the page (`node -e` over `compute`, NOTES.m
   (hatched, "! +x h", "→" when cut at noon); the first full copy wrapped over its nights (all up to three; past three:
   night 1, "… n more", the last night with its hours). Dimmed when the truck is chosen.
 - Link vs truck in days (when rule 7 shows it): the link's seeding bar and the truck lane (dashed; copy out, drive
-  dashed, copy in, a van), each followed by its catch-up tail (soft, hatched) or a "→ ∞" tail when it never catches
+  dashed, copy in; the heading names the parts beside samples of them, the van stands in the lane's label), each followed by its catch-up tail (soft, hatched) or a "→ ∞" tail when it never catches
   up. The chosen plan is tagged.
 
 ## Out of scope

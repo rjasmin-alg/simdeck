@@ -81,7 +81,7 @@
       catchBig: ['+{n} noć', '+{n} noći', '+{n} noći'],
       catchSub: '{days} promjena = {backlog} prijenosa',
       catchNever: 'nikad',
-      catchNeverSub: 'red raste {grow} svake noći',
+      catchNeverSub: 'ako posao staje na kraju prozora, red raste {grow} svake noći',
       catchFlatSub: 'red se ne smanjuje: noćna promjena zauzme cijeli prozor',
       catchNone: 'ništa',
       catchNoneSub: 'noćna promjena traje manje od sekunde',
@@ -110,8 +110,9 @@
       dayTick: '{n} d',
 
       // captions
-      cIncrOver: 'Noćna promjena od {gb} preko {link} traje {incr}, a prozor ima {win}: posao se prelije {over} u radno ' +
-        'vrijeme i red promjena raste svake noći. Kopija nikad ne sustigne izvor.',
+      cIncrOver: 'Noćna promjena od {gb} preko {link} traje {incr}, a prozor ima {win}. Ako posao staje na kraju prozora, ' +
+        'svake noći ostane {over} posla i kopija nikad ne sustigne izvor; ako se pusti do kraja, opterećuje mrežu {over} ' +
+        'u radno vrijeme.',
       cIncrNoDay: 'Noćna promjena od {gb} preko {link} traje {incr}: dulje od cijelog dana, pa sljedeća promjena stiže ' +
         'prije nego što prethodna završi. Red promjena raste svake noći i kopija nikad ne sustigne izvor.',
       cAllFit: 'Potpuna kopija od {size} preko {link} traje {full} i stane u jedan prozor od {win}; noćna promjena od {gb} ' +
@@ -134,9 +135,11 @@
         'promijenilo (<em>change rate</em>, stopa promjene). To što noćna promjena stane u prozor ne znači da stane i ' +
         'prva kopija: 1 % od 21,4 TB je 214 GB.</p>' +
         '<p>Dok traje <em>seeding</em> (početno punjenje) <em>offsite</em> kopije (izmještene kopije), promjene se ' +
-        'gomilaju i čekaju u redu. Ako noćna promjena zauzme cijeli prozor, red nikad ne nestane. Zato se prva kopija ' +
-        'često nosi diskovima, a vezom idu samo promjene. Pazi na asimetrične veze: kopija na drugu lokaciju ide ' +
-        'brzinom slanja, koja je često mnogo manja od brzine preuzimanja.</p>'
+        'gomilaju i čekaju u redu. Ako noćna promjena zauzme cijeli prozor, a posao staje na njegovu kraju, red nikad ' +
+        'ne nestane. Zato se prva kopija često nosi diskovima, a vezom idu samo promjene. Pazi na asimetrične veze: ' +
+        'kopija na drugu lokaciju ide brzinom slanja, koja je često mnogo manja od brzine preuzimanja.</p>' +
+        '<p>Red se računa kao da se svaki dan mijenjaju drugi podaci. Ono što se mijenja iz dana u dan šalje se samo ' +
+        'jednom, pa je stvarni red kraći.</p>'
     },
     en: {
       stage: 'Backup window, nightly change and the first copy',
@@ -206,7 +209,7 @@
       catchBig: ['+{n} night', '+{n} nights'],
       catchSub: '{days} of changes = {backlog} of transfer',
       catchNever: 'never',
-      catchNeverSub: 'the queue grows {grow} every night',
+      catchNeverSub: 'if the job stops at the window\'s end, the queue grows {grow} a night',
       catchFlatSub: 'the queue never shrinks: the nightly change takes the whole window',
       catchNone: 'none',
       catchNoneSub: 'the nightly change takes under a second',
@@ -232,8 +235,9 @@
       laneNever: '+ never catches up',
       dayTick: '{n} d',
 
-      cIncrOver: 'The nightly change of {gb} over {link} takes {incr}, and the window is {win}: the job runs {over} into ' +
-        'working hours and the queue of changes grows every night. The copy never catches up.',
+      cIncrOver: 'The nightly change of {gb} over {link} takes {incr}, and the window is {win}. If the job stops at the ' +
+        'window\'s end, {over} of work is left every night and the copy never catches up; if it is left to run, it loads ' +
+        'the network {over} into working hours.',
       cIncrNoDay: 'The nightly change of {gb} over {link} takes {incr}: longer than a whole day, so the next change ' +
         'arrives before the last one is done. The queue of changes grows every night and the copy never catches up.',
       cAllFit: 'A full copy of {size} over {link} takes {full} and fits one window of {win}; the nightly change of {gb} takes ' +
@@ -256,9 +260,11 @@
         'changed (the change rate). That the nightly change fits the window does not mean the first copy does: 1 % ' +
         'of 21.4 TB is 214 GB.</p>' +
         '<p>While the offsite copy is being seeded, changes pile up in a queue. If the nightly change takes the whole ' +
-        'window, the queue never drains. That is why the first copy often travels on disks and only the changes go ' +
-        'over the link. Mind asymmetric links: an offsite copy goes at the upload speed, which is often far lower ' +
-        'than the download.</p>'
+        'window and the job stops at its end, the queue never drains. That is why the first copy often travels ' +
+        'on disks and only the changes go over the link. Mind asymmetric links: an offsite copy goes at the upload speed, which is often far lower ' +
+        'than the download.</p>' +
+        '<p>The queue is counted as if each day changed different data. Data that changes day after day is sent only ' +
+        'once, so a real queue is shorter.</p>'
     }
   };
 

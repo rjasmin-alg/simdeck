@@ -198,14 +198,16 @@
 [data-sim="backup-window"] .bw-tail { position: absolute; top: 0.45rem; bottom: 0.45rem; min-width: 0.2rem; border: 0.12rem solid var(--sw, var(--c3)); border-radius: 0.2rem; }
 [data-sim="backup-window"] .bw-tail[data-never] { border-color: var(--danger); border-right: 0; border-radius: 0.2rem 0 0 0.2rem; }
 [data-sim="backup-window"] .bw-tail[data-never]::after { content: '→ ∞'; position: absolute; right: 0.2rem; top: 50%; transform: translateY(-50%); color: var(--danger); font-weight: 700; font-size: var(--fs-sm); background: var(--bg); padding: 0 0.2rem; }
-[data-sim="backup-window"] .bw-van { position: absolute; top: 50%; width: 2.2rem; height: 1.5rem; transform: translate(0.2rem, -50%); color: var(--ink); }
+[data-sim="backup-window"] .bw-key { display: inline-block; width: 1.1rem; height: 0.85rem; margin-right: 0.3rem; vertical-align: -0.05rem; border: 0.12rem solid var(--sw, var(--c4)); }
+[data-sim="backup-window"] .bw-key[data-k="drive"] { background: var(--bg); border-style: dashed; }
+[data-sim="backup-window"] .bw-van { display: inline-block; width: 1.8rem; height: 1.2rem; margin-left: 0.3rem; vertical-align: -0.25rem; color: var(--ink); }
 [data-sim="backup-window"] .bw-van circle { fill: currentColor; stroke: var(--bg); stroke-width: 2; }
 [data-sim="backup-window"] .bw-chosen { margin-left: 0.3rem; padding: 0 0.3rem; border: 0.12rem solid var(--ink); border-radius: var(--radius-sm); font-weight: 700; }
 
 /* legend swatches of the page's own marks */
 [data-sim="backup-window"] .sd-swatch[data-shape="bw-window"] { background: color-mix(in srgb, var(--ink) 12%, var(--bg)); border-style: dashed; }
 [data-sim="backup-window"] .sd-swatch[data-shape="bw-over"] { position: relative; border-color: var(--danger); background: var(--bg); background-image: repeating-linear-gradient(45deg, transparent 0 0.2em, color-mix(in srgb, var(--danger) 55%, transparent) 0.2em 0.34em); }
-[data-sim="backup-window"] .sd-swatch[data-shape="bw-truck"] { border-style: dashed; background: var(--bg); }
+[data-sim="backup-window"] .sd-swatch[data-shape="bw-truck"] { border-style: dashed; border-color: var(--ink); background: color-mix(in srgb, var(--sw) 30%, var(--bg)); }
 [data-sim="backup-window"] .sd-swatch[data-shape="bw-catch"] { background-color: color-mix(in srgb, var(--sw) 16%, var(--bg)); border-color: var(--sw); }
 
 /* the panel: presets and the controls in two columns, so five presets and eight controls fit 1920×1080 */
@@ -467,18 +469,20 @@
       h('div', { class: 'bw-track' },
         h('div', { class: 'bw-bar sd-fill', dataset: { c: '1' }, style: { left: '0', width: pos(linkDays, maxD) } }),
         tail(linkSeedDays, linkCU)),
-      h('span', { class: 'bw-label' }, h('b', null, t('laneTruck')), chosen('truck'), h('br'),
+      h('span', { class: 'bw-label' }, h('b', null, t('laneTruck')), h('span', { class: 'bw-van', html: VAN }), chosen('truck'), h('br'),
         data(dur(s.truckS)), ' ', h('span', { class: 'bw-muted' }, catchText(truckCU))),
       h('div', { class: 'bw-track bw-lane-truck', title: [t('segOut', { t: dur(tp.out) }), t('segDrive', { t: hoursOf(p.driveH) }), t('segIn', { t: dur(tp.in) })].join(' · ') },
         h('div', { class: 'bw-seg sd-soft', dataset: { c: '4', k: 'out' }, style: { left: '0', width: pos(o, maxD) } }),
         h('div', { class: 'bw-seg', dataset: { c: '4', k: 'drive' }, style: { left: pos(o, maxD), width: pos(dr, maxD) } }),
         h('div', { class: 'bw-seg sd-soft', dataset: { c: '4', k: 'in' }, style: { left: pos(o + dr, maxD), width: pos(o, maxD) } }),
-        h('span', { class: 'bw-van', style: { left: pos(truckDays, maxD) }, html: VAN }),
         tail(truckSeedDays, truckCU))
     ];
+    // the bar's parts are too narrow for words: the heading names each beside a sample of it
+    function key(k) { return h('span', { class: 'bw-key' + (k === 'drive' ? '' : ' sd-soft'), dataset: { c: '4', k: k }, 'aria-hidden': 'true' }); }
     return h('section', { class: 'bw-box bw-lanes' },
       h('h2', null, t('lanesTitle'), ' ', h('span', { class: 'bw-sub' },
-        t('segOut', { t: dur(tp.out) }), ' + ', t('segDrive', { t: hoursOf(p.driveH) }), ' + ', t('segIn', { t: dur(tp.in) }),
+        key('out'), t('segOut', { t: dur(tp.out) }), ' + ', key('drive'), t('segDrive', { t: hoursOf(p.driveH) }), ' + ',
+        key('in'), t('segIn', { t: dur(tp.in) }),
         ' · ', data(t('mbs', { n: p.localMBs })))),
       h('div', { class: 'bw-rows' }, rows));
   }
@@ -545,7 +549,7 @@
       { c: 1, label: t('legFull') },
       { c: 2, label: t('legIncr') },
       { shape: 'bw-over', label: t('legOver') },
-      { shape: 'bw-truck', label: t('legTruck') },
+      { shape: 'bw-truck', c: 4, label: t('legTruck') },
       { shape: 'bw-catch', c: 3, label: t('legCatch') },
       { shape: 'hl', label: t('legChanged') }
     ],
