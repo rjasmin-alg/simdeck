@@ -46,7 +46,7 @@
       boxRound2: 'drugi krug',
       wroteAt: 'stvarno vrijeme {t}',
       stampLbl: 'pečat',
-      verLbl: 'inačica',
+      verLbl: 'verzija',
       stWinner: 'pobjednik',
       stKept: 'zadržano',
       stLost: 'izgubljeno',
@@ -54,17 +54,17 @@
       stOver: 'prepisano redom',
       rule_stamp: 'veći pečat vremena pobjeđuje',
       rule_origin: 'isti pečat: pobjeđuje veća oznaka (ID) izvora',
-      rule_version: 'viša inačica atributa pobjeđuje',
-      rule_adstamp: 'ista inačica: pobjeđuje kasniji pečat',
-      rule_guid: 'ista inačica i pečat: pobjeđuje veći GUID kontrolera',
-      rule_dominates: 'jedan vektor pokriva drugi: novija inačica zamjenjuje stariju',
+      rule_version: 'viša verzija atributa pobjeđuje',
+      rule_adstamp: 'ista verzija: pobjeđuje kasniji pečat',
+      rule_guid: 'ista verzija i pečat: pobjeđuje veći invocationID izvornog kontrolera',
+      rule_dominates: 'jedan vektor pokriva drugi: novija verzija zamjenjuje stariju',
       rule_concurrent: 'nijedan vektor ne pokriva drugi: istodobno, čuvaju se oba',
       rule_single: 'samo jedna izmjena: nema sukoba',
       rule_order: 'upisi redom: kasniji je vidio raniji i zamijenio ga',
       footSilent: 'Nitko ne javlja gubitak: klijent je dobio potvrdu upisa.',
       footChoose: 'Odabrati mora aplikacija ili korisnik.',
       footInc: 'Očekivano {intended}, dobiveno {got}.',
-      footIncVv: 'Očekivano {intended}: aplikacija mora spojiti istodobne inačice.',
+      footIncVv: 'Očekivano {intended}: aplikacija mora spojiti istodobne verzije.',
       footBoth: 'Različiti atributi: obje izmjene ostaju.',
 
       // params
@@ -78,6 +78,9 @@
       wBoth: 'obje strane',
       wM1: 'samo M1',
       wM2: 'samo M2',
+      skewDc2: 'Odstupanje sata DC2',
+      wDc1: 'samo DC1',
+      wDc2: 'samo DC2',
       inc: 'Obje strane: x + 1',
       incOff: 'U AD primjeru upisi su atributi korisnika.',
       heal: 'Spoji mrežu',
@@ -91,7 +94,7 @@
       presetSkewHint: 'Kasniji upis na M2 gubi jer M2 kasni 4 s.',
       presetSynced: 'Bez pomaka',
       presetSyncedHint: 'Bez pomaka pobjeđuje 30, a gubi se upis na M1.',
-      presetVv: 'Vektori inačica',
+      presetVv: 'Vektori verzija',
       presetVvHint: 'Nijedan vektor ne pokriva drugi: sukob ostaje vidljiv.',
       presetAd: 'AD atribut',
       presetAdHint: 'Isti atribut: kasniji pečat pobjeđuje; različiti atributi: oba ostaju.',
@@ -117,10 +120,10 @@
       capWrite: 'Klijent upisuje {what} na {side} u stvarnom vremenu {t}. {side} ga odmah prihvaća i označava pečatom vlastitog sata: {stamp}.',
       capWriteVv: 'Klijent upisuje {what} na {side} u stvarnom vremenu {t}. {side} ga odmah prihvaća.',
       capWriteInc: 'Klijent na {side} čita x = {read} i upisuje {value} (+1), u stvarnom vremenu {t}. Pečat po satu {side}: {stamp}.',
-      capWriteAd: '{side} postavlja {attr} = {value} u stvarnom vremenu {t}: inačica {ver}, pečat {stamp}.',
+      capWriteAd: '{side} postavlja {attr} = {value} u stvarnom vremenu {t}: verzija {ver}, pečat {stamp}.',
       capSkewSlow: 'Sat {side} kasni {n} s.',
       capSkewFast: 'Sat {side} žuri {n} s.',
-      capVv: 'Vektor inačica na {side} sada je {vv}.',
+      capVv: 'Vektor verzija na {side} sada je {vv}.',
       capQueued: 'Poruka za {other} čeka u redu.',
       capFlight: 'Poruka za {other} je na putu.',
       capRejected: 'Ali na {side} već stoji upis s većim pečatom ({stored}): novi upis odbačen je odmah, iako je klijent dobio potvrdu. Izmjena se ipak šalje dalje sa svojim pečatom.',
@@ -128,46 +131,47 @@
       capApplied: '{to} prima {what} od {from} i upisuje ga: {why}.',
       capKept: '{to} prima {what} od {from} i zadržava svoje {mine}: {why}. Primljeni upis odbačen je bez ikakve poruke.',
       capSiblings: '{to} prima {what}: vektori {a} i {b}, nijedan ne pokriva drugi. Upisi su bili istodobni, pa {to} čuva oba.',
-      capSame: '{to} već ima tu inačicu.',
+      capSame: '{to} već ima tu verziju.',
       why_new: '{to} ga još nema',
       why_stamp: 'pečat {a} veći je od {b}',
       why_origin: 'isti pečat, a veća je oznaka (ID) izvora ({o})',
-      why_version: 'inačica {a} viša je od {b}',
-      why_adstamp: 'ista inačica, a pečat {a} kasniji je od {b}',
-      why_guid: 'ista inačica i pečat, a GUID kontrolera {o} je veći',
+      why_version: 'verzija {a} viša je od {b}',
+      why_adstamp: 'ista verzija, a pečat {a} kasniji je od {b}',
+      why_guid: 'ista verzija i pečat, a invocationID izvornog kontrolera {o} je veći',
       why_dominates: 'vektor {a} pokriva {b}',
       whyLost_stamp: 'pečat {a} manji je od {b}',
       whyLost_origin: 'isti pečat, a manja je oznaka (ID) izvora ({o})',
-      whyLost_version: 'inačica {a} niža je od {b}',
-      whyLost_adstamp: 'ista inačica, a pečat {a} raniji je od {b}',
-      whyLost_guid: 'ista inačica i pečat, a GUID kontrolera {o} je manji',
+      whyLost_version: 'verzija {a} niža je od {b}',
+      whyLost_adstamp: 'ista verzija, a pečat {a} raniji je od {b}',
+      whyLost_guid: 'ista verzija i pečat, a invocationID izvornog kontrolera {o} je manji',
       whyLost_dominates: 'njegov vektor {b} već pokriva {a}',
-      capResSkew: '*Last-writer-wins* (pobjeđuje zadnji upis) — ali „zadnji“ po satu M2, koji kasni {n} s. Upis {lost} dogodio se kasnije i izgubljen je bez ikakve poruke.',
+      capResSkew: '*Last-writer-wins* (pobjeđuje zadnji upis) — ali „zadnji” po satu M2, koji kasni {n} s. Upis {lost} dogodio se kasnije i izgubljen je bez ikakve poruke.',
       capResLww: 'Obje kopije sada imaju {win}. Upis {lost} izgubljen je: *last-writer-wins* (pobjeđuje zadnji upis) od dva istodobna upisa uvijek odbaci jedan, i nitko to ne javlja.',
-      capResInc: 'Obje strane dodale su 1 na {base}, a rezultat je {got}, ne {intended}: jedno povećanje je izgubljeno, iako su se obje strane „slagale“ oko operacije. *CRDT* (brojač koji se spaja zbrajanjem) ne bi ga izgubio.',
-      capResIncVv: 'Dva upisa {a} i {b} čuvaju se kao sukob: ništa nije izgubljeno, ali točan rezultat {intended} mora izračunati aplikacija. *CRDT* (brojač koji se spaja zbrajanjem) to radi sam.',
+      capResInc: 'Obje strane dodale su 1 na {base}, a rezultat je {got}, ne {intended}: jedno povećanje je izgubljeno, iako su se obje strane „slagale” oko operacije. *CRDT* (tip podataka koji se sam spaja), npr. brojač, ne bi ga izgubio.',
+      capResIncVv: 'Dva upisa {a} i {b} čuvaju se kao sukob: ništa nije izgubljeno, ali točan rezultat {intended} mora izračunati aplikacija. *CRDT* (tip podataka koji se sam spaja), npr. brojač, to radi sam.',
       capResIncOrder: '{side} je pročitao {read} i upisao {value}, ali taj je upis izgubio na pečatu: rezultat je {got}, a trebalo je {intended}. Jedno povećanje je izgubljeno.',
-      capResVv: 'Vektori inačica {a} i {b}: nijedna strana nije vidjela tuđi upis. To je sukob, i sustav ga prijavljuje umjesto da pogađa: odabrati mora aplikacija ili korisnik.',
-      capResAd: 'Atribut po atribut: {attr} ima istu inačicu na obje strane, pa odlučuje pečat. Ostaje {win}, a {lost} je izgubljen.',
-      capResAdVer: 'Atribut po atribut: za {attr} odlučuje inačica. Ostaje {win}, a {lost} je izgubljen.',
-      capResAdGuid: 'Atribut po atribut: za {attr} su inačica i pečat jednaki, pa odlučuje GUID kontrolera. Ostaje {win}, a {lost} je izgubljen.',
+      capResVv: 'Vektori verzija {a} i {b}: nijedna strana nije vidjela tuđi upis. To je sukob, i sustav ga prijavljuje umjesto da pogađa: odabrati mora aplikacija ili korisnik.',
+      capResAd: 'Atribut po atribut: {attr} ima istu verziju na obje strane, pa odlučuje pečat. Ostaje {win}, a {lost} je izgubljen.',
+      capResAdVer: 'Atribut po atribut: za {attr} odlučuje verzija. Ostaje {win}, a {lost} je izgubljen.',
+      capResAdGuid: 'Atribut po atribut: za {attr} su verzija i pečat jednaki, pa odlučuje invocationID izvornog kontrolera. Ostaje {win}, a {lost} je izgubljen.',
       capResAdSkew: 'Pečat je po satu DC2, koji kasni {n} s: kasnija izmjena izgubila je zbog odstupanja satova.',
       capResAd2: 'Različiti atributi istog korisnika: obje izmjene su zadržane, ništa nije izgubljeno.',
+      capResAdOne: 'Samo jedna izmjena: replicirana je na drugi kontroler, sukoba nema.',
       capResOrder: 'Upisi su stigli redom: {win} je nastao nakon {old} i zamijenio ga. Nema sukoba i ništa nije izgubljeno.',
       capResSingle: 'Upisivala je samo jedna strana: {win} je na obje kopije. Nema sukoba.',
       capResNone: 'Nitko nije upisivao: nema sukoba.',
 
       explain: '<p>Kod <em lang="en">multi-master replication</em> (replikacija s više glavnih poslužitelja) svaki poslužitelj ' +
         'odmah prihvaća upis i tek ga onda šalje ostalima. Dok je mreža razdvojena, obje strane mogu promijeniti isti zapis: ' +
-        'nastaje <em lang="en">conflict</em> (sukob). Kad se mreža spoji, svaki poslužitelj mora odlučiti koja inačica ostaje.</p>' +
-        '<p><b><em lang="en">Last-writer-wins</em></b> (pobjeđuje zadnji upis) zadržava inačicu s većim pečatom vremena, a pečat ' +
+        'nastaje <em lang="en">conflict</em> (sukob). Kad se mreža spoji, svaki poslužitelj mora odlučiti koja verzija ostaje.</p>' +
+        '<p><b><em lang="en">Last-writer-wins</em></b> (pobjeđuje zadnji upis) zadržava verziju s većim pečatom vremena, a pečat ' +
         'daje sat poslužitelja koji je primio upis. Jedan od dva istodobna upisa uvijek se odbacuje, bez poruke. Ako sat kasni ' +
         '(<em lang="en">clock skew</em>, odstupanje satova), izgubiti može i upis koji se stvarno dogodio kasnije.</p>' +
-        '<p><b><em lang="en">Version vectors</em></b> (vektori inačica) broje upise svakog poslužitelja. Ako jedan vektor ' +
-        'pokriva drugi, novija inačica je vidjela stariju i zamjenjuje je; ako nijedan ne pokriva drugi, upisi su bili ' +
+        '<p><b><em lang="en">Version vectors</em></b> (vektori verzija) broje upise svakog poslužitelja. Ako jedan vektor ' +
+        'pokriva drugi, novija verzija je vidjela stariju i zamjenjuje je; ako nijedan ne pokriva drugi, upisi su bili ' +
         'istodobni i čuvaju se oba, a odabire aplikacija ili korisnik.</p>' +
-        '<p><b>Active Directory</b> razrješava sukob po atributu: viša inačica atributa, zatim kasniji pečat, zatim veći GUID ' +
-        'kontrolera domene. Izmjene različitih atributa istog objekta zato obje ostaju.</p>' +
+        '<p><b>Active Directory</b> razrješava sukob po atributu: viša verzija atributa, zatim kasniji pečat, zatim veći ' +
+        'invocationID izvornog kontrolera domene. Izmjene različitih atributa istog objekta zato obje ostaju.</p>' +
         '<p>Povećanje brojača na obje strane također je sukob: obje strane upišu 11, a trebalo je 12. Strukture koje se spajaju ' +
         'bez gubitka (<em lang="en">CRDT</em>) rješavaju upravo to.</p>'
     },
@@ -218,7 +222,7 @@
       rule_origin: 'equal stamps: the larger origin id wins',
       rule_version: 'the higher attribute version wins',
       rule_adstamp: 'equal versions: the later stamp wins',
-      rule_guid: 'equal version and stamp: the higher DC GUID wins',
+      rule_guid: 'equal version and stamp: the originating DC\'s higher invocationID wins',
       rule_dominates: 'one vector covers the other: the newer version replaces the older',
       rule_concurrent: 'neither vector covers the other: concurrent, both are kept',
       rule_single: 'only one change: no conflict',
@@ -240,13 +244,16 @@
       wBoth: 'both sides',
       wM1: 'M1 only',
       wM2: 'M2 only',
+      skewDc2: 'Clock skew of DC2',
+      wDc1: 'DC1 only',
+      wDc2: 'DC2 only',
       inc: 'Both sides: x + 1',
       incOff: 'In the AD example the writes are attributes of a user.',
       heal: 'Heal the network',
 
       // values
-      v_title1: 'teaching assistant',
-      v_title2: 'assistant professor',
+      v_title1: 'assistant',
+      v_title2: 'lecturer',
 
       // presets
       presetSkew: 'A slow clock',
@@ -296,25 +303,26 @@
       why_origin: 'equal stamps, and the origin id is larger ({o})',
       why_version: 'version {a} is higher than {b}',
       why_adstamp: 'equal versions, and stamp {a} is later than {b}',
-      why_guid: 'equal version and stamp, and the GUID of {o} is higher',
+      why_guid: 'equal version and stamp, and the invocationID of the originating DC, {o}, is higher',
       why_dominates: 'vector {a} covers {b}',
       whyLost_stamp: 'stamp {a} is smaller than {b}',
       whyLost_origin: 'equal stamps, and the origin id is smaller ({o})',
       whyLost_version: 'version {a} is lower than {b}',
       whyLost_adstamp: 'equal versions, and stamp {a} is earlier than {b}',
-      whyLost_guid: 'equal version and stamp, and the GUID of {o} is lower',
+      whyLost_guid: 'equal version and stamp, and the invocationID of the originating DC, {o}, is lower',
       whyLost_dominates: 'its vector {b} already covers {a}',
       capResSkew: 'The last writer wins, but "last" by the clock of M2, which is {n} s slow. The write {lost} happened later and is lost without any message.',
       capResLww: 'Both copies now hold {win}. The write {lost} is lost: of two concurrent writes, last-writer-wins always throws one away, and nobody reports it.',
-      capResInc: 'Both sides added 1 to {base}, and the result is {got}, not {intended}: one increment is lost, although both sides "agreed" on the operation. A counter that merges by adding (a CRDT) would not lose it.',
-      capResIncVv: 'The two writes {a} and {b} are kept as a conflict: nothing is lost, but the application has to compute the correct {intended}. A counter that merges by adding (a CRDT) does that itself.',
+      capResInc: 'Both sides added 1 to {base}, and the result is {got}, not {intended}: one increment is lost, although both sides "agreed" on the operation. A CRDT (a data type that merges by itself), such as a counter, would not lose it.',
+      capResIncVv: 'The two writes {a} and {b} are kept as a conflict: nothing is lost, but the application has to compute the correct {intended}. A CRDT (a data type that merges by itself), such as a counter, does that on its own.',
       capResIncOrder: '{side} read {read} and wrote {value}, but that write lost on the stamp: the result is {got}, it should be {intended}. One increment is lost.',
       capResVv: 'Version vectors {a} and {b}: neither saw the other\'s write. This is a conflict, and the system says so instead of guessing: the application or the user has to choose.',
       capResAd: 'Attribute by attribute: {attr} has the same version on both sides, so the stamp decides. {win} stays, and {lost} is lost.',
       capResAdVer: 'Attribute by attribute: for {attr} the version decides. {win} stays, and {lost} is lost.',
-      capResAdGuid: 'Attribute by attribute: for {attr} version and stamp are equal, so the DC GUID decides. {win} stays, and {lost} is lost.',
+      capResAdGuid: 'Attribute by attribute: for {attr} version and stamp are equal, so the originating DC\'s invocationID decides. {win} stays, and {lost} is lost.',
       capResAdSkew: 'The stamp comes from the clock of DC2, which is {n} s slow: the later change lost because of the clock skew.',
       capResAd2: 'Different attributes of the same user: both changes are kept, nothing is lost.',
+      capResAdOne: 'Only one change: it was replicated to the other controller, no conflict.',
       capResOrder: 'The writes arrived in order: {win} came after {old} and replaced it. No conflict, and nothing is lost.',
       capResSingle: 'Only one side wrote: {win} is on both copies. No conflict.',
       capResNone: 'Nobody wrote: no conflict.',
@@ -329,7 +337,7 @@
         'older one and replaces it; if neither covers the other, the writes were concurrent, both are kept, and the application or ' +
         'the user chooses.</p>' +
         '<p><b>Active Directory</b> resolves a conflict per attribute: the higher attribute version, then the later stamp, then the ' +
-        'higher domain controller GUID. Changes to different attributes of the same object therefore both stay.</p>' +
+        'higher invocationID of the originating domain controller. Changes to different attributes of the same object therefore both stay.</p>' +
         '<p>An increment on both sides is a conflict too: both sides write 11, and it should be 12. Data types that merge without ' +
         'loss (<b>CRDTs</b>) solve exactly that.</p>'
     }

@@ -11,7 +11,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Replikacija s više glavnih poslužitelja: sukob · simdeck</title>
-<meta name="description" content="Upiši na obje strane razdvojene mreže, spoji je i vidi koji upis ostaje po pravilu zadnjeg upisa, vektorima inačica ili po atributu, i što se gubi.">
+<meta name="description" content="Upiši na obje strane razdvojene mreže, spoji je i vidi koji upis ostaje po pravilu zadnjeg upisa, vektorima verzija ili po atributu, i što se gubi.">
 <link rel="stylesheet" href="../../kit/kit.css">
 <script src="../../kit/kit.js"></script>
 <script src="../../kit/sequence.js"></script>
@@ -28,11 +28,11 @@
     "en": "Multi-master replication with a conflict"
   },
   "concept": {
-    "hr": "Istodobni upisi na dva glavna poslužitelja: zadnji upis, inačice, što se gubi",
+    "hr": "Istodobni upisi na dva glavna poslužitelja: zadnji upis, verzije, što se gubi",
     "en": "Concurrent writes on two masters: last-writer-wins, versions, what is lost"
   },
   "summary": {
-    "hr": "Upiši na obje strane razdvojene mreže, spoji je i vidi koji upis ostaje po pravilu zadnjeg upisa, vektorima inačica ili po atributu, i što se gubi.",
+    "hr": "Upiši na obje strane razdvojene mreže, spoji je i vidi koji upis ostaje po pravilu zadnjeg upisa, vektorima verzija ili po atributu, i što se gubi.",
     "en": "Write on both sides of a partition, heal it, and see which write stays under last-writer-wins, version vectors or per attribute, and what is lost."
   },
   "tags": [
@@ -85,6 +85,8 @@
 }
 [data-sim="multimaster-conflict"] .sd-seq-row[data-queued] .sd-seq-x { visibility: hidden; }
 [data-sim="multimaster-conflict"] .sd-seq-row[data-queued] .sd-seq-re { font-weight: 700; }
+/* room between the stamp and a highlighted chip */
+[data-sim="multimaster-conflict"] .sd-seq-fields { margin-inline: 0.3rem; }
 [data-sim="multimaster-conflict"] .mm-x { font-weight: 700; margin-left: 0.3em; }
 
 /* resolution box */
@@ -208,7 +210,7 @@
   function nodeName(s, side) { return s.strategy === 'ad' ? (side === 'M1' ? 'DC1' : 'DC2') : side; }
   function vvText(s, vv) { return '{' + L.NODES.map(function (n) { return nodeName(s, n) + ':' + (vv[n] || 0); }).join(', ') + '}'; }
   function valueNode(v) { return typeof v === 'string' && v.charAt(0) === '@' ? h('span', null, t('v_' + v.slice(1))) : data(String(v), ''); }
-  /** "x = 20", "telephoneNumber = 555-0303", "title = assistant professor" (the attribute name is data, the title a word). */
+  /** "x = 20", "telephoneNumber = 555-0303", "title = lecturer" (the attribute name is data, the title a word). */
   function what(field, value) { return h('span', { class: 'mm-val' }, data(field + ' = ', ''), valueNode(value)); }
   function realTime(sec) { return data(sec + ' s', ''); }
   /** What the active rule reads: the stamp and origin (LWW), the vector (VV), version · stamp · origin (AD). */
@@ -353,7 +355,7 @@
       if (res.intended != null) foot = res.got != null ? t('footInc', { intended: res.intended, got: res.got }) : t('footIncVv', { intended: res.intended });
       else if (res.siblings) foot = t('footChoose');
       else if (res.lost.length) foot = t('footSilent');
-      else if (res.round === 2) foot = t('footBoth');
+      else if (res.round === 2 && res.fields.length > 1) foot = t('footBoth');
       if (res.lost.length && res.intended != null && s.strategy !== 'vv') body.push(h('p', { class: 'mm-foot' }, t('footSilent')));
       if (foot) body.push(h('p', { class: 'mm-foot' }, foot));
     } else {
@@ -371,7 +373,15 @@
     return h('section', { class: 'mm-box' + (changed ? ' sd-changed' + (c.dir === 'forward' && !Simdeck.reducedMotion() ? ' sd-anim-in' : '') : '') }, head, body);
   }
 
+  /** The controls name the servers as the lanes do: DC1 and DC2 with the AD rule, else M1 and M2. */
+  function nameControls(ad) {
+    var skew = document.querySelector('.sd-ctl[data-key="skewM2"] .sd-ctl-label');
+    var who = document.querySelectorAll('.sd-ctl[data-key="writers"] .sd-seg button');
+    if (skew) skew.textContent = t(ad ? 'skewDc2' : 'skewM2');
+    if (who.length === 3) { who[1].textContent = t(ad ? 'wDc1' : 'wM1'); who[2].textContent = t(ad ? 'wDc2' : 'wM2'); }
+  }
   function render(c) {
+    nameControls(c.params.strategy === 'ad');
     var el = chart(c);
     c.stage.replaceChildren(h('div', { class: 'mm' }, el, box(c)));
     el.fit();
@@ -407,7 +417,7 @@
     var s = c.state, res = s.result, f = res.fields[0];
     var skew = -s.clocks.M2.offset;
     if (!f) return rich('capResNone');
-    if (res.round === 2 && !res.lost.length) return rich('capResAd2');
+    if (res.round === 2 && !res.lost.length) return rich(res.fields.length > 1 ? 'capResAd2' : 'capResAdOne');
     var ws = f.writes.map(function (wid) { return byWid(s, wid); });
     var W = function (w) { return what(w.field, w.value); };
     if (f.rule === 'single') return rich('capResSingle', { win: W(ws[0]) });

@@ -30,7 +30,7 @@ shape (lifelines, one row per event, arrows between lanes). Rules and expected n
 - **`skewM2` does not reset** the run: changing it at the resolution step replays the same steps with the new stamps,
   so the class can flip −4 s → 0 s and watch the winner change. The other params reset to step 0.
 - **AD values:** phone numbers are data; the `title` values are words from the string table (`@title1`,
-  `@title2` in the model: asistentica/docentica, teaching assistant/assistant professor), so the English page shows no
+  `@title2` in the model: asistentica/docentica, assistant/lecturer, as in `win-ad-replication`), so the English page shows no
   Croatian word.
 - **AD round 2** (different attributes) has no resolve step of its own: the round-2 summary appears with the last
   delivery (step 12), which matches the task's 12 steps. `writers` applies to both rounds (M1 only: 8 steps).
@@ -58,9 +58,8 @@ shape (lifelines, one row per event, arrows between lanes). Rules and expected n
   Writes" (LWW, siblings, version vectors).
 - D. S. Parker et al., "Detection of Mutual Inconsistency in Distributed Systems", IEEE TSE SE-9(3), 1983 (version
   vectors).
-- Microsoft Learn, "How the Active Directory Replication Model Works", conflict resolution: attribute version, then
-  originating time stamp, then originating DSA GUID *(check: which GUID wins on the last tie; the model takes the
-  higher, as the task says)*.
+- [MS-DRSR] AttributeStamp: the higher version, then the later originating time, then the higher `uuidOriginating`,
+  which is the invocation ID of the originating DC: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/2973bb80-c8ed-450d-a981-59639e09820b
 - `~/projects/faultline/js/engine/authorities.js`, the Time authority ("Whose clock decides which write was last? …
   the loser is chosen by skew rather than by order, and nothing reports it").
 - DR estate, student side: `student/configs/ad/quillmoor/forest.txt` (three DCs, multi-master, PDC as time source),
@@ -87,9 +86,8 @@ shape (lifelines, one row per event, arrows between lanes). Rules and expected n
 ## Unchecked *(check)*
 
 - Croatian terms: "replikacija s više glavnih poslužitelja" (*multi-master replication*), "odstupanje satova"
-  (*clock skew*), "vektor inačica" (*version vector*), "razdvajanje mreže" (*partition*) — the task marks all four
+  (*clock skew*), "vektor verzija" (*version vector*), "razdvajanje mreže" (*partition*) — the task marks all four
   *(check)*; not in the course books yet.
-- The AD GUID tie-break direction (above).
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
 
@@ -101,7 +99,7 @@ shape (lifelines, one row per event, arrows between lanes). Rules and expected n
 | conflict | sukob | task |
 | last-writer-wins | pobjeđuje zadnji upis | task |
 | clock skew | odstupanje satova | task *(check)* |
-| version vector | vektor inačica | task *(check)* |
+| version vector | vektor verzija | task *(check)* |
 | (network) partition | razdvajanje mreže | task *(check)* |
 | attribute | atribut | task |
 | CRDT | (no Croatian term; the English kept) | — |
@@ -121,7 +119,7 @@ shape (lifelines, one row per event, arrows between lanes). Rules and expected n
   off, slow M2: M2 read 11, wrote 12, lost on the stamp; new caption), the vector preset's unexplained skewed stamp
   (skew 0, no stamp in vector write captions), `writers` now applies to AD round 2, the rejected-but-still-sent write
   stated in SPEC and the caption, the box's rule line for an ordered overwrite, Croatian wording ("oznaka (ID)
-  izvora", „…“ quotes, "odstupanje sata" throughout, "šalje korisnika ana", "odbaci", no "braća" for siblings, CRDT
+  izvora", „…” quotes, "odstupanje sata" throughout, "šalje korisnika ana", "odbaci", no "braća" for siblings, CRDT
   term order). New tests for the 8 surviving mutations: a write over siblings (vector merge), a version arriving at a
   sibling pair, AD not rejecting on the stamp, intended with different reads, the initial title version, the real
   times of the default run, no winner among siblings. Left as is (equivalent or unreachable): `>=` inside the stamp

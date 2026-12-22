@@ -62,10 +62,10 @@ and delivery (in both AD rounds). Any step without a fixed time comes 1 s after 
    conflict**); one that dominates everything held replaces it; otherwise the writes were **concurrent** and both are
    kept as siblings (Parker et al., IEEE TSE 1983; Kleppmann, *DDIA*, ch. 5 "Detecting Concurrent Writes").
 6. **AD-style per attribute.** Each attribute carries its own version; a write sets version = held version + 1.
-   Conflicts are resolved per attribute: **higher version → tie: later originating stamp → tie: higher originating
-   DC GUID** (Microsoft Learn, "How the Active Directory Replication Model Works", conflict resolution)
-   *(check: wording of the GUID tie-break)*. A change to one attribute does not touch another, so changes to
-   different attributes of the same object both survive. DC2's GUID (`9c71…`) is the higher one.
+   Conflicts are resolved per attribute: **higher version → tie: later originating stamp → tie: higher
+   invocationID of the originating DC** ([MS-DRSR] AttributeStamp, comparison: dwVersion, timeChanged,
+   uuidOriginating). A change to one attribute does not touch another, so changes to
+   different attributes of the same object both survive. DC2's invocationID (`9c71…`, a GUID) is the higher one.
 7. **Read-modify-write.** With `inc`, each master reads its current `x` and writes `x + 1`. Both read 10 and both write
    11: under LWW one increment is lost; the intended result is `read + number of increments`. Under version vectors
    the two 11s are kept as siblings and nothing is chosen.
