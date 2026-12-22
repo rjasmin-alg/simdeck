@@ -69,6 +69,7 @@
       hRulesOut: 'Isključuje',
       hBlocked: 'Blokira',
       nothingNew: 'ništa novo: za šumu samo postavlja donju granicu za DC-ove',
+      nothingAlone: 'ništa samo za sebe: stranice od 32 KB u bazi traže i šumu na 2025',
       roBelow: 'DC-ove na Windows Serveru {list}',
       roBelowOlder: 'DC-ove na Windows Serveru {v} i starijem',
       roAbove: 'nove DC-ove na Windows Serveru {list}',
@@ -78,9 +79,9 @@
       blkDc: '{dc}: Windows Server {os}',
       blkDomain: '{d}: na razini {level}',
       blkForest: 'šuma je na razini {level}: domena ne smije ispod nje',
-      blkOneWay: 'ispod 2008 R2 nema povratka, a nikamo ispod 2008',
+      blkOneWay: 'najniže je 2008: ispod toga nema povratka',
       blkRb: 'koš za smeće je uključen: šuma ne smije ispod 2008 R2',
-      blkUndoc: 'Microsoft ne opisuje spuštanje s {level}: smatraj ga jednosmjernim',
+      blkDc2025: 'u šumi je DC na Windows Serveru 2025: najniže je 2016',
       btnRaise: 'Podigni na {level}',
       btnLower: 'Spusti na {level}',
       btnRb: 'Uključi koš za smeće AD-a',
@@ -116,7 +117,7 @@
       f_ntlmDevices: 'mrežni NTLM za korisnike vezane uz određena računala',
       f_pkinitFreshness: 'Kerberos: svjež SID identiteta javnog ključa uz PKInit Freshness',
       f_pam: '*privileged access management* (PAM, upravljanje povlaštenim pristupom)',
-      f_page32k: 'baza sa stranicama od 32 KB (neobavezna značajka)',
+      f_page32k: 'baza sa stranicama od 32 KB u cijeloj šumi (neobavezna značajka)',
       x_frsSysvol: 'FRS za SYSVOL: replikacija mora ići preko DFSR-a',
 
       capIntro: 'Svake ljestve pokazuju jednu *functional level* (funkcionalnu razinu): domena smije onoliko visoko koliko dopuštaju njezini DC-ovi, a šuma najviše do najniže domene. Klikni prečku.',
@@ -129,12 +130,12 @@
       capForestDcs: ['Šuma ne može na razinu {level} dok {dcs} radi na Windows Serveru {os}.', 'Šuma ne može na razinu {level} dok {dcs} rade na Windows Serveru {os}.', 'Šuma ne može na razinu {level} dok {dcs} rade na Windows Serveru {os}.'],
       capForestDcsMixed: 'Šuma ne može na razinu {level} dok ovi DC-ovi rade na starijem Windows Serveru: {dcs}.',
       capForestDomains: '*Forest functional level* (funkcionalna razina šume) ne može biti viša od najniže razine domene. Ispod {level}: {list}.',
-      capLowerOk: 'Spuštanje na {level} je dopušteno: s 2008 R2, 2012 i 2012 R2 Microsoft dopušta mali korak natrag, ali nikad ispod 2008.',
+      capLowerOk: 'Spuštanje na {level} je dopušteno: razina se može vratiti, ali ne ispod 2008, a uz DC na Windows Serveru 2025 ne ispod 2016.',
       capLowerForest: 'Razina domene ne smije biti niža od razine šume ({level}). Prvo spusti šumu.',
       capLowerForestStuck: 'Razina domene ne smije biti niža od razine šume ({level}), a ni šuma ne može tako nisko.',
-      capLowerOneWay: 'Na {level} nema povratka: spuštati se može samo s 2008 R2, 2012 i 2012 R2, i nikad ispod 2008.',
+      capLowerOneWay: 'Na {level} nema povratka: razina se može spustiti najniže na 2008, a uz DC na Windows Serveru 2025 na 2016.',
       capLowerRb: 'Koš za smeće AD-a je uključen: šuma više ne smije ispod 2008 R2.',
-      capLowerUndoc: 'Microsoft ne opisuje spuštanje s {from}: podizanje na tu razinu smatraj jednosmjernim.',
+      capLowerDc2025: 'Spuštanje na {level} nije moguće: dok je u šumi DC na Windows Serveru 2025, najniža je razina 2016.',
       capRaised: '{ladder} je podignuta na {level}. DC-ovi su ostali isti: razina samo dopušta značajke i određuje koji DC-ovi smiju doći.',
       capLowered: '{ladder} je spuštena na {level}.',
       capReplaced: '{dc} je zamijenjen DC-om na Windows Serveru {os}. Razine se nisu promijenile.',
@@ -150,8 +151,8 @@
       explain: '<p><i lang="en">Functional level</i> (funkcionalna razina) nije verzija Windowsa na ' +
         '<i lang="en">domain controllers</i> (kontrolerima domene, DC-ovima). To je dogovor: „svi DC-ovi ove domene razumiju barem ovo“. Tek tada domena smije uključiti značajke koje to traže.</p>' +
         '<p><b>Domena</b> se smije podići samo ako svaki njezin DC radi na Windows Serveru koji podržava novu razinu. ' +
-        '<b>Šuma</b> smije najviše do najniže razine domene. Podizanje se ne vraća, osim malog spuštanja s 2008 R2, ' +
-        '2012 i 2012 R2, i nikad ispod 2008 R2 kad je <i lang="en">AD Recycle Bin</i> (koš za smeće AD-a) uključen.</p>' +
+        '<b>Šuma</b> smije najviše do najniže razine domene. Razina se može i spustiti dok se ne koristi značajka koja je traži: ' +
+        'najniže na 2008, a uz DC na Windows Serveru 2025 na 2016. Kad je uključen <i lang="en">AD Recycle Bin</i> (koš za smeće AD-a), šuma ne ide ispod 2008 R2.</p>' +
         '<p>Viša razina <b>isključuje</b> starije DC-ove: DC na 2012 R2 ne može se promovirati u domenu na 2016. ' +
         'A preniska razina isključuje nove: DC na Windows Serveru 2025 traži barem 2016.</p>' +
         '<p>Windows Server 2019 i 2022 nisu donijeli razinu: njihova najviša je 2016. Podizanje razine ne nadograđuje ' +
@@ -216,6 +217,7 @@
       hRulesOut: 'Rules out',
       hBlocked: 'Blocked by',
       nothingNew: 'nothing of its own: for the forest it only sets the floor for DCs',
+      nothingAlone: 'nothing by itself: 32 KB database pages also need the forest at 2025',
       roBelow: 'DCs on Windows Server {list}',
       roBelowOlder: 'DCs on Windows Server {v} and older',
       roAbove: 'new DCs on Windows Server {list}',
@@ -225,9 +227,9 @@
       blkDc: '{dc}: Windows Server {os}',
       blkDomain: '{d}: at level {level}',
       blkForest: 'the forest is at level {level}: a domain can\'t go below it',
-      blkOneWay: 'no way back below 2008 R2, and nowhere below 2008',
+      blkOneWay: '2008 is the lowest: there is no way back below it',
       blkRb: 'the Recycle Bin is on: the forest can\'t go below 2008 R2',
-      blkUndoc: 'Microsoft documents no lowering from {level}: treat it as one-way',
+      blkDc2025: 'the forest has a Windows Server 2025 DC: 2016 is the lowest',
       btnRaise: 'Raise to {level}',
       btnLower: 'Lower to {level}',
       btnRb: 'Turn on the AD Recycle Bin',
@@ -263,7 +265,7 @@
       f_ntlmDevices: 'network NTLM for users restricted to specific devices',
       f_pkinitFreshness: 'Kerberos: the fresh public key identity SID with PKInit Freshness',
       f_pam: 'privileged access management (PAM)',
-      f_page32k: 'a database with 32 KB pages (an optional feature)',
+      f_page32k: 'a database with 32 KB pages across the forest (an optional feature)',
       x_frsSysvol: 'FRS for SYSVOL: replication must use DFSR',
 
       capIntro: 'Each ladder is one functional level: a domain may go as high as its DCs allow, and the forest at most to its lowest domain. Click a rung.',
@@ -276,12 +278,12 @@
       capForestDcs: ['The forest can\'t go to the {level} level while {dcs} runs Windows Server {os}.', 'The forest can\'t go to the {level} level while {dcs} run Windows Server {os}.'],
       capForestDcsMixed: 'The forest can\'t go to the {level} level while these DCs run an older Windows Server: {dcs}.',
       capForestDomains: 'The forest functional level can\'t be higher than the lowest domain level. Below {level}: {list}.',
-      capLowerOk: 'Lowering to {level} is allowed: from 2008 R2, 2012 and 2012 R2 Microsoft allows a small step back, but never below 2008.',
+      capLowerOk: 'Lowering to {level} is allowed: a level can be taken back, but not below 2008, and not below 2016 with a Windows Server 2025 DC.',
       capLowerForest: 'A domain level can\'t be lower than the forest level ({level}). Lower the forest first.',
       capLowerForestStuck: 'A domain level can\'t be lower than the forest level ({level}), and the forest can\'t go that low either.',
-      capLowerOneWay: 'There is no way back to {level}: lowering works only from 2008 R2, 2012 and 2012 R2, and never below 2008.',
+      capLowerOneWay: 'There is no way back to {level}: a level can be lowered to 2008 at the lowest, or to 2016 with a Windows Server 2025 DC.',
       capLowerRb: 'The AD Recycle Bin is on: the forest can no longer go below 2008 R2.',
-      capLowerUndoc: 'Microsoft documents no lowering from {from}: treat raising to it as one-way.',
+      capLowerDc2025: 'Lowering to {level} is not possible: while the forest has a Windows Server 2025 DC, the lowest level is 2016.',
       capRaised: '{ladder} is raised to {level}. The DCs stayed the same: a level only allows features and decides which DCs may join.',
       capLowered: '{ladder} is lowered to {level}.',
       capReplaced: '{dc} is replaced by a DC on Windows Server {os}. The levels did not change.',
@@ -297,8 +299,8 @@
       explain: '<p>A functional level is not the Windows version of the DCs. It is a promise: "every DC of this domain ' +
         'understands at least this". Only then may the domain turn on the features that need it.</p>' +
         '<p>A <b>domain</b> can be raised only if every one of its DCs runs a Windows Server that supports the new ' +
-        'level. The <b>forest</b> goes at most to its lowest domain level. Raising is not undone, apart from a little ' +
-        'lowering from 2008 R2, 2012 and 2012 R2, and never below 2008 R2 once the AD Recycle Bin is on.</p>' +
+        'level. The <b>forest</b> goes at most to its lowest domain level. A level can also be lowered while no ' +
+        'feature that needs it is in use: down to 2008, or to 2016 with a Windows Server 2025 DC. With the AD Recycle Bin on, the forest does not go below 2008 R2.</p>' +
         '<p>A higher level <b>rules out</b> older DCs: a 2012 R2 DC can\'t be promoted into a 2016-level domain. And a ' +
         'level too low rules out new ones: a Windows Server 2025 DC needs at least 2016.</p>' +
         '<p>Windows Server 2019 and 2022 brought no level: their highest is 2016. Raising a level does not upgrade the ' +

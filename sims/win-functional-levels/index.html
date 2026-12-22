@@ -11,7 +11,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Funkcionalne razine · simdeck</title>
-<meta name="description" content="Podigni razinu domene i šume dok stari DC-ovi još rade: tko blokira, što se otključava, što se isključuje i zašto nema povratka.">
+<meta name="description" content="Podigni razinu domene i šume dok stari DC-ovi još rade: tko blokira, što se otključava, što se isključuje i dokle se može natrag.">
 <link rel="stylesheet" href="../../kit/kit.css">
 <script src="../../kit/kit.js"></script>
 
@@ -30,8 +30,8 @@
     "en": "What raising the domain and forest level unlocks, and what it rules out"
   },
   "summary": {
-    "hr": "Podigni razinu domene i šume dok stari DC-ovi još rade: tko blokira, što se otključava, koji DC-ovi otpadaju i zašto nema povratka.",
-    "en": "Raise the domain and forest level with old DCs still running: who blocks it, what it unlocks, which DCs it rules out, and why there's no way back."
+    "hr": "Podigni razinu domene i šume dok stari DC-ovi još rade: tko blokira, što se otključava, koji DC-ovi otpadaju i dokle se može natrag.",
+    "en": "Raise the domain and forest level with old DCs still running: who blocks it, what it unlocks, which DCs it rules out, and how far back you can go."
   },
   "tags": [
     "active-directory"
@@ -269,7 +269,7 @@
     if (chk.forest) out.push(li('x', rich('blkForest', { level: lvl(s.forest) })));
     if (chk.rollback === 'one-way') out.push(li('x', rich('blkOneWay')));
     if (chk.rollback === 'recycle-bin') out.push(li('x', rich('blkRb')));
-    if (chk.rollback === 'undocumented') out.push(li('x', rich('blkUndoc', { level: lvl(L.levelOf(s, chk.ladder)) })));
+    if (chk.rollback === 'dc-2025') out.push(li('x', rich('blkDc2025')));
     return out;
   }
   function rungCard(c, ladder, level) {
@@ -282,7 +282,7 @@
       h('span', { class: 'fl-status', dataset: { ok: String(status[1]) } }, (status[1] ? '' : '✕ ') + t(status[0]))];
     parts.push(h('div', null, h('h3', null, t('hUnlocks')), r.unlocks.length
       ? h('ul', { class: 'fl-list' }, r.unlocks.map(function (f) { return li('plus', rich('f_' + f)); }))
-      : h('p', { class: 'fl-none' }, t('nothingNew'))));
+      : h('p', { class: 'fl-none' }, t(ladder !== 'forest' && level === '2025' ? 'nothingAlone' : 'nothingNew'))));
     var outs = [];
     var below = r.ruledOut.below;
     if (below.length) outs.push(li('minus', below.length > 1 ? rich('roBelowOlder', { v: lvl(below[below.length - 1]) }) : rich('roBelow', { list: verList(below) })));
@@ -354,9 +354,9 @@
         out.push(dcBlockedCap(s, chk, 'capDcBlocked', 'capDcBlockedMixed', Object.assign({ d: data(dname(chk.ladder)) }, v)));
       }
     } else if (chk.rollback === 'recycle-bin') out.push(rich('capLowerRb'));
-    else if (chk.rollback === 'undocumented') out.push(rich('capLowerUndoc', { from: lvl(L.levelOf(s, chk.ladder)) }));
+    else if (chk.rollback === 'dc-2025') out.push(rich('capLowerDc2025', v));
     else if (chk.rollback) out.push(rich('capLowerOneWay', v));
-    else if (chk.forest) out.push(rich(L.rollback('forest', s.forest, chk.target, s.rb).ok ? 'capLowerForest' : 'capLowerForestStuck', { level: lvl(s.forest) }));
+    else if (chk.forest) out.push(rich(L.rollback('forest', s.forest, chk.target, s.rb, L.has2025(s)).ok ? 'capLowerForest' : 'capLowerForestStuck', { level: lvl(s.forest) }));
     return out;
   }
   function rungCap(s, ladder, level) {

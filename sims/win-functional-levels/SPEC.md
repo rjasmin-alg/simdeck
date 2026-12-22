@@ -11,7 +11,10 @@ and 2022 use 2016 as the most recent functional level", "You can't set a domain 
 forest functional level". [MS-old] its archived predecessor "Understanding AD DS functional levels" (2008 R2 era,
 updated 2021-11-12): features of 2003–2012, the raising rule ("You can raise the functional level of a domain only if
 all domain controllers in the domain run the version or versions of Windows Server that the new functional level
-supports"), the lowering tables. [estate] `dr-lecture-estate/student/configs/ad/quillmoor/forest.txt`: forest and
+supports"), the lowering tables. [lower] "Lower domain and forest functional
+levels" (updated 2026-07-03, https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/lower-domain-forest-functional-levels):
+"Raising a level is no longer permanent", lowest 2008, or 2016 with Windows Server 2025 DCs. [32k] "32k pages optional
+feature" (https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/32k-pages-optional-feature). [estate] `dr-lecture-estate/student/configs/ad/quillmoor/forest.txt`: forest and
 domain modes Windows2012R2Forest / Windows2012R2Domain, DCs `qm-dc01`, `qm-dc02`, `brk-dc03`, Recycle Bin disabled.
 *(check)* marks what neither page states.
 
@@ -42,15 +45,17 @@ domain modes Windows2012R2Forest / Windows2012R2Domain, DCs `qm-dc01`, `qm-dc02`
    - Expected: `upgraded-dcs`, quillmoor raised to 2016 → forest → 2016 refused by `thornfell.example` alone; after
      thornfell → 2016, forest → 2016 allowed.
    - Expected: estate, quillmoor → 2012 (lowering) refused: forest is at 2012 R2.
-3. **One-way, with a little lowering** [MS-old tables, both checked row by row]. Lowering is possible only from 2008 R2, 2012 or 2012 R2, and
-   never below 2008. A forest with the Recycle Bin on never goes below 2008 R2. Nothing is documented for 2016 and
-   2025: modelled as one-way *(check)*. Below 2008 R2 nothing can be lowered at all. When both "one-way" and the
-   Recycle Bin forbid a target (forest below 2008 with the Recycle Bin on), the reason given is one-way. A domain
+3. **Lowering** [lower]. A level can be lowered from any level, 2016 and 2025 included, while no feature that needs it
+   is in use: never below 2008 (`one-way`), and never below 2016 while any joined DC of the forest runs Windows Server
+   2025 (`dc-2025`). A forest with the Recycle Bin on never goes below 2008 R2 (`recycle-bin`). When several forbid a
+   target, the reason given is the first in that order. (The archived tables [MS-old] and "Upgrade domain controllers"
+   list narrower exceptions; the newer page wins.) A domain
    refused because of the forest is told to lower the forest first only when the forest itself can go there.
    - Expected forest, Recycle Bin off: 2012 R2 → 2012, 2008 R2, 2008 allowed; → 2003 refused (`one-way`).
    - Expected forest, Recycle Bin on: 2012 R2 → 2008 R2 allowed, → 2008 refused (`recycle-bin`); 2008 R2 → 2008
      refused.
-   - Expected: 2016 → 2012 R2 refused (`undocumented`); 2008 → 2003 refused (`one-way`).
+   - Expected: 2016 → 2012 R2 allowed with 2022 DCs, refused (`dc-2025`) with one 2025 DC in either domain; 2025 → 2016
+     allowed; 2008 → 2003 refused (`one-way`).
    - The task said "from 2012 R2 down to 2008 R2 is possible if the Recycle Bin is not enabled"; the archived table
      allows down to 2008 then, and down to 2008 R2 (not lower) with it on. The table wins.
 4. **Unlocks** (domain unless marked) [MS-old for 2003–2012, MS for 2012 R2–2025]:
@@ -60,9 +65,9 @@ domain modes Windows2012R2Forest / Windows2012R2Domain, DCs `qm-dc01`, `qm-dc02`
    optional feature, turned on separately and irreversibly). 2012 — KDC support for claims, compound authentication
    and Kerberos armoring. 2012 R2 — DC-side Protected Users protections; authentication policies and silos. 2016 —
    automatic rolling of NTLM secrets for accounts that require smart card (PKI) logon; network NTLM for users
-   restricted to specific devices; the fresh public key identity SID for PKInit Freshness; forest 2016 — privileged access management (PAM). 2025 — the 32k database page
-   optional feature *(check: [MS] lists it under the domain; it may be forest-wide)*. Forest 2008, 2012, 2012 R2,
-   2025: nothing of their own.
+   restricted to specific devices; the fresh public key identity SID for PKInit Freshness; forest 2016 — privileged access management (PAM). forest 2025 — the 32k
+   database page optional feature, forest-wide: it needs every domain and the forest at 2025 [32k] ([MS] lists it under
+   the domain level), so domain 2025 says "nothing by itself". Forest 2008, 2012, 2012 R2: nothing of their own.
    - Deviation: the task put domain rename under domain 2003; [MS-old] has domain rename as a forest 2003 feature
      and DC rename as domain 2003. The task's "NTLM restrictions for smart card required accounts (check)" is
      reworded to [MS]'s three 2016 items (two NTLM, one PKInit Freshness).

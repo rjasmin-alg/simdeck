@@ -127,14 +127,33 @@ test('rule 3: with the Recycle Bin on, the forest never goes below 2008 R2', () 
   assert.equal(logic.rollback('domain', '2012R2', '2008', true).ok, true);
 });
 
-test('rule 3: nothing documented from 2016 or 2025, and nothing below 2008 R2', () => {
-  assert.equal(logic.rollback('domain', '2016', '2012R2', false).reason, 'undocumented');
-  assert.equal(logic.rollback('forest', '2025', '2016', false).reason, 'undocumented');
+test('rule 3: 2016 and 2025 can be lowered too, to 2008, or to 2016 with a Windows Server 2025 DC', () => {
+  assert.equal(logic.rollback('domain', '2016', '2012R2', false, false).ok, true);
+  assert.equal(logic.rollback('forest', '2016', '2008', false, false).ok, true);
+  assert.equal(logic.rollback('forest', '2025', '2016', false, true).ok, true);
+  assert.equal(logic.rollback('forest', '2025', '2012R2', false, true).reason, 'dc-2025');
+  // several reasons: below 2008 first, then the 2025 DC, then the Recycle Bin
+  assert.equal(logic.rollback('forest', '2016', '2003', true, true).reason, 'one-way');
+  assert.equal(logic.rollback('forest', '2016', '2008', true, true).reason, 'dc-2025');
+  assert.equal(logic.rollback('forest', '2016', '2008', true, false).reason, 'recycle-bin');
+  // on the page: 2022 DCs, everything at 2016, then the forest and a domain back to 2012 R2
+  const up = { o1: '2022', o2: '2022', o3: '2022', o4: '2022', dq: '2016', dt: '2016', fl: '2016' };
+  const p = run(up, [set('forest', '2012R2'), set('q', '2012R2')]);
+  assert.deepEqual([p.fl, p.dq, p.last], ['2012R2', '2012R2', 'set:q:2012R2:down']);
+  // one 2025 DC anywhere in the forest stops it, in the other domain too; a refused new DC does not count
+  assert.equal(logic.check(S(Object.assign({}, up, { o4: '2025' })), 'forest', '2012R2').rollback, 'dc-2025');
+  assert.equal(logic.check(S(Object.assign({}, up, { fl: '2012R2', o4: '2022', extraDc: '2025' })), 'q', '2012R2').ok, true);
+  assert.equal(logic.check(S(Object.assign({}, up, { extraDc: '2025' })), 'forest', '2012R2').rollback, 'dc-2025');
+});
+
+test('rule 3: the floors', () => {
   assert.equal(logic.rollback('domain', '2008', '2003', false).reason, 'one-way');
   assert.equal(logic.rollback('domain', '2008R2', '2008', false).ok, true);
   assert.equal(logic.floorOf('forest', '2012R2', false), '2008');
   assert.equal(logic.floorOf('forest', '2012R2', true), '2008R2');
-  assert.equal(logic.floorOf('domain', '2016', false), '2016');
+  assert.equal(logic.floorOf('domain', '2016', false, false), '2008');
+  assert.equal(logic.floorOf('domain', '2016', false, true), '2016');
+  assert.equal(logic.floorOf('forest', '2025', true, true), '2016');
 });
 
 // ── rule 4: unlocks ──
@@ -147,11 +166,12 @@ test('rule 4: unlocks per level, domain and forest apart', () => {
   assert.deepEqual(logic.rung('q', '2016').unlocks, ['ntlmRolling', 'ntlmDevices', 'pkinitFreshness']);
   assert.deepEqual(logic.rung('q', '2012R2').unlocks, ['protectedUsers', 'authPolicies']);
   assert.deepEqual(logic.rung('q', '2012').unlocks, ['claimsArmoring']);
-  assert.deepEqual(logic.rung('q', '2025').unlocks, ['page32k']);
+  assert.deepEqual(logic.rung('q', '2025').unlocks, [], 'the domain alone is not enough for 32 KB pages');
+  assert.deepEqual(logic.rung('forest', '2025').unlocks, ['page32k']);
   assert.deepEqual(logic.rung('thf', '2003').unlocks, ['lastLogon', 'constrainedDelegation', 'dcRename']);
   assert.deepEqual(logic.rung('forest', '2003').unlocks, ['forestTrust', 'domainRename']);
-  for (const l of ['2008', '2012', '2012R2', '2025']) assert.deepEqual(logic.rung('forest', l).unlocks, [], l);
-  for (const l of logic.LEVELS) assert.ok(logic.rung('q', l).unlocks.length > 0, l);
+  for (const l of ['2008', '2012', '2012R2']) assert.deepEqual(logic.rung('forest', l).unlocks, [], l);
+  for (const l of logic.LEVELS) if (l !== '2025') assert.ok(logic.rung('q', l).unlocks.length > 0, l);
 });
 
 // ── rule 5: rules out ──

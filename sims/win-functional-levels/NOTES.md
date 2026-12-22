@@ -32,7 +32,8 @@ and expected results: `SPEC.md`.
   only while it still describes the state (SPEC rule 8). Clicking a rung or DC clears it.
 - **Captions:** the last action, else the selected rung/DC, else an intro; plus one sentence about the new DC when
   there is one. The task's two captions are used, generalised to any domain/level/DC list.
-- **Lowering** is modelled from the archived Microsoft table (see SPEC rule 3), which differs from the task's wording.
+- **Lowering** follows Microsoft's current page (SPEC rule 3), which differs from the task's wording and is wider than the
+  archived table: 2016 and 2025 can be lowered too.
 
 ## Deviations from the task
 
@@ -67,11 +68,12 @@ and expected results: `SPEC.md`.
 
 - The estate DCs' OS (2012 R2 assumed; the estate gives levels only).
 - Floors for 2019 and 2022 DCs at level 2008 (FRS gone after 2016); the current MS page names no floor for them.
-- No lowering from 2016 or 2025: MS documents none; modelled as one-way.
-- Whether the 32k page feature is per domain or forest-wide; MS lists it under the domain level.
+- Settled: lowering from 2016 and 2025 is documented (https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/lower-domain-forest-functional-levels).
+- Settled: 32k pages are forest-wide and need domain and forest at 2025
+  (https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/32k-pages-optional-feature).
 - Whether raising the forest auto-raises lower domains in current Windows Server; the task's rule 2 (refuse while a
   domain is below) is modelled.
-- Croatian terms below; `win-dc-promotion` uses "funkcijska razina", this page the task's "funkcionalna razina".
+- Croatian terms below; `win-dc-promotion` uses "funkcionalna razina" too.
 
 ## Term pairs (missing from `kit/glossary.js`; written out in both tables)
 

@@ -5,7 +5,8 @@
    It answers, for any rung of the three ladders, what that level unlocks, what it rules out, and whether moving
    there is allowed now (and if not, who blocks it). An explorer: initial(params) is the whole model, no steps.
    Rules and expected results: SPEC.md. Source: Microsoft Learn, "Active Directory Domain Services functional
-   levels in Windows Server" (2025-10-30) and its archived predecessor (2008 R2 era) for levels before 2012 R2.
+   levels in Windows Server" (2025-10-30), its archived predecessor (2008 R2 era) for levels before 2012 R2, and
+   "Lower domain and forest functional levels" (2026-07-03).
    Pure: no DOM, no Math.random, no Date, no timers. State is plain JSON. The page loads this as a classic script
    (window.SimLogic); node tests require() it. */
 (function (root) {
@@ -59,7 +60,7 @@
       '2012': ['claimsArmoring'],
       '2012R2': ['protectedUsers', 'authPolicies'],
       '2016': ['ntlmRolling', 'ntlmDevices', 'pkinitFreshness'],
-      '2025': ['page32k']
+      '2025': []
     },
     forest: {
       '2003': ['forestTrust', 'domainRename'],
@@ -68,7 +69,7 @@
       '2012': [],
       '2012R2': [],
       '2016': ['pam'],
-      '2025': []
+      '2025': ['page32k']                      // forest-wide: needs every domain and the forest at 2025
     }
   };
   /** What a level rules out beyond the DC operating systems (rule 5). */
@@ -100,19 +101,22 @@
     return { below: below, above: above };
   }
 
-  /** Rule 3: documented lowering. Only from 2008 R2, 2012 or 2012 R2, never below 2008; a forest with the Recycle
-      Bin on never below 2008 R2. When both apply (below 2008 with the Recycle Bin on), the reason is one-way. Nothing is documented for lowering from 2016 or 2025 (modelled as one-way). */
-  function rollback(kind, from, to, rbOn) {
+  /** Rule 3: lowering. From any level, never below 2008; never below 2016 while the forest has a Windows Server 2025
+      DC (has2025); a forest with the Recycle Bin on never below 2008 R2. When several apply, the reason is the first
+      of one-way (below 2008), dc-2025, recycle-bin. */
+  function rollback(kind, from, to, rbOn, has2025) {
     var f = idx(from), t = idx(to);
     if (f < 0 || t < 0 || t >= f) return { ok: false, reason: 'not-lower' };
-    if (f > idx('2012R2')) return { ok: false, reason: 'undocumented' };
-    if (f < idx('2008R2') || t < idx('2008')) return { ok: false, reason: 'one-way' };
+    if (t < idx('2008')) return { ok: false, reason: 'one-way' };
+    if (has2025 && t < idx('2016')) return { ok: false, reason: 'dc-2025' };
     if (kind === 'forest' && rbOn && t < idx('2008R2')) return { ok: false, reason: 'recycle-bin' };
     return { ok: true, reason: null };
   }
-  /** The lowest level a ladder could be lowered to by the table alone (its current level when none). */
-  function floorOf(kind, from, rbOn) {
-    for (var i = 0; i < idx(from); i++) if (rollback(kind, from, LEVELS[i], rbOn).ok) return LEVELS[i];
+  /** Rule 3: does any joined DC of the forest run Windows Server 2025? */
+  function has2025(s) { return s.dcs.some(function (x) { return x.joined && x.os === '2025'; }); }
+  /** The lowest level a ladder could be lowered to by rule 3 alone (its current level when none). */
+  function floorOf(kind, from, rbOn, with2025) {
+    for (var i = 0; i < idx(from); i++) if (rollback(kind, from, LEVELS[i], rbOn, with2025).ok) return LEVELS[i];
     return from;
   }
 
@@ -136,7 +140,7 @@
       if (k === 'forest') DOMAINS.forEach(function (d) { if (idx(s.levels[d.id]) < idx(target)) out.domains.push(d.id); });
     } else {
       out.kind = 'lower';
-      var r = rollback(k, cur, target, s.rb);
+      var r = rollback(k, cur, target, s.rb, has2025(s));
       if (!r.ok) out.rollback = r.reason;
       // rule 2 seen from the domain: a domain can't go below the forest level
       if (k === 'domain' && idx(target) < idx(s.forest)) out.forest = true;
@@ -306,6 +310,7 @@
     recycleBin: recycleBin,
     rollback: rollback,
     floorOf: floorOf,
+    has2025: has2025,
     supports: supports,
     osesAt: osesAt,
     osesRuledOut: osesRuledOut,
