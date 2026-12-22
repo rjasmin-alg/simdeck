@@ -197,7 +197,7 @@ test('rule 8: a bind mount shows changes at once in both directions', () => {
   assert.equal(fr[4].hostDirs['/srv/site']['/index.html'].text, 'hi\nbye');
 });
 
-test('rule 9: volume prune removes the volumes no container uses, running or stopped', () => {
+test('rule 9: volume prune removes the anonymous volumes no container uses, running or stopped', () => {
   const s = last({ scene: 'anon-orphan' });
   assert.deepEqual(s.result.gone, ['a91c3e']);
   assert.deepEqual(s.volumes.map((v) => v.name), ['7d20b5']);
@@ -208,13 +208,14 @@ test('rule 9: volume prune removes the volumes no container uses, running or sto
   assert.deepEqual(x.volumes.map((v) => v.name), ['dbdata']);
 });
 
-test('rule 9: prune keeps an anonymous volume of a stopped container, and deletes an unused named one', () => {
+test('rule 9: prune keeps an anonymous volume of a stopped container, and an unused named one', () => {
   const img = Object.assign({}, DB, { declaredVolumes: ['/data'] });
   const [, , x] = run(img, [{ op: 'run', name: 'db' }, { op: 'stop', c: 'db' }, { op: 'prune' }]);
   assert.deepEqual(x.result.gone, []);
   assert.deepEqual(x.volumes.map((v) => v.name), ['a91c3e']);
   const [, , , y] = run(DB, [{ op: 'run', name: 'db', volumes: [{ source: 'dbdata', target: '/data' }] }, { op: 'stop', c: 'db' }, { op: 'rm', c: 'db' }, { op: 'prune' }]);
-  assert.deepEqual(y.result.gone, ['dbdata']);
+  assert.deepEqual(y.result.gone, [], 'named: only with --all');
+  assert.deepEqual(y.volumes.map((v) => v.name), ['dbdata']);
 });
 
 test('rule 4: rm -v keeps an anonymous volume another alive container still uses', () => {

@@ -74,8 +74,9 @@ block grid** (`kit/blockgrid.js`), one column per path, like `lnx-overlayfs-laye
   would touch volumes that are not the test's).
 - From memory, not re-read *(check)*: podman-run(1) (`--volume`, `--rm`, `nocopy`), podman-stop(1), podman-rm(1)
   (`--volumes`), podman-volume-prune(1), Containerfile(5) `VOLUME`; Docker documentation "Volumes", "Bind mounts",
-  "Storage", the `rm --volumes` wording, the Dockerfile `VOLUME` reference. One engine's `volume prune` deletes only
-  anonymous volumes unless `--all` *(check)*; the presets prune only anonymous ones. The other engine's duplicate-target
+  "Storage", the `rm --volumes` wording, the Dockerfile `VOLUME` reference. `volume prune` deletes only
+  anonymous volumes unless `--all`: read 2026-12-22 (URLs in SPEC.md rule 9; Podman up to 5.4 deleted named ones too).
+  `nocopy`: https://docs.docker.com/engine/storage/volumes/. The other engine's duplicate-target
   error "…: duplicate mount destination" *(check)*.
 - NLA `meta/toc.md` T15 (chapter not written yet); UL ch11 (montiranje, točka montiranja, „montiranje zaklanja").
 - Numbers: derived; printed from the model by a script before the page was written, asserted in `sim.test.js`.
@@ -83,8 +84,8 @@ block grid** (`kit/blockgrid.js`), one column per path, like `lnx-overlayfs-laye
 ## Concepts, not tools
 
 No container engine is named. Commands appear because the lifecycle commands are the subject; the engine's own name is
-left off. The one behaviour that differs between the common engines on the page, `volume prune` and named volumes, is
-stated in the prune caption and the explanation. SELinux `:z`/`:Z` and RHEL are named in the explanation's
+left off. The one behaviour that differs between engine versions on the page, `volume prune` and named volumes, is
+stated in the explanation. SELinux `:z`/`:Z` and RHEL are named in the explanation's
 out-of-scope line, as the task asks. Croatian says „sustav za kontejnere" for *container engine* *(check)*.
 
 ## Checks
@@ -107,7 +108,8 @@ out-of-scope line, as the task asks. Croatian says „sustav za kontejnere" for 
   in the `cat` captions and an inflected *volume* in the `rm-flags` opening.
 - **Fresh review** (a separate agent read the task, SPEC.md, model, tests, strings and page; read every caption in both
   languages; ran 44 mutations of its own, 8 meaningful survivors). Fixed from it: a file hidden by a mount was drawn
-  struck like a lost one (now dimmed with "hidden"); `volume prune` stated as the same in every engine (now the caption
+  struck like a lost one (then dimmed with "hidden"; since the 2026-12-22 audit the cell in the "sees" row is empty and only marked changed,
+  "hidden" stands in the image row); `volume prune` stated as the same in every engine (now the caption
   and explanation say some engines delete named volumes only with `--all`); the Croatian term rule in the explanation
   (*image* (slika), *writable layer* (sloj za pisanje)) and first mentions in captions (*writable layer*, `[[mount
   point]]`); „kontejnerski alat" → „sustav za kontejnere"; the engine-specific storage path; "-f stops it first" →

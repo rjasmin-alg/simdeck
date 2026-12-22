@@ -120,7 +120,7 @@
       capVolLsNamed: '`volume ls` navodi {vol}: svezak je nadživio kontejner za koji je stvoren, a novi ga opet koristi.',
       capVolLsOrphan: '`volume ls` navodi dva sveska s nasumičnim imenima: {old} drži {rows}, a ne koristi ga nijedan kontejner; {now} pripada kontejneru koji radi.',
       capVolLsOne: '`volume ls` navodi samo {now}: rm -v obrisao je stari svezak zajedno s kontejnerom.',
-      capPrune: '`volume prune` briše sveske koje ne koristi nijedan kontejner, ni pokrenut ni zaustavljen: {gone} odlazi, a s njim i {rows}. {kept} ostaje, njega koristi kontejner {id}. (Neki sustavi imenovane sveske brišu tek uz --all.)',
+      capPrune: '`volume prune` briše anonimne sveske koje ne koristi nijedan kontejner, ni pokrenut ni zaustavljen: {gone} odlazi, a s njim i {rows}. {kept} ostaje, njega koristi kontejner {id}. (Nekorištene imenovane sveske briše tek uz --all.)',
       capPruneNone: '`volume prune` nema što obrisati: jedini svezak, {kept}, koristi kontejner {id}.',
       capRefused: 'Naredba je odbijena i ništa se nije promijenilo.',
       explain:
@@ -130,7 +130,7 @@
         '<em lang="en">Volume</em> (svezak) je u istom spremištu (<code>&lt;storage&gt;/volumes/&lt;ime&gt;/_data</code>), ali nije dio kontejnera. ' +
         '<em lang="en">Bind mount</em> (vezano montiranje) pokazuje običan direktorij domaćina, npr. <code>/srv/site</code>.</p>' +
         '<p><b>Životni ciklus.</b> <code>stop</code> i <code>start</code> čuvaju kontejner i njegov sloj. <code>rm</code> briše kontejner i njegov sloj, ali ne i sveske ni direktorije domaćina. ' +
-        '<code>rm -v</code> i <code>run --rm</code> (pri izlasku) brišu i anonimne sveske kontejnera; imenovani ostaju. <code>volume prune</code> briše sveske koje ne koristi nijedan kontejner, ni zaustavljen (neki sustavi imenovane sveske brišu tek uz <code>--all</code>).</p>' +
+        '<code>rm -v</code> i <code>run --rm</code> (pri izlasku) brišu i anonimne sveske kontejnera; imenovani ostaju. <code>volume prune</code> briše anonimne sveske koje ne koristi nijedan kontejner, ni zaustavljen; imenovane tek uz <code>--all</code> (starije inačice nekih sustava brišu i njih).</p>' +
         '<p><b>VOLUME u slici</b> svakom novom <code>run</code> bez <code>-v</code> za tu stazu daje novi anonimni svezak: novi kontejner počinje s „praznim” podacima, a stari svezak ostaje na disku bez vlasnika. ' +
         'Prazan svezak montiran preko staze iz slike najprije se popuni datotekama slike s te staze (osim uz opciju <code>nocopy</code>); vezano montiranje nikad se ne puni i samo zaklanja datoteke slike. ' +
         'Dva montiranja na istu stazu odbijaju se već pri <code>run</code>.</p>' +
@@ -250,7 +250,7 @@
       capVolLsNamed: '`volume ls` lists {vol}: the volume outlived the container it was made for, and the new one uses it again.',
       capVolLsOrphan: '`volume ls` lists two volumes with random hex names: {old} holds {rows} and no container uses it; {now} belongs to the running container.',
       capVolLsOne: '`volume ls` lists only {now}: rm -v deleted the old volume together with the container.',
-      capPrune: '`volume prune` deletes the volumes no container uses, running or stopped: {gone} goes, and {rows} with it. {kept} stays; container {id} uses it. (Some engines delete unused named volumes only with --all.)',
+      capPrune: '`volume prune` deletes the anonymous volumes no container uses, running or stopped: {gone} goes, and {rows} with it. {kept} stays; container {id} uses it. (It deletes unused named volumes only with --all.)',
       capPruneNone: '`volume prune` has nothing to delete: the only volume, {kept}, is used by container {id}.',
       capRefused: 'The command was refused and nothing changed.',
       explain:
@@ -260,7 +260,7 @@
         'A volume lives in the same storage area (<code>&lt;storage&gt;/volumes/&lt;name&gt;/_data</code>) but is not part of the container. ' +
         'A bind mount shows a plain host directory, e.g. <code>/srv/site</code>.</p>' +
         '<p><b>Lifecycle.</b> <code>stop</code> and <code>start</code> keep the container and its layer. <code>rm</code> deletes the container and its layer, but not volumes or host directories. ' +
-        '<code>rm -v</code> and <code>run --rm</code> (on exit) also delete the container\'s anonymous volumes; named ones stay. <code>volume prune</code> deletes the volumes no container uses, stopped ones included (some engines delete named ones only with <code>--all</code>).</p>' +
+        '<code>rm -v</code> and <code>run --rm</code> (on exit) also delete the container\'s anonymous volumes; named ones stay. <code>volume prune</code> deletes the anonymous volumes no container uses, stopped ones included; named ones only with <code>--all</code> (older versions of some engines delete those too).</p>' +
         '<p><b>VOLUME in the image</b> gives every new <code>run</code> without <code>-v</code> for that path a new anonymous volume: the new container starts with "empty" data while the old volume stays on disk with no owner. ' +
         'An empty volume mounted over a path from the image is first filled with the image\'s files there (unless the <code>nocopy</code> option is set); a bind mount is never filled and only hides the image\'s files. ' +
         'Two mounts on the same path are refused at <code>run</code>.</p>' +

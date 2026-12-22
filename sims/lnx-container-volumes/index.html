@@ -336,8 +336,8 @@
       aside: h('span', { class: 'cv-aside' }, t(cur.running ? 'running' : 'stopped')),
       cells: cols.map(function (q) {
         var e = m[q], now = has(s.changed, 'sees', q);
-        // a name the mount hid this step: dimmed with "hidden", not struck (struck means lost)
-        if (!e) return s.gone.indexOf(q) >= 0 ? { text: L.baseName(q), sub: h('span', null, t('hidden')), dim: true, now: true } : {};
+        // a name the mount hid this step: the container sees nothing there, so the cell is empty, only marked changed
+        if (!e) return s.gone.indexOf(q) >= 0 ? { now: true } : {};
         var k = e.from.split(':')[0];
         if (k === 'image') return { text: L.baseName(q), sub: h('span', null, t('srcImage')), kind: 'soft', c: GREY, now: now };
         if (k === 'layer') return { text: h('span', { class: 'cv-layer', translate: 'no' }, L.baseName(q)), sub: h('span', null, t('srcLayer')), now: now };

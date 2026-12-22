@@ -240,9 +240,9 @@
     } else if (cmd.op === 'volume-ls') {
       result = { what: 'volumes', list: s.volumes.map(function (v) { return { name: v.name, anon: v.anon, users: usersOf(s, v.name) }; }) };
     } else if (cmd.op === 'prune') {
-      // rule 9: every volume no container uses, running or stopped
+      // rule 9: every anonymous volume no container uses, running or stopped (named ones need --all)
       var pruned = [];
-      s.volumes.slice().forEach(function (v) { if (!usersOf(s, v.name).length) { dropVolume(s, v, lost); pruned.push(v.name); } });
+      s.volumes.slice().forEach(function (v) { if (v.anon && !usersOf(s, v.name).length) { dropVolume(s, v, lost); pruned.push(v.name); } });
       result = { what: 'pruned', gone: pruned };
     } else if (cmd.op === 'ls') {
       result = { what: 'list', entries: list(s, c, cmd.path) };
