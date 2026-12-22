@@ -93,7 +93,7 @@ New explorer (task `docs/tasks/w3/win-ad-sites.md`, catalogue `win-ad-sites`, §
 
 - 15 s first change notification and 3 s between partners (Windows Server 2003+ defaults); not visible with ≤ 2 DCs.
 - The KCC's real tie-breaks (it compares GUIDs); here fewer links, then site names.
-- Automatic site coverage by least path cost over all links, ties by site name.
+- Automatic site coverage sums the cost over several links; the tie-breaks themselves are settled (cc759550, above).
 - The PDC's urgent copy at t = 0 and its onward replication (DC02 15 s later).
 - Croatian terms (task marks them *(check)*), below.
 
@@ -134,7 +134,8 @@ filter) and enumerated captions and table routes. Fixed from it:
 - captions: "now gets it at never (was 3:00:00)" when a DC stops (or starts) being reached; the urgent copy said twice
   at clock 0; a partial tie (100/200/200) explained as a cost decision, now the tie sentence;
 - the clock box named the origin site for a change made on a covering DC ("DC04 (HQ)"), now the DC's own site;
-- rule 8's tie-break: more DCs, then the name (was "fewer links", which never applies), marked *(check)*;
+- rule 8's tie-break: more DCs, then the name (was "fewer links", which never applies); confirmed by cc759550
+  (https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc759550(v=ws.10));
 - four test gaps, now tested and seen failing: the equal-arrival tie (two mutants), route direction, a covered origin
   with subnets off, `diff` on a logon change; plus a test of the coverage DC-count tie;
 - SPEC's state now lists `none`, the tie-breaks that cannot arise here say so, the clock range is `max(60 s, last)`;

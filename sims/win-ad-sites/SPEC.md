@@ -88,8 +88,9 @@ without DCs); "Active Directory replication concepts"; "Designing the site topol
    PDC is DC01; without DCs at HQ the page puts the role on DC03 *(simplification)*.
 8. **Automatic site coverage**: a site without DCs is covered by the DCs of the nearest site with DCs by least path
    cost; equal cost: the site with more DCs, then the alphabetically first name (HQ empty, HB = HC: Branch and Colo
-   have one DC each, so Branch, DC04) *(check: the tie-break is the fresh reviewer's recollection of Microsoft's
-   description; coverage uses the intersite messaging costs; RODC behaviour is out of scope)*. A change "in" a site without DCs is made on that
+   have one DC each, so Branch, DC04) (Microsoft,
+   cc759550: lowest site link cost, then the most domain controllers, then first alphabetically; RODC behaviour is out of
+   scope). `clients[site].tied` lists the sites that lost only by name, and the caption then says so. A change "in" a site without DCs is made on that
    covering DC.
 
 ## Params

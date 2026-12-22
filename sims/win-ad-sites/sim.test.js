@@ -42,6 +42,8 @@ test('tie-break (rule 8): equal-cost coverage goes to the alphabetically first s
   assert.equal(s.clients.HQ.how, 'coverage');
   assert.equal(s.clients.HQ.coveredBy, 'Branch');
   assert.deepEqual(s.clients.HQ.dcs, ['DC04']);
+  assert.deepEqual(s.clients.HQ.tied, ['Colo'], 'Colo lost only by name');
+  assert.deepEqual(S({ hqDcs: false, costHC: 99 }).clients.HQ.tied, []);
   // a cheaper link to Colo wins over the name
   assert.equal(S({ hqDcs: false, costHC: 99 }).clients.HQ.coveredBy, 'Colo');
 });
@@ -50,6 +52,7 @@ test('tie-break (rule 8): equal-cost coverage prefers the site with more DCs, be
   const sites = [{ id: 'X', dcs: [], subnets: ['10.0.0.0/8'] }, { id: 'A', dcs: ['DC10'], subnets: [] }, { id: 'B', dcs: ['DC20', 'DC21'], subnets: [] }];
   const links = [{ id: 'XA', a: 'X', b: 'A', cost: 100, intervalMin: 180 }, { id: 'XB', a: 'X', b: 'B', cost: 100, intervalMin: 180 }];
   assert.equal(logic.locate(sites, links, 'X').coveredBy, 'B');
+  assert.deepEqual(logic.locate(sites, links, 'X').tied, [], 'more DCs is not a tie');
   sites[2].dcs = ['DC20'];
   assert.equal(logic.locate(sites, links, 'X').coveredBy, 'A');
 });

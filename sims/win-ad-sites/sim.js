@@ -112,7 +112,7 @@
     return out;
   }
 
-  /** The DC of a site's client (rule 6, 8). { site, how: 'site' | 'coverage' | 'any', dcs, coveredBy }. */
+  /** The DC of a site's client (rule 6, 8). { site, how: 'site' | 'coverage' | 'any', dcs, coveredBy, and for coverage cost, tied }. */
   function locate(sites, links, clientSite) {
     var byId = {};
     sites.forEach(function (s) { byId[s.id] = s; });
@@ -134,7 +134,12 @@
       }
     });
     if (!best) return { site: clientSite, how: 'none', dcs: [], coveredBy: null };
-    return { site: clientSite, how: 'coverage', dcs: byId[best.site].dcs.slice(), coveredBy: best.site, cost: best.path.cost };
+    // sites as near and with as many DCs, that lost only by name: the caption says so
+    var tied = sites.filter(function (s) {
+      var path = s.id !== clientSite && s.id !== best.site && s.dcs.length === best.n ? bestPath(links, clientSite, s.id) : null;
+      return path && path.cost === best.path.cost;
+    }).map(function (s) { return s.id; });
+    return { site: clientSite, how: 'coverage', dcs: byId[best.site].dcs.slice(), coveredBy: best.site, cost: best.path.cost, tied: tied };
   }
 
   /**

@@ -432,7 +432,10 @@
     var hq = s.sites.filter(function (x) { return x.id === 'HQ'; })[0];
     var apart = L.ALL_DCS.some(function (d) { return siteOfDc(s, d) && s.arrival[d].t === null; });
     if (apart) out.push(t.parts('capApart'));
-    if (!hq.dcs.length && s.clients.HQ.how === 'coverage') out.push(t.parts('capCoverage', { dc: b(s.clients.HQ.dcs[0]), cov: b(s.clients.HQ.coveredBy) }));
+    var hc = s.clients.HQ;
+    if (!hq.dcs.length && hc.how === 'coverage') {
+      out.push(t.parts(hc.tied.length ? 'capCoverageTie' : 'capCoverage', { dc: b(hc.dcs[0]), cov: b(hc.coveredBy), cov2: b(hc.coveredBy), other: b(hc.tied[0] || ''), n: data(hc.cost) }));
+    }
     if (s.clients.Branch.how === 'any') out.push(t.parts('capNoSubnets'));
     L.SITES.forEach(function (sid) {
       var c = s.clients[sid];
