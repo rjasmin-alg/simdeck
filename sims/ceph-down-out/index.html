@@ -83,6 +83,9 @@
 [data-sim="ceph-down-out"] .cd-pool .sd-bg-grid { --bg-row-gap: 0.14rem; }
 [data-sim="ceph-down-out"] .cd-zoom .sd-bg-grid { --bg-row-gap: 0.22rem; }
 
+/* nine entries: the legend takes its own row under the title, as in ceph-min-size, so the title does not wrap */
+@media (min-width: 901px) { [data-sim="ceph-down-out"] .sd-legend { flex-basis: 100%; } }
+
 /* the cards: timers and data movement */
 [data-sim="ceph-down-out"] .cd-card {
   display: flex;
@@ -98,6 +101,7 @@
 [data-sim="ceph-down-out"] .cd-card h3 { margin: 0; font-size: var(--fs-md); }
 [data-sim="ceph-down-out"] .cd-card .sd-bg-meter { font-size: var(--fs-sm); }
 [data-sim="ceph-down-out"] .cd-card .sd-bg-meter-label { min-width: 7.5rem; }
+[data-sim="ceph-down-out"] .cd-move .sd-bg-meter-label { white-space: normal; }   /* two kinds of work: wrap, not cut */
 [data-sim="ceph-down-out"] .cd-line { display: flex; flex-wrap: wrap; gap: 0 0.8rem; }
 [data-sim="ceph-down-out"] .cd-muted { color: var(--muted); }
 [data-sim="ceph-down-out"] .cd-bad { color: var(--danger); font-weight: 700; }
@@ -312,7 +316,7 @@
     kids.push(h('div', { class: 'cd-line' },
       h('span', { class: prev(c, 'moved') ? 'cd-now' : null }, t('totMoved', { x: size(s.totals.moved) })),
       s.totals.wasted ? h('span', { class: 'cd-bad' + (prev(c, 'wasted') ? ' cd-now' : '') }, t('totWasted', { x: size(s.totals.wasted) })) : null));
-    return h('div', { class: 'cd-card' }, kids);
+    return h('div', { class: 'cd-card cd-move' }, kids);
   }
   function prev(c, k) { return !!c.prev && c.prev.totals[k] !== c.state.totals[k]; }
 
@@ -481,7 +485,8 @@
       { shape: 'bg-dead', label: t('legDownOut') },
       { shape: 'bg-ghost', label: t('legGhost') },
       { shape: 'bg-fill', c: C_CLEAN, label: t('legClean') },
-      { shape: 'bg-soft', c: C_DEG, label: t('legDegraded') }
+      { shape: 'bg-soft', c: C_DEG, label: t('legDegraded') },
+      { shape: 'bg-fill', c: C_MOVE, label: t('legNew') }
     ],
 
     render: render,

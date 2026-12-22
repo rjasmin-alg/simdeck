@@ -60,8 +60,9 @@ network)*; cephsim `js/engine/recovery.js` (`planRecovery`, `Recovery`), `js/eng
    still maps the PG to it, so **nothing moves** (cephsim `planRecovery`: "marking an OSD down queues no work at all").
 3. After `mon_osd_down_out_interval` (600 s by default, counted from the moment it was marked down) a down OSD is
    marked **out** (weight 0) (*check*). CRUSH maps its PGs elsewhere (placement `out0`) and the work starts.
-4. A PG short of a live copy gets **recovery**; a PG whose copies are all live but not where CRUSH wants them is
-   **misplaced** and gets **backfill**. Recovery items go first (cephsim `planRecovery` sorts them first).
+4. A PG short of a live copy gets work labelled **recovery**; a PG whose copies are all live but not where CRUSH wants
+   them is **misplaced** and gets work labelled **backfill**. In Ceph *recovery* is the umbrella term, and copying a
+   whole PG to a new OSD is *backfill* in both cases (`pg-states.rst`); the explanation says so. Recovery items go first (cephsim `planRecovery` sorts them first).
 5. **Back before the timer:** marked up (it was still in); each of its PGs only catches up on the writes it missed
    (recovery from the log; cephsim has no PG log, so the size is an assumption: the pool takes 10 MB/s of client
    writes, spread evenly over its 128 PGs, for the whole time osd.0 was away, from the stop). The PGs stay degraded

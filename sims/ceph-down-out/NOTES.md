@@ -22,8 +22,9 @@ timer and movement bars. Rules and expected numbers: `SPEC.md`.
   the pool, spread evenly over the 128 PGs, for the time osd.0 was away (from the stop). Reboot: 0.65 GiB against
   2.7 TiB. It is stated in the explanation ("Model: …") *(assumption)*.
 - **Back after out.** Ceph marks a booting OSD that the monitors had marked out automatically back in
-  (`mon_osd_auto_mark_auto_out_in`, *check*), so the return puts osd.0 in again. PGs already rebuilt elsewhere are
-  copied back in full (backfill): the "data moves twice" of the slow-reboot preset. Unfinished copies are thrown away.
+  (`mon_osd_auto_mark_auto_out_in`, on by default: https://github.com/ceph/ceph/blob/squid/src/common/options/mon.yaml.in), so the return puts osd.0 in again. PGs already rebuilt elsewhere are
+  copied back in full (backfill): their data moves twice. Unfinished copies are thrown away; in the slow-reboot preset that is all
+  52.2 GiB (less than one PG), and nothing is copied back.
   Whether Ceph can use the log instead for the copy back depends on how far behind osd.0 is; modelled as a full copy
   *(check)*.
 - **The fourth zoom column** shows where osd.0's copy goes (dashed queued, hatched copying, solid done), so "CRUSH
@@ -31,18 +32,22 @@ timer and movement bars. Rules and expected numbers: `SPEC.md`.
   are visible side by side.
 - **No Ceph state strings** (`active+undersized+degraded+remapped+backfilling` …) on the page. Ceph calls the copy to
   a brand-new OSD *backfilling* even for a degraded PG, while the task (and cephsim) call any work for a degraded PG
-  *recovery*; printing both would contradict the bar. The page uses the task's words, the explanation defines them.
+  *recovery*; printing both would contradict the bar. The labels keep the task's words (recovery is Ceph's umbrella
+  term, so they are not wrong), and the explanation gives Ceph's definition: "Backfill is a special case of recovery",
+  the whole PG copied instead of what the log says (https://github.com/ceph/ceph/blob/squid/doc/rados/operations/pg-states.rst).
 - **Changed marks** on osd.0's cell, the flag badges, the clock, the counts and the zoom's status words; not on PG cells
   (as in ceph-min-size: the kit's changed fill hides the hatch).
 - **Every new place is on ceph-01.** With three hosts, size 3 and one copy per host, osd.0's copies can only go to
   osd.1–3; the out caption says so in one sentence (no more: placement rules are `crush-failure-domain`).
-- **Legend** is short (8 entries) so the header keeps one row of tools; the dashed outline is one entry for both "OSD
+- **Legend** is short (9 entries); the dashed outline is one entry for both "OSD
   up but out" and "PG misplaced" (one pattern, two grids). The timer mark (a CSS clock: the page font has no glyph)
   is on the timer labels, not in the legend; recovery / backfill are named next to the bar.
 - **The stop is a silent one.** The fresh review pointed out that a cleanly stopped OSD is marked down at once (it
   tells the monitors) and a crashed one on a live host nearly at once (refused connections), so the 20 s grace
   belongs to an OSD that just goes silent. The captions say "stops answering (its disk hangs, or its host loses
-  power)", the legend "silent, still up", and the explanation names the other case *(check)*.
+  power)", the legend "silent, still up", and the explanation names the other case
+  (`osd_fast_shutdown_notify_mon` and `osd_fast_fail_on_connection_refused`, both on by default:
+  https://github.com/ceph/ceph/blob/squid/src/common/options/global.yaml.in).
 - **Concepts, not tools:** Ceph is named (NLA T26); `noout`, `osd_heartbeat_grace`, `mon_osd_down_out_interval` and the
   flag words appear as the subject being taught. No management UI is named.
 

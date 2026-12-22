@@ -31,7 +31,7 @@
       pReboot: 'Kratki prekid',
       pRebootHint: 'osd.0 se vraća za 5 min, prije isteka 600 s: nema preraspodjele.',
       pSlow: 'Dugi prekid',
-      pSlowHint: 'Vraća se za 15 min: već je bio izbačen, pa se podaci miču dvaput.',
+      pSlowHint: 'Vraća se za 15 min: već je bio izbačen, pa se dotad kopirano baca.',
       pNoout: 'Održavanje',
       pNooutHint: 'noout je postavljen, osd.0 je dolje 30 min: degradirano cijelo vrijeme, ništa se ne miče.',
       pDrain: 'Pražnjenje',
@@ -46,6 +46,7 @@
       legGhost: 'izbačen dok radi / PG na krivom mjestu',
       legClean: 'PG čist',
       legDegraded: 'PG degradiran',
+      legNew: 'nova kopija',
 
       // stage
       clockStart: 'kvar u 0:00:00',
@@ -68,7 +69,7 @@
       moveDone: 'gotovo: {total}',
       kRecovery: 'oporavak',
       kBackfill: 'popunjavanje',
-      kCatchup: 'sustizanje propuštenih pisanja',
+      kCatchup: 'propuštena pisanja',
       totMoved: 'premješteno ukupno: {x}',
       totWasted: 'od toga bačeno: {x}',
       pgTitle: 'Svi PG-ovi bazena',
@@ -128,9 +129,11 @@
         'monitori ga izbacuju; CRUSH tada PG-ove smješta drugdje i počinje oporavak. Vrati li se OSD prije toga, ' +
         'sustiže samo pisanja koja je propustio. Vrati li se kasnije, dio kopiranoga se baca, a ono obnovljeno vraća se ' +
         'natrag.</p>' +
-        '<p><em lang="en">Recovery</em> (oporavak) je posao za PG kojemu nedostaje živa kopija i ide prvi; ' +
-        '<em lang="en">backfill</em> (popunjavanje) seli kopije koje žive, ali su na krivom mjestu. Pražnjenje ' +
-        '(izbaciti OSD dok još radi) zato nikad ne degradira PG.</p>' +
+        '<p><em lang="en">Recovery</em> (oporavak) opći je naziv za dovođenje kopija u ispravno stanje; OSD koji se ' +
+        'vrati dobiva iz dnevnika PG-a samo pisanja koja je propustio. <em lang="en">Backfill</em> (popunjavanje) ' +
+        'poseban je slučaj u kojem se kopira cijeli PG, jer novi OSD nema od čega nastaviti: tako je i nakon ' +
+        'izbacivanja mrtvog OSD-a i pri pražnjenju (OSD se izbaci dok još radi). PG-ovi kojima nedostaje živa kopija ' +
+        'idu prvi. Pri pražnjenju su sve kopije žive, pa nijedan PG nije degradiran.</p>' +
         '<p>Tri zablude. „Ceph počne kopirati čim disk umre”: ne, prvo čeka. „<em lang="en">down</em> i ' +
         '<em lang="en">out</em> su isto”: prvo kaže da OSD ne radi, drugo da na njega više ne idu podaci. „noout čini ' +
         'grozd sigurnim tijekom održavanja”: noout samo sprječava premještanje; PG-ovi su cijelo vrijeme degradirani, ' +
@@ -161,7 +164,7 @@
       pReboot: 'Reboot',
       pRebootHint: 'osd.0 is back after 5 min, before the 600 s timer: no rebalancing.',
       pSlow: 'Slow reboot',
-      pSlowHint: 'Back after 15 min: it was already out, so data moves twice.',
+      pSlowHint: 'Back after 15 min: it was already out, so what was copied by then is thrown away.',
       pNoout: 'Maintenance',
       pNooutHint: 'noout set, osd.0 down for 30 min: degraded the whole time, nothing moves.',
       pDrain: 'Drain',
@@ -176,6 +179,7 @@
       legGhost: 'out while up / PG misplaced',
       legClean: 'PG clean',
       legDegraded: 'PG degraded',
+      legNew: 'new copy',
 
       // stage
       clockStart: 'failure at 0:00:00',
@@ -198,7 +202,7 @@
       moveDone: 'done: {total}',
       kRecovery: 'recovery',
       kBackfill: 'backfill',
-      kCatchup: 'catching up missed writes',
+      kCatchup: 'missed writes',
       totMoved: 'moved in total: {x}',
       totWasted: 'of that thrown away: {x}',
       pgTitle: 'Every PG of the pool',
@@ -257,9 +261,11 @@
         'monitors mark it out; CRUSH then places its PGs elsewhere and recovery starts. If the OSD comes back before ' +
         'that, it only catches up on the writes it missed. If it comes back later, part of what was copied is thrown ' +
         'away and what was rebuilt moves back.</p>' +
-        '<p><em>Recovery</em> is work for a PG short of a live copy, and goes first; <em>backfill</em> moves copies ' +
-        'that are live but in the wrong place. Draining (marking an OSD out while it still runs) therefore never ' +
-        'degrades a PG.</p>' +
+        '<p><em>Recovery</em> is the general name for bringing copies up to date; an OSD that comes back gets only the ' +
+        'writes it missed, from the PG log. <em>Backfill</em> is the special case where the whole PG is copied, because ' +
+        'the new OSD has nothing to continue from: that happens both when a dead OSD is marked out and when an OSD is ' +
+        'drained (marked out while it still runs). PGs short of a live copy go first. While draining every copy is ' +
+        'live, so no PG is degraded.</p>' +
         '<p>Three misconceptions. “Ceph starts copying the moment a disk dies”: no, it waits first. “Down and out are ' +
         'the same”: the first says the OSD does not run, the second that data no longer goes to it. “noout makes the ' +
         'cluster safe during maintenance”: noout only stops data from moving; the PGs are degraded the whole time, so ' +
