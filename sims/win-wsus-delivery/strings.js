@@ -98,13 +98,17 @@
         'S <i>express</i> datotekama to je cijeli skup, pa WAN nosi više nego s punim datotekama.</p>' +
         '<p><b>Dijeljenje među klijentima.</b> <i>Peer caching</i> (dijeljenje među susjednim računalima): prvi klijent povuče ' +
         'sadržaj preko WAN-a, ostali ga uzimaju od njega na LAN-u (ovdje jedan za drugim; klijenti koji pitaju istodobno, prije ' +
-        'nego što je prva kopija spremljena, svi idu preko WAN-a). Za klijente WSUS-a to radi BranchCache; ' +
-        'Delivery Optimization isto radi za sadržaj s Microsoftove usluge ažuriranja u oblaku.</p>' +
+        'nego što je prva kopija spremljena, svi idu preko WAN-a).</p>' +
         '<p><b>BITS.</b> Klijenti i poslužitelji preuzimaju zakrpe kao <i>background transfer</i> (prijenos u pozadini), ' +
         'koji koristi slobodni dio veze samog računala; zagušenje WAN-a iza njega ne vidi. Zato postavka u pravilima grupe može ' +
         'ograničiti BITS: <i>bandwidth throttling</i> (ograničenje propusnosti). Ograničenje vrijedi za svako računalo posebno: ' +
         'kad vuče jedno računalo (WSUS-BR ili prvi klijent), prijenos traje dulje; kad vuku svi, zajedno dobivaju broj ' +
         'računala × ograničenje i i dalje mogu napuniti vezu. Vrijeme = MB × 8 / najmanje od veze i toga zbroja.</p>' +
+        '<p><b>Na današnjim Windowsima.</b> Od Windowsa 10 klijenti i s WSUS-a unaprijed preuzimaju preko Delivery Optimizationa, a ne ' +
+        'preko BITS-a. On sam dijeli sadržaj među klijentima na LAN-u (za to im treba veza s Microsoftovom uslugom u oblaku) i ima ' +
+        'svoja ograničenja propusnosti, pa ograničenje BITS-a vrijedi za poslužitelje i za klijente koji još koriste BITS. Takvi ' +
+        'klijenti dijele sadržaj preko BranchCachea. Kumulativna ažuriranja novijih Windowsa (od 1809) dolaze u jednom malom ' +
+        'paketu umjesto ekspresnih datoteka.</p>' +
         '<p><b>Česte zablude.</b> „<i>Express</i> datoteke štede prostor posvuda”: štede vezu, a koštaju poslužitelj. ' +
         '„Poslužitelj u podružnici uvijek je rješenje”: dijeljenje među klijentima može biti bolje. ' +
         '„Ograničenje pojeftinjuje zakrpe”: isti bajtovi, samo dulje.</p>'
@@ -194,13 +198,17 @@
         'the LAN. With express files that is the whole set, so the WAN carries more than with full files.</p>' +
         '<p><b>Peer cache.</b> With <i>peer caching</i> the first client pulls the content over the WAN and the others load ' +
         'it from that client on the LAN (here one after another; clients that ask at the same time, before the first copy is ' +
-        'cached, all go over the WAN). For WSUS clients this is BranchCache; Delivery Optimization does the same for ' +
-        'content from Microsoft\'s cloud update service.</p>' +
+        'cached, all go over the WAN).</p>' +
         '<p><b>BITS.</b> Clients and servers download updates as a <i>background transfer</i> that uses the idle part of the ' +
         'computer\'s own connection; it cannot see congestion on the WAN beyond it. That is why Group Policy can cap BITS ' +
         '(<i>bandwidth throttling</i>). The cap is per computer: when one computer pulls (WSUS-BR or the first peer) the ' +
         'transfer takes longer; when every client pulls, together they get clients × cap and can still fill the link. ' +
         'Time = MB × 8 / the lower of the link and that sum.</p>' +
+        '<p><b>On current Windows.</b> Since Windows 10, clients download through Delivery Optimization by default, from WSUS too, ' +
+        'not through BITS. It shares content between clients on the LAN by itself (for that they need to reach Microsoft\'s cloud ' +
+        'service) and has its own bandwidth limits, so the BITS cap holds for servers and for clients that still use BITS. Those ' +
+        'clients share content through BranchCache. Cumulative updates for newer Windows (1809 and later) come as one small ' +
+        'package instead of express files.</p>' +
         '<p><b>Common mistakes.</b> "Express files save space everywhere": they save the link and cost the server. ' +
         '"A branch server is always the answer": a peer cache may beat it. ' +
         '"A cap makes updates cheaper": the same bytes, only longer.</p>'

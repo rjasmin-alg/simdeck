@@ -21,7 +21,7 @@ Rules and expected numbers: `SPEC.md`.
 - **The BITS cap is per computer** (the fresh review's finding, accepted): the Group Policy setting applies on each
   machine and BITS does not coordinate across machines. The WAN rate is `min(link, transfers × cap)`, where transfers
   is every client when each pulls from HQ, and one when WSUS-BR or the first peer pulls (WSUS servers download over BITS
-  too *(check)*). So 50 capped clients still fill a 10 Mbit/s link (the caption says so: the cap does not protect the
+  too). So 50 capped clients still fill a 10 Mbit/s link (the caption says so: the cap does not protect the
   WAN), and the cap stretches a transfer only where one computer pulls. A cap whose sum is not below the link is drawn
   dashed, "no effect" (T2).
 - **Peer cache:** PC-001 is the client that pulls over the WAN (T3); all clients are at the same baseline, so one
@@ -38,8 +38,9 @@ Rules and expected numbers: `SPEC.md`.
   full, branch server express) and a sentence for the cap and for T1.
 - **Units** decimal (1 GB = 1 000 MB, 1 MB = 8 Mbit), said in the explanation; time rounded to the minute from 60 s.
 - **Names:** WSUS, BITS, BranchCache, Delivery Optimization and Group Policy are Windows features the course teaches
-  (COMMON.md §1). The coordinator note on the catalogue wording is answered in the explanation: BranchCache for WSUS
-  clients, Delivery Optimization for content from Microsoft's cloud update service.
+  (COMMON.md §1). The coordinator note on the catalogue wording (BranchCache for WSUS
+  clients, Delivery Optimization only for Microsoft's cloud content) was wrong: Delivery Optimization serves WSUS content
+  too, by default since Windows 10 1607. The explanation says so in "On current Windows".
 
 ## Deviations from the task
 
@@ -60,18 +61,18 @@ Rules and expected numbers: `SPEC.md`.
 ## Sources
 
 - Task file, model and presets.
-- Microsoft Learn (titles from the task, not opened from here, all *(check)*): "Plan your WSUS deployment" (express
-  installation files: smaller downloads, larger storage on the server; downstream servers at branch offices;
-  BranchCache with WSUS); "BranchCache overview"; "Delivery Optimization reference"; "Background Intelligent Transfer
-  Service" (Group Policy "Limit the maximum network bandwidth for BITS background transfers").
+- Microsoft Learn, opened in the audit (2026-12-22):
+  - "Plan your WSUS deployment" (express files: smaller downloads, larger storage on the server; downstream servers; "WSUS
+    uses the … (BITS) protocol for all its file transfer tasks", server synchronizations included): <https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/plan/plan-your-wsus-deployment>
+  - "Delivery Optimization" (works with WSUS; used instead of BranchCache when both are on): <https://learn.microsoft.com/en-us/windows/deployment/do/waas-delivery-optimization>, FAQ: <https://learn.microsoft.com/en-us/windows/deployment/do/waas-delivery-optimization-faq>
+  - "Configure BranchCache for Windows client updates" (Delivery Optimization by default since Windows 10 1607, "even when
+    the updates are retrieved from WSUS"): <https://learn.microsoft.com/en-us/windows/deployment/update/waas-branchcache>
+  - BITS "Group Policies" (a computer policy that limits background transfers only): <https://learn.microsoft.com/en-us/windows/win32/bits/group-policies>
+  - "Windows Updates using forward and reverse differentials" (express for 1803 and older): <https://learn.microsoft.com/en-us/windows/deployment/update/forward-reverse-differentials>
 
 ## Unchecked *(check)*
 
 - The express store factor 4 and the delta of one sixth: the task's toy numbers; the real ratio depends on the update.
-- That a BITS cap set by policy also limits a downstream WSUS server's content download, and that the cap is per
-  computer with no coordination between machines (both stated from memory).
-- That Delivery Optimization peering serves content from Microsoft's cloud update service and not WSUS content, and
-  that WSUS clients use BranchCache for peer caching (the task's coordinator note).
 - The exact Group Policy title "Limit the maximum network bandwidth for BITS background transfers".
 
 ## Term pairs (not in `kit/glossary.js`, written out in `strings.js`)

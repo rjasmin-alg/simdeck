@@ -42,23 +42,24 @@ changes; the task gives only the 100 vs 600 pair), `expressStoreFactor = 4`. Uni
 1. **Full or express.** Per-client size `perClientMB` is `updateFullMB` for full files, `expressDeltaMB` for express
    files (the client downloads only the delta it needs). The server that holds the update stores `updateFullMB` for
    full files, `expressStoreFactor × updateFullMB` for express files (WSUS-HQ always; WSUS-BR too when it is on).
-   *Source: Microsoft, "Plan your WSUS deployment", express installation files (check: the factor 4 is the task's toy
+   *Source: Microsoft, "Plan your WSUS deployment", express installation files (the factor 4 is the task's toy
    number; the document says express files are several times larger on the server and smaller to download).*
 2. **No branch server, no peer cache.** Every client pulls its own copy from HQ: `wanMB = clients × perClientMB`;
    every client's bar is `fromWan = perClientMB`.
 3. **Branch server.** WSUS-BR downloads what it stores once: `wanMB = storeMB` (full: `updateFullMB`; express:
    `4 × updateFullMB`). Clients then download `perClientMB` from WSUS-BR over the LAN: `fromServer = perClientMB`.
-   *Source: "Plan your WSUS deployment" (downstream servers at branch offices) (check).*
+   *Source: "Plan your WSUS deployment" (downstream servers at branch offices).*
 4. **Peer cache** (no branch server). The first client pulls `perClientMB` over the WAN; every other client loads the
-   same content from peers on the LAN: `wanMB = perClientMB` (hash metadata ignored). For WSUS clients this is
-   BranchCache; Delivery Optimization peering serves content from Microsoft's cloud update service (check; the task's
-   coordinator note). *Source: "BranchCache overview"; "Delivery Optimization reference" (check).*
+   same content from peers on the LAN: `wanMB = perClientMB` (hash metadata ignored). Clients from Windows 10 on do
+   this with Delivery Optimization by default, for WSUS content too; clients that still use BITS do it with BranchCache.
+   *Source: "Delivery Optimization" and its FAQ; "Configure BranchCache for Windows client updates" (NOTES.md).*
 5. **BITS and the cap.** Background transfers use the idle part of the computer's own connection and may be capped
    by policy ("Limit the maximum network bandwidth for BITS background transfers"). **The cap is per computer**: BITS
    does not coordinate across machines. `wanTransfers` = the computers pulling over the WAN at once: every client in
-   rule 2, one in rules 3 and 4 (WSUS-BR, or the first peer; WSUS servers download over BITS too (check)).
+   rule 2, one in rules 3 and 4 (WSUS-BR, or the first peer; WSUS servers download over BITS too).
    `rateMbps = min(wanMbps, wanTransfers × throttleMbps)` when a cap is set, else `wanMbps`;
-   `seconds = wanMB × 8 / rateMbps`. *Source: "Background Intelligent Transfer Service" (check).*
+   `seconds = wanMB × 8 / rateMbps`. *Source: BITS "Group Policies"; "Plan your WSUS
+   deployment" (NOTES.md).* The cap does not hold for clients that download through Delivery Optimization (said on the page).
    **Deviation from the task:** the task's rule is `min(link, throttle)` for the whole link, and its `throttled`
    preset (50 clients at 10 Mbit/s capped at 2 → 33 h 20 min) depends on it. With a per-computer cap 50 × 2 Mbit/s
    still fill the link (6 h 40 min, no change), so the preset moves to a single transfer (below; NOTES.md).
