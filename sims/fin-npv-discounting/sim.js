@@ -64,11 +64,16 @@
   }
 
   /** Rule 10: an investment needs money going out and money coming in. 'in': only inflows (nothing is invested);
-      'out': only outflows (nothing comes back); 'none': no flow at all; else 'both'. */
+      'out': only outflows (nothing comes back); 'inFirst': every inflow comes before every outflow, as when money is
+      borrowed and paid back; 'none': no flow at all; else 'both'. */
   function kindOf(flows) {
     var plus = flows.some(function (x) { return x > 0; });
     var minus = flows.some(function (x) { return x < 0; });
-    return plus && minus ? 'both' : plus ? 'in' : minus ? 'out' : 'none';
+    if (plus && minus) {
+      var firstOut = flows.findIndex(function (x) { return x < 0; });
+      return flows.some(function (x, t) { return x > 0 && t > firstOut; }) ? 'both' : 'inFirst';
+    }
+    return plus ? 'in' : minus ? 'out' : 'none';
   }
 
   /** Everything the page shows, from the params. */
@@ -112,6 +117,7 @@
   function verdictKey(s) {
     if (s.kind === 'in') return 'verdictIn';
     if (s.kind === 'out') return 'verdictOut';
+    if (s.kind === 'inFirst') return 'verdictInFirst';
     return s.sign > 0 ? 'verdictPos' : s.sign < 0 ? 'verdictNeg' : 'verdictZero';
   }
 
@@ -123,6 +129,10 @@
     else if (s.nominalSign > 0 && s.sign < 0) notes.push('nTimeAte');
     if (s.kind === 'in') return { key: 'capIn', notes: notes };
     if (s.kind === 'out') return { key: 'capOut', notes: notes };
+    if (s.kind === 'inFirst') {   // a plain comparison, no gain or loss on an investment
+      var cmp = s.sign > 0 ? 'nInMore' : s.sign < 0 ? 'nOutMore' : 'nInOutEven';
+      return { key: 'capInFirst', notes: s.p.rate === 0 ? [cmp, 'nRateZero'] : [cmp] };
+    }
     return { key: s.sign > 0 ? 'capPos' : s.sign < 0 ? 'capNeg' : 'capZero', notes: notes };
   }
 

@@ -171,6 +171,22 @@ test('rule 10: only inflows or only outflows are not judged against the cost of 
   }
 });
 
+test('rule 10: inflows first and outflows later are compared, not called an investment', () => {
+  const at = (list, over) => { const s = logic.compute(Object.assign({}, logic.defaults, { years: 5 }, Object.fromEntries(logic.CF_KEYS.map((k, i) => [k, list[i] || 0])), over)); return [s.kind, logic.verdictKey(s), logic.captionKey(s)]; };
+  const loan = [100000, -25000, -25000, -25000, -25000, -25000];
+  assert.deepEqual(at(loan), ['inFirst', 'verdictInFirst', { key: 'capInFirst', notes: ['nInMore'] }]);               // +182
+  assert.deepEqual(at(loan, { rate: 5 }), ['inFirst', 'verdictInFirst', { key: 'capInFirst', notes: ['nOutMore'] }]);  // −8 237
+  assert.deepEqual(at([100000, -108000])[2], { key: 'capInFirst', notes: ['nInOutEven'] });                            // 0 at 8 %
+  assert.deepEqual(at(loan, { rate: 0 })[2], { key: 'capInFirst', notes: ['nOutMore', 'nRateZero'] });
+  // an inflow after an outflow is something to judge again, and so is the plain investment
+  assert.equal(at([10000, -120000, 60000, 80000])[0], 'both');
+  assert.equal(at([-100000, 108000])[0], 'both');
+  for (const x of logic.presets) assert.notEqual(logic.compute(x.params).kind, 'inFirst', x.id);
+  for (const lang of ['hr', 'en']) for (const k of ['verdictInFirst', 'capInFirst', 'nInMore', 'nOutMore', 'nInOutEven']) {
+    assert.doesNotMatch(strings[lang][k], /ulaganj|invest|trošk\w* kapital|cost of capital/i, `${lang} ${k}`);
+  }
+});
+
 test('captions: verdict and notes', () => {
   assert.deepEqual(logic.captionKey(logic.compute(preset('upgrade'))), { key: 'capPos', notes: [] });
   assert.deepEqual(logic.captionKey(logic.compute(preset('dear-money'))), { key: 'capNeg', notes: ['nTimeAte'] });

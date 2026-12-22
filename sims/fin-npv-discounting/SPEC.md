@@ -48,7 +48,9 @@ All amounts are euros. Computation is in floating point; rounding happens only f
 10. **Only an investment is judged.** The verdict compares with the cost of capital only when the flows that count
     (years 0…`years`) have at least one outflow and one inflow (`kind` 'both'). Only inflows (`in`): nothing is
     invested, the NPV is just the value today of future money. Only outflows (`out`): nothing comes back, the NPV is
-    the value today of all the costs. No flow at all (`none`): no verdict.
+    the value today of all the costs. Every inflow before every outflow (`inFirst`,
+    as when money is borrowed and paid back): the verdict says only that, and the caption says which side is worth more
+    today; no ✓ or ✗ and no word of an investment. No flow at all (`none`): no verdict.
 
 ## Presets (expected numbers checked with exact fractions by the script at the end of this file)
 
@@ -72,7 +74,7 @@ outflow below (position and sign), changed (highlight).
 ## Captions (built from the state)
 
 One sentence on the rate ("At 8 %, 1 € at the end of year 5 is worth 0.68 € today"), one on the two sums, one on
-the verdict (> 0 / < 0 / = 0, or only inflows / only outflows, rule 10). Extra notes: rate 0 ("nothing is discounted: NPV = the sum on paper"); positive on
+the verdict (> 0 / < 0 / = 0, or only inflows / only outflows / inflows first, rule 10). Extra notes: rate 0 ("nothing is discounted: NPV = the sum on paper"); positive on
 paper but NPV < 0 ("time ate the gain"); no flows at all.
 
 ## Misconceptions targeted
