@@ -81,7 +81,7 @@
       lgChanged: 'promijenjeno u koraku',
 
       // captions: the start
-      capStart: 'Tri DC-a u prstenu i svaki prima upise: *multi-master replication* (replikacija s više glavnih kopija). ' +
+      capStart: 'Tri DC-a u prstenu i svaki prima upise: *multi-master replication* (replikacija s više glavnih poslužitelja). ' +
         'Svaki broji svoje promjene vlastitim brojačem, *update sequence number* (slijedni broj promjene, USN): DC01 je na ' +
         '{u1}, DC02 na {u2}, DC03 na {u3}. Ti brojevi nisu zajednički.',
       planOne: ['DC01 jednom mijenja {attr}.', 'DC01 mijenja {attr} {n} puta.', 'DC01 mijenja {attr} {n} puta.'],
@@ -141,7 +141,8 @@
         '<p>Sukob se razrješava po atributu: veća verzija pobjeđuje; uz istu verziju kasnije vrijeme; uz isto vrijeme veći ' +
         'invocationID izvornog DC-a (pravi su invocationID-ovi GUID-ovi, pa je taj ishod zapravo slučajan; ovdje ime DC-a ' +
         'stoji umjesto njega). Najnovija promjena dakle ne pobjeđuje uvijek, a promjene različitih atributa istog ' +
-        'objekta nikad nisu u sukobu. Gubitnik nestaje bez poruke.</p>' +
+        'objekta nikad nisu u sukobu. Gubitnik nestaje bez poruke. Članstvo u grupama replicira se po vrijednosti, što ovdje ' +
+        'nije prikazano.</p>' +
         '<p>Ova stranica ne prikazuje rasporede, lokacije ni KCC, sukobe imena ni vraćanje USN-a.</p>'
     },
 
@@ -275,7 +276,8 @@
         '<p>A conflict is resolved per attribute: the higher version wins; with the same version the later time; with ' +
         'the same time the higher invocationID of the originating DC (real invocationIDs are GUIDs, so that outcome is ' +
         'effectively arbitrary; here the DC name stands in for it). So the latest edit does not always win, and ' +
-        'changes to different attributes of one object never conflict. The loser disappears without a message.</p>' +
+        'changes to different attributes of one object never conflict. The loser disappears without a message. Group ' +
+        'membership replicates per value, which is not shown here.</p>' +
         '<p>Schedules, sites and the KCC, naming conflicts and USN rollback are not on this page.</p>'
     }
   };

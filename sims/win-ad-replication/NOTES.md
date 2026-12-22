@@ -63,6 +63,9 @@ from source to destination. Rules and expected numbers: `SPEC.md`.
   originating DSA GUID).
 - [MS-DRSR] Directory Replication Service (DRS) Remote Protocol: `IDL_DRSGetNCChanges`, `PROPERTY_META_DATA_EXT`
   (dwVersion, timeChanged, uuidDsaOriginating, usnOriginating), `UPTODATE_VECTOR_V2_EXT`.
+- The conflict order, with the higher invocation ID of the originating DC last ([MS-DRSR] AttributeStamp):
+  https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/2973bb80-c8ed-450d-a981-59639e09820b
+- Link values such as group membership carry a stamp of their own ([MS-DRSR] LinkValueStamp): https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/6a951789-7afa-47dd-a96c-83fc0e30aa3d
 - Task file (rules 1–7, presets, captions, terms); catalogue §5.7.
 - DR estate, student side: `student/configs/ad/quillmoor/forest.txt` (DC names qm-dc01, qm-dc02, brk-dc03; one site).
   No instructor material used.
@@ -81,13 +84,10 @@ from source to destination. Rules and expected numbers: `SPEC.md`.
 
 - One local USN per replicated object update (all attributes applied in one pull share it), from memory of Microsoft
   Learn and [MS-DRSR] (`usnProperty` per attribute, `uSNChanged` per object); not re-read.
-- The third tie-break: Microsoft Learn says the originating DSA's GUID wins when version and time are equal; whether
-  it is the higher one, and whether it is the DSA object GUID or the invocationID, is not confirmed. The model takes
-  the higher, compared on the name standing in for the invocationID, as the task says.
 - The UTD merge at the end of a pull (rule 4 above) and the self entry being the DC's own USN.
 - 15 s as the first change-notification delay within a site (Windows Server 2003 and later).
 - Croatian terms (task marks them *(check)*): slijedni broj promjene (USN), vektor ažurnosti, gornja oznaka, izvorna
-  promjena, replikacija s više glavnih kopija, razrješavanje sukoba; and prigušivanje širenja (*propagation
+  promjena, replikacija s više glavnih poslužitelja, razrješavanje sukoba; and prigušivanje širenja (*propagation
   dampening*), which is mine.
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
@@ -98,7 +98,7 @@ from source to destination. Rules and expected numbers: `SPEC.md`.
 | up-to-dateness vector | vektor ažurnosti | task *(check)* |
 | high-watermark | gornja oznaka | task *(check)* |
 | originating write | izvorna promjena | task *(check)* |
-| multi-master replication | replikacija s više glavnih kopija | task *(check)*; `multimaster-conflict` uses "… glavnih poslužitelja" |
+| multi-master replication | replikacija s više glavnih poslužitelja | task *(check)*; the same in `multimaster-conflict` |
 | propagation dampening | prigušivanje širenja | this page *(check)* |
 | attribute | atribut | task |
 | conflict resolution | razrješavanje sukoba | task |

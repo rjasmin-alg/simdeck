@@ -97,8 +97,8 @@ Directory Replication Service (DRS) Remote Protocol, §§ IDL_DRSGetNCChanges, r
    cycle; the destination merges it)*. So the UTD entry for the change's origin covers it on every DC it reached,
    including one where it lost the conflict.
 5. **Conflict on one attribute.** Incoming vs held: **higher version wins → tie: later originating time → tie: higher
-   originating invocationID** (here the DC name, DC02 > DC01) *(check: order, and which GUID the third tie-break
-   compares; Microsoft Learn says the originating DSA's GUID)*. A losing incoming change is discarded (`lost`); a held
+   originating invocationID** (here the DC name, DC02 > DC01) ([MS-DRSR] AttributeStamp:
+   dwVersion, timeChanged, uuidOriginating = the originating DC's invocation ID). A losing incoming change is discarded (`lost`); a held
    value that loses is overwritten. Identical metadata is the same change (`same`; not reached by the presets).
 6. **Attribute level.** Every attribute is resolved alone: changes to `telephoneNumber` on DC01 and to `title` on DC02
    never conflict, and both survive everywhere.
