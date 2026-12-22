@@ -67,7 +67,11 @@ view **K3: block grid** (`kit/blockgrid.js`). Rules and expected numbers: `SPEC.
   `100.00` for an invalid snapshot, lvm.conf(5) `snapshot_autoextend_threshold` (default 100 = off, minimum 50; the
   text says "exceeds", the task and the model use ≥) and `snapshot_autoextend_percent` (of the current size), dmeventd
   monitoring needed; lvmthin(7) contrast (a full thin pool stops writes).
-- Real chunk sizes 4 KiB–512 KiB (lvcreate `-c`) and 4 MiB extents: in the explanation only *(check)*.
+- Real chunk sizes 4 KiB–512 KiB (checked 2026-12-22, https://man7.org/linux/man-pages/man8/lvcreate.8.html) and 4 MiB
+  extents *(check)*: in the explanation only.
+- Checked 2026-12-22: attr `I` = invalid snapshot (https://man7.org/linux/man-pages/man8/lvs.8.html); autoextend
+  threshold, percent of the current size and monitoring (lvm2 `lib/config/config_settings.h`); the old chunk is copied
+  to the COW device (https://github.com/torvalds/linux/blob/master/Documentation/admin-guide/device-mapper/snapshot.rst).
 - `single-page-labs/lvm-topology-lab-v2.html`: not used beyond the idea (it is adopted as `lvm-topology`, linked as
   related).
 

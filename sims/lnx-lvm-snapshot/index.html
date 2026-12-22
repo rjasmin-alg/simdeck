@@ -64,6 +64,10 @@
 [data-sim="lnx-lvm-snapshot"] .ls-bad { color: var(--danger); font-weight: 700; white-space: nowrap; }
 /* a param hidden by its visible() (kit.css gives .sd-ctl display: flex, which beats [hidden]) */
 [data-sim="lnx-lvm-snapshot"] .sd-ctl[hidden] { display: none; }
+/* two sliders per row, so the panel fits one screen with autoextend on (as lnx-raid-rebuild) */
+[data-sim="lnx-lvm-snapshot"] [data-sd-controls] > .sd-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem 0.8rem; align-items: end; }
+[data-sim="lnx-lvm-snapshot"] [data-sd-controls] > .sd-group > :not(.sd-ctl),
+[data-sim="lnx-lvm-snapshot"] [data-sd-controls] > .sd-group > .sd-ctl:has([role="switch"], [type="checkbox"]) { grid-column: 1 / -1; }
 /* legend: a free slot (no kind: the page colour, a hairline edge) */
 [data-sim="lnx-lvm-snapshot"] .sd-swatch[data-shape="slot"] { background: var(--bg); border: 1px solid var(--line); }
 
