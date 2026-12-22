@@ -28,12 +28,12 @@ A URL may carry anything: numbers are rounded (.5 up) and clamped, empty or unkn
 1. **Copies and parity pieces.** Simple keeps 1 copy; two-way mirror 2, three-way mirror 3; single parity keeps 1
    parity piece per stripe, dual parity 2. (MS overview, resiliency types *(check)*; UL for mirror and parity.)
 2. **Minimum disks.** simple 1, two-way 2, three-way 5, single parity 3 (MS *Deploy… stand-alone*, checked), dual
-   parity 7 (task file; not found on that page *(check)*). Below the minimum the option is shown disabled (`aria-disabled`) with the reason; a click on it
+   parity 7 (task file; confirmed in https://learn.microsoft.com/en-us/archive/technet-wiki/11382.storage-spaces-frequently-asked-questions-faq). Below the minimum the option is shown disabled (`aria-disabled`) with the reason; a click on it
    changes nothing and the caption says why. If the pool shrinks below the minimum of the chosen resiliency (the
    disks slider, a URL), the state is `blocked` (`vdState: 'blocked'`, no slabs) and the stage says what is needed.
 3. **Columns.** One stripe spans `width` disks: columns × copies (simple, mirror) or columns (parity). So columns ≤
-   ⌊N / copies⌋ (simple, mirror) or ≤ N (parity) *(check)*. Parity also needs columns ≥ its minimum disks (single 3,
-   dual 7) *(check)*, else (c − 1)/c would allow a 1- or 2-piece "stripe"; mirror and simple ≥ 1. Columns are
+   ⌊N / copies⌋ (simple, mirror) or ≤ N (parity) (same FAQ). Parity also needs columns ≥ its minimum disks (single 3,
+   dual 7; same FAQ), else (c − 1)/c would allow a 1- or 2-piece "stripe"; mirror and simple ≥ 1. Columns are
    clamped into that range; when the pool is blocked (rule 2) they are left as given.
 4. **Efficiency** = usable / raw: simple 1, two-way 1/2, three-way 1/3, single parity (c − 1)/c, dual parity
    (c − 2)/c (derived; UL). Raw = N × size; usable = raw × efficiency (the model ignores slab rounding and the space

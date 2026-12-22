@@ -17,7 +17,7 @@ New explorer (task `docs/tasks/w3/win-storage-spaces.md`, catalogue §4.5.7, wav
   parity one place left per slab (RAID 5/6-like). It changes no count (loss is by number of failed pieces); it only
   keeps the picture honest that parity is spread over all disks.
 - **Parity column floor** (rule 3): single parity ≥ 3 columns, dual ≥ 7, the same as the minimum disks; otherwise
-  `(c − 1)/c` would allow a 2-piece "parity stripe" at 50 %. *(check)*
+  `(c − 1)/c` would allow a 2-piece "parity stripe" at 50 %. Checked: https://learn.microsoft.com/en-us/archive/technet-wiki/11382.storage-spaces-frequently-asked-questions-faq
 - **"Survives losing"** shows two numbers: the guarantee (`copies − 1` or the parity count) and, in grey, the most
   some lucky choice survives ("at most 2 (depends which)"). Both by brute force over all ≤ 2⁸ failure sets; a test
   checks the guarantee equals the formula for every pool in range. This is rule 7 and answers the first and third
@@ -58,15 +58,27 @@ New explorer (task `docs/tasks/w3/win-storage-spaces.md`, catalogue §4.5.7, wav
   RAID 6 any two, the array "oslabi" (degraded); Primjer 3.
 - Microsoft Learn, *Deploy Storage Spaces on a stand-alone server*: simple 1 disk, two-way mirror 2, three-way
   mirror 5, parity 3 (checked 2026-12-21 through a web search of learn.microsoft.com; page text as quoted in the
-  results). Dual parity 7 was not on that page: from the task file *(check)*.
+  results). Dual parity 7 was not on that page; it, the column minimums 3 and 7 and
+  disks = columns × copies are in the FAQ's table (https://learn.microsoft.com/en-us/archive/technet-wiki/11382.storage-spaces-frequently-asked-questions-faq, 2026-12-22).
 - Microsoft Learn, *Storage Spaces overview* (resiliency types) and *Fault tolerance and storage efficiency*
   (efficiency arithmetic): not opened; the arithmetic is the usual one *(check)*.
 - Slab size (256 MB) and placement by free space: not used in numbers, mentioned only as "the real placement picks
   disks by free space" *(check)*.
 
+### Simplifications the page states (2026-12-22)
+
+- A slab is a 256 MB unit of allocation (Microsoft Research slides,
+  https://www.microsoft.com/en-us/research/uploads/prod/2016/11/LRC-Erasure-Coding-in-Windows-Storage-Spaces.pdf), and a
+  stripe is one pass of data, 256 KB per column by default (the FAQ), so one slab holds many stripes. The page draws
+  one stripe per slab.
+- Pool quorum: https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/understand-quorum (majority, "50% + 1") and
+  https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/storage-spaces-states (a pool that loses quorum goes read-only). The quorum page is
+  written for clusters; what a stand-alone pool does with half its disks lost is not settled, so the page only says
+  availability is not guaranteed *(check)*.
+
 ### Unchecked (*(check)*)
 
-dual parity minimum 7 disks; parity column minimums 3 and 7; columns ≤ N / copies; usable = raw × efficiency (no
+usable = raw × efficiency (no
 reserve, no slab rounding); real placement by free space; Croatian *skup za pohranu*, *otpornost*, *odsječak*.
 
 ## Checks

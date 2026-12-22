@@ -115,10 +115,10 @@
       nParityCost: 'Parnost nije besplatan prostor: {cost} od {raw} drži parnost.',
       nRejected: ['{res} ne može: treba barem {min} disk, a skup ih ima {n}.', '{res} ne može: treba barem {min} diska, a skup ih ima {n}.', '{res} ne može: treba barem {min} diskova, a skup ih ima {n}.'],
 
-      explain: '<p><em lang="en">Storage pool</em> (skup za pohranu) okuplja fizičke diskove; iz njega se rade <em lang="en">virtual disks</em> (virtualni diskovi). Virtualni disk se slaže od odsječaka (<em lang="en">slabs</em>), a svaki odsječak je jedna <em lang="en">stripe</em> (pruga) preko nekoliko diskova. <em lang="en">Column</em> (stupac) je jedan dio pruge: koliko stupaca, preko toliko diskova ide jedna pruga podataka.</p>' +
+      explain: '<p><em lang="en">Storage pool</em> (skup za pohranu) okuplja fizičke diskove; iz njega se rade <em lang="en">virtual disks</em> (virtualni diskovi). Virtualni disk se slaže od odsječaka (<em lang="en">slabs</em>), jedinica u kojima se dodjeljuje prostor, a podaci se u njih upisuju u prugama (<em lang="en">stripes</em>) preko nekoliko diskova. Ovdje je svaki odsječak nacrtan kao jedna pruga. <em lang="en">Column</em> (stupac) je jedan dio pruge: koliko stupaca, preko toliko diskova ide jedna pruga podataka.</p>' +
         '<p><em lang="en">Resiliency</em> (otpornost) kaže što još ide uz podatke. Uz [[mirroring]] svaki stupac ima 2 ili 3 kopije, na različitim diskovima: iskoristivo je 50 % ili 33,3 %. <em lang="en">Parity</em> (parnost) drži 1 ili 2 dijela parnosti po pruzi: od c stupaca iskoristivo je (c − 1)/c ili (c − 2)/c, pa parnost nije besplatna, samo jeftinija. Odsječak je izgubljen kad nijedna kopija nekog stupca ne preživi, ili kad pruga izgubi više dijelova nego što ima parnosti; jedan izgubljen odsječak gubi cijeli virtualni disk. Kvar koji ništa ne izgubi ostavlja ga <em lang="en">degraded</em> (oslabljen).</p>' +
         '<p>Zajamčeno je samo <i>kopije − 1</i> ili broj dijelova parnosti, ma koji diskovi otkazali. Više kvarova ponekad prođe, ali samo ako pogode prave diskove. Više stupaca daje širu prugu i brže čitanje, a ne više dopuštenih kvarova.</p>' +
-        '<p><b>Pojednostavljenje:</b> odsječak s ide redom po diskovima, (s·w + j) mod N; pravi raspored bira diskove prema slobodnom prostoru. Nema ovdje popravka i obnove, slojeva, predmemorije ni rada na više poslužitelja.</p>'
+        '<p><b>Pojednostavljenje:</b> odsječak s ide redom po diskovima, (s·w + j) mod N; pravi raspored bira diskove prema slobodnom prostoru. Ne prikazuje se ni kvorum skupa: skup računa na većinu svojih diskova, pa ni uz sretan izbor kvarova nije zajamčeno da cijeli skup ostaje dostupan. Nema ovdje popravka i obnove, slojeva, predmemorije ni rada na više poslužitelja.</p>'
     },
     en: {
       stage: 'A pool of disks and one virtual disk in eight slabs',
@@ -149,13 +149,13 @@
       pWhichTwo: 'Which two?',
       pWhichTwoHint: 'Disk 0 and Disk 1 hold both copies of column 0. Restore Disk 1 and fail Disk 2.',
       pParity3: 'Parity on 3',
-      pParity3Hint: '66.7 % of the space; one failure degrades it, a second loses it all.',
+      pParity3Hint: '66.7% of the space; one failure degrades it, a second loses it all.',
       pDual7: 'Dual parity, 7',
-      pDual7Hint: '71.4 % of the space; Disk 2 and Disk 5 have failed. Fail a third.',
+      pDual7Hint: '71.4% of the space; Disk 2 and Disk 5 have failed. Fail a third.',
       pSimple: 'Simple',
-      pSimpleHint: '100 % of the space and no failure allowed.',
+      pSimpleHint: '100% of the space and no failure allowed.',
       pThreeWay: '3-way on 5',
-      pThreeWayHint: '33.3 % of the space; any two failures only degrade it.',
+      pThreeWayHint: '33.3% of the space; any two failures only degrade it.',
 
       legData: 'data piece (numbered)',
       legCopy: 'mirror copy (hatched)',
@@ -193,7 +193,7 @@
       survBest: 'at most {b} (depends which)',
 
       gb: '{n} GB',
-      pct: '{n} %',
+      pct: '{n}%',
       listAnd: ' and ',
       listComma: ', ',
 
@@ -219,10 +219,10 @@
       nParityCost: 'Parity is not free space: {cost} of {raw} holds parity.',
       nRejected: ['{res} is not possible: it needs at least {min} disk and the pool has {n}.', '{res} is not possible: it needs at least {min} disks and the pool has {n}.'],
 
-      explain: '<p>A storage pool gathers physical disks; virtual disks are made from it. A virtual disk is built from slabs, and each slab is one stripe across several disks. A column is one part of a stripe: a stripe of data spans as many disks as there are columns.</p>' +
-        '<p>Resiliency says what goes along with the data. With [[mirroring]], every column has 2 or 3 copies, on different disks: 50 % or 33.3 % is usable. Parity keeps 1 or 2 parity pieces per stripe: of c columns, (c − 1)/c or (c − 2)/c is usable, so parity is not free, only cheaper. A slab is lost when no copy of some column survives, or when a stripe loses more pieces than it has parity; one lost slab loses the whole virtual disk. A failure that loses nothing leaves it degraded.</p>' +
+      explain: '<p>A storage pool gathers physical disks; virtual disks are made from it. A virtual disk is built from slabs, the units in which space is allocated, and data is written into them in stripes across several disks. Here each slab is drawn as one stripe. A column is one part of a stripe: a stripe of data spans as many disks as there are columns.</p>' +
+        '<p>Resiliency says what goes along with the data. With [[mirroring]], every column has 2 or 3 copies, on different disks: 50% or 33.3% is usable. Parity keeps 1 or 2 parity pieces per stripe: of c columns, (c − 1)/c or (c − 2)/c is usable, so parity is not free, only cheaper. A slab is lost when no copy of some column survives, or when a stripe loses more pieces than it has parity; one lost slab loses the whole virtual disk. A failure that loses nothing leaves it degraded.</p>' +
         '<p>Only <i>copies − 1</i> or the number of parity pieces is guaranteed, whichever disks fail. More failures sometimes get through, but only when they hit the right disks. More columns give a wider stripe and faster reads, not more failures allowed.</p>' +
-        '<p><b>Simplification:</b> slab s goes round the disks in order, (s·w + j) mod N; the real placement picks disks by free space. Not shown here: repair and rebuild, tiers, cache, and pools across several servers.</p>'
+        '<p><b>Simplification:</b> slab s goes round the disks in order, (s·w + j) mod N; the real placement picks disks by free space. Pool quorum is not shown either: a pool counts on a majority of its disks, so even a lucky choice of failures does not guarantee that the whole pool stays available. Not shown here: repair and rebuild, tiers, cache, and pools across several servers.</p>'
     }
   };
 
