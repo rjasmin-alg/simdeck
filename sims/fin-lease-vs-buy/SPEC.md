@@ -95,6 +95,10 @@ All amounts in euros, computed in floating point, rounded only for display (rule
     rent: off the balance sheet, the same every year; on the balance sheet `nRouDay` at year 0: L0 on both sides;
     otherwise `nRou`: the lease's expense in year y against the year's rentals, higher at first and lower later; no
     `nRou` at a 0 % loan rate, where the expense equals the rentals).
+13. **Yearly amounts.** Every bar's expense stands in a small table under the bars: a row per way, a column per year; on
+    a phone a row per year.
+14. **Line ends.** The marks at the right end of the cash chart stand side by side when their totals are closer than a
+    tenth of the axis; a thin line leads back to the end of the way's own line.
 
 ## Presets (numbers from the check script below; `sim.test.js` compares)
 

@@ -374,6 +374,13 @@ test('both languages: same keys, plural forms and placeholders; every [[term]] i
   assert.deepEqual(kit.checkStrings(strings, { glossary: kit.glossaryIndex(glossary) }), []);
 });
 
+test('rule 14: no two marks at the line ends share a column when their totals are close', () => {
+  assert.deepEqual(logic.endColumns([60000, 67409, 62640], 8000), [0, 2, 1]);
+  assert.deepEqual(logic.endColumns([60000, 65556, 83520], 10000), [0, 1, 0]);
+  assert.deepEqual(logic.endColumns([60000, 60000, 60000], 8000), [0, 1, 2]);
+  assert.deepEqual(logic.endColumns([10, 30, 20], 5), [0, 0, 0]);
+});
+
 test('every preset in the model has its label and hint in both languages; the page uses the model\'s presets', () => {
   const html = require('node:fs').readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
   const meta = JSON.parse(html.match(/<script type="application\/json" id="simdeck-meta">([\s\S]*?)<\/script>/)[1]);

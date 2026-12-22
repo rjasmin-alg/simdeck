@@ -177,7 +177,10 @@
 [data-sim="fin-lease-vs-buy"] .lb-line { fill: none; stroke: var(--sw); stroke-width: 4; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 [data-sim="fin-lease-vs-buy"] .lb-line[data-w="loan"] { stroke-dasharray: 12 7; }
 [data-sim="fin-lease-vs-buy"] .lb-line[data-w="lease"] { stroke-dasharray: 2 7; stroke-linecap: round; stroke-width: 5; }
-[data-sim="fin-lease-vs-buy"] .lb-endmark { position: absolute; transform: translate(-50%, -50%); z-index: 2; }
+[data-sim="fin-lease-vs-buy"] .lb-endmark { position: absolute; left: calc(100% + var(--col) * 1.3rem); transform: translate(-50%, -50%); z-index: 3; display: flex; }
+/* a mark moved aside so that close totals do not hide each other: a thin line leads back to where its own line ends */
+[data-sim="fin-lease-vs-buy"] .lb-lead { position: absolute; left: 100%; width: calc(var(--col) * 1.3rem); border-top: 0.15rem solid var(--ink); transform: translateY(-50%); z-index: 2; }
+[data-sim="fin-lease-vs-buy"] .lb-plotgrid[data-k="cash"] { padding-right: 3.4rem; }
 [data-sim="fin-lease-vs-buy"] .lb-xaxis { position: relative; grid-column: 2; grid-row: 2; }
 [data-sim="fin-lease-vs-buy"] .lb-xtick { position: absolute; top: 0.15rem; transform: translateX(-50%); font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; }
 [data-sim="fin-lease-vs-buy"] .lb-now { position: absolute; top: 0; bottom: 0; border-left: 0.2rem solid var(--accent); z-index: 1; }
@@ -220,8 +223,18 @@
 }
 [data-sim="fin-lease-vs-buy"] .lb-stack .lb-g { position: absolute; left: 50%; top: -0.75rem; transform: translate(-50%, -50%); width: 0.95rem; height: 0.95rem; }
 [data-sim="fin-lease-vs-buy"] .lb-xlabels { position: absolute; inset: 0; display: flex; }
-[data-sim="fin-lease-vs-buy"] .lb-xlabels span { flex: 1 1 0; text-align: center; padding-top: 0.15rem; font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; }
-[data-sim="fin-lease-vs-buy"] .lb-xlabels span[data-now] { color: var(--ink); font-weight: 700; }
+[data-sim="fin-lease-vs-buy"] .lb-xlabels > span { flex: 1 1 0; text-align: center; padding-top: 0.15rem; font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; }
+[data-sim="fin-lease-vs-buy"] .lb-xlabels > span[data-now] { color: var(--ink); font-weight: 700; }
+
+[data-sim="fin-lease-vs-buy"] .lb-yshort { display: none; }
+
+/* the yearly amounts: under the bars, a row per way; on a phone a row per year */
+[data-sim="fin-lease-vs-buy"] .lb-amts { flex: none; display: grid; grid-template-columns: 6.4rem repeat(var(--h), minmax(0, 1fr)); padding-right: 1.2rem; font-size: var(--fs-sm); line-height: 1.3; }
+[data-sim="fin-lease-vs-buy"] .lb-amts > * { grid-column: calc(var(--y) + 1); grid-row: calc(var(--w) + 1); text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+[data-sim="fin-lease-vs-buy"] .lb-amts > [data-now] { font-weight: 700; }
+[data-sim="fin-lease-vs-buy"] .lb-amts > .lb-amt-way { display: flex; justify-content: flex-end; align-items: center; padding-right: 0.5rem; }
+[data-sim="fin-lease-vs-buy"] .lb-amts .lb-g { width: 0.9rem; height: 0.9rem; }
+[data-sim="fin-lease-vs-buy"] .lb-amts > .lb-amt-year { display: none; }
 
 /* the stage's button groups */
 [data-sim="fin-lease-vs-buy"] .lb-tools { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1.4rem; }
@@ -253,6 +266,13 @@
   [data-sim="fin-lease-vs-buy"] .lb-val { font-size: 1.05rem; }
   [data-sim="fin-lease-vs-buy"] .lb-charts { grid-template-columns: minmax(0, 1fr); }
   [data-sim="fin-lease-vs-buy"] .lb-plotgrid { grid-template-columns: 5.2rem minmax(0, 1fr); grid-template-rows: 14rem 1.7rem; padding-right: 0.6rem; }
+  [data-sim="fin-lease-vs-buy"] .lb-plotgrid[data-k="cash"] { padding-right: 3.2rem; }
+  [data-sim="fin-lease-vs-buy"] .lb-amts { grid-template-columns: 5.2rem repeat(3, minmax(0, 1fr)); padding: 0.3rem 0.6rem 0 0; }
+  [data-sim="fin-lease-vs-buy"] .lb-amts > * { grid-column: calc(var(--w) + 2); grid-row: calc(var(--y) + 1); }
+  [data-sim="fin-lease-vs-buy"] .lb-amts > .lb-amt-way { justify-content: center; padding: 0; }
+  [data-sim="fin-lease-vs-buy"] .lb-amts > .lb-amt-year { display: block; grid-column: 1; }
+  [data-sim="fin-lease-vs-buy"] .lb-ylong { display: none; }
+  [data-sim="fin-lease-vs-buy"] .lb-yshort { display: inline; }
   [data-sim="fin-lease-vs-buy"] .lb-year { padding: 0 0.15rem; gap: 0.1rem; }
   [data-sim="fin-lease-vs-buy"] .lb-tool { flex-wrap: wrap; }
   [data-sim="fin-lease-vs-buy"] .lb-tool .sd-seg { flex-wrap: wrap; }
@@ -394,6 +414,11 @@
 
   // ── cash paid so far, month by month ──
 
+  /** A year under a chart: "1. god.", on a phone only the number (six years would run into each other). */
+  function yearLabel(k) {
+    return [h('span', { class: 'lb-ylong' }, t('yearN', { n: k })), h('span', { class: 'lb-yshort', translate: 'no' }, String(k))];
+  }
+
   function cashChart(s) {
     var M = s.months;
     var dom = domainOf(Math.max.apply(null, s.ways.map(function (w) { return w.paid; })));
@@ -414,18 +439,29 @@
       pl.setAttribute('data-c', COLOUR[w.id]);
       pl.setAttribute('points', pts.join(' '));
       svg.appendChild(pl);
-      marks.push(h('span', { class: 'lb-endmark', style: { left: '100%', top: y(w.paid) } }, glyph(w.id)));
+    });
+    // the marks at the line ends; totals closer than about a mark's height stand side by side (SPEC.md rule 14)
+    var cols = L.endColumns(s.ways.map(function (w) { return w.paid; }), 0.1 * dom.top);
+    s.ways.forEach(function (w, i) {
+      var el = h('span', { class: 'lb-endmark', style: { top: y(w.paid) } }, glyph(w.id));
+      el.style.setProperty('--col', String(cols[i]));
+      marks.push(el);
+      if (cols[i] > 0) {
+        var lead = h('span', { class: 'lb-lead', style: { top: y(w.paid) } });
+        lead.style.setProperty('--col', String(cols[i]));
+        marks.push(lead);
+      }
     });
     var xt = [];
     for (var k = 1; k <= s.H; k++) {
-      xt.push(h('span', { class: 'lb-xtick', style: { left: (100 * (k - 0.5) / s.H) + '%' } }, t('yearN', { n: k })));
+      xt.push(h('span', { class: 'lb-xtick', style: { left: (100 * (k - 0.5) / s.H) + '%' } }, yearLabel(k)));
     }
     var yr = s.p.year;
     var now = h('div', Object.assign({ class: 'lb-now', style: { left: (100 * yr / s.H) + '%' } }, yr > s.H / 2 ? { dataset: { end: 'true' } } : {}),
       h('span', { class: 'lb-now-label' }, yr === 0 ? t('dayOne') : t('endOfYear', { n: yr })));
     return h('div', { class: 'lb-panel' },
       h('p', { class: 'lb-title' }, t('cashTitle')),
-      h('div', { class: 'lb-plotgrid' }, ax.ticks,
+      h('div', { class: 'lb-plotgrid', dataset: { k: 'cash' } }, ax.ticks,
         h('div', { class: 'lb-plot' }, ax.lines, svg, now, marks),
         h('div', { class: 'lb-xaxis' }, xt)));
   }
@@ -433,6 +469,22 @@
   // ── expense in each year ──
 
   var KINDS = [['dep', 'kDep'], ['interest', 'kInt'], ['rent', 'kRent']];
+
+  /** Every bar's amount: --y is the year (0: the way's mark), --w the way (CSS turns the table on a phone). */
+  function amounts(s) {
+    var put = function (el, yr, w) { el.style.setProperty('--y', String(yr)); el.style.setProperty('--w', String(w)); return el; };
+    var out = [];
+    s.ways.forEach(function (w, i) {
+      out.push(put(h('span', { class: 'lb-amt-way', role: 'img', 'aria-label': t(NAME[w.id]) }, glyph(w.id)), 0, i));
+      w.yearly.forEach(function (e, k) {
+        out.push(put(h('span', { translate: 'no', dataset: s.p.year === k + 1 ? { now: 'true' } : {} }, money(e.total)), k + 1, i));
+      });
+    });
+    for (var k = 1; k <= s.H; k++) out.push(put(h('span', { class: 'lb-amt-year', dataset: s.p.year === k ? { now: 'true' } : {} }, t('yearN', { n: k })), k, 0));
+    var el = h('div', { class: 'lb-amts' }, out);
+    el.style.setProperty('--h', String(s.H));
+    return el;
+  }
 
   function expenseChart(s) {
     var max = 0;
@@ -452,14 +504,15 @@
         return h('div', { class: 'lb-barcol', title: title },
           e.total > 0.5 ? h('div', { class: 'lb-stack', dataset: { c: COLOUR[w.id] }, style: { height: (100 * e.total / dom.top) + '%' } }, segs, glyph(w.id)) : null);
       })));
-      labels.push(h('span', { dataset: now }, t('yearN', { n: k + 1 })));
+      labels.push(h('span', { dataset: now }, yearLabel(k + 1)));
     }
     var key = KINDS.map(function (kd) { return h('span', { class: 'lb-key' }, h('i', { dataset: { k: kd[0] } }), t(kd[1])); });
     return h('div', { class: 'lb-panel' },
       h('p', { class: 'lb-title' }, h('span', null, t('expTitle')), key),
       h('div', { class: 'lb-plotgrid' }, ax.ticks,
         h('div', { class: 'lb-plot' }, ax.lines, h('div', { class: 'lb-years' }, years)),
-        h('div', { class: 'lb-xaxis' }, h('div', { class: 'lb-xlabels' }, labels))));
+        h('div', { class: 'lb-xaxis' }, h('div', { class: 'lb-xlabels' }, labels))),
+      amounts(s));
   }
 
   // ── render; the changed mark follows param changes ──

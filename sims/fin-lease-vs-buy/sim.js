@@ -155,6 +155,18 @@
     return { key: s.same ? 'capSame' : 'capDiffer', notes: notes.slice(0, 2) };
   }
 
+  /** Rule 14: the column of each mark at the right end of the cash chart. Marks in one column are at least `gap`
+      apart; from the smallest total up, each takes the first column that is free there. */
+  function endColumns(totals, gap) {
+    var cols = totals.map(function () { return -1; });
+    totals.map(function (v, i) { return i; }).sort(function (a, b) { return totals[a] - totals[b] || a - b; }).forEach(function (i) {
+      var c = 0;
+      while (totals.some(function (v, j) { return cols[j] === c && Math.abs(v - totals[i]) < gap; })) c++;
+      cols[i] = c;
+    });
+    return cols;
+  }
+
   var logic = {
     WAYS: WAYS, ENDS: ENDS, BOOKS: BOOKS, LIM: LIM,
     defaults: defaults,
@@ -166,7 +178,8 @@
     best: best,
     horizon: horizon,
     flipped: flipped,
-    captionKey: captionKey
+    captionKey: captionKey,
+    endColumns: endColumns
   };
 
   if (typeof module === 'object' && module.exports) module.exports = logic;
