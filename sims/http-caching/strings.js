@@ -35,7 +35,8 @@
       storedAt: 'zapisan ili provjeren u {t}',
       arrivedAge: 'stigao s Age {a}',
       ageOf: 'star {a}, {d} {l}',
-      ageNoCache: 'star {a} · no-cache: provjera prije svake upotrebe',
+      askFirst: 'provjeri prije upotrebe',
+      ageNoCache: 'star {a} · no-cache: provjera svaki put',
       file: 'datoteka',
       sends: 'šalje',
       nextChange: 'idući korak ({t}): datoteka postaje {tag}',
@@ -101,7 +102,7 @@
       prEdgeHint: 'B u 120 s dobiva kopiju s rubnog poslužitelja; zatim probaj private',
 
       legFresh: 'svjež zapis',
-      legStale: 'zastario zapis',
+      legStale: 'zastario zapis ili no-cache',
       legEmpty: 'ništa spremljeno',
       legBody: 'poruka; 200 s tijelom',
       legNoBody: '304 bez tijela',
@@ -121,8 +122,8 @@
         'oznakom. To je <i>revalidation</i> (ponovna provjera).</p>' +
         '<p><code>no-cache</code> ne znači „ne spremaj”: zapis se sprema, ali se provjerava prije svake upotrebe. ' +
         '<code>no-store</code> znači da ga nitko ne sprema, a <code>private</code> da ga smije spremiti samo preglednik, nikad ' +
-        'rubni poslužitelj. Ni ponovno učitavanje ne donosi uvijek novu inačicu: dok je zapis svjež, promjena na ishodišnom ' +
-        'poslužitelju ostaje skrivena, kao DNS zapis dok mu ne istekne TTL.</p>' +
+        'rubni poslužitelj. Ni ponovno otvaranje stranice ne donosi uvijek novu inačicu: dok je zapis svjež, promjena na ishodišnom ' +
+        'poslužitelju ostaje skrivena, kao DNS zapis dok mu ne istekne TTL. Osvježavanje stranice u pregledniku (<i>reload</i>) provjerava zapis i kad je svjež.</p>' +
         '<p>Izvan opsega: zapisi datirani poljem <code>Last-Modified</code> i provjeravani s <code>If-Modified-Since</code> (ista ' +
         'ideja, s datumom umjesto oznake), <code>Vary</code>, heurističko određivanje svježine i brisanje sadržaja s rubnog ' +
         'poslužitelja.</p>'
@@ -154,7 +155,8 @@
       storedAt: 'written or revalidated at {t}',
       arrivedAge: 'arrived with Age {a}',
       ageOf: 'age {a}, {d} {l}',
-      ageNoCache: 'age {a} · no-cache: check before every use',
+      askFirst: 'check before use',
+      ageNoCache: 'age {a} · no-cache: a check every time',
       file: 'file',
       sends: 'sends',
       nextChange: 'next step ({t}): the file becomes {tag}',
@@ -220,7 +222,7 @@
       prEdgeHint: 'At 120 s B is served by the edge; then try private',
 
       legFresh: 'fresh copy',
-      legStale: 'stale copy',
+      legStale: 'stale copy, or no-cache',
       legEmpty: 'nothing stored',
       legBody: 'message; 200 with a body',
       legNoBody: '304 with no body',
@@ -239,8 +241,8 @@
         'new tag. This is <i>revalidation</i>.</p>' +
         '<p><code>no-cache</code> does not mean "do not cache": the copy is stored, but checked before every use. ' +
         '<code>no-store</code> means nobody stores it, and <code>private</code> that only the browser may store it, never the ' +
-        'edge. Nor does reloading always bring the new version: while a copy is fresh, a change at the origin stays hidden, like ' +
-        'a DNS record until its TTL runs out.</p>' +
+        'edge. Nor does opening the page again always bring the new version: while a copy is fresh, a change at the origin stays hidden, like ' +
+        'a DNS record until its TTL runs out. The browser\'s reload button checks the copy even when it is fresh.</p>' +
         '<p>Out of scope: copies dated by <code>Last-Modified</code> and checked with <code>If-Modified-Since</code> (the same ' +
         'idea, with a date instead of a tag), <code>Vary</code>, heuristic freshness and purging content from the edge.</p>'
     }

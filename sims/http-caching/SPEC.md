@@ -13,7 +13,7 @@ request and status lines).
   (data, made up *(derived)*; version n ≥ 4 is 49 302 + 400·(n − 3)). Every response carries the same
   `Cache-Control` (the param) and the ETag of the version.
 - Each cache shows its stored entry: URL, ETag, `Cache-Control`, when it was stored (or last revalidated), its age,
-  its freshness lifetime and a fresh / stale badge; or nothing stored.
+  its freshness lifetime and a fresh / stale badge (`no-cache`: "check before use"); or nothing stored.
 - Time `now` in seconds from the first request (t = 0).
 
 ## Parameters
@@ -112,7 +112,7 @@ Checked with an independent Python hand model before the model was written (NOTE
    30 s: the browser still gets v1 from its own cache (Age 30). 60 s: revalidation with `"v1"` reaches the origin,
    which answers `200` with v2, ETag `"v2"`; the edge stores v2 and passes `200` on (the browser's tag `"v1"`
    differs); the browser stores v2. 90 s: browser hit on v2, Age 30.
-3. **`no-cache`** — **4 steps**. 0 s: `200`, both store (stale at once: lifetime 0). 30, 60, 90 s: every request
+3. **`no-cache`** — **4 steps**. 0 s: `200`, both store (lifetime 0: never used without a check). 30, 60, 90 s: every request
    reaches the origin, `304` at both hops, no body.
 4. **`no-store`** — **4 steps**. Every request is a full `200` from the origin; both caches stay empty.
 5. **`edge-vs-browser`** — `max-age=60, s-maxage=300`, two browsers, interval 30, **6 steps**. 0 s A: `200` from

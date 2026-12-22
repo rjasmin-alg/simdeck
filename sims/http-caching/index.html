@@ -52,7 +52,7 @@
 [data-sim="http-caching"] .hc-muted { color: var(--muted); }
 [data-sim="http-caching"] .hc-sm { font-size: var(--fs-sm); }
 
-/* a cache entry in a lane card: filled = fresh, hatched = stale, dashed and empty = nothing stored */
+/* a cache entry in a lane card: filled = fresh, hatched = stale or no-cache (not used without a check), dashed and empty = nothing stored */
 [data-sim="http-caching"] .hc-entry {
   margin-top: 0.45rem;
   padding: 0.3rem 0.5rem 0.35rem;
@@ -87,6 +87,8 @@
 [data-sim="http-caching"] .hc-nw { white-space: nowrap; }
 [data-sim="http-caching"] .hc-next { margin-top: 0.25rem; padding: 0 0.3rem; border-radius: var(--radius-sm); background: var(--hl); color: var(--on-hl); outline: 0.15rem solid var(--on-hl); font-size: var(--fs-sm); }
 [data-sim="http-caching"] .sd-seq-cause { font-size: var(--fs-sm); }
+/* the outline of a new chip stays clear of the text beside it */
+[data-sim="http-caching"] .sd-seq-label { gap: 0.65rem; }
 
 /* legend swatches the kit lacks */
 [data-sim="http-caching"] .sd-swatch[data-shape="fresh"] { background: color-mix(in srgb, var(--c3) 16%, var(--bg)); border: 0.15rem solid var(--c3); }
@@ -204,7 +206,7 @@
     var st = fresh && !nc ? 'fresh' : 'stale';
     var fill = life > 0 ? Math.min(1, age / life) : 1;
     return h('div', { class: cls, dataset: { st: st } },
-      h('p', { class: 'hc-head' }, h('span', { class: 'hc-badge', dataset: { st: st } }, t(st === 'fresh' ? 'fresh' : 'stale')),
+      h('p', { class: 'hc-head' }, h('span', { class: 'hc-badge', dataset: { st: st } }, t(nc ? 'askFirst' : st)),
         h('span', { class: 'hc-on' }, data('ETag: ' + e.etag)),
         w ? h('span', { class: 'hc-badge', dataset: { st: 'new' } }, t(w === 'stored' ? 'wStored' : 'wRevalidated')) : null),
       h('p', null, directives(e.cacheControl)),
@@ -239,16 +241,17 @@
 
   // ── rows: every step's messages, the last step's marked ──
 
-  function respFields(m) {
+  /** With two browsers the lanes are narrow: the size (it is on the origin's card) is left out. */
+  function respFields(m, narrow) {
     var out = [];
-    if (m.code === 200) out.push(data('ETag: ' + m.etag), ' · ', size(m.bytes));
+    if (m.code === 200) out.push(data('ETag: ' + m.etag), narrow ? null : [' · ', size(m.bytes)]);
     else out.push(t('noBody'));
     if (m.age !== null) out.push(' · ', data('Age: ' + m.age));
     return h('span', null, out);
   }
 
   function rows(c) {
-    var s = c.state, out = [];
+    var s = c.state, out = [], narrow = two(c.params);
     s.log.forEach(function (x, i) {
       var changed = i === s.log.length - 1;
       var time = sec(x.t);
@@ -263,13 +266,13 @@
       x.hops.forEach(function (m, j) {
         var row = { from: m.from, to: m.to, time: j ? '' : time, changed: changed };
         if (m.dir === 'req') {
-          row.label = 'GET ' + L.PATH;
+          row.label = narrow ? 'GET' : 'GET ' + L.PATH;
           row.c = 1;
           if (m.inm) row.fields = 'If-None-Match: ' + m.inm;
         } else {
-          row.label = m.code + ' ' + L.REASON[m.code];
+          row.label = narrow ? String(m.code) : m.code + ' ' + L.REASON[m.code];
           row.c = m.code === 200 ? 3 : 4;
-          row.fields = respFields(m);
+          row.fields = respFields(m, narrow);
           if (m.code === 304) { row.line = 'dashed'; row.weight = 'thin'; }
         }
         out.push(row);

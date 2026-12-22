@@ -8,7 +8,7 @@ expected numbers: `SPEC.md`. The stage is kit view **K1, message sequence chart*
 ## Decisions
 
 - **K1 for the task's "three boxes left to right".** The boxes are the lane cards; each card's body is the stored
-  entry (ETag, `Cache-Control`, written at, the Age it arrived with, age vs lifetime with a bar, a fresh / stale badge).
+  entry (ETag, `Cache-Control`, written at, the Age it arrived with, age vs lifetime with a bar, a fresh / stale / check-before-use badge).
   Filled (tinted, solid border) = fresh, hatched = stale, dashed and empty = nothing stored, each with its word, so
   grayscale keeps it. "Arrow length shows how far the request went": a browser hit has no arrow at all, only a note on
   its lane ("from cache, no request · Age: 30"); an edge hit stops at the edge lane; the rest reach the origin.
@@ -22,13 +22,18 @@ expected numbers: `SPEC.md`. The stage is kit view **K1, message sequence chart*
   it is stale the moment it arrives, and B keeps revalidating with the edge (the edge answers `304` with its own Age)
   until the edge itself revalidates. This is RFC 9111 §4.2.3 and is the honest consequence of the task's
   `max-age=60, s-maxage=300` preset; the captions say it plainly.
+- **Reload is not reopening.** A browser's reload sends `Cache-Control: max-age=0` with the validator, so its own fresh copy is
+  not reused (https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching "Reload"); the requests here are the page opened again.
+- **Two browsers** make the lanes narrow: the chips say `GET` and the code alone, a 200 leaves its size to the origin's card.
 - **After a 304 from the edge's own store** the browser takes the 304's `Age` as its copy's new initial age (RFC 9111
   §3.2: the stored header fields are replaced by the 304's; §4.2.3). See *(check)* below.
 - **No `Age` after a validation with the origin.** When the edge revalidated with the origin for this request and then
   answers the browser from its refreshed copy, it sends no `Age` (RFC 9111 §5.1: Age implies not validated by the origin
   for this request), so the browser's copy starts at age 0.
 - **`no-cache` without `max-age`** has no explicit lifetime; heuristic freshness is out of scope, so the lifetime is 0
-  and the copy shows "stale" with "no-cache: check before every use". It is stored (a 200 is heuristically cacheable,
+  and the copy's badge says "check before use", not "stale": staleness is about age (RFC 9111 §4.2), no-cache "MUST NOT be
+  used to satisfy any other request without forwarding it for validation" (§5.2.2.4,
+  https://www.rfc-editor.org/rfc/rfc9111.txt). It is stored (a 200 is heuristically cacheable,
   RFC 9110 §15.3.1, so RFC 9111 §3 allows storing it).
 - **Schedule.** One browser: 4 requests, one `interval` apart. Two browsers: A 0, A 1, B 4, B 5, A 10, B 11 intervals
   (0, 30, 120, 150, 300, 330 s at 30 s): B's first request at 120 s is the task's; 300 s puts the edge exactly at its
