@@ -112,7 +112,7 @@
   }
 
   /** check_host(ip, domain) over the zone. Rules 1–3: terms left to right, the first one that matches decides with its
-      qualifier (default +); all always matches; a looks up A and AAAA; mx looks up MX, then each host's addresses,
+      qualifier (default +); all always matches; a looks up A for an IPv4 client, AAAA for IPv6 (§5); mx looks up MX, then each host's addresses,
       and with no MX it matches nothing (no fallback to A, §5.4); the 11th DNS-querying term is a permerror (§4.6.4);
       nothing matched → neutral (§4.7). Returns the trace the page draws. */
   function checkHost(ip, domain, zone) {
@@ -145,10 +145,11 @@
 
   /** One mechanism: { match, queries } or null for a mechanism this model does not know (permerror). */
   function matchTerm(t, ip, domain, zone) {
+    var addrType = ip.indexOf(':') >= 0 ? 'AAAA' : 'A';
     var target = lower(t.arg || domain), queries = [];
     function addrs(name) {
-      var a = rr(zone, name, 'A').concat(rr(zone, name, 'AAAA'));
-      queries.push({ name: lower(name), type: 'A/AAAA', answer: a.slice() });
+      var a = rr(zone, name, addrType);
+      queries.push({ name: lower(name), type: addrType, answer: a.slice() });
       return a;
     }
     switch (t.mech) {

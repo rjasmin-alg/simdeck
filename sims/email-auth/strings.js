@@ -100,7 +100,7 @@
       pSub: 'Poddomena: opušteno ili strogo',
       pSubHint: 'Na koraku 4 prebaci poravnanje za SPF na strogo.',
 
-      cArrive: 'Stroj s adrese {ip} predaje poruku poslužitelju {host}. Prije nego što je primi, poslužitelj je provjerava triput, a svaka provjera čita drugu zonu: SPF zonu domene iz MAIL FROM, DKIM zonu potpisnika, DMARC zonu domene iz From:.',
+      cArrive: 'Stroj s adrese {ip} predaje poruku poslužitelju {host}. Prije nego što je primi, poslužitelj je provjerava triput, a svaka provjera domenu uzima s drugog mjesta: SPF iz MAIL FROM, DKIM iz potpisa (d=), DMARC iz From:.',
       cArriveList: 'Lista {list} Aninu poruku šalje dalje svojim članovima, sa svog poslužitelja {ip}. U omotnicu upisuje svoju povratnu adresu, {mailFrom}, da joj se odbijenice vraćaju; zaglavlje From: ostaje Anino.',
       cSpfMatch: 'Zapis pošiljatelja (SPF) čita se za domenu {domain}, domenu iz MAIL FROM. Tu adresu nosi [[envelope]]; zaglavlje From: SPF ne čita. Član {term} podudara se s adresom {ip}: {result}.',
       cSpfMx: 'Član mx traži dva upita: najprije zapis MX, zatim adresu stroja {host}.',
@@ -133,14 +133,14 @@
       cUnsub: 'Lista odbijenicu čita kao znak da adresa {who} više ne radi i odjavljuje je, a taj čitatelj nije učinio ništa.',
       cNoDmarc: 'Bez zapisa DMARC nema ni ishoda: poruka se obrađuje kao da DMARC ne postoji.',
 
-      explain: '<p>Tri mehanizma odgovaraju na tri različita pitanja, i svaki čita zapis iz druge zone: SPF iz zone ' +
-        'domene iz MAIL FROM, DKIM iz zone potpisnika, DMARC iz zone domene iz From:. ' +
+      explain: '<p>Tri mehanizma odgovaraju na tri različita pitanja, i svaki domenu uzima s drugog mjesta: SPF iz ' +
+        'MAIL FROM, DKIM iz potpisa (d=), DMARC iz From:. ' +
         '<b>SPF</b>: smije li stroj s ove adrese slati za domenu iz MAIL FROM? <i lang="en">SPF record</i> (zapis ' +
         'pošiljatelja) čita se slijeva nadesno; prvi član koji se podudari odlučuje, a [[qualifier]] ispred njega daje ' +
         'ishod (+ pass, - fail, ~ softfail, ? neutral). Članova s upitom u DNS smije biti najviše deset. ' +
         '<b>DKIM</b>: <i lang="en">DKIM signature</i> (potpis poruke) kaže da domena d= preuzima dio odgovornosti za ' +
         'poruku; ključ se čita na imenu s._domainkey.d, gdje je s [[selector]].</p>' +
-        '<p>Nijedan od njih ne gleda From:, ime koje čitatelj vidi. Domena koju je potvrdio SPF ili DKIM je ' +
+        '<p>Nijedan od njih svoju domenu ne uspoređuje s onom iz From:, imenom koje čitatelj vidi. Domena koju je potvrdio SPF ili DKIM je ' +
         '[[authenticated identifier]], a [[author domain]] je domena iz From:. <b>DMARC</b> traži da se to dvoje poklopi; ' +
         'to je [[identifier alignment]]. Opušteno znači da je [[organizational domain]] ista, strogo da je ime isto. ' +
         'DMARC prolazi ako je SPF prošao i poravnat je, <b>ili</b> ako je DKIM prošao i poravnat je. Kad ne prođe, ' +
@@ -244,7 +244,7 @@
       pSub: 'Subdomain: relaxed or strict',
       pSubHint: 'At step 4, switch SPF alignment to strict.',
 
-      cArrive: 'The machine at {ip} hands a message to {host}. Before accepting it, the server checks it three times, and each check reads a different zone: SPF the zone of the MAIL FROM domain, DKIM the signer\'s zone, DMARC the zone of the From: domain.',
+      cArrive: 'The machine at {ip} hands a message to {host}. Before accepting it, the server checks it three times, and each check takes the domain from a different place: SPF from MAIL FROM, DKIM from the signature (d=), DMARC from From:.',
       cArriveList: 'The list {list} sends Ana\'s message on to its members from its own server, {ip}. It writes its own bounce address, {mailFrom}, into the envelope so that refusals come back to it; the From: header stays Ana\'s.',
       cSpfMatch: 'The SPF record is read for {domain}, the domain from MAIL FROM. The [[envelope]] carries that address; SPF does not read the From: header. Term {term} matches {ip}: {result}.',
       cSpfMx: 'The mx term takes two lookups: first the MX record, then the address of {host}.',
@@ -277,13 +277,13 @@
       cUnsub: 'The list reads the refusal as a sign that {who} no longer works and unsubscribes that reader, who did nothing wrong.',
       cNoDmarc: 'Without a DMARC record there is no result: the message is handled as if DMARC did not exist.',
 
-      explain: '<p>Three mechanisms answer three different questions, and each reads a different zone: SPF the zone of ' +
-        'the MAIL FROM domain, DKIM the signer\'s zone, DMARC the zone of the From: domain. <b>SPF</b>: may the machine at this address send for the domain in MAIL FROM? The SPF record is ' +
+      explain: '<p>Three mechanisms answer three different questions, and each takes the domain from a different ' +
+        'place: SPF from MAIL FROM, DKIM from the signature (d=), DMARC from From:. <b>SPF</b>: may the machine at this address send for the domain in MAIL FROM? The SPF record is ' +
         'read left to right; the first term that matches decides, and the [[qualifier]] in front of it gives the result ' +
         '(+ pass, - fail, ~ softfail, ? neutral). At most ten terms may query DNS. <b>DKIM</b>: a DKIM signature says ' +
         'that domain d= takes some responsibility for the message; the key is read at s._domainkey.d, where s is the ' +
         '[[selector]].</p>' +
-        '<p>Neither of them looks at From:, the name the reader sees. A domain that SPF or DKIM has verified is an ' +
+        '<p>Neither of them compares its domain with the one in From:, the name the reader sees. A domain that SPF or DKIM has verified is an ' +
         '[[authenticated identifier]]; the [[author domain]] is the domain in From:. <b>DMARC</b> asks for the two to ' +
         'match; that is [[identifier alignment]]. Relaxed means the same [[organizational domain]], strict the same name. ' +
         'DMARC passes if SPF passed and is aligned, <b>or</b> if DKIM passed and is aligned. When it fails, the ' +

@@ -43,8 +43,8 @@ do. Rules, tie-breaks and expected numbers: `SPEC.md`.
   other knowledge, MUST treat the mail as `quarantine`.
 - **DMARC box**: chips only for tags the record carries (`p=…`, `aspf=s` when strict); the effective alignment modes,
   defaults included, are said in words under them.
-- **Each check reads a different zone** (captions and explanation): SPF the MAIL FROM domain's, DKIM the signer's,
-  DMARC the From: domain's. In `spoof` the first two lookups go to zlo.example and the third to lab.example.
+- **Each check takes the domain from a different place** (captions and explanation): SPF from MAIL FROM, DKIM from the
+  signature (d=), DMARC from From:; the zone can be the same one (`legit`). In `spoof` the first two lookups go to zlo.example and the third to lab.example.
 - **DKIM keys**: lab.example's is the start of the book's key (`p=MIIBIjAN…`, the book cuts it at 72 columns too);
   zlo.example's is RFC 8463 Appendix A's Ed25519 example key, so the two keys show `k=rsa` and `k=ed25519`. The DNS
   panel cuts a key after eight characters.
@@ -80,16 +80,15 @@ do. Rules, tie-breaks and expected numbers: `SPEC.md`.
   §4.1, §4.4, §4.7, §7.2, §7.4.
 - UL ch19 zone file (`lab.example` has no apex address).
 - `assets/diagrams/chapter-20/omotnica-i-zaglavlje.svg`: envelope vs header framing; nothing copied.
-- RFC 7208 §4.7 (no match → neutral), RFC 8463 Appendix A (example key): from memory, no network in this session.
+- RFC 7208 §4.7 (no match → neutral), RFC 8463 Appendix A (example key): read at
+  https://www.rfc-editor.org/rfc/rfc7208.txt and rfc8463.txt.
 
 ## Unchecked *(check)*
 
-- RFC 7208 §4.7 for "no mechanism matched → neutral", and RFC 8463 Appendix A for the example key: from memory.
 - `permerror` for a signature whose key record is missing (RFC 6376 §6.1.2 calls it PERMFAIL; Authentication-Results
   names it `permerror`).
 - The `include`, `exists`, `ptr` and `redirect` terms are counted for the limit but not evaluated (they give
-  `permerror`); a syntax error after the deciding term is not read (RFC 7208 §4.6: `permerror`); `a` is drawn as one
-  A/AAAA query (RFC 7208 §5.3 asks only A for an IPv4 client). None of this is reachable from the presets.
+  `permerror`); a syntax error after the deciding term is not read (RFC 7208 §4.6: `permerror`). None of this is reachable from the presets.
 
 ## Term pairs
 

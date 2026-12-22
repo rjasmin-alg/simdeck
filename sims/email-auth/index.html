@@ -440,7 +440,7 @@
 
   // ── captions ──
   function hostMatched(r) {
-    var term = r.terms[r.decided], q = (term.queries || []).filter(function (x) { return x.type === 'A/AAAA' && x.answer.indexOf(r.ip) >= 0; })[0];
+    var term = r.terms[r.decided], q = (term.queries || []).filter(function (x) { return (x.type === 'A' || x.type === 'AAAA') && x.answer.indexOf(r.ip) >= 0; })[0];
     return q ? q.name : '';
   }
   function howKey(x) { return x.identical ? 'howSame' : x.sameOrg ? (x.mode === 'strict' ? 'howStrict' : 'howSameOrg') : 'howDiffOrg'; }

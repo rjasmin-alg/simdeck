@@ -113,9 +113,15 @@ test('rule 2: no term matches → neutral', () => {
   assert.equal(r.decided, -1);
 });
 
-test('rule 2: a matches AAAA too', () => {
+test('rule 2: a asks for AAAA when the client is IPv6, for A when it is IPv4', () => {
   const z = { 'd.example': { TXT: ['v=spf1 a -all'], AAAA: ['2001:db8::25'] } };
-  assert.equal(L.checkHost('2001:db8::25', 'd.example', z).result, 'pass');
+  const types = (r) => r.queries.map((q) => q.type);
+  const six = L.checkHost('2001:db8::25', 'd.example', z);
+  assert.equal(six.result, 'pass');
+  assert.deepEqual(types(six), ['TXT', 'AAAA']);
+  const four = L.checkHost('192.0.2.25', 'd.example', z);
+  assert.equal(four.result, 'fail');
+  assert.deepEqual(types(four), ['TXT', 'A']);
 });
 
 test('rule 2: mx takes two lookups (MX, then the host addresses) and matches by the host', () => {
@@ -124,7 +130,7 @@ test('rule 2: mx takes two lookups (MX, then the host addresses) and matches by 
   assert.equal(s.spf.terms[s.spf.decided].text, 'mx');
   assert.equal(s.spf.terms[0].state, 'nomatch', 'a: lab.example has no address');
   const mxq = s.spf.terms[1].queries.map((q) => q.name + ' ' + q.type);
-  assert.deepEqual(mxq, ['lab.example MX', 'posluzitelj.lab.example A/AAAA']);
+  assert.deepEqual(mxq, ['lab.example MX', 'posluzitelj.lab.example A']);
 });
 
 test('rule 2: mx with no MX record matches nothing, never falls back to A', () => {
@@ -132,7 +138,7 @@ test('rule 2: mx with no MX record matches nothing, never falls back to A', () =
   const r = L.checkHost('192.0.2.7', 'd.example', z);
   assert.equal(r.result, 'fail');
   assert.equal(r.terms[0].state, 'nomatch');
-  assert.ok(!r.queries.some((q) => q.name === 'd.example' && q.type === 'A/AAAA'));
+  assert.ok(!r.queries.some((q) => q.name === 'd.example' && q.type === 'A'));
 });
 
 test('rule 2: ip4 with a prefix length, and no DNS for it', () => {
@@ -312,7 +318,7 @@ test('presets: the expected outcomes (SPEC.md table)', () => {
 
 test('legit: the six lookups in order', () => {
   assert.deepEqual(end({}).lookups.map((l) => l.step + ' ' + l.name + ' ' + l.type + ' ' + l.answer.length), [
-    '1 lab.example TXT 1', '1 lab.example A/AAAA 0', '1 lab.example MX 1', '1 posluzitelj.lab.example A/AAAA 1',
+    '1 lab.example TXT 1', '1 lab.example A 0', '1 lab.example MX 1', '1 posluzitelj.lab.example A 1',
     '2 sel1._domainkey.lab.example TXT 1', '3 _dmarc.lab.example TXT 1']);
 });
 

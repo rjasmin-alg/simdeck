@@ -49,8 +49,8 @@ aligned } | null }, verdict, action, reply: { code, text }, unsubscribed, change
    only this identity, never HELO, and SPF never reads `From:`. (RFC 7208 §2.4, §4; RFC 9989 §3.2.4; UL ch20 "Kako
    primatelj zna…".)
 2. **Terms left to right; the first match decides** with its qualifier: `+` pass, `-` fail, `~` softfail, `?` neutral,
-   default `+`. `all` always matches (so nothing after it is read); `a` matches the A **and** AAAA addresses of the
-   name; `mx` takes **two** lookups (MX, then each host's addresses) and with no MX record matches nothing (no fallback
+   default `+`. `all` always matches (so nothing after it is read); `a` matches the addresses of the name: the
+   lookup is A for an IPv4 client, AAAA for an IPv6 one (§5); `mx` takes **two** lookups (MX, then each host's addresses) and with no MX record matches nothing (no fallback
    to A, §5.4). `ip4` compares without DNS. No term matches → `neutral` (§4.7). **Tie-break:** an IP that two terms
    match gets the first term's result. (RFC 7208 §4.6.2, §4.7, §5.1–5.4, §5.6; UL ch20 on `"v=spf1 a mx -all"`.)
 3. **At most 10 DNS-querying terms** (`a`, `mx`, `include`, `exists`, `ptr`, `redirect`) per check; the 11th is `permerror`.
@@ -109,8 +109,8 @@ Checked with a scratch replay of the model (`node`, every preset and the variant
 Variants: `list` signed with `listModifiesSubject` → DKIM **fail**, DMARC fail, reject, unsubscribed. `spoof` with
 `reject` → `550`. `legit` with `reject` → still pass, delivered. `legit` unsigned → pass via SPF alone (5 lookups).
 
-The `legit` lookups in order: `lab.example TXT`, `lab.example A/AAAA` (empty), `lab.example MX`,
-`posluzitelj.lab.example A/AAAA` → `192.168.180.1`, `sel1._domainkey.lab.example TXT`, `_dmarc.lab.example TXT`.
+The `legit` lookups in order: `lab.example TXT`, `lab.example A` (empty), `lab.example MX`,
+`posluzitelj.lab.example A` → `192.168.180.1`, `sel1._domainkey.lab.example TXT`, `_dmarc.lab.example TXT`.
 
 ## Legend
 
@@ -122,6 +122,5 @@ step, the identifiers it read in the message and the DNS rows it added.
 
 ARC, aggregate report contents, BIMI, DKIM canonicalisation, key generation, `include`/`redirect`/`exists`/`ptr`
 evaluation (counted for the limit, then `permerror` as unsupported), syntax errors in terms after the deciding one
-(RFC 7208 §4.6 makes the whole record a `permerror`; here they are not read), the void-lookup limit, A-only lookups
-for an IPv4 client (the page shows `a` as one A/AAAA query), DMARC tree walk and `sp`/`np` subdomain policies,
+(RFC 7208 §4.6 makes the whole record a `permerror`; here they are not read), the void-lookup limit, DMARC tree walk and `sp`/`np` subdomain policies,
 `pct`.
