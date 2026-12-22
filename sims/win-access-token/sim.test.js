@@ -208,7 +208,7 @@ test('rule 6: a logon uses what DC1 has; a change on DC2 reaches it after replic
   assert.deepEqual(at(P(), 1).ad.dcs.map((d) => d.replicatedUpTo), [1, 0]);
 });
 
-test('rule 7: removal works the same way: access stays until the token and tickets are renewed', () => {
+test('rule 7: removal works the same way: access stays until the next logon or, over the network, new tickets', () => {
   const p = P({ change: 'remove' });
   const s = end(p);
   assert.deepEqual(path(s), ['change', 'attempt:fs1✓', 'logoff', 'logon', 'ticket', 'attempt:fs1✕']);
@@ -217,6 +217,10 @@ test('rule 7: removal works the same way: access stays until the token and ticke
   assert.deepEqual(s.session.tokenGroups, ['Domain Users']);
   const rr = end(P({ change: 'remove', action: 'renew' }));
   assert.deepEqual(path(rr), ['change', 'attempt:fs1✓', 'tgt', 'ticket', 'attempt:fs1✕', 'attempt:local✓'], 'locally it still works after new tickets');
+  // a renewal copies the old groups, so it does not end the access, and the explanation does not say it does
+  const none = end(P({ change: 'remove', action: 'none' }));
+  assert.equal(path(none).at(-1), 'attempt:fs1✓');
+  assert.ok(!/until the token and|dok mu se token i karte ne obnove/.test(strings.en.explain + strings.hr.explain));
 });
 
 test('the change: on the DC chosen, at 10:00 (add) or 13:00 (remove), ana and Prodaja', () => {

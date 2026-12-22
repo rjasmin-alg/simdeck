@@ -81,8 +81,9 @@ rule, exec, check, sticky, created, removed }, gone: { path: step }, changed: []
    `6745` → `2745` (`-rwxr-Sr-x`); to her `2747` → `2747`; `student` (not in group `ana`) appends to ana's `6747` →
    `0747`; root appends to `6755` → `6755`; `ana` `chgrp projekt` on `6755` → `0755`; root `chown ana` on `6755` →
    `0755`; root `chown student` on `2745` → `2745`; `ana` `chgrp` on `6644` → `2644`.) POSIX asks for the clearing
-   only when an `x` bit is set; Linux clears `S_ISUID` even without one (the last case). Which group the `chown` case
-   tests, before or after the change, is not settled by these runs (ana is in both) *(check)*. No preset step (the
+   only when an `x` bit is set; Linux clears `S_ISUID` even without one (the last case). The `chown` case tests
+   the group before the change: `setattr_should_drop_sgid()` reads the inode as it still is
+   (https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/fs/attr.c). No preset step (the
    task names none); `writeClears` and `chownClears` with tests, one sentence in the explanation.
 8. **Linux ignores set-user-ID and set-group-ID on an interpreted script (`#!`).** `student` runs
    `/usr/local/bin/cleanup.sh` (`-rwsr-xr-x root root`, `#!/bin/sh`): RUID 1000, EUID **1000**; its `cat

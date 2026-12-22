@@ -108,7 +108,7 @@
       capChangeAddDc2: '{n}. {t}: administrator na {dc} dodaje Anu u grupu Prodaja. DC1, koji odgovara Ani, to još ne zna.',
       capChangeRemove: '{n}. {t}: administrator na {dc} uklanja Anu iz grupe Prodaja. Njezin token i karte i dalje nose tu grupu.',
       capChangeRemoveDc2: '{n}. {t}: administrator na {dc} uklanja Anu iz grupe Prodaja. DC1, koji odgovara Ani, to još ne zna.',
-      capRepl: '{n}. {t}: DC2 javlja DC1-u promjenu (replikacija unutar *site*-a, sjedišta, oko 15 s). Tek sada DC1 zna novo članstvo.',
+      capRepl: '{n}. {t}: DC2 javlja DC1-u promjenu — replikacija unutar lokacije (*site*), oko 15 s. Tek sada DC1 zna novo članstvo.',
       capProbeDenied: '{n}. {t}: Ana otvara {share}: odbijeno. FS1 gradi njezin token iz karte od {since}, a u njoj nema grupe Prodaja ni DL_FS1_Prodaja_Modify. FS1 ne pita AD.',
       capProbeDeniedSession: '{n}. {t}: Ana otvara {share}: odbijeno. SMB sesija od {since} i dalje drži token bez grupe Prodaja. FS1 ne pita AD.',
       capProbeOk: 'Ana je uklonjena iz grupe, a pristup i dalje radi: token i Kerberos karta pamte stanje od jutros.',
@@ -139,7 +139,8 @@
         '<span translate="no">Authenticated Users</span>, <span translate="no">INTERACTIVE</span>). Svaki proces sesije dobiva kopiju. ' +
         'Provjera pristupa uspoređuje SID-ove iz tokena sa stavkama [[access control list]] (ACL); AD se pri tome ne pita.</p>' +
         '<p><b>Token se ne mijenja.</b> Promjena članstva u AD-u ne dira token koji već postoji. Zato se nakon promjene grupe korisnik ' +
-        'odjavi i ponovno prijavi. Isto vrijedi za uklanjanje: uklonjeni korisnik zadržava pristup dok mu se token i karte ne obnove.</p>' +
+        'odjavi i ponovno prijavi. Isto vrijedi za uklanjanje: uklonjeni korisnik zadržava pristup do ' +
+        'sljedeće prijave, a preko mreže do novih karata; sama obnova karte nije dovoljna.</p>' +
         '<p><b>Preko mreže.</b> Popis grupa putuje u Kerberos <em lang="en">ticket-granting ticket</em> (TGT, karta za dobivanje karata), ' +
         'u dijelu PAC, i kopira se u <em lang="en">service ticket</em> (kartu za uslugu); <em lang="en">domain local</em> grupe ' +
         '(domenske lokalne) DC dodaje pri izdavanju karte za uslugu. Poslužitelj iz te karte gradi svoj token za korisnika. ' +
@@ -147,7 +148,7 @@
         'kopira stare grupe. Tek nove karte (nakon odbacivanja starih) donose nove grupe na poslužitelj; lokalni token ostaje star. ' +
         'Otvorena SMB sesija zadržava token s kojim je otvorena.</p>' +
         '<p><b>Replikacija.</b> Prijava koristi ono što zna DC koji odgovara. Promjena na drugom DC-u stiže replikacijom, unutar ' +
-        'istog <em lang="en">site</em>-a (sjedišta) za oko 15 s; prijava prije toga dobiva stare grupe.</p>' +
+        'iste lokacije (<em lang="en">site</em>) za oko 15 s; prijava prije toga dobiva stare grupe.</p>' +
         '<p><b>Model.</b> Svaki korak je jedan događaj. Kad dva događaja padnu u isto vrijeme, prijava i nova karta idu prije ' +
         'pokušaja pristupa, pa pokušaj koristi novi token. Bez otvorene SMB sesije svaki pristup otvara svoju sesiju i zatvara je.</p>'
     },
@@ -275,8 +276,8 @@
         '<span translate="no">Authenticated Users</span>, <span translate="no">INTERACTIVE</span>). Every process of the session gets a ' +
         'copy. An access check compares the token\'s SIDs with the entries of an [[access control list]]; AD is not asked.</p>' +
         '<p><b>The token does not change.</b> A membership change in AD does not touch a token that already exists. That is why a ' +
-        'user logs off and on after a group change. Removal works the same way: a removed user keeps access until the token and ' +
-        'the tickets are renewed.</p>' +
+        'user logs off and on after a group change. Removal works the same way: a removed user keeps access until the next logon, ' +
+        'or over the network until new tickets; renewing a ticket is not enough.</p>' +
         '<p><b>Over the network.</b> The group list travels in the Kerberos TGT (the PAC) and is copied into the service ticket. The ' +
         'DC adds the domain local groups when it issues a service ticket. The server builds its own token for the user from that ' +
         'ticket. A TGT lives 10 h, a service ticket 600 min but never longer than the TGT. The client renews its TGT before the end ' +

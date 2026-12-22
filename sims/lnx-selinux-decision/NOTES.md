@@ -7,15 +7,16 @@ New stepper (task `docs/tasks/w2/lnx-selinux-decision.md`, catalogue `lnx-selinu
 
 ## Decisions
 
-- **Three scenes, one param** (`scene`): `port` (sshd binds TCP 8991, the book's run), `keys` (sshd reads
-  `authorized_keys` after `cp` to `/tmp` and `mv` back), `secret` (a user reads someone else's file in `/tmp`). The four
+- **Three scenes, one param** (`scene`): `port` (sshd binds TCP 8991, the book's run), `keys` (httpd reads
+  a web page after `cp` to the home directory and `mv` back; see SPEC.md, Simplifications, for why it is not sshd and
+  its keys any more), `secret` (a user reads someone else's file in `/tmp`). The four
   task presets are scene + fix + dacOk combinations.
 - **`fix` is scene-agnostic**: `none`, `relabel` (`semanage port -a` for the port, `restorecon -v` for a file),
   `setenforce` (`setenforce 0`, retry, then back to enforcing, retry). `undo` (visible only with `setenforce`) picks
   `setenforce 1` (preset 2, the book) or a **reboot**, so the task's rule 8 tie-break (the boot mode comes from
   `/etc/selinux/config`) can be shown on the page, not only in the tests.
 - **`dacOk` applies only to `secret`** (the task: "toggle (preset 4)"); it is disabled with a reason elsewhere. For
-  `keys` a cleared read bit would also stop the `cp` the scene starts with; a port has no mode bits.
+  `keys` (the web page) a cleared read bit would also stop the `cp` the scene starts with; a port has no mode bits.
 - **Every attempt has the same shape**: attempt, DAC, [MAC if DAC yes], [mode if MAC no], outcome. Gates not asked show
   "– not asked" (dashed, muted); the policy table is dimmed with a note when DAC refused.
 - **The mode box reads as a gate**: enforcing a "no" is drawn as a closed gate (✕ enforces and logs), permissive as an
@@ -23,16 +24,16 @@ New stepper (task `docs/tasks/w2/lnx-selinux-decision.md`, catalogue `lnx-selinu
 - **Commands, contexts, types, paths, user names and mode names are data** (`translate="no"`, monospace). In caption
   strings, `backticked` parts are rendered as code by the page (`rich()`), so `ls -Z` never breaks at its hyphen.
 - **What the admin sees** (port scene): `systemctl is-active sshd` → `active` throughout, `ss -tlnp` (changes only at an
-  outcome), `semanage port -l | grep ssh_port_t` — the three outputs the book reads. The keys scene shows the key login
-  result; the secret scene `cat`'s output or `Permission denied` (same message SELinux would give for a file: only the
+  outcome), `semanage port -l | grep ssh_port_t` — the three outputs the book reads. The web page scene shows the answer
+  to `curl -i` (`403 Forbidden`, `200 OK`); the secret scene `cat`'s output or `Permission denied` (same message SELinux would give for a file: only the
   audit log tells the layers apart, UL15 Primjer 4).
 - **Audit log**: the AVC fields the book extracts (`denied { perm }`, `comm`, `src=`/`name=`, `scontext`, `tcontext`,
   `tclass`, `permissive=`); the new record is highlighted and wrapped, older ones stay on one line; `permissive=1` is
   boxed.
 - **The policy table drops the per-row action** ("allow" on every row; the title says "allow rules") so the K4 table and
   its sticky mark column fit beside the object column at 1920×1080.
-- **UID in the keys scene is 1000**: OpenSSH reads `authorized_keys` with the user's UID, so gate 1 checks the owner
-  triplet *(check: from memory of OpenSSH, not re-read)*.
+- **UID in the web page scene is 48** (`apache`): the page belongs to root, after the `mv` to student, so gate 1 checks
+  the triplet for others, `r--`.
 - **The combination rule is a pure `decide(dac, mac, enforced)`**, so "MAC can only take away" is testable on its own
   (in the frames the policy is never asked after a DAC "no", so a mutation there was otherwise invisible).
 
@@ -45,8 +46,8 @@ New stepper (task `docs/tasks/w2/lnx-selinux-decision.md`, catalogue `lnx-selinu
 - **`fix` options**: the task names none / `semanage port -a` / `restorecon` "per preset"; here `relabel` picks the
   right one per scene, and `setenforce` is a third option (preset 2's action). `undo` is an addition (rule 8 on the
   page).
-- **Policy rows 3 and 4** (`sshd_t etc_t:file read`, `unconfined_t user_tmp_t:file read`) are plausible excerpts, not
-  from the book *(check)*.
+- **Policy rows 3 and 4** (`sshd_t etc_t:file read`, `unconfined_t user_tmp_t:file read`) are not from the book; both
+  are in the policy Rocky Linux ships (SPEC.md, [policy]).
 - **The `secret` scene** (`/tmp/plan.txt`, owner `ana`) is the task's preset 4, derived.
 
 ## Sources
@@ -58,14 +59,15 @@ New stepper (task `docs/tasks/w2/lnx-selinux-decision.md`, catalogue `lnx-selinu
   selinux_config(5), setenforce(8), semanage-port(8), restorecon(8), ausearch(8), The SELinux Notebook.
 - `uvod-u-linux/assets/diagrams/chapter-15/dozvola-i-politika.svg` and `tri-mjesta-koja-kazu-ne.svg`: the two-checks
   framing and "who sets the answer". Nothing copied.
-- Linux `fs/namei.c` `inode_permission()` (mode bits before the LSM hook) *(check: from memory)*.
+- Linux `fs/namei.c` `inode_permission()` (mode bits before the LSM hook), read 2026-12-22: SPEC.md, [kernel].
 
 ## Checks
 
 - Numbers printed by a script from the model before the page was written (every preset, defaults, start permissive,
   `secret` with dacOk on and off, `setenforce` on a DAC denial, the reboot variant); asserted in `sim.test.js`.
-- **Not run on an SELinux machine** *(check)*: the port and label numbers are the book's own runs; the keys denial,
-  the policy rows 3–4 and the `secret` scene are derived.
+- **Not run on an SELinux machine** *(check)*: the port numbers are the book's own runs; the web page
+  denial, its label and the policy rows were checked in the shipped policy, not on a machine; the `secret` scene is
+  derived.
 - **Mutations**: 25 one-at-a-time mutations of `sim.js` with a script (DAC not first, MAC granting over DAC, permissive
   enforced / not logged / wrong flag, the mode changing the lookup, the user field instead of the type, semanage not
   applied, cp keeping the label, mv relabelling, restorecon replacing the whole context, setenforce writing the config,

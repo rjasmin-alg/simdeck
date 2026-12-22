@@ -73,7 +73,7 @@
       tries: '{tries} od {space} pokušaja',
       notA: 'x ≠ a, a daje isti s',
       orderLine: 's je jedna od {n} vrijednosti',
-      realSize: 'pravi p: 2048 bita, 617 znamenki',
+      realSize: 'pravi p: 2048 bitova, 617 znamenki',
       unmix: 'boja se ne može razdvojiti',
       caught: 'presretnuto',
       asA: 'umjesto A',
@@ -141,7 +141,7 @@
         'gᵃᵇ mod p, jer (gᵇ)ᵃ = (gᵃ)ᵇ.</p>' +
         '<p><strong>Eve.</strong> <i lang="en">Eavesdropper</i> (prisluškivač) ima p, g, A i B. Umnožak A·B daje gᵃ⁺ᵇ, ne gᵃᵇ. ' +
         'Treba joj a, a do njega vodi <i lang="en">discrete logarithm</i> (diskretni logaritam): s p = 23 dovoljno je probati 21 eksponent. ' +
-        'Pravi p ima 2048 bita i više (617 znamenki), a danas se najčešće koriste eliptičke krivulje (X25519), koje ovdje nisu prikazane.</p>' +
+        'Pravi p ima 2048 bitova i više (617 znamenki), a danas se najčešće koriste eliptičke krivulje (X25519), koje ovdje nisu prikazane.</p>' +
         '<p><strong>Mallory.</strong> DH sam ne provjerava tko je poslao A i B. Zato napadač, [[man in the middle]], u knjizi „čovjek u sredini”, ' +
         'dogovori jedan ključ s Alicom, drugi s Bobom, i čita sve. TLS 1.3 potpisuje razmjenu, a certifikat kaže čiji je ključ za potpis.</p>' +
         '<p><strong>Česte zablude.</strong> DH ne šifrira poruku, samo dogovara ključ. Zajednički ključ ni u jednom trenutku ne putuje. ' +

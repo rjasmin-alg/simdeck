@@ -33,11 +33,14 @@ test('rule 1a: a control that removes exactly its cost is break-even, not worth 
   assert.equal(M.treat(risk({ t: 'avoid', avoid: 24999 }), G).verdict, 'worth');
   // accept has no verdict
   assert.equal(M.treat(risk({ t: 'accept' }), G).verdict, 'none');
-  // the page: break-even preset; captions call it not worth it, the result "even"
+  // the page: break-even preset; the caption and the result both say "even"
   const s = S(preset('break-even'));
   assert.equal(R('ransom', s).verdict, 'even');
   assert.equal(s.outcome, 'even');
-  assert.deepEqual(logic.captionKey(s), { key: 'capEven', notes: ['nNotWorth'] });
+  assert.deepEqual(logic.captionKey(s), { key: 'capEven', notes: ['nEven'] });
+  // a control on the line and one that loses money: each has its own note
+  const two = S(Object.assign({}, preset('break-even'), { outageT: 'reduce' }));
+  assert.deepEqual(logic.captionKey(two).notes, ['nNotWorth', 'nEven']);
 });
 
 test('rule 1b: a loss at or below the deductible is all kept; the insurer pays nothing', () => {

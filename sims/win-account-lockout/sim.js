@@ -83,7 +83,7 @@
     var dc = DC_OF[e.client];
     var rec = { dc: dc, typed: pw, result: null, chained: false, counted: [], pdcReset: false, lockedBy: null,
       role: pw === s.pwd.current ? 'current' : pw === 'typo' ? 'typo' : s.pwd.history.indexOf(pw) };
-    if (s.locked) { rec.result = 'locked'; return rec; }                 // rule 5: refused, not counted, not chained
+    if (s.locked) { rec.result = 'locked'; return rec; }                 // rule 5: refused, not counted; the forward to the PDC is not modelled
     if (pw === s.pwd.current) {                                         // rule 4: success clears the count
       rec.result = 'ok';
       if (dc !== PDC && s.dcs[PDC].bad > 0) rec.pdcReset = true;

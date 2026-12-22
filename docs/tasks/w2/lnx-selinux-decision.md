@@ -79,7 +79,7 @@ The student: change modes and contexts, retry access.
      22. Step `semanage port -a -t ssh_port_t -p tcp 8991`, restart → `ss` shows 8991 and 22 (from UL ch15).
   2. `permissive-switch` — same start, `setenforce 0`, restart → 8991 listens, AVC still `denied` with
      `permissive=1`, `semanage port -l` still 22 only; `setenforce 1` → back to 22 only (from UL ch15).
-  3. `mv-label` — `authorized_keys` copied to `/tmp` (`user_tmp_t`) and moved back keeps `user_tmp_t`;
+  3. `mv-label` — `authorized_keys` copied to `/tmp` (`user_tmp_t`) and moved back keeps `user_tmp_t`; (changed 2026-12-22: the shipped policy lets sshd_t read user_tmp_t, so the scene is now httpd_t and user_home_t)
      `restorecon -v` relabels to `ssh_home_t` (from UL ch15). That sshd is then denied reading it and key
      login fails is derived, unchecked.
   4. `dac-first` — a file `-rw-------` owned by another user, read by an unconfined user: DAC denies, no

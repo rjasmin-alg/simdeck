@@ -44,7 +44,7 @@ this step with what each DC did (for the page); `log` one entry per step.
 | `historyCheck` | toggle | on | the N-2 password-history check (rule 6) |
 
 `resetMin ≤ durationMin` is the policy's own constraint (Microsoft Learn, "Reset account lockout counter after": the
-value must be less than or equal to the lockout duration) *(check)*; the range's maximum follows `durationMin`.
+value must be less than or equal to the lockout duration; URL in NOTES.md); the range's maximum follows `durationMin`.
 `scenario` and `retryMin` reset the demo; the policy params recompute the same step ("what if the threshold were 3?").
 
 ## Rules
@@ -55,7 +55,7 @@ value must be less than or equal to the lockout duration) *(check)*; the range's
 2. **Chained to the PDC.** A DC that rejects a password (DC02 here) forwards the attempt to the PDC emulator before
    failing it. The PDC checks it against its own copy and, if it rejects it too, increments its own count; then the
    authenticating DC increments its copy. An attempt at the PDC itself is counted once. So the PDC counts the bad
-   attempts of every DC (same sources; chaining for NTLM and Kerberos *(check)*).
+   attempts of every DC (same sources; chaining for NTLM and Kerberos *(check)*). Read: NOTES.md, Sources.
 3. **Lockout.** When a count reaches `threshold` the account is locked: `lockoutTime` is set and replicates urgently
    to every DC of the site (both cards show it in the same step; between sites it follows replication, out of
    scope). The PDC's count is checked first, then the authenticating
@@ -68,7 +68,9 @@ value must be less than or equal to the lockout duration) *(check)*; the range's
 5. **Locked stays locked.** A locked account refuses every attempt, the right password too, for `durationMin`
    minutes from `lockoutTime` (`t ≥ since + durationMin` unlocks it; simplified: the model clears `lockoutTime` on
    every DC at that moment, where a real DC keeps the old value until the next logon and treats it as expired); 0 = until an administrator unlocks it (not in
-   the presets). A refused attempt on a locked account is neither counted nor chained *(check)*. After the lockout
+   the presets). A refused attempt on a locked account is not counted. Microsoft lists the
+   locked-out status among those a DC forwards to the PDC; the model does not draw that forward, and the page does not
+   claim that there is none. After the lockout
    expires the counts are 0 by rule 4 (since `resetMin ≤ durationMin` and nothing counted while locked).
 6. **Password history (N-2).** With `historyCheck` on, a wrong password equal to one of the last two in history
    (N-1, N-2) is refused but not counted, at the authenticating DC and at the PDC (chained as usual). Microsoft
@@ -128,9 +130,9 @@ details (`win-ntlm-vs-kerberos`), DC location (`win-domain-logon`).
 - Task file `docs/tasks/w3/win-account-lockout.md`; catalogue §4.5.1.
 - Microsoft Learn, security policy settings reference: "Account lockout threshold" (0–999, 0 = never), "Account
   lockout duration" (0 = until an administrator unlocks; must be ≥ the reset time), "Reset account lockout counter
-  after" (1–99,999 minutes, ≤ the duration) — titles from the task, ranges from memory *(check)*.
+  after" (1–99,999 minutes, ≤ the duration) — read, URL in NOTES.md, except the threshold range *(check)*.
 - TechNet "Account Lockout and Password Concepts" (Windows Server 2003 technical reference): badPwdCount per DC,
-  not replicated; chaining to the PDC emulator; lockoutTime replicated urgently; the N-2 history check.
+  not replicated; chaining to the PDC emulator; lockoutTime replicated urgently (within the site); the N-2 history check.
 - Fox-IT, "Further abusing the badPwdCount attribute" (2017): the N-2 rule for NTLM and Kerberos; it holds only when
   the attempt is forwarded to the PDC.
 - Samba bug 14054 (the KDC lacked the history check that NTLM had): the rule is protocol-dependent in practice.

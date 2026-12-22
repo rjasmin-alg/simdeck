@@ -112,6 +112,7 @@
       capCost: 'Postupanje stoji {c} godišnje i spušta očekivani gubitak s {ale} na {res}: u prosjeku trošiš {s} ' +
         'godišnje više. Najgora od {n} godina ide s {w0} na {w1}.',
       nNotWorth: 'Ne isplati se u prosjeku: {list}; ne uklanja više ALE-a nego što stoji.',
+      nEven: 'Na nuli: {list}; uklanja točno onoliko ALE-a koliko stoji.',
       nInsure: 'Osiguranje stoji više od gubitka koji uklanja, za dio koji zadržava osiguratelj; ono kupuje manju najgoru godinu.',
       nBelowDed: 'Gubitak koji nije veći od franšize osiguranje ne pokriva: osiguratelj ne plaća ništa.',
       nQuiet: 'U {q} od {n} godina nije se dogodilo ništa: prosjek čini nekoliko teških godina.',
@@ -236,6 +237,7 @@
       capCost: 'The treatments cost {c} a year and bring the expected loss down from {ale} to {res}: on average you spend ' +
         '{s} a year more. The worst of {n} years goes from {w0} to {w1}.',
       nNotWorth: 'Not worth it on average: {list}; it removes no more ALE than it costs.',
+      nEven: 'Break-even: {list}; it removes exactly as much ALE as it costs.',
       nInsure: 'Insurance costs more than the loss it removes, by the insurer\'s share; what it buys is a smaller worst year.',
       nBelowDed: 'A loss no larger than the deductible is not covered: the insurer pays nothing.',
       nQuiet: 'In {q} of {n} years nothing happened at all: the average is made of a few heavy years.',

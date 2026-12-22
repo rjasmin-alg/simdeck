@@ -135,7 +135,7 @@ test('rule 4: reset is clamped to the duration (policy constraint)', () => {
   assert.ok(rows.every((s) => s.locked === null), 'every retry finds the count reset');
 });
 
-test('rule 5: locked refuses the right password, neither counted nor chained; duration 0 never unlocks', () => {
+test('rule 5: locked refuses the right password, not counted, no forward drawn; duration 0 never unlocks', () => {
   const s = at({ scenario: 'one-pc' }, 6);
   assert.equal(s.last.result, 'locked');
   assert.equal(s.last.chained, false);

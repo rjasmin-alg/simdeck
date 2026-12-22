@@ -109,8 +109,11 @@
 [data-sim="lnx-pam-stack"] .ps-table tr[data-dragging] td:not(.sd-rt-ptr) { opacity: 0.55; }
 /* the line where the stack returns: a thick bar under it */
 [data-sim="lnx-pam-stack"] .ps-table tr[data-stop] td:not(.sd-rt-ptr) { border-bottom: 0.45rem solid var(--ink); }
-/* after a return the implicit end row is never reached: hatched like a line that did not run */
-[data-sim="lnx-pam-stack"] .ps-returned tr.sd-rt-implicit td:not(.sd-rt-ptr) {
+/* the implicit end row when it is not reached (a return) or a line has already decided: hatched, its verdict greyed */
+[data-sim="lnx-pam-stack"] .ps-returned tr.sd-rt-implicit .sd-rt-verdict,
+[data-sim="lnx-pam-stack"] .ps-endunused tr.sd-rt-implicit .sd-rt-verdict { color: var(--muted); }
+[data-sim="lnx-pam-stack"] .ps-returned tr.sd-rt-implicit td:not(.sd-rt-ptr),
+[data-sim="lnx-pam-stack"] .ps-endunused tr.sd-rt-implicit td:not(.sd-rt-ptr) {
   background-image: repeating-linear-gradient(45deg, transparent 0 0.35em, color-mix(in srgb, var(--ink) 18%, transparent) 0.35em 0.5em);
 }
 [data-sim="lnx-pam-stack"] .ps-res { white-space: nowrap; }
@@ -315,8 +318,9 @@
       words: { hit: t('markHit'), win: t('markWin'), beaten: t('markBeaten'), skip: t('markSkip') },
       changed: at >= 0,
       stickyMark: true,
-      className: s.returnedAt != null ? 'ps-returned' : null
+      className: (s.returnedAt != null ? 'ps-returned' : '') + (L.endRow(s.final) === 'unused' ? ' ps-endunused' : '')
     });
+    if (L.endRow(s.final) === 'unused') table.querySelector('.sd-rt-implicit .sd-rt-mark').textContent = t('implicitUnused');
     var rows = table.querySelectorAll('tbody tr:not(.sd-rt-implicit)');
     Array.prototype.forEach.call(rows, function (tr, i) {
       tr.dataset.line = String(i);

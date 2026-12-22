@@ -119,12 +119,15 @@
         'tamo gdje do nje dolazi napad na niži sloj. Napadač s radne stanice tako nalazi samo vjerodajnice sloja 2.</p>' +
         '<p><b>Bivši zaposlenici.</b> Neisključeni računi s administratorskim ovlastima šire štetu: još jedna vjerodajnica sloja 0 ' +
         'koja negdje leži.</p>' +
-        '<p><b>Zablude.</b> „Napadaču treba lozinka kontrolera domene": ne, dovoljna je tuđa vjerodajnica iz memorije. ' +
-        '„Jaka lozinka sprječava <em lang="en">pass-the-hash</em>": ne, sažetak je lozinka. „Jedno osvojeno računalo ostaje ' +
-        'samo": ne, ako je na njemu bio administrator.</p>' +
+        '<p><b>Zablude.</b> „Napadaču treba lozinka kontrolera domene”: ne, dovoljna je tuđa vjerodajnica iz memorije. ' +
+        '„Jaka lozinka sprječava <em lang="en">pass-the-hash</em>”: ne, sažetak je lozinka. „Jedno osvojeno računalo ostaje ' +
+        'samo”: ne, ako je na njemu bio administrator.</p>' +
         '<p><b>Pojednostavljenja.</b> Svaki korisnik domene može pročitati tko je gdje administrator, pa napadač domenske ' +
         'vjerodajnice pokušava baš tamo. Sažetak lokalnog administratora pokušava na ostalim računalima istog sloja. Najprije ' +
-        'bira vjerodajnicu najvišeg sloja, zatim cilj najvišeg sloja, zatim po imenu računala. Kako je ušao i alati nisu tema.</p>'
+        'bira vjerodajnicu najvišeg sloja, zatim cilj najvišeg sloja, zatim po imenu računala. Kako je ušao i alati nisu tema. ' +
+        'Pretpostavlja se da Credential Guard nije uključen: on sažetke i karte domenskih računa drži u izdvojenom okruženju ' +
+        'koje ni lokalni administrator ne može pročitati, a na novijim izdanjima Windows Enterprise s odgovarajućim ' +
+        'sklopovljem uključen je sam od sebe. Sažetke lokalnih računa ne štiti.</p>'
     },
     en: {
       stage: 'The domain\'s machines by tier, with the credentials in each machine\'s memory',
@@ -239,7 +242,10 @@
         'not if an admin was logged on to it.</p>' +
         '<p><b>Simplifications.</b> Any domain user can read who is an admin where, so the attacker tries domain credentials exactly ' +
         'there. A local Administrator hash is tried on the other machines of the same tier. The attacker picks the highest-tier ' +
-        'credential first, then the highest-tier target, then by machine name. How they got in, and tools, are not the topic.</p>'
+        'credential first, then the highest-tier target, then by machine name. How they got in, and tools, are not the topic. ' +
+        'Credential Guard is assumed to be off: it keeps the hashes and tickets of domain accounts in an isolated environment ' +
+        'that not even a local admin can read, and on recent Windows Enterprise editions with suitable hardware it is on by ' +
+        'default. It does not protect the hashes of local accounts.</p>'
     }
   };
 

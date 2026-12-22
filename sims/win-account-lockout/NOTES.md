@@ -22,7 +22,10 @@ below are page code. Rules and expected numbers: `SPEC.md`.
 - **`resetMin ≤ durationMin`** (the policy's own constraint): the slider's maximum follows the duration, and the
   model clamps too (`resetOf`). Without it a lockout could expire while the count still stands.
 - **A locked account's attempts** are refused at the authenticating DC (it has `lockoutTime` by urgent replication)
-  without counting or chaining *(check)*.
+  without counting. Microsoft's description has the DC forward such an attempt to the PDC too; the model leaves that
+  out and the caption says only that it is not counted.
+- **Two labels on the DC02–DC01 link** (attempt forwarded, lockout back): each sits near its sender, not both in the
+  middle.
 - **Lockout by the PDC first** (T4) when both DCs reach the threshold in one step: the PDC counts before the
   authenticating DC increments its copy.
 - **Lockout event**: the caption names event 4740 on the PDC with the caller's computer (task: "beyond naming it" is
@@ -52,11 +55,15 @@ below are page code. Rules and expected numbers: `SPEC.md`.
 
 - Task file, model and presets; catalogue §4.5.1.
 - Microsoft Learn security policy settings reference: "Account lockout threshold", "Account lockout duration",
-  "Reset account lockout counter after" (titles from the task; ranges and the reset ≤ duration constraint from
-  memory, not opened in this session) *(check)*.
-- TechNet "Account Lockout and Password Concepts" (Windows Server 2003 technical reference), found by a web search
-  in this session, not opened: badPwdCount per DC and not replicated; the authenticating DC chains a failed
+  "Reset account lockout counter after" (1–99,999 minutes, "must be less than or equal to the value of Account
+  lockout duration":
+  https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh994568(v=ws.11)).
+- TechNet "Account Lockout and Password Concepts" (Windows Server 2003 technical reference),
+  https://learn.microsoft.com/en-gb/previous-versions/windows/it-pro/windows-server-2003/cc780271(v=ws.10):
+  badPwdCount per DC and not replicated; the authenticating DC chains a failed
   attempt to the PDC emulator, which increments its count, then the DC increments its own.
+- Microsoft Learn, "NTDS replication warning IDs 1083 and 1061": "For lockoutTime, the change is replicated urgently in
+  the site of the PDC." https://learn.microsoft.com/en-gb/troubleshoot/windows-server/active-directory/ntds-replication-warning-1083-1061-sam-error-12294
 - Fox-IT, "Further abusing the badPwdCount attribute" (2017), search result summary: a failed attempt with one of
   the last two history passwords leaves badPwdCount unchanged (NTLM, Kerberos), and only when the attempt reaches
   the PDC.
@@ -67,12 +74,14 @@ below are page code. Rules and expected numbers: `SPEC.md`.
 
 ## Unchecked *(check)*
 
-- That a successful logon at a non-PDC DC also zeroes the PDC's count (task rule 4 "check").
+- That a successful logon at a non-PDC DC also zeroes the PDC's count (task rule 4 "check"). Microsoft's KB 2641192
+  ("the badPwdCount attribute is reset to 0 on both the RODC and the PDC") is gone from Microsoft's site; only a copy
+  could be read (https://mskb.pkisolutions.com/kb/2641192), and it is about a read-only DC.
 - That chaining to the PDC happens for both NTLM and Kerberos (task rule 2 "check").
-- The exact conditions of the N-2 rule: password history ≥ 3, which protocols, whether both DCs or only the PDC
-  apply it (task rule 6 "check").
-- That an attempt on a locked account is neither counted nor chained.
-- The policy ranges and the reset ≤ duration constraint (Microsoft Learn pages not opened).
+- The N-2 rule: the last two entries, NTLM and Kerberos, are confirmed ("Account Lockout and Password Concepts"); open
+  are the password history ≥ 3 and whether both DCs or only the PDC apply it (task rule 6 "check").
+- That an attempt on a locked account is not counted.
+- The threshold range 0–999.
 - Term pairs below (the task marks its terms "check").
 
 ## Checks

@@ -120,7 +120,7 @@
       // captions
       capStart: 'Glavni ključ volumena (VMK) zapečaćen je TPM-om uz PCR {list} i spremljen na disk; otpečatiti ga može samo taj TPM. Promijeni postavke, zatim → pokreće računalo.',
       capStartSusp: ' BitLocker je suspendiran: ključ je dok traje suspenzija zaštićen i čistim ključem na disku.',
-      capPower: 'Uključenje: TPM se resetira i svi su PCR-ovi nula. Odsad se mijenjaju samo proširenjem (*extend*): novi = H(stari ‖ H(mjera)).',
+      capPower: 'Uključenje: TPM se resetira i ovi su PCR-ovi nula. Odsad se mijenjaju samo proširenjem (*extend*): novi = H(stari ‖ H(mjera)).',
       capFirmware: 'Firmver je izmjeren u PCR 0, a dodatni ROM-ovi kartica u PCR 2; tek tada firmver radi dalje.',
       capFirmwareDiff: ' PCR 0 sada nije ono što je bio pri pečaćenju: firmver je drugi.',
       capFirmwareOther: ' Ovo je drugo računalo s drugim firmverom: PCR 0 i PCR 2 su drugačiji.',
@@ -261,7 +261,7 @@
 
       capStart: 'The volume master key (VMK) is sealed by the TPM to PCR {list} and stored on the disk; only that TPM can unseal it. Change the settings, then → powers the machine on.',
       capStartSusp: ' BitLocker is suspended: while it is, the key is also protected by a clear key on the disk.',
-      capPower: 'Power on: the TPM resets and every PCR is zero. From now on they change only by extend: new = H(old ‖ H(measurement)).',
+      capPower: 'Power on: the TPM resets and these PCRs are zero. From now on they change only by extend: new = H(old ‖ H(measurement)).',
       capFirmware: 'The firmware is measured into PCR 0 and the option ROMs into PCR 2; only then does the firmware go on.',
       capFirmwareDiff: ' PCR 0 is not what it was at seal time: the firmware is different.',
       capFirmwareOther: ' This is another machine with other firmware: PCR 0 and PCR 2 differ.',
@@ -271,7 +271,7 @@
       capBootmgrNew: ' A newer Boot Manager gives another PCR 4; it is signed with the same key, so PCR 7 stays the same.',
       capUnlock: 'The TPM compares PCR {list} with the sealed values: all match and the TPM releases the key. The Boot Manager then extends PCR 11, so nothing can unseal the key again for the rest of this boot.',
       capOutside: [' PCR {list} changed too, but it is not in the profile, so it does not count.', ' PCR {list} changed too, but they are not in the profile, so they do not count.'],
-      capMismatch: ['PCR {list} does not match the sealed value: the TPM keeps the key and asks for the recovery key.', 'PCR {list} do not match the sealed values: the TPM keeps the key and asks for the recovery key.'],
+      capMismatch: ['PCR {list} does not match the sealed value: the TPM keeps the key, and the Boot Manager asks for the recovery key.', 'PCR {list} do not match the sealed values: the TPM keeps the key, and the Boot Manager asks for the recovery key.'],
       capOtherTpm: 'This is another TPM. Only the chip that sealed the key can open it, because its keys never leave the chip, so this one would keep it even if every value matched. The recovery key is needed.',
       capClear: 'BitLocker is suspended: the key is read with the clear key on the disk, without the TPM check.',
       capClearWould: [' The compare would have failed on PCR {list}.', ' The compare would have failed on PCR {list}.'],

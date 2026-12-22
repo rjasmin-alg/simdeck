@@ -68,7 +68,7 @@
 
 /* lane cards: a role line, then two rows of state */
 [data-sim="aaa-8021x"] .ax-role { font-size: var(--fs-sm); font-weight: 400; color: var(--muted); }
-[data-sim="aaa-8021x"] .ax-kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.15rem 0.45rem; margin: 0.2rem 0 0; align-items: center; }
+[data-sim="aaa-8021x"] .ax-kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.15rem 0.3rem; margin: 0.2rem 0 0; align-items: center; }
 [data-sim="aaa-8021x"] .ax-kv dt { font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; }
 [data-sim="aaa-8021x"] .ax-kv dd { margin: 0; min-width: 0; font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 [data-sim="aaa-8021x"] .ax-bad { font-weight: 700; }
@@ -104,8 +104,8 @@
 }
 [data-sim="aaa-8021x"] .ax-bracket strong { font-size: 1rem; }
 [data-sim="aaa-8021x"] .ax-box {
-  grid-row: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.45rem; align-items: center;
-  padding: 0.3rem 0.55rem; border: var(--line-w) solid var(--line); border-radius: var(--radius); background: var(--panel); min-width: 0;
+  grid-row: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.35rem; align-items: center;
+  padding: 0.3rem 0.45rem; border: var(--line-w) solid var(--line); border-radius: var(--radius); background: var(--panel); min-width: 0;
 }
 [data-sim="aaa-8021x"] .ax-box h3 { margin: 0; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 [data-sim="aaa-8021x"] .ax-box p { grid-column: 2; margin: 0; font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -210,7 +210,8 @@
   }
   function lanes(s) {
     var tls = s.method === 'tls', wrong = s.credentials === 'wrong';
-    var cred = h('span', { class: wrong ? 'ax-bad' : null }, data('••••••', ''), ' ',
+    // a password is hidden; a certificate is public, so no dots
+    var cred = h('span', { class: wrong ? 'ax-bad' : null }, tls ? null : [data('••••••', ''), ' '],
       t(tls ? (wrong ? 'certWrong' : 'certOk') : (wrong ? 'credWrong' : 'credOk')), wrong ? ' ✕' : null);
     var portChanged = s.changed.indexOf('port') >= 0;
     return [
@@ -250,7 +251,7 @@
       return h('span', null, t('fVlan', { vlan: L.VLAN }), m.attrs.some(function (a) { return a.name === 'PMK'; }) ? [' · ', data('PMK', '')] : null);
     }
     if (m.name === 'Access-Reject') return data('EAP-Failure', '');
-    if (m.name === 'Accounting-Request') return data('Start · UDP ' + m.udp, '');
+    if (m.name === 'Accounting-Request') return data('Start', ''); // the port is in the server's card and the caption
     if (m.name === '4-way handshake') return t('fHandshake');
     return null;
   }

@@ -54,7 +54,7 @@
       'preset_victim-side-filter': 'Filtar kod žrtve ne pomaže',
       'hint_book-dns': 'DNS faktor 54: 10 Mbit/s upita stiže kao oko 540 Mbit/s; veza od 1 Gbit/s na pola.',
       'hint_saturation': 'Isti napad, veza od 100 Mbit/s: zasićena višestruko.',
-      'hint_larger-factor': 'NTP faktor u stotinama: 10 Mbit/s samo premašuje vezu od 1 Gbit/s.',
+      'hint_larger-factor': 'NTP, faktor u stotinama: već samih 10 Mbit/s upita premašuje vezu od 1 Gbit/s.',
       'hint_ingress-filtering': 'Isto kao zasićenje, ali s filtriranjem na izvoru: do žrtve ne stiže ništa.',
       'hint_victim-side-filter': 'Isto kao zasićenje, ali s filtrom na žrtvi: veza je i dalje puna.',
 
@@ -67,7 +67,7 @@
       legChanged: 'promijenjeno',
 
       // captions
-      capBaf: 'Faktor pojačanja propusnosti je {baf}: svaki bajt upita postaje {baf} bajtova odgovora. {sent} Mbit/s lažiranih upita stiže žrtvi kao oko {refl} Mbit/s odgovora.',
+      capBaf: 'Faktor pojačanja propusnosti je {baf}: svaki bajt upita postaje {baf} bajta odgovora. {sent} Mbit/s lažiranih upita stiže žrtvi kao oko {refl} Mbit/s odgovora.',
       capUnder: 'To je {pct} % kapaciteta veze ({cap} Mbit/s) — veza nije zasićena.',
       capSat: 'To je {times}× kapaciteta veze ({cap} Mbit/s) — veza je zasićena, zakoniti promet se bori za ostatak.',
       capIngress: 'Filtriranje na izvoru (BCP 38) odbacuje lažirane upite u mreži napadača: do reflektora ne stiže ništa, pa je žrtvina veza slobodna.',
@@ -79,7 +79,7 @@
         '<p><b>Pojačavajući napad uskraćivanja usluge</b> (<i>distributed reflective denial of service</i>, DRDoS): napadač šalje male upite javnim UDP uslugama, ali u svaki upiše <i>lažiranu izvorišnu adresu</i> — žrtvinu umjesto svoje. UDP nema rukovanja, pa usluga ne može znati da je adresa lažna i odgovor šalje žrtvi.</p>' +
         '<p><i>Faktor pojačanja propusnosti</i> (bandwidth amplification factor, BAF) jest omjer bajtova odgovora prema bajtovima upita. Promet kod žrtve ≈ poslani promet × BAF (zbrojeno po reflektorima; zaglavlja se zanemaruju). Mala količina upita žrtvi stiže mnogostruko uvećana.</p>' +
         '<p>Napadaču ne treba propusnost kao žrtvi — faktor obavlja posao. Reflektori su prevarene javne usluge, ne napadači. <b>Obrana</b> djeluje na različite dijelove: <i>filtriranje na izvoru</i> (BCP 38 / RFC 2827) uklanja lažirane upite u mreži napadača; zatvaranje ili ograničavanje usluga smanjuje pojačani promet; filtriranje kod žrtve ne pomaže kad je njezina veza već puna.</p>' +
-        '<p class="ddos-note">Faktori pojačanja: US-CERT/CISA Alert TA14-017A. Zanemarena su zaglavlja i detalji redova čekanja — prikazane su aritmetika i obrane.</p>'
+        '<p class="ddos-note">Faktori pojačanja: US-CERT/CISA Alert TA14-017A; za DNS navodi raspon od 28 do 54, a ovdje je uzeta gornja granica. Zanemarena su zaglavlja i detalji redova čekanja — prikazane su aritmetika i obrane.</p>'
     },
 
     en: {
@@ -144,7 +144,7 @@
         '<p><b>A reflective, amplified denial-of-service attack</b> (distributed reflective denial of service, DRDoS): the attacker sends small requests to public UDP services, but writes a <i>spoofed source address</i> into each — the victim\'s, not its own. UDP has no handshake, so the service cannot tell the address is forged and sends its reply to the victim.</p>' +
         '<p>The <i>bandwidth amplification factor</i> (BAF) is the ratio of reply bytes to request bytes. Traffic at the victim ≈ sent traffic × BAF (summed over reflectors; header overhead ignored). A small amount of requests reaches the victim many times larger.</p>' +
         '<p>The attacker needs nowhere near the victim\'s bandwidth — the factor does the work. The reflectors are tricked public services, not the attackers. <b>Defences</b> act on different parts: <i>ingress filtering</i> (BCP 38 / RFC 2827) removes the forged requests inside the attacker network; closing or rate-limiting the services lowers the amplified traffic; filtering at the victim does not help once its link is already full.</p>' +
-        '<p class="ddos-note">Amplification factors: US-CERT/CISA Alert TA14-017A. Header overhead and queueing detail are ignored — the page shows the arithmetic and the defences.</p>'
+        '<p class="ddos-note">Amplification factors: US-CERT/CISA Alert TA14-017A; for DNS it gives a range of 28 to 54, and the upper end is used here. Header overhead and queueing detail are ignored — the page shows the arithmetic and the defences.</p>'
     }
   };
 

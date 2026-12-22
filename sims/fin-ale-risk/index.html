@@ -188,11 +188,17 @@
 [data-sim="fin-ale-risk"] .ar-line[data-k="ale"] .ar-tag { border: var(--line-w) dashed var(--ink); background: var(--bg); }
 [data-sim="fin-ale-risk"] .ar-line[data-k="exp"] .ar-tag { background: var(--ink); color: var(--bg); }
 [data-sim="fin-ale-risk"] .ar-line[data-left="true"] .ar-tag { right: auto; left: 0.3rem; }
+[data-sim="fin-ale-risk"] .ar-line[data-put="below"] .ar-tag { bottom: auto; top: 0.1rem; }
+[data-sim="fin-ale-risk"] .ar-line[data-put="tag"] { border-top: 0; }
 [data-sim="fin-ale-risk"] .ar-worst { position: absolute; width: 0; pointer-events: none; }
 [data-sim="fin-ale-risk"] .ar-worst .ar-tag { bottom: 0.1rem; border: var(--line-w) solid var(--ink); background: var(--bg); }
 [data-sim="fin-ale-risk"] .ar-worst[data-k="u"] .ar-tag { border-style: dashed; }
 [data-sim="fin-ale-risk"] .ar-worst .ar-tag[data-side="r"] { left: -0.6rem; }
 [data-sim="fin-ale-risk"] .ar-worst .ar-tag[data-side="l"] { right: -0.6rem; }
+/* two worst years close in height: the lower one's tag hangs beside its column, under the other tag */
+[data-sim="fin-ale-risk"] .ar-worst[data-low="true"] .ar-tag { bottom: auto; top: 0; }
+[data-sim="fin-ale-risk"] .ar-worst[data-low="true"] .ar-tag[data-side="r"] { left: 0.6rem; }
+[data-sim="fin-ale-risk"] .ar-worst[data-low="true"] .ar-tag[data-side="l"] { right: 0.6rem; }
 
 [data-sim="fin-ale-risk"] .ar-side { min-height: 0; display: flex; flex-direction: column; gap: 0.6rem; }
 [data-sim="fin-ale-risk"] .ar-table {
@@ -392,25 +398,30 @@
           fixed ? h('div', { dataset: { k: 'fixed' }, style: { height: (100 * fixed / (fixed + k)) + '%' } }) : null,
           k ? h('div', { dataset: { k: 'kept' }, style: { height: (100 * k / (fixed + k)) + '%' } }) : null));
     });
-    function line(k, v, text, left) {
-      return h('div', { class: 'ar-line', dataset: { k: k, left: String(!!left) }, style: { bottom: pc(v) } },
-        h('span', { class: 'ar-tag', translate: 'no' }, text));
+    function line(k, v, text, left, put) {
+      return h('div', { class: 'ar-line', dataset: { k: k, left: String(!!left), put: put || 'above' }, style: { bottom: pc(v) } },
+        text ? h('span', { class: 'ar-tag', translate: 'no' }, text) : null);
     }
-    function worst(k, sum, text) {
+    function worst(k, sum, text, low) {
       var x = 100 * (sum.at + 0.5) / n;
-      return h('div', { class: 'ar-worst', dataset: { k: k }, style: { left: x + '%', bottom: pc(sum.worst) } },
+      return h('div', { class: 'ar-worst', dataset: { k: k, low: String(!!low) }, style: { left: x + '%', bottom: pc(sum.worst) } },
         h('span', { class: 'ar-tag', translate: 'no', dataset: { side: x > 55 ? 'l' : 'r' } }, text));
     }
     // two lines close together: the ALE's tag moves to the left end, so the tags never cover each other
     var close = !s.none && Math.abs(s.tot.ale - s.tot.exp) < hi / 12;
-    var marks = [line('ale', s.tot.ale, t('tagAle', { v: money(s.tot.ale) }), close)];
+    // the solid line just above the ALE's would cross that tag: it goes under its own line, or over both near the axis
+    var crossed = close && s.tot.exp > s.tot.ale, under = s.tot.ale > hi / 9;
+    var aleTag = t('tagAle', { v: money(s.tot.ale) });
+    var marks = [line('ale', s.tot.ale, crossed && !under ? null : aleTag, close, crossed && under ? 'below' : 'above')];
     if (!s.none) marks.push(line('exp', s.tot.exp, t('tagExp', { v: money(s.tot.exp) }), false));
+    if (crossed && !under) marks.push(line('ale', s.tot.exp, aleTag, true, 'tag'));
     // the worst year of each column; one tag when both are the same year and amount (or nothing is treated)
     var same = s.none || (s.after.at === s.before.at && s.after.worst === s.before.worst);
     if (same) { if (s.before.worst > 0) marks.push(worst('u', s.before, t('tagWorst', { v: money(s.before.worst) }))); }
     else {
-      if (s.before.worst > 0) marks.push(worst('u', s.before, t('tagWorst0', { v: money(s.before.worst) })));
-      if (s.after.worst > 0) marks.push(worst('k', s.after, t('tagWorst1', { v: money(s.after.worst) })));
+      var near = s.after.worst > 0 && Math.abs(s.before.worst - s.after.worst) < hi / 10, lowK = s.after.worst <= s.before.worst;
+      if (s.before.worst > 0) marks.push(worst('u', s.before, t('tagWorst0', { v: money(s.before.worst) }), near && !lowK));
+      if (s.after.worst > 0) marks.push(worst('k', s.after, t('tagWorst1', { v: money(s.after.worst) }), near && lowK));
     }
     return h('div', { class: 'ar-chart' },
       h('p', { class: 'ar-head' }, t('headYears', { n: t.n('nYears', n, { n: group(n) }) })),
@@ -489,11 +500,13 @@
       avg: b(money(s.before.avg)), w: b(money(s.before.worst)), x: b(times(s.times || 0)),
       w0: b(money(s.before.worst)), w1: b(money(s.after.worst)), n: b(n)
     });
-    var not = s.risks.filter(function (x) { return x.t === 'reduce' && x.verdict !== 'worth'; })
-      .map(function (x) { return t('ctrl_' + x.id); }).join(', ');
+    function controls(verdict) {
+      return s.risks.filter(function (x) { return x.t === 'reduce' && x.verdict === verdict; })
+        .map(function (x) { return t('ctrl_' + x.id); }).join(', ');
+    }
     k.notes.forEach(function (key) {
       out.push(' ');
-      out = out.concat(t.parts(key, { list: b(not), q: b(group(s.quiet)), n: b(n) }));
+      out = out.concat(t.parts(key, { list: b(controls(key === 'nEven' ? 'even' : 'not')), q: b(group(s.quiet)), n: b(n) }));
     });
     return out;
   }

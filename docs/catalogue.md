@@ -706,7 +706,7 @@ instead of repeating them.
 
 | ID | Status | Title | Concept | Student does | Class | Size | Pri | Courses | Seed / overlap | Int |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `win-ntfs-share-effective` | live | Effective access: NTFS plus share | most restrictive of the two wins; deny beats allow; groups add up | set ACEs on share and folder, test users locally and over the network | expl | S | P1 | WIN1 | → §5.1 |  |
+| `win-ntfs-share-effective` | live | Effective access: NTFS plus share | most restrictive of the two wins; an explicit deny beats allow; groups add up | set ACEs on share and folder, test users locally and over the network | expl | S | P1 | WIN1 | → §5.1 |  |
 | `win-ntfs-inheritance` | live | NTFS inheritance | inherited vs explicit ACEs, disabling inheritance, move vs copy | build a folder tree, move files around | step | S | P2 | WIN1 |  |  |
 | `win-access-token` | live | The access token | SIDs and groups are fixed at logon; why you log off after a group change | add a user to a group, test before and after logon | step | S | P2 | WIN1 |  |  |
 | `win-uac` | live | UAC and the split token | admins run with a filtered token until elevated | run tasks as admin with and without elevation | step | S | P2 | WIN1, SEC |  |  |

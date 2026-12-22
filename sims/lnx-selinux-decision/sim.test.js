@@ -132,7 +132,7 @@ test('rule 1: the permission check reads the owner, group or other triplet and n
   assert.equal(logic.dacCheck({ owner: 1001, group: 1001, mode: 'rw-r-----' }, 1000, 'r').ok, false, 'other\'s triplet, not the group\'s');
   assert.equal(logic.dacPort(1024).ok, true);
   assert.equal(logic.dacPort(1023).ok, false);
-  assert.deepEqual(at(P({ scene: 'keys' }), 4).dacWhy, { cls: 'owner', bits: 'rw-', need: 'r', ok: true });
+  assert.deepEqual(at(P({ scene: 'keys' }), 4).dacWhy, { cls: 'other', bits: 'r--', need: 'r', ok: true });
 });
 
 test('rule 3: the decision uses only the type field of the contexts', () => {
@@ -141,9 +141,9 @@ test('rule 3: the decision uses only the type field of the contexts', () => {
   assert.equal(logic.typeOf(logic.CTX_USER), 'unconfined_t');
   const req = { src: 'sshd_t', tgt: 'ssh_port_t', tclass: 'tcp_socket', perm: 'name_bind' };
   assert.equal(logic.lookup(logic.POLICY, req).at, 0);
-  // keys: the file's user part is unconfined_u, not system_u, and it is still allowed once the type is right
+  // the web page: the file's user part is unconfined_u, not system_u, and it is still allowed once the type is right
   const e = end(P({ scene: 'keys', fix: 'relabel' }));
-  assert.equal(e.obj.tcontext, 'unconfined_u:object_r:ssh_home_t:s0');
+  assert.equal(e.obj.tcontext, 'unconfined_u:object_r:httpd_sys_content_t:s0');
   assert.equal(e.macAt, 1);
   assert.equal(e.outcome, 'allowed');
 });
@@ -172,8 +172,8 @@ test('rule 6: the AVC record has denied { perm }, comm, scontext, tcontext, tcla
     tcontext: 'system_u:object_r:unreserved_port_t:s0', tclass: 'tcp_socket', permissive: 0, src: 8991
   }]);
   assert.deepEqual(end(P({ scene: 'keys' })).audit, [{
-    perm: 'read', comm: 'sshd', scontext: 'system_u:system_r:sshd_t:s0-s0:c0.c1023',
-    tcontext: 'unconfined_u:object_r:user_tmp_t:s0', tclass: 'file', permissive: 0, name: 'authorized_keys'
+    perm: 'read', comm: 'httpd', scontext: 'system_u:system_r:httpd_t:s0',
+    tcontext: 'unconfined_u:object_r:user_home_t:s0', tclass: 'file', permissive: 0, name: 'index.html'
   }]);
   // the record is written at the mode step, not before
   assert.deepEqual(at(P({}), 3).audit, []);
@@ -181,30 +181,30 @@ test('rule 6: the AVC record has denied { perm }, comm, scontext, tcontext, tcla
   assert.deepEqual(at(P({}), 4).changed, ['mode-gate', 'audit']);
 });
 
-test('rule 7: cp makes a new inode labelled for /tmp; mv keeps that label under the old name', () => {
+test('rule 7: cp makes a new inode labelled for the home directory; mv keeps that label under the old name', () => {
   const p = P({ scene: 'keys' });
   const s0 = at(p, 0);
-  assert.deepEqual(s0.files.map((f) => [f.inode, f.path, logic.typeOf(f.tcontext)]), [[1, '~/.ssh/authorized_keys', 'ssh_home_t']]);
+  assert.deepEqual(s0.files.map((f) => [f.inode, f.path, logic.typeOf(f.tcontext)]), [[1, logic.PAGE, 'httpd_sys_content_t']]);
   const cp = at(p, 1);
   assert.equal(cp.action, 'cp');
-  assert.equal(cp.cmd, 'cp ~/.ssh/authorized_keys /tmp/ak');
+  assert.equal(cp.cmd, 'cp /var/www/html/index.html ~/index.html');
   assert.deepEqual(cp.files.map((f) => [f.inode, f.path, logic.typeOf(f.tcontext)]),
-    [[1, '~/.ssh/authorized_keys', 'ssh_home_t'], [2, '/tmp/ak', 'user_tmp_t']]);
+    [[1, logic.PAGE, 'httpd_sys_content_t'], [2, '~/index.html', 'user_home_t']]);
   assert.deepEqual(cp.changed, ['file:2']);
   const mv = at(p, 2);
-  assert.equal(mv.cmd, 'mv /tmp/ak ~/.ssh/authorized_keys');
-  assert.deepEqual(mv.files.map((f) => [f.inode, f.path, logic.typeOf(f.tcontext)]), [[2, '~/.ssh/authorized_keys', 'user_tmp_t']]);
-  assert.equal(typeOfObj(mv), 'user_tmp_t');
-  assert.equal(mv.obj.mode, 'rw-------', 'ls -l shows nothing unusual');
+  assert.equal(mv.cmd, 'sudo mv ~/index.html /var/www/html/index.html');
+  assert.deepEqual(mv.files.map((f) => [f.inode, f.path, logic.typeOf(f.tcontext)]), [[2, logic.PAGE, 'user_home_t']]);
+  assert.equal(typeOfObj(mv), 'user_home_t');
+  assert.equal(mv.obj.mode, 'rw-r--r--', 'by ls -l everyone may read it');
   assert.equal(end(p).outcome, 'denied');
-  assert.equal(end(p).macAt, logic.POLICY.length, 'no rule for sshd_t user_tmp_t:file read');
+  assert.equal(end(p).macAt, logic.POLICY.length, 'no rule for httpd_t user_home_t:file read');
 });
 
 test('rule 7: restorecon resets the type to the default for the path, and only the type', () => {
   const p = P({ scene: 'keys', fix: 'relabel' });
   const r = all(p).find((s) => s.action === 'restorecon');
-  assert.equal(r.cmd, 'restorecon -v ~/.ssh/authorized_keys');
-  assert.equal(r.obj.tcontext, 'unconfined_u:object_r:ssh_home_t:s0');
+  assert.equal(r.cmd, 'sudo restorecon -v /var/www/html/index.html');
+  assert.equal(r.obj.tcontext, 'unconfined_u:object_r:httpd_sys_content_t:s0');
   assert.equal(r.obj.inode, 2, 'the same inode, relabelled');
   assert.deepEqual(r.changed, ['file:2:type']);
   assert.deepEqual(outcomes(p), ['denied', 'allowed']);
@@ -215,7 +215,7 @@ test('rule 7: restorecon resets the type to the default for the path, and only t
   assert.deepEqual(rq.changed, []);
   assert.equal(rq.cmd, 'sudo restorecon -v /tmp/plan.txt');
   assert.deepEqual(outcomes(q), ['denied', 'denied']);
-  assert.equal(logic.defaultType('~/.ssh/x'), 'ssh_home_t');
+  assert.equal(logic.defaultType('/var/www/html/x'), 'httpd_sys_content_t');
   assert.equal(logic.defaultType('/tmp/x'), 'user_tmp_t');
   assert.equal(logic.defaultType('~/x'), 'user_home_t');
 });
@@ -223,11 +223,20 @@ test('rule 7: restorecon resets the type to the default for the path, and only t
 test('rule 9: the policy is read top down; the first matching row allows, no row denies', () => {
   const lk = logic.lookup(logic.POLICY, { src: 'sshd_t', tgt: 'unreserved_port_t', tclass: 'tcp_socket', perm: 'name_bind' });
   assert.equal(lk.at, logic.POLICY.length);
-  assert.deepEqual(lk.rows.map((r) => r.miss), [['tgt'], ['tgt', 'tclass', 'perm'], ['tgt', 'tclass', 'perm'], ['src', 'tgt', 'tclass', 'perm']]);
+  assert.deepEqual(lk.rows.map((r) => r.miss), [['tgt'], ['src', 'tgt', 'tclass', 'perm'], ['tgt', 'tclass', 'perm'], ['src', 'tgt', 'tclass', 'perm']]);
   const dup = logic.POLICY.concat([logic.POLICY[1]]);
-  assert.equal(logic.lookup(dup, { src: 'sshd_t', tgt: 'ssh_home_t', tclass: 'file', perm: 'read' }).at, 1, 'the first match');
+  assert.equal(logic.lookup(dup, { src: 'httpd_t', tgt: 'httpd_sys_content_t', tclass: 'file', perm: 'read' }).at, 1, 'the first match');
   // a rule for another permission does not match
-  assert.equal(logic.lookup(logic.POLICY, { src: 'sshd_t', tgt: 'ssh_home_t', tclass: 'file', perm: 'write' }).at, logic.POLICY.length);
+  assert.equal(logic.lookup(logic.POLICY, { src: 'httpd_t', tgt: 'httpd_sys_content_t', tclass: 'file', perm: 'write' }).at, logic.POLICY.length);
+});
+
+test('no scene denies what the shipped policy allows: sshd_t reading user_tmp_t is never shown as refused', () => {
+  // selinux-policy-targeted (el9, el10): allow sshd_t user_tmp_type:file { … read … open … }
+  for (const scene of logic.SCENE_IDS) for (const fix of ['none', 'relabel', 'setenforce']) {
+    for (const a of end(P({ scene, fix })).audit) {
+      assert.notDeepEqual([logic.typeOf(a.scontext), logic.typeOf(a.tcontext), a.perm], ['sshd_t', 'user_tmp_t', 'read']);
+    }
+  }
 });
 
 // ── the step plan ──
@@ -240,7 +249,7 @@ test('step order: the scene\'s own actions, an attempt, the fix, a retry; each a
   assert.deepEqual([retry.dac, retry.mac, retry.enforced, retry.outcome], [null, null, null, null]);
   assert.equal(retry.attempt, 2);
   assert.equal(retry.cmd, 'sudo systemctl restart sshd');
-  assert.equal(at(P({ scene: 'keys' }), 3).cmd, null, 'sshd reads the keys at a login: nothing is typed');
+  assert.equal(at(P({ scene: 'keys' }), 3).cmd, 'curl -i http://localhost/index.html');
 });
 
 test('what the admin sees: sshd keeps 22 when 8991 is refused; the listen set changes only at an outcome', () => {
@@ -279,7 +288,7 @@ test('outcomes and audit per preset', () => {
   assert.deepEqual(outcomes(P(PRESETS['permissive-switch'])), ['denied', 'allowed', 'denied']);
   assert.deepEqual(end(P(PRESETS['permissive-switch'])).audit.map((a) => a.permissive), [0, 1, 0]);
   assert.deepEqual(outcomes(P(PRESETS['mv-label'])), ['denied', 'allowed']);
-  assert.deepEqual(end(P(PRESETS['mv-label'])).audit.map((a) => [a.name, logic.typeOf(a.tcontext)]), [['authorized_keys', 'user_tmp_t']]);
+  assert.deepEqual(end(P(PRESETS['mv-label'])).audit.map((a) => [a.name, logic.typeOf(a.tcontext)]), [['index.html', 'user_home_t']]);
   assert.deepEqual(outcomes(P(PRESETS['dac-first'])), ['denied']);
   assert.deepEqual(end(P(PRESETS['dac-first'])).audit, []);
 });
@@ -322,7 +331,7 @@ test('step does not mutate its input, and states handed out are copies', () => {
   assert.deepEqual(s0, copy);
   const s2 = at(p, 2);
   s2.files[0].tcontext = 'x:x:x:x';
-  assert.equal(at(p, 2).files[0].tcontext, 'unconfined_u:object_r:user_tmp_t:s0');
+  assert.equal(at(p, 2).files[0].tcontext, 'unconfined_u:object_r:user_home_t:s0');
 });
 
 test('both languages: same keys, plural forms and placeholders; every [[term]] in the glossary', () => {

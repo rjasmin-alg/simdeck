@@ -63,19 +63,27 @@ Cited from memory; no network access to Microsoft's documentation in this sessio
 - URM ch18 („načelo najmanje ovlasti"); `uvod-u-linux` ch. 7 „Kad treba više nego što smijete" (`sudo`): the one-line
   comparison in the explanation.
 
+## Checked against sources (audit, 2026-12)
+
+- Two tokens, Explorer with the filtered one, children inherit; standard users may change the time zone:
+  https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/how-it-works
+- Built-in Administrator (RID 500) not in Admin Approval Mode by default:
+  https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration
+- The five privileges of the filtered token (Figure 5) and the groups whose members get one (Figure 3: Administrators,
+  Power Users, Account / Server / Print / Backup Operators, Network Configuration Operators); deny-only is stated
+  there for Administrators:
+  https://learn.microsoft.com/en-us/archive/msdn-magazine/2007/january/teach-your-apps-to-work-with-windows-vista-user-account-control
+- Network logon, `LocalAccountTokenFilterPolicy` 0 and 1, a domain administrator gets the full token:
+  https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/user-account-control-and-remote-restriction
+- UAC is not a security boundary (listed under defence in depth):
+  https://www.microsoft.com/en-us/msrc/windows-security-servicing-criteria
+
 ## Unchecked *(check)*
 
-- Every Microsoft title above.
-- The five privileges of the filtered token (SeShutdown, SeChangeNotify, SeUndock, SeIncreaseWorkingSet, SeTimeZone)
-  and the 24 of a full administrator token (Windows 10/11 client); "+ 16 more" depends on that count.
-- The groups that become deny-only (Administrators, Backup Operators, Power Users, Account/Server/Print Operators,
-  Network Configuration Operators).
+- The 24 privileges of a full administrator token (Windows 10/11 client); "+ 16 more" depends on that count.
 - UAC off: the single admin token is High; "Run as administrator" gives no prompt and no elevation for a standard user.
-- Built-in Administrator (RID 500) not in Admin Approval Mode by default.
-- Network logon: local admin filtered with `LocalAccountTokenFilterPolicy` = 0, full with 1; domain admin full.
-- Changing the time zone needs only SeTimeZonePrivilege (no elevation for an admin or a standard user).
+- Network logon: that the built-in Administrator is not filtered.
 - The simplified DACLs of `C:\Program Files`, `HKLM\SOFTWARE` and a service (INTERACTIVE: query only).
-- Microsoft's wording that UAC is not a security boundary.
 - Croatian terms: *privilege* — ovlaštenje (glossary, from uvod-u-linux) rather than the task's "povlastica".
 
 ## Term pairs (missing from `kit/glossary.js`; written out in both tables)

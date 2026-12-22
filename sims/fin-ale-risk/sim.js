@@ -158,7 +158,8 @@
   function captionKey(s) {
     if (s.empty) return { key: 'capEmpty', notes: [] };
     var notes = [];
-    if (s.risks.some(function (x) { return x.t === 'reduce' && x.verdict !== 'worth'; })) notes.push('nNotWorth');
+    if (s.risks.some(function (x) { return x.t === 'reduce' && x.verdict === 'not'; })) notes.push('nNotWorth');
+    if (s.risks.some(function (x) { return x.t === 'reduce' && x.verdict === 'even'; })) notes.push('nEven');
     if (s.risks.some(function (x) { return x.t === 'transfer' && !x.belowDed && x.net < 0; })) notes.push('nInsure');
     if (s.risks.some(function (x) { return x.belowDed; })) notes.push('nBelowDed');
     if (2 * s.quiet >= s.p.years && s.before.hit > 0) notes.push('nQuiet');   // no loss at all: capNoLoss says it

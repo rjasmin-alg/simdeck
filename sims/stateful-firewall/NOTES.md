@@ -42,7 +42,9 @@ small SVG of the zones and the book's CSS. The simdeck copy is canonical from he
   connection and nothing with another protocol, address or port; a stateful firewall with the return rule on still
   lets the step-3 packet in by rule 4 (the table does not know it, so the rules decide).
 - **Simplified:** no TCP flags, connection states or timeouts in the state table (an entry is a connection, both
-  ways); the stateless return rule matches source port only (as Primjer 5 words it). *(check)*
+  ways); the explanation says that entries expire and that this is not shown (NIST SP 800-41r1, https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-41r1.pdf:
+  "the entry is removed from the state table after a preconfigured timeout value is reached"). The stateless return
+  rule matches source port only (as Primjer 5 words it).
 - **Colour is not the only carrier:** allowed has ✓ and a green fill; dropped has ✗, a dashed card and a hatched
   strip; the deciding rule (or state entry) is yellow with a thick ink frame and "▶ odgovara, odlučuje"; rules
   read and missed are muted with "– ne odgovara"; a new state entry is filled and tagged "novi zapis"; sender and

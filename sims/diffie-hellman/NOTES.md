@@ -56,8 +56,9 @@ wire between) is none of K1–K4, so the page draws it in HTML.
 ## Sources
 
 - RFC 2631 §2.1.1 (ZZ = g^(xb·xa) mod p), RFC 3526 (MODP groups, 2048 bit and up), RFC 7748 (X25519, named only),
-  RFC 8446 §4.4.3 (CertificateVerify signs the handshake transcript). Read from memory of the RFCs, not re-fetched
-  offline: *(check)* the section numbers.
+  RFC 8446 §4.4.3 (CertificateVerify signs the handshake transcript). RFC 2631 and RFC 8446 read:
+  https://www.rfc-editor.org/rfc/rfc2631, https://www.rfc-editor.org/rfc/rfc8446. RFC 3526 and RFC 7748 from memory
+  *(check)*.
 - The textbook example p = 23, g = 5, a = 6, b = 15 → A = 8, B = 19, s = 2 (standard textbooks; also the common
   encyclopaedia example).
 - URM `book/chapters/18-kiberneticka-sigurnost.md`: Šire o temi (two parties agreeing a shared secret without sending
@@ -67,7 +68,7 @@ wire between) is none of K1–K4, so the page draws it in HTML.
 
 ## Unchecked *(check)*
 
-- The RFC section numbers above (from memory).
+- RFC 3526 and RFC 7748, cited from memory.
 - "prisluškivač" for eavesdropper (task; the book uses "prisluškivanje").
 - "modul" for modulus (task).
 

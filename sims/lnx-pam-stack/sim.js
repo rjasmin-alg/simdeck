@@ -78,6 +78,15 @@
     return { trace: trace, final: { ok: false, how: 'end-none', by: null, at: null } };
   }
 
+  /**
+   * The table's last row, "the end of the stack with no success" (rule 6). final: null before the verdict. Returns
+   * 'open' (no verdict yet), 'decides' (nothing succeeded and nothing failed the stack), 'unused' (a line decided).
+   */
+  function endRow(final) {
+    if (!final) return 'open';
+    return final.how === 'end-none' ? 'decides' : 'unused';
+  }
+
   // ── the modules (rule 7): what each one returns for this login attempt ──
 
   /**
@@ -315,7 +324,7 @@
     // pure helpers, for the page and the tests
     FLAGS: FLAGS, RESULTS: RESULTS, MODULES: MODULES, FORCES: FORCES, USERS: USERS, USER_IDS: USER_IDS, SLOTS: SLOTS,
     PRESETS: PRESETS,
-    apply: apply, runStack: runStack, moduleResult: moduleResult, attemptOf: attemptOf, linesOf: linesOf,
+    apply: apply, runStack: runStack, endRow: endRow, moduleResult: moduleResult, attemptOf: attemptOf, linesOf: linesOf,
     slotsOf: slotsOf, movePatch: movePatch, framesOf: framesOf, frames: frames, captionOf: captionOf,
     stackParams: stackParams, presetParams: presetParams
   };

@@ -69,7 +69,7 @@
       memory: 'iz memorije PC07',
       kWire: 'karte zaključane ključevima koje nema: ništa za ponovnu uporabu',
       nWire: 'izazov + odgovor: samo pogađanje lozinke izvan mreže; slaba pada, jaka odolijeva',
-      kMem: 'i ovdje je NT sažetak: vrijedi svugdje gdje se NTLM još prima',
+      kMem: 'NT sažetak i anin TGT: krađa iz memorije nije samo problem NTLM-a',
       nMem: 'NT sažetak odgovara na svaki izazov kao ana',
       formula: 'odgovor',
       formulaText: 'HMAC-MD5(ključ iz NT sažetka, izazov ‖ blob)',
@@ -146,7 +146,9 @@
         '<p><b>Prisluškivanje.</b> Izazov i odgovor s mreže ne mogu se ponoviti, jer je sljedeći izazov drukčiji. Ostaje ' +
         'pogađanje lozinke izvan mreže: pogodak je lozinka koja daje isti odgovor. Slaba lozinka pada, jaka odolijeva.</p>' +
         '<p><b>Izvan ove stranice:</b> NTLMv1 i LM, napadi prosljeđivanjem poruka (<i>relay</i>), sažetak kao ključ ' +
-        'Kerberosa, zaštita memorije. NTLM se politikom može ograničiti ili isključiti, uz provjeru što se tada ruši.</p>'
+        'Kerberosa, zaštita memorije. NTLM se politikom može ograničiti ili isključiti, uz provjeru što se tada ruši. ' +
+        'Microsoft je sve inačice NTLM-a, i NTLMv2, proglasio zastarjelima (<i lang="en">deprecated</i>) i više ih aktivno ne ' +
+        'razvija, a NTLMv1 je uklonjen počevši od Windowsa 11 24H2 i Windows Servera 2025.</p>'
     },
 
     en: {
@@ -206,7 +208,7 @@
       memory: 'from PC07\'s memory',
       kWire: 'tickets locked with keys it lacks: nothing to reuse',
       nWire: 'challenge + response: offline password guessing only; a weak one falls, a strong one resists',
-      kMem: 'the NT hash is there too: it works wherever NTLM is still accepted',
+      kMem: 'the NT hash and ana\'s TGT: theft from memory is not only an NTLM problem',
       nMem: 'the NT hash answers any challenge as ana',
       formula: 'response',
       formulaText: 'HMAC-MD5(key from the NT hash, challenge ‖ blob)',
@@ -281,7 +283,9 @@
         'differs. What is left is guessing the password offline: a guess is right when it gives the same response. A weak ' +
         'password falls, a strong one resists.</p>' +
         '<p><b>Not on this page:</b> NTLMv1 and LM, relay attacks, the hash as a Kerberos key, memory protection. NTLM ' +
-        'can be restricted or switched off by policy, after checking what then breaks.</p>'
+        'can be restricted or switched off by policy, after checking what then breaks. All versions of NTLM, NTLMv2 included, are ' +
+        'deprecated and no longer under active feature development, and NTLMv1 is removed starting in Windows 11 24H2 and ' +
+        'Windows Server 2025.</p>'
     }
   };
 

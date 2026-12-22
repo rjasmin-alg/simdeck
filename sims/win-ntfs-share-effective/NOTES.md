@@ -9,7 +9,7 @@ Task `docs/tasks/w2/win-ntfs-share-effective.md` (thread t-0114, 2026-10-05). Ex
 
 - **K4 is used, not drawn by hand.** It exists (kit 0.5.0). Neither table is one of K4's modes: NTFS is
   canonical order where the first ACE that mentions a right decides it (not first match, and not "any deny wins"),
-  and the share is deny-wins *per right* (K4's `deny` mode would mark Everyone's allow `beaten` although it still
+  and the share is read by the same rule (K4's `deny` mode would mark Everyone's allow `beaten` although it still
   grants Read). So the model gives every row its mark (`win` = decided at least one right, `beaten` = matched but
   too late, `no` = principal not in the token) and `hit` = matched, so the kit's implicit row still wins only when
   no row matches. The rows are drawn in canonical order with `no` = position.
@@ -33,9 +33,10 @@ Task `docs/tasks/w2/win-ntfs-share-effective.md` (thread t-0114, 2026-10-05). Ex
   inherited deny, inherited deny deciding Write, allows adding up) and the share deny. Croatian: a permission name
   carries its Croatian gloss at its first mention in the caption, italics alone after that.
 - **"Changed"** marks the ACE mark cells and the chips that changed with the last param change (not during load); rows are matched by identity (principal, allow/deny, explicit/inherited), so an added row marks only itself.
-- **A matching share deny always "decides"**, also for rights no allow granted (Everyone Read + Deny Change: the
-  deny row is marked for W M F). That follows SPEC ("deny wins"); marking it only where an allow would have granted
-  something would read as "too late", which is wrong for a share.
+- **The share list is in canonical order and read like NTFS** (audit, 2026-12). It used to draw the deny as the last
+  row and let it win "whatever its position"; read from the top, that list would have granted everything first. Now the
+  deny is row 1 and one function walks both lists. The results did not change. The deny also decides rights no allow
+  below would have granted (Everyone Read + Deny Change: the deny row is marked for W M F).
 
 ## Deviations from the task
 
@@ -58,13 +59,17 @@ Task `docs/tasks/w2/win-ntfs-share-effective.md` (thread t-0114, 2026-10-05). Ex
 - `docs/catalogue.md` §4.5.7 and §5.1 (the first-match contrast); `sims/rule-first-match` for the contrast named in
   the explanation.
 
+## Checked against sources (audit, 2026-12)
+
+- Canonical order: https://learn.microsoft.com/en-us/windows/win32/secauthz/order-of-aces-in-a-dacl
+- Each right from the first ACE that mentions it:
+  https://learn.microsoft.com/en-us/windows/win32/secauthz/how-dacls-control-access-to-an-object
+- Over the network the more restrictive of the two, locally only NTFS; share Read ≈ Read & execute, Change ≈ Modify,
+  Full Control ≈ Full Control:
+  https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc754178(v=ws.11)
+
 ## Unchecked *(check)*
 
-- Every Microsoft title above (exact titles not confirmed).
-- Canonical order explicit deny → explicit allow → inherited deny → inherited allow, and that the access check takes
-  each right from the first ACE that mentions it (stated in the task; matches my knowledge of the docs).
-- Over the network the more restrictive of share and NTFS applies; locally only NTFS.
-- Share Read ≈ Read & execute, Change ≈ Modify, Full Control ≈ Full Control.
 - Default share permission Everyone Read.
 - Share deny semantics: Deny Change removes only what Change adds over Read (write, delete); Deny Full Control
   removes everything (the dialog ticks all three deny boxes).

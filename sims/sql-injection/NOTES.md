@@ -18,7 +18,8 @@ Rules and expected rows: `SPEC.md`.
   split where the origin changes. Drawing: data tinted with a dashed underline; code roles (keyword, name, operator)
   outlined in ink; a quote is an enlarged purple glyph; a code-role token that came from the input gets a thick red
   outline (tint + outline = injection); comments are struck and italic, the part the input commented out stays
-  visible. Grayscale keeps all of it (tint, dashes, outlines, glyph size).
+  visible, and input that lands inside the comment (the password) is struck too, with its tint; only the `--` that
+  opens the comment gets the red outline. Grayscale keeps all of it (tint, dashes, outlines, glyph size).
 - **"Injected"** = some data token has a code role (keyword, name, operator, quote, comment, other). The middle box
   says so in a line under the query (⚠ / ✓).
 - **Param mode** shows the fixed template (`?` as dashed slots) and the two values in separate chips; the code shown
@@ -68,7 +69,8 @@ Rules and expected rows: `SPEC.md`.
 ## Unchecked *(check)*
 
 - Second-order injection (named in the task's rule 5): not on the two OWASP pages read; the page does not mention it.
-- `--` without a following space: some dialects require the space; the model follows standard SQL.
+- `--` without a following space: MySQL requires whitespace after it
+  (https://dev.mysql.com/doc/refman/8.4/en/ansi-diff-comments.html); the model follows standard SQL. Resolved.
 - Drivers and multiple statements: "many drivers reject" is from OWASP's server-level statement; per-driver defaults
   not checked.
 - Croatian *umetanje SQL-a* (SQL injection) and *izbjegavanje znakova* (escaping): task's suggestions, not found in

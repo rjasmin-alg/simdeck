@@ -12,7 +12,7 @@
       // panel
       scene: 'Situacija',
       sPort: 'sshd na portu 8991',
-      sKeys: 'sshd čita ključeve',
+      sKeys: 'httpd čita stranicu',
       sSecret: 'tuđa datoteka',
       mode: 'Način rada na početku',
       modeEnforcing: 'enforcing',
@@ -27,7 +27,7 @@
       undoReboot: 'ponovno podizanje',
       dacOk: 'Ostali smiju čitati (r)',
       dacOkHint: 'Bit r za ostale u dozvolama datoteke /tmp/plan.txt.',
-      dacOkOff: 'Samo za tuđu datoteku: port nema bitove dozvola, a ključeve sshd čita kao njihov vlasnik.',
+      dacOkOff: 'Samo za tuđu datoteku: port nema bitove dozvola, a web-stranicu smiju čitati svi.',
       pPort: 'sshd na 8991: politika kaže ne',
       pPermissive: 'setenforce 0: prekidač, a ne popravak',
       pMvLabel: 'mv zadržava oznaku',
@@ -41,7 +41,6 @@
       // stage
       cmdLabel: 'Naredba ovog koraka',
       noCmd: 'Ništa se ne upisuje.',
-      readsKeys: 'Prijava ključem: sshd čita ključeve.',
       boots: 'Stroj se podiže; sshd se pokreće sam.',
       before: 'Polazno stanje.',
       proc: 'Proces',
@@ -78,12 +77,9 @@
       inode: 'inode {n}',
       fileGone: '(zamijenjena)',
       seen: 'Što se vidi',
-      keyLogin: 'Prijava ključem:',
-      loginOk: 'uspjela',
-      loginNo: 'ne uspijeva',
-      loginNotYet: 'još nije pokušana',
       notRunYet: 'još nije pokrenuto',
       fileText: '(sadržaj datoteke)',
+      pageText: '(sadržaj stranice)',
       policyTitle: 'Politika: pravila allow (izvadak)',
       colSrc: 'izvor',
       colTgt: 'cilj',
@@ -97,10 +93,10 @@
       auditEmpty: 'nema zapisa',
       // captions
       cStartPort: '`sshd_config` traži `Port 22` i `Port 8991`, a sshd zasad sluša samo na 22. Sljedeći korak ga pokreće iznova.',
-      cStartKeys: 'Datoteka {path} nosi oznaku {type}. Prvo je kopiramo u `/tmp`, pa premjestimo natrag.',
+      cStartKeys: 'Web-stranica {path} nosi oznaku {type}. Da bismo je uredili, kopiramo je u kućni direktorij, pa premjestimo natrag.',
       cStartSecret: 'Datoteka {path} pripada korisnici ana. Korisnik student je pokušava pročitati.',
       cCp: '{cmd}: kopija je nova datoteka i dobiva oznaku za svoje novo mjesto, {type}. Izvornik i dalje nosi {old}.',
-      cMv: '{cmd}: premještanje ne stvara novu datoteku, pa oznaka ide s njom. Staro mjesto, staro ime — a oznaka {type}.',
+      cMv: '{cmd}: `mv` datoteci ostavlja oznaku koju je imala. Staro mjesto, staro ime — a oznaka {type}.',
       cSemanage: '{cmd}: port {port} sada nosi oznaku {type}. Pravila politike nisu se promijenila, promijenila se oznaka objekta.',
       cRestorecon: '{cmd}: tip se vraća na zadani za tu stazu, {type}. Korisnik, uloga i razina ostaju.',
       cRestoreconSame: '{cmd}: datoteka već nosi zadanu oznaku za tu stazu, pa se ništa ne mijenja.',
@@ -110,7 +106,7 @@
       cReboot: '{cmd}: pri podizanju se način rada čita iz `/etc/selinux/config`, a ondje piše `enforcing`. Promjena naredbom `setenforce` nije preživjela.',
       cAttemptPort: '{comm} (tip {type}) pokušava zauzeti TCP port {port}: radnja {perm} nad klasom {tclass}.',
       cAttemptBoot: 'Nakon podizanja sshd se pokreće sam i opet pokušava zauzeti port {port}.',
-      cAttemptKeys: 'Korisnik student se prijavljuje ključem: {comm} (tip {type}) čita {path} s pravima korisnika student — radnja {perm} nad klasom {tclass}.',
+      cAttemptKeys: 'Netko traži stranicu: {comm} (tip {type}, korisnik apache) pokušava čitati {path} — radnja {perm} nad klasom {tclass}.',
       cAttemptSecret: '{comm} (tip {type}, korisnik student) pokušava čitati {path}: radnja {perm} nad klasom {tclass}.',
       cDacPort: 'Dozvole: port nema bitove dozvola, a {port} je iznad 1023, pa ga smije zauzeti svaki proces. Prva provjera kaže da.',
       cDacYes: 'Dozvole: za ovu datoteku {user} je u klasi „{cls}”, a ta klasa ima {bits} — r je tu. Prva provjera kaže da.',
@@ -123,9 +119,9 @@
       cOutPortNo: 'Ishod: odbijeno. sshd i dalje radi (`is-active` kaže `active`) i sluša samo na 22. Nijedan od ovih ispisa ne kaže zašto; razlog je u AVC zapisu.',
       cOutPortYes: 'Ishod: dopušteno. `ss` pokazuje 8991 i 22 — a postavka u `sshd_config` nije se promijenila ni za znak.',
       cOutPortPerm: 'Ishod: `ss` pokazuje 8991 i 22, ali oznaku `ssh_port_t` i dalje nosi samo port 22. To je prekidač, a ne popravak.',
-      cOutKeysNo: 'Ishod: sshd ne smije pročitati ključeve, pa prijava ključem ne uspijeva. `ls -l` ne pokazuje ništa neobično; razliku vidi samo `ls -Z`.',
-      cOutKeysYes: 'Ishod: sshd čita ključeve i prijava ključem uspijeva.',
-      cOutKeysPerm: 'Ishod: prijava uspijeva, ali odbijanje je zabilježeno: oznaka je i dalje {type}.',
+      cOutKeysNo: 'Ishod: httpd ne smije pročitati stranicu, pa odgovara `403 Forbidden`. Po ispisu `ls -l` smiju je čitati svi; razliku pokazuje tek `ls -Z`.',
+      cOutKeysYes: 'Ishod: httpd čita stranicu i šalje je.',
+      cOutKeysPerm: 'Ishod: httpd šalje stranicu, ali odbijanje je zabilježeno: oznaka je i dalje {type}.',
       cOutSecretNo: 'Ishod: `cat` javlja `Permission denied`. U revizijskom zapisniku nema ničega: „ne” su rekle dozvole, a ne SELinux.',
       cOutSecretYes: 'Ishod: dopušteno — obje provjere kažu da.',
       nPermNoHelp: 'Ni `permissive` tu ne pomaže: SELinux nije ni pitan.',
@@ -140,7 +136,8 @@
         'port, <code>restorecon</code> za datoteku. Oznaka pripada samoj datoteci: <code>cp</code> stvara novu datoteku s ' +
         'oznakom novog mjesta, a <code>mv</code> nosi staru oznaku sa sobom.</p>' +
         '<p>Treći je dio [[SELinux mode]]: u načinu <code>enforcing</code> odbijanje se provodi i bilježi; u načinu <code>permissive</code> ' +
-        'radnja prolazi, a odbijanje se i dalje bilježi. Način rada ne mijenja <b>koji</b> bi pristup politika odbila. ' +
+        'radnja prolazi, a odbijanje se i dalje bilježi. Iznimka: za neka očekivana odbijanja politika ima pravilo ' +
+        '<code>dontaudit</code>; pristup se tada odbija, a zapisa nema. Način rada ne mijenja <b>koji</b> bi pristup politika odbila. ' +
         'Zapis o tome je [[AVC denial]]: <code>denied { name_bind }</code>, <code>comm</code>, <code>scontext</code>, ' +
         '<code>tcontext</code>, <code>tclass</code>. <code>setenforce</code> mijenja samo trenutačni način rada; onaj pri ' +
         'podizanju piše u <code>/etc/selinux/config</code>.</p>' +
@@ -154,7 +151,7 @@
       stage: 'The decision path: process, permissions, SELinux policy, mode, outcome',
       scene: 'Situation',
       sPort: 'sshd on port 8991',
-      sKeys: 'sshd reads the keys',
+      sKeys: 'httpd reads a page',
       sSecret: 'someone else\'s file',
       mode: 'Mode at the start',
       modeEnforcing: 'enforcing',
@@ -169,7 +166,7 @@
       undoReboot: 'reboot',
       dacOk: 'Others may read (r)',
       dacOkHint: 'The r bit for others in the permissions of /tmp/plan.txt.',
-      dacOkOff: 'Only for someone else\'s file: a port has no permission bits, and sshd reads the keys as their owner.',
+      dacOkOff: 'Only for someone else\'s file: a port has no permission bits, and everyone may read the web page.',
       pPort: 'sshd on 8991: the policy says no',
       pPermissive: 'setenforce 0: a switch, not a fix',
       pMvLabel: 'mv keeps the label',
@@ -181,7 +178,6 @@
       legendChanged: 'changed in this step',
       cmdLabel: 'This step\'s command',
       noCmd: 'Nothing is typed.',
-      readsKeys: 'A key login: sshd reads the keys.',
       boots: 'The machine boots; sshd starts by itself.',
       before: 'The starting state.',
       proc: 'Process',
@@ -218,12 +214,9 @@
       inode: 'inode {n}',
       fileGone: '(replaced)',
       seen: 'What you see',
-      keyLogin: 'Key login:',
-      loginOk: 'works',
-      loginNo: 'fails',
-      loginNotYet: 'not tried yet',
       notRunYet: 'not run yet',
       fileText: '(the file\'s contents)',
+      pageText: '(the page\'s contents)',
       policyTitle: 'Policy: allow rules (an excerpt)',
       colSrc: 'source',
       colTgt: 'target',
@@ -236,10 +229,10 @@
       auditTitle: 'Audit log',
       auditEmpty: 'no records',
       cStartPort: '`sshd_config` asks for `Port 22` and `Port 8991`, and sshd listens only on 22 so far. The next step restarts it.',
-      cStartKeys: 'The file {path} carries the label {type}. First we copy it to `/tmp`, then move it back.',
+      cStartKeys: 'The web page {path} carries the label {type}. To edit it, we copy it to the home directory, then move it back.',
       cStartSecret: 'The file {path} belongs to the user ana. The user student tries to read it.',
       cCp: '{cmd}: the copy is a new file and gets the label for its new place, {type}. The original still carries {old}.',
-      cMv: '{cmd}: a move does not create a new file, so the label goes with it. The old place, the old name — and the label {type}.',
+      cMv: '{cmd}: `mv` leaves the file the label it had. The old place, the old name — and the label {type}.',
       cSemanage: '{cmd}: port {port} now carries the label {type}. The policy\'s rules have not changed; the object\'s label has.',
       cRestorecon: '{cmd}: the type goes back to the default for that path, {type}. User, role and range stay.',
       cRestoreconSame: '{cmd}: the file already carries the default label for that path, so nothing changes.',
@@ -249,7 +242,7 @@
       cReboot: '{cmd}: at boot the mode is read from `/etc/selinux/config`, which says `enforcing`. The change made with `setenforce` did not survive.',
       cAttemptPort: '{comm} (type {type}) tries to bind TCP port {port}: the action {perm} on the class {tclass}.',
       cAttemptBoot: 'After the boot sshd starts by itself and tries to bind port {port} again.',
-      cAttemptKeys: 'The user student logs in with a key: {comm} (type {type}) reads {path} with the user student\'s rights — the action {perm} on the class {tclass}.',
+      cAttemptKeys: 'Someone asks for the page: {comm} (type {type}, user apache) tries to read {path} — the action {perm} on the class {tclass}.',
       cAttemptSecret: '{comm} (type {type}, user student) tries to read {path}: the action {perm} on the class {tclass}.',
       cDacPort: 'Permissions: a port has no permission bits, and {port} is above 1023, so any process may bind it. The first check says yes.',
       cDacYes: 'Permissions: for this file {user} falls in the “{cls}” class, which has {bits} — r is there. The first check says yes.',
@@ -262,9 +255,9 @@
       cOutPortNo: 'Outcome: denied. sshd still runs (`is-active` says `active`) and listens only on 22. None of these outputs says why; the AVC record does.',
       cOutPortYes: 'Outcome: allowed. `ss` shows 8991 and 22 — and the setting in `sshd_config` did not change by a single character.',
       cOutPortPerm: 'Outcome: `ss` shows 8991 and 22, but only port 22 still carries the label `ssh_port_t`. This is a switch, not a fix.',
-      cOutKeysNo: 'Outcome: sshd may not read the keys, so the key login fails. `ls -l` shows nothing unusual; only `ls -Z` shows the difference.',
-      cOutKeysYes: 'Outcome: sshd reads the keys and the key login works.',
-      cOutKeysPerm: 'Outcome: the login works, but the denial is logged: the label is still {type}.',
+      cOutKeysNo: 'Outcome: httpd may not read the page, so it answers `403 Forbidden`. By `ls -l` everyone may read it; only `ls -Z` shows the difference.',
+      cOutKeysYes: 'Outcome: httpd reads the page and sends it.',
+      cOutKeysPerm: 'Outcome: httpd sends the page, but the denial is logged: the label is still {type}.',
       cOutSecretNo: 'Outcome: `cat` reports `Permission denied`. The audit log has nothing: the permissions said no, not SELinux.',
       cOutSecretYes: 'Outcome: allowed — both checks say yes.',
       nPermNoHelp: '`permissive` does not help here either: SELinux was not even asked.',
@@ -280,7 +273,8 @@
         'to the file itself: <code>cp</code> makes a new file with the label of its new place, <code>mv</code> carries ' +
         'the old label along.</p>' +
         '<p>The third part is the [[SELinux mode]]: in <code>enforcing</code> a denial is enforced and logged; in <code>permissive</code> the ' +
-        'action goes through and the denial is still logged. The mode does not change <b>which</b> access the policy ' +
+        'action goes through and the denial is still logged. One exception: for some expected denials the policy has a ' +
+        '<code>dontaudit</code> rule; the access is then refused with no record. The mode does not change <b>which</b> access the policy ' +
         'would deny. The record of it is an [[AVC denial]]: <code>denied { name_bind }</code>, <code>comm</code>, ' +
         '<code>scontext</code>, <code>tcontext</code>, <code>tclass</code>. <code>setenforce</code> changes only the ' +
         'current mode; the boot mode is written in <code>/etc/selinux/config</code>.</p>' +

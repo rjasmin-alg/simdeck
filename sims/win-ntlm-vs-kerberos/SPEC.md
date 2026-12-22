@@ -31,8 +31,8 @@ domain `QUILLMOOR`, `PC07`, `FS01` at `10.10.0.20`, `DC01`, user `ana`, share `p
    2. `realm`: the name is not in an AD realm the client can reach;
    3. `no-dc`: no DC reachable;
    4. `ip`: the target is an IP address. By default Windows does not try Kerberos for an address at all
-      (Microsoft Learn "Configuring Kerberos for IP Address" *(check title)*); since Windows 10 1507 / Server 2016 a
-      client with `TryIPSPN` set does try, and succeeds only if an SPN for the address is registered *(check)*. The
+      (Microsoft Learn "Configuring Kerberos for IP Address"); since Windows 10 1507 / Server 2016 a
+      client with `TryIPSPN` set does try, and succeeds only if an SPN for the address is registered. The
       function takes `tryIpSpn` and `ipSpn`; the page uses the default (both off).
    Otherwise `kerberos` with SPN `cifs/fs01.quillmoor.example` (by name).
 2. **Kerberos path** (as `win-kerberos`): ana already holds a TGT from logon, so access is TGS-REQ (TGT locked with

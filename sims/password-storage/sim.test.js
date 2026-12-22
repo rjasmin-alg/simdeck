@@ -146,8 +146,17 @@ test('rule 6: a password in a breach list falls within list-size guesses, whatev
   assert.equal(S({ length: 4, alphabet: 10, inBreachList: true }).attack.guesses, 1e4);
 });
 
-test('rule 7: the explanation names /etc/shadow (root only) in both languages', () => {
+test('rule 7: the explanation names /etc/shadow (not for ordinary users) in both languages', () => {
   for (const l of ['hr', 'en']) assert.match(strings[l].explain, /\/etc\/shadow/);
+  assert.doesNotMatch(strings.en.explain, /root only/);
+  assert.doesNotMatch(strings.hr.explain, /samo root/);
+});
+
+test('the brute-force time is said to hold for a random password, where the time stands', () => {
+  for (const k of ['timeSpace', 'capTime']) {
+    assert.match(strings.hr[k], /[Nn]asumičn/);
+    assert.match(strings.en[k], /[Rr]andom/);
+  }
 });
 
 test('a typed password gives the attack its shape: length 4…20, smallest alphabet, breach-list flag', () => {

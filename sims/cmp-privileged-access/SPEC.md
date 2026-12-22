@@ -161,7 +161,7 @@ the 168 (or 40) hours, and the windows of a person cover `per` · `len` of them 
 - ISO/IEC 27001:2022, Annex A 8.2 (privileged access rights), by number only. *(check: number and title against the
   2022 edition)*
 - NIS2, Directive (EU) 2022/2555, art. 21(2)(i): human resources security, access control policies and asset
-  management, EUR-Lex. *(check: the point letter, and the official Croatian wording; the page says "politike
+  management, EUR-Lex (read, NOTES.md). *(check: the official Croatian wording; the page says "politike
   kontrole pristupa", as `cmp-sod-toxic` does)*
 - Just-in-time elevation, break-glass (emergency access) accounts sealed in two halves with an alert and a review:
   common identity-governance practice, no standard number on the page.

@@ -166,18 +166,19 @@
         '<p><b>Zrcalo nije sigurnosna kopija.</b> [[mirroring]] prenosi i brisanje i šifriranje pri sljedećem pokretanju, kao što ' +
         'RAID 1 zapisuje istu grešku na oba diska. Kopija s verzijama dodaje novu verziju i čuva stare.</p>' +
         '<p><b>Priključen disk je u mreži.</b> USB disk koji stalno visi na poslužitelju napadač vidi kao svaki drugi disk.</p>' +
-        '<p><b>Kopije u sjeni.</b> Snimke na istom volumenu (Windows VSS, „prethodne verzije") administrator tog računala ' +
+        '<p><b>Kopije u sjeni.</b> Snimke na istom volumenu (Windows VSS, „prethodne verzije”) administrator tog računala ' +
         'može obrisati, pa ne prežive preuzimanje poslužitelja.</p>' +
         '<p><b>Nepromjenjivo i izvan mreže.</b> Nepromjenjivu kopiju (zaključavanje objekta, WORM) do isteka zaključavanja ne ' +
-        'može obrisati ni prebrisati nitko, ni administrator sustava kopija. Kopija izvan mreže nedohvatljiva je dok se ne ' +
+        'može obrisati ni prebrisati nitko, ni administrator sustava kopija. To vrijedi za strogi način zaključavanja; u blažem ga račun s ' +
+        'posebnom ovlasti može zaobići, pa i napadač koji taj račun preuzme. Kopija izvan mreže nedohvatljiva je dok se ne ' +
         'priključi.</p>' +
         '<p><b>3-2-1.</b> Barem 3 kopije, na 2 različita medija, 1 izvan lokacije. Popis se kvači brojanjem kartica, ali ' +
         'kopije koje dohvaća ista vjerodajnica broje se kao jedna. Mnogi dodaju i četvrti uvjet: jedna kopija izvan mreže ' +
         'ili nepromjenjiva.</p>' +
         '<p><b>Koliko se gubi.</b> [[recovery point]] je najnovija čista verzija koja je preživjela; izgubljeno je sve ' +
         'zapisano od nje do napada u 02:10. Kad dvije kopije imaju istu verziju, oporavak ide iz one na lokaciji.</p>' +
-        '<p><b>Zablude.</b> „3-2-1 samo po sebi zaustavlja ucjenjivački program": ne, ako sve kopije dohvaća jedna ' +
-        'vjerodajnica. „Zrcalo ili RAID su sigurnosna kopija": ne, prenose štetu. „USB disk je izvan mreže jer je zaseban disk": ne, ' +
+        '<p><b>Zablude.</b> „3-2-1 samo po sebi zaustavlja ucjenjivački program”: ne, ako sve kopije dohvaća jedna ' +
+        'vjerodajnica. „Zrcalo ili RAID su sigurnosna kopija”: ne, prenose štetu. „USB disk je izvan mreže jer je zaseban disk”: ne, ' +
         'dok je priključen.</p>' +
         '<p><b>Pojednostavljenja.</b> Brzina oporavka, oporavak identiteta i put ulaska u mrežu nisu tema. Vremena koraka ' +
         'između 02:10 i 02:40 su ilustrativna.</p>'
@@ -347,7 +348,8 @@
         '<p><b>Shadow copies.</b> Snapshots on the same volume (Windows VSS, "Previous Versions") can be deleted by an ' +
         'administrator of that machine, so they do not survive a takeover of the server.</p>' +
         '<p><b>Immutable and offline.</b> Nobody can delete or overwrite an immutable copy (object lock, WORM) before its lock ' +
-        'ends, not even an admin of the backup system. An offline copy is out of reach until it is connected again.</p>' +
+        'ends, not even an admin of the backup system. This holds for the strict lock mode; in the milder one an ' +
+        'account with a special permission can bypass the lock, and so can an attacker who takes it over. An offline copy is out of reach until it is connected again.</p>' +
         '<p><b>3-2-1.</b> At least 3 copies, on 2 different media, 1 off site. The checklist is ticked by counting cards, but ' +
         'copies one credential reaches count as one. Many add a fourth condition: one copy offline or immutable.</p>' +
         '<p><b>What is lost.</b> The [[recovery point]] is the newest clean version that survived; everything written from ' +

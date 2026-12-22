@@ -59,10 +59,11 @@ expected numbers: `SPEC.md`.
 ## Sources
 
 See `SPEC.md` "Sources". Unchecked, marked *(check)*:
-- the exact title of CISA's 3-2-1 guidance;
-- object-lock compliance vs governance mode in the vendor documentation (the model uses compliance semantics:
-  nobody deletes before the retention date);
 - the Croatian terms below.
+
+Checked: the 3-2-1 rule (https://www.cisa.gov/back-business-data); object lock (https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html):
+the model uses compliance mode (nobody deletes before the retention date), and the page says that a milder mode can be
+bypassed.
 
 Instructor material (`dr-lecture-estate/instructor/`: S3, CV-17, CV-18, CV-19, CV-36) informed the model only. No
 names, caveat texts or answers from it are on the page; the `estate` preset uses generic names (above).

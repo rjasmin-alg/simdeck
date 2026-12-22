@@ -18,8 +18,8 @@ stepper. Model: `sim.js` (pure). Tests: `sim.test.js`. Words: `strings.js`.
   `scontext=…sshd_t…`, `tcontext=…unreserved_port_t…`, `tclass=tcp_socket`), `semanage port -l` → `ssh_port_t tcp 22`,
   `semanage port -a -t ssh_port_t -p tcp 8991` → `8991, 22`, restart → 8991 and 22 listen; `setenforce 0` → 8991
   listens, `semanage port -l` still 22, the AVC still `denied` with `permissive=1`; `setenforce 1` + restart → 22 only.
-  "Šire o temi": `cp` to `/tmp` gives `user_tmp_t`, `mv` back keeps it, `restorecon -v` relabels to `ssh_home_t` and
-  changes only the type; booleans (explanation only). Its footnotes cite selinux(8), selinux_config(5), setenforce(8),
+  "Šire o temi": `cp` of `authorized_keys` to `/tmp` gives `user_tmp_t`, `mv` back keeps it, `restorecon -v` relabels
+  to `ssh_home_t` and changes only the type (the page shows the same three commands on a web page, see "Policy"); booleans (explanation only). Its footnotes cite selinux(8), selinux_config(5), setenforce(8),
   semanage-port(8), restorecon(8), ausearch(8) and The SELinux Notebook ("Security Context").
 - **[UL15-fig]** `uvod-u-linux/assets/diagrams/chapter-15/dozvola-i-politika.svg` (two checks, not one instead of the
   other; who sets each answer: the owner / the system policy) and `tri-mjesta-koja-kazu-ne.svg` (SELinux refuses what
@@ -27,15 +27,19 @@ stepper. Model: `sim.js` (pure). Tests: `sim.test.js`. Words: `strings.js`.
 - **[UL15-ex4]** UL15 "Primjer 4 — tri odbijenice, tri različita ispisa": the AVC record is the only proof that SELinux
   said no.
 - **[kernel]** Linux `fs/namei.c` `inode_permission()`: the mode-bit check (`do_inode_permission`) returns first; only
-  then `security_inode_permission()` (the LSM hook SELinux uses). *(check: from memory of the kernel source, not
-  re-read for this task)*
-- **[ssh]** OpenSSH reads `authorized_keys` with the user's UID (`temporarily_use_uid`). *(check: from memory, not
-  re-read; it only decides the UID shown in the `keys` scene)*
+  then `security_inode_permission()` (the LSM hook SELinux uses).
+  https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/fs/namei.c
+- **[hooks]** `security/selinux/hooks.c`: an open for reading asks the policy for `read` first
+  (`selinux_inode_permission`, `file_mask_to_av`), and that record names the file with `name=` (last path component).
+  https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/security/selinux/hooks.c
+- **[policy]** `selinux-policy-targeted` 38.1.86-1.el9 and 42.1.27-2.el10_3.2 as Rocky Linux ships them
+  (dl.rockylinux.org), unpacked and evaluated with every attribute, boolean and boolean default (2026-12-22).
+- **[setup]** the user `apache` has UID 48: https://pagure.io/setup/raw/master/f/uidgid
 
 ## Scene
 
 - **Command line** across the top: the command this step runs (`$ sudo systemctl restart sshd`,
-  `$ sudo semanage port -a …`), or a sentence where nothing is typed (sshd reading the keys at a login, a boot).
+  `$ sudo semanage port -a …`), or a sentence where nothing is typed (a boot).
 - **The decision path**, left to right: the **process** (`comm`, UID, `scontext` with the type in bold) → **gate 1,
   permissions** (who sets it: the owner; the class that applies, its three bits, the bit needed) → **gate 2, SELinux
   policy** (who sets it: the system policy; the request `source_t → target_t : class perm`) → the **mode** switch
@@ -44,7 +48,7 @@ stepper. Model: `sim.js` (pure). Tests: `sim.test.js`. Words: `strings.js`.
 - Below: the **object** (a TCP port with its label table, or the files with `ls -l` mode, owner and `ls -Z` context),
   the **policy table** (kit view K4: the allow rows, the row that decides outlined, the implicit "no rule → deny"),
   the **audit log** (AVC lines; the new one highlighted), and **what the admin sees** (`systemctl is-active`,
-  `ss -tlnp`, `semanage port -l`; or the key login; or `cat`'s output).
+  `ss -tlnp`, `semanage port -l`; or the web server's answer to `curl`; or `cat`'s output).
 
 ## State
 
@@ -100,7 +104,7 @@ the file's group, which assumes user private groups (UID = GID, as on the book m
 |---|---|---|---|---|---|---|
 | `sshd-8991` | port, fix relabel | 10 | denied, allowed | 1 AVC, `permissive=0` | `ss`: 8991, 22; `ssh_port_t tcp 8991, 22` | UL15 |
 | `permissive-switch` | port, fix setenforce, undo setenforce 1 | 17 | denied, allowed, denied | 3 AVC: 0, 1, 0 | `ss`: 22; `ssh_port_t tcp 22` | UL15 |
-| `mv-label` | keys, fix relabel | 12 | denied, allowed | 1 AVC, `name="authorized_keys"`, `user_tmp_t` | key login works | UL15 (labels); denial derived |
+| `mv-label` | keys, fix relabel | 12 | denied, allowed | 1 AVC, `comm="httpd"`, `name="index.html"`, `user_home_t` | `200 OK` | policy; UL15 (cp, mv, restorecon) |
 | `dac-first` | secret, dacOk off | 3 | denied | none | `cat: /tmp/plan.txt: Permission denied` | derived |
 
 Defaults (`port`, fix none, enforcing): 5 steps, denied, 1 AVC (`sim.json` `steps`). Other numbers: start permissive,
@@ -112,17 +116,28 @@ The model's numbers were printed by a script before the page was written and are
 ## Simplifications
 
 - **A small policy excerpt.** Four allow rows; the real `targeted` policy has many thousands, conditional rules
-  (booleans) and type transitions. Rows 1 (`sshd_t ssh_port_t:tcp_socket name_bind`, `semanage-port(8)` example via
-  UL15) and 2 are what the book's runs imply; rows 3 and 4 are plausible, *(check)*.
-- **"Labelled for its new place."** `cp` into `/tmp` gives `user_tmp_t` (UL15, measured); in the real system that comes
-  from a type-transition rule for the creating process, not from the file-context table that `restorecon` reads. The
+  (booleans) and type transitions. All four rows are in the shipped policy [policy]: `sshd_t
+  ssh_port_t:tcp_socket name_bind`, `httpd_t httpd_sys_content_t:file read`, `sshd_t etc_t:file read`, `unconfined_t
+  user_tmp_t:file read`.
+- **"Labelled for its new place."** `cp` into the home directory gives `user_home_t`; in the real system that comes
+  from a type-transition rule for the creating process (`user_home_dir_t:file` → `user_home_t` [policy]), not from the
+  file-context table that `restorecon` reads. The
   model uses one `defaultType(path)` for both.
 - **Order for a port.** For a file the kernel runs the mode-bit check before the LSM hook. For `bind()` the LSM hook
   runs first and the privileged-port check after it; the model shows the same order for both because gate 1 says
   yes for 8991 either way.
-- **The `keys` scene's denial is derived.** The book shows only the labels (`cp`, `mv`, `restorecon`); that sshd is then
-  refused the read (`{ read }`, `tclass=file`) and the key login fails is the task's derivation, unchecked on a
-  machine. In reality more than one AVC may appear (`read`, `open`, `getattr`).
+- **The `keys` scene is a web page** (the id stays: saved links carry it). It used to show sshd refused on an
+  `authorized_keys` labelled `user_tmp_t`; the shipped policy allows that read (`allow sshd_t user_tmp_type:file
+  { … read … open … }`, unconditional, el9 and el10; in el10 also for `sshd_session_t`), so the scene was false. For
+  `httpd_t` on `user_home_t:file` the policy has `getattr append` always, and `read open` only under the boolean
+  `httpd_read_user_content`, which is off by default; no boolean that is on by default grants it, and no active
+  `dontaudit` hides it. So httpd finds the file, its open is refused and one `denied { read }` is written. The
+  file-context table gives `/var/www(/.*)?` → `httpd_sys_content_t`, which is what `restorecon` sets. Not run on a
+  machine. In permissive mode a second AVC (`open`) may follow; the page shows one per attempt.
+- **`mv` keeps the label.** Within one file system it is the same inode, as the page shows. Between two (often `/home`
+  and `/var`) `mv` copies the file with its label, so the inode number would change and the label would not.
+- **`dontaudit`.** The policy leaves some expected denials out of the log; the explanation says so in one sentence, the
+  model has no such rule.
 - **"DAC no → no AVC"** holds for an ordinary process (the `secret` scene). For a privileged process a DAC "no" leads to
   a capability check (`dac_override`) that SELinux does mediate and may log; out of scope.
 - **sshd keeps running** when the bind to 8991 is refused (UL15: `is-active` says `active`, 22 still listens); the model

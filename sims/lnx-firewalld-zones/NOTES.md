@@ -18,7 +18,7 @@ line marked, the verdict and what the client prints. Rules and expected numbers:
   `drop-vs-block`, where it starts in `drop`. The outside host `10.20.0.9` always comes in on it.
 - **Zones in the scene**: `block`, `drop`, `home`, `public`, `trusted` (of the book's ten), all at
   `ingress-priority` 0 as the book's `--list-all` shows. The card prints `target: %%REJECT%%` for `block`, as
-  `--list-all` does *(check)*.
+  `--list-all` does (the target in `config/zones/block.xml`, https://github.com/firewalld/firewalld).
 - **The K4 table**: one match column (the bound prefix or interface), the binding kind as a tag under the row number
   (◉ izvor / ⇥ sučelje), the zone as the action, the default zone as the implicit row (★). The mark column holds only
   "odlučuje" (the zone is already in the action column); the pointer chip is the packet's round (1 or 2). A new
@@ -53,10 +53,11 @@ line marked, the verdict and what the client prints. Rules and expected numbers:
   else will be rejected"), `source`, `interface`.
 - firewalld.org, "Zone Priorities" (2023-04): the legacy classification order, sources first sorted by zone name,
   then interfaces, still used at equal priority. One source, and it calls the order formerly undocumented *(check)*.
-- *(check)*, from memory and not read on a machine: the `ZONE_CONFLICT` error name; `%%REJECT%%` as the printed
-  target of `block`; the RHEL-family `home` services (`cockpit dhcpv6-client mdns samba-client ssh`) and the
-  definitions of `cockpit` (9090/tcp), `mdns` (5353/udp), `samba-client` (137/udp 138/udp); the reply of a `block`
-  zone to an ICMP echo as printed by the client: `Packet filtered` (code 13, what the nftables backend sends, and what
+- Read in the firewalld source (https://github.com/firewalld/firewalld, main, 2026-12-22): `ZONE_CONFLICT` (`src/firewall/errors.py`);
+  the target `%%REJECT%%` of `block`; the `home` services `dhcpv6-client mdns samba-client ssh` (`cockpit` in `home` is a
+  RHEL-family addition, not in the upstream file *(check)*); `cockpit` (9090/tcp), `mdns` (5353/udp), `samba-client`
+  (137/udp 138/udp); the nftables backend rejects with `admin-prohibited`, code 13, which ping prints as
+  `Packet filtered` (https://github.com/iputils/iputils, `ping/ping.c`; also what
   the book measured for an ICMP block on firewalld 2.4.3); the zone's documented `icmp-host-prohibited` would be code
   10, and the book warns against inferring the code from that name.
 - The diagram `tri-mjesta-koja-kazu-ne.svg` was not copied (the page draws its own; nothing third-party is included).
@@ -146,6 +147,8 @@ Task `docs/tasks/w3/win-firewall-profiles.md`, thread t-0464. Four presets (`win
 - **Profile icons**: building = Domain, house = Private, globe = Public, drawn as inline SVG beside the name everywhere
   (never the icon alone). The legend shows them in the Windows flow and the firewalld items in the other (the page
   hides the other flow's legend items after each render).
+- **Rule name**: the English remote desktop rule is "Remote Desktop - User Mode (TCP-In)"; the Croatian name
+  "Udaljena radna površina (TCP-In)" is not confirmed on a Croatian Windows *(check)*.
 - **Verdict mapping**: Windows' block is the host's `drop` (silent, the sender times out) *(check)*.
 - **Sender's view**: SMB → "the shared folder opens `\\PC07\projekti`" or, after waiting, "The network path was not
   found." *(check)*; remote desktop → the sign-in opens / "Cannot connect to the remote computer."; ICMP → the Windows

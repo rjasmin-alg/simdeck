@@ -68,9 +68,9 @@
 }
 [data-sim="cmp-privileged-access"] .pa-k b { font-size: var(--fs-lg); }
 [data-sim="cmp-privileged-access"] .pa-k small { font-size: var(--fs-sm); color: var(--muted); }
-[data-sim="cmp-privileged-access"] .pa-bars { display: flex; flex-direction: column; gap: 0.3rem; justify-content: center; min-width: 0; }
+[data-sim="cmp-privileged-access"] .pa-bars { display: grid; grid-template-columns: 11rem minmax(4rem, 1fr) auto; gap: 0.3rem 0.6rem; align-content: center; min-width: 0; }
 [data-sim="cmp-privileged-access"] .pa-bar {
-  display: grid; grid-template-columns: 11rem minmax(4rem, 1fr) auto; gap: 0.6rem; align-items: center;
+  display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; /* one set of columns: both tracks are equally long */
   padding: 0.1rem 0.5rem; border: var(--line-w) dashed var(--line); border-radius: var(--radius-sm);
 }
 [data-sim="cmp-privileged-access"] .pa-bar[data-on="true"] { border: 0.2rem solid var(--ink); }
@@ -176,13 +176,11 @@
   [data-sim="cmp-privileged-access"] .sd-stage { height: auto; container-type: inline-size; }
   [data-sim="cmp-privileged-access"] .pa { height: auto; grid-template-rows: auto auto auto auto; padding: 0.4rem; }
   [data-sim="cmp-privileged-access"] .pa-sum { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  [data-sim="cmp-privileged-access"] .pa-bars { grid-column: 1 / -1; grid-row: 2; }
-  [data-sim="cmp-privileged-access"] .pa-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  [data-sim="cmp-privileged-access"] .pa-bars { grid-column: 1 / -1; grid-row: 2; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   [data-sim="cmp-privileged-access"] .pa-bar .pa-btext { grid-column: 1 / -1; }
   [data-sim="cmp-privileged-access"] .pa-week { grid-template-columns: 3.6rem minmax(0, 1fr); grid-template-rows: auto auto repeat(var(--n), 2.4rem); }
   [data-sim="cmp-privileged-access"] .pa-day { font-size: var(--fs-sm); overflow: hidden; }
   [data-sim="cmp-privileged-access"] .pa-name small { display: none; }
-  [data-sim="cmp-privileged-access"] .pa-win span { display: none; }
   [data-sim="cmp-privileged-access"] .pa-glass { grid-template-columns: minmax(0, 1fr); }
   [data-sim="cmp-privileged-access"] .pa-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-sim="cmp-privileged-access"] .pa-facts { justify-content: flex-start; }
@@ -281,7 +279,7 @@
         bar(!jit, t('barStanding'), s.standingHits, s.p.thefts, 1, M.YEAR),
         bar(jit, t('barJit'), s.jitHits, s.p.thefts, s.jitShare, s.jitHours)),
       h('div', { class: 'pa-k' }, h('span', null, t('kElev')),
-        b(jit ? int(s.elevations) : t('kNone')), h('small', null, t('kElevSub'))));
+        b(jit ? int(s.elevations) : t('kNone')), jit ? h('small', null, t('kElevSub')) : null));
   }
 
   // ── the week ──
@@ -306,7 +304,7 @@
       }
       for (var e = 1; e < 7; e++) parts.push(h('span', { class: 'pa-sep', style: { left: at(e * 24) } }));
       if (s.p.mode === 'standing') {
-        parts.push(h('span', { class: 'pa-win sd-fill', dataset: { c: '1' }, style: { left: '0', width: '100%' } }, h('span', null, t('rowStanding'))));
+        parts.push(h('span', { class: 'pa-win sd-fill', dataset: { c: '1' }, style: { left: '0', width: '100%' } }));
       } else {
         s.sched[i].forEach(function (st) {
           parts.push(h('span', { class: 'pa-win sd-fill', dataset: { c: '1' }, style: { left: at(st), width: at(s.p.len) } }));
@@ -318,7 +316,7 @@
           style: { left: at(x.hour + 0.5), top: (JITTER[x.j % JITTER.length] * 100) + '%' } }, x.admin ? '✕' : '○'));
       });
       kids.push(h('div', { class: 'pa-row', role: 'img', style: { gridRow: row },
-        'aria-label': t('rowLabel', { who: who(i), n: mine.length, k: k }) }, parts));
+        'aria-label': t('rowLabel', { who: who(i), n: mine.length, k: k }) + (s.p.mode === 'standing' ? '; ' + t('rowStanding') : '') }, parts));
     })(i2);
     return h('div', { class: 'pa-week', style: { '--n': String(n) } }, kids);
   }

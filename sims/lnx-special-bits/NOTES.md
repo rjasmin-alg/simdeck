@@ -20,7 +20,8 @@ card, an `ls -l` line with an enlarged letter and a decision list), so the page 
 - **An open by a running program keeps its process** (passwd's write to `/etc/shadow`, report's read, the script's
   read); a user's own command (`cat`, `ls`, `touch`, `rm`, and the write in `sticky-tmp`) starts a new process with
   real = effective. `proc.via` (`none`, `setuid`, `setgid`, `ignored`) lets captions say why the IDs are what they are.
-- **`/etc/shadow` is `0000 root root`**, as Rocky Linux 10 ships it (the book's lab machine is el10); Debian's
+- **`/etc/shadow` is `0000 root root`**, as Rocky Linux 10 ships it (the book's lab machine is el10; the `setup` package:
+  `%attr(0000,root,root)`, https://src.fedoraproject.org/rpms/setup/raw/rawhide/f/setup.spec); Debian's
   `0640 root shadow` gives `student` the same refusal.
 - **The "may write" step is an open, not `>>`.** On this kernel (`fs.protected_regular = 2`, the default on many
   distributions) `student`'s `echo x >> /tmp/ana.txt` is refused with "Permission denied" because the shell opens with

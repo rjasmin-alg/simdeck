@@ -165,25 +165,27 @@ test('rule 4: no matching ACE → no access, the implicit row decides; a right n
 
 // ── rule 5: share ──
 
-test('rule 5: share allows add up; a deny for any SID removes its level wherever it is', () => {
+test('rule 5: the share list is read like NTFS: denies stand first, the first mention decides, allows add up', () => {
   const acl = [
     { principal: 'Everyone', level: 'read', type: 'allow' },
     { principal: 'Prodaja', level: 'change', type: 'allow' }
   ];
   assert.deepEqual(logic.evalShare(acl, ['Everyone', 'Prodaja']).atoms, ['r', 'x', 'w', 'd']);
-  // deny first or last makes no difference
+  // the order counts: a deny below the allows comes too late, so the scene writes it first
   const deny = { principal: 'Prodaja', level: 'change', type: 'deny' };
   assert.deepEqual(logic.evalShare([deny].concat(acl), ['Everyone', 'Prodaja']).atoms, ['r', 'x']);
-  assert.deepEqual(logic.evalShare(acl.concat([deny]), ['Everyone', 'Prodaja']).atoms, ['r', 'x']);
+  assert.deepEqual(logic.evalShare(acl.concat([deny]), ['Everyone', 'Prodaja']).atoms, ['r', 'x', 'w', 'd']);
   // Deny Read removes read; Deny Full Control removes everything
-  assert.deepEqual(logic.evalShare(acl.concat([{ principal: 'Everyone', level: 'read', type: 'deny' }]), ['Everyone', 'Prodaja']).atoms, ['w', 'd']);
-  assert.deepEqual(logic.evalShare(acl.concat([{ principal: 'Everyone', level: 'full', type: 'deny' }]), ['Everyone', 'Prodaja']).atoms, []);
+  assert.deepEqual(logic.evalShare([{ principal: 'Everyone', level: 'read', type: 'deny' }].concat(acl), ['Everyone', 'Prodaja']).atoms, ['w', 'd']);
+  assert.deepEqual(logic.evalShare([{ principal: 'Everyone', level: 'full', type: 'deny' }].concat(acl), ['Everyone', 'Prodaja']).atoms, []);
   // nothing matches → nothing
   assert.deepEqual(logic.evalShare(acl, ['marko']).atoms, []);
   // in the scene: the deny row decides, both matching allows... Administrators does not match ana
   const s = preset('deny-everyone-share');
-  assert.deepEqual(s.shareEff.rows.map((r) => r.mark), ['no', 'win', 'win']);
-  assert.deepEqual(s.shareEff.deciders.write, [2]);
+  assert.deepEqual(s.shareEff.rows.map((r) => r.mark), ['win', 'no', 'win']);
+  assert.deepEqual(s.share.map((a) => a.type), ['deny', 'allow', 'allow']);
+  assert.deepEqual(s.shareEff.deciders.write, [0]);
+  assert.deepEqual(s.shareEff.deciders.read, [2]);
 });
 
 // ── rule 6: effective ──

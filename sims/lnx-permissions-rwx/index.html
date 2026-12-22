@@ -218,7 +218,11 @@
         h('div', { class: 'lp-cells' }, cells),
         o.digits ? h('div', { class: 'lp-dg', translate: 'no' }, d.r + '+' + d.w + '+' + d.x + ' = ' + d.sum) : null);
     });
-    var type = h('span', { class: 'lp-cell lp-type', translate: 'no' }, v.ls[0]);
+    // the type character stands in a group of its own, with empty head and digit lines, so it is level with the bits
+    var blank = function (cls) { return h('div', { class: cls, 'aria-hidden': 'true' }, '\u00a0'); };
+    var type = h('div', { class: 'lp-group' }, o.head ? blank('lp-gh') : null,
+      h('div', { class: 'lp-cells' }, h('span', { class: 'lp-cell lp-type', translate: 'no' }, v.ls[0])),
+      o.digits ? blank('lp-dg') : null);
     return h('div', { class: 'lp-block' },
       h('div', { class: 'lp-lbl' }, h('span', null, o.label), data(v.octal)),
       h('div', { class: 'lp-strip' + (o.mask ? ' lp-mask' : '') + (o.written ? ' lp-written' : '') }, type, groups));

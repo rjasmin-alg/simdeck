@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- Storing passwords: a native explorer (docs/sim-ui.md). Top, the server's table: four users, each stored four ways
      (plain, fast hash, salted fast hash, slow salted hash); the column the attacker stole is outlined, equal stored
-     values are marked and linked. Bottom left, a precomputed (rainbow) table of common passwords and what it finds in
+     values are marked and linked. Bottom left, a precomputed table of common passwords and what it finds in
      the stolen column; bottom right, the worst-case time to guess one password per scheme on a log scale.
      Luka's password is the page's own text field (the kit has no text param); it writes params password, length,
      alphabet and inBreachList. Model: sim.js; words: strings.js; rules and numbers: SPEC.md. -->
@@ -114,7 +114,7 @@
   border: 2px solid var(--ink); border-radius: 3px;
   background-color: var(--bg);
 }
-[data-sim="password-storage"] .sd-swatch[data-shape='ps-salt'] { padding: 0; margin: 0; }
+[data-sim="password-storage"] .sd-swatch[data-shape='ps-salt'] { padding: 0; margin: 0; background-image: repeating-linear-gradient(45deg, transparent 0 0.2em, color-mix(in srgb, var(--ink) 40%, transparent) 0.2em 0.32em); }
 [data-sim="password-storage"] .sd-swatch[data-shape='ps-stored'] { background: var(--bg); border: 2px solid var(--ink); position: relative; }
 [data-sim="password-storage"] .sd-swatch[data-shape='ps-stored']::after { content: '#'; position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--mono); font-weight: 700; font-size: 0.75em; color: var(--ink); }
 [data-sim="password-storage"] .sd-swatch[data-shape='ps-same'] { background: var(--hl); border: 0; position: relative; }
@@ -332,10 +332,9 @@
       rbRows.push({ hash: hash, hit: hit, entry: e });
     });
     var rbStatus = h('div', { class: 'ps-status' });
-    var term = h('i', { lang: 'en' }, t('rainbowTerm'));
     var rainbow = h('section', { class: 'ps-box' },
       h('div', { class: 'ps-h' }, t('rainbowTitle')),
-      h('div', { class: 'ps-sub' }, t.parts('rainbowSub', { term: term })),
+      h('div', { class: 'ps-sub' }, t('rainbowSub')),
       rbList,
       h('div', { class: 'ps-sub' }, t('rainbowSize')),
       rbStatus);
