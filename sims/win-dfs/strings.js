@@ -85,7 +85,7 @@
 
       // presets
       presetReferral: 'Upute, obje lokacije',
-      presetReferralHint: 'Svaki klijent dobiva prvo poslužitelj iz svoje lokacije.',
+      presetReferralHint: 'Svaki klijent dobiva prvo poslužitelj sa svoje lokacije.',
       presetFailover: 'FS-ST ne radi',
       presetFailoverHint: 'Klijent u Splitu prelazi na FS-ZG preko WAN-a i tamo ostaje.',
       presetConflict: 'Sukob: oboje mijenjaju',
@@ -107,7 +107,7 @@
       capStart1Down: '{fs} ne radi.',
       capRefReq: 'Korak {n}: {user} otvara {path}. Klijent pita poslužitelja imenskog prostora na svojoj lokaciji, {ns}, za uputu (*referral*).',
       capRefReqAgain: 'Korak {n}: u {time} {user} opet otvara mapu. Uputa je istekla u {exp}, pa klijent ponovno pita {ns}.',
-      capReferral: 'Korak {n}: {ns} vraća uputu: prvo {first} iz vlastite lokacije, zatim {second} (trošak veze između lokacija 100). Klijent je čuva {ttl} i za to vrijeme ne pita ponovno.',
+      capReferral: 'Korak {n}: {ns} vraća uputu: prvo {first} s vlastite lokacije, zatim {second} (trošak veze između lokacija 100). Klijent je čuva {ttl} i za to vrijeme ne pita ponovno.',
       capReferralDown: 'Na popisu je i {fs}, iako ne radi: u modelu poslužitelj imenskog prostora ne izostavlja odredište koje ne radi.',
       capConnect: 'Korak {n}: klijent se spaja izravno na prvo odredište, {fs} ({share}). Poslužitelj imenskog prostora više ne sudjeluje.',
       capConnectFail: 'Korak {n}: {fs} ne odgovara. Klijent ne traži novu uputu, nego uzima sljedeće odredište s popisa.',
