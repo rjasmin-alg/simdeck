@@ -28,7 +28,8 @@ the ids of the controls no model hands over.
 
 ## Rules (in order; as in `sim.js`)
 
-1. **Layers and controls.** Five layers, bottom up: building (`site`), hardware (`hw`), operating system (`os`),
+1. **Layers and controls.** Five layers, bottom up: building (`site`), hardware (`hw`; it includes virtualisation and
+   the provider's network, which have no control of their own; the explanation says so), operating system (`os`),
    application (`app`), data and access (`data`). Twelve controls in register order, top of the stack first (bit k of
    the mask is control k):
 

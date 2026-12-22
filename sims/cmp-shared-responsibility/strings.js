@@ -149,7 +149,8 @@
         '<p>Kad mala web trgovina seli <b>sustav narudžbi</b> iz vlastite poslužiteljske sobe, pružatelj preuzima ' +
         'kontrole <b>sloj po sloj</b>: kod iznajmljene infrastrukture (<i>IaaS</i>) zgradu i hardver, kod platforme ' +
         '(<i>PaaS</i>) i operacijski sustav, kod gotove aplikacije (<i>SaaS</i>) i samu aplikaciju. To je ' +
-        '<b>podijeljena odgovornost</b> (<i>shared responsibility</i>).</p>' +
+        '<b>podijeljena odgovornost</b> (<i>shared responsibility</i>). U sloju hardvera ovdje su i virtualizacija i ' +
+        'mreža pružatelja.</p>' +
         '<p>Gornji sloj nikad ne prelazi: <b>podaci</b> (što se unosi i s kim se dijeli), <b>računi</b> i ' +
         '<b>tko ima pristup</b>, te <b>sigurnosne kopije</b> vlastitih podataka, i u tuđoj aplikaciji. Pružatelj ' +
         'drži uslugu dostupnom; ako zaposlenik ili napadač s valjanim računom obriše ili šifrira podatke, aplikacija ' +
@@ -315,7 +316,8 @@
         '<p>When a small web shop moves its <b>order system</b> out of its own server room, the provider takes over ' +
         'controls <b>layer by layer</b>: with rented infrastructure (<i>IaaS</i>) the building and the hardware, ' +
         'with a platform (<i>PaaS</i>) the operating system too, with a finished application (<i>SaaS</i>) the ' +
-        'application itself. That is <b>shared responsibility</b>.</p>' +
+        'application itself. That is <b>shared responsibility</b>. The hardware layer here includes virtualisation ' +
+        'and the provider\'s network.</p>' +
         '<p>The top layer never moves: the <b>data</b> (what goes in and who it is shared with), the ' +
         '<b>accounts</b> and <b>who has access</b>, and the <b>backups</b> of the firm\'s own data, even inside ' +
         'someone else\'s application. The provider keeps the service running; when an employee or an attacker with ' +

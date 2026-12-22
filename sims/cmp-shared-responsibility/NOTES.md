@@ -58,12 +58,12 @@ Rules and expected numbers: `SPEC.md`.
 
 - GDPR, Regulation (EU) 2016/679, art. 24 (controller's responsibility), art. 28(1) (processors with sufficient
   guarantees), art. 28(3)(h) (information to demonstrate compliance; audits and inspections), art. 32 (security of
-  processing, controller and processor), EUR-Lex. *(check: the official Croatian wording of 28(1) and 28(3)(h); the
-  page paraphrases)*
-- NIS2, Directive (EU) 2022/2555, art. 21(2)(d) (supply chain security). *(check: the Croatian "sigurnost lanca
-  opskrbe" against the official text)*
-- ISO/IEC 27001:2022, Annex A 5.23 (information security for use of cloud services), by number only. *(check: number
-  from the edition's contents)*
+  processing, controller and processor), Croatian wording checked 2026-12-22,
+  http://publications.europa.eu/resource/celex/32016R0679; the page paraphrases.
+- NIS2, Directive (EU) 2022/2555, art. 21(2)(d) (supply chain security). Croatian wording („sigurnost lanca
+  opskrbe”) checked 2026-12-22, http://publications.europa.eu/resource/celex/32022L2555.
+- ISO/IEC 27001:2022, Annex A 5.23 (information security for use of cloud services), by number only. Checked
+  2026-12-22 against a secondary list, https://opensecurityarchitecture.org/frameworks/iso-27001-2022.
 - DORA, Regulation (EU) 2022/2554, art. 28–30 (ICT third-party risk, key contractual provisions). *(check: the
   range)*
 - NIST SP 800-145, The NIST Definition of Cloud Computing (the three service models), for the builder.
