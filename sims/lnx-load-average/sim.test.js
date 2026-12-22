@@ -266,6 +266,18 @@ test('captions: a visible queue is never read as "within capacity" (the average 
   assert.deepEqual(logic.captionKey(at({ cores: 2, cpuTasks: 8, runFor: 600, t: 600 })), { a: 'cOver', b: 'bQueue' });
 });
 
+test('captions: after an overloaded run has ended, "never exceeded" is not claimed', () => {
+  const p = { cores: 4, cpuTasks: 8, ioTasks: 0, runFor: 65, t: 120 };
+  assert.equal(at(p).printed[0], 2.11);
+  assert.deepEqual(logic.captionKey(at(p)), { a: 'cWasOver', b: 'bStopped' });
+  // as many tasks as cores: the queue really stayed within capacity
+  assert.equal(logic.captionKey(at({ ...p, cpuTasks: 4, runFor: 600, t: 610 })).a, 'cUnderOne');
+  for (let cores = 1; cores <= 8; cores++) for (let c = 0; c <= 8; c++) for (const io of [0, 4, 8]) for (const runFor of [5, 65, 600]) for (let t = 0; t <= 1800; t += 15) {
+    const s = at({ cores, cpuTasks: c, ioTasks: io, runFor, t });
+    if (s.peak > cores) assert.notEqual(logic.captionKey(s).a, 'cUnderOne', JSON.stringify({ cores, c, io, runFor, t }));
+  }
+});
+
 test('captions: D-only load is read as disk waits, not as a CPU queue', () => {
   assert.deepEqual(logic.captionKey(at({ cores: 1, cpuTasks: 0, ioTasks: 4, runFor: 600, t: 600 })), { a: 'cDisk', b: null });
   // D beside running CPU tasks: the ordinary reading plus bDisk

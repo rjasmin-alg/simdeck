@@ -13,8 +13,9 @@ own HTML and pixel-drawn SVG (text at 1:1, redrawn on resize, as `sims/amdahl/` 
 - **Samples at 5, 10, 15 … s, none at 0.** With that alignment the model gives the task's 1.32 · 0.39 · 0.14 at 65 s
   (13 samples); a sample at 0 would give 1.38 · 0.42 · 0.15. The book's 1.33 · 0.40 · 0.14 is within 0.01.
 - **Floating point, as the task says.** The kernel's `calc_load()` works in 11-bit fixed point and rounds up while
-  the load rises (`newload += FIXED_1 − 1` when active ≥ load); the model does not, so it can read 0.01 lower than a
-  real machine on a rising load. Stated in SPEC.md rule 3.
+  the load rises (`newload += FIXED_1 − 1` when active ≥ load); the model does not, so it reads a little lower than
+  a real machine on a rising load and a little higher on a falling one: at most 0.04 apart over 0–12 tasks and 30 min
+  (recomputed in integer arithmetic). Stated in SPEC.md rule 3 and in the explanation.
 - **Tie at t = runFor.** The task says "t < runFor means the workload is still running" and "samples at exactly runFor
   still count". The scene treats t = runFor as still running too (preset 1 expects %CPU 100 at t = runFor = 65).
 - **The chart's span** is 0–5 min while both `t` and `runFor` are ≤ 5 min, else 0–30 min. On a fixed 30-minute axis the
@@ -33,7 +34,8 @@ own HTML and pixel-drawn SVG (text at 1:1, redrawn on resize, as `sims/amdahl/` 
 - **Captions** have two parts: the reading of the 1-minute value against the cores (rule 2), then what is
   happening at the cursor (SPEC.md "Captions"). `cUnderOne` is the task's caption word for word, with the numbers
   filled in. It is used only where it holds: not at t < 5 s (`cFirst`: no sample yet), not while a queue is visible
-  and the average still lags (`cLag`), and not for a D-only load with idle cores (`cDisk`), where "on 1 core it would
+  and the average still lags (`cLag`), not after a
+  run with more tasks than cores has ended (`cWasOver`), and not for a D-only load with idle cores (`cDisk`), where "on 1 core it would
   be a queue longer than capacity" would teach the CPU-queue misconception the sim is about.
 - **"Changed"**: the printed load values that moved with the last param change, and cores whose busy/idle state
   flipped (a core added by the cores slider counts as flipped).
@@ -63,15 +65,14 @@ own HTML and pixel-drawn SVG (text at 1:1, redrawn on resize, as `sims/amdahl/` 
   (proc_loadavg(5)), ch8-loadavg-polja (fields 4 and 5), ch8-uptime (uptime(1)).
 - Linux `include/linux/sched/loadavg.h`, **checked** in `/usr/src/linux-headers-6.8.0-136/`: FSHIFT 11, FIXED_1,
   LOAD_FREQ (5·HZ + 1), EXP_1 1884, EXP_5 2014, EXP_15 2037, and `calc_load()`.
-- `kernel/sched/loadavg.c` *(check)*: not available offline (only headers are installed); its NO_HZ folding is out
-  of scope.
+- `kernel/sched/loadavg.c`, read in v6.8 (https://raw.githubusercontent.com/torvalds/linux/v6.8/kernel/sched/loadavg.c):
+  nr_running + nr_uninterruptible is what each sample counts; its NO_HZ folding is out of scope.
 - `/home/rjasmin/projects/napredna-linux-administracija/meta/toc.md`, T41 (USE method) and T42 (memory, I/O and
   scheduler); chapters not written yet.
 - Presets 3–5 are derived; all five numbers were checked with a script before coding and are in `sim.test.js`.
 
 ## Unchecked *(check)*
 
-- `kernel/sched/loadavg.c` (not opened).
 - Croatian terms written out below, until the glossary has them.
 
 ## Term pairs (missing from `kit/glossary.js`; written out in both tables until added)

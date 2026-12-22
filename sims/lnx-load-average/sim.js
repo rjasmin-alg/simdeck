@@ -154,6 +154,7 @@
         cLag       the workload at the cursor wants more than the cores (n > cores) while the printed l1 is still ≤ cores:
                    the 1-minute average lags behind a queue that is there
         cDisk      only D tasks at the cursor, every core idle: the number counts disk waits, not a CPU queue
+        cWasOver   the workload has stopped, 1 < l1 ≤ cores, but while it ran it was more than the cores (peak > cores)
         cUnderOne  1 < l1 ≤ cores (the task's caption)
         cUnder     l1 ≤ 1 and l1 ≤ cores
         cOver      l1 > cores
@@ -167,6 +168,7 @@
     if (allZero) return { a: s.peak > 0 && !s.on ? 'cFaded' : 'cZero', b: null };
     if (s.on && s.n > s.cores && l1 <= s.cores) a = 'cLag';
     else if (s.on && s.dstate.length && !s.running.length) return { a: 'cDisk', b: null };
+    else if (!s.on && s.peak > s.cores && l1 > 1 && l1 <= s.cores) a = 'cWasOver';
     else if (l1 <= s.cores) a = l1 > 1 ? 'cUnderOne' : 'cUnder';
     else a = 'cOver';
     if (!s.on) {

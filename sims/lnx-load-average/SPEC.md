@@ -26,7 +26,7 @@ Explorer: the state is a pure function of the params. The params define a worklo
    footnote ch8-loadavg (proc_loadavg(5): "the number of jobs in the run queue (state R) or waiting for disk I/O
    (state D) averaged over 1, 5, and 15 minutes"). A sample counts n = `cpuTasks` + `ioTasks` while the workload
    runs, 0 after.
-2. **Not normalised to the CPUs.** `cores` plays no part in the load numbers. Load 1 on one CPU = busy all the time;
+2. **Not normalised to the CPUs.** `cores` plays no part in the load numbers. If the tasks only compute, load 1 on one CPU = busy all the time;
    on four CPUs = idle 75 % of the time. UL ch08 "Nadzor opterećenja", footnote ch8-uptime (uptime(1)). The page
    prints `nproc` beside the numbers, the 1-minute value per core, and a capacity line at `cores` on the chart.
 3. **The sample.** Every 5 s the kernel takes n = nr_running + nr_uninterruptible and updates each average as
@@ -36,8 +36,8 @@ Explorer: the state is a pure function of the params. The params define a worklo
    `calc_load()`: `newload = load·exp + active·(FIXED_1 − exp)`, rounded up when active ≥ load). The model uses the
    constants as fractions in floating point (no integer rounding) and rounds to two decimals only for display, as
    `uptime` prints them. Samples are at 5, 10, 15 … s; there is none at 0, so at t = 0 all three are 0.00.
-   (LOAD_FREQ is 5 s + 1 tick; the model uses exactly 5 s. `kernel/sched/loadavg.c` (NO_HZ folding) is out of
-   scope; not opened.)
+   (LOAD_FREQ is 5 s + 1 tick; the model uses exactly 5 s. The NO_HZ folding in `kernel/sched/loadavg.c` is out of
+   scope.)
 4. **%CPU.** While the workload runs, %CPU = min(`cpuTasks`, `cores`) / `cores`. CPU tasks above `cores` wait in the
    run queue: no CPU, but they count in the load. D-state tasks add 0 %CPU; idle cores with a D task waiting show as
    iowait: wa = min(`ioTasks`, idle cores) / `cores` (a display simplification: which CPU the kernel charges iowait
@@ -91,6 +91,8 @@ Reading (rule 2), first that applies; l1 is the printed 1-minute value (threshol
   capacity").
 - `cDisk`: at the cursor only D tasks and every core idle: the number counts disk waits, not a queue for a core
   (no second part; the "on 1 core it would be a queue longer than capacity" reading does not apply).
+- `cWasOver`: the workload has stopped and 1 < l1 ≤ cores, but while it ran n was more than cores: the average is within
+  capacity now, the queue was not (so not "never exceeded").
 - `cUnderOne`: 1 < l1 ≤ cores: the task's caption ("Load 1.32 on 2 cores: the queue never exceeded what the machine
   runs in parallel. On 1 core the same number would mean a queue longer than capacity.").
 - `cUnder`: l1 ≤ 1 (and l1 ≤ cores): within capacity.

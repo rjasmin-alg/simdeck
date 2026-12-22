@@ -78,6 +78,7 @@
       cLag: 'Opterećenje {l1} na {cores}, a upravo sada {who} jezgru ili disk: minutni prosjek kasni za redom i još raste.',
       cDisk: 'Opterećenje {l1} na {cores}, a sve su jezgre slobodne (%CPU 0 %): brojka broji poslove koji čekaju disk (D), ne red za jezgrom.',
       cUnderOne: 'Opterećenje {l1} na {cores}: red nije premašio ono što stroj vodi usporedno. Na 1 jezgri ista bi brojka značila red dulji od kapaciteta.',
+      cWasOver: 'Opterećenje {l1} na {cores}: minutni prosjek sada je unutar onoga što stroj vodi usporedno, ali dok je posao trajao, jezgru ili disk tražilo je više poslova od toga.',
       cUnder: 'Opterećenje {l1} na {cores}: u prosjeku najviše jedan posao, unutar onoga što stroj vodi usporedno.',
       cOver: 'Opterećenje {l1} na {cores}: u prosjeku je više poslova tražilo jezgru ili disk nego što stroj vodi usporedno; red je dulji od kapaciteta.',
       bQueue: [
@@ -99,11 +100,11 @@
         'čeka jezgru u <i>run queue</i> (redu za izvođenje)) ili u stanju <code>D</code> (<i>uninterruptible sleep</i>, ' +
         'čekanje na ulaz/izlaz diska), kroz 1, 5 i 15 minuta. Broje se i poslovi koji ništa ne računaju: opterećenje mjeri ' +
         'duljinu reda, a ne zauzetost procesora.</p>' +
-        '<p>Brojke nisu podijeljene brojem jezgri. Opterećenje 1 na jednoj jezgri znači da je bila zauzeta cijelo vrijeme, ' +
+        '<p>Brojke nisu podijeljene brojem jezgri. Ako poslovi samo računaju, opterećenje 1 na jednoj jezgri znači da je bila zauzeta cijelo vrijeme, ' +
         'a na četiri jezgre da su bile slobodne 75 % vremena. Zato se čitaju uz <code>nproc</code>. Pomakni klizač jezgri: ' +
         'mijenjaju se %CPU i red, brojke ne.</p>' +
         '<p>Svakih 5 s sustav prebroji n = R + D i svaki prosjek pomakne prema tom broju: novi = stari · e + n · (1 − e), ' +
-        's e ≈ 0,920, 0,983 i 0,995. Minutni prosjek zato prvi raste i prvi pada, petnaestominutni zadnji. Niz koji pada ' +
+        's e ≈ 0,920, 0,983 i 0,995; jezgra sustava pritom zaokružuje u nepomičnom zarezu, pa stvarne brojke mogu biti koju stotinku veće dok opterećenje raste, a manje dok pada. Minutni prosjek zato prvi raste i prvi pada, petnaestominutni zadnji. Niz koji pada ' +
         'slijeva nadesno (1,33 → 0,40 → 0,14) opisuje opterećenje koje je tek nastalo; niz koji raste opisuje ono koje je ' +
         'bilo veće ranije i sada popušta.</p>' +
         '<p>Četvrto i peto polje datoteke <code>/proc/loadavg</code> (broj izvršivih i svih procesa i dretvi, zadnji PID) ovdje se ne ' +
@@ -173,6 +174,7 @@
       cLag: 'Load {l1} on {cores}, while {who} a core or the disk right now: the 1-minute average lags behind the queue and is still rising.',
       cDisk: 'Load {l1} on {cores}, with every core idle (%CPU 0 %): the number counts tasks waiting for disk (D), not a queue for a core.',
       cUnderOne: 'Load {l1} on {cores}: the queue never exceeded what the machine runs in parallel. On 1 core the same number would mean a queue longer than capacity.',
+      cWasOver: 'Load {l1} on {cores}: the 1-minute average is now within what the machine runs in parallel, but while the work ran, more tasks than that wanted a core or the disk.',
       cUnder: 'Load {l1} on {cores}: at most one task on average, within what the machine runs in parallel.',
       cOver: 'Load {l1} on {cores}: on average more tasks wanted a core or the disk than the machine runs in parallel; the queue is longer than capacity.',
       bQueue: [
@@ -192,11 +194,11 @@
         'or waiting for a core in the run queue) or in state <code>D</code> (uninterruptible sleep, waiting for disk I/O), ' +
         'over 1, 5 and 15 minutes. Tasks that compute nothing count too: the load measures the length of a queue, not how ' +
         'busy the CPU is.</p>' +
-        '<p>The numbers are not divided by the number of cores. Load 1 on one core means it was busy all the time; on four ' +
+        '<p>The numbers are not divided by the number of cores. If the tasks only compute, load 1 on one core means it was busy all the time; on four ' +
         'cores it means they were idle 75 % of the time. So read them next to <code>nproc</code>. Move the cores slider: ' +
         '%CPU and the queue change, the numbers do not.</p>' +
         '<p>Every 5 s the system counts n = R + D and moves each average towards it: new = old · e + n · (1 − e), with ' +
-        'e ≈ 0.920, 0.983 and 0.995. So the 1-minute average rises first and falls first, the 15-minute one last. A series ' +
+        'e ≈ 0.920, 0.983 and 0.995; the kernel rounds in fixed point, so real values can be a few hundredths higher while the load rises and lower while it falls. So the 1-minute average rises first and falls first, the 15-minute one last. A series ' +
         'falling left to right (1.33 → 0.40 → 0.14) is a load that just started; a rising one is a load that was higher ' +
         'earlier and is easing.</p>' +
         '<p>The fourth and fifth fields of <code>/proc/loadavg</code> (the number of runnable and of all processes and threads, the last PID) are not shown ' +
