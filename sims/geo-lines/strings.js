@@ -188,7 +188,7 @@
     en: {
       stage: 'Squared paper with points and lines',
 
-      audLabel: 'For whom',
+      audLabel: 'For',
       audGroup: 'View for',
       audTeacher: 'Teacher',
       audAdult: 'Adult',
