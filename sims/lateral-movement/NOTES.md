@@ -63,9 +63,12 @@ expected numbers: `SPEC.md`.
 
 See `SPEC.md` "Sources". Unchecked, marked *(check)* there:
 - the section numbers of Microsoft's *Mitigating Pass-the-Hash* v1/v2 (not re-read for this task);
-- the current title of the tier model: *Enterprise access model* under *Securing privileged access*, which replaced
-  the *Active Directory administrative tier model*; the page says "tiering" and "Tier 0/1/2" as the task does;
 - Croatian terms (below).
+
+Checked: the tier model is now the *Enterprise access model*, which "builds on the AD tier model"
+(https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model); the page says
+"tiering" and "Tier 0/1/2" as the task does. Credential Guard (https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/)
+is assumed off, and the simplifications say so.
 
 Instructor material (`dr-lecture-estate/instructor/`: CV-17, CV-19, CV-23, S3) informed only the estate's shape. No
 names, numbers or caveat texts from it are on the page or in a preset.

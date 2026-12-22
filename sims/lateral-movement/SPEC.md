@@ -19,7 +19,10 @@ Class: stepper. Model: `sim.js` (pure). Tests: `sim.test.js`. Words: `strings.js
 - **[EAM]** Microsoft Learn, *Securing privileged access* and the *Enterprise access model*, with the legacy
   *Active Directory administrative tier model* (Tier 0 identity, Tier 1 servers, Tier 2 workstations; an admin
   account logs on only to assets of its own tier). The current name of the model is the Enterprise access model;
-  the page says "tiering" and "Tier 0/1/2", as the task does *(check current title)*.
+  the page says "tiering" and "Tier 0/1/2", as the task does (https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model).
+- **[CG]** Microsoft Learn, *Credential Guard* (https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/):
+  isolates NTLM hashes and Kerberos tickets of domain accounts, on by default from Windows 11 22H2 and Windows Server
+  2025 on qualifying non-DC systems; it does not protect the SAM. The model assumes it is off, and the page says so.
 - **[LAPS]** Microsoft Learn, *Windows LAPS overview*: a unique, rotated password for the local administrator
   account of each managed machine, stored in the directory.
 - **[DR]** `dr-lecture-estate`, instructor caveats CV-17 (every interactive logon is a local admin, domain-wide),
