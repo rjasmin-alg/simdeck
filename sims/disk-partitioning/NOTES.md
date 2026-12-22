@@ -48,12 +48,13 @@ Rules and expected numbers: `SPEC.md`. The task names no kit view; the page draw
 - **No tool names on the page** (COMMON §1): the tables are "tablica msdos/gpt" in the listing's format, without
   naming the program; `parted`, `fdisk`, `gdisk`, `sfdisk`, `lsblk` appear only in SPEC.md and these notes. The label
   types `msdos`/`gpt` and `ee` are the subject.
-- **Unreachable caption:** the task's text word for word ("… bez ijedne poruke o grešci"), plus "GPT opisuje cijeli
-  disk." *(check)*: current fdisk warns when it creates a DOS label on a disk over 2 TiB ("DOS partition table format
+- **Unreachable caption:** the task's text, except its "… bez ijedne poruke o grešci", which became "a u samoj tablici
+  ništa to ne kaže", plus "GPT opisuje cijeli disk.": current fdisk warns when it creates a DOS label on a disk over 2 TiB ("DOS partition table format
   cannot be used on drives for volumes larger than 2199023255040 bytes") and then caps the last sector at 4294967295
   quietly; parted refuses a too-long msdos partition outright. The model behaves like the former (it caps "100%"
   silently) while printing the listing's format. The book's point (ch11) is that once written, nothing in the table
-  says the rest exists. Left as the task and the book have it.
+  says the rest exists, and that is what the caption now claims. Source of the warning: util-linux `libfdisk/src/dos.c`
+  (https://github.com/util-linux/util-linux/blob/master/libfdisk/src/dos.c).
 
 ## Deviations from the task
 

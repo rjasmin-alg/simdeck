@@ -131,7 +131,7 @@ The defaults are the book's disk (`book-vdb`).
 ## Captions
 
 One main sentence chosen in this order: damaged → old tool (short when the `ee` entry stops at 2 TiB) → unreachable
-(the task's caption, word for word, plus "GPT opisuje cijeli disk") → logical (≥ 5) → four (= 4) → ends (the backup at
+(the task's caption, with "nothing in the table itself says so" for its "without a single error message", plus "GPT opisuje cijeli disk") → logical (≥ 5) → four (= 4) → ends (the backup at
 the end; the default), or "same ends" when both tables' last partitions end on the same whole MiB. Notes after it: MBR
 unreachable (whenever another caption than the unreachable one leads, the old tool's too), the old tool still seeing
 only the intact protective MBR (damage and old tool together), how many requested partitions MBR cannot describe, and
