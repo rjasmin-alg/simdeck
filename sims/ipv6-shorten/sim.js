@@ -76,8 +76,8 @@
     return compress(s, longestRun(zeroRuns(s)));
   }
 
-  /** The address type by its prefix, as chapter 10 names them: 'unspecified' (::), 'loopback' (::1), 'global'
-      (2000::/3), 'linkLocal' (fe80::/10), 'uniqueLocal' (fc00::/7), 'multicast' (ff00::/8), or null for any other
+  /** The address type by its prefix, as chapter 10 names them: 'unspecified' (::), 'loopback' (::1),
+      'documentation' (2001:db8::/32, inside 2000::/3: the longer prefix wins, RFC 3849), 'global' (2000::/3), 'linkLocal' (fe80::/10), 'uniqueLocal' (fc00::/7), 'multicast' (ff00::/8), or null for any other
       prefix. Prefixes count bits, not digits: 2000::/3 is every first group 2000–3fff. */
   function classify(groups) {
     var v = groups.map(function (g) { return parseInt(g, 16); });
@@ -85,6 +85,7 @@
     if (headZero && v[7] === 0) return 'unspecified';
     if (headZero && v[7] === 1) return 'loopback';
     var g0 = v[0];
+    if (g0 === 0x2001 && v[1] === 0x0db8) return 'documentation';   // before 2000::/3, which contains it
     if ((g0 >>> 13) === 1) return 'global';          // 001x xxxx xxxx xxxx
     if ((g0 >>> 6) === 0x3fa) return 'linkLocal';    // 1111 1110 10xx xxxx
     if ((g0 >>> 9) === 0x7e) return 'uniqueLocal';   // 1111 110x xxxx xxxx
@@ -92,7 +93,7 @@
     return null;
   }
 
-  var PREFIX = { unspecified: '::', loopback: '::1', global: '2000::/3', linkLocal: 'fe80::/10',
+  var PREFIX = { unspecified: '::', loopback: '::1', documentation: '2001:db8::/32', global: '2000::/3', linkLocal: 'fe80::/10',
     uniqueLocal: 'fc00::/7', multicast: 'ff00::/8' };
 
   /** Everything the page shows, worked out for one address. Every value is computed here, not on the page. */

@@ -27,7 +27,7 @@ simdeck copy is canonical from here on.
   is the preset's hint, the answer is what the steps show (the fragment's revealed answers are not on the page):
   - exercise 1 → `book` (above);
   - exercise 2 → `longest`: `2001:0db8:0000:0000:0000:ff00:0042:8329` → `2001:db8::ff00:42:8329`, the chapter's
-    worked example ("Šire o temi"), global unicast;
+    worked example ("Šire o temi"); its type is shown as documentation (below);
   - exercise 3 (two addresses) → `unspecified` (all zeros → `::`) and `loopback` (`::1`).
   - from the chapter's text: `single`, `2001:db8:0:1:1:1:1:1`, the book's example of the one-group rule, in full form.
   - from RFC 5952 §4.2.3: `tie`.
@@ -43,6 +43,9 @@ simdeck copy is canonical from here on.
 - **Address type** (the original's last sentence) is kept as one box and one caption sentence in the last step, with
   the original's prefixes and its order (`::` and `::1` before the ranges). The type is not a second concept here:
   no step is about it. The original's sentence "Ovaj prefiks nije nijedan od četiri raspona koje ovo poglavlje imenuje" is kept, without "ovo".
+- **`2001:db8::/32` is named as documentation**, not as global unicast: it lies inside `2000::/3` (the chapter's label), but
+  the longer prefix is reserved for examples (RFC 3849, https://www.rfc-editor.org/rfc/rfc3849.txt), as
+  `ipv6-address-types` shows for the same address. None of the eleven addresses is now a plain global unicast one.
 - **Colour is not the only carrier:** the run that becomes `::` is filled (`--c1`) and has a thick solid bracket
   with its words ("najdulji: postaje ::"); zero groups that stay are dashed and empty with a dashed bracket and
   their reason; changed groups get the highlighter plus the kit's outline; `::` in the short form is highlighted and
@@ -71,6 +74,7 @@ simdeck copy is canonical from here on.
 | zero group | nula-skupina |
 | leading zeros | vodeće nule |
 | global unicast address | globalna unicast adresa |
+| documentation address | dokumentacijska adresa (as in `ipv6-address-types`) *(check)* |
 | link-local address | link-local adresa (the book keeps *link-local* in English) |
 | unique local address | jedinstvena lokalna adresa |
 | multicast address | multicast adresa |

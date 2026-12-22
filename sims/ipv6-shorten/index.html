@@ -193,7 +193,7 @@
   }
 
   var RUN_KEY = { chosen: 'runChosen', single: 'runSingle', later: 'runLater', shorter: 'runShorter' };
-  var TYPE_KEY = { global: 'typeGlobal', linkLocal: 'typeLinkLocal', uniqueLocal: 'typeUniqueLocal', multicast: 'typeMulticast',
+  var TYPE_KEY = { documentation: 'typeDocumentation', global: 'typeGlobal', linkLocal: 'typeLinkLocal', uniqueLocal: 'typeUniqueLocal', multicast: 'typeMulticast',
     loopback: 'typeLoopback', unspecified: 'typeUnspecified' };
 
   var presets = [
@@ -295,7 +295,8 @@
             ? t.parts('captionCheck', { kept: t.n('kept', s.kept), replaced: t.n('replaced', s.chosen.len) })
             : t.parts('captionCheckNone', v);
           var p = { prefix: bold(s.prefix || ''), type: h('b', null, t(s.type ? TYPE_KEY[s.type] : 'typeNone')) };
-          var typeKey = !s.type ? 'captionTypeNone' : (s.type === 'loopback' || s.type === 'unspecified') ? 'captionTypeSpecial' : 'captionType';
+          var typeKey = !s.type ? 'captionTypeNone' : (s.type === 'loopback' || s.type === 'unspecified') ? 'captionTypeSpecial' :
+            s.type === 'documentation' ? 'captionTypeDoc' : 'captionType';
           return out.concat([' '], t.parts(typeKey, p));
       }
     }

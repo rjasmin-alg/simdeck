@@ -125,6 +125,15 @@ test('classify by prefix bits, not digits: 2000::/3 is 2000–3fff, fe80::/10 is
   assert.equal(c('abcd'), null);
 });
 
+test('2001:db8::/32 (documentation, RFC 3849) beats the shorter 2000::/3 that contains it', () => {
+  const c = (g0, g1) => logic.classify([g0, g1, '0', '0', '0', '0', '0', '1']);
+  assert.equal(c('2001', '0db8'), 'documentation');
+  assert.equal(c('2001', 'DB8'), 'documentation');
+  assert.equal(c('2001', '0db7'), 'global');
+  assert.equal(c('2001', '0db9'), 'global');
+  assert.equal(c('2a01', '0db8'), 'global');
+});
+
 test('the special values come before the prefix ranges: :: and ::1, but not 0:…:2', () => {
   assert.equal(A('0000:0000:0000:0000:0000:0000:0000:0000').type, 'unspecified');
   assert.equal(A('0000:0000:0000:0000:0000:0000:0000:0001').type, 'loopback');
@@ -144,18 +153,19 @@ test('Primjer 1: fe80:0000:0000:0000:0204:61ff:fe9d:f156 → fe80::204:61ff:fe9d
   assert.equal(a.prefix, 'fe80::/10');
 });
 
-test('ch. 10 worked example: 2001:0db8:0000:0000:0000:ff00:0042:8329 → 2001:db8::ff00:42:8329, global unicast', () => {
+test('ch. 10 worked example: 2001:0db8:0000:0000:0000:ff00:0042:8329 → 2001:db8::ff00:42:8329, documentation', () => {
   const a = A('2001:0db8:0000:0000:0000:ff00:0042:8329');
   assert.equal(a.stripped.join(':'), '2001:db8:0:0:0:ff00:42:8329');
   assert.deepEqual(a.chosen, { start: 2, len: 3 });   // the third, fourth and fifth group
   assert.equal(a.short, '2001:db8::ff00:42:8329');
   assert.equal(a.kept, 5);
-  assert.equal(a.type, 'global');
+  assert.equal(a.type, 'documentation');
+  assert.equal(a.prefix, '2001:db8::/32');
 });
 
 test('Primjer 2: the four addresses by prefix (in full form)', () => {
   assert.equal(sh('2001:0db8:85a3:0000:0000:8a2e:0370:7334'), '2001:db8:85a3::8a2e:370:7334');
-  assert.equal(A('2001:0db8:85a3:0000:0000:8a2e:0370:7334').type, 'global');
+  assert.equal(A('2001:0db8:85a3:0000:0000:8a2e:0370:7334').type, 'documentation');
   assert.equal(sh('fe80:0000:0000:0000:0000:0000:0000:0001'), 'fe80::1');
   assert.equal(A('fe80:0000:0000:0000:0000:0000:0000:0001').type, 'linkLocal');
   assert.equal(sh('fc00:0000:0000:0000:0000:0000:0000:0001'), 'fc00::1');
