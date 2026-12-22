@@ -42,11 +42,13 @@ test('PAT: the same connection again reuses its row and adds none (the duplicate
   assert.equal(show(again.out.src), '203.0.113.5:61000');
 });
 
-test('PAT: the same inside socket to another destination is a new connection and gets its own port', () => {
+test('PAT: the same inside socket to another destination gets a new row with the same outside port', () => {
   const t1 = out([], PAT, '192.168.1.10:51000').table;
   const r = out(t1, PAT, '192.168.1.10:51000', '198.51.100.20:443');
   assert.equal(r.outcome, 'new');
-  assert.equal(show(r.out.src), '203.0.113.5:61001');
+  assert.equal(r.table.length, 2);
+  assert.equal(show(r.out.src), '203.0.113.5:61000');
+  assert.equal(show(out(r.table, PAT, '192.168.1.11:51000').out.src), '203.0.113.5:61001', 'another inside socket gets its own port');
 });
 
 test('Basic NAT: the only outside address bound to A leaves none for B, whose packet is dropped', () => {

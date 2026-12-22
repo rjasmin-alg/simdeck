@@ -38,14 +38,17 @@ canonical from here on.
 - **Probe source** is "some outside address" (the fragment and the book give none). PAT looks up the outside address
   and port only, as the fragment does. The book's Primjer 4 says a reply is matched by "the pair (port, outside
   destination)"; a NAT that also filters by the outside endpoint would drop the exercise-3 probe from a stranger. The
-  page follows the fragment *(check: whether the owner wants endpoint filtering mentioned)*.
+  page follows the fragment, and the caption says that some NATs also check the sender (RFC 4787 REQ-8, RFC 5382 REQ-3:
+  endpoint-independent or address-dependent filtering, https://www.rfc-editor.org/rfc/rfc4787.txt), as `port-forwarding`
+  does.
 - **Basic NAT binds addresses** (RFC 3022 §2.1, §4.1): its rows show addresses only; an inbound packet to a bound
   address goes to that host whatever the port (preset `basic-one`, step 5: 203.0.113.5:61050 → 192.168.1.10:61050).
   With all outside addresses bound, a new inside host's packet is dropped. *(check)*: the chapter says only that the
   two connections "would look identical"; refusing the binding is the RFC's behaviour, and the caption says both.
 - **Tie-breaks:** PAT gives the lowest free port from 61000 on that outside address (a freed hole is filled first; a
   port in use is never handed out twice, which answers end-of-chapter question 12 without showing it); the same inside
-  socket to the same destination reuses its row; to another destination it is a new connection with its own port.
+  socket to the same destination reuses its row; to another destination it gets a new row with the same outside
+  port (RFC 4787 REQ-1, RFC 5382 REQ-1: endpoint-independent mapping).
   Basic NAT: a bound host reuses its address from any port; the free outside addresses are taken in pool order.
 - **Dropped packets** show only "✗ R ga odbacuje" (hatched, dashed card) on the side they never reach, not a packet.
 - **Colour is not the only carrier:** the rewritten field has the highlighter plus the kit's outline; the new row is

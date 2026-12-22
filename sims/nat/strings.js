@@ -77,15 +77,15 @@
       captionProbeDrop: 'Paket izvana stiže na {dst}, a nijedno unutarnje računalo nije poslalo odlazni paket koji bi ' +
         'taj zapis stvorio. R ne zna kome paket pripada, pa ga odbacuje.',
       captionProbePat: 'Paket izvana stiže na {dst}. Taj zapis postoji jer ga je R upisao kad je {who} poslao odlazni ' +
-        'paket, pa paket prepisuje i šalje na {to}.',
+        'paket, pa paket prepisuje i šalje na {to}. Neki NAT-ovi provjeravaju i pošiljatelja pa bi ovaj paket odbacili.',
       captionProbeBasic: 'Paket izvana stiže na {dst}. Basic NAT gleda samo adresu: {addr} je vezana uz {who}, pa paket ' +
         'ide na {to}, kojem god portu bio namijenjen.',
       explain: '<p><em lang="en">NAT</em> (prevođenje mrežnih adresa) mijenja adresu u zaglavlju paketa dok paket ' +
         'prolazi kroz usmjernik na granici mreže, pa mnogo računala s privatnim adresama izlazi na internet pod malo ' +
         'javnih, često samo jednom. <em lang="en">Basic NAT</em> prevodi samo adresu, pa mu treba po jedna vanjska ' +
         'adresa za svako računalo koje istovremeno izlazi. <em lang="en">PAT</em> (<em lang="en">Port Address ' +
-        'Translation</em>, formalno NAPT) prevodi i broj <em lang="en">porta</em>: svakom odlaznom spoju daje ' +
-        'vlastiti, slobodan <em lang="en">port</em> na jednoj vanjskoj adresi.</p>' +
+        'Translation</em>, formalno NAPT) prevodi i broj <em lang="en">porta</em>: svakoj unutarnjoj ' +
+        'adresi i <em lang="en">portu</em> daje vlastiti, slobodan <em lang="en">port</em> na jednoj vanjskoj adresi.</p>' +
         '<p><strong>Zašto odlazno radi samo, a dolazno ne.</strong> R zapis u tablicu prijevoda dodaje isključivo u ' +
         'trenutku kad odlazni paket krene; dolazni paket sam po sebi ne stvara zapis. Sesije su jednosmjerne i uvijek ' +
         'kreću iz privatne mreže prema van. Paket koji stigne izvana na <em lang="en">port</em> za koji nijedno ' +
@@ -168,15 +168,16 @@
       captionProbeDrop: 'A packet from outside arrives at {dst}, and no inside host has sent an outbound packet that ' +
         'would have created that entry. R does not know whom it belongs to, so it drops it.',
       captionProbePat: 'A packet from outside arrives at {dst}. That entry exists because R wrote it when {who} sent ' +
-        'an outbound packet, so R rewrites the packet and sends it to {to}.',
+        'an outbound packet, so R rewrites the packet and sends it to {to}. Some NATs also check the sender and would drop ' +
+        'this packet.',
       captionProbeBasic: 'A packet from outside arrives at {dst}. Basic NAT looks at the address only: {addr} is bound ' +
         'to {who}, so the packet goes to {to}, whatever port it was meant for.',
       explain: '<p><em>NAT</em> (network address translation) changes the address in a packet\'s header while the ' +
         'packet passes through the router at the edge of a network, so many hosts with private addresses go out to ' +
         'the internet under few public ones, often just one. <em>Basic NAT</em> translates only the address, so it ' +
         'needs one outside address for every host that is out at the same time. <em>PAT</em> (port address ' +
-        'translation, formally NAPT) translates the <em>port</em> number too: it gives every outbound connection ' +
-        'its own free port on a single outside address.</p>' +
+        'translation, formally NAPT) translates the <em>port</em> number too: it gives every inside address ' +
+        'and port its own free port on a single outside address.</p>' +
         '<p><strong>Why outbound works by itself and inbound does not.</strong> R adds an entry to the translation ' +
         'table only at the moment an outbound packet leaves; an inbound packet creates no entry by itself. Sessions ' +
         'are one-way and always start from the private network outwards. A packet that arrives from outside at a ' +

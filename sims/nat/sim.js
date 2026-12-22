@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Model for nat: router R translates addresses at the edge of a private network and builds its translation table
    as outbound packets leave (URM book, ch. 11, Primjer 4; RFC 3022). Two modes, as the chapter and catalogue §5.12
-   ask: PAT (NAPT), which gives every outbound connection its own free port on the one outside address, and Basic
+   ask: PAT (NAPT), which gives every inside address and port its own free port on the one outside address, and Basic
    NAT, which translates the address alone and so needs one outside address per inside host.
    The steps: A sends, then a second host (or A again), the server's two replies come back through the table, and
    a packet from outside that nobody asked for arrives last.
@@ -34,7 +34,8 @@
   /** An outbound packet { src, dst } reaches R. nat = { mode: 'pat' | 'basic', pool: [outside addresses] }.
       Returns { table, row, outcome, out }: outcome 'new' (a row is added), 'reuse' (a row for this connection, or
       under Basic NAT for this inside address, already exists) or 'nofree' (Basic NAT: every outside address is bound
-      to another host, so the packet is dropped and out is null). The input table is not changed. */
+      to another host, so the packet is dropped and out is null). Under PAT an inside address and port keep their outside
+      port for every destination (RFC 4787 REQ-1, RFC 5382 REQ-1). The input table is not changed. */
   function translateOut(table, nat, pkt) {
     var i, r;
     for (i = 0; i < table.length; i++) {
@@ -44,7 +45,8 @@
     }
     var outside;
     if (nat.mode === 'pat') {
-      outside = ep(nat.pool[0], freePort(table, nat.pool[0], FIRST_PORT));
+      var mapped = table.filter(function (x) { return same(x.inside, pkt.src); })[0];
+      outside = mapped ? ep(mapped.outside.ip, mapped.outside.port) : ep(nat.pool[0], freePort(table, nat.pool[0], FIRST_PORT));
     } else {
       var free = nat.pool.filter(function (a) { return !table.some(function (x) { return x.outside.ip === a; }); });
       if (!free.length) return { table: table, row: -1, outcome: 'nofree', out: null };
