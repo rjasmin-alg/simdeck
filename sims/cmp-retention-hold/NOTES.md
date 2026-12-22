@@ -51,15 +51,17 @@ numbers: `SPEC.md`.
 - GDPR, Regulation (EU) 2016/679 (EUR-Lex): art. 5(1)(e) storage limitation (kept no longer than necessary);
   art. 17 right to erasure, 17(3)(e) the exception for the establishment, exercise or defence of legal claims (the
   basis for keeping what a dispute needs); art. 30(1)(f) the envisaged time limits for erasure in the record of
-  processing activities; art. 13(2)(a) the storage period told to the data subject (not on the page). *(check: the
-  official Croatian wording used on the page, "ograničenje pohrane", "pravo na brisanje", "pravni zahtjevi",
-  "evidencija aktivnosti obrade")*
+  processing activities; art. 13(2)(a) the storage period told to the data subject (not on the page). The
+  Croatian wording used on the page ("ograničenje pohrane", "pravo na brisanje", "pravni zahtjevi", "evidencija
+  aktivnosti obrade") read 2026-12-22 at http://publications.europa.eu/resource/celex/32016R0679. Art. 5(1)(e) limits keeping
+  data "in a form which permits identification", so the explanation says deleted or anonymised.
 - ISO/IEC 27001:2022 Annex A, by number only: 5.33 protection of records, 8.10 information deletion, 8.13 information
   backup. *(check: numbers and titles against the 2022 edition)*
 - That erased data may remain in backups until they are overwritten, provided it is not restored into use, is the
   common supervisory reading (several authorities' guidance on erasure and backups); no EU text states it directly.
-  The page says only "a restore must not bring erased data back into use". *(check: whether the EDPB or AZOP has a
-  statement to cite)*
+  The page says only "a restore must not bring erased data back into use". The
+  EDPB touches it in Guidelines 01/2022, para 110 (access requests): erased data may be overwritten in the backup only at
+  a later backup, and a log of deletions is mentioned; it is not a general permission (https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202201_data_subject_rights_access_v2_en.pdf).
 - Legal hold as a practice (suspending deletion for a dispute or investigation) comes from litigation practice, not
   from an EU text; the page ties it to art. 17(3)(e).
 - Every period on the page (applications 1 year, contracts 5, personnel files 6, backups 1 year by default) is

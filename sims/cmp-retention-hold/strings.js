@@ -124,7 +124,7 @@
       explain:
         '<p>Svaka vrsta zapisa čuva se <b>rok čuvanja</b> (<i>retention period</i>) koji se računa od događaja: ' +
         'kraja ugovora, kraja radnog odnosa, odluke o odabiru. Kad rok istekne, zapis s osobnim podacima treba ' +
-        'obrisati: <b>ograničenje pohrane</b> (<i>storage limitation</i>) je obveza jednako kao čuvanje.</p>' +
+        'obrisati ili anonimizirati: <b>ograničenje pohrane</b> (<i>storage limitation</i>) je obveza jednako kao čuvanje.</p>' +
         '<ul>' +
         '<li>Rok zapisan u politici ne briše ništa: briše <b>rutina brisanja</b>. Bez nje zapisi ostaju godinama, ' +
         'a jednom godišnje znači do godinu dana viška.</li>' +
@@ -255,7 +255,7 @@
       explain:
         '<p>Each class of records is kept for a <b>retention period</b> counted from an event: the end of a ' +
         'contract, the end of employment, the hiring decision. When it runs out, a record with personal data ' +
-        'must be deleted: <b>storage limitation</b> is as much an obligation as keeping.</p>' +
+        'must be deleted or anonymised: <b>storage limitation</b> is as much an obligation as keeping.</p>' +
         '<ul>' +
         '<li>A period written in the policy deletes nothing; a <b>deletion routine</b> does. Without one, records ' +
         'stay for years; once a year means up to a year too long.</li>' +
