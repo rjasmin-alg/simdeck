@@ -110,7 +110,7 @@ Computed by the model from the same numbers, shown column by column in step with
 |---|---|---|---|---|
 | `smaller` | in each column the smaller digit is taken from the larger | **475** | 624 − 358 → 334; 1000 − 1 → 1001; 10010₂ − 111₂ → 10101₂; 5A0₁₆ − 1F9₁₆ → 459₁₆ | the number below is always taken from the one above; 8 − 3 is not 13 − 8 |
 | `forget` | the base is added to the top digit, but nothing is taken from the left (borrowing: the lender not lowered; equal additions: no +1 below) | **435** (too big by 110) | 624 − 358 → 376; 742 − 347 → 405; 1000 − 1 → 1009; 5A0₁₆ − 1F9₁₆ → 4B7₁₆ | the base came from nowhere: the result is too big by exactly what was added, ∑ baseᵏ⁺¹ over the columns whose top digit is smaller than the digit below it (503 − 178: 10 + 100; 1000 − 1: 10) |
-| `zero` | borrowing across a 0: the zeros become 9, but the first non-zero digit is not lowered | **425** (too big by 100) | 1000 − 1 → 1999; 500 − 1 → 599; 10010₂ − 111₂ → 11011₂ | the borrow must reach the first digit that is not 0; equal additions never borrows, so it has no such step |
+| `zero` | borrowing across a 0: the zeros become 9, but the first non-zero digit is not lowered | **425** (too big by 100) | 1000 − 1 → 1999; 500 − 1 → 599; 10010₂ − 111₂ → 11011₂ | the borrow must reach the first digit that is not 0 (every digit that was not lowered is named: 2279 − 1713 in base 3 has two, too big by 2268); equal additions never borrows, so it has no such step |
 
 **Tie-break:** a mistake that gives the right result here (no column needs the base for `smaller` and `forget`; no
 zero crossed for `zero`: 742 − 347, 624 − 358) marks no digit wrong, and the card says why it does not show. Leading

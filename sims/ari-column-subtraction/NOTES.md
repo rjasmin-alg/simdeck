@@ -9,8 +9,10 @@ numbers: `SPEC.md`.
 
 - **Both methods on the page, neither called "the Croatian school method".** The task asks for both side by side;
   the catalogue (§4.16) and the coordinator's reply to s-002 keep the claim that Croatian schools teach equal additions
-  off the pages until the owner confirms it. So the page shows equal additions as a method with a neutral name
-  (*jednaki dodaci*), and nothing on it says which method schools use. The child's spoken step for equal additions is
+  off the pages until the owner confirms it. Since the audit of 2026-12-22 the explanation has one sentence, that at
+  least one Croatian grade 3 textbook teaches this method (Sources); which method comes first is still the owner's
+  decision. So the page shows equal additions as a method with a neutral name
+  (*jednaki dodaci*), and nothing on it says that schools in general use one of them. The child's spoken step for equal additions is
   the counting-up phrasing the coordinator quoted ("8 i koliko je 13? 5. Pišem 5, pamtim 1.") *(check)*. If the owner
   confirms, only strings change (e.g. a line in the explanation, or swapping the papers so the school method is on
   the left).
@@ -68,8 +70,10 @@ numbers: `SPEC.md`.
 - Phrasing: the owner (s-002, "pišem 7, pamtim 1") and the coordinator's reply to s-002, which quotes the
   equal-additions step "8 i koliko je 15? 7, pišem 7, pamtim 1" as believed school practice *(check)*. The Croatian
   terms *umanjenik, umanjitelj, razlika* are the task file's (and standard); *posuđivanje* and *jednaki dodaci* as
-  method names are mine *(check)*. Textbooks and the curriculum (NN 7/2019) were not read: everything about the
-  school layout is unchecked.
+  method names are mine *(check)*. A grade 3 teacher's manual teaches equal additions: "umanjenik i umanjitelj
+  uvećamo za isti broj kako bi razlika ostala ista – umanjeniku dodamo 10 J, a umanjitelju 1 D", and says the step as
+  "15 J manje 6 J je 9 J" (https://www.profil-klett.hr/sites/default/files/metodicki-kutak/supermatematika_3_matematika_prir_web.pdf).
+  One publisher; no Croatian source for borrowing was found, which does not show that none exists.
 - The typical mistakes are the classic subtraction bugs of the school-arithmetic literature (smaller from larger;
   borrowing without paying back; a borrow across a zero that stops at the zero), described from general knowledge,
   not from a source read for this task *(check)*.
@@ -99,8 +103,7 @@ stoticu", new `one1…8`, `oneGen` strings); base-10 columns 5 to 9 named in cap
 stotice milijuna, `u4…8`, `col4…8`, `head4…8`); the mistake card's "try 503 − 178" now points to example 1 in base 10
 (it could not be typed in bases 2–8); `whyZero` counts the zeros (plural forms) and names the lender with its column;
 `whySmaller` gives decimal values in other bases; SPEC.md's why-box sample matched to the page.
-Left as is: a borrow that crosses zeros more than once (100100 − 1001) names only the first lender in `whyZero`,
-while "too big by" is the total (true, but the card explains one); a URL with a top number that does not fit in 9
+Left as is: a URL with a top number that does not fit in 9
 digits of its base opens in the smallest base that fits, silently (the kit's clamp to the base slider's minimum, as
 in addition); in base 2 with nine digits the mistake card's squares are small (about 24 px, digits 16 px).
 

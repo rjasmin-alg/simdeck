@@ -12,8 +12,8 @@
       stage: 'Pisano oduzimanje',
 
       // audience switch (header)
-      audLabel: 'Prikaz',
-      audGroup: 'Za koga je prikaz',
+      audLabel: 'Za koga',
+      audGroup: 'Prikaz za',
       audTeacher: 'Učitelj',
       audAdult: 'Odrasli',
       audChild: 'Dijete',
@@ -24,9 +24,9 @@
       // numbers field (panel)
       numsTitle: 'Brojevi',
       numsLabel: 'Umanjenik − umanjitelj u bazi {b}',
-      numsHint: 'Dva broja do 9 znamenki; umanjitelj nije veći.',
+      numsHint: 'Dva broja do 9 znamenaka; umanjitelj nije veći.',
       errDigit: '„{at}” nije znamenka baze {b}.',
-      errLong: 'Najviše 9 znamenki: {at}.',
+      errLong: 'Najviše 9 znamenaka: {at}.',
       errCount: 'Upiši dva broja: umanjenik − umanjitelj.',
       errEmpty: 'Uz znak − nedostaje broj.',
       errOrder: 'Umanjitelj {at} veći je od umanjenika; negativni brojevi nisu tema ove stranice.',
@@ -39,7 +39,7 @@
       baseName8: 'oktalno',
       baseName10: 'dekadski',
       baseName16: 'heksadekadski',
-      baseTooLong: 'U bazi {b} umanjenik {num} imao bi više od 9 znamenki.',
+      baseTooLong: 'U bazi {b} umanjenik {num} imao bi više od 9 znamenaka.',
       mistake: 'Tipična pogreška',
       mNone: 'nema',
       mSmaller: 'manja od veće',
@@ -86,6 +86,8 @@
       placeName1: 'desetice',
       placeName2: 'stotice',
       placeName3: 'tisućice',
+      placeName4: 'desettisućice',
+      placeName5: 'stotisućice',
       placeName: 'mjesto vrijednosti {v}',
       cellNew: 'prepisano: {v}',
       cellTop: '{v}, gore dodana baza',
@@ -96,42 +98,42 @@
       u1: ['{n} desetica', '{n} desetice', '{n} desetica'],
       u2: ['{n} stotica', '{n} stotice', '{n} stotica'],
       u3: ['{n} tisućica', '{n} tisućice', '{n} tisućica'],
-      u4: ['{n} desetica tisuća', '{n} desetice tisuća', '{n} desetica tisuća'],
-      u5: ['{n} stotica tisuća', '{n} stotice tisuća', '{n} stotica tisuća'],
+      u4: ['{n} desettisućica', '{n} desettisućice', '{n} desettisućica'],
+      u5: ['{n} stotisućica', '{n} stotisućice', '{n} stotisućica'],
       u6: ['{n} milijun', '{n} milijuna', '{n} milijuna'],
       u7: ['{n} desetica milijuna', '{n} desetice milijuna', '{n} desetica milijuna'],
       u8: ['{n} stotica milijuna', '{n} stotice milijuna', '{n} stotica milijuna'],
-      uGen: ['{n} jedinica mjesta ×{v}', '{n} jedinice mjesta ×{v}', '{n} jedinica mjesta ×{v}'],
+      uGen: ['{n} jedinica mjesta {v}', '{n} jedinice mjesta {v}', '{n} jedinica mjesta {v}'],
       // one unit after "uzimam", "dodajem" (accusative)
       one1: 'jednu deseticu',
       one2: 'jednu stoticu',
       one3: 'jednu tisućicu',
-      one4: 'jednu deseticu tisuća',
-      one5: 'jednu stoticu tisuća',
+      one4: 'jednu desettisućicu',
+      one5: 'jednu stotisućicu',
       one6: 'jedan milijun',
       one7: 'jednu deseticu milijuna',
       one8: 'jednu stoticu milijuna',
-      oneGen: 'jednu jedinicu mjesta ×{v}',
+      oneGen: 'jednu jedinicu mjesta {v}',
       col0: 'jedinica',
       col1: 'desetica',
       col2: 'stotica',
       col3: 'tisućica',
-      col4: 'desetica tisuća',
-      col5: 'stotica tisuća',
+      col4: 'desettisućica',
+      col5: 'stotisućica',
       col6: 'milijuna',
       col7: 'desetica milijuna',
       col8: 'stotica milijuna',
-      colGen: '×{v}',
+      colGen: '{v}',
       head0: 'Jedinice',
       head1: 'Desetice',
       head2: 'Stotice',
       head3: 'Tisućice',
-      head4: 'Desetice tisuća',
-      head5: 'Stotice tisuća',
+      head4: 'Desettisućice',
+      head5: 'Stotisućice',
       head6: 'Milijuni',
       head7: 'Desetice milijuna',
       head8: 'Stotice milijuna',
-      headGen: 'Stupac ×{v}',
+      headGen: 'Stupac {v}',
 
       // why box
       whyTitle: 'Zašto obje daju isto',
@@ -152,6 +154,9 @@
       whyZero: ['Posudba mora stići do prve znamenke koja nije 0 i nju smanjiti za 1. Ovdje je nula postala {top}, a {lender} u stupcu {col} nije smanjena: rezultat je prevelik za {over}. Jednaki dodaci ne posuđuju, pa ovaj korak nemaju.',
         'Posudba mora stići do prve znamenke koja nije 0 i nju smanjiti za 1. Ovdje su {n} nule postale {top}, a {lender} u stupcu {col} nije smanjena: rezultat je prevelik za {over}. Jednaki dodaci ne posuđuju, pa ovaj korak nemaju.',
         'Posudba mora stići do prve znamenke koja nije 0 i nju smanjiti za 1. Ovdje je {n} nula postalo {top}, a {lender} u stupcu {col} nije smanjena: rezultat je prevelik za {over}. Jednaki dodaci ne posuđuju, pa ovaj korak nemaju.'],
+      // several borrows crossed zeros: every digit that should have been lowered (the total is over all of them)
+      whyZeroMany: 'Nule su postale {top}, ali posudba nije smanjila prvu znamenku koja nije 0: {list}. Rezultat je prevelik ukupno za {over}.',
+      lenderIn: '{lender} u stupcu {col}',
       sameSmaller: 'Ovdje nijedna gornja znamenka nije manja, pa se ova pogreška ne vidi. Probaj primjer 1 (503 − 178 u bazi 10).',
       sameForget: 'Ovdje nijedna gornja znamenka nije manja, pa se ova pogreška ne vidi. Probaj primjer 1 (503 − 178 u bazi 10).',
       sameZero: 'Ovdje se ne posuđuje preko nule, pa se ova pogreška ne vidi. Probaj primjer 1 (503 − 178 u bazi 10).',
@@ -206,7 +211,7 @@
         '0, posudba ide dalje do prve znamenke koja nije 0, a svaka nula usput postaje 9.</p>' +
         '<p><b>Jednaki dodaci:</b> gornjoj znamenki dodamo deset (3 postaje 13), a sljedećoj donjoj znamenki 1 ' +
         '(„pamtim 1”). Deset jedinica gore i jedna desetica dolje jednako vrijede, pa su oba broja veća za isto, a ' +
-        'razlika ista: 503 − 178 = 613 − 288. Nula u umanjeniku tu nije posebna.</p>' +
+        'razlika ista: 503 − 178 = 613 − 288. Nula u umanjeniku tu nije posebna. Ovaj način uči barem jedan hrvatski udžbenik za 3. razred.</p>' +
         '<p>Obje metode u svakom stupcu pišu istu znamenku; razlikuje se samo ono što se zapisuje usput.</p>' +
         '<p>Baza je samo način zapisa broja. U bazi 2, 8 ili 16 postupak je isti: posuđena jedinica vrijedi 2, 8 ili ' +
         '16 jedinica mjesta desno.</p>'
@@ -214,8 +219,8 @@
     en: {
       stage: 'Column subtraction',
 
-      audLabel: 'View',
-      audGroup: 'Who the view is for',
+      audLabel: 'For',
+      audGroup: 'View for',
       audTeacher: 'Teacher',
       audAdult: 'Adult',
       audChild: 'Child',
@@ -283,6 +288,8 @@
       placeName1: 'tens',
       placeName2: 'hundreds',
       placeName3: 'thousands',
+      placeName4: 'ten thousands',
+      placeName5: 'hundred thousands',
       placeName: 'the place worth {v}',
       cellNew: 'rewritten: {v}',
       cellTop: '{v}, the base added on top',
@@ -297,7 +304,7 @@
       u6: ['{n} million', '{n} millions'],
       u7: ['{n} ten million', '{n} ten millions'],
       u8: ['{n} hundred million', '{n} hundred millions'],
-      uGen: ['{n} unit of the ×{v} place', '{n} units of the ×{v} place'],
+      uGen: ['{n} unit of the {v}s place', '{n} units of the {v}s place'],
       one1: '1 ten',
       one2: '1 hundred',
       one3: '1 thousand',
@@ -306,7 +313,7 @@
       one6: '1 million',
       one7: '1 ten million',
       one8: '1 hundred million',
-      oneGen: '1 unit of the ×{v} place',
+      oneGen: '1 unit of the {v}s place',
       col0: 'ones',
       col1: 'tens',
       col2: 'hundreds',
@@ -316,7 +323,7 @@
       col6: 'millions',
       col7: 'ten millions',
       col8: 'hundred millions',
-      colGen: '×{v}',
+      colGen: '{v}s',
       head0: 'Ones',
       head1: 'Tens',
       head2: 'Hundreds',
@@ -326,7 +333,7 @@
       head6: 'Millions',
       head7: 'Ten millions',
       head8: 'Hundred millions',
-      headGen: 'Column ×{v}',
+      headGen: '{v}s column',
 
       whyTitle: 'Why both give the same',
       whyB: 'Borrowing: the minuend is the same number, only split differently: {sum} = {a}.',
@@ -344,6 +351,8 @@
       whyForget: 'The top digit got {b}, but nothing was taken on the left: no 1 above, no +1 below. The result is too big by exactly what was added: {over}.',
       whyZero: ['A borrow must reach the first digit that is not 0 and lower it by 1. Here the zero became {top}, but the {lender} in the {col} column was not lowered: the result is too big by {over}. Equal additions never borrows, so it has no such step.',
         'A borrow must reach the first digit that is not 0 and lower it by 1. Here {n} zeros became {top}, but the {lender} in the {col} column was not lowered: the result is too big by {over}. Equal additions never borrows, so it has no such step.'],
+      whyZeroMany: 'The zeros became {top}, but the borrows did not lower the first digit that is not 0: {list}. The result is too big by {over} in all.',
+      lenderIn: '{lender} in the {col} column',
       sameSmaller: 'No top digit is smaller here, so this mistake does not show. Try example 1 (503 − 178 in base 10).',
       sameForget: 'No top digit is smaller here, so this mistake does not show. Try example 1 (503 − 178 in base 10).',
       sameZero: 'No borrow crosses a zero here, so this mistake does not show. Try example 1 (503 − 178 in base 10).',
@@ -395,7 +404,7 @@
         'the left holds 0, the borrow goes on to the first digit that is not 0, and each zero on the way becomes 9.</p>' +
         '<p><b>Equal additions:</b> add ten to the top digit (3 becomes 13) and 1 to the next digit below (“carry 1”). ' +
         'Ten ones on top and one ten below are worth the same, so both numbers grow by the same amount and the ' +
-        'difference stays: 503 − 178 = 613 − 288. A zero on top is nothing special here.</p>' +
+        'difference stays: 503 − 178 = 613 − 288. A zero on top is nothing special here. At least one Croatian grade 3 textbook teaches this method.</p>' +
         '<p>Both methods write the same digit in every column; only what is written on the way differs.</p>' +
         '<p>A base is only a way of writing a number. In base 2, 8 or 16 the methods are the same: a borrowed one is ' +
         'worth 2, 8 or 16 units of the place on the right.</p>'

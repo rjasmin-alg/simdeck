@@ -170,14 +170,15 @@
    * { kind, digits (the wrong digit per column), cells (as written: null for leading zeros), value, text (the wrong
    *   result), differs: [bool per column], same (the mistake gives the right answer here), over (wrong − right),
    *   rightText, firstZero (zero: the column of the first zero crossed, or null), lender (zero: its lender),
-   *   zeros (zero: how many zeros that first borrow crossed) }.
+   *   zeros (zero: how many zeros that first borrow crossed), lenders (zero: the column of every digit that should have
+   *   been lowered, nearest first; over is the sum of their places) }.
    */
   function mistakeOf(p, kind) {
     var plan = planOf(p);
     var base = p.base;
     var A = plan.A, B = plan.B, n = plan.cols;
     var dig = [];
-    var res = { kind: kind, firstZero: null, lender: null, zeros: 0 };
+    var res = { kind: kind, firstZero: null, lender: null, zeros: 0, lenders: [] };
     if (kind === 'smaller') {
       for (var k = 0; k < n; k++) dig.push(Math.abs(A[k] - (B[k] == null ? 0 : B[k])));
     } else if (kind === 'forget') {
@@ -193,6 +194,7 @@
           if (j === z + 1) { if (j < n) cur[j] -= 1; }
           else {
             if (res.firstZero == null) { res.firstZero = z + 1; res.lender = j < n ? j : null; res.zeros = j - z - 1; }
+            if (j < n) res.lenders.push(j);
             for (var i = j - 1; i > z; i--) cur[i] = base - 1;
           }
           cur[z] += base;

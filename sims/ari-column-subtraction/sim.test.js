@@ -217,6 +217,20 @@ test('mistake zero: across a 0 the zeros become 9 but the lender is not lowered'
   assert.equal(logic.mistakeOf(nums(18, 7, { base: 2 }), 'zero').text, '11011');
 });
 
+test('mistake zero: every digit that was not lowered is listed, and together they are the error', () => {
+  const two = logic.mistakeOf(nums(2279, 1713, { base: 3 }), 'zero');
+  assert.equal(two.over, 2268);
+  assert.equal(two.lenders.length, 2, 'two borrows cross a zero in 2279 − 1713 in base 3');
+  let many = 0;
+  for (let base = 2; base <= 16; base++) for (let a = 0; a <= 400; a++) for (let b = 0; b <= a; b++) {
+    const p = nums(a, b, { base }), m = logic.mistakeOf(p, 'zero'), A = logic.planOf(p).A;
+    if (m.over !== m.lenders.reduce((s, j) => s + base ** j, 0)) assert.fail(`${a} − ${b} in base ${base}: ${m.lenders} does not explain ${m.over}`);
+    if (m.lenders.some((j) => A[j] === 0)) assert.fail(`${a} − ${b} in base ${base}: a 0 cannot lend`);
+    if (m.lenders.length > 1) many++;
+  }
+  assert.ok(many > 0);
+});
+
 test('tie-break: a mistake that gives the right result here marks nothing wrong', () => {
   for (const [a, b, kind] of [[742, 347, 'zero'], [624, 358, 'zero'], [768, 345, 'smaller'], [768, 345, 'forget'], [77, 77, 'smaller']]) {
     const m = logic.mistakeOf(nums(a, b), kind);

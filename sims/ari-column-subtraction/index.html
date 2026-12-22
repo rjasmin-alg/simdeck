@@ -220,7 +220,7 @@
   function placeLabels(b, W) {
     var out = [], titles = [];
     for (var k = 0; k < W; k++) {
-      if (b === 10 && k <= 8) { out.push(t('place' + k)); titles.push(k <= 3 ? t('placeName' + k) : t('placeName', { v: pow(b, k) })); }
+      if (b === 10 && k <= 8) { out.push(t('place' + k)); titles.push(k <= 5 ? t('placeName' + k) : t('placeName', { v: pow(b, k) })); }
       else { out.push(P.power(b, k)); titles.push(t('placeName', { v: pow(b, k) })); }
     }
     return { labels: out, titles: titles };
@@ -328,7 +328,11 @@
         rev: plain(qtyText(col.bottom, b) + ' − ' + qtyText(col.top, b)),
         right: plain(qtyText(col.top + b, b) + ' − ' + qtyText(col.bottom, b)) });
     } else if (m.kind === 'forget') why = tp('whyForget', { b: plain(b), over: overNode(m.over, b) });
-    else why = tp('whyZero', { n: m.zeros, top: dig(b - 1), lender: m.lender == null ? plain('?') : dig(plan.A[m.lender]), col: m.lender == null ? '?' : colName(b, m.lender), over: overNode(m.over, b) });
+    else if (m.lenders.length > 1) {
+      var list = [];
+      m.lenders.forEach(function (j, i) { if (i) list.push(', '); list = list.concat(tp('lenderIn', { lender: dig(plan.A[j]), col: colName(b, j) })); });
+      why = tp('whyZeroMany', { top: dig(b - 1), list: h('span', null, list), over: overNode(m.over, b) });
+    } else why = tp('whyZero', { n: m.zeros, top: dig(b - 1), lender: m.lender == null ? plain('?') : dig(plan.A[m.lender]), col: m.lender == null ? '?' : colName(b, m.lender), over: overNode(m.over, b) });
     text.push(h('p', { class: 'as-mwhy' }, why));
     return h('section', { class: 'as-box as-mc' },
       h('div', { class: 'as-head' }, h('span', null, t('mtHead')), h('span', { class: 'as-small' }, t(MISTAKE_TITLE[m.kind]))),
