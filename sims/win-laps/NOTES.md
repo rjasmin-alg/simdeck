@@ -62,11 +62,16 @@ Unchecked, marked *(check)* in SPEC.md:
 - **Offline device at expiry** (the tie-break): the pages do not say what happens when a device cannot reach the
   directory on the expiry day. The model follows the task: the old password stays valid until the device rotates,
   marked overdue. Consistent with "stores the new password in the directory, then rotates", not confirmed.
-- **Auditing of reads**: the pages read do not describe auditing password reads (the task cites "Windows LAPS
-  auditing"); directory auditing of the password attribute is assumed. The model logs every request, allowed or
-  denied; whether a denied read is audited depends on failure auditing *(check)*.
 - Croatian terms (below).
 - From lateral-movement (not re-read): the tier model and pass-the-hash sources in its `SPEC.md`.
+
+Settled in the audit (2026-12-22):
+- **Auditing of reads** is not automatic: `Set-LapsADAuditing` switches it on per OU, for Success, Failure or both
+  (<https://learn.microsoft.com/en-us/powershell/module/laps/set-lapsadauditing>). The captions say "with auditing on".
+- **A denied read** gets no error: the value "is treated as 'does not exist'" (MS-ADTS 3.1.1.4.3,
+  <https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8271b44d-a755-4872-a762-1ac57152099d>).
+- **Domain Admins** may read by default
+  (<https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-scenarios-windows-server-active-directory>).
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
 

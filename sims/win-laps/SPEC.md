@@ -27,8 +27,13 @@ page shows a short illustrative fingerprint of the id so that "the same" and "di
 - **[POL]** Microsoft Learn, *Configure policy settings for Windows LAPS*: `PasswordAgeDays` default **30**, minimum
   1 (7 with Entra ID), maximum 365; `PostAuthenticationResetDelay` default 24 hours; `PostAuthenticationActions`
   default "reset the password and sign out".
-- **[AUD]** Windows LAPS auditing: reads of the stored password can be audited by the directory's own auditing of
-  the password attribute *(check: not stated on the pages read; see NOTES.md)*.
+- **[AUD]** Microsoft Learn, *Set-LapsADAuditing* (<https://learn.microsoft.com/en-us/powershell/module/laps/set-lapsadauditing>):
+  auditing of reads is switched on per OU, for Success, Failure or both.
+- **[CONF]** MS-ADTS 3.1.1.4.3 (<https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8271b44d-a755-4872-a762-1ac57152099d>):
+  a confidential value the reader may not see "is treated as 'does not exist' in the returned attributes".
+- **[SCN]** Microsoft Learn, *Windows LAPS with Windows Server Active Directory*
+  (<https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-scenarios-windows-server-active-directory>):
+  "Members of the Domain Admins group already have password query permission by default."
 - **[LM]** `sims/lateral-movement/` (its `SPEC.md` rules 2–4): `works` (who is admin where), `logonAllowed`
   (tiering), the reachable set. Copied, not linked (models/ holds no shared model yet; NOTES.md).
 - **[T]** The task file's "Model and presets".
@@ -47,7 +52,7 @@ the policy's 1…365.
   badge. Badges: breached (filled), reachable (thick outline and a badge), overdue, off the network.
 - **Attacker panel** (right): what the attacker knows (credential chips: the local Administrator of one machine, a
   Domain Admin), and the **containment meter**: one cell per machine plus the DC, filled when reachable, and the
-  count "reaches n of 5 machines". Under it, each finished run's result: "without LAPS: 5 · with LAPS: 1".
+  count "reaches n of 5 machines", and after a rotation a note that the breached machine is still breached. Under it, each finished run's result: "without LAPS: 5 · with LAPS: 1" (and "with LAPS + Domain Admin: 5 + DC").
 
 ## State
 
@@ -77,7 +82,9 @@ the policy's 1…365.
    actions, 24 h grace by default) is named in the explanation, not modelled.
 5. **Access control** [ARCH; AUD]: a principal may read machine `m`'s stored password only if the entry's
    `readableBy` names it (`canRead`). `it-admin` was granted the right; `ana` (an ordinary user) was not. Every
-   request, allowed or denied, is added to the directory's audit list *(check: auditing of denied reads)*.
+   request, allowed or denied, is added to the directory's audit list: the scene has Success and Failure auditing on
+   [AUD]. A denied read returns no password, as if none were stored [CONF]. Domain Admins may read by default [SCN]:
+   said in the explanation, not in the table.
 6. **LAPS is not enough** [LM rules 2, 4]: with `daCached`, a Domain Admin (Tier 0) logged on to the breached
    machine. Without tiering the credential is known, and a Tier 0 account is admin everywhere: reachable = all 5 +
    DC1 (6). With `tieringOn` the logon is refused (a Tier 0 admin never logs on to a Tier 2 machine), nothing is
@@ -100,7 +107,7 @@ offline device until it can update the directory is *(check)*; the model follows
 | 6 | `lapsOn` | `laps` | unique secrets, directory entries, clock day 0; breach, known and reach cleared |
 | 7 | `breachAgain` | `laps` | the same machine breached; its (unique) credential known |
 | 8 | `reachAgain` | `laps` | reachable = 1; result `{ laps, 1 }` |
-| 9 | `cached` | `laps` and `daCached` | the Domain Admin's credential known (reach 6), or the logon refused (reach 1) |
+| 9 | `cached` | `laps` and `daCached` | the Domain Admin's credential known (reach 6; result `{ lapsDa, 6 }`), or the logon refused (reach 1, no result) |
 | 9/10 | `rotate` | `laps` and `rotation` | clock = `rotationDays`; machines rotate or go overdue; reach recomputed |
 | 10/11 | `read` | `laps` and `reader` ≠ none | the reader asks for the breached machine's password: allowed or denied; audited |
 
@@ -138,7 +145,7 @@ after the rotation (the Domain Admin's credential does not rotate).
 
 ## Legend
 
-Shared password (grey ▲ chip), own password (coloured ● chip), expiry badge, directory store, read allowed (key),
+Shared password (grey ▲ chip), own password (coloured ● chip), Domain Admin credential (◆), expiry badge, directory store, read allowed (key),
 read denied (crossed key), reachable machine (thick outline), breached machine (filled badge), changed (the kit's
 highlight).
 

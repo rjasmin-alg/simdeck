@@ -161,6 +161,7 @@ test('rule 6: a cached Domain Admin credential reaches every machine and the DC,
   assert.deepEqual(s.reachable, WS.concat(['DC1']));
   assert.equal(s.last.allowed, true);
   assert.equal(s.known.filter((c) => c.kind === 'domain').length, 1);
+  assert.deepEqual(s.results.map((r) => [r.phase, r.reach]), [['shared', 5], ['laps', 1], ['lapsDa', 6]], 'the comparison shows it');
 });
 
 test('rule 6: with tiering the Domain Admin logon is refused: nothing cached, reach stays 1', () => {
@@ -168,6 +169,7 @@ test('rule 6: with tiering the Domain Admin logon is refused: nothing cached, re
   assert.deepEqual(s.reachable, ['WS1']);
   assert.equal(s.last.allowed, false);
   assert.deepEqual(s.refused, [{ who: 'da-admin', tier: 0, machine: 'WS1' }]);
+  assert.deepEqual(s.results.map((r) => r.phase), ['shared', 'laps'], 'a refused logon adds no result');
 });
 
 test('rule 6: the Domain Admin credential does not rotate: reach 6 after the rotation too', () => {

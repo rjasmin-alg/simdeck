@@ -205,6 +205,7 @@
           if (logonAllowed(DA.tier, m.tier, p.tieringOn)) {
             s.known.push({ kind: 'domain', who: DA.who, tier: DA.tier, from: b });
             e.allowed = true;
+            s.results.push({ phase: 'lapsDa', reach: reachOf(s).length });   // LAPS does not contain this one
           } else {
             s.refused.push({ who: DA.who, tier: DA.tier, machine: b });
             e.allowed = false;

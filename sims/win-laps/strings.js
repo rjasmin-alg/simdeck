@@ -41,6 +41,7 @@
       badgeOverdue: 'zakasnio',
       badgeAway: 'izvan mreže',
       cachedLabel: 'u memoriji:',
+      refusedShort: 'prijava odbijena:',
       refusedLabel: '{who}: prijavu je odbilo raslojavanje',
 
       sideTitle: 'Napadač',
@@ -54,10 +55,13 @@
       meterTitle: 'Doseg jednog proboja',
       meterCount: 'doseže {n} od {total} strojeva',
       meterDc: '+ kontroler domene',
+      meterStill: '{node} je i dalje probijen: promjena lozinke ne čisti stroj, nego samo obezvređuje procurjelu.',
       meterOverdue: '{node}: lozinka je istekla, ali nije promijenjena (zakasnio)',
       resultsTitle: 'Usporedba',
       resultShared: 'bez LAPS-a',
       resultLaps: 'uz LAPS',
+      resultLapsDa: 'uz LAPS + domenski admin',
+      resultDc: '{n} + DC',
 
       laps: 'LAPS',
       rotationDays: 'Rok lozinke',
@@ -80,12 +84,13 @@
       presetRead: 'Tko čita',
       presetReadHint: 'Ovlašteni administrator čita lozinku iz imenika.',
       presetDenied: 'Odbijen',
-      presetDeniedHint: 'Drugi korisnik traži lozinku i biva odbijen.',
+      presetDeniedHint: 'Drugi korisnik traži lozinku i ne dobiva je.',
       presetNotEnough: 'LAPS nije sve',
       presetNotEnoughHint: 'Domenski administrator ostavio je vjerodajnicu na probijenom stroju.',
 
       legendShared: 'ista lozinka',
       legendOwn: 'vlastita lozinka',
+      legendCred: 'domenski admin',
       legendExpiry: 'istek',
       legendStore: 'imenik',
       legendAllowed: 'dopušteno',
@@ -109,8 +114,8 @@
       capRotate: 'Dan {d}: lozinke su istekle i promijenjene. Procurjela lozinka za {node} više nigdje ne vrijedi.',
       capRotateOverdue: 'Dan {d}: lozinke su istekle. {node} je bio izvan mreže i još nije promijenio lozinku: stara i dalje vrijedi dok je ne promijeni.',
       capRotateDa: 'Dan {d}: lokalne lozinke su istekle, ali vjerodajnica domenskog administratora ne mijenja se s njima: doseg ostaje isti.',
-      capReadAllowed: '{who} ima pravo čitanja: dobiva trenutačnu lozinku za {node}. Čitanje je zapisano.',
-      capReadDenied: '{who} nema pravo čitanja: imenik odbija zahtjev za {node}. I pokušaj je zapisan.',
+      capReadAllowed: '{who} ima pravo čitanja: dobiva trenutačnu lozinku za {node}. Uz uključenu reviziju čitanje je zapisano.',
+      capReadDenied: '{who} nema pravo čitanja: imenik ne vraća lozinku za {node}, kao da je nema. Uz uključenu reviziju neuspjeha zapisan je i pokušaj.',
 
       explain: '<p>Bez LAPS-a lokalni administratorski račun na svim strojevima često ima istu lozinku, jer svi nastaju iz ' +
         'iste slike sustava. Tko probije jedan stroj, zna lozinku koja vrijedi na svima: to je put za <em lang="en">lateral ' +
@@ -121,7 +126,8 @@
         'nakon 30 dana) i nakon što je netko upotrijebi; to je <em lang="en">password rotation</em> (rotacija lozinke), ' +
         'pa procurjela vrijednost ne vrijedi zauvijek.</p>' +
         '<p>Lozinku iz imenika smiju pročitati samo imenovani, ovlašteni računi po načelu <em lang="en">least ' +
-        'privilege</em> (najmanja ovlast), a čitanje se može revidirati.</p>' +
+        'privilege</em> (najmanja ovlast). Članovi grupe Domain Admins imaju to pravo unaprijed. Čitanja se zapisuju tek kad se za OU uključi ' +
+        'revizija, a odbijeni pokušaji uz reviziju neuspjeha.</p>' +
         '<p><b>Česte zablude.</b> „LAPS šifrira lozinku pa je nitko ne može pročitati”: ovlašteni je mogu pročitati, tako je ' +
         'zamišljeno. „LAPS zaustavlja svako bočno kretanje”: uklanja samo put kroz zajedničku lokalnu lozinku, ne i ' +
         '<em lang="en">credential reuse</em> (ponovnu uporabu vjerodajnice) domenskog administratora koja je ostala u memoriji; za to ' +
@@ -160,6 +166,7 @@
       badgeOverdue: 'overdue',
       badgeAway: 'off the network',
       cachedLabel: 'in memory:',
+      refusedShort: 'logon refused:',
       refusedLabel: '{who}: logon refused by tiering',
 
       sideTitle: 'Attacker',
@@ -173,10 +180,13 @@
       meterTitle: 'Reach of one breach',
       meterCount: 'reaches {n} of {total} machines',
       meterDc: '+ the domain controller',
+      meterStill: '{node} is still breached: a new password does not clean the machine, it only makes the leaked one useless.',
       meterOverdue: '{node}: the password has expired but not changed (overdue)',
       resultsTitle: 'Comparison',
       resultShared: 'without LAPS',
       resultLaps: 'with LAPS',
+      resultLapsDa: 'with LAPS + Domain Admin',
+      resultDc: '{n} + DC',
 
       laps: 'LAPS',
       rotationDays: 'Password age',
@@ -199,12 +209,13 @@
       presetRead: 'Who may read',
       presetReadHint: 'An authorized admin reads the password from the directory.',
       presetDenied: 'Denied',
-      presetDeniedHint: 'Another user asks for the password and is denied.',
+      presetDeniedHint: 'Another user asks for the password and does not get it.',
       presetNotEnough: 'Not enough',
       presetNotEnoughHint: 'A Domain Admin left a credential on the breached machine.',
 
       legendShared: 'same password',
       legendOwn: 'own password',
+      legendCred: 'Domain Admin',
       legendExpiry: 'expiry',
       legendStore: 'directory',
       legendAllowed: 'allowed',
@@ -220,7 +231,7 @@
       capBreach: 'Machine {node} is breached. How is not the subject of this simulation.',
       capKnown: 'The local administrator password of {node} is now known to the attacker.',
       capReach: 'The same local administrator password everywhere: one breach is valid on every machine.',
-      capLapsOn: 'LAPS is on: each machine gets its own random password, stores it in the directory; the password is valid for {d}.',
+      capLapsOn: 'LAPS is on: each machine gets its own random password and stores it in the directory; the password is valid for {d}.',
       capBreachAgain: 'The same machine, {node}, is breached again. The attacker knows its password.',
       capReachAgain: 'With LAPS each machine has its own password: the same breach reaches only that one machine.',
       capCachedYes: 'But a Domain Admin had logged on to {node}: that credential is valid everywhere, the domain controller included. LAPS protects only the local account; tiering is needed.',
@@ -228,8 +239,8 @@
       capRotate: 'Day {d}: the passwords have expired and changed. The leaked password of {node} works nowhere any more.',
       capRotateOverdue: 'Day {d}: the passwords have expired. {node} was off the network and has not changed its password yet: the old one stays valid until it does.',
       capRotateDa: 'Day {d}: the local passwords have expired, but the Domain Admin\'s credential does not change with them: the reach stays the same.',
-      capReadAllowed: '{who} has the read right: they get the current password of {node}. The read is logged.',
-      capReadDenied: '{who} has no read right: the directory refuses the request for {node}. The attempt is logged too.',
+      capReadAllowed: '{who} has the read right: they get the current password of {node}. With auditing on, the read is logged.',
+      capReadDenied: '{who} has no read right: the directory returns no password for {node}, as if none were stored. With failure auditing on, the attempt is logged too.',
 
       explain: '<p>Without LAPS the local administrator account often has the same password on every machine, because they ' +
         'were all built from one system image. Whoever breaches one machine knows a password that works on all of them: ' +
@@ -238,8 +249,9 @@
         'password and stores it in the directory (AD). A breach of one machine reaches only that machine: ' +
         '<em>containment</em>. The password changes when it expires (after 30 days by default) and after someone uses ' +
         'it; this <em>password rotation</em> means a leaked value does not work for ever.</p>' +
-        '<p>Only named, authorized accounts may read a password from the directory (<em>least privilege</em>), and the ' +
-        'reads can be audited.</p>' +
+        '<p>Only named, authorized accounts may read a password from the directory (<em>least privilege</em>). ' +
+        'Members of Domain Admins have this right by default. Reads are logged only once auditing is switched on for the OU, ' +
+        'and refused attempts only with failure auditing.</p>' +
         '<p><b>Common misconceptions.</b> "LAPS encrypts the password so no one can read it": authorized accounts can, by ' +
         'design. "LAPS stops all lateral movement": it removes the shared local password path, not the ' +
         '<em>credential reuse</em> of a Domain Admin left in memory; that needs tiering. "One strong shared password is ' +
