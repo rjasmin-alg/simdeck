@@ -59,7 +59,7 @@ path.
 5. **Freeing needs link count 0 and no open file descriptor.** `rm` of an open file removes the name (`du` drops) but
    not the blocks (`df` stays); the blocks come back when the last fd closes (the process exits). `lsof +L1` lists open
    files whose link count is below 1, shown as `NAME (deleted)`. Source: UL ch05 Primjer 3, footnotes ch5-unlink-free,
-   ch5-unlink-postponed; lsof(8) `+L1` *(check)*. The same rule as `lnx-links-inodes` rule 4 (`freeCheck` copied).
+   ch5-unlink-postponed; lsof(8) `+L1`. The same rule as `lnx-links-inodes` rule 4 (`freeCheck` copied).
 6. **XFS makes inodes on demand** from free space, 64 at a time (8 blocks), up to 25 % of the space. Chunks emptied by
    `rm -r` go back, counted as if the inodes left were packed into the first chunks (an approximation: the surviving
    `test` keeps its number though its chunk is counted as freed). With small files

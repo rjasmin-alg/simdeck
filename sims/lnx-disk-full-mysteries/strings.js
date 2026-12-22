@@ -116,7 +116,7 @@
       capDfhFree: 'df -h: zauzeto {pct} %, slobodno {avail}. Po blokovima disk nije pun — sljedeća provjera je df -i.',
       capDfhFull: 'df -h: 100 %, slobodno 0. Nestalo je blokova — sljedeća provjera je du, da se vidi koja ih imena drže.',
       capDfhOk: 'df -h: zauzeto {pct} %, slobodno {avail}.',
-      capDfiInodes: 'df -h kaže {pct} %, a touch javlja „No space left on device“: potrošena su sva {inodes} mjesta za zapise o datotekama, ne blokovi.',
+      capDfiInodes: 'df -h kaže {pct} %, a touch javlja „No space left on device”: potrošena su sva {inodes} mjesta za zapise o datotekama, ne blokovi.',
       capDfiXfs: 'df -i kaže {ipct} %, ali IFree nije 0, a Inodes je pao s {max} na {inodes}: XFS broji inodee iz slobodnog prostora. Zid su bili blokovi.',
       capDfiOther: 'df -i: zauzeto {ipct} %, slobodno {ifree}.',
       capRmr: 'rm -r vraća {inodes} inodea i {size}.',

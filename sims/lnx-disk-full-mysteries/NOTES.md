@@ -59,7 +59,9 @@ The task names no kit view; the page draws everything itself (gauges, tree, proc
 - UL ch05 "Primjer 3 — prostor koji se ne vraća" (the two freeing conditions), UL ch12 (`du -sh`).
 - Kernel `ext4_statfs` (f_bavail = free − root reserve − min(2 %, 4096) blocks) and `xfs_fs_statfs` (f_files =
   min(icount + free blocks × inodes per block, maxicount)): from memory *(check)*.
-- mke2fs(8) `-i`/`-N`, mkfs.xfs(8) `-i maxpct`, open(2)/write(2) ENOSPC, lsof(8) `+L1`: from memory *(check)*.
+- mke2fs(8) `-i`/`-N`, open(2)/write(2) ENOSPC: from memory *(check)*. Verified: mkfs.xfs(8) `-i maxpct`, 25 % under 1 TB
+  (https://man7.org/linux/man-pages/man8/mkfs.xfs.8.html); lsof(8) `+L1` selects open files that have been unlinked
+  (https://man7.org/linux/man-pages/man8/lsof.8.html).
 - Message texts (`touch: cannot touch '…': No space left on device`, lsof's columns and the device `252,17`, XFS
   inode numbers from 131, 3 inodes used on a fresh XFS): from memory *(check)*.
 - Numbers: printed by an independent script before the model was written and asserted in `sim.test.js`.
