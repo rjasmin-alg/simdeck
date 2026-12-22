@@ -57,10 +57,10 @@
       // attribution
       credit: 'Prema apletu s <a href="https://50ohm.de">50ohm.de</a>, © 50ohm.de-Autorenteam (slike: DL9MJ), AJW-Referat des DARC e.V., <a href="https://creativecommons.org/licenses/by/4.0/deed.hr">CC BY 4.0</a>; preveden i prilagođen za simdeck.',
       explain:
-        '<p>Zbog malog utroška, mosni ispravljač je često korišten sklop za ispravljanje. Za njega je potreban transformator i 4 diode.</p>' +
+        '<p>Mosni ispravljač često se koristi jer je jednostavan i ne treba transformator sa srednjim odcjepom. Sastoji se od 4 diode iza transformatora.</p>' +
         '<p>Uz prikazani polaritet napona transformatora U<sub>s</sub> može se pratiti tok struje opterećenja i uočiti da ona uvijek teče u istom smjeru kroz otpor opterećenja R. U svakoj poluperiodi provode dvije diode u nizu, a druge dvije su zaporne.</p>' +
         '<p>Kod mosnog ispravljača diode su katodama okrenute prema plus polu, a anodama prema minus polu. Možemo si zapamtiti: „crtice” dioda sastaju se na plus izlazu. Ovaj raspored ne treba miješati s diodnim prstenastim mješačem.</p>' +
-        '<p>Za razliku od ispravljača sa srednjim odcjepom, ovdje cijeli sekundar radi u obje poluperiode, pa transformatoru ne treba srednji odcjep. Zato struja u svakoj poluperiodi prolazi kroz dvije diode umjesto jedne.</p>'
+        '<p>Za razliku od ispravljača sa srednjim odcjepom, ovdje cijeli sekundar radi u obje poluperiode, pa transformatoru ne treba srednji odcjep. Zato struja u svakoj poluperiodi prolazi kroz dvije diode umjesto jedne. Diode su ovdje idealne; na dvjema stvarnim silicijskim diodama u nizu pada oko 1,4 V, pa je izlaz za toliko niži.</p>'
     },
     en: {
       stage: 'A bridge rectifier with a transformer and four diodes; on the right the voltages Us and Ua over time',
@@ -107,10 +107,10 @@
       // attribution
       credit: 'After an applet from <a href="https://50ohm.de">50ohm.de</a>, © 50ohm.de-Autorenteam (figures: DL9MJ), AJW-Referat des DARC e.V., <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; translated and adapted for simdeck.',
       explain:
-        '<p>Because it needs little effort, the bridge rectifier is a widely used rectifier circuit. It needs a transformer and 4 diodes.</p>' +
+        '<p>The bridge rectifier is widely used because it is simple and needs no centre-tapped transformer. It consists of 4 diodes after the transformer.</p>' +
         '<p>With the polarity of the transformer voltage U<sub>s</sub> shown, you can follow the load current and see that it always flows through the load resistor R in the same direction. In each half-period two diodes in series conduct, and the other two block.</p>' +
         '<p>In a bridge rectifier the diodes have their cathodes towards the plus pole and their anodes towards the minus pole. A memory aid: the diodes\' "bars" meet at the plus output. Don\'t confuse this arrangement with the diode ring mixer.</p>' +
-        '<p>Unlike the centre-tap rectifier, here the whole secondary works in both half-periods, so the transformer needs no centre tap. In return, the current passes through two diodes in each half-period instead of one.</p>'
+        '<p>Unlike the centre-tap rectifier, here the whole secondary works in both half-periods, so the transformer needs no centre tap. In return, the current passes through two diodes in each half-period instead of one. The diodes here are ideal; two real silicon diodes in series drop about 1.4 V, so the output is lower by that much.</p>'
     }
   };
 
