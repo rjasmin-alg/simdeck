@@ -101,7 +101,7 @@
       walkEmpty: 'Nema lika za obilazak.',
 
       // captions: paint
-      cPaintEmpty: 'Klikni na kvadrate i oboji lik. Svaki kvadrat je 1 cm² površine, svaka njegova stranica 1 cm ruba.',
+      cPaintEmpty: 'Klikni na kvadrate i oboji lik. Svaki kvadrat je 1 cm² površine, a svaka njegova stranica koja je na rubu lika 1 cm opsega.',
       cAskPaint: 'Razred broji: koliko kvadrata lik prekriva (površina), a koliko stranica kvadrata leži na rubu (opseg)? V pokazuje.',
       cPaint: 'Lik prekriva {P}: površina {Pv}. Rub čini {o}: opseg {ov}.',
       cAdd_4: 'Novi kvadrat ne dodiruje lik: površina + 1 cm², opseg + 4 cm.',
@@ -159,7 +159,7 @@
     en: {
       stage: 'Squared paper with coloured squares, their edge, perimeter and area',
 
-      audLabel: 'For',
+      audLabel: 'For whom',
       audGroup: 'Show for',
       audTeacher: 'Teacher',
       audAdult: 'Adult',
@@ -240,7 +240,7 @@
       walkSub: 'Each side of a square on the edge is 1 cm long.',
       walkEmpty: 'No shape to walk round.',
 
-      cPaintEmpty: 'Click squares to colour a shape. Each square is 1 cm² of area, each of its sides 1 cm of edge.',
+      cPaintEmpty: 'Click squares to colour a shape. Each square is 1 cm² of area, and each of its sides that lies on the shape\'s edge is 1 cm of perimeter.',
       cAskPaint: 'The class counts: how many squares does the shape cover (area), and how many sides of squares lie on its edge (perimeter)? V shows.',
       cPaint: 'The shape covers {P}: area {Pv}. Its edge is {o}: perimeter {ov}.',
       cAdd_4: 'The new square does not touch the shape: area + 1 cm², perimeter + 4 cm.',
