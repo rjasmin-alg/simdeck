@@ -23,7 +23,7 @@ before coding (NOTES.md, Checks) and is asserted in `sim.test.js`.
   catalogue's; the others are mine.
 - Hence: one factor (the divisor) is one-digit; multiplying and dividing a sum are both in; the check of a quotient
   by multiplying (veza množenja i dijeljenja) is shown; the written form is the curriculum's next step.
-- Written multiplication's layout and spoken step ("3 · 4 = 12: pišem 2, pamtim 1"): `sims/ari-column-multiplication`
+- Written multiplication's layout and spoken step ("4 · 3 = 12: pišem 2, pamtim 1"): `sims/ari-column-multiplication`
   (its strings `dKeepT`, `dInEndT`). Written division's shorter way (remainders under the dividend, the next digit
   brought down): `sims/ari-long-division` (kraći način).
 
@@ -75,12 +75,12 @@ column (one round per column, as in `ari-remainder`). Switching the operation ke
    w = 10 · ⌊b / 10⌋ columns: mul p = w, div p = a · w. 4 · 23 → 20; 6 · 47 → 40; 84 : 4 → 80; 72 : 4 → 40; 96 : 3
    → 90; 156 : 6 → 120. **Tie-break:** w = 0 (b < 10) or w = b (b a multiple of 10) is no cut, and key P says there
    is nothing to split; for b < 10 the written form has one step, for whole tens it keeps both steps (the ones give
-   0: 4 · 30 → "0 · 4 = 0: pišem 0", "3 · 4 = 12: pišem 12") and the page says the ones give 0.
+   0: 4 · 30 → "4 · 0 = 0: pišem 0", "4 · 3 = 12: pišem 12") and the page says the ones give 0.
 8. **The written form** (`written`):
    - mul, b = 10T + U, T > 0: step 1 "U · a = U·a: pišem (U·a) mod 10, pamtim ⌊U·a / 10⌋" (no "pamtim" when the carry is
      0); step 2 "T · a = T·a, i <carry> je s: pišem s" (without "i <carry>" when the carry is 0). Step 1 is part 2 of
-     the place cut (a · U), step 2 is part 1 counted in tens (a · 10T = 10 · T·a). 4 · 23: "3 · 4 = 12: pišem 2,
-     pamtim 1", "2 · 4 = 8, i 1 je 9: pišem 9" → 92. 6 · 47: "7 · 6 = 42: pišem 2, pamtim 4", "4 · 6 = 24, i 4 je
+     the place cut (a · U), step 2 is part 1 counted in tens (a · 10T = 10 · T·a). 4 · 23: "4 · 3 = 12: pišem 2,
+     pamtim 1", "4 · 2 = 8, i 1 je 9: pišem 9" → 92. 6 · 47: "6 · 7 = 42: pišem 2, pamtim 4", "6 · 4 = 24, i 4 je
      28: pišem 28" → 282. T = 0: one step "U · a = U·a".
    - div, n = a · b, T = ⌊b / 10⌋ > 0: N = ⌊n / 10⌋ (the tens of the dividend), step 1 "N : a = T, ostatak r1" (r1 =
      N − a · T; "ostatak" left out when r1 = 0), step 2 "R : a = U" with R = 10 · r1 + (n mod 10) (r1 written, the
@@ -100,7 +100,7 @@ column (one round per column, as in `ari-remainder`). Switching the operation ke
 | id | params | expected |
 |---|---|---|
 | `split` | mul 4 · 23, p 20 | 4 · 20 + 4 · 3 = 80 + 12 = 92 |
-| `written` | mul 6 · 47, p 40 | 240 + 42 = 282; written "7 · 6 = 42: pišem 2, pamtim 4", "4 · 6 = 24, i 4 je 28: pišem 28" |
+| `written` | mul 6 · 47, p 40 | 240 + 42 = 282; written "6 · 7 = 42: pišem 2, pamtim 4", "6 · 4 = 24, i 4 je 28: pišem 28" |
 | `divide` | div 84 : 4 (a 4, b 21), p 80 | 80 : 4 + 4 : 4 = 20 + 1 = 21; 21 · 4 = 84 |
 | `nodiv` | div 72 : 4 (a 4, b 18), p 70 | 70 = 4 · 17 + 2: does not divide; P gives 40 + 32 → 10 + 8 = 18 |
 | `mistake` | mul 4 · 23, p 20, one, hide | 4 · 20 + 3 = 83, 9 dots lost (3 rows of 3) |

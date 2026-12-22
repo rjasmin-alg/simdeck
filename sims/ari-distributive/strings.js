@@ -69,6 +69,7 @@
       arrayLabel: 'Niz: {rows} po {dots}, rez {cut}',
       rowsN: ['{n} redak', '{n} retka', '{n} redaka'],
       rowsEqN: ['{n} jednak redak', '{n} jednaka retka', '{n} jednakih redaka'],
+      lostN: ['nedostaje {n} točka', 'nedostaju {n} točke', 'nedostaje {n} točaka'],
       dotsN: ['{n} točka', '{n} točke', '{n} točaka'],
       ask: 'Je li točno?',
       vSame: 'Isto kao cjelina',
@@ -81,11 +82,11 @@
       wTitle_div: 'Pisano dijeljenje',
       wOnes: 'jedinice',
       wTens: 'desetice',
-      mulOnes: '{d} · {a} = {prod}: pišem {w}, pamtim {c}.',
-      mulOnes0: '{d} · {a} = {prod}: pišem {w}.',
-      mulTens: '{d} · {a} = {prod}, i {c} je {s}: pišem {s}.',
-      mulTens0: '{d} · {a} = {prod}: pišem {s}.',
-      mulOnly: '{d} · {a} = {prod}.',
+      mulOnes: '{a} · {d} = {prod}: pišem {w}, pamtim {c}.',
+      mulOnes0: '{a} · {d} = {prod}: pišem {w}.',
+      mulTens: '{a} · {d} = {prod}, i {c} je {s}: pišem {s}.',
+      mulTens0: '{a} · {d} = {prod}: pišem {s}.',
+      mulOnly: '{a} · {d} = {prod}.',
       divTens: '{num} : {a} = {quot}, ostatak {rem}.',
       divTens0: '{num} : {a} = {quot}.',
       divOnes: 'spuštam {down}: {num} : {a} = {quot}.',
@@ -113,7 +114,7 @@
       whyNoDiv: 'Zbroj se dijeli dio po dio samo kad se svaki dio dijeli: tada je svaki dio cijeli broj stupaca.',
       cPlace_mul: 'To je rez po mjestima (desetice i jedinice), kao u pisanom množenju.',
       cPlace_div: 'To je rez pisanoga dijeljenja: najveći broj desetica koji se dijeli.',
-      cOneMul: '{a} · {p} + {q} = {res}, a {a} · {b} = {r}: pomnožen je samo prvi pribrojnik. Od drugoga dijela brojen je samo jedan redak; nedostaje {lost}.',
+      cOneMul: '{a} · {p} + {q} = {res}, a {a} · {b} = {r}: pomnožen je samo prvi pribrojnik. Od drugoga dijela brojen je samo jedan redak; {lost}.',
       cOneMulC: '{res} nije {r}: i {q} treba pomnožiti s {a}.',
       whyOneMul: 'Treba pomnožiti oba pribrojnika: {a} · {p} + {a} · {q} = {r}.',
       cOneDiv: '{p} : {a} + {q} = {res}, ali {res} · {a} = {chk}, a ne {n}: podijeljen je samo prvi dio. Svaki bi redak dobio još {qd}, a ukupno ih ima samo {q}: iscrtkanih točaka nema.',
@@ -129,7 +130,7 @@
 
       explain: '<p>Niz od 4 retka po 23 točke ima 4 · 23 točaka. Rez iza 20. stupca dijeli ga na 4 retka po 20 i 4 retka po 3 točke. Rez ne dodaje ni ne uzima nijednu točku, pa je <b>4 · 23 = 4 · (20 + 3) = 4 · 20 + 4 · 3 = 80 + 12 = 92</b>. Zbroj se množi brojem tako da se pomnoži svaki pribrojnik: to je <b>distributivnost</b>.</p>'
         + '<p>Isti niz čitan unatrag je dijeljenje: 84 točke u 4 jednaka retka. Kad se svaki dio dijeli s 4, dijelovi se mogu podijeliti posebno: <b>84 : 4 = (80 + 4) : 4 = 80 : 4 + 4 : 4 = 20 + 1 = 21</b>. Kod 72 : 4 rez 70 + 2 ne valja (70 se ne dijeli s 4), ali 40 + 32 valja: 10 + 8 = 18.</p>'
-        + '<p>Pisano množenje jednoznamenkastim brojem je rez po mjestima: najprije jedinice (3 · 4 = 12, pišem 2, pamtim 1), zatim desetice (2 · 4 = 8, i 1 je 9). Ono što pamtimo je desetica iz drugoga dijela.</p>'
+        + '<p>Pisano množenje jednoznamenkastim brojem je rez po mjestima: najprije jedinice (4 · 3 = 12, pišem 2, pamtim 1), zatim desetice (4 · 2 = 8, i 1 je 9). Ono što pamtimo je desetica iz drugoga dijela.</p>'
         + '<p>Tipična pogreška: pomnožiti (ili podijeliti) samo prvi pribrojnik, 4 · 20 + 3 = 83. U nizu se vidi da su izgubljena tri retka po 3 točke.</p>'
     },
 
@@ -191,6 +192,7 @@
       arrayLabel: 'An array: {rows} of {dots}, cut {cut}',
       rowsN: ['{n} row', '{n} rows'],
       rowsEqN: ['{n} equal row', '{n} equal rows'],
+      lostN: ['{n} dot is missing', '{n} dots are missing'],
       dotsN: ['{n} dot', '{n} dots'],
       ask: 'Is it right?',
       vSame: 'Same as the whole',
@@ -203,11 +205,11 @@
       wTitle_div: 'Written division',
       wOnes: 'ones',
       wTens: 'tens',
-      mulOnes: '{d} · {a} = {prod}: write {w}, carry {c}.',
-      mulOnes0: '{d} · {a} = {prod}: write {w}.',
-      mulTens: '{d} · {a} = {prod}, and {c} makes {s}: write {s}.',
-      mulTens0: '{d} · {a} = {prod}: write {s}.',
-      mulOnly: '{d} · {a} = {prod}.',
+      mulOnes: '{a} · {d} = {prod}: write {w}, carry {c}.',
+      mulOnes0: '{a} · {d} = {prod}: write {w}.',
+      mulTens: '{a} · {d} = {prod}, and {c} makes {s}: write {s}.',
+      mulTens0: '{a} · {d} = {prod}: write {s}.',
+      mulOnly: '{a} · {d} = {prod}.',
       divTens: '{num} : {a} = {quot}, remainder {rem}.',
       divTens0: '{num} : {a} = {quot}.',
       divOnes: 'bring down {down}: {num} : {a} = {quot}.',
@@ -234,7 +236,7 @@
       whyNoDiv: 'A sum can be divided part by part only when each part divides: then each part is a whole number of columns.',
       cPlace_mul: 'That is the cut by place (tens and ones), as in written multiplication.',
       cPlace_div: 'That is the cut of written division: the most tens that divide.',
-      cOneMul: '{a} · {p} + {q} = {res}, but {a} · {b} = {r}: only the first addend was multiplied. Only one row of the second part was counted; {lost} missing.',
+      cOneMul: '{a} · {p} + {q} = {res}, but {a} · {b} = {r}: only the first addend was multiplied. Only one row of the second part was counted; {lost}.',
       cOneMulC: '{res} is not {r}: {q} must be multiplied by {a} too.',
       whyOneMul: 'Both addends must be multiplied: {a} · {p} + {a} · {q} = {r}.',
       cOneDiv: '{p} : {a} + {q} = {res}, but {res} · {a} = {chk}, not {n}: only the first part was divided. Each row would get {qd} more, but there are only {q} in all: the dashed dots are not there.',
@@ -250,7 +252,7 @@
 
       explain: '<p>An array of 4 rows of 23 dots has 4 · 23 dots. A cut after column 20 splits it into 4 rows of 20 and 4 rows of 3. The cut adds no dot and takes none away, so <b>4 · 23 = 4 · (20 + 3) = 4 · 20 + 4 · 3 = 80 + 12 = 92</b>. To multiply a sum by a number, multiply each addend: that is <b>distributivity</b> (the distributive property).</p>'
         + '<p>Read backwards, the same array is a division: 84 dots in 4 equal rows. When each part divides by 4, the parts can be divided separately: <b>84 : 4 = (80 + 4) : 4 = 80 : 4 + 4 : 4 = 20 + 1 = 21</b>. For 72 : 4 the cut 70 + 2 does not work (70 does not divide by 4), but 40 + 32 does: 10 + 8 = 18.</p>'
-        + '<p>Written multiplication by a one-digit number is the cut by place: the ones first (3 · 4 = 12, write 2, carry 1), then the tens (2 · 4 = 8, and 1 makes 9). What is carried is the ten from the second part.</p>'
+        + '<p>Written multiplication by a one-digit number is the cut by place: the ones first (4 · 3 = 12, write 2, carry 1), then the tens (4 · 2 = 8, and 1 makes 9). What is carried is the ten from the second part.</p>'
         + '<p>The typical mistake: multiplying (or dividing) only the first addend, 4 · 20 + 3 = 83. The array shows three rows of 3 dots lost.</p>'
     }
   };

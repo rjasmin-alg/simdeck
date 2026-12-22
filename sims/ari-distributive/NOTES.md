@@ -25,7 +25,7 @@ New explorer (task `docs/tasks/w3/ari-distributive.md`, catalogue §4.17, wave 3
   `ari-big-numbers`). Multiplication in the layout of `ari-column-multiplication` (`23·4`, the product under a rule,
   the carry as a small tag on the tens square, coloured as part 2 because the ten came from 4 · 3 = 12); division in
   the shorter way of `ari-long-division` (the remainders under the dividend, the ones digit brought down, then 0).
-  The spoken steps follow `ari-column-multiplication`'s phrasing ("3 · 4 = 12: pišem 2, pamtim 1"). When the cut is
+  The spoken steps follow `ari-column-multiplication`'s phrasing ("4 · 3 = 12: pišem 2, pamtim 1"). When the cut is
   the written one, each step carries the mark of the part it computes; otherwise a button (P) moves the cut there.
   For division the written cut is not 80 + 4 by place but "the most tens that divide" (72 : 4 → 40 + 32), which is
   exactly what written division's first step takes (7 : 4 = 1, ostatak 3): SPEC rule 7 is the same formula for both
@@ -66,8 +66,12 @@ New explorer (task `docs/tasks/w3/ari-distributive.md`, catalogue §4.17, wave 3
   - the written multiplication layout `23·4` with the product under a rule, the spoken "pišem 2, pamtim 1" (as in
     `ari-column-multiplication`, itself *(check)*), and the carry drawn as a small tag;
   - the division steps "7 : 4 = 1, ostatak 3" and "spuštam 2: 32 : 4 = 8" (as in `ari-long-division`, *(check)*);
-  - "distributivnost" as the word pupils hear (the curriculum uses it; a grade-3 textbook may only say "množenje
-    zbroja brojem").
+  - the word pupils hear: the curriculum has "distributivnost" (A.3.4, A.4.4); a grade 3 handout only states the rule,
+    "zbroj se množi brojem tako da se svaki pribrojnik pomnoži tim brojem, a umnošci se zbroje"
+    (https://kabinet.alfa.hr/storage/675aaf9b-ba9c-4317-9498-aff7e0154344.pdf).
+- The spoken order is the multiplier first, as two Croatian publishers teach it: for 37 · 2 "2 puta 7 J je 14 J" (the
+  handout above), for 36 · 2 "2 puta 6 J je 12 J" (https://www.profil-klett.hr/sites/default/files/metodicki-kutak/supermatematika_3_matematika_prir_web.pdf).
+  So 23 · 4 reads 4 · 3 = 12, then 4 · 2 = 8, which is also the page's own 4 · 3 and 4 · 20.
 - The typical mistakes (multiplying or dividing only the first addend; splitting a dividend by place when the parts
   do not divide) are the classic ones of the school-arithmetic literature, from general knowledge *(check)*.
 
