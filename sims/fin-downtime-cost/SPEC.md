@@ -13,7 +13,7 @@ across the week (Monday to Sunday, three bands a day), stacked by component, wit
 Below: one row per availability level (99 %, 99.9 %, 99.99 %, 99.999 %) with the downtime it allows a year, its
 expected yearly downtime cost (stacked by the same components) plus the yearly cost of the redundancy that buys it,
 and the total; beside each extra nine, what it saves against what it costs. The target row is outlined, the
-cheapest marked ★; under the rows, the target against no redundancy.
+cheapest marked ★; under the rows, the target against no redundancy (✓ saves, ✗ loses; ★ stays with the cheapest level).
 
 ## Constants (illustrative, made up but plausible)
 
