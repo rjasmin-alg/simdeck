@@ -115,8 +115,14 @@
 [data-sim="multicast-igmp"] .mi-cell[data-now] { outline: 3px solid var(--ink); outline-offset: 1px; }
 [data-sim="multicast-igmp"] .mi-count { color: var(--muted); white-space: nowrap; }
 
+/* the switch's port numbers stand inside its edge, where each link leaves it; the rest of the link is free for the chips */
+[data-sim="multicast-igmp"] .sd-topo-card[data-id='SW'] { padding-bottom: 2.1rem; }
+[data-sim="multicast-igmp"] .sd-topo-chip:has(.mi-port) { min-width: 0; padding: 0 0.35rem; border: var(--line-w) solid var(--ink); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); translate: -0.6rem -1.6rem; }
+[data-sim="multicast-igmp"] .sd-topo-chip:has(.mi-port[data-up]) { translate: 0.6rem 1.3rem; }
 /* symbol chips on the links */
-[data-sim="multicast-igmp"] .sd-topo-chip { min-width: 1.7rem; text-align: center; padding: 0 0.35rem; }
+[data-sim="multicast-igmp"] .sd-topo-chip { min-width: 1.3rem; text-align: center; padding: 0 0.2rem; }
+[data-sim="multicast-igmp"] .sd-topo-chip:has([data-side='w']) { translate: calc(-50% - 0.7rem) 0; }
+[data-sim="multicast-igmp"] .sd-topo-chip:has([data-side='e']) { translate: calc(50% + 0.7rem) 0; }
 [data-sim="multicast-igmp"] .sd-topo-card .sd-topo-role,
 [data-sim="multicast-igmp"] .sd-topo-card .sd-topo-addr { grid-column: 1 / -1; white-space: nowrap; }
 
@@ -277,16 +283,21 @@
     });
 
     var links = [{ id: 'up', a: 'src', b: 'R', active: true },
-      { id: 'r', a: 'R', b: 'SW', active: sent, ends: { b: data(RP, '') } }];
+      { id: 'r', a: 'R', b: 'SW', active: sent }];
     HOSTS.forEach(function (id) {
       var port = L.SCENE.hosts[id];
       var gets = now.indexOf(port) >= 0;
-      links.push({ id: id, a: id, b: 'SW', active: sent && s.fwd.indexOf(port) >= 0, state: gets ? 'up' : 'off',
-        ends: { b: data(port, '') } });
+      links.push({ id: id, a: id, b: 'SW', active: sent && s.fwd.indexOf(port) >= 0, state: gets ? 'up' : 'off' });
     });
 
-    var packets = [];
-    var chip = function (from, to, type, at) { packets.push({ from: from, to: to, label: SYM[type], c: COLOR[type], at: at }); };
+    // the port numbers: chips without an arrow at the switch's end of each link
+    var port = function (to, n) {
+      return { from: 'SW', to: to, arrow: false, move: false, at: 0, label: h('span', { class: 'mi-port', dataset: to === 'R' ? { up: '1' } : {} }, data(n, '')) };
+    };
+    var packets = [port('R', RP)].concat(HOSTS.map(function (id) { return port(id, L.SCENE.hosts[id]); }));
+    var chip = function (from, to, type, at) { packets.push({ from: from, to: to, c: COLOR[type], at: at,
+      // on the short link R–SW the chips stand beside their arrows, so the arrowheads stay visible
+      label: from === 'src' || from[0] === 'H' || to[0] === 'H' ? SYM[type] : h('span', { dataset: { side: from === 'R' ? 'e' : 'w' } }, SYM[type]) }); };
     // IGMP: host → switch → its ports; router → switch → its ports. One chip per link and kind.
     var seen = {};
     var once = function (from, to, type, at) { var k = from + '>' + to + ':' + type; if (!seen[k]) { seen[k] = 1; chip(from, to, type, at); } };
@@ -294,16 +305,16 @@
     s.inFlight.forEach(function (m) {
       if (m.type === 'stream') return;
       var down = m.from === 'R';
-      if (down) once('R', 'SW', m.type, 0.35);
-      else once(m.from, 'SW', m.type, 0.5);
-      m.to.forEach(function (port) { once('SW', nodeOf(port), m.type, port === RP ? 0.5 : 0.35); });
+      if (down) once('R', 'SW', m.type, 0.2);
+      else once(m.from, 'SW', m.type, 0.52);
+      m.to.forEach(function (port) { once('SW', nodeOf(port), m.type, port === RP ? 0.5 : 0.28); });
     });
     // the stream: always from upstream to R; on into the LAN only while R knows a member
     once('src', 'R', 'stream', 0.5);
     s.inFlight.forEach(function (m) {
       if (m.type !== 'stream') return;
       once('R', 'SW', 'stream', 0.75);
-      m.to.forEach(function (port) { once('SW', nodeOf(port), 'stream', 0.75); });
+      m.to.forEach(function (port) { once('SW', nodeOf(port), 'stream', 0.64); });
     });
     return Simdeck.topology({ cols: 8, rows: ['auto', 'minmax(4.4rem, 1fr)', 'auto', 'minmax(3.4rem, 1fr)', 'auto'],
       dir: c.dir, nodes: nodes, links: links, packets: packets });

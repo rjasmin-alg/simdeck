@@ -18,7 +18,8 @@ New stepper (task `docs/tasks/w3/multicast-igmp.md`, catalogue `net-multicast-ig
   frame per step this is the task's "frames/step".
 - **Chips are symbols only** (● stream c1, ▲ report c2, △ leave c3, ◆ query c4): the links to the hosts are short
   and text chips covered the port labels; the legend names each symbol with its colour, and the caption says what
-  the step sends in words. Shape plus colour, so grayscale keeps them apart.
+  the step sends in words. Shape plus colour, so grayscale keeps them apart. The port numbers are chips without an
+  arrow inside the switch's edge, not K2 `ends`: on the link the symbol chips covered them.
 - **Links**: solid = the switch would send the stream to that port now, dashed (K2 `off`) = it would not; ink = a
   frame went there in this step. With snooping off every host port is solid (it floods). The task's legend says
   "member port / non-member port"; with snooping off there are no member ports, so the legend says "port gets the
@@ -65,7 +66,7 @@ New stepper (task `docs/tasks/w3/multicast-igmp.md`, catalogue `net-multicast-ig
   Membership Interval = RV × QI + QRI = 260 s (§8.4, the RFC gives the formula, 260 is our arithmetic), Last Member
   Query Interval 1 s (§8.8), Last Member Query Count = RV = 2 (§8.9). §9: destination table.
 - RFC 4541 §1 (flooding without snooping), §2.1.1 item 1 (reports only to router ports), item 6 (do not rely on
-  Leave alone; membership timeout), §2.1.2 items 1–3 and 5 (member and router ports; 224.0.0.X flooded; unregistered
+  Leave alone; membership timeout), §2.1.2 items 1–3 and 5 (member and router ports; 224.0.0.X flooded unless it is IGMP; unregistered
   to router ports; MAC- or IP-based tables, IP preferred, 1:32 multiplicity).
 - URM `book/chapters/07-podatkovni-sloj.md`: Primjer 1 (c) 01-00-5E-00-00-01, the I/G bit; "Ethernet u preklopljenoj
   mreži" (preplavljivanje / flooding); the book's term "skupna adresa".
@@ -85,7 +86,8 @@ New stepper (task `docs/tasks/w3/multicast-igmp.md`, catalogue `net-multicast-ig
   "sends [Last Member Query Count] Group-Specific Queries every [Last Member Query Interval]"; the §7 state diagram
   moves the group to "Members Present" on a report, where a strict router would not send the second one. The sim
   follows §3 and the task (queries at t + 0 s and t + 1 s); implementations differ.
-- **MAC-based snooping tables**: allowed by RFC 4541 §2.1.2 item 5; which switches key by MAC is vendor-specific.
+- MAC-based snooping tables are allowed (checked): https://www.rfc-editor.org/rfc/rfc4541.txt §2.1.2 item 5, "may maintain
+  forwarding tables based on either MAC addresses or IP addresses"; which switches key by MAC is vendor-specific.
 - **Croatian terms** not in the course books: *join* / *leave* = pridruživanje / napuštanje, *IGMP snooping* =
   prisluškivanje IGMP-a, *querier* = ispitivač, *Membership Report* = izvješće o članstvu, *group* = skupina.
 
@@ -106,8 +108,8 @@ Written out in both tables (the page uses `[[flooding]]` from the glossary only)
 ## Shared requests
 
 - **K2 (`kit/topology.js`)**: nothing blocking. Two small wishes: (1) a way to give two packets on the same link and
-  direction a fixed lane offset (here a flooded report and the stream share the switch → host links; `at` 0.35 and
-  0.75 keep their chips apart); (2) an optional legend swatch per packet symbol, so pages that use symbol chips need no
+  direction a fixed lane offset (here a flooded report and the stream share the switch → host links; `at` 0.28 and
+  0.64 keep their chips apart); (2) an optional legend swatch per packet symbol, so pages that use symbol chips need no
   own `.sd-swatch` CSS.
 - **Glossary**: add the term pairs above with `"src": "simdeck"`.
 

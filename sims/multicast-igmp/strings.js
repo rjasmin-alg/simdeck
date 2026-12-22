@@ -131,11 +131,12 @@
         'na priključke s kojih je stiglo izvješće. To odlučuje preklopnik, ne usmjernik: usmjernik zna samo ima li na LAN-u ' +
         'barem jednog člana.</p>' +
         '<p>Računalo koje prestane gledati ne zaustavlja tok odmah. S porukom <em lang="en">Leave</em> priključak ispada nakon ' +
-        'dva upita za skupinu (2 × 1 s), a bez nje tek kad 260 s nema izvješća (2 × 125 s + 10 s). Skupine 224.0.0.x ' +
-        'preklopnik uvijek preplavljuje. 32 skupine dijele jednu MAC adresu, pa tablica po MAC adresi može poslati tok i ' +
+        'dva upita za skupinu (2 × 1 s), a bez nje tek kad 260 s nema izvješća (2 × 125 s + 10 s). Promet za ' +
+        'skupine 224.0.0.x koji nije IGMP preklopnik uvijek preplavljuje. 32 skupine dijele jednu MAC adresu, pa tablica po MAC adresi može poslati tok i ' +
         'računalu koje ga nije tražilo.</p>' +
+        '<p>Ovdje je prikazan IGMPv2. U IGMPv3 nema poruke Leave, a izvješća idu na 224.0.0.22.</p>' +
         '<p>Pojmovi: <em lang="en">group</em> (skupina), <em lang="en">join</em> / <em lang="en">leave</em> (pridruživanje / ' +
-        'napuštanje), <em lang="en">querier</em> (ispitivač). Izvori: RFC 1112 §6.4, RFC 2236 §3 i §8, RFC 4541 §2.1.</p>'
+        'napuštanje), <em lang="en">querier</em> (ispitivač). Izvori: RFC 1112 §6.4, RFC 2236 §3 i §8, RFC 3376 §4.2, RFC 4541 §2.1.</p>'
     },
     en: {
       stage: 'A switch, a router and four hosts in one VLAN',
@@ -255,10 +256,11 @@
         'report came from. The switch decides this, not the router: the router only knows whether the LAN has at least ' +
         'one member.</p>' +
         '<p>A host that stops watching does not stop the stream at once. With a Leave its port goes after two ' +
-        'group-specific queries (2 × 1 s); without one, only when no report has come for 260 s (2 × 125 s + 10 s). Groups ' +
-        '224.0.0.x are always flooded. 32 groups share one MAC address, so a MAC-keyed table can send the stream to a host ' +
+        'group-specific queries (2 × 1 s); without one, only when no report has come for 260 s (2 × 125 s + 10 s). Traffic to ' +
+        'groups 224.0.0.x other than IGMP is always flooded. 32 groups share one MAC address, so a MAC-keyed table can send the stream to a host ' +
         'that never asked for it.</p>' +
-        '<p>Sources: RFC 1112 §6.4, RFC 2236 §3 and §8, RFC 4541 §2.1.</p>'
+        '<p>This shows IGMPv2. IGMPv3 has no Leave message, and its reports go to 224.0.0.22.</p>' +
+        '<p>Sources: RFC 1112 §6.4, RFC 2236 §3 and §8, RFC 3376 §4.2, RFC 4541 §2.1.</p>'
     }
   };
 

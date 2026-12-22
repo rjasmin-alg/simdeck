@@ -43,7 +43,7 @@ events: [{ code, … }], changed: [table keys changed] }`. Plain JSON.
 | 7b | **Tie-break:** two members behind one port (a hub), one leaves: the other answers the group-specific query on the same port, so the port stays. | derived from 6 |
 | 7c | **Tie-break:** a port is removed in the step whose time equals its expiry (`≤`), not one step later. | RFC 2236 §8.4 "the amount of time that must pass" |
 | 7d | **Tie-break:** a host that joins a group it is already in stays one member; the report refreshes its port. | — |
-| 8 | Groups 224.0.0.x (link-local control) are flooded even with snooping. | RFC 4541 §2.1.2 item 2 |
+| 8 | Traffic to 224.0.0.x (link-local control) that is not IGMP is flooded even with snooping. | RFC 4541 §2.1.2 item 2 |
 | 9 | 32 groups share one MAC (5 bits are lost): 224.1.1.1 and 239.1.1.1 are both 01-00-5E-01-01-01. A MAC-keyed table cannot tell them apart and sends the 239.1.1.1 stream to a 224.1.1.1 member too; that host's card accepts the MAC and its IP layer drops the packet. An IP-keyed table keeps them apart (RFC 4541 says IP-based is preferred). | RFC 1112 §6.4; RFC 4541 §2.1.2 item 5 |
 
 How a host takes a stream frame (`history`): `use` (member of 239.1.1.1), `nic` (not listening to that MAC: the card

@@ -40,7 +40,7 @@
   }
   /** The group bit: the lowest bit of the first octet of the destination MAC (URM ch07 Primjer 1). */
   function isGroupMac(mac) { return (parseInt(mac.slice(0, 2), 16) & 1) === 1; }
-  /** 224.0.0.0/24: link-local control groups, always flooded (RFC 4541 §2.1.2 item 2). */
+  /** 224.0.0.0/24: link-local control groups; traffic to them that is not IGMP is always flooded (RFC 4541 §2.1.2 item 2). */
   function isLinkLocal(ip) { return ip.indexOf('224.0.0.') === 0; }
   /** The 32 bits of an IPv4 address, most significant first, as a string of 0 and 1. */
   function bitsOf(ip) {
