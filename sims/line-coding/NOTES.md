@@ -75,7 +75,10 @@ names none, and a pair of waveforms on a time axis is not one of K1–K4. Rules 
 - **NRZ-L polarity** (1 = high). Textbook polar NRZ-L (Stallings, Forouzan) often puts 0 high; the task chose 1 = high.
   It changes nothing about the clock. Not verified against the books from here.
 - **10BASE-T at 20 Mbaud** (IEEE 802.3 clause 14), in the explanation only.
-- **The drift model** (rules 5 and 6) is derived for this page, not from a source.
+- **The drift model** (rules 5 and 6) is derived for this page, not from a source; an independent recount
+  agrees (audit 2026-12-22). Its size is exaggerated and the page says so: a gigabit transmitter must keep
+  "125.00 MHz +/-0.01%" (https://www.iol.unh.edu/sites/default/files/testsuites/ethernet/CL40_PMA/PMA_Test_Suite_v2.5.pdf), and by
+  rule 6 a drift of 0.01 % loses a bit only in a run of about 5000.
 - **"brzina signaliziranja"** for *baud rate*: the book has no term; the page writes "20 Mbaud" and "promjena signala
   u sekundi" instead, so the term is not used.
 

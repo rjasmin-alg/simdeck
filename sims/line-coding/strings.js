@@ -89,7 +89,8 @@
         'Dva jednaka bita zaredom traže skok na granici između ćelija, koji nije bit.</p>' +
         '<p>Cijena: razina se može promijeniti dvaput u svakoj ćeliji, pa najkraći dio signala traje pola ćelije. 10 Mb/s Manchester zato radi na 20 Mbaud: 20 milijuna signalnih elemenata u sekundi, dvaput više nego NRZ. ' +
         'Brži Ethernet zato koristi štedljivije kodove (4B/5B, 8B/10B, 64B/66B, MLT-3, PAM), koji ovdje nisu prikazani.</p>' +
-        '<p>Model odstupanja izveden je za ovu stranicu: primatelj zna gdje niz počinje (to inače daje preambula) i čita u sredini svoje ćelije.</p>' +
+        '<p>Model odstupanja izveden je za ovu stranicu: primatelj zna gdje niz počinje (to inače daje preambula) i čita u sredini svoje ćelije. ' +
+        'Odstupanje od 10 % pretjerano je da se učinak vidi na 16 bitova: gigabitni Ethernet dopušta samo 0,01 %, a uz toliko bi se ista pogreška pojavila tek nakon nekoliko tisuća jednakih bitova.</p>' +
         '<p>Izvor: <em>Uvod u računalne mreže</em>, poglavlje 6, „Kako signal nosi bitove”; IEEE 802.3, poglavlja 7 i 14.</p>'
     },
 
@@ -175,7 +176,8 @@
         'Two equal bits in a row need a jump at the boundary between the cells, which is not a bit.</p>' +
         '<p>The cost: the level may change twice in every cell, so the shortest piece of signal lasts half a cell. 10 Mb/s Manchester therefore runs at 20 Mbaud: 20 million signal elements a second, twice as many as NRZ. ' +
         'Faster Ethernet therefore uses thriftier codes (4B/5B, 8B/10B, 64B/66B, MLT-3, PAM), not shown here.</p>' +
-        '<p>The drift model is derived for this page: the receiver knows where the string starts (normally the preamble\'s job) and reads in the middle of its own cell.</p>' +
+        '<p>The drift model is derived for this page: the receiver knows where the string starts (normally the preamble\'s job) and reads in the middle of its own cell. ' +
+        'The 10 % drift is exaggerated so that the effect shows within 16 bits: gigabit Ethernet allows only 0.01 %, and with that the same error would appear only after thousands of equal bits.</p>' +
         '<p>Source: <em>Uvod u računalne mreže</em> (Introduction to computer networks), chapter 6, "How a signal carries bits"; IEEE 802.3, clauses 7 and 14.</p>'
     }
   };
