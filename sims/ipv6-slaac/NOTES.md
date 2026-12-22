@@ -82,11 +82,17 @@ expected numbers: `SPEC.md`. The messages on the link are drawn with kit view **
 
 ## Unchecked *(check)*
 
-- RFC section numbers and constants are from memory of the RFC texts (no network in this session); the URM chapter's
-  own quotes of RFC 4862 and 4291 agree.
-- The task's "many OSes, including Windows and current Linux defaults, do not use EUI-64 IIDs: check": the
-  explanation says "many current systems" and names none (concepts, not tools); not checked further.
 - Croatian terms marked *(check)* below.
+
+Checked against the texts on 2026-12-22:
+
+- Constants and rules: https://www.rfc-editor.org/rfc/rfc4861.txt (30 and 7 days, 1 s) and
+  https://www.rfc-editor.org/rfc/rfc4862.txt. §5.5.3 d: a prefix that does not add up to 128 bits is ignored for
+  autoconfiguration only; it can still count for on-link determination.
+- A duplicate link-local (RFC 4862 §5.4.5): IP is switched off because the hardware address is probably duplicated, not
+  because a router could not be asked; a Router Solicitation may come from `::` (RFC 4861 §4.1).
+- "Many current systems do not use EUI-64 identifiers": https://www.rfc-editor.org/rfc/rfc7217.txt ("popular and widely
+  deployed operating systems ... do not embed hardware addresses"); https://www.rfc-editor.org/rfc/rfc8064.txt.
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
 
