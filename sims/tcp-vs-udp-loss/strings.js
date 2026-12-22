@@ -121,26 +121,27 @@
       endHeldOne: 'Segment {next} već je stigao, ali aplikacija ga dobiva tek s njim, u koraku {slot}.',
       endHeldMany: 'Segmenti {next} već su stigli, ali aplikacija ih dobiva tek s njim, u koraku {slot}.',
       endTcpMore: ['Tako još {n} put.', 'Tako još {n} puta.', 'Tako još {n} puta.'],
-      endUdp1: 'UDP: {dg} nestaje i nitko to ne doznaje; aplikacija dobiva {got} od {total} bajtova, bez zastoja.',
-      endUdpN: ['UDP: {n} datagram nestaje i nitko to ne doznaje; aplikacija dobiva {got} od {total} bajtova, bez zastoja.',
-        'UDP: {n} datagrama nestaju i nitko to ne doznaje; aplikacija dobiva {got} od {total} bajtova, bez zastoja.',
-        'UDP: {n} datagrama nestaje i nitko to ne doznaje; aplikacija dobiva {got} od {total} bajtova, bez zastoja.'],
+      endUdp1: 'UDP: {dg} nestaje, a UDP to nikome ne javlja; aplikacija dobiva {got} od {total} okteta, bez zastoja.',
+      endUdpN: ['UDP: {n} datagram nestaje, a UDP to nikome ne javlja; aplikacija dobiva {got} od {total} okteta, bez zastoja.',
+        'UDP: {n} datagrama nestaju, a UDP to nikome ne javlja; aplikacija dobiva {got} od {total} okteta, bez zastoja.',
+        'UDP: {n} datagrama nestaje, a UDP to nikome ne javlja; aplikacija dobiva {got} od {total} okteta, bez zastoja.'],
 
       explain: '<p>Lijevo i desno ide <b>isti niz</b> jedinica podataka preko istog puta, s istim gubicima. Vrijeme teče u ' +
         'koracima: jedinica k kreće u koraku k i stiže u sljedećem; potvrda se vraća još jedan korak. Traka ispod svake ' +
         'strane pokazuje što je aplikacija dobila i kada. Klikni jedinicu na traci da je izgubiš (drugi klik: izgubi se i ' +
         'njezino ponovno slanje; treći: vrati).</p>' +
-        '<p><b>UDP</b> šalje svaki datagram jednom. Datagram nema rednog broja ni potvrde: što se izgubi, nestaje, i nitko to ' +
-        'ne doznaje. Aplikacija odmah dobiva ono što stigne, bez zastoja, i sama odlučuje što s rupom.</p>' +
+        '<p><b>UDP</b> šalje svaki datagram jednom. Datagram nema rednog broja ni potvrde: što se izgubi, nestaje, a UDP to ' +
+        'nikome ne javlja. Aplikacija odmah dobiva ono što stigne, bez zastoja, i sama odlučuje što s rupom.</p>' +
         '<p><b>TCP</b> numerira oktete. <i>Acknowledgment number</i> (broj potvrde) je sljedeći oktet koji primatelj očekuje; ' +
-        'iza rupe se samo ponavlja. Primatelj ne javlja što nedostaje: potvrda prestane napredovati. Kad istekne ' +
+        'iza rupe se samo ponavlja. Broj potvrde ne kaže što nedostaje, samo prestane napredovati. Kad istekne ' +
         '<i>retransmission timeout</i> (rok za ponovni prijenos, RTO), pošiljatelj ponovno šalje najstariji nepotvrđeni ' +
         'segment, a rok za sljedeći pokušaj udvostručuje (ovdje najviše do 32 koraka). TCP podatke predaje potpune i ' +
         '<b>pravim redoslijedom</b>, pa ono što stigne iza rupe čeka u međuspremniku: to je <i>head-of-line blocking</i> ' +
         '(zastoj na čelu reda).</p>' +
         '<p>Tri zablude. „UDP je brži”: bez gubitka obje strane završavaju u istom koraku. „TCP ništa ne gubi i ništa ne ' +
-        'košta”: zastoj pada na jedinice iza gubitka. „Primatelj javlja što se izgubilo”: ne javlja; kod TCP-a potvrda samo prestane napredovati.</p>' +
-        '<p>Pojednostavljeno: potvrde se ne gube, nema brzog ponovnog prijenosa (to je simulator „TCP: gubitak i ponovni ' +
+        'košta”: zastoj pada na jedinice iza gubitka. „Potvrda kaže što se izgubilo”: broj potvrde kaže samo dokle je sve stiglo.</p>' +
+        '<p>Pojednostavljeno: potvrde se ne gube, nema selektivnih potvrda (SACK), kojima današnji primatelj uz broj potvrde ' +
+        'javlja i što je primio iza rupe, nema brzog ponovnog prijenosa (to je simulator „TCP: gubitak i ponovni ' +
         'prijenos”), prozor prima sve jedinice, rok se računa od zadnjeg slanja svakog segmenta (pravi TCP ima jedan brojač koji ' +
         'svaka nova potvrda pokreće iznova), a uspostava veze se ne broji.</p>'
     },
@@ -249,26 +250,27 @@
       endHeldOne: 'Segment {next} has already arrived, but the application only gets it together with that one, in slot {slot}.',
       endHeldMany: 'Segments {next} have already arrived, but the application only gets them together with that one, in slot {slot}.',
       endTcpMore: ['The same happens {n} more time.', 'The same happens {n} more times.'],
-      endUdp1: 'UDP: {dg} vanishes and nobody finds out; the application gets {got} of {total} bytes, with no stall.',
-      endUdpN: ['UDP: {n} datagram vanishes and nobody finds out; the application gets {got} of {total} bytes, with no stall.',
-        'UDP: {n} datagrams vanish and nobody finds out; the application gets {got} of {total} bytes, with no stall.'],
+      endUdp1: 'UDP: {dg} vanishes and UDP tells nobody; the application gets {got} of {total} bytes, with no stall.',
+      endUdpN: ['UDP: {n} datagram vanishes and UDP tells nobody; the application gets {got} of {total} bytes, with no stall.',
+        'UDP: {n} datagrams vanish and UDP tells nobody; the application gets {got} of {total} bytes, with no stall.'],
 
       explain: '<p>Left and right carry <b>the same stream</b> of data units over the same path, with the same losses. Time ' +
         'runs in slots: unit k leaves in slot k and arrives in the next one; an acknowledgment takes one more slot back. The ' +
         'strip under each side shows what the application got and when. Click a unit on the strip to lose it (second ' +
         'click: its resend is lost too; third: back).</p>' +
         '<p><b>UDP</b> sends each datagram once. A datagram carries no sequence number and gets no acknowledgment: what is ' +
-        'lost is gone, and nobody finds out. The application gets what arrives at once, with no stall, and decides for ' +
+        'lost is gone, and UDP tells nobody. The application gets what arrives at once, with no stall, and decides for ' +
         'itself what to do about the gap.</p>' +
         '<p><b>TCP</b> numbers bytes. The <i>acknowledgment number</i> is the next byte the receiver expects; after a gap it ' +
-        'just repeats. The receiver does not report what is missing: the acknowledgment stops moving. When the ' +
+        'just repeats. The number does not say what is missing, it only stops moving. When the ' +
         '<i>retransmission timeout</i> (RTO) runs out, the sender resends the oldest unacknowledged segment and doubles the ' +
         'timeout for the next try (here up to 32 slots). TCP delivers data complete and <b>in order</b>, so what arrives ' +
         'after a gap waits in the buffer: <i>head-of-line blocking</i>.</p>' +
         '<p>Three misconceptions. "UDP is faster": without loss both finish in the same slot. "TCP loses nothing and costs ' +
-        'nothing": the stall falls on the units after the loss. "The receiver reports what was lost": it does not; in TCP the ' +
-        'acknowledgment just stops moving.</p>' +
-        '<p>Simplified: acknowledgments are never lost, there is no fast retransmit (that is the simulator "TCP: loss and ' +
+        'nothing": the stall falls on the units after the loss. "The acknowledgment says what was lost": its number only ' +
+        'says how far everything has arrived.</p>' +
+        '<p>Simplified: acknowledgments are never lost, there are no selective acknowledgments (SACK), with which today\'s ' +
+        'receivers also report what they hold after the gap, there is no fast retransmit (that is the simulator "TCP: loss and ' +
         'retransmission"), the window takes every unit, the timeout counts from each segment\'s last send (a real TCP has one timer that every ' +
         'new acknowledgment restarts), and connection setup is not counted.</p>'
     }

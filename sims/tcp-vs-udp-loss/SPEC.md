@@ -86,8 +86,8 @@ the run ends at slot 2000 whatever happens (`MAX_SLOT`; `capped` is then true).
 - **Changed:** when a param other than `t` moves, the cells whose fate changed (delivered or not, and in which slot) get
   the kit's changed mark.
 - **Caption:** at the end, the book's two sentences for the first loss (TCP: the ACK stays at …, the segment is sent
-  again, the one after it already arrived but goes up with it in slot …; UDP: the datagram vanishes and nobody finds
-  out, the application gets x of y bytes with no stall), or, without loss, that both finish together. Before the end,
+  again, the one after it already arrived but goes up with it in slot …; UDP: the datagram vanishes and UDP tells
+  nobody, the application gets x of y bytes with no stall), or, without loss, that both finish together. Before the end,
   what happens in slot t on each side.
 - **Play:** a button (key P) moves `t` from 0 (or from where it is) to the end, one slot per tick; the tick is shorter
   for long runs so a run plays in about 20 s.

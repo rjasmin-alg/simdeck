@@ -70,9 +70,11 @@ tie-breaks and expected numbers: `SPEC.md`. Each side's exchange is drawn with k
 - RFC 768; RFC 9293 §3.4, §3.8, §3.10.7.4; RFC 6298 §2.5, §5.4, §5.5; RFC 8085 (cited by the book).
 - Numbers checked with a scratch script over the five presets before the page was written; all matched the task.
 
+Checked at <https://www.rfc-editor.org/rfc/> (`rfc9293.txt`, …): RFC 9293 §3.4, §3.8, §3.10.7.4; RFC 6298 §2.5, §5.4,
+§5.5; RFC 768; RFC 8085. SACK (RFC 2018 §1, on by default in current systems) is left out and the explanation says so.
+
 ## Unchecked *(check)*
 
-- RFC section numbers are from the task and memory (no network in this session).
 - The RTO cap of 32 slots and the "resend at once when it becomes the oldest" rule are this sim's choices.
 - Croatian terms marked *(check)* below.
 
