@@ -316,15 +316,15 @@
       capKrbError: 'Step {n}: RODC01 cannot check the password and answers with an error. No DC can log {u} on.',
 
       // captions: end
-      capStore: 'Step {n}: the logon is done. {c} stores a cached verifier for {u}: {k} of {max}.',
-      capRefresh: 'Step {n}: the logon is done. {c} refreshes {u}\'s cached verifier: still {k} of {max}.',
+      capStore: 'Step {n}: the logon is done. {c} stores cached credentials for {u}: {k} of {max}.',
+      capRefresh: 'Step {n}: the logon is done. {c} refreshes {u}\'s cached credentials: still {k} of {max}.',
       tailWan: ' Through {dc}, across the tunnel: slow.',
       tailFwd: ' RODC01 had to ask DC01 across the tunnel: slower.',
       why_noDc: 'No DC the locator found answers',
       why_offline: 'No DC answers',
       why_rodc: 'No DC can check the password',
       capCached: 'Step {n}: {why}, but {u} has logged on at {c} before: {u} logs on with cached credentials. No ticket and no new GPOs; file shares that need a ticket wait until a DC answers again.',
-      capNoLogon: 'Step {n}: {why}, and {c} has no cached verifier for {u}, who has never logged on here. The logon fails: “{msg}” (older versions: “{old}”)',
+      capNoLogon: 'Step {n}: {why}, and {c} has no cached credentials for {u}, who has never logged on here. The logon fails: “{msg}” (older versions: “{old}”)',
 
       explain: '<p>The DC locator: the computer asks its DNS server for an SRV record, ' +
         '<code translate="no">_ldap._tcp.&lt;site&gt;._sites.dc._msdcs</code> if it remembers a site, ' +
@@ -333,7 +333,7 @@
         'that is. Without subnets there is no site, and the client keeps whichever DC answered first, even across the WAN.</p>' +
         '<p>Then Kerberos: AS-REQ, AS-REP with a TGT. A read-only domain controller (RODC) at a branch answers on its own ' +
         'only when it holds the passwords of both the user and the computer; otherwise it asks a writable DC across the WAN.</p>' +
-        '<p>After a successful logon the computer stores a cached verifier (up to 10 users by default). When no DC answers, ' +
+        '<p>After a successful logon the computer stores cached credentials (up to 10 users by default). When no DC answers, ' +
         'a user who has logged on here before gets in with cached credentials, without a ticket or new GPOs; a user who ' +
         'never has does not get in.</p>'
     }

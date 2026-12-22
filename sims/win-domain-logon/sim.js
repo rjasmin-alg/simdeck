@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Model for win-domain-logon: PC07 in HQ, at the branch or offline, and a user logging on to quillmoor.example:
    the DC locator (DNS SRV query, LDAP ping, the site from the ping), Kerberos AS with the DC found (RODC01 forwarding
-   to DC01 when it lacks the password), then the cached verifier stored, or, when no DC can authenticate, a cached
+   to DC01 when it lacks the password), then the cached credentials stored, or, when no DC can authenticate, a cached
    logon or none. One step = one message or event. Rules and numbers: SPEC.md.
    Record names and pick() are those of sims/win-dns-srv-records/sim.js @ 158f032 (no shared model yet).
    Pure: no DOM, no Math.random, no Date, no timers. State is plain JSON. The page loads this as a classic script
@@ -33,15 +33,19 @@
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
-  // from sims/win-dns-srv-records/sim.js @ 158f032
-  /** Rule 1: lowest priority, then highest weight, then the first listed. Returns the index or -1. */
-  function pick(targets) {
-    var best = -1;
-    for (var i = 0; i < targets.length; i++) {
-      var t = targets[i], b = targets[best];
-      if (best < 0 || t.prio < b.prio || (t.prio === b.prio && t.weight > b.weight)) best = i;
+  // from sims/win-dns-srv-records/sim.js (weighted choice, RFC 2782)
+  /** Rule 1: the lowest priority; among those a weighted random choice (RFC 2782). `u` (0 ≤ u < 1) is the random draw as
+      a share of the total weight; the model always draws 0, so the first listed wins. Returns the index or -1. */
+  function pick(targets, u) {
+    var low = Math.min.apply(null, targets.map(function (t) { return t.prio; }));
+    var group = targets.map(function (t, i) { return i; }).filter(function (i) { return targets[i].prio === low; });
+    if (!group.length) return -1;
+    var left = (u || 0) * group.reduce(function (sum, i) { return sum + targets[i].weight; }, 0);
+    for (var k = 0; k < group.length; k++) {
+      left -= targets[group[k]].weight;
+      if (left < 0) return group[k];
     }
-    return best;
+    return group[0]; // every weight is 0
   }
 
   /** T1: the targets in the order the client pings them (repeated pick). */

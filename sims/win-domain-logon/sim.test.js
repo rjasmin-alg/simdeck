@@ -26,15 +26,19 @@ for (const location of ['hq', 'branch', 'offline']) for (const lastSite of ['HQ'
 
 // ── tie-breaks ──
 
-test('T1 / rule 1: targets in answer order: lowest priority, highest weight, then the first listed', () => {
+test('T1 / rule 1: targets in answer order: lowest priority, a weighted choice, without a draw the first listed', () => {
   const t = (dc, prio, weight) => ({ dc, prio, weight });
   assert.equal(logic.pick([t('A', 0, 100), t('B', 0, 100)]), 0);
   assert.equal(logic.pick([t('B', 0, 100), t('A', 0, 100)]), 0);
   assert.equal(logic.pick([t('A', 10, 100), t('B', 0, 1)]), 1);
-  assert.equal(logic.pick([t('A', 0, 50), t('B', 0, 60), t('C', 0, 60)]), 1);
+  const w = [t('A', 0, 50), t('B', 0, 90), t('C', 0, 60)];
+  assert.equal(logic.pick(w), 0, 'the highest weight does not always win');
+  const hits = [0, 0, 0];
+  for (let i = 0; i < 200; i++) hits[logic.pick(w, i / 200)]++;
+  assert.deepEqual(hits, [50, 90, 60], 'in proportion to weight');
   assert.equal(logic.pick([]), -1);
   assert.deepEqual(logic.order([t('A', 0, 100), t('B', 0, 100), t('C', 0, 100)]).map((x) => x.dc), ['A', 'B', 'C']);
-  assert.deepEqual(logic.order([t('A', 5, 100), t('B', 0, 10), t('C', 0, 90)]).map((x) => x.dc), ['C', 'B', 'A']);
+  assert.deepEqual(logic.order([t('A', 5, 100), t('B', 0, 10), t('C', 0, 90)]).map((x) => x.dc), ['B', 'C', 'A']);
 });
 
 test('T2: a remembered site is asked first; none asks the domain-wide record first', () => {

@@ -66,7 +66,7 @@ DC01 only with `wan`. A message that crosses the tunnel is marked `wan` (the tun
 
 1. **Locator, no site known.** With no remembered site (`lastSite` none) the client asks its DNS server for
    `_ldap._tcp.dc._msdcs.quillmoor.example` and LDAP-pings (CLDAP, UDP 389) the targets in the order of the answer
-   (lowest priority, highest weight, then the first listed; real clients randomise), taking the first that answers.
+   (lowest priority, then a random choice in proportion to weight; the model draws 0: the first listed), taking the first that answers.
    (Microsoft Learn, "How domain controllers are located in Windows"; [MS-ADTS] §6.3.6 *(check)*; task rule 1.)
 2. **Site from the ping.** The DC's reply carries the client's site, computed from the client's address against the
    subnet objects, and whether the DC is in it ("closest"). With a site that differs from the DC's, the client asks
@@ -100,8 +100,9 @@ DC01 only with `wan`. A message that crosses the tunnel is marked `wan` (the tun
 
 ## Tie-breaks
 
-- **T1 Answer order.** Targets in one answer are pinged in the answer's order (lowest priority, highest weight, then
-  the first listed): `order` keeps the list order for equal priority and weight. Every answer here has one target, so
+- **T1 Answer order.** Targets in one answer are pinged in the answer's order (lowest priority, then a weighted
+  choice, RFC 2782): `pick(targets, u)` takes the draw, the model draws 0, so `order` keeps the list order within a
+  priority. Every answer here has one target, so
   the order shows only in the model's tests.
 - **T2 Remembered site first.** A remembered site is asked before the domain-wide record; `none` asks the domain-wide
   record first.

@@ -26,12 +26,12 @@ code. Rules and expected numbers: `SPEC.md`.
   `lastSite` (HQ / Branch / none: the site PC07 remembers) and `user` (ana / marko). `branch-first` needs a remembered
   HQ, `branch-wan-down` a remembered Branch (see below), `no-subnets` none; `offline-new-user` needs marko next to a
   cached ana, which shows that the cache is per user. `cachedOnPc` means "ana has logged on here before".
-- **The RODC is not in the domain-wide record** (SPEC "Records", *(check)*). With it, "no subnets → DC01 over the WAN
+- **The RODC is not in the domain-wide record** (SPEC "Records"; [MS-ADTS] §6.3.2.3). With it, "no subnets → DC01 over the WAN
   although RODC01 is next door" holds whatever the answer order, and a laptop remembering HQ at a branch with the
   tunnel down never finds RODC01 (only the Branch record names it). If the claim is wrong, `RECORDS[LDAP_DC]` gets
   RODC01 second and `branch` + `wan` off + `lastSite` HQ becomes the RODC path (tests T3 and "records" change).
 - **Ping in answer order, first that answers** (rule 1). Every answer here has one target, so `order()` (RFC 2782
-  priority, weight, then first listed; from `win-dns-srv-records`' `pick`) is tested on its own.
+  priority, then a weighted choice with the draw fixed at 0; from `win-dns-srv-records`' `pick`) is tested on its own.
 - **Unreachable = lost.** A DNS query offline and a ping or forward across a down tunnel are drawn as dropped arrows
   (✕ half way); no timeout step. Offline, the locator still tries the domain-wide record after the site record (rule
   2a, uniform with "site DC did not answer").
@@ -76,10 +76,15 @@ code. Rules and expected numbers: `SPEC.md`.
   random"); only the student folder was used.
 - `sims/win-dns-srv-records/` (record names, `pick`, PC07's addresses), `sims/win-ad-structure/` (sites, subnets).
 
+## Checked
+
+- An RODC registers only site-specific locator records: [MS-ADTS] §6.3.2.3
+  (https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/c1987d42-1847-4cc9-acf7-aab2136d6952).
+- With no DC of the remembered site the locator uses one in a less optimal site
+  (https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/dc-locator).
+
 ## Unchecked *(check)*
 
-- That an RODC does not register the generic (domain-wide) locator records by default.
-- That the locator falls back to the domain-wide record when no DC of the remembered site answers the ping.
 - That an RODC with the user's and the computer's passwords authenticates a branch logon without the WAN.
 - What PC07 gets when RODC01 cannot reach a writable DC (drawn as `KRB-ERROR`), and that Windows then logs on with
   cached credentials.
@@ -119,7 +124,7 @@ code. Rules and expected numbers: `SPEC.md`.
 | ticket | karta | task (NLA T57) |
 | read-only domain controller | kontroler domene samo za čitanje | simdeck *(check)* |
 | writable DC | DC s upisom | simdeck *(check)* |
-| cached verifier | spremljena vjerodajnica | simdeck |
+| cached credentials | spremljene vjerodajnice | simdeck |
 
 ## Shared requests
 

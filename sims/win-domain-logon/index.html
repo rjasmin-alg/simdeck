@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- win-domain-logon: PC07, an HQ laptop, in HQ, at the branch or offline, and a user logging on to quillmoor.example:
      the DC locator (DNS SRV query, LDAP ping, the site from the ping), Kerberos AS with the DC found (RODC01
-     forwarding to DC01 when it lacks the password), then the cached verifier stored, or a cached logon, or none.
+     forwarding to DC01 when it lacks the password), then the cached credentials stored, or a cached logon, or none.
      A stepper, one message or event per step.
      Top: the sites HQ and Branch (shaded zones with their subnet), the tunnel between them, the offline spot; PC07
      where it is, the chosen DC outlined. Below: kit view K1 (message sequence chart, kit/sequence.js) with the lanes
@@ -102,10 +102,11 @@
 [data-sim="win-domain-logon"] .dl-card-name { display: flex; gap: 0.4rem; align-items: baseline; font-weight: 700; font-family: var(--mono); }
 [data-sim="win-domain-logon"] .dl-badge { padding: 0 0.3rem; border: var(--line-w) solid var(--ink); border-radius: var(--radius-sm); font-family: var(--sans); font-size: var(--fs-sm); font-weight: 700; }
 [data-sim="win-domain-logon"] .dl-wan { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.2rem; text-align: center; font-size: var(--fs-sm); }
+[data-sim="win-domain-logon"] .dl-wan[data-state="down"] { gap: 0.6rem; }
 [data-sim="win-domain-logon"] .dl-wan-line { width: 100%; height: 0; border-top: 0.25rem solid var(--muted); position: relative; }
 [data-sim="win-domain-logon"] .dl-wan[data-state="down"] .dl-wan-line { border-top-style: dashed; }
 [data-sim="win-domain-logon"] .dl-wan[data-now] .dl-wan-line { border-top-color: var(--ink); border-top-width: 0.4rem; }
-[data-sim="win-domain-logon"] .dl-wan-x { position: absolute; left: 50%; top: -0.95rem; transform: translateX(-50%); color: var(--danger); font-weight: 700; font-size: 1.3rem; line-height: 1; background: var(--bg); padding: 0 0.15rem; }
+[data-sim="win-domain-logon"] .dl-wan-x { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--danger); font-weight: 700; font-size: 1.3rem; line-height: 1; background: var(--bg); padding: 0 0.15rem; }
 [data-sim="win-domain-logon"] .dl-wan-now { padding: 0 0.3rem; border-radius: var(--radius-sm); }
 
 /* result */
