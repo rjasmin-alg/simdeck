@@ -44,7 +44,7 @@ The student: update a branch over a slow link.
   1. Full files: every client downloads the whole update (`updateFullMB`). Express files: the client downloads only the delta it needs (`expressDeltaMB`, toy 100 MB vs 600 MB), but the WSUS server must store the express set, `expressStoreFactor` × full (toy 4×) (Microsoft, "Express installation files" (check)).
   2. No branch server, no peering: WAN bytes = N × per-client size.
   3. Branch server: WAN bytes = what the branch server stores (full or express set) once; clients then use the LAN.
-  4. Peer caching at the branch: the first client pulls over the WAN, the others from peers; WAN bytes ≈ one copy (plus small hash metadata, ignored). For clients of WSUS this is BranchCache; Delivery Optimization peering applies to content from Microsoft's cloud services (check — see the coordinator note).
+  4. Peer caching at the branch: the first client pulls over the WAN, the others from peers; WAN bytes ≈ one copy (plus small hash metadata, ignored). For clients of WSUS this is BranchCache or Delivery Optimization, which has been the default client since Windows 10 1607 and wins when both are on (settled 2026-12-22, see the coordinator note).
   5. Background transfers (BITS) use idle bandwidth and may be capped by policy (`throttleMbps`); time = WAN bytes × 8 / min(link, throttle) (Microsoft, "BITS: Background Intelligent Transfer Service" (check)).
   6. Time ignores protocol overhead and other traffic (stated on the page).
 - **Params:** `clients` range 5–200 (default 50); `wanMbps` choice 2 / 10 / 100 (default 10); `throttle` choice none / 2 Mbps (default none); `files` choice full / express (default full); `peering` choice none / peer cache (default none); `branchServer` toggle (default off); `updateFullMB` range 100–1500 (default 600).
@@ -65,7 +65,8 @@ The student: update a branch over a slow link.
 - **Misconceptions:** "express files save space everywhere" (they save the link, cost the server); "a branch server is always the answer" (peer caching may beat it); "a throttle makes updates cheaper" (same bytes, longer).
 - **Out of scope:** content of the delta algorithm, QoS on the WAN, cloud update services in depth, multicast imaging.
 - **Reuse from `win-wsus-flow` (soft dependency):** the HQ/branch topology and server objects; new: the byte and time arithmetic.
-- **Note for the coordinator:** the catalogue concept says "delivery optimization peers at a branch". As far as I know (check), Delivery Optimization peering serves content from Microsoft's cloud update services, while WSUS clients download over BITS and get peer caching from BranchCache. The spec models a generic "peer cache" and names both in the explanation; confirm or change the catalogue wording. The task file's Class says explorer, consistent with the catalogue.
+- **Settled 2026-12-22:** Delivery Optimization does work with WSUS (https://learn.microsoft.com/en-us/windows/deployment/do/waas-delivery-optimization-faq), so the catalogue wording is right and the note below is wrong.
+- **Note for the coordinator (superseded):** the catalogue concept says "delivery optimization peers at a branch". As far as I know (check), Delivery Optimization peering serves content from Microsoft's cloud update services, while WSUS clients download over BITS and get peer caching from BranchCache. The spec models a generic "peer cache" and names both in the explanation; confirm or change the catalogue wording. The task file's Class says explorer, consistent with the catalogue.
 
 <!-- model: filled -->
 
