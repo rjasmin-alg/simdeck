@@ -69,7 +69,7 @@ because their buttons are on the stage.
    location outside working hours; screens masked and no sound; security events only, no content or screenshots; only
    the fields the report needs; the template kept on the badge card, not in a central database. Pseudonymisation: a
    vehicle, device or staff code instead of the name, the name looked up only on a recorded need. Shorter retention:
-   30 days instead of a year. Narrower access: the security officer, not every line manager.
+   30 days instead of a year (video: instead of six months, rule 5a). Narrower access: the security officer, not every line manager.
 2. **The report needs a source.** `combine` is *active* only when at least one other activity (1–4 or 6) is on. Switched
    on alone it lights nothing, has no marker, and the caption says it has nothing to join (`noSource`).
 3. **Scale.** `group` lights `large` (WP248 criterion 5) only when at least one activity is active, and adds 1 to the
@@ -82,6 +82,10 @@ because their buttons are on the stage.
 5. **Risk before and after measures.** For each active activity: L0 = min(5, L + 1 if `group`), S0 = S; ΔL and ΔS are
    the sums of the switched-on measures' entries in rule 1; L1 = max(1, L0 − ΔL), S1 = max(1, S0 − ΔS) (this is
    `scoring.treat` with `t: 'reduce'`, `cost: 0`); score0 = L0 × S0, score1 = L1 × S1 (`scoring.score`).
+   5a. **What "shorter" is shorter than** (`retention`): six months when the camera is the only active activity the
+   measure acts on (`video`), a year when the camera is not active (`year`), both named when it is one of several
+   (`both`). Video may be kept for six months at most, unless another law sets longer or it is evidence in proceedings
+   (NN 42/2018, art. 29), so a year is never its starting point.
 6. **The high-risk line.** A score is high when it is strictly above 12 (`scoring.above(score, 12)`): 15, 16, 20 and 25
    are high, 12 is not. The cells above the line form a staircase (edges as in `cmp-risk-register`).
 7. **Highest risk.** The highest score0 and the highest score1 over the active activities; **on a tie, the first in
@@ -96,6 +100,14 @@ because their buttons are on the stage.
       (art. 36(1));
    4. two or more criteria, otherwise → `proceed`: assess before starting; with the measures the remaining risk is not
       high; keep the assessment and review it when the processing changes (art. 35(11)).
+   8a. **The basis** of the recommendation. AZOP's list under art. 35(4) makes an assessment mandatory whatever the count:
+   item 13 (employees' data processed with applications or systems for monitoring, for example work, movement,
+   communication: `cars`, `camera`, `pcs`), item 10 (linking, comparing or matching from several sources: `combine`) and
+   item 8 (biometric data when at least one more WP248 criterion is met; employees are one: `face`). `listed` holds the
+   active ones in activity order and `basis` is `list`; with none of them and two or more criteria it is `count` (only
+   the badge log for the whole group), otherwise null. A listed activity never gives `record`. The badge log is treated
+   as not listed because it only controls entry; used to follow people it would fall under item 13 (the verdict box
+   says so). The count stays on the stage as the guidelines' rule of thumb.
 9. **Idle measures.** A switched-on measure is *idle* when its entry in rule 1 is "–" for every active activity (it
    is judged by the table, not by the floors: a measure whose lowering is eaten by the floor of 1 is not idle).
 10. **Caption.** The main sentence by verdict: `capEmpty`, `capRecord`, and for `consult` and `proceed` one key
@@ -227,19 +239,26 @@ preostali rizik / remaining (residual) risk · visok rizik / high risk. Choices 
 
 The full nine WP248 criteria (evaluation or scoring, automated decisions with legal effect and processing that
 prevents people from exercising a right or using a service are named in the explanation only); art. 35(3)'s three
-listed cases; the national lists of processing that always or never needs an assessment (art. 35(4)–(5)); the
-contents of an assessment (art. 35(7)); the data protection officer's advice; lawful basis and consent; the workers'
+listed cases; the rest of AZOP's list (rule 8a uses items 8, 10 and 13) and any list of processing that never needs an
+assessment (art. 35(5)); the contents of an assessment (art. 35(7)); the data protection officer's advice; lawful basis and consent; the workers'
 council; the authority's answer to a prior consultation.
 
 ## Sources
 
 - GDPR, Regulation (EU) 2016/679, art. 35(1), (11), art. 36(1), art. 9(1), art. 5(1)(c) and (e), art. 4(5), recitals
-  75–76, 84, 89–91 (EUR-Lex, English and Croatian versions). *(check: the Croatian wording of the terms in the table
-  above against the official Croatian text)*
+  75–76, 84, 89–91 (EUR-Lex, English and Croatian versions; read 2026-12-22 at
+  http://publications.europa.eu/resource/celex/32016R0679)
+- AZOP, decision on the list of processing that needs an assessment (KLASA 004-04/18-01/01, 21 December 2018), items 8,
+  10, 11 and 13: https://azop.hr/odluka-o-uspostavi-i-javnoj-objavi-popisa-vrsta-postupaka-obrade-koje-podlijezu-zahtjevu-za-procjenu-ucinka-na-zastitu-podataka/
+- Zakon o provedbi Opće uredbe o zaštiti podataka, NN 42/2018, art. 29 (video at most six months):
+  https://narodne-novine.nn.hr/clanci/sluzbeni/2018_05_42_805.html
 - Article 29 Working Party, *Guidelines on Data Protection Impact Assessment (DPIA) and determining whether processing
   is "likely to result in a high risk"*, WP248 rev.01 (4 October 2017), endorsed by the EDPB on 25 May 2018: the nine
   criteria, "in most cases … two criteria would require a DPIA", employees as vulnerable data subjects, location data
-  as highly personal, documenting a decision not to carry out an assessment. *(check: the Croatian terms for the
-  criteria; no official Croatian version was consulted)*
+  as highly personal, documenting a decision not to carry out an assessment. Read 2026-12-22:
+  https://ec.europa.eu/newsroom/article29/redirection/document/47711. The Croatian version
+  (https://azop.hr/wp-content/uploads/2020/12/wp248_rev.01_hr.pdf) says "sustavno praćenje", "osjetljivi podaci ili podaci
+  vrlo osobne naravi", "opsežna obrada", "podudarajući ili kombinirani skupovi podataka"; the page's shorter forms mean
+  the same.
 - `cmp-risk-register` SPEC rules 1, 3 and 4 (score, reduce with floors, strictly above the line).
 - All activities, levels and effects are illustrative (the page says so once). Checked by the script above.

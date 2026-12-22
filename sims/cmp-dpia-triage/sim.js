@@ -27,6 +27,9 @@
     combine: { crit: ['combined', 'vulnerable'], l: 3, s: 4, eff: [[0, 1], [1, 0], [0, 0], [1, 0]] },
     face: { crit: ['sensitive', 'newtech', 'vulnerable'], l: 3, s: 5, eff: [[0, 1], [0, 0], [0, 0], [0, 0]] }
   };
+  /** Rule 8a: the item of the AZOP list (GDPR art. 35(4)) that makes an assessment mandatory for the activity. Item 8
+      (biometric data) needs one more WP248 criterion: here employees are always one. The badge log only controls entry. */
+  var LISTED = { cars: 13, camera: 13, pcs: 13, combine: 10, face: 8 };
   /** Rule 6: a score strictly above this is high. */
   var HIGH = 12;
   /** Rule 3: people covered (illustrative), for the page. */
@@ -86,6 +89,15 @@
     return best;
   }
 
+  /** Rule 5a: what "30 days" is compared with: video may be kept six months at most (NN 42/2018, art. 29), so a year is
+      never the starting point for the camera. */
+  function retentionHint(active) {
+    var j = MEASURES.indexOf('retention');
+    var shorter = active.filter(function (x) { return ACT[x.id].eff[j][0] || ACT[x.id].eff[j][1]; });
+    var video = shorter.some(function (x) { return x.id === 'camera'; });
+    return !video ? 'year' : shorter.length > 1 ? 'both' : 'video';
+  }
+
   /** Everything the page shows, from the params. */
   function compute(params) {
     var p = normalise(params);
@@ -124,8 +136,9 @@
     var k1 = top(active.map(function (x) { return x.score1; }));
     var top0 = k0 === null ? null : active[k0];
     var top1 = k1 === null ? null : active[k1];
+    var listed = active.filter(function (x) { return LISTED[x.id]; }).map(function (x) { return x.id; });   // rule 8a
     var verdict = !active.length ? 'empty'                                    // rule 8
-      : count < 2 ? 'record'
+      : count < 2 && !listed.length ? 'record'
       : top1.high1 ? 'consult' : 'proceed';
     var idle = on.filter(function (m) {                                       // rule 9
       var j = MEASURES.indexOf(m);
@@ -137,6 +150,9 @@
       crit: crit,
       count: count,
       verdict: verdict,
+      listed: listed,
+      basis: listed.length ? 'list' : count >= 2 ? 'count' : null,
+      retention: retentionHint(active),
       top0: top0 && { id: top0.id, score: top0.score0, high: top0.high0 },
       top1: top1 && { id: top1.id, score: top1.score1, high: top1.high1 },
       measures: on,
@@ -171,7 +187,7 @@
   }
 
   var logic = {
-    CRITERIA: CRITERIA, MEASURES: MEASURES, ACTIVITIES: ACTIVITIES, ACT: ACT, HIGH: HIGH, PEOPLE: PEOPLE,
+    CRITERIA: CRITERIA, MEASURES: MEASURES, ACTIVITIES: ACTIVITIES, ACT: ACT, LISTED: LISTED, HIGH: HIGH, PEOPLE: PEOPLE,
     KEYS: KEYS, VERDICTS: VERDICTS,
     defaults: defaults,
     presets: presets,

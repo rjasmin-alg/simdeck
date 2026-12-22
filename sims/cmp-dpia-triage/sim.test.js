@@ -192,6 +192,41 @@ test('rule 8: across all 128 plans, one criterion never comes with a high risk; 
   assert.deepEqual(count(ALL), { empty: 4, record: 1, consult: 32, proceed: 91 });
 });
 
+test('rule 8a: the AZOP list makes the assessment mandatory whatever the count; otherwise the count is a rule of thumb', () => {
+  // the three activities of the audit finding, each alone (the report with its source), then the other two on the list
+  for (const [on, listed] of [[['cars'], ['cars']], [['pcs'], ['pcs']], [['badge', 'combine'], ['combine']],
+    [['camera'], ['camera']], [['face'], ['face']]]) {
+    const s = S(...on);
+    assert.deepEqual([s.listed, s.basis], [listed, 'list'], on.join(','));
+    assert.ok(['consult', 'proceed'].includes(s.verdict), on.join(','));
+    assert.deepEqual([S(...on, ...ALL).basis, S(...on, ...ALL).verdict === 'record'], ['list', false], 'measures do not lift the duty');
+  }
+  assert.deepEqual(logic.LISTED, { cars: 13, camera: 13, pcs: 13, combine: 10, face: 8 });
+  assert.deepEqual([S('badge').listed, S('badge').basis, S('badge').verdict], [[], null, 'record']);
+  assert.deepEqual([S('badge', 'group').basis, S('badge', 'group').verdict], ['count', 'proceed']);
+  assert.deepEqual([S('combine').listed, S('combine').basis], [[], null]);   // nothing to join: not active
+  // "usually" stands only where nothing is on the list: over all 128 plans that is the badge log for the whole group
+  const usual = [];
+  for (let bits = 0; bits < 128; bits++) {
+    const on = logic.ACTIVITIES.concat(['group']).filter((k, j) => bits & (1 << j));
+    if (S(...on).basis === 'count') usual.push(on.join('+'));
+  }
+  assert.deepEqual(usual, ['badge+group']);
+});
+
+test('rule 5a: a year is never the starting point for video', () => {
+  assert.equal(S('badge').retention, 'year');
+  assert.equal(S('cars', 'pcs').retention, 'year');
+  assert.equal(S('camera').retention, 'video');
+  assert.equal(S('camera', 'face').retention, 'video');       // retention does nothing for face recognition
+  assert.equal(S('camera', 'badge').retention, 'both');
+  assert.equal(logic.compute(preset('package')).retention, 'both');
+  for (const lang of ['hr', 'en']) {
+    assert.doesNotMatch(strings[lang].mh_retention_video, /godin|year/);
+    assert.match(strings[lang].mh_retention_both, /šest mjeseci|six months/);
+  }
+});
+
 test('rule 9: idle measures are judged by the table over the active activities', () => {
   assert.deepEqual(S('camera', 'pseudo').idle, ['pseudo']);
   assert.deepEqual(S('camera', 'pseudo', 'cars').idle, []);         // the cars use it

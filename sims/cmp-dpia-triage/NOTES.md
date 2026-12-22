@@ -63,13 +63,13 @@ New explorer (task `docs/tasks/w3/cmp-dpia-triage.md`, catalogue `cmp-dpia-triag
   risk, in particular using new technologies), art. 35(4) (the authority's list), art. 35(11) (review when the risk
   changes), art. 36(1) (prior consultation when the assessment shows a high risk the controller does not mitigate),
   art. 9(1) (biometric data for identification), art. 4(5) (pseudonymisation), art. 5(1)(c) and (e) (minimisation,
-  storage limitation), recital 76 (likelihood and severity). Cited in the explanation only. *(check: the article
-  and paragraph numbers against EUR-Lex; read from memory of the text, not re-fetched in this session)*
+  storage limitation), recital 76 (likelihood and severity). Cited in the explanation only. Article and paragraph
+  numbers checked 2026-12-22 against http://publications.europa.eu/resource/celex/32016R0679.
 - Article 29 Working Party, WP248 rev.01, *Guidelines on DPIA and determining whether processing is "likely to
   result in a high risk"*, 4 October 2017, endorsed by the EDPB on 25 May 2018: the nine criteria; "in most cases …
   meeting two criteria would require a DPIA"; one criterion may be enough in some cases; employees as vulnerable
   data subjects; location data as highly personal; documenting a decision not to carry out an assessment.
-  *(check: the wording of these points against the document; not re-fetched in this session)*
+  Wording checked 2026-12-22 against https://ec.europa.eu/newsroom/article29/redirection/document/47711.
 - `cmp-risk-register` SPEC rules 1, 3 and 4.
 - Every level, effect and head count is illustrative (the page says so once). Checked by the script in `SPEC.md`.
 
@@ -77,16 +77,18 @@ New explorer (task `docs/tasks/w3/cmp-dpia-triage.md`, catalogue `cmp-dpia-triag
 
 From catalogue §4.13, "Where Croatian and EU practice matters":
 
-- What AZOP's list of processing that always needs an assessment (art. 35(4)) contains, and where it is published
-  *(open: not stated by the owner; source AZOP's website and the decision as published in Narodne novine)*. The page says only that the
-  authority publishes such a list.
-- Whether the camera-over-the-desks activity meets a specific national limit on video surveillance of workplaces in
-  the Zakon o provedbi Opće uredbe o zaštiti podataka (NN 42/2018) *(open: not stated by the owner)*. The page names no limit.
 - The article of the Zakon o radu on consulting the workers' council *(open: not stated by the owner)*. The page names the law without an
   article.
 
 ## Settled
 
+- What AZOP's list contains and where it is (audit, 2026-12-22): thirteen items, https://azop.hr/odluka-o-uspostavi-i-javnoj-objavi-popisa-vrsta-postupaka-obrade-koje-podlijezu-zahtjevu-za-procjenu-ucinka-na-zastitu-podataka/
+  Items 8, 10 and 13 make the assessment mandatory for five of the six activities (SPEC rule 8a), so the verdict box
+  names the list for them and "usually" is left for the count of criteria. Item 11 (location) is tied to systematic
+  processing of communication data; car tracking rests on item 13 (employees' movement).
+- National limit on video (audit, 2026-12-22): recordings at most six months, NN 42/2018, art. 29,
+  https://narodne-novine.nn.hr/clanci/sluzbeni/2018_05_42_805.html; the retention measure says so for the camera
+  (SPEC rule 5a). Whether the camera over the desks is allowed at all (art. 30 of the same law) is not on the page.
 - The supervisory authority in Croatia is the Agencija za zaštitu osobnih podataka (AZOP), which publishes the list of
   processing that always needs an assessment (art. 35(4)): owner confirmed 2026-11-08. On the page: the explanation names AZOP where it
   mentions the list.
@@ -102,7 +104,8 @@ Not in `kit/glossary.js`; chosen here, for the owner to check in one place. The 
 (procjena učinka na zaštitu podataka, voditelj obrade, ispitanik, nadzorno tijelo) are used as given.
 
 - *systematic monitoring* (sustavno praćenje), *sensitive or highly personal data* (osjetljivi ili vrlo osobni
-  podaci), *large scale* (velik opseg; the Croatian GDPR may say "opsežna obrada" *(check)*), *combining datasets*
+  podaci), *large scale* (velik opseg, as in AZOP's list, "u velikom opsegu"; the Croatian GDPR
+  art. 35(3)(b) and WP248 say "opsežna obrada", https://azop.hr/wp-content/uploads/2020/12/wp248_rev.01_hr.pdf), *combining datasets*
   (kombiniranje skupova podataka), *vulnerable data subjects* (ranjivi ispitanici), *new technology* (nova
   tehnologija).
 - *prior consultation* (prethodno savjetovanje), *data minimisation* (smanjenje količine podataka),

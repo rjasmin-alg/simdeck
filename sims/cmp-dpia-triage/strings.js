@@ -40,7 +40,7 @@
       byGroup: 'grupa',
       litLabel: '{crit}: ispunjen ({by})',
       unlitLabel: '{crit}: nije ispunjen',
-      countHead: 'Ispunjeno kriterija',
+      countHead: 'Ispunjeno kriterija (pravilo iz smjernica)',
       countMark: 'od 2: obično procjena',
       headVerdict: 'Preporuka',
       v_empty: 'Nema što provjeriti',
@@ -48,9 +48,11 @@
       v_consult: 'Procjena prije početka; rizik ostaje visok',
       v_proceed: 'Procjena prije početka; rizik nije visok',
       vd_empty: 'Uključi što projekt radi.',
-      vd_record: 'Zabilježi provjeru i razlog.',
+      vd_record: 'Zabilježi provjeru i razlog. Vrijedi dok zapis služi samo kontroli ulaska, a ne praćenju ljudi.',
       vd_consult: 'Smanji rizik, promijeni rješenje ili se prije početka savjetuj s nadzornim tijelom.',
       vd_proceed: 'Projekt može krenuti; procjenu čuvaj i preispitaj kad se obrada promijeni.',
+      basisList: 'Na popisu AZOP-a, procjena je obvezna: {acts}',
+      basisCount: 'Nije na popisu AZOP-a; uz dva kriterija procjena je obično potrebna.',
       headRisk: 'Rizik za ljude: prije i poslije mjera',
       highLine: 'visok: iznad 12',
       axisL: 'vjerojatnost',
@@ -66,6 +68,8 @@
       mh_minimise: 'samo potrebno: bez lokacije izvan radnog vremena, bez sadržaja',
       mh_pseudo: 'šifra umjesto imena; ime samo uz zabilježen razlog',
       mh_retention: '30 dana umjesto godine dana',
+      mh_retention_video: '30 dana umjesto šest mjeseci',
+      mh_retention_both: '30 dana umjesto godine dana (snimke: umjesto šest mjeseci)',
       mh_access: 'samo službenik za sigurnost, ne svaki rukovoditelj',
       topLine: 'Najviši poslije mjera: {after} ({act}); prije: {before} ({act0})',
       topNone: 'Na matrici nema aktivnosti.',
@@ -111,8 +115,12 @@
         'onemogućuje ostvarivanje prava ili korištenje usluge. Stranica prikazuje šest od njih. U većini slučajeva dva ' +
         'ispunjena kriterija znače procjenu; što ih je više, to je procjena izvjesnija, a ponekad je dovoljan i jedan. ' +
         'Tko odluči da procjena nije potrebna, zapisuje zašto. Zaposlenici su ranjivi jer je poslodavac u jačem ' +
-        'položaju. Nadzorno tijelo, u Hrvatskoj Agencija za zaštitu osobnih podataka (AZOP), objavljuje i popis obrada za koje je procjena uvijek potrebna (članak 35. stavak ' +
-        '4.).</p>' +
+        'položaju. Nadzorno tijelo, u Hrvatskoj Agencija za zaštitu osobnih podataka (AZOP), objavljuje i ' +
+        'popis obrada za koje je procjena <b>obvezna</b> (članak 35. stavak 4.). Za njih broj kriterija ne odlučuje. Na ' +
+        'popisu su, među ostalim, obrada podataka zaposlenika aplikacijama ili sustavima za praćenje, na primjer rada, ' +
+        'kretanja ili komunikacije (točka 13.), povezivanje, usporedba ili provjera podudarnosti podataka iz više izvora ' +
+        '(točka 10.), praćenje lokacije sustavnom obradom komunikacijskih podataka, na primjer GPS-om (točka 11.), i ' +
+        'biometrijski podaci kad je ispunjen bar još jedan kriterij iz smjernica (točka 8.).</p>' +
         '<p>Procjena boduje rizik za ljude kao <b>vjerojatnost</b> (<i lang="en">likelihood</i>) × <b>ozbiljnost</b> ' +
         '(<i lang="en">severity</i>) (uvodna izjava 76), na istoj matrici kao registar rizika, i bira mjere: ' +
         '<b>smanjenje količine podataka</b> (<i lang="en">data minimisation</i>, članak 5. stavak 1. točka (c)), ' +
@@ -128,7 +136,8 @@
         '<p>Razine i učinci mjera su izmišljeni. Uredba ne određuje broj ljudi za velik opseg; ovdje je to cijela ' +
         'grupa od 2.400 ljudi, a tvrtka ima 140.</p>' +
         '<p>U Hrvatskoj Zakon o provedbi Opće uredbe o zaštiti podataka (NN 42/2018) dodaje nacionalna pravila, na ' +
-        'primjer o videonadzoru. Praćenje zaposlenika prema Zakonu o radu uključuje i radničko vijeće.</p>'
+        'primjer o videonadzoru: snimke se čuvaju najviše šest mjeseci, osim ako drugi zakon propisuje dulje ili su dokaz ' +
+        'u postupku (članak 29.). Praćenje zaposlenika prema Zakonu o radu uključuje i radničko vijeće.</p>'
     },
     en: {
       stage: 'A planned project: its activities, the screening criteria with the recommendation, and the matrix of risk to people before and after measures',
@@ -164,7 +173,7 @@
       byGroup: 'group',
       litLabel: '{crit}: met ({by})',
       unlitLabel: '{crit}: not met',
-      countHead: 'Criteria met',
+      countHead: 'Criteria met (the guidelines\' rule of thumb)',
       countMark: 'from 2: usually an assessment',
       headVerdict: 'Recommendation',
       v_empty: 'Nothing to screen',
@@ -172,9 +181,11 @@
       v_consult: 'Assess before starting; the risk stays high',
       v_proceed: 'Assess before starting; the risk is not high',
       vd_empty: 'Switch on what the project does.',
-      vd_record: 'Record the screening and the reason.',
+      vd_record: 'Record the screening and the reason. This holds while the log serves only access control, not following people.',
       vd_consult: 'Lower the risk, change the design, or consult the supervisory authority before starting.',
       vd_proceed: 'The project can start; keep the assessment and review it when the processing changes.',
+      basisList: 'On the AZOP list, an assessment is mandatory: {acts}',
+      basisCount: 'Not on the AZOP list; with two criteria an assessment is usually needed.',
       headRisk: 'Risk to people: before and after measures',
       highLine: 'high: above 12',
       axisL: 'likelihood',
@@ -190,6 +201,8 @@
       mh_minimise: 'only what is needed: no location after hours, no content',
       mh_pseudo: 'a code instead of the name; the name only on a recorded need',
       mh_retention: '30 days instead of a year',
+      mh_retention_video: '30 days instead of six months',
+      mh_retention_both: '30 days instead of a year (video: instead of six months)',
       mh_access: 'the security officer only, not every line manager',
       topLine: 'Highest after measures: {after} ({act}); before: {before} ({act0})',
       topNone: 'No activity on the matrix.',
@@ -233,8 +246,11 @@
         'assessment; the more are met, the more likely it is needed, and sometimes one is enough. A controller that ' +
         'decides against an assessment records why. Employees are vulnerable because the employer holds the stronger ' +
         'position. The supervisory authority, in Croatia the Agencija za zaštitu osobnih podataka (AZOP), also ' +
-        'publishes a list of processing that always needs an assessment ' +
-        '(art. 35(4)).</p>' +
+        'publishes a list of processing for which an assessment is <b>mandatory</b> (art. 35(4)). For these the number of ' +
+        'criteria does not decide. The list includes processing employees\' data with applications or systems for ' +
+        'monitoring, for example their work, movement or communication (item 13), linking, comparing or matching data ' +
+        'from several sources (item 10), tracking location by systematic processing of communication data, for example ' +
+        'GPS (item 11), and biometric data when at least one more criterion of the guidelines is met (item 8).</p>' +
         '<p>The assessment scores the risk to people as <b>likelihood</b> × <b>severity</b> (recital 76), on the same ' +
         'matrix as the risk register, and chooses measures: <b>data minimisation</b> (art. 5(1)(c)), ' +
         '<b>pseudonymisation</b> (art. 4(5)), <b>shorter retention</b> (storage limitation, art. 5(1)(e)) and ' +
@@ -247,7 +263,8 @@
         '<p>The levels and the effects of the measures are made up. The regulation sets no number of people for large ' +
         'scale; here it is the whole group of 2,400 people, against the firm\'s 140.</p>' +
         '<p>In Croatia the Zakon o provedbi Opće uredbe o zaštiti podataka (the GDPR Implementation Act, NN 42/2018) ' +
-        'adds national rules, for example on video surveillance. Monitoring employees also involves the workers\' ' +
+        'adds national rules, for example on video surveillance: recordings are kept for at most six months, unless ' +
+        'another law sets a longer period or they are evidence in proceedings (art. 29). Monitoring employees also involves the workers\' ' +
         'council under the Zakon o radu (Labour Act).</p>'
     }
   };

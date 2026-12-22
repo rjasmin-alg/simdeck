@@ -152,6 +152,7 @@
 }
 [data-sim="cmp-dpia-triage"] .dp-vword { display: block; font-size: var(--fs-lg); font-weight: 700; line-height: 1.2; }
 [data-sim="cmp-dpia-triage"] .dp-vdo { display: block; font-size: var(--fs-sm); line-height: 1.25; }
+[data-sim="cmp-dpia-triage"] .dp-basis { margin-top: 0.35rem; font-weight: 700; }
 [data-sim="cmp-dpia-triage"] .dp-v[data-v="empty"] { color: var(--muted); }
 [data-sim="cmp-dpia-triage"] .dp-v[data-v="record"] { border-style: solid; border-color: var(--line); }
 [data-sim="cmp-dpia-triage"] .dp-v[data-v="consult"] { border: 0.25rem solid var(--danger); }
@@ -351,7 +352,11 @@
       h('p', { class: 'dp-head' }, t('headVerdict')),
       h('div', { class: 'dp-v' + (ch.verdict ? ' sd-changed' : ''), dataset: { v: s.verdict } },
         h('span', { class: 'dp-vicon', 'aria-hidden': 'true' }, icon),
-        h('span', null, h('span', { class: 'dp-vword' }, t('v_' + s.verdict)), h('span', { class: 'dp-vdo' }, t('vd_' + s.verdict)))));
+        h('span', null, h('span', { class: 'dp-vword' }, t('v_' + s.verdict)), h('span', { class: 'dp-vdo' }, t('vd_' + s.verdict)),
+          s.basis ? h('span', { class: 'dp-vdo dp-basis', dataset: { basis: s.basis } }, s.basis === 'count' ? t('basisCount')
+            : t.parts('basisList', { acts: h('span', { class: 'dp-by' }, s.listed.map(function (id) {
+              return nBadge(s.acts.find(function (a) { return a.id === id; }).n, { title: actName(id) });
+            })) })) : null)));
   }
 
   // ── the matrix ──
@@ -442,7 +447,7 @@
     var meas = L.MEASURES.map(function (m) {
       return toggle(m, null, t('m_' + m), [
         h('span', { class: 'dp-box', 'aria-hidden': 'true' }),
-        h('span', { class: 'dp-btext' }, h('span', { class: 'dp-bname' }, t('m_' + m)), h('span', { class: 'dp-bsub' }, t('mh_' + m)))
+        h('span', { class: 'dp-btext' }, h('span', { class: 'dp-bname' }, t('m_' + m)), h('span', { class: 'dp-bsub' }, t('mh_' + m + (m === 'retention' && s.retention !== 'year' ? '_' + s.retention : ''))))
       ]);
     });
     var top = s.top1
