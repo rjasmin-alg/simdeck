@@ -265,7 +265,7 @@
   var last = null;                                    // the state drawn last, for the changed marks (SPEC rule 10)
   var P = {};                                         // the params of the state being drawn
 
-  function int(x) { return new Intl.NumberFormat(LOCALE).format(x); }
+  function int(x) { return new Intl.NumberFormat(LOCALE).format(x).replace(/\./g, Simdeck.lang === 'hr' ? '\u00a0' : '.'); }
   function eur(x) { return t('eurM', { v: new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 }).format(x / 1e6) }); }
   function b(text) { return h('b', null, String(text)); }
   function low(x) { return x.charAt(0).toLowerCase() + x.slice(1); }

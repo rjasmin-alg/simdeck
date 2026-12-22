@@ -104,7 +104,7 @@
       cReplicaCopies: ['Šteta je počela u {start}: nosi je replika i {n} kopija poslije toga. Ostaje zadnja dobra kopija, od {date}: izgubljeno je {loss}.',
         'Šteta je počela u {start}: nosi je replika i {n} kopije poslije toga. Ostaje zadnja dobra kopija, od {date}: izgubljeno je {loss}.',
         'Šteta je počela u {start}: nosi je replika i {n} kopija poslije toga. Ostaje zadnja dobra kopija, od {date}: izgubljeno je {loss}.'],
-      cReplicaGood: 'Replika je stala zajedno sa sustavom i ima sve do incidenta: izgubljeno je {loss}. Promijeni vrstu u „šteta se širi".',
+      cReplicaGood: 'Replika je stala zajedno sa sustavom i ima sve do incidenta: izgubljeno je {loss}. Promijeni vrstu u „šteta se širi”.',
 
       explain: '<p><em lang="en">Recovery point objective</em> (ciljna točka oporavka, RPO) kaže koliko podataka smijete ' +
         'izgubiti, a <em lang="en">recovery time objective</em> (ciljno vrijeme oporavka, RTO) koliko dugo usluga smije ' +
@@ -112,7 +112,7 @@
         'vrijeme.</p>' +
         '<p>Svaka kopija jedna je [[recovery point]]: stanje podataka iz jednog trenutka na koje se oporavkom može vratiti. ' +
         'Lijeva zagrada ide od zadnje <b>dobre</b> do incidenta. Kopija koja nije uspjela, koja se još pisala ili u koju je ' +
-        'šteta već ušla ne računa se. Zato „RPO = koliko često radimo kopije" vrijedi samo ako je svaka kopija dobra i ako se ' +
+        'šteta već ušla ne računa se. Zato „RPO = koliko često radimo kopije” vrijedi samo ako je svaka kopija dobra i ako se ' +
         'šteta otkrije na vrijeme; razmak daje tek najgori slučaj rasporeda (razmak + trajanje kopije).</p>' +
         '<p>Desna zagrada nije samo vraćanje: prije njega su otkrivanje i odluka, a poslije provjera. Otkrivanje se broji od ' +
         'incidenta, ne od trenutka kad je netko primijetio. Šteta može početi i ranije (oštećenje koje se otkrije kasno): tada ' +

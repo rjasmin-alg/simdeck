@@ -212,7 +212,7 @@
         'week and is not paid back by one longer night. The page counts each hour owed as an hour longer awake, so a row ' +
         'creeps right as the debt grows.</p>' +
         '<p><b>The drive home.</b> Reaction time worsens with hours awake. Research (Dawson and Reid, 1997; Williamson and ' +
-        'Feyer, 2000) measures, after 17 to 19 hours awake, impairment like that of a blood alcohol level of 0.05 % ' +
+        'Feyer, 2000) measures, after 17 to 19 hours awake, impairment like that of a blood alcohol level of 0.05% ' +
         '(0.5 ‰), the driving limit in many countries. So the most dangerous part of a long day is often the drive home, ' +
         'most of all for those who live far: they get up earlier and drive longer.</p>' +
         '<p><b>What breaks the chain.</b> A minimum rest: the Croatian Labour Act (Zakon o radu) asks for at least 12 ' +

@@ -223,7 +223,7 @@
   // ── numbers in the page's language ──
 
   /** A whole number with thousands grouped (88 000 / 88,000). */
-  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? ' ' : ','); }
+  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? '\u00a0' : ','); }
   function dec(x) { var s = String(x); return Simdeck.lang === 'hr' ? s.replace('.', ',') : s; }
   function eur(x) { return t('eur', { n: group(Math.round(x)) }); }
   /** Compact money for tiles: €500, €7.5k, €120k. */

@@ -159,7 +159,7 @@
       pRangesHint: 'Traka uvećana, s primjerom iz svakog raspona',
 
       cap_none: '{P} 443 je sistemski {p} (0–1023) za HTTPS. Preglednik na svojoj strani dobiva slobodan broj iz dinamičkog raspona, npr. 52140.',
-      'cap_book-five': '„80 za HTTP, 443 za HTTPS, 53 za DNS, 22 za SSH, 25 za SMTP“: pet brojeva iz 13. poglavlja knjige URM, svi sistemski.',
+      'cap_book-five': '„80 za HTTP, 443 za HTTPS, 53 za DNS, 22 za SSH, 25 za SMTP”: pet brojeva iz 13. poglavlja knjige URM, svi sistemski.',
       'cap_udp-only': 'Preko UDP-a: DNS, DHCP, Kerberos, NTP, SNMP, syslog, mDNS i 443 za HTTP/3. DNS, Kerberos i 443 rade i preko TCP-a.',
       'cap_secure-pairs': 'Šest parova: sigurna inačica ima vlastiti broj i TLS od prvog bajta; kod para 23 i 22 to je SSH umjesto TLS-a.',
       'cap_linux-services': 'Neke usluge iz 18. poglavlja knjige UL: SSH, DHCP, vrijeme, SMB i syslog.',
@@ -345,7 +345,7 @@
       'cap_udp-only': 'Over UDP: DNS, DHCP, Kerberos, NTP, SNMP, syslog, mDNS and 443 for HTTP/3. DNS, Kerberos and 443 also run over TCP.',
       'cap_secure-pairs': 'Six pairs: the secure variant has its own number and TLS from the first byte; for 23 and 22 it is SSH instead of TLS.',
       'cap_linux-services': 'Some services of UL chapter 18: SSH, DHCP, time, SMB and syslog.',
-      cap_ranges: "443 is a system port, 3389 a user port, 52140 a dynamic one: the browser's own port. On the log axis the system range takes 62.5 % of the bar; by count of numbers only 1.6 %, the dynamic range 25 %.",
+      cap_ranges: "443 is a system port, 3389 a user port, 52140 a dynamic one: the browser's own port. On the log axis the system range takes 62.5% of the bar; by count of numbers only 1.6%, the dynamic range 25%.",
       capDynamic: 'No service is registered in the dynamic range: it is never assigned. Clients take their own port from it.',
       capEmpty: 'No card matches these filters.',
       capCount: '{n} of {total} cards match the filters.',
@@ -369,7 +369,7 @@
         'registry assigned numbers for both protocols whether the service used them or not; the card shows what the ' +
         'protocol actually uses. A secure variant usually has its own number (80 and 443, 143 and 993).</p>' +
         '<p>The number is a convention, not a law: a service can listen on another number, and traffic to 443 is not ' +
-        'HTTPS just because it goes to 443. The bar above is logarithmic, or the system range (1.6 % of all numbers) ' +
+        'HTTPS just because it goes to 443. The bar above is logarithmic, or the system range (1.6% of all numbers) ' +
         'would not show.</p>'
     }
   };

@@ -205,7 +205,7 @@
 
   // ── numbers in the page's language (data: translate="no") ──
   function data(text, cls) { return h('span', { translate: 'no', class: cls === undefined ? 'dp-mono' : cls || null }, String(text)); }
-  function grp(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, t('group')); }
+  function grp(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? '\u00a0' : ','); }
   function dec(x, d) {
     var s = x.toFixed(d).split('.');
     return grp(Number(s[0])) + (s[1] ? t('dec') + s[1] : '');
@@ -220,7 +220,7 @@
   function prob(p) {
     if (p >= 1) return '100 %';
     var pct = p * 100;
-    var s = p >= 1e-4 ? dec(pct, Math.max(0, 2 - Math.floor(Math.log10(pct)))) + ' %' : sci(p);
+    var s = p >= 1e-4 ? dec(pct, Math.max(0, 2 - Math.floor(Math.log10(pct)))) + (Simdeck.lang === 'en' ? '%' : ' %') : sci(p);
     return s + ' (1 : ' + grp(1 / p) + ')';
   }
   function hex(id) { return '0x' + ('000' + id.toString(16)).slice(-4); }

@@ -208,11 +208,11 @@
       lawBtn_ess: 'Essential',
       lawBtn_imp: 'Important',
       pSmallFixed: 'Small firm: the fixed sum decides',
-      pSmallFixedHint: 'Turnover €10M, 50 or more staff, important entity: the ceiling is €7M, 70 % of turnover; most of the expected cost is the fine.',
+      pSmallFixedHint: 'Turnover €10M, 50 or more staff, important entity: the ceiling is €7M, 70% of turnover; most of the expected cost is the fine.',
       pLargePct: 'Large group: the percentage decides',
-      pLargePctHint: 'Turnover €2.5bn, GDPR, the higher ceiling (art. 83(5)): 4 % is €100M, five times the fixed sum.',
+      pLargePctHint: 'Turnover €2.5bn, GDPR, the higher ceiling (art. 83(5)): 4% is €100M, five times the fixed sum.',
       pCrossover: 'The crossover at €500M',
-      pCrossoverHint: 'An essential entity with €500M turnover: 2 % is exactly €10M.',
+      pCrossoverHint: 'An essential entity with €500M turnover: 2% is exactly €10M.',
       pTinyFirm: 'Micro firm: the measures do not pay',
       pTinyFirmHint: 'Turnover €2M, rare incidents: the measures cost more than they remove on average. NIS2 covers micro firms only exceptionally, e.g. trust service providers.',
       pBreakEven: 'Exactly pays for itself',
@@ -247,13 +247,13 @@
         '<b>total worldwide annual turnover</b> of the preceding financial year, of the whole undertaking, not just ' +
         'one company in the group.</p>' +
         '<ul>' +
-        '<li><b>GDPR</b>, art. 83(5): up to €20 million or 4 % for infringements of the basic principles ' +
+        '<li><b>GDPR</b>, art. 83(5): up to €20 million or 4% for infringements of the basic principles ' +
         '(among them integrity and confidentiality, art. 5(1)(f), that is appropriate security), data subjects\' rights ' +
-        'and the transfer rules; art. 83(4): up to €10 million or 2 % for infringements of the controller\'s and ' +
+        'and the transfer rules; art. 83(4): up to €10 million or 2% for infringements of the controller\'s and ' +
         'processor\'s obligations. Art. 32 (security of processing) or art. 33 (breach notification) alone carries ' +
         '<b>that lower ceiling</b>; the page uses the higher one, as if the principle were infringed too.</li>' +
         '<li><b>NIS2</b> (Directive (EU) 2022/2555), art. 34(4) and (5): the ceiling must be <b>at least</b> ' +
-        '€10 million or 2 % for <b>essential entities</b> and €7 million or 1.4 % for <b>important entities</b>. ' +
+        '€10 million or 2% for <b>essential entities</b> and €7 million or 1.4% for <b>important entities</b>. ' +
         'In Croatia NIS2 is implemented by the Zakon o kibernetičkoj sigurnosti (NN 14/2024), which sets its own ' +
         'amounts; the competent authorities categorise the entities, the entities do not decide for themselves.</li>' +
         '<li>In all three the crossover is at a turnover of <b>€500 million</b>: below it the fixed sum decides, ' +

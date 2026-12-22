@@ -93,7 +93,7 @@
       jump: 'Jump at key-down',
       jumpHint: 'How far off an element starts (minus: lower).',
       tau: 'Settling time constant',
-      tauHint: 'After this time about 37 % of the jump is left.',
+      tauHint: 'After this time about 37% of the jump is left.',
       // presets
       presetRec: 'Recording',
       presetRecHint: 'A real signal with chirp, from the start',

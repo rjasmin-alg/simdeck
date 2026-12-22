@@ -123,7 +123,7 @@
         '<p>Automatski <i lang="en">failover</i> (prebacivanje na pričuvnu lokaciju), DNS s provjerama ili <i lang="en">global load balancing</i> (globalno uravnoteženje opterećenja), mijenja zapis kad [[health check]] ne uspije nekoliko puta zaredom: interval × prag. Ukupan prekid koji korisnik vidi je otkrivanje + odluka + istek predmemorija: to je stvarno vrijeme oporavka, koje simulator RPO i RTO uspoređuje s ciljnim.</p>' +
         '<p>Na B ne prelazi sve. [[session]] u memoriji ostaje na A, pa se svi prijavljuju ponovno. Podaci na B kasne za replikacijom. [[licence]] vezana uz identifikator stroja (MAC, host ID) na A ne pokreće se na drugom stroju dok je proizvođač ne prenese. Sve što je vezano uz adresu ili stroj ostaje iza.</p>' +
         '<p><i lang="en">Failback</i> (povratak na primarnu lokaciju) je drugo prebacivanje: upisi napravljeni na B moraju se kopirati na A <b>prije</b> nego što se zapis vrati, inače nestaju. I korisnici se vraćaju tek kad im istekne predmemorija.</p>' +
-        '<p>Zablude: „promjena DNS-a odmah seli korisnike“; „ako se poslužitelji na B podignu, usluga radi“; „povratak je samo poništavanje prebacivanja“.</p>'
+        '<p>Zablude: „promjena DNS-a odmah seli korisnike”; „ako se poslužitelji na B podignu, usluga radi”; „povratak je samo poništavanje prebacivanja”.</p>'
     },
     en: {
       stage: 'Two sites, a DNS record, a health check and six users',

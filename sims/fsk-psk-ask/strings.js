@@ -63,7 +63,7 @@
       capAsk: 'ASK: 1 je nositelj amplitude {a1}, 0 nositelj amplitude {a0}. Frekvencija i faza se ne mijenjaju.',
       capOok: ' Uz OOK je nositelj za 0 isključen, kao kod CW-a.',
       capFsk: 'FSK: 1 se šalje frekvencijom f1 ({f1} titraja po bitu), 0 frekvencijom f0 ({f0}); amplituda je stalna.',
-      capAfsk: 'AFSK kao kod APRS-a, 1200 bit/s: oznaka (1) od 1200 Hz je jedan titraj po bitu, razmak (0) od 2200 Hz oko 1,83 titraja. „A“ znači audio, ne amplituda.',
+      capAfsk: 'AFSK kao kod APRS-a, 1200 bit/s: oznaka (1) od 1200 Hz je jedan titraj po bitu, razmak (0) od 2200 Hz oko 1,83 titraja. „A” znači audio, ne amplituda.',
       capPsk: ['PSK: 0 je faza 0°, 1 je faza 180°; amplituda i frekvencija se ne mijenjaju. Na {n} granici simbola titraj se nastavlja pomaknut za 180°.',
         'PSK: 0 je faza 0°, 1 je faza 180°; amplituda i frekvencija se ne mijenjaju. Na {n} granice simbola titraj se nastavlja pomaknut za 180°.',
         'PSK: 0 je faza 0°, 1 je faza 180°; amplituda i frekvencija se ne mijenjaju. Na {n} granica simbola titraj se nastavlja pomaknut za 180°.'],
@@ -81,7 +81,7 @@
         'kao kod CW-a.</p>' +
         '<p><i>Frequency shift keying</i> (frekvencijska manipulacija, FSK) prebacuje između dviju frekvencija uz stalnu amplitudu: ' +
         'oznaka (<i>mark</i>, 1) i razmak (<i>space</i>, 0). <i>Audio frequency shift keying</i> (audiofrekvencijska manipulacija, AFSK) je FSK na zvučnim frekvencijama koji se ' +
-        'šalje kroz obični govorni primopredajnik; „A“ znači audio, ne amplituda. APRS na 144,800 MHz radi s 1200 bit/s, oznakom ' +
+        'šalje kroz obični govorni primopredajnik; „A” znači audio, ne amplituda. APRS na 144,800 MHz radi s 1200 bit/s, oznakom ' +
         '1200 Hz i razmakom 2200 Hz.</p>' +
         '<p><i>Phase shift keying</i> (fazna manipulacija, PSK) mijenja samo fazu; amplituda i frekvencija ostaju iste. Kod BPSK-a je 0 ' +
         'faza 0°, a 1 faza 180°: na granici simbola na kojoj se susjedni bitovi razlikuju titraj se nastavlja pomaknut za pola perioda. PSK ne mijenja frekvenciju.</p>' +
@@ -103,7 +103,7 @@
       noise: 'Noise',
       seed: 'Noise seed',
       newNoise: 'New noise',
-      pct: '{v} %',
+      pct: '{v}%',
       'preset_three-ways': 'Three ways',
       'preset_three-waysHint': '1011 0010 without noise: the same bits as amplitude, frequency and phase changes.',
       'preset_cw-ook': 'CW: carrier on and off',
@@ -113,7 +113,7 @@
       'preset_bpsk-phase': 'BPSK: phase jumps',
       'preset_bpsk-phaseHint': '0101: a 180° jump at every symbol boundary; two points opposite on the circle.',
       'preset_noise-race': 'Race in the noise',
-      'preset_noise-raceHint': 'Noise 40 %, seed 7: ASK makes errors first, then FSK, PSK last.',
+      'preset_noise-raceHint': 'Noise 40%, seed 7: ASK makes errors first, then FSK, PSK last.',
       legendOne: 'bit 1',
       legendZero: 'bit 0',
       legendBoundary: 'symbol boundary',

@@ -137,8 +137,8 @@
         '<p><b>Faradayeva rotacija.</b> Na dugom putu kroz ionosferu, u Zemljinu magnetskom polju, ravnina linearnog vala ' +
         'zakreće se za kut Ω koji ovisi o broju elektrona na putu i pada s kvadratom frekvencije. Ω se mijenja s ionosferom, ' +
         'pa nepomična linearna antena polako gubi i nalazi signal, a cirkularna ne: njoj zakret mijenja samo fazu.</p>' +
-        '<p>Kutovi su zadani u jednom pogledu. Vlasnik prijamne antene, okrenut prema Tx, vidi zrcalno: kosa antena „/“ ' +
-        'njemu je „\\“.</p>' +
+        '<p>Kutovi su zadani u jednom pogledu. Vlasnik prijamne antene, okrenut prema Tx, vidi zrcalno: kosa antena „/” ' +
+        'njemu je „\\”.</p>' +
         '<p>Izvori: Balanis, <em>Antenna Theory</em>, pogl. 2 i 5; Kraus, <em>Antennas</em>, pogl. 2; ' +
         'Griffiths, <em>Introduction to Electrodynamics</em>, pogl. 9.</p>'
     },
@@ -166,7 +166,7 @@
       path_iono: 'ionosphere',
       om: 'Faraday angle Ω',
       degVal: '{v}°',
-      pctVal: '{v} %',
+      pctVal: '{v}%',
       t: 'Time ωt',
       tNow: 'ωt = {v}°',
       play: 'Play',
@@ -195,7 +195,7 @@
 
       roleSend: 'sends',
       roleRecv: 'receives',
-      voltNow: 'u = {v} %',
+      voltNow: 'u = {v}%',
       scaleNote: 'Not to scale: 3 wavelengths drawn',
       surface: 'conducting surface',
       bounceNote: 'the bounce mirrors the wave',

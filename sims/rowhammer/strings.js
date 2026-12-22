@@ -33,8 +33,8 @@
       presetTrrWeakHint: 'Isti TRR na čipu s nižim pragom',
       presetEcc: 'ECC',
       presetEccHint: 'Jedan preokret po riječi se ispravlja',
-      presetEccHeavy: 'ECC, 90 000',
-      presetEccHeavyHint: '90 000 aktivacija: više preokreta u istoj riječi',
+      presetEccHeavy: 'ECC, 90 000',
+      presetEccHeavyHint: '90 000 aktivacija: više preokreta u istoj riječi',
 
       legendAggressor: 'agresorski redak',
       legendVictim: 'redak žrtva',
@@ -131,8 +131,8 @@
       presetTrrWeakHint: 'The same TRR on a chip with a lower threshold',
       presetEcc: 'ECC',
       presetEccHint: 'One flip per word is corrected',
-      presetEccHeavy: 'ECC, 90 000',
-      presetEccHeavyHint: '90 000 activations: several flips in one word',
+      presetEccHeavy: 'ECC, 90 000',
+      presetEccHeavyHint: '90 000 activations: several flips in one word',
 
       legendAggressor: 'aggressor row',
       legendVictim: 'victim row',

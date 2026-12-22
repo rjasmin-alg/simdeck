@@ -143,8 +143,8 @@
       wRecLater: 'sljedeći: {a}',
       actRestart: 'ponovno pokreni',
       actNone: 'ništa',
-      actRestartLong: '„Ponovno pokreni uslugu“ (nakon 1 min)',
-      actNoneLong: '„Ne poduzimaj ništa“',
+      actRestartLong: '„Ponovno pokreni uslugu” (nakon 1 min)',
+      actNoneLong: '„Ne poduzimaj ništa”',
       wDepLabel: 'ovisnost',
       wOrderLabel: 'redoslijed',
       wLane: 'usluga',
@@ -170,9 +170,9 @@
       cWinNoDepDbOff: '`DbSvc` nije automatska i ništa o njoj ne ovisi: ostaje zaustavljena, a `AppSvc` kreće bez nje (korak {app}).',
       cWinAppManual: '`AppSvc` je ručna: pokreće je korisnik, program ili usluga koja o njoj ovisi. Pri podizanju to nitko ne čini, pa ostaje zaustavljena.',
       cWinAppDisabled: '`AppSvc` je onemogućena: upravitelj je ne pokreće pri podizanju, a ne može je pokrenuti ni korisnik (pogreška 1058).',
-      cWinRestarted: 'Pad {n}: radnja oporavka je „Ponovno pokreni uslugu“, pa upravitelj nakon 1 minute ponovno pokreće `DbSvc` i ona radi. Upravitelj broji padove dok brojač ne poništi (ovdje nakon 1 dana).',
-      cWinGaveUp: 'Pad {n}: radnja oporavka je „Ne poduzimaj ništa“, pa `DbSvc` ostaje zaustavljena. `AppSvc` i dalje radi bez svoje baze: pad usluge ne zaustavlja usluge koje o njoj ovise.',
-      cWinGaveUpAlone: 'Pad {n}: radnja oporavka je „Ne poduzimaj ništa“, pa `DbSvc` ostaje zaustavljena.',
+      cWinRestarted: 'Pad {n}: radnja oporavka je „Ponovno pokreni uslugu”, pa upravitelj nakon 1 minute ponovno pokreće `DbSvc` i ona radi. Upravitelj broji padove dok brojač ne poništi (ovdje nakon 1 dana).',
+      cWinGaveUp: 'Pad {n}: radnja oporavka je „Ne poduzimaj ništa”, pa `DbSvc` ostaje zaustavljena. `AppSvc` i dalje radi bez svoje baze: pad usluge ne zaustavlja usluge koje o njoj ovise.',
+      cWinGaveUpAlone: 'Pad {n}: radnja oporavka je „Ne poduzimaj ništa”, pa `DbSvc` ostaje zaustavljena.',
       cWinDelayedAuto: '`AppSvc` ima odgođeno pokretanje: kreće tek nakon svih automatskih usluga i kratke odgode, u koraku {app}; `DbSvc`, o kojoj ovisi, automatska je i već radi od koraka {db}.',
       cReplayCrash: 'Pad {n}: `DbSvc` pada; radnja oporavka: {action}.',
 
@@ -188,7 +188,7 @@
         '<p>Jedinica koja čeka kreće tek kad druga završi s pokretanjem, uspješno ili neuspješno. Jedinice bez ' +
         'redoslijeda među sobom ne čekaju jedna drugu: svaka kreće u koraku nakon zadnje jedinice koju čeka. Svaki [[=target]] ' +
         'sam dodaje <code>After=</code> na jedinice koje povlači, pa je dosegnut tek kad one završe. Zaustavljanje ide obrnutim redoslijedom.</p>' +
-        '<p>Česte zablude: da <code>Requires=</code> znači i „kreni poslije“; da <code>After=</code> pokreće drugu ' +
+        '<p>Česte zablude: da <code>Requires=</code> znači i „kreni poslije”; da <code>After=</code> pokreće drugu ' +
         'jedinicu; da neuspjeh jedinice iz <code>Wants=</code> zaustavlja onu koja ju je tražila.</p>',
       explainWin: '<p>Na Windowsima usluge pokreće upravitelj usluga (<i>Service Control Manager</i>). Svaka usluga ima ' +
         'način pokretanja: <b>Automatski</b> (upravitelj je pokreće pri podizanju), <b>Automatski (odgođeno pokretanje)</b> ' +
@@ -197,7 +197,7 @@
         '2, 3 ili 4, a odgođeno je 2 uz <code>DelayedAutostart</code> = 1.</p>' +
         '<p>Usluga navodi svoje ovisnosti u vrijednosti <code>DependOnService</code>. Takva [[dependency]] je zahtjev i redoslijed u jednom: prije usluge upravitelj pokreće ' +
         'usluge o kojima ona ovisi, čak i kad su ručne, i čeka da krenu. Ako se jedna ne pokrene ili je onemogućena (1058), ' +
-        'ni ovisna se ne pokreće (1068). Za razliku od systemda, nema „zahtjeva bez redoslijeda“. Zaustavljanje ide ' +
+        'ni ovisna se ne pokreće (1068). Za razliku od systemda, nema „zahtjeva bez redoslijeda”. Zaustavljanje ide ' +
         'obrnuto: prije usluge treba zaustaviti one koje o njoj ovise.</p>' +
         '<p>Radnje oporavka kažu što učiniti kad usluga padne: za prvi, drugi i svaki sljedeći pad ' +
         'ne poduzimaj ništa, ponovno pokreni uslugu, pokreni program ili ponovno pokreni računalo; upravitelj broji padove ' +

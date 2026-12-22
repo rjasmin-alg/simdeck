@@ -388,7 +388,7 @@
       { key: 'rtt', type: 'range', label: t('rtt'), min: 10, max: 300, step: 10, format: ms },
       { key: 'capacity', type: 'range', label: t('capacity'), min: 10, max: 100, step: 1, format: function (v) { return v + ' MSS'; } },
       { key: 'lossMode', type: 'choice', label: t('lossMode'), options: [['capacity', t('lossCapacity')], ['random', t('lossRandom')]] },
-      { key: 'p', type: 'range', label: t('p'), min: 0, max: 5, step: 0.5, format: function (v) { return (v % 1 ? num(v, 1) : String(v)) + ' %'; },
+      { key: 'p', type: 'range', label: t('p'), min: 0, max: 5, step: 0.5, format: function (v) { return (v % 1 ? num(v, 1) : String(v)) + (Simdeck.lang === 'en' ? '%' : ' %'); },
         visible: function (q) { return q.lossMode === 'random'; } },
       { type: 'button', label: t('reseed'), key: 'n', visible: function (q) { return q.lossMode === 'random'; },
         run: function (x) { x.set({ seed: x.params.seed + 1 }); } },

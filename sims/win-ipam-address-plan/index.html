@@ -377,7 +377,7 @@
         h('td', { class: 'ip-num' }, data(grouped(r.total))),
         h('td', { class: 'ip-num' }, data(grouped(r.usable))),
         h('td', null, t(r.managedBy === 'ipam' ? 'm_ipam' : 'm_dhcp')),
-        h('td', { class: 'ip-num' }, data(r.util + ' %'), r.full ? h('span', { class: 'ip-badge' }, t('full')) : null)));
+        h('td', { class: 'ip-num' }, data(r.util + (Simdeck.lang === 'en' ? '%' : ' %')), r.full ? h('span', { class: 'ip-badge' }, t('full')) : null)));
       if (sel === r.id && r.placed) {
         rows.push(h('tr', { class: 'ip-addr' }, h('td', { colspan: '10' }, h('div', { class: 'ip-addrs' },
           h('span', null, t('addrTitle', { name: nameText(r) })),
@@ -437,7 +437,7 @@
 
     params: [
       { key: 'block', type: 'choice', label: t('block'), options: L.blocks.map(function (b) { return [b, b]; }) },
-      { key: 'growth', type: 'range', label: t('growth'), min: 0, max: 200, step: 25, format: function (v) { return v + ' %'; } },
+      { key: 'growth', type: 'range', label: t('growth'), min: 0, max: 200, step: 25, format: function (v) { return v + (Simdeck.lang === 'en' ? '%' : ' %'); } },
       { key: 'twoSites', type: 'toggle', label: t('setTwo') },
       { key: 'nabava', type: 'choice', label: t('nabava'), options: [['off', t('nabavaOff')], ['add', t('nabavaAdd')], ['plan', t('nabavaPlan')]],
         disabled: function (p) { return p.twoSites ? t('nabavaOnlyGrafo') : false; } },

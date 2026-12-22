@@ -124,7 +124,7 @@
         '<p>Iskorištenost broji <em lang="en">leases</em> (dodjele), a ne uređaje koji su sada na mreži. Posjetitelj koji ode zadrži ' +
         'dodjelu dok ne istekne, pa uz dodjelu od 8 dana [[pool]] drži osam dana posjetitelja. Kratka dodjela vraća ' +
         'adrese brže. Kad je raspon pun, novi uređaj ne dobiva adresu.</p>' +
-        '<p>Zbroj skriva vruće mjesto: blok od 65 536 adresa može biti iskorišten 9 % dok je jedan raspon u njemu pun. Nedovoljno ' +
+        '<p>Zbroj skriva vruće mjesto: blok od 65 536 adresa može biti iskorišten 9 % dok je jedan raspon u njemu pun. Nedovoljno ' +
         'iskorišten raspon nije kvar, nego podatak za planiranje.</p>' +
         '<p>Model semestra je pojednostavljen: stalni uređaji rastu jednako svaki tjedan, posjetitelja je jednako svaki dan.</p>'
     },
@@ -146,12 +146,12 @@
       presetByod: '8-day lease',
       presetByodHint: 'Week 1: 170 of 200, over; full at week 4',
       presetShort: '1-day lease',
-      presetShortHint: 'Same devices: over 80 % only at week 11, full at week 15',
-      presetHotspot: 'Block 9\u00a0%, range full',
+      presetShortHint: 'Same devices: over 80% only at week 11, full at week 15',
+      presetHotspot: 'Block 9%, range full',
       presetHotspotHint: 'The total hides the hot spot',
-      presetServers: 'Servers at 2.4\u00a0%',
+      presetServers: 'Servers at 2.4%',
       presetServersHint: 'Under-utilised is not a fault',
-      presetT70: 'Threshold 70\u00a0%',
+      presetT70: 'Threshold 70%',
       presetT70Hint: '1-day lease: the alert at week 9 instead of 11',
 
       n_staff: 'Staff',
@@ -237,12 +237,12 @@
       explain: '<p>IPAM regularly (every 2 hours by default) collects from the DHCP servers how many addresses of each range are in use, ' +
         'and computes the utilisation: addresses in use, leases and reservations, divided by the size of the range. A block adds up its ' +
         'ranges; a scope that two servers share as a failover pair is counted once.</p>' +
-        '<p>Two thresholds, 20 % and 80 % by default, give the status: below the lower one under-utilised, above the upper one ' +
+        '<p>Two thresholds, 20% and 80% by default, give the status: below the lower one under-utilised, above the upper one ' +
         'over-utilised. Exactly at a threshold is optimal. The alert comes before the range is full: that is what it is for.</p>' +
         '<p>Utilisation counts leases, not the devices that are on the network now. A visitor who leaves keeps the lease until it ' +
         'expires, so with an 8-day lease the [[pool]] holds eight days of visitors. A short lease gives addresses back sooner. When a ' +
         'range is full, a new device gets no address.</p>' +
-        '<p>The total hides the hot spot: a block of 65 536 addresses can be 9 % used while one range in it is full. An ' +
+        '<p>The total hides the hot spot: a block of 65 536 addresses can be 9% used while one range in it is full. An ' +
         'under-utilised range is not a fault, it is planning data.</p>' +
         '<p>The term is a simplified model: resident devices grow by the same number every week, and the same number of visitors ' +
         'come every day.</p>'

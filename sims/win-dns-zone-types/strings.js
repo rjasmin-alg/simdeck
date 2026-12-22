@@ -176,14 +176,14 @@
         'kopiju samo za čitanje koju dobivaju kroz [[zone transfer]], i to samo ako im glavni poslužitelj ' +
         'prijenos dopusti. <b>Integrirana u AD</b>: zona je objekt u bazi AD-a i putuje replikacijom AD-a, pa je drže ' +
         'samo kontroleri domene (<i>domain controller</i>, DC); svaki DC s upisom prima promjene, a RODC drži kopiju ' +
-        'samo za čitanje. Samo zona u AD-u nudi dinamička ažuriranja „samo sigurna".</p>' +
+        'samo za čitanje. Samo zona u AD-u nudi dinamička ažuriranja „samo sigurna”.</p>' +
         '<p><i>Replication scope</i> (opseg replikacije) kaže koji DC-ovi dobivaju podatke zone: <b>šuma</b> (svaki DC ' +
         's ulogom DNS u šumi), <b>domena</b> (svaki DC s ulogom DNS u domeni DC-a na kojem je zona stvorena; ' +
         'zadano), <b>svi DC-ovi domene</b> (particija same domene: i DC bez uloge DNS je sprema, ali ne odgovara) i ' +
         '<b>vlastita particija</b> (samo upisani DC-ovi).</p>' +
         '<p><i>Stub zone</i> (stub zona) nije mala kopija zone: drži samo SOA, NS i adrese poslužitelja imena, da ' +
-        'poslužitelj zna koga pitati. Česte zablude: „zona u AD-u je na svakom DC-u" (samo u opsegu i s ulogom DNS); ' +
-        '„sekundarna zona na DC-u isto je što i zona u AD-u" (nije: jedna kopija, prijenosom zone).</p>'
+        'poslužitelj zna koga pitati. Česte zablude: „zona u AD-u je na svakom DC-u” (samo u opsegu i s ulogom DNS); ' +
+        '„sekundarna zona na DC-u isto je što i zona u AD-u” (nije: jedna kopija, prijenosom zone).</p>'
     },
     en: {
       stage: 'Servers and the zones they hold',

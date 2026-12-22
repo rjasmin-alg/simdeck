@@ -25,14 +25,14 @@
       focus_burst: 'praska',
       focus_strong: 'jakog',
       // presets
-      'preset_2m-monitor': 'Pojas 2 m: 2,5 MSPS, FFT 32 768',
+      'preset_2m-monitor': 'Pojas 2 m: 2,5 MSPS, FFT 32 768',
       'preset_2m-monitorHint': 'Cijeli pojas od 2 MHz stane u raspon od 2,5 MHz; stupac 76,3 Hz, redak svakih 13,1 ms.',
-      'preset_70cm-monitor': 'Pojas 70 cm: 12,5 MSPS, FFT 32 768',
+      'preset_70cm-monitor': 'Pojas 70 cm: 12,5 MSPS, FFT 32 768',
       'preset_70cm-monitorHint': 'Pojas od 10 MHz uz 12,5 MSPS; stupac 381,5 Hz, redak svakih 2,6 ms.',
       'preset_two-carriers': 'Dva nositelja 200 Hz jedan od drugog',
-      'preset_two-carriersHint': 'FFT 4096 (610 Hz): jedna grba. Prebacite na 65 536 (38 Hz): dva vrha.',
+      'preset_two-carriersHint': 'FFT 4096 (610 Hz): jedna grba. Prebacite na 65 536 (38 Hz): dva vrha.',
       'preset_fm-burst': 'Kratki FM prasak',
-      'preset_fm-burstHint': 'Prasak od 40 ms: oštar uz FFT 4096 (redak 1,6 ms), razmazan uz 65 536 (26,2 ms).',
+      'preset_fm-burstHint': 'Prasak od 40 ms: oštar uz FFT 4096 (redak 1,6 ms), razmazan uz 65 536 (26,2 ms).',
       preset_alias: 'Alias: 0,25 MSPS bez filtra',
       preset_aliasHint: '145,200 MHz je izvan ±125 kHz i pojavljuje se na 144,950 MHz.',
       // legend

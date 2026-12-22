@@ -93,7 +93,7 @@
       capRestore: 'Dan 3: qm-dc01 se pokvari. Obnova iz kopije u *DSRM* (način obnove usluga imenika): natrag na USN {usn} i objekte iz kopije (OU opet postoji, verzija 1), ali s novim invocationID-jem {inv}. U vektoru ostaje stari {old} na {usn}.',
       capRevert: 'Dan 3: virtualni stroj vraćen je na snimku. DC se budi na USN-u {usn} s istim invocationID-jem {inv} i ne zna da je išao unatrag. qm-dc02 i dalje ima njegovih {n} promjena i UTD {inv} = {utd}.',
       capRevertGen: 'Dan 3: vraćen na snimku, ali hipervizor je promijenio VM-Generation ID. DC to primijeti pri pokretanju, uzme novi invocationID {inv} i odbaci svoj skup RID-ova, kao nakon obnove iz kopije.',
-      capAuth: 'Još u DSRM-u: mjerodavna obnova OU-a Brackenridge. Njegovih 100 objekata dobiva novi upis s verzijom {was} + {days} × 100 000 = {ver} (USN {usn}, invocationID {inv}).',
+      capAuth: 'Još u DSRM-u: mjerodavna obnova OU-a Brackenridge. Njegovih 100 objekata dobiva novi upis s verzijom {was} + {days} × 100 000 = {ver} (USN {usn}, invocationID {inv}).',
       capWrite2: 'qm-dc01 opet radi: {n} promjena, USN-ovi {from}–{to} pod {inv}.',
       capWrite2None: 'qm-dc01 se vraća u rad bez novih promjena.',
       capWriteSame: 'USN-ovi {a}–{b} isti su brojevi pod istim invocationID-jem koje qm-dc02 već ima (UTD {utd}), a promjene su druge.',
@@ -118,7 +118,7 @@
 
       explain: '<p>Svaki DC broji svoje promjene <em lang="en">USN</em>-om, a partneri pamte do kojeg su broja povukli (<em lang="en">high-watermark</em>, gornja oznaka) i do kojeg broja imaju promjene svakog izvora (<em lang="en">up-to-dateness vector</em>, vektor ažurnosti). Oba su vezana uz <strong>invocationID</strong>: identifikator instance baze.</p>' +
         '<p><em lang="en">Non-authoritative restore</em> (nemjerodavna obnova) iz podržane kopije stanja sustava daje DC-u <strong>novi invocationID</strong>. Partneri vide novi izvor, a DC povuče sve što je novije od kopije, pa i brisanja: obrisani objekti ostaju obrisani.</p>' +
-        '<p><em lang="en">Authoritative restore</em> (mjerodavna obnova) nakon toga označi stablo objekata višom verzijom (zadano 100 000 po danu starosti kopije), pa ono pobijedi brisanje na svim DC-ovima.</p>' +
+        '<p><em lang="en">Authoritative restore</em> (mjerodavna obnova) nakon toga označi stablo objekata višom verzijom (zadano 100 000 po danu starosti kopije), pa ono pobijedi brisanje na svim DC-ovima.</p>' +
         '<p>Vraćanje <em lang="en">snapshot</em>-a (snimke) virtualnog stroja <strong>nije</strong> obnova: DC zadrži stari invocationID i ponovo dijeli USN-ove koje partneri već imaju. Te promjene nitko ne povuče, a alati ne javljaju pogrešku. Ako partnerov vektor pokaže da je DC išao unatrag, DC zabilježi događaj 2095 i ode u karantenu; ako je već prešao taj broj, razilaženje ostaje tiho. Lijek je uklanjanje i ponovno podizanje DC-a ili obnova iz ispravne kopije stanja sustava. Uz VM-Generation ID (Windows Server 2012 i noviji) DC sam primijeti vraćanje i ponaša se kao nakon obnove.</p>'
     },
     en: {

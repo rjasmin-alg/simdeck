@@ -29,7 +29,6 @@
       fAware: 'Saznanje',
       peopleN: ['{num} osoba', '{num} osobe', '{num} osoba'],
       peopleAcc: ['{num} osobu', '{num} osobe', '{num} osoba'],
-      thou: '.',
 
       // confidentiality, integrity, availability
       kindC: 'Povjerljivost',
@@ -230,7 +229,6 @@
       fAware: 'Aware',
       peopleN: ['{num} person', '{num} people'],
       peopleAcc: ['{num} person', '{num} people'],
-      thou: ',',
 
       kindC: 'Confidentiality',
       kindI: 'Integrity',

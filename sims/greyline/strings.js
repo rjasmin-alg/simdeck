@@ -125,7 +125,7 @@
       latN: '{v}° N', latS: '{v}° S', lonE: '{v}° E', lonW: '{v}° W',
       deg: '{v}°',
       km: '{v} km',
-      pct: '{v} %',
+      pct: '{v}%',
       above: '{v} above the horizon',
       onHorizon: 'right on the horizon',
       below: '{v} below the horizon',

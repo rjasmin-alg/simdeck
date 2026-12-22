@@ -188,7 +188,7 @@
   // ── numbers in the page's language ──
   function sep(s) {
     var parts = s.split('.'), int = parts[0];
-    if (int.replace('-', '').length > 4) int = int.replace(/\B(?=(\d{3})+(?!\d))/g, t('thou'));
+    if (int.replace('-', '').length > 4) int = int.replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? '\u00a0' : ',');
     return int + (parts.length > 1 ? t('dec') + parts[1] : '');
   }
   /** IOPS: whole numbers, thousands separated from five digits. */

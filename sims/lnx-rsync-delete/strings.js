@@ -87,7 +87,7 @@
         'bajtova, ovdje izostavljeni, manji su. Pravi bi prolaz obrisao {n} stavke.',
       'Probni prolaz: popis je isti kao u pravom prolazu, a ništa nije promijenjeno. Na kraju piše (DRY RUN); brojevi ' +
         'bajtova, ovdje izostavljeni, manji su. Pravi bi prolaz obrisao {n} stavki.'],
-      capWrongSlash: 'Probni prolaz, ništa nije promijenjeno. Odredište je ~/, a kosa crta kaže „sadržaj“: sve u kućnom ' +
+      capWrongSlash: 'Probni prolaz, ništa nije promijenjeno. Odredište je ~/, a kosa crta kaže „sadržaj”: sve u kućnom ' +
         'direktoriju čega nema u ~/vjezba suvišno je, pa bi pravi prolaz obrisao {del} od {all} stavki. Ovdje se staje.',
       capWrongNoSlash: 'Probni prolaz. Bez kose crte --delete radi samo unutar ~/vjezba/ na odredištu, a nje još nema: ' +
         'ništa se ne bi obrisalo, nastao bi direktorij ~/vjezba.',
@@ -116,7 +116,7 @@
         '[[recovery point]]; za povratak u prošlost treba ih više, iz različitih trenutaka. To radi ' +
         '<code translate="no">--link-dest</code>: svaka nova kopija u svoj direktorij, a nepromijenjene datoteke tvrdo ' +
         'povezane s prethodnom, pa malo koštaju.</p>' +
-        '<p><b>Zablude.</b> Kosa crta nije ukras. --delete ne čini kopiju „sigurnijom“ jer je točnija: čini je jednako ' +
+        '<p><b>Zablude.</b> Kosa crta nije ukras. --delete ne čini kopiju „sigurnijom” jer je točnija: čini je jednako ' +
         'pogrešnom kao izvorište. Noćno zrcalo nije [[backup]].</p>'
     },
     en: {

@@ -145,7 +145,7 @@
       preset_matched: 'Vertical to vertical',
       preset_matchedHint: 'Full voltage, 0 dB',
       preset_slant: 'B tilted 45°',
-      preset_slantHint: 'Voltage 71 %, power −3 dB',
+      preset_slantHint: 'Voltage 71%, power −3 dB',
       preset_crossed: 'Cross-polarized',
       preset_crossedHint: 'B horizontal: the field is there, no voltage',
       preset_endon: 'B above A',
@@ -153,7 +153,7 @@
       preset_up: 'A horizontal dipole, upwards',
       preset_upHint: 'A and B across: full voltage',
       preset_recip: 'Reciprocity',
-      preset_recipHint: 'B sends: the same voltage, 76 %',
+      preset_recipHint: 'B sends: the same voltage, 76%',
 
       legendPattern: 'A\'s radiation pattern',
       legendWave: 'the wave\'s E field',

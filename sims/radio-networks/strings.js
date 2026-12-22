@@ -224,7 +224,7 @@
       totAvgWait: 'Average wait',
       avgWait: '{v} slots',
       totUse: 'Channel use',
-      percent: '{v} %',
+      percent: '{v}%',
       busyNow: 'Busy',
       idleNow: 'Free',
       queueNow: 'Queued',

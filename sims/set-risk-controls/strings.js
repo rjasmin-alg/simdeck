@@ -162,9 +162,9 @@
       preset_lower: 'Only briefing and PPE',
       hint_lower: 'organising and personal protection: most of the risk stays',
       preset_operator: 'Door: the operator watches',
-      hint_operator: 'only the operator on a cue: 80 % stays',
+      hint_operator: 'only the operator on a cue: 80% stays',
       preset_guard: 'Door: a sensor',
-      hint_guard: 'a sensor stops the door: 31 % stays',
+      hint_guard: 'a sensor stops the door: 31% stays',
       preset_upper: 'All but removal',
       hint_upper: 'replace, separate, organise and protect',
       preset_remove: 'Remove the hazard',
@@ -226,8 +226,8 @@
       scoreLI: '{l} × {i} = {s}',
       removed: '0: hazard removed',
       dayVal: '≈ {s}',
-      kept: '{p} % of the risk stays',
-      lik: 'likelihood {l}: an injury in {p} % of runs',
+      kept: '{p}% of the risk stays',
+      lik: 'likelihood {l}: an injury in {p}% of runs',
       sev: 'severity {i}: {name}',
       sev_1: 'a bruise',
       sev_2: 'first aid',
@@ -253,9 +253,9 @@
 
       capNone: '{scene}, no controls: {l} × {i} = {s}. In {runs} runs, {hurt}, {serious}.',
       capRemoved: '{scene}: the hazard is removed, so there is nothing to forget or break: no injuries in {runs} runs.',
-      capLower: '{scene}, only controls someone must remember: {s1} on paper, ≈ {day} on the day, {kept} % of the risk stays. ' +
+      capLower: '{scene}, only controls someone must remember: {s1} on paper, ≈ {day} on the day, {kept}% of the risk stays. ' +
         '{hurt}, {serious}; {forgot}.',
-      capUpper: '{scene}, strongest level "{top}": {s1} on paper, ≈ {day} on the day, {kept} % of the risk stays. ' +
+      capUpper: '{scene}, strongest level "{top}": {s1} on paper, ≈ {day} on the day, {kept}% of the risk stays. ' +
         'A built-in control holds on (nearly) every run: {hurt}, {serious}.',
       capNoEffect: '"{control}" moves no level: it does not protect against this injury.',
 
@@ -265,8 +265,8 @@
       explain:
         '<p><b>Risk is likelihood times severity.</b> Each scene has a hazard and two ratings from 1 to 5: how likely it ' +
         'is that someone gets hurt, and how bad that injury would be. Their product is the risk score, as in a risk ' +
-        'register (up to 25). Here likelihood means the share of the scene\'s runs that end in an injury: 1 % at ' +
-        'level 1, doubling with each level, up to 16 % at level 5.</p>' +
+        'register (up to 25). Here likelihood means the share of the scene\'s runs that end in an injury: 1% at ' +
+        'level 1, doubling with each level, up to 16% at level 5.</p>' +
         '<p><b>Controls come in an order of strength.</b> The strongest is to <i>remove the hazard</i>: shoot the stairs ' +
         'dry, cut the car\'s close pass. When that is not possible, <i>replace</i> the dangerous with something less ' +
         'dangerous: a non-slip surface instead of a wet one, a lighter lamp, a slower pass. Then <i>separate people</i> ' +

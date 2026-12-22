@@ -128,7 +128,7 @@
         'Distribucijska grupa služi samo za e-poštu i ne može biti u ACL-u.</p>' +
         '<p><b>Jedan OU, mnogo grupa.</b> Objekt ima točno jednog roditelja, a može biti član mnogo grupa. Pravilo za ljude ' +
         'u više OU-ova ide na najniži OU koji ih sve sadrži, a grupa ga sužava (filtriranje po grupi, ciljanje po stavci).</p>' +
-        '<p><b>Krivo:</b> „korisnik u OU-u dobiva pristup“, „GPO se može povezati s grupom“, „korisnik je u dva OU-a“.</p>'
+        '<p><b>Krivo:</b> „korisnik u OU-u dobiva pristup”, „GPO se može povezati s grupom”, „korisnik je u dva OU-a”.</p>'
     },
 
     en: {

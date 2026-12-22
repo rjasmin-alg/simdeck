@@ -154,7 +154,7 @@
       none: 'nothing',
       mib: '{n} MiB',
       sec: '{n} s',
-      pct: '{n} %',
+      pct: '{n}%',
       decSep: '.',
 
       // presets
@@ -258,8 +258,8 @@
         '<li>Flusher threads wake every 5 s and send pages dirty for at least 30 s to the disk ' +
         '(<code>dirty_writeback_centisecs</code>, <code>dirty_expire_centisecs</code>); a page that turns 30 s old ' +
         'exactly on a tick goes on that tick. While the disk writes them they are <b>writeback</b>, then clean.</li>' +
-        '<li>Above <code>dirty_background_ratio</code> (10 % of available, 132 MiB) the excess dirty goes to the disk at ' +
-        'once; at <code>dirty_ratio</code> (20 %, 265 MiB) dirty + writeback is full and the writing process waits for ' +
+        '<li>Above <code>dirty_background_ratio</code> (10% of available, 132 MiB) the excess dirty goes to the disk at ' +
+        'once; at <code>dirty_ratio</code> (20%, 265 MiB) dirty + writeback is full and the writing process waits for ' +
         'the disk. The real kernel slows it gradually, from midway between the two marks; here the limit is a wall.</li>' +
         '<li><code>sync</code> writes everything not on disk and returns once the disk has it.</li>' +
         '<li><code>echo 1 &gt; /proc/sys/vm/drop_caches</code> frees clean cache only; dirty pages stay. Free rises, ' +

@@ -232,10 +232,10 @@
   var SPAN = (Math.floor(L.DAYS / L.BIN) + 1) * L.BIN;  // the age axis: 0…370 days, 37 columns of 10
 
   function b(text) { return h('b', { translate: 'no' }, String(text)); }
-  function int(x) { return new Intl.NumberFormat(LOCALE).format(Math.round(x)); }
-  function dec(x) { return new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(x); }
-  function pct1(x) { return dec(x * 100) + ' %'; }
-  function pct0(x) { return new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 }).format(x * 100) + ' %'; }
+  function int(x) { return new Intl.NumberFormat(LOCALE).format(Math.round(x)).replace(/\./g, Simdeck.lang === 'hr' ? '\u00a0' : '.'); }
+  function dec(x) { return new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(x).replace(/\./g, Simdeck.lang === 'hr' ? '\u00a0' : '.'); }
+  function pct1(x) { return dec(x * 100) + (Simdeck.lang === 'en' ? '%' : ' %'); }
+  function pct0(x) { return new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 }).format(x * 100) + (Simdeck.lang === 'en' ? '%' : ' %'); }
   function days(n) { return t.n('days', n, { d: int(n) }); }
   function at(age) { return (age / SPAN * 100) + '%'; }
   function exposure(n) { return t('expUnit', { n: int(n) }); }

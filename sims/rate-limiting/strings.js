@@ -90,9 +90,9 @@
         '<i>shaping</i> (oblikovanje prometa).</p>' +
         '<p>Kantica sa samo jednim žetonom (b = 1) ne propušta nalete: izlaz izgleda kao iz reda, ali višak se odbija ' +
         'umjesto da čeka.</p>' +
-        '<p><b>Česte zablude.</b> „Ograničenje od 2/s znači da u jednoj sekundi nikad ne prođe više od 2": puna kantica ' +
-        'sa žetonima propusti b odjednom. „Obje kantice su ista stvar": dugoročno propuštaju jednako, ali jedna nalet ' +
-        'propušta, a druga ga razvlači. „Odbiti je uvijek gore nego zadržati": čekanje ima svoju cijenu, najsporiji ' +
+        '<p><b>Česte zablude.</b> „Ograničenje od 2/s znači da u jednoj sekundi nikad ne prođe više od 2”: puna kantica ' +
+        'sa žetonima propusti b odjednom. „Obje kantice su ista stvar”: dugoročno propuštaju jednako, ali jedna nalet ' +
+        'propušta, a druga ga razvlači. „Odbiti je uvijek gore nego zadržati”: čekanje ima svoju cijenu, najsporiji ' +
         'zahtjevi kasne (<i>tail latency</i>, latencija repa).</p>'
     },
     en: {

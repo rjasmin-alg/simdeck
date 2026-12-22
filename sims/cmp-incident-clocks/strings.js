@@ -162,7 +162,7 @@
         '<p><b>Tri trenutka, jedan sat.</b> Napad počinje, netko ga otkrije, kratka <b>trijaža</b> ' +
         '(<i>triage</i>) utvrdi što se dogodilo. Kad tvrtka s razumnom sigurnošću zna da se dogodio značajan ' +
         'incident ili povreda osobnih podataka, to je <b>saznanje</b> (<i>awareness</i>), i tek tada kreću rokovi. ' +
-        'Koliko je napad trajao prije otkrivanja na rokove ne utječe (pokušaj „Otkriveno u ponedjeljak“).</p>' +
+        'Koliko je napad trajao prije otkrivanja na rokove ne utječe (pokušaj „Otkriveno u ponedjeljak”).</p>' +
         '<p><b>NIS2</b> (Direktiva (EU) 2022/2555, čl. 23. st. 4.; u Hrvatskoj Zakon o kibernetičkoj sigurnosti, ' +
         'NN 14/2024, čl. 37., i Uredba o kibernetičkoj sigurnosti, NN 135/2024, čl. 65.–70.): za ' +
         '<b>značajan incident</b> (<i>significant incident</i>) bez nepotrebne odgode, a najkasnije 24 sata od ' +

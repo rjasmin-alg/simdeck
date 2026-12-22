@@ -206,7 +206,7 @@
   function int(x) { return new Intl.NumberFormat(LOCALE).format(x); }
   function pct(x) {
     var v = x * 100;
-    return new Intl.NumberFormat(LOCALE, { maximumFractionDigits: v > 0 && v < 10 && v !== Math.round(v) ? 1 : 0 }).format(v) + ' %';
+    return new Intl.NumberFormat(LOCALE, { maximumFractionDigits: v > 0 && v < 10 && v !== Math.round(v) ? 1 : 0 }).format(v) + (Simdeck.lang === 'en' ? '%' : ' %');
   }
   /** Minutes as words: under a minute in whole seconds, otherwise minutes with at most one decimal. */
   function mins(m) {

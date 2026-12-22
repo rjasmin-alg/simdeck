@@ -10,7 +10,6 @@
     hr: {
       stage: 'Utrka lažiranih odgovora',
       dec: ',',
-      group: '.',
       laneC: 'Klijent',
       roleC: 'pita rezolver',
       laneR: 'Rezolver',
@@ -132,8 +131,8 @@
         'koji se poklapa u četiri polja: isto pitanje, ista <em lang="en">transaction ID</em> (oznaka transakcije), od poslužitelja ' +
         'kojega je pitao, na izvorišni port s kojega je pitao. Prvi takav odgovor pobjeđuje, kasniji se odbacuju.</p>' +
         '<p>Lažni pošiljatelj izvan puta ne vidi upit. Pitanje i adresu poslužitelja zna, stalan port 53 također; mora ' +
-        'pogoditi oznaku: 65.536 mogućnosti. Uz <em lang="en">source port randomisation</em> (nasumičan izvorišni port) iz ' +
-        'raspona 1024–65535 (64.512 portova) pogađa i port: oko 4,2 milijarde kombinacija, oko 32 bita ' +
+        'pogoditi oznaku: 65 536 mogućnosti. Uz <em lang="en">source port randomisation</em> (nasumičan izvorišni port) iz ' +
+        'raspona 1024–65535 (64 512 portova) pogađa i port: oko 4,2 milijarde kombinacija, oko 32 bita ' +
         '<em lang="en">entropy</em> (entropije). Sa 100 lažiranih odgovora to je oko 1 : 655 po utrci samo s oznakom, a oko ' +
         '1 : 42 milijuna s nasumičnim portom.</p>' +
         '<p>Utrka se otvara samo kad rezolver pita, a pita tek kad istekne zapis koji drži [[cache]]: jedna utrka po imenu na svaki TTL. ' +
@@ -148,7 +147,6 @@
     en: {
       stage: 'Race of forged answers',
       dec: '.',
-      group: ',',
       laneC: 'Client',
       roleC: 'asks the resolver',
       laneR: 'Resolver',
@@ -220,7 +218,7 @@
       later: 'The client asks again after 60 s',
       seed: 'Random seed',
       presetIdOnly: 'ID only',
-      presetIdOnlyHint: '100 forged, 16 bits: about 0.15 % per race.',
+      presetIdOnlyHint: '100 forged, 16 bits: about 0.15% per race.',
       presetRandomPort: 'ID + port',
       presetRandomPortHint: 'The same, with a random source port.',
       presetTtl: 'TTL and races',

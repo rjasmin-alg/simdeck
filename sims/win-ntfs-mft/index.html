@@ -253,7 +253,7 @@
   function runsText(s) { return s.runs.map(runText).join(', '); }
   /** dir's size column: right-aligned, with the language's thousands separator. */
   function dirSize(b) {
-    var s = String(b).replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? '.' : ',');
+    var s = String(b).replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? '\u00a0' : ',');
     return ('            ' + s).slice(-11);
   }
 

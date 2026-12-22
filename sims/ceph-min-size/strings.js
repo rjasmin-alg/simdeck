@@ -10,7 +10,6 @@
   var strings = {
     hr: {
       stage: 'Bazen, njegove grupe smještaja i OSD-ovi',
-      thsep: '.',
 
       // controls
       cluster: 'Grozd',
@@ -125,7 +124,6 @@
     },
     en: {
       stage: 'A pool, its placement groups and the OSDs',
-      thsep: ',',
 
       cluster: 'Cluster',
       clusterHc: '3 × 4 OSDs',

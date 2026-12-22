@@ -123,7 +123,7 @@
       blueGreen: '[[blue-green deployment]]',
       blueGreenSub: 'a whole new set, then a switch',
       canary: '[[canary]]',
-      canarySub: '10, 10, 25, 50, 100 % of traffic',
+      canarySub: '10, 10, 25, 50, 100% of traffic',
       lb: 'load balancer',
       lbReq: '2,000 requests a minute',
       groupRolling: 'four instances',
@@ -160,13 +160,13 @@
       v2ReadyHint: 'Off: v2 crashes and never becomes ready.',
       threshold: 'Check threshold',
       thresholdHint: 'The alert and the canary check trip over it.',
-      pct: '{v} %',
+      pct: '{v}%',
       presetAll: 'Every request fails',
       presetAllHint: 'v2 fails every request.',
-      presetSubtle: 'A 3\u00a0% bug',
-      presetSubtleHint: 'v2 fails 3 % of requests; the threshold is 2 %.',
-      presetBelow: 'A 1.5\u00a0% bug',
-      presetBelowHint: 'v2 fails 1.5 %; the threshold is 2 %.',
+      presetSubtle: 'A 3% bug',
+      presetSubtleHint: 'v2 fails 3% of requests; the threshold is 2%.',
+      presetBelow: 'A 1.5% bug',
+      presetBelowHint: 'v2 fails 1.5%; the threshold is 2%.',
       presetCrash: 'v2 crashes',
       presetCrashHint: 'v2 fails its health check.',
       presetGood: 'Good release',
@@ -186,26 +186,26 @@
       rTrip: 'the {lane} reaches {share}: {failed} of 2,000 requests fail ({rate} > {thr}), the service-wide alert fires and rollback starts next minute. {nTotal} so far.',
       rBack: 'the {lane} rolls back one instance at a time: v2 still has {share}, {nFailed} this minute, {total} so far.',
       rRolledBack: 'the {lane} is back on v1, one instance at a time, just as it went out. {nTotal} in total.',
-      rDone: 'the {lane} reaches 100 % with no alert and stops there: done. {nFailed} this minute.',
+      rDone: 'the {lane} reaches 100% with no alert and stops there: done. {nFailed} this minute.',
       rStalled: 'the {lane} starts one v2 beside the four v1, but it never becomes ready, so no v1 goes: v1 serves everything, 0 failed. At minute {deadline} it reports no progress; it will not roll back by itself.',
       bDone: '{lane} switches all traffic to green at once, with no alert: done. Blue keeps running for a quick way back. {nFailed} this minute.',
       bTrip: '{lane} switches all traffic to green at once: {failed} of 2,000 requests fail ({rate} > {thr}) and the alert fires. Every user was hit, but blue is still running.',
       bRolledBack: '{lane} switches back to blue in one minute, because blue never stopped. {nTotal} in total.',
-      bRefused: '{lane} refuses the switch: green fails its {health}, blue keeps 100 % of traffic. 0 failed.',
+      bRefused: '{lane} refuses the switch: green fails its {health}, blue keeps 100% of traffic. 0 failed.',
       cTrip: 'the {lane} takes {share} of traffic and fails {rate} of its requests; comparing it with the baseline catches this at once and traffic goes back to v1. {nTotal} in total.',
-      cRolledBack: 'the {lane} is pulled: v2 gets 0 %, all traffic is back on v1. {nTotal} in total.',
-      cDone: 'the {lane} reaches 100 %: its own error rate ({rate}) never went over {thr}. {nFailed} this minute.',
+      cRolledBack: 'the {lane} is pulled: v2 gets 0%, all traffic is back on v1. {nTotal} in total.',
+      cDone: 'the {lane} reaches 100%: its own error rate ({rate}) never went over {thr}. {nFailed} this minute.',
       capWaiting: 'all three lanes stand still and v1 serves everything: 0 failed. A {health} catches a crash, not wrong answers.',
       capQuiet: 'nothing changes; every lane keeps its state.',
-      capUnseen: ' All three lanes are at 100 % on a v2 that still fails: no check catches what it cannot see.',
+      capUnseen: ' All three lanes are at 100% on a v2 that still fails: no check catches what it cannot see.',
       health: '[[health check]]',
       nFailed: ['{c} failed request', '{c} failed requests'],
       explain:
         '<p>The same v2 is deployed three ways at once: in every lane a [[load balancer]] spreads 2,000 requests each ' +
         'minute, and the bar at the bottom of the card is the [[traffic split]], the share that goes to v2. A ' +
         '[[rolling update]] replaces one instance a minute: a new one takes traffic only once it is ready, so v2 gets ' +
-        '25, 50, 75 and 100 %. A [[blue-green deployment]] starts a whole new set beside the old one, checks it and ' +
-        'switches all traffic at once. A [[canary]] sends a small share to v2 (10 %, then 25, 50 and 100 %) and ' +
+        '25, 50, 75 and 100%. A [[blue-green deployment]] starts a whole new set beside the old one, checks it and ' +
+        'switches all traffic at once. A [[canary]] sends a small share to v2 (10%, then 25, 50 and 100%) and ' +
         'compares its [[error rate]] with the baseline.</p>' +
         '<p><b>Getting back.</b> A blue-green [[rollback]] takes one minute, because the old set is still running. ' +
         'A rolling update goes back as slowly as it went out, one instance at a time, and only once the service-wide ' +
@@ -213,10 +213,10 @@
         'undoing it the next minute. In Kubernetes (<code>maxSurge 1</code>, ' +
         '<code>maxUnavailable 0</code>) a rollout whose v2 never becomes ready stands still, reports no progress after ' +
         '<code>progressDeadlineSeconds</code> (600 s) and waits for someone to undo it (<code>rollout undo</code>). ' +
-        'A canary takes its 10 % back in one minute.</p>' +
+        'A canary takes its 10% back in one minute.</p>' +
         '<p><b>What the check sees.</b> The service-wide alert looks at all requests, so a small error on a small ' +
         'share is diluted in them. The canary check looks at the canary’s own requests only, which is why it sees ' +
-        '3 % at 10 % of traffic. A [[health check]] catches a v2 that crashes, not a v2 that answers wrongly.</p>' +
+        '3% at 10% of traffic. A [[health check]] catches a v2 that crashes, not a v2 that answers wrongly.</p>' +
         '<p><b>Misconceptions.</b> “Blue-green is the safest”: its rollback is fast, but the switch hits every ' +
         'user at once. “It passed its health check, so the release is good”: presets 1–3. “A rolling update rolls ' +
         'back on its own”: it does not; without an alert and someone acting on it, it stands still.</p>' +

@@ -16,10 +16,10 @@
       err_zone: 'oznaka sučelja (%) ovdje nije potrebna.',
       err_dotted: 'zapis s IPv4 dijelom (točke) ova stranica ne pokriva.',
       err_chars: 'dopuštene su samo heksadekadske znamenke i dvotočke.',
-      err_double: '„::“ smije biti samo jednom.',
+      err_double: '„::” smije biti samo jednom.',
       err_colon: 'skupina između dvotočaka je prazna.',
       err_long: 'skupina ima više od četiri znamenke.',
-      err_count: 'adresa mora imati osam skupina (ili „::“ za nule).',
+      err_count: 'adresa mora imati osam skupina (ili „::” za nule).',
 
       thType: 'Vrsta',
       thPrefix: 'Prefiks',
@@ -92,7 +92,7 @@
       'note_doc-in-gua': 'Leži i u 2000::/3, ali dulji prefiks pobjeđuje. Samo za primjere: nijedno stvarno računalo je nema.',
       'note_gua-bits': 'Prva znamenka {d} = {b}: prva tri bita su 001, kao u 2000::/3.',
       'note_never-destination': 'Nikad nije odredište; računalo je stavlja kao izvor samo dok još nema adresu.',
-      'note_site-local-deprecated': 'fec0::/10 bio je stari „site-local“ raspon, napušten 2004.; danas je za to ULA.',
+      'note_site-local-deprecated': 'fec0::/10 bio je stari „site-local” raspon, napušten 2004.; danas je za to ULA.',
       note_nearest: 'Najbliži je {p}: prvih {same} od {len} bitova isto, bit {diff} se razlikuje.',
 
       siteTitle: 'Lokacija (site)',
@@ -167,7 +167,7 @@
       cap_loopback: '{addr} je adresa povratne petlje: H razgovara sam sa sobom. Paket nikad ne napušta H.',
       cap_unspecified: '{addr} je neodređena adresa: nikakva adresa. Nikad nije odredište; H je koristi samo kao izvor, dok još nema adresu.',
       cap_other: '{addr} se ne poklapa ni s jednim prefiksom iz tablice: izvan je raspona za globalne adrese, na internetu do nje nema puta, pa R1 paket odbacuje. Najbliži je {prefix}, ali bit {diff} se razlikuje.',
-      cap_error: '„{text}“ nije IPv6 adresa: {why} Vrsta ostaje ona za {addr}.',
+      cap_error: '„{text}” nije IPv6 adresa: {why} Vrsta ostaje ona za {addr}.',
 
       explain: '<p>Vrstu IPv6 adrese nosi njezin početak, a odlučuje <b>najdulji prefiks koji se poklapa</b>: ' +
         '<code>2001:db8:85a3::8a2e:370:7334</code> leži u <code>2000::/3</code>, ali i u duljem <code>2001:db8::/32</code>, ' +
@@ -180,8 +180,8 @@
         'lokacije i filtrira na njezinoj granici; globalna unicast adresa ide na internet. Neodređena adresa <code>::</code> ' +
         'nikad nije odredište. Multicastu (<code>ff00::/8</code>) domet određuje <b>doseg</b> (scope), četvrta znamenka: ' +
         '1 sučelje, 2 veza, 5 lokacija, 8 organizacija, e globalno.</p>' +
-        '<p>Česte zablude: „<code>/3</code> su tri znamenke“ (ne, tri bita); „ULA se prevodi NAT-om kao privatne IPv4 adrese“ ' +
-        '(ne, samo se ne usmjerava izvan lokacije); „računalo ima jednu IPv6 adresu“ (jedno sučelje ima barem link-local i ' +
+        '<p>Česte zablude: „<code>/3</code> su tri znamenke” (ne, tri bita); „ULA se prevodi NAT-om kao privatne IPv4 adrese” ' +
+        '(ne, samo se ne usmjerava izvan lokacije); „računalo ima jednu IPv6 adresu” (jedno sučelje ima barem link-local i ' +
         'obično još globalnu, a bira prema sugovorniku). <i>Anycast</i> nema svoj prefiks, pa ga ova tablica ne prepoznaje.</p>' +
         '<p>Adresu upiši u polje iznad tablice; Enter izlazi iz polja, pa tipke opet služe prezentaciji. Neispravan zapis ostavlja zadnju ispravnu adresu.</p>'
     },

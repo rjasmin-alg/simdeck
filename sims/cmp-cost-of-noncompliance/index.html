@@ -204,7 +204,7 @@
   var NS = 'http://www.w3.org/2000/svg';
 
   function b(text) { return h('b', { translate: 'no' }, String(text)); }
-  function dec(x, d) { return new Intl.NumberFormat(LOCALE, { maximumFractionDigits: d }).format(x); }
+  function dec(x, d) { return new Intl.NumberFormat(LOCALE, { maximumFractionDigits: d }).format(x).replace(/\./g, Simdeck.lang === 'hr' ? '\u00a0' : '.'); }
   function pct(x) { return new Intl.NumberFormat(LOCALE, { style: 'percent', maximumFractionDigits: 1 }).format(x); }
   /** whole euros, grouped */
   function eur(n) { return t('eur', { n: dec(n, 0) }); }

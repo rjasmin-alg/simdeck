@@ -169,17 +169,17 @@
       keyBack: 'time −15°',
 
       preset_full: 'Full size, 0.48 λ',
-      preset_fullHint: 'Almost resonant: 98 %, the whole band',
+      preset_fullHint: 'Almost resonant: 98%, the whole band',
       preset_bare: 'Short, no coil',
       preset_bareHint: '0.1 λ: −j2452 Ω, almost nothing gets in',
       preset_coil: 'Short with a coil',
-      preset_coilHint: '55 µH, Q 200: 14 %, 28 kHz',
+      preset_coilHint: '55 µH, Q 200: 14%, 28 kHz',
       preset_half: 'Half size, 0.25 λ',
-      preset_halfHint: '73 %, 79 kHz',
+      preset_halfHint: '73%, 79 kHz',
       preset_lossy: 'A poor coil, Q 50',
-      preset_lossyHint: 'A wider band, but only 3.9 %',
+      preset_lossyHint: 'A wider band, but only 3.9%',
       preset_ideal: 'A lossless coil',
-      preset_idealHint: '93 %, but only 4.3 kHz',
+      preset_idealHint: '93%, but only 4.3 kHz',
 
       legendCur: 'current now',
       legendCoil: 'loading coil',
@@ -236,7 +236,7 @@
       none: '—',
       rcCell: '{r} (Q {q})',
       rcIdeal: '0 (lossless)',
-      pct: '{v} %',
+      pct: '{v}%',
       etaOf: '{v} of {p}',
       qCell: '{q} ({r} ≥ {c})',
       khz: '{v} kHz',
@@ -277,12 +277,12 @@
         'current\'s magnetic field is too small to balance it. At 0.1 λ that is −j2452 Ω against 2 Ω: the transmitter would get almost all ' +
         'its power back. A loading coil (electrical lengthening) takes the magnetic half: at 7.1 MHz its +jX cancels the antenna\'s −jX.</p>' +
         '<p><b>Losses.</b> A coil has a quality factor Q: its loss resistance is X_L / Q. With 2452 Ω and Q = 200 that is 12 Ω, six times ' +
-        'the radiation resistance; the efficiency η = R_rad / (R_rad + R_loss) falls to 14 %. The shorter the antenna, the larger X and the ' +
-        'smaller R_rad: η falls fast. The wire itself loses too (0.16 Ω at 0.1 λ), so even a lossless coil does not give 100 %.</p>' +
+        'the radiation resistance; the efficiency η = R_rad / (R_rad + R_loss) falls to 14%. The shorter the antenna, the larger X and the ' +
+        'smaller R_rad: η falls fast. The wire itself loses too (0.16 Ω at 0.1 λ), so even a lossless coil does not give 100%.</p>' +
         '<p><b>Q and bandwidth.</b> Each period the energy moves from the magnetic field (on a short antenna almost all in the coil) to the electric field around the wire and back; ' +
         'only a small part leaves as radiation or heat. Q is the stored energy against the energy lost (times 2π per period), and the SWR ' +
         'stays under 2 in a band about 0.71·f / Q wide. Losses lower Q, so a poor coil gives a wider band, but pays for it in heat: a dummy ' +
-        'load has an SWR of 1 everywhere. An SWR of 1 does not mean the antenna radiates; here it is 1 with 14 % radiated.</p>' +
+        'load has an SWR of 1 everywhere. An SWR of 1 does not mean the antenna radiates; here it is 1 with 14% radiated.</p>' +
         '<p><b>No free lunch.</b> For a given length the product η × bandwidth does not depend on the coil: a better coil only moves the ' +
         'antenna along the same line. Chu\'s limit (simplified: Q ≥ 1/(ka)³ + 1/(ka), a = L/2) is a floor for any lossless, linearly polarized antenna of that size; ' +
         'a thin wire is far above it. A thicker radiator and capacitive hats at the ends come closer; a coil further from the feed raises ' +

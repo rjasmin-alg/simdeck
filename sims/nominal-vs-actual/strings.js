@@ -135,7 +135,7 @@
       unitMB: 'MB/s',
 
       'preset_book-ex1': '100 Mb/s, measured 82',
-      'hint_book-ex1': 'Example 1: headers explain about 5 Mb/s; in this simplified sum a loss of 14 % gives 82',
+      'hint_book-ex1': 'Example 1: headers explain about 5 Mb/s; in this simplified sum a loss of 14% gives 82',
       'preset_book-ex4': 'Browser: 11 MB/s',
       'hint_book-ex4': 'Example 4: bytes per second, not bits',
       'preset_tiny-frames': 'Smallest frames',
@@ -159,7 +159,7 @@
       resTitle: 'Achieved throughput',
       resOther: '= {v}',
       resFps: '{v} frames/s on the link',
-      resEff: 'frame efficiency {v} %',
+      resEff: 'frame efficiency {v}%',
 
       barNominal: 'nominal bandwidth {v}',
       barAchieved: 'achieved {v}',
@@ -169,7 +169,7 @@
       segL1: 'Preamble + gap',
       segShare: 'Other stations',
       segRetry: 'Retries',
-      percent: '{v} %',
+      percent: '{v}%',
       mbps: '{v} Mb/s',
       mBps: '{v} MB/s',
       gbps: '{v} Gb/s',
@@ -194,11 +194,11 @@
 
       capTotal: 'Of {wire} octets on the wire, {data} are useful: the [[achieved throughput]] is {v} on a link with a nominal bandwidth of {r}, and nothing is broken.',
       capOff: 'Without the {off}, {data} of {wire} octets on the wire are useful: {v} of {r}. Real traffic carries them all the same.',
-      capLoss: '{p} % of frames are lost and sent again: of {g} of useful data, {v} remain of the nominal {r}.',
+      capLoss: '{p}% of frames are lost and sent again: of {g} of useful data, {v} remain of the nominal {r}.',
       capDuplex: 'On half duplex the two directions take turns: each gets {v} of the nominal {r}. Nothing is broken; the medium is shared.',
       capShared: ['{n} station uses one half-duplex medium: it gets {v} of the nominal {r}. Nothing is broken; the medium is shared.',
         '{n} stations share one half-duplex medium: each gets {v} of the nominal {r}. Nothing is broken; the medium is shared.'],
-      capLossToo: 'That already counts {p} % of frames sent again.',
+      capLossToo: 'That already counts {p}% of frames sent again.',
       capBytes: 'In bytes: {mb} ÷ 8 = {MB}.',
       offL1: 'preamble + gap',
       offL2: 'Ethernet header + FCS',
@@ -211,7 +211,7 @@
         'fault.</p>' +
         '<p><b>Framing.</b> Every packet travels as an Ethernet [[frame]]: 8 B of preamble and start frame delimiter, a ' +
         '14 B header, a 4 B frame check sequence (FCS) and 12 B of silence before the next frame. TCP and IP add ' +
-        'another 40 B. With 1500 B packets this {oh} is 78 of 1538 B (5 %), with 46 B packets 78 of 84 B (93 %).</p>' +
+        'another 40 B. With 1500 B packets this {oh} is 78 of 1538 B (5%), with 46 B packets 78 of 84 B (93%).</p>' +
         '<p><b>Shared medium.</b> On a hub the link is {hd}: one frame at a time travels on the medium, so everyone who ' +
         'sends takes turns. On full duplex (a switch) each direction has the whole bandwidth. This ignores the {co} and ' +
         'the waiting after it; the real achieved throughput is lower still.</p>' +

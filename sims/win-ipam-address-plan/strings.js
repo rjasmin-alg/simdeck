@@ -133,7 +133,7 @@
       presetGrafoHint: 'Six units in 192.168.1.0/24, largest first',
       presetNabava: 'Add Purchasing',
       presetNabavaHint: 'A new department next to a plan already in use',
-      presetDouble: 'Growth 100 %',
+      presetDouble: 'Growth 100%',
       presetDoubleHint: 'The same departments, twice the hosts: does not fit',
       presetListed: 'As listed',
       presetListedHint: 'Guests first: alignment leaves a hole',

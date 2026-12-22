@@ -108,7 +108,7 @@
       capRestartNone: 'Ponovno pokretanje nema što osloboditi: prostor se vratio već kod rm. df: {used}, {pct} %.',
       capFillInodes: 'app stvara datoteke od {size}: nakon {files} stvaranje sljedeće padne — No space left on device. Svaka datoteka uzima jedan inode i {per}.',
       capFillBlocks: 'app stvara datoteke od {size}: nakon {files} pisanje u zadnju padne — No space left on device. Nestalo je blokova; inodei su na {ipct} %.',
-      capFillXfs: 'Na XFS-u datoteke prolaze granicu od 65 524: inodei nastaju po potrebi, po 64 iz slobodnih blokova. Tek nakon {files} nestane blokova i pisanje u zadnju padne — No space left on device.',
+      capFillXfs: 'Na XFS-u datoteke prolaze granicu od 65 524: inodei nastaju po potrebi, po 64 iz slobodnih blokova. Tek nakon {files} nestane blokova i pisanje u zadnju padne — No space left on device.',
       capFillXfsCap: 'Prazne datoteke ne trebaju blokove, ali svaka treba inode: nakon {files} XFS dosegne granicu od 25 % prostora za inodee — No space left on device, a df -h je na {pct} %.',
       capTouchFail: 'I touch javlja: No space left on device. A slobodnih blokova ima još {avail}.',
       capTouchFailBlocks: 'I touch javlja: No space left on device.',
@@ -126,7 +126,7 @@
       explain: '<p>Svaka datoteka treba dvije stvari: jedan <em lang="en">inode</em> (zapis o datoteci) i blokove za ' +
         'sadržaj. Prazna datoteka nema blokova, a datoteka od jednog bajta zauzima cijeli blok od 4 KiB. Kad nestane ' +
         'bilo čega od toga, poziv pada s istom porukom, <code>No space left on device</code>.</p>' +
-        '<p>Na ext4 broj inodea određen je kad se [[file system]] stvara: ovaj ih ima 65 536, a 11 je zauzeto od ' +
+        '<p>Na ext4 broj inodea određen je kad se [[file system]] stvara: ovaj ih ima 65 536, a 11 je zauzeto od ' +
         'početka. Mnogo malih datoteka potroši ih prije blokova: <code>df -h</code> tada kaže 28 %, a ' +
         '<code>df -i</code> 100 %. XFS inodee stvara po potrebi iz slobodnog prostora, pa kod njega obično prvo ' +
         'nestane blokova.</p>' +

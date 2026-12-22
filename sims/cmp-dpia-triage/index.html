@@ -278,7 +278,7 @@
   var last = null;                                    // the state drawn last, for the changed marks (SPEC rule 11)
   var P = {};                                         // the params of the state being drawn
 
-  function int(x) { return new Intl.NumberFormat(LOCALE).format(x); }
+  function int(x) { return new Intl.NumberFormat(LOCALE).format(x).replace(/\./g, Simdeck.lang === 'hr' ? '\u00a0' : '.'); }
   function b(text) { return h('b', { translate: 'no' }, String(text)); }
   function actName(id) { return t('as_' + id); }
   function nBadge(n, extra) { return h('span', Object.assign({ class: 'dp-n', dataset: { c: String(n) }, translate: 'no' }, extra || {}), String(n)); }

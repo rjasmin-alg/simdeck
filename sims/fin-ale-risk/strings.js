@@ -84,13 +84,13 @@
       pct: '{n}\u00a0%',
       times: '{n}\u00a0puta',
       pRegister: 'Registar',
-      pRegisterHint: 'Pet rizika, sve prihvaćeno: ALE je 88 000 € godišnje, a najgora od 100 godina 592 000 €.',
+      pRegisterHint: 'Pet rizika, sve prihvaćeno: ALE je 88 000 € godišnje, a najgora od 100 godina 592 000 €.',
       pControls: 'Zaštite',
-      pControlsHint: 'Četiri postupanja se isplate, agregat ne: uklanja 9 000 € za 20 000 € godišnje.',
+      pControlsHint: 'Četiri postupanja se isplate, agregat ne: uklanja 9 000 € za 20 000 € godišnje.',
       pInsure: 'Osiguranje',
       pInsureHint: 'Ucjenjivački program i portal osigurani: u prosjeku skuplje, a najgora godina mnogo manja.',
       pRare: 'Rijetko i veliko',
-      pRareHint: 'Milijun eura jednom u 100 godina: ALE 10 000 €, a gotovo svaka godina prođe bez ičega. Pritisni Ponovi simulaciju (N).',
+      pRareHint: 'Milijun eura jednom u 100 godina: ALE 10 000 €, a gotovo svaka godina prođe bez ičega. Pritisni Ponovi simulaciju (N).',
       pBreakEven: 'Na nuli',
       pBreakEvenHint: 'Zaštita stoji točno koliko uklanja: očekivani trošak ostaje isti, najgora godina ne.',
       legBefore: 'godina bez postupanja',
@@ -118,13 +118,13 @@
       nQuiet: 'U {q} od {n} godina nije se dogodilo ništa: prosjek čini nekoliko teških godina.',
       explain: '<p><i lang="en">Annualised loss expectancy</i> (<b>očekivani godišnji gubitak</b>, ALE) je ' +
         '<i lang="en">single loss expectancy</i> (<b>očekivani pojedinačni gubitak</b>, SLE: gubitak po događaju) puta ' +
-        '<i lang="en">annualised rate of occurrence</i> (<b>godišnja stopa pojavljivanja</b>, ARO: koliko puta godišnje): 500 000 € jednom u 20 godina je 25 000 € godišnje.</p>' +
+        '<i lang="en">annualised rate of occurrence</i> (<b>godišnja stopa pojavljivanja</b>, ARO: koliko puta godišnje): 500 000 € jednom u 20 godina je 25 000 € godišnje.</p>' +
         '<p>Na rizik se može odgovoriti na četiri načina. <b>Prihvatiti</b> ga. <b>Smanjiti</b> ga zaštitom koja ' +
         'smanjuje učestalost ili gubitak po događaju. <b>Prenijeti</b> ga, najčešće osiguranjem: ti zadržavaš ' +
         'franšizu, osiguratelj plaća ostatak za premiju. <b>Izbjeći</b> ga tako da se aktivnost ne radi, uz odricanje ' +
         'od njezine koristi. Zaštita se isplati kad uklanja <b>više</b> ALE-a nego što godišnje stoji.</p>' +
         '<p>ALE je prosjek, a ne godina koja će doći. Rijedak velik gubitak skriva se iza malog prosjeka: milijun ' +
-        'eura jednom u 100 godina je samo 10 000 € godišnje, a većina godina prođe bez ičega. Zato se <b>najgora ' +
+        'eura jednom u 100 godina je samo 10 000 € godišnje, a većina godina prođe bez ičega. Zato se <b>najgora ' +
         'godina</b> čita uz prosjek. Osiguranje u prosjeku stoji više nego što uklanja (osiguratelj ima troškove i ' +
         'zaradu), ali kupuje manju najgoru godinu; zaštita poput nepromjenjive sigurnosne kopije smanjuje oboje.</p>' +
         '<p>Ovdje je gubitak po događaju stalan, a rizici su neovisni. Ograničenja osiguranja, rizici koji dolaze ' +

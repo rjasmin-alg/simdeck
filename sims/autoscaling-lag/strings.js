@@ -196,7 +196,7 @@
         'above 0.8, it orders enough to bring <var>ρ</var> back to 0.7, less what is already on order. It helps only ' +
         'when the <em>load spike</em> lasts longer than the lead time; a shorter spike passes saturated, and the ' +
         'capacity arrives when it is no longer needed. A known spike can be ordered ahead, one lead time early.</p>' +
-        '<p>ρ = 0.8 is not 20 % headroom: at 10 req/s the mean time in the system is already five times the service ' +
+        '<p>ρ = 0.8 is not 20% headroom: at 10 req/s the mean time in the system is already five times the service ' +
         'time alone, and p99 is 2.3 s (see the simulator on latency near full utilisation). At <var>ρ</var> ≥ 1 the ' +
         'queue grows without bound: the bar gets an "∞".</p>' +
         '<p>Blocks are spread over <em>failure domains</em>, racks for example: one rack down takes only its own ' +

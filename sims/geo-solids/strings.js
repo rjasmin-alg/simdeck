@@ -158,11 +158,11 @@
       cDoneVCone: 'Vrh stošca je njegov šiljak: ima jedan vrh, a nijedan brid.',
       cDoneF: 'Ravne plohe su likovi: kvadrat, pravokutnik, trokut, krug.',
       cDoneFRound: 'Ravne plohe su likovi, a zakrivljena ploha nije lik: tijelo se po njoj kotrlja.',
-      cMistSphere: 'Tipična pogreška: „kugla nema plohu“. Ima jednu, zakrivljenu.',
+      cMistSphere: 'Tipična pogreška: „kugla nema plohu”. Ima jednu, zakrivljenu.',
       cDoneSphere: 'Kugla nema ravnih ploha, pa ni bridova ni vrhova: zato se kotrlja na sve strane.',
       cSphereTurn: 'Kugla izgleda jednako s koje god strane je gledamo.',
-      cMistBase: 'Tipična pogreška: „piramida ima 4 strane“. I kvadrat na kojem stoji je strana.',
-      cMistSugar: 'Tipična pogreška: „kocka“ šećera nije kocka: bridovi nisu svi jednako dugi ({a} i {b}).',
+      cMistBase: 'Tipična pogreška: „piramida ima 4 strane”. I kvadrat na kojem stoji je strana.',
+      cMistSugar: 'Tipična pogreška: „kocka” šećera nije kocka: bridovi nisu svi jednako dugi ({a} i {b}).',
       whyCount: 'Tijelo uvijek gledamo s jedne strane, pa dio vrhova, bridova i ploha ostane iza. Okretanjem vidimo i njih.',
 
       // captions: net
@@ -177,7 +177,7 @@
       cNetFlatC_sugar: 'Nisu sve strane kvadrati: to nije kocka!',
       cNet0C: 'Pritisni P i otvori.',
       cNetRef: 'Mreža je već ravna.',
-      cMistCuboid: 'Tipična pogreška: „kvadar ima 6 jednakih strana“. Jednake su samo nasuprotne.',
+      cMistCuboid: 'Tipična pogreška: „kvadar ima 6 jednakih strana”. Jednake su samo nasuprotne.',
       whyNet: 'Kad tijelo rasklopimo, sve strane leže na stolu: vidimo da ih je 6 i kakve su. Kocka je kvadar kojemu su svi bridovi jednaki.',
 
       // legend
@@ -206,7 +206,7 @@
       ph_net: 'Rasklopi kocku: 6 jednakih kvadrata',
       p_cuboid_net: 'Mreža kvadra',
       ph_cuboid_net: '3 para jednakih pravokutnika',
-      p_sugar: '„Kocka“ šećera',
+      p_sugar: '„Kocka” šećera',
       ph_sugar: 'Rasklopi je: je li to kocka?',
 
       explain: '<p><b>Geometrijska tijela</b> razlikujemo po plohama, bridovima i vrhovima. <b>Plohe</b> su ravne ili ' +
@@ -217,8 +217,8 @@
         '<p>Tijelo uvijek vidimo s jedne strane: dio vrhova, bridova i ploha je iza. Zato ga okrećemo, a skrivene ' +
         'bridove crtamo crtkano.</p>' +
         '<p>Kad kocku ili kvadar rasklopimo, strane leže jedna do druge: to je <b>mreža</b>. Kocka ima 6 jednakih ' +
-        'kvadrata, a kvadar 3 para jednakih pravokutnika. „Kocka“ šećera ili „kocka“ za juhu obično su kvadri, a ' +
-        'bilježnica „na kockice“ ima kvadratiće: u svakodnevnom govoru riječ „kocka“ ne znači uvijek isto što u ' +
+        'kvadrata, a kvadar 3 para jednakih pravokutnika. „Kocka” šećera ili „kocka” za juhu obično su kvadri, a ' +
+        'bilježnica „na kockice” ima kvadratiće: u svakodnevnom govoru riječ „kocka” ne znači uvijek isto što u ' +
         'matematici.</p>'
     },
 

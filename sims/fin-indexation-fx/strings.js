@@ -79,8 +79,8 @@
       nFxDown: 'Sam tečaj uštedio je {x}, ovaj put.',
       nFxNone: 'Tečaj se nije pomaknuo, pa valuta ništa nije dodala, ovaj put.',
       illustrative: 'Iznosi i kretanja su izmišljeni, ali uvjerljivi. Svaka se godina plaća na početku; cijena se mijenja na godišnjicu prema inflaciji protekle godine.',
-      explain: '<p><b>Fiksna cijena gubi realnu vrijednost.</b> Uz inflaciju od 2 % godišnje 104 000 € u petoj ' +
-        'godini kupuje koliko 96 080 € na dan potpisa. Iznos na računu je <i>nominalan</i>; podijeljen s razinom ' +
+      explain: '<p><b>Fiksna cijena gubi realnu vrijednost.</b> Uz inflaciju od 2 % godišnje 104 000 € u petoj ' +
+        'godini kupuje koliko 96 080 € na dan potpisa. Iznos na računu je <i>nominalan</i>; podijeljen s razinom ' +
         'cijena postaje <i>realan</i>, u eurima s dana potpisa (engl. <i lang="en">real euros</i>). Kupac s ' +
         'fiksnom cijenom dobiva ono što dobavljač gubi, pa dobavljač za fiksnu cijenu traži premiju.</p>' +
         '<p><b>Klauzula o indeksaciji</b> (engl. <i lang="en">indexation clause</i>) na svaku godišnjicu mijenja ' +

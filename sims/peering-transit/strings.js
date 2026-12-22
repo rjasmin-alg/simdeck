@@ -11,7 +11,6 @@
       stage: 'Šest AS-ova: tranzit, peering i IXP',
 
       // numbers and money
-      thou: '.',
       dec: ',',
       eur: '{v} €',
       priceVal: '{v} € po Mbit/s',
@@ -148,7 +147,6 @@
     en: {
       stage: 'Six ASes: transit, peering and an IXP',
 
-      thou: ',',
       dec: '.',
       eur: '€{v}',
       priceVal: '€{v} per Mbit/s',

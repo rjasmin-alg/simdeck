@@ -134,7 +134,7 @@
         'supervisory authority</i>) (članak 36. stavak 1.) ili mijenja rješenje. Procjena se preispituje kad se obrada ' +
         'promijeni (članak 35. stavak 11.).</p>' +
         '<p>Razine i učinci mjera su izmišljeni. Uredba ne određuje broj ljudi za velik opseg; ovdje je to cijela ' +
-        'grupa od 2.400 ljudi, a tvrtka ima 140.</p>' +
+        'grupa od 2 400 ljudi, a tvrtka ima 140.</p>' +
         '<p>U Hrvatskoj Zakon o provedbi Opće uredbe o zaštiti podataka (NN 42/2018) dodaje nacionalna pravila, na ' +
         'primjer o videonadzoru: snimke se čuvaju najviše šest mjeseci, osim ako drugi zakon propisuje dulje ili su dokaz ' +
         'u postupku (članak 29.). Praćenje zaposlenika prema Zakonu o radu uključuje i radničko vijeće.</p>'

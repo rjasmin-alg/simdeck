@@ -200,7 +200,7 @@
       rowUp: 'straight up',
       upNull: 'null',
       rowLost: 'lost in the ground',
-      lostCell: '{v} %',
+      lostCell: '{v}%',
       rowR: 'feed resistance',
       ohm: '{v} Ω',
       rowHop: 'one hop',

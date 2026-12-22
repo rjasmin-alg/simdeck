@@ -261,8 +261,8 @@
   }
   /** Data (pool, host and PG names, numbers, rule text) is not language: the word check skips translate="no". */
   function data(text) { return h('span', { translate: 'no' }, String(text)); }
-  function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, t('thsep')); }
-  function pct(n, all) { return (Math.round(1000 * n / all) / 10).toFixed(1).replace('.', t('dec')) + (t('dec') === ',' ? ' %' : '%'); }
+  function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? '\u00a0' : ','); }
+  function pct(n, all) { return (Math.round(1000 * n / all) / 10).toFixed(1).replace('.', t('dec')) + (t('dec') === ',' ? (Simdeck.lang === 'en' ? '%' : ' %') : '%'); }
   function stopped(c) { return c.inactive + c.stale; }
   function P(s) { return L.POOLS[s.pool]; }
   function hostLabel(i) { return L.hostName(i).slice(5); }                 // ceph-r1-3 → r1-3 in the cells

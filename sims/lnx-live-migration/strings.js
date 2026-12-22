@@ -173,7 +173,7 @@
       runsOnDst: 'Then it runs here.',
       received: 'received {mib}',
       roundLine: 'Round {k}: sends {sent} in {sec}; meanwhile the guest dirties {dirty}.',
-      roundThrottle: 'The guest is throttled {thr}\u00a0%.',
+      roundThrottle: 'The guest is throttled {thr}%.',
       pauseLine: 'Pause: the guest stands still while the remaining {rem} crosses in {dt}.',
 
       chart: 'Pre-copy rounds: data sent per round',
@@ -201,13 +201,13 @@
         'than the one before. After {rounds} the remaining {rem} fits the {lim} limit and the guest is paused for {dt}.',
       cSmallWss: 'The guest dirties faster than the link carries ({d} ≥ {b} MiB/s), but its whole working set of {w} fits ' +
         'the {lim} limit: after {rounds} the guest is paused for {dt}.',
-      cThrottled: 'The guest dirties {d} MiB/s and the link carries {b} MiB/s; throttling takes up to {thr}\u00a0% of its CPU, so ' +
+      cThrottled: 'The guest dirties {d} MiB/s and the link carries {b} MiB/s; throttling takes up to {thr}% of its CPU, so ' +
         'it dirties less and the rounds shrink. After {rounds} the guest is paused for {dt}, but it ran slower until then.',
       cForcedWss: 'The guest dirties {d} MiB/s and the link carries {b} MiB/s: every round resends the whole {w} working ' +
         'set. Pre-copy does not converge; after {rounds} the guest is paused for {dt}.',
       cForcedSlow: 'The guest dirties {d} MiB/s and the link carries {b} MiB/s: the rounds shrink, but too slowly. After ' +
         '{rounds}, {rem} is left, more than fits the {lim} limit, so the guest is paused for {dt}.',
-      cThrottleNote: 'Throttling reached {thr}\u00a0%.',
+      cThrottleNote: 'Throttling reached {thr}%.',
 
       explain: '<p><em>Live migration</em> moves a running [[virtual machine]] to another host. Its disk is on ' +
         '<em>shared storage</em>, so only the memory moves.</p>' +
@@ -218,7 +218,7 @@
         'D/B of the one before: the rounds shrink only if the guest dirties more slowly than the link copies. Once the ' +
         'remainder fits the <em>downtime</em> limit, the guest is paused and the rest is copied (<em>stop-and-copy</em>).</p>' +
         '<p>If the rounds do not shrink, the migration does not end by itself: either the guest is paused by force after a set limit (here a number of rounds, in practice a time), with a long pause, or the ' +
-        'guest is throttled (<em>auto-converge</em>): from round 2 it gets 20 % less CPU, then 10 % less every round, ' +
+        'guest is throttled (<em>auto-converge</em>): from round 2 it gets 20% less CPU, then 10% less every round, ' +
         'until the remainder fits the downtime limit. A faster ' +
         'link helps only if it outruns the dirtying; the downtime is zero only if the guest dirties nothing; and the time depends on more than the ' +
         'memory size.</p>'

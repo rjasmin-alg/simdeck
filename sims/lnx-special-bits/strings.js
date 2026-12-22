@@ -127,7 +127,7 @@
         '{ruid}, ali efektivni {euid}. Dozvole se provjeravaju po efektivnom.',
       capExecSuid_f: '{prog} ima bit setuid i vlasnik mu je {owner}: proces koji je pokrenula {user} ima stvarni UID ' +
         '{ruid}, ali efektivni {euid}. Dozvole se provjeravaju po efektivnom.',
-      capNotRoot: 'Bit ne znači „pokreni kao root“, nego „pokreni kao vlasnik“.',
+      capNotRoot: 'Bit ne znači „pokreni kao root”, nego „pokreni kao vlasnik”.',
       capLower: 'Čak i root ovdje dobiva manje: efektivni UID je vlasnikov, {euid}.',
       capExecSame: 'Datoteka {prog} pripada upravo onome tko je pokreće ({user}): bit setuid ne mijenja ništa, stvarni ' +
         'i efektivni UID su {uid}.',

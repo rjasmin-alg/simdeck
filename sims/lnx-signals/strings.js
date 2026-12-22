@@ -124,8 +124,8 @@
         'koji se ne može uhvatiti, prekida ga — i za sobom ostavlja bravu. Status {n}.',
       capKillPlain: 'nohup je promijenio samo SIGHUP. SIGKILL se ne može ni uhvatiti ni zanemariti, pa prekida i {pid}. ' +
         'Nijedna ljuska ga ne čeka: roditelj mu je PID 1.',
-      capNoSuch: 'Odgovor je „No such process“: {pid} je već završio. Signal treba živ proces.',
-      capRefused: '„Operation not permitted“: student (UID 1000) nije ana (UID 1001), a nije ni root. Provjera ide prva; ' +
+      capNoSuch: 'Odgovor je „No such process”: {pid} je već završio. Signal treba živ proces.',
+      capRefused: '„Operation not permitted”: student (UID 1000) nije ana (UID 1001), a nije ni root. Provjera ide prva; ' +
         'proces signal nije ni vidio i ništa se ne mijenja.',
       capClose: 'Terminal je zatvoren: SIGHUP ljusci 38458. Ljuska ga hvata, šalje SIGHUP svakom svom poslu i izlazi. ' +
         'Posao sa samim & završava (status 129); posao s nohup taj signal zanemaruje i radi dalje, sada kao dijete PID-a 1.',
@@ -137,7 +137,7 @@
         'ima postupanje: <i lang="en">default action</i> (zadana radnja; za SIGHUP, SIGINT, SIGTERM i SIGKILL to je prekid), ' +
         'zanemarivanje, ili vlastita <i lang="en">signal handler</i> (funkcija za hvatanje signala). Kartica svakog procesa ' +
         'pokazuje to za četiri signala.</p>' +
-        '<p><b>kill ne znači „ubij“.</b> <code translate="no">kill 4321</code> šalje SIGTERM (15); ' +
+        '<p><b>kill ne znači „ubij”.</b> <code translate="no">kill 4321</code> šalje SIGTERM (15); ' +
         '<code translate="no">kill -KILL 4321</code> ili <code translate="no">kill -9 4321</code> šalje SIGKILL (9). ' +
         'Program za SIGTERM može pospremiti i izaći, ili ne izaći uopće. SIGKILL se ne može ni uhvatiti ni zanemariti, pa ' +
         'program ne stigne ništa: brava ostaje, zapis ostaje napola. Zato je redoslijed SIGTERM, pričekaj, tek onda SIGKILL.</p>' +
@@ -150,8 +150,8 @@
         '<code translate="no">nohup.out</code>; SIGTERM i SIGKILL ostaju isti.</p>' +
         '<p><b>Izlazni status.</b> Proces koji je završio na signalu N ljuska javlja sa statusom 128 + N: 143 za SIGTERM, 137 za ' +
         'SIGKILL, 129 za SIGHUP. Program koji je izašao sam vraća svoj broj, ovdje 0.</p>' +
-        '<p><b>Zablude.</b> „kill ubija“: šalje SIGTERM. „kill -9 je normalan način“: preskače pospremanje. „& štiti posao kad ' +
-        'zatvorim terminal“: ne štiti, to radi nohup.</p>' +
+        '<p><b>Zablude.</b> „kill ubija”: šalje SIGTERM. „kill -9 je normalan način”: preskače pospremanje. „& štiti posao kad ' +
+        'zatvorim terminal”: ne štiti, to radi nohup.</p>' +
         '<p><b>Izvan ovog simulatora:</b> SIGSTOP i SIGCONT, fg i bg, maske signala i <code translate="no">trap</code> ljuske ' +
         '(simulator lnx-subshell-trap).</p>'
     },

@@ -150,11 +150,11 @@
 
       // presets
       pThree: 'Three copies',
-      pThreeHint: '300 % raw, 33 % usable; data survives 2 failures, I/O stops after the second.',
+      pThreeHint: '300% raw, 33% usable; data survives 2 failures, I/O stops after the second.',
       pEc42: 'EC 4+2, two failures',
-      pEc42Hint: '150 % raw; with two hosts down the object is complete, but min_size 5 stops I/O.',
+      pEc42Hint: '150% raw; with two hosts down the object is complete, but min_size 5 stops I/O.',
       pEc83: 'EC 8+3',
-      pEc83Hint: '137.5 % raw, survives 3 failures, but needs 11 hosts and a rebuild reads 8 × as much.',
+      pEc83Hint: '137.5% raw, survives 3 failures, but needs 11 hosts and a rebuild reads 8 × as much.',
       pSame: 'Same hardware, 60 TiB',
       pSameHint: '60 TiB of data: three copies need 180 TiB of disk, 4+2 only 90 TiB.',
       pMinK: 'min_size = k',
@@ -217,7 +217,7 @@
       mib: '{n} MiB',
       tib: '{n} TiB',
       tb: '{n} TB',
-      pct: '{n} %',
+      pct: '{n}%',
 
       // captions
       cOkEc: 'Erasure coding {cur} takes raw space equal to {curPct} of the data instead of {altPct} ({curPool} instead of {altPool} of disk for 60 TiB of data), but rebuilding one lost disk reads {times} as much data.',
@@ -247,7 +247,7 @@
         'is still complete, but reads and writes wait. The default is <i>k</i> + 1 for erasure coding (<i>k</i> when <i>m</i> = 1) and ' +
         'size − ⌊size/2⌋ for replicas. <code>min_size</code> = <i>k</i> keeps I/O going longer, but then a write lands ' +
         'with no spare.</p>' +
-        '<p>The same share is not the same safety: 2+1, 4+2 and 6+3 all have 67 % usable space and survive 1, 2 and 3 ' +
+        '<p>The same share is not the same safety: 2+1, 4+2 and 6+3 all have 67% usable space and survive 1, 2 and 3 ' +
         'failures. Every piece must sit on another host (the failure domain), so 4+2 needs at least six hosts.</p>' +
         '<p>On a Ceph cluster of 9 hosts in 3 racks, with 4+2 and 1024 placement groups, losing one rack stops 271 groups ' +
         'with min_size 4 and 783 with min_size 5.</p>'

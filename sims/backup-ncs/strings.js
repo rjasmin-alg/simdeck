@@ -108,7 +108,7 @@
       capTakeover: 'NCS šuti već 60 sekundi. Zamjenski NCS objavljuje preuzimanje i nastavlja od poruke stanice {st}, jer je cijelo vrijeme vodio vlastiti zapis prometa.',
       capTakeoverEarly: 'Nakon samo {s} s tišine zamjenski NCS objavljuje preuzimanje. To je pogreška: NCS je možda samo na trenutak odsutan.',
       capTakeoverNoLog: 'NCS šuti već {s} s. Zamjenski NCS objavljuje preuzimanje, ali bez vlastitog zapisa ne zna tko je već predao poruku: traži da se stanice ponovno jave abecednim redom.',
-      capAnnounce: '„Ovdje B-NCS, preuzimam NCS funkciju, svi ostali ostaju na kanalu.“ Preuzimanje bilježi u {utc} UTC.',
+      capAnnounce: '„Ovdje B-NCS, preuzimam NCS funkciju, svi ostali ostaju na kanalu.” Preuzimanje bilježi u {utc} UTC.',
       capReturn: 'NCS se vratio na eter.',
       capReturnResume: 'NCS se vratio nakon {s} s i nastavlja po svom zapisu; zamjenski NCS nije ni preuzeo.',
       capReturnResumeNoB: 'NCS se vratio nakon {s} s i nastavlja po svom zapisu.',

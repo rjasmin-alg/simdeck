@@ -264,7 +264,7 @@
     var fo = L.isFailover(s);
     var role;
     if (s.mode === 'loadBalance') role = t('roleLB', { pct: id === 'DHCP1' ? s.share : 100 - s.share });
-    else if (s.mode === 'hotStandby') role = id === 'DHCP1' ? t('roleActive') : [t('roleStandby'), ' ', data(s.reserve + ' %', '')];
+    else if (s.mode === 'hotStandby') role = id === 'DHCP1' ? t('roleActive') : [t('roleStandby'), ' ', data(s.reserve + (Simdeck.lang === 'en' ? '%' : ' %'), '')];
     else role = t.parts('roleRange', { range: data('.' + s.ranges[poolKey(id)][0] + '–.' + s.ranges[poolKey(id)][1], '') });
     var head = h('h2', null, mark(id), data(id, ''), h('span', { class: px && (px.state !== x.state || px.up !== x.up) ? 'sd-changed fo-chg' : null }, badge(x)));
     // pool bar over the 200 addresses: own free (fill), partner's free (hatched; locked or open), the rest leased

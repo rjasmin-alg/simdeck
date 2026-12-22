@@ -472,7 +472,7 @@
       'cap_min-frame': 'A 40-octet packet (IPv4 20 + TCP 20, no data) is padded with 6 octets: 6 + 6 + 2 + 46 + 4 = 64, the shortest frame.',
       'cap_max-frame': 'At most 1500 octets of data: 6 + 6 + 2 + 1500 + 4 = 1518. Here IPv4 20 + UDP 8 + 1472 octets of data.',
       'cap_ipv4-vs-ipv6': 'IPv4 is 20 octets, IPv6 always 40. IPv6 has no checksum and no fragmentation fields; TTL is Hop Limit, Protocol is Next Header, and Payload Length does not count the header.',
-      'cap_overhead': 'Of the frame\'s 1518 octets, 1460 are data (96.2 %); headers and trailer take 14 + 20 + 20 + 4 = 58. The preamble and SFD (8) come on top.',
+      'cap_overhead': 'Of the frame\'s 1518 octets, 1460 are data (96.2%); headers and trailer take 14 + 20 + 20 + 4 = 58. The preamble and SFD (8) come on top.',
 
       explain: '<p>Every layer puts its own [[header]] in front of the data it gets from above: TCP or UDP in front of the ' +
         'application\'s data, IP in front of the segment, Ethernet in front of the packet, and the [[frame]] also gets a ' +

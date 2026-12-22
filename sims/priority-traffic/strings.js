@@ -101,22 +101,22 @@
       capReg: '{st} prijavljuje {acc} poruku i dolazi na {k}. mjesto u redu.',
       capMsg: '{st} predaje {acc} poruku. NCS ju je čuo, ali isporučuje je tek njegova potvrda (ACK).',
       capMsgLost: '{st} predaje poruku ({k}. od 3 pokušaja), ali NCS je ne čuje.',
-      capMsgVia: '{relay} predaje NCS-u poruku „{from} via {relay}“, istog prioriteta ({p}).',
-      capAck: 'NCS potvrđuje primitak ({list}): „primljeno, razumijem …“. Tek sada je poruka isporučena.',
+      capMsgVia: '{relay} predaje NCS-u poruku „{from} via {relay}”, istog prioriteta ({p}).',
+      capAck: 'NCS potvrđuje primitak ({list}): „primljeno, razumijem …”. Tek sada je poruka isporučena.',
       capAckOwed: 'Prekinuti ACK za {list} stiže sada.',
       capPass: 'Hitnu poruku NCS prosljeđuje nadležnima.',
       capCall: 'NCS poziva {st} ({p}).',
       capCallHit: 'NCS poziva {st}: druga hitna poruka čekala je dok prva nije potvrđena.',
-      capOn: 'NCS objavljuje „PROMET SAMO PRIORITET I HITNO“: rutinske i informativne poruke ostaju u redu.',
+      capOn: 'NCS objavljuje „PROMET SAMO PRIORITET I HITNO”: rutinske i informativne poruke ostaju u redu.',
       capOff: 'NCS ukida ograničenje: rutinske i informativne poruke opet dolaze na red.',
       capHeld: ['Pod ograničenjem {n} poruka čeka.', 'Pod ograničenjem {n} poruke čekaju.', 'Pod ograničenjem {n} poruka čeka.'],
-      capBreakSend: '{st} javlja „HITNO HITNO HITNO“ i prekida {acc} poruku stanice {cut}. NCS u sljedećem odsječku traži hitnu poruku; {cut} će svoju ponoviti tek kad NCS potvrdi HITNO.',
-      capBreakAck: '{st} javlja „HITNO HITNO HITNO“ i prekida NCS-ovu potvrdu za {cut}. NCS je poruku čuo, pa ACK duguje: dat će ga s potvrdom hitne poruke.',
-      capBreakNcs: '{st} javlja „HITNO HITNO HITNO“ i prekida NCS-ovo odašiljanje; ono čeka da hitna poruka prođe.',
-      capBreakIdle: '{st} javlja „HITNO HITNO HITNO“ na tihom kanalu. Čekanje za HITNO: 0.',
-      capBreakWait: '{st} javlja „HITNO HITNO HITNO“ dok {cut} čeka ACK. Ništa nije prekinuto, ali razmjena stanice {cut} staje i vraća se na čelo svog prioriteta.',
-      capBreakRelayAck: '{st} javlja „HITNO HITNO HITNO“ i prekida potvrdu releja {cut}. Relej poruku već ima: predat će je NCS-u kad dođe na red.',
-      capGo: 'NCS: „{call}, primljeno, predajte hitnu poruku“. Sav ostali promet stoji.',
+      capBreakSend: '{st} javlja „HITNO HITNO HITNO” i prekida {acc} poruku stanice {cut}. NCS u sljedećem odsječku traži hitnu poruku; {cut} će svoju ponoviti tek kad NCS potvrdi HITNO.',
+      capBreakAck: '{st} javlja „HITNO HITNO HITNO” i prekida NCS-ovu potvrdu za {cut}. NCS je poruku čuo, pa ACK duguje: dat će ga s potvrdom hitne poruke.',
+      capBreakNcs: '{st} javlja „HITNO HITNO HITNO” i prekida NCS-ovo odašiljanje; ono čeka da hitna poruka prođe.',
+      capBreakIdle: '{st} javlja „HITNO HITNO HITNO” na tihom kanalu. Čekanje za HITNO: 0.',
+      capBreakWait: '{st} javlja „HITNO HITNO HITNO” dok {cut} čeka ACK. Ništa nije prekinuto, ali razmjena stanice {cut} staje i vraća se na čelo svog prioriteta.',
+      capBreakRelayAck: '{st} javlja „HITNO HITNO HITNO” i prekida potvrdu releja {cut}. Relej poruku već ima: predat će je NCS-u kad dođe na red.',
+      capGo: 'NCS: „{call}, primljeno, predajte hitnu poruku”. Sav ostali promet stoji.',
       capNoAck: 'nema ACK-a za {st} ({k}. pokušaj od 3); {st} ponavlja u sljedećem odsječku.',
       capNoAckRelay: 'ni nakon trećeg pokušaja nema ACK-a. Glasnije ne pomaže: {st} poruku predaje releju {relay}.',
       capNoAckOff: 'ni nakon trećeg pokušaja nema ACK-a, a relej {relay} ne doseže NCS: {st} poruku šalje drugim kanalom.',
@@ -139,15 +139,15 @@
       explain: '<p>Usmjerena mreža ima <em>queue</em> (red čekanja), a <em>priority</em> (prioritet) određuje tko je prvi: HITNO, pa PRIORITET, pa ' +
         'RUTINSKO, a INFORMATIVNO tek kad nitko drugi ne čeka. Unutar istog prioriteta prvi je onaj tko se prvi prijavio; ' +
         'istodobne prijave idu po pozivnom znaku.</p>' +
-        '<p>HITNO ne čeka u redu: pošiljatelj odmah javlja „HITNO HITNO HITNO“ i prekida ono što je na kanalu ' +
+        '<p>HITNO ne čeka u redu: pošiljatelj odmah javlja „HITNO HITNO HITNO” i prekida ono što je na kanalu ' +
         '(<em>preemption</em> (prekidanje)). Prekinuta poruka nije isporučena i vraća se na čelo svog prioriteta. NCS ' +
         'traži hitnu poruku, potvrđuje je i prosljeđuje, a tek tada poziva dalje. Pojednostavljeno: stanica koja odašilje ne čuje upad na istoj ' +
         'frekvenciji. U praksi se HITNO javlja u stanci između dviju predaja.</p>' +
         '<p>Poruka je isporučena tek kad NCS pošalje <em>acknowledgement</em> (potvrda primitka, ACK) i ponovi ključnu ' +
         'informaciju. Bez ACK-a pošiljatelj ponavlja; nakon tri neuspjela pokušaja ne pomaže ni glasnije ni sporije, ' +
         'nego <em>relay</em> (relejna stanica) ili drugi kanal. Relej potvrdi pošiljatelju i preda poruku NCS-u kao ' +
-        '„E via F“, istog prioriteta.</p>' +
-        '<p>Kad je mreža preopterećena, NCS objavljuje „PROMET SAMO PRIORITET I HITNO“: rutinske i informativne poruke ' +
+        '„E via F”, istog prioriteta.</p>' +
+        '<p>Kad je mreža preopterećena, NCS objavljuje „PROMET SAMO PRIORITET I HITNO”: rutinske i informativne poruke ' +
         'ostaju u redu dok on ne ukine ograničenje. Jedan odsječak ovdje je oko 15 sekundi (ilustrativno).</p>'
     },
     en: {

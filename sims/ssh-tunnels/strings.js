@@ -132,7 +132,7 @@
         '<ul><li><b>Lokalno</b>: sluša klijent, a na odredište se spaja poslužitelj (<code>direct-tcpip</code>).</li>' +
         '<li><b>Udaljeno</b>: sluša poslužitelj (zahtjev <code>tcpip-forward</code>), a na odredište se spaja klijent (<code>forwarded-tcpip</code>).</li>' +
         '<li><b>Dinamičko</b>: klijent je SOCKS posrednik, a odredište bira program za svaku vezu.</li></ul>' +
-        '<p>Tri zablude: <b>„kroz tunel je sve šifrirano s kraja na kraj“</b> – šifriran je samo dio između klijenta i poslužitelja; <b>„localhost je moje računalo“</b> – to je [[loopback]] udaljenog kraja; <b>„udaljeno prosljeđivanje otvara port cijelom Internetu“</b> – samo ako ga poslužitelj veže na sve adrese, a zadano sluša samo na 127.0.0.1.</p>'
+        '<p>Tri zablude: <b>„kroz tunel je sve šifrirano s kraja na kraj”</b> – šifriran je samo dio između klijenta i poslužitelja; <b>„localhost je moje računalo”</b> – to je [[loopback]] udaljenog kraja; <b>„udaljeno prosljeđivanje otvara port cijelom Internetu”</b> – samo ako ga poslužitelj veže na sve adrese, a zadano sluša samo na 127.0.0.1.</p>'
     },
 
     en: {

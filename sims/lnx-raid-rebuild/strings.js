@@ -124,7 +124,7 @@
         '<p>[[rebuild]] na rezervni disk mora pročitati <strong>cijeli</strong> svaki preostali disk: kod n diskova to je ' +
         '(n − 1) × veličina diska, a traje veličina diska / brzina obnove. Jezgra obnovu drži između ' +
         '<code translate="no">speed_limit_min</code> (1000 KiB/s) i <code translate="no">speed_limit_max</code> ' +
-        '(200 000 KiB/s); kad aplikacije rade, obnova se usporava prema minimumu. Za 4 TB to je 5,6 h bez opterećenja ' +
+        '(200 000 KiB/s); kad aplikacije rade, obnova se usporava prema minimumu. Za 4 TB to je 5,6 h bez opterećenja ' +
         'i 22 h pri 50 MB/s, a sve to vrijeme RAID 5 nema zalihosti.</p>' +
         '<p>Specifikacija diska navodi stopu nepopravljivih grešaka čitanja (URE): 1 na 10¹⁴ bita za stolne diskove, ' +
         '1 na 10¹⁵ za poslužiteljske. Vjerojatnost barem jedne u B pročitanih bita je 1 − e^(−B/stopa): za ' +
@@ -134,7 +134,7 @@
         'kontroleri tada prekinu obnovu i polje je izgubljeno; md, koji uz metapodatke 1.x ima popis loših ' +
         'blokova, zapiše loš blok i nastavi, pa se gubi samo jedna pruga. RAID 6 ima drugi [[parity]] i takvu grešku ispravi; tek drugi kvar ga ostavlja bez ' +
         'zalihosti. Polje u kvaru jezgra 6.12 i novije u <code translate="no">/proc/mdstat</code> piše kao ' +
-        '<code translate="no">broken</code>, a starije i dalje kao <code translate="no">active</code>. Razine RAID-a i paritet pokazuje simulator <a href="../raid-cache/index.html">„RAID i priručna memorija diska“</a>.</p>'
+        '<code translate="no">broken</code>, a starije i dalje kao <code translate="no">active</code>. Razine RAID-a i paritet pokazuje simulator <a href="../raid-cache/index.html">„RAID i priručna memorija diska”</a>.</p>'
     },
     en: {
       stage: 'The array state from /proc/mdstat, a grid of disks and bands with the spare disk; on the right the clock, the window of vulnerability and the odds of a read error',

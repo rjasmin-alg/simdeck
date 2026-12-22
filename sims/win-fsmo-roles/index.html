@@ -203,7 +203,7 @@
   /** Data (host names, RIDs, letters) is not language: the word check skips translate="no". */
   function data(text) { return h('span', { class: 'fs-d', translate: 'no' }, String(text)); }
   function host(id) { return data(HOST[id]); }
-  function num(n) { return data(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? '.' : ',')); }
+  function num(n) { return data(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? '\u00a0' : ',')); }
   function why(w) { return t(WHY_KEY[w] || 'whyOff'); }
   function roleName(r) { return t(ROLE[r].k); }
   /** Parts of a string with *English term* turned into <em lang="en">; nodes are cloned so vars can be reused. */

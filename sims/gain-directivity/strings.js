@@ -114,7 +114,7 @@
         '<p><b>Čitanje dijagrama.</b> Glavna latica je najjači smjer; širina snopa je kut između smjerova gdje snaga padne na pola ' +
         '(−3 dB); omjer naprijed-natrag uspoređuje glavnu i stražnju laticu; bočne latice su manji vrhovi sa strane. U linearnom ' +
         'mjerilu latica 20 dB slabija ima 10 % polja i 1 % snage, pa se jedva vidi; u dB jasno se vidi. Gruba provjera: ' +
-        'D ≈ 41 000 / (širina vodoravno × širina okomito), u stupnjevima.</p>' +
+        'D ≈ 41 000 / (širina vodoravno × širina okomito), u stupnjevima.</p>' +
         '<p><b>Ovdje.</b> Dijagram se oblikuje rukom (širine, stražnja i bočne latice); kako ga struje u više elemenata stvaraju, ' +
         'pokazuju stranice o antenskim nizovima i Yagi anteni. Usmjerenost se računa integracijom oblika po kugli; dipol je stvarni ' +
         'poluvalni dipol tanke žice.</p>' +
@@ -138,7 +138,7 @@
       degVal: '{v}°',
       dbDown: '−{v} dB',
       dbVal: '{v} dB',
-      pctVal: '{v} %',
+      pctVal: '{v}%',
       watt: '{v} W',
       mwatt: '{v} mW',
 
@@ -228,8 +228,8 @@
         'everything adds up; 100 W is 20 dBW (50 dBm), 3 dB is half the power.</p>' +
         '<p><b>Reading a pattern.</b> The main lobe is the strongest direction; the beamwidth is the angle between the directions ' +
         'where the power falls to half (−3 dB); the front-to-back ratio compares the main lobe with the back lobe; side lobes are ' +
-        'the smaller peaks to the side. On a linear scale a lobe 20 dB down has 10 % of the field and 1 % of the power, so it ' +
-        'hardly shows; in dB it shows clearly. A rough check: D ≈ 41 000 / (horizontal × vertical beamwidth), in degrees.</p>' +
+        'the smaller peaks to the side. On a linear scale a lobe 20 dB down has 10% of the field and 1% of the power, so it ' +
+        'hardly shows; in dB it shows clearly. A rough check: D ≈ 41 000 / (horizontal × vertical beamwidth), in degrees.</p>' +
         '<p><b>Here.</b> The pattern is shaped by hand (the widths, a back lobe and side lobes); how the currents in several ' +
         'elements make it is on the pages about antenna arrays and the Yagi. The directivity is computed by integrating the shape ' +
         'over the sphere; the dipole is a real thin-wire half-wave dipole.</p>' +

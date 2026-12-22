@@ -175,7 +175,7 @@
       partHold: 'a grip\'s hand 120 N × 1.2 m',
       verdictStands: 'Stands',
       verdictTips: 'Tips',
-      share: '{pct} % of what holds it',
+      share: '{pct}% of what holds it',
       readWind: 'Wind on the head',
       readWindSub: '{a} m² at {v} m/s ({kmh} km/h)',
       readCrit: 'Tips at',
@@ -203,7 +203,7 @@
       legCg: 'centre of gravity',
 
       capTips: 'It tips: {o} N·m overturning beats {r} N·m restoring.',
-      capStands: 'It stands: {o} of {r} N·m restoring ({pct} %).',
+      capStands: 'It stands: {o} of {r} N·m restoring ({pct}%).',
       capCauseWind: 'The wind pushes the head with {f} N at {h} m up, {m} N·m.',
       capCauseOffset: 'The head\'s weight, {w} N at {d} m from the column, gives {m} N·m.',
       capHeldTo: 'It would have held up to {v} m/s.',
@@ -220,7 +220,7 @@
         'the wind pushes it toward. The <b>overturning moment</b> tips it: the wind\'s push on the head times its ' +
         'height (M = F × h), and the head\'s weight times its offset from the column. The <b>restoring moment</b> holds ' +
         'it: the weight of the stand, the head and the bags times their distance from the edge. When the first is ' +
-        'larger, the stand tips. A stand at 90 % still stands but has no margin: in practice nobody works close to the ' +
+        'larger, the stand tips. A stand at 90% still stands but has no margin: in practice nobody works close to the ' +
         'limit.</p>' +
         '<p><b>Wind grows with the square of the speed.</b> The wind\'s push on a surface is F = ½·ρ·Cd·A·v²: twice ' +
         'the area, twice the push; twice the wind speed, <b>four times</b> the push. The 1.8 m frame weighs 7 kg but ' +

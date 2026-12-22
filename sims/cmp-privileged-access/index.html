@@ -237,10 +237,10 @@
 
   function who(i) { return t('n_' + i); }
   function b(text) { return h('b', { translate: 'no' }, String(text)); }
-  function int(x) { return new Intl.NumberFormat(LOCALE).format(x); }
+  function int(x) { return new Intl.NumberFormat(LOCALE).format(x).replace(/\./g, Simdeck.lang === 'hr' ? '\u00a0' : '.'); }
   function pct(x) {
     var v = x * 100;
-    return new Intl.NumberFormat(LOCALE, { maximumFractionDigits: v > 0 && v < 10 && v !== Math.round(v) ? 1 : 0 }).format(v) + ' %';
+    return new Intl.NumberFormat(LOCALE, { maximumFractionDigits: v > 0 && v < 10 && v !== Math.round(v) ? 1 : 0 }).format(v) + (Simdeck.lang === 'en' ? '%' : ' %');
   }
   function at(hour) { return (hour / M.WEEK * 100) + '%'; }
 

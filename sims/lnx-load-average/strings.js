@@ -124,9 +124,9 @@
       pBookTopLater: 'The same, 15 s later',
       pBookTopLaterHint: 'The tasks were killed at 65 s; at 80 s: 1.03 · 0.37 · 0.13 (the book, another session: 1.04 · 0.38 · 0.13).',
       pOneCoreQueue: 'Two tasks, 1 core',
-      pOneCoreQueueHint: 'The same work on one core: one runs, one waits; load 2.00 at 100 % CPU.',
+      pOneCoreQueueHint: 'The same work on one core: one runs, one waits; load 2.00 at 100% CPU.',
       pIoBound: 'Four wait for disk',
-      pIoBoundHint: 'Four tasks in state D on 4 cores: load 4.00, CPU 0 %.',
+      pIoBoundHint: 'Four tasks in state D on 4 cores: load 4.00, CPU 0%.',
       pEasing: 'The load is easing',
       pEasingHint: 'Four tasks for 10 min, seen 5 min after they stopped: 0.03 · 1.27 · 1.38, rising left to right.',
 
@@ -148,9 +148,9 @@
       nowTitle: 'At {t}',
       sampleLine: 'now: R {r} + D {d} = {n}',
       perCore: '1-minute load per core: {v}',
-      cpuBusy: 'busy {v} %',
-      cpuWa: 'I/O wait {v} %',
-      cpuIdle: 'idle {v} %',
+      cpuBusy: 'busy {v}%',
+      cpuWa: 'I/O wait {v}%',
+      cpuIdle: 'idle {v}%',
       cpuTitle: '%CPU',
 
       chart: 'Load over time',
@@ -172,7 +172,7 @@
       cFaded: 'All three averages print 0.00 again: the work ended {ago} ago and the averages have faded since.',
       whoWants: ['{n} task wants', '{n} tasks want'],
       cLag: 'Load {l1} on {cores}, while {who} a core or the disk right now: the 1-minute average lags behind the queue and is still rising.',
-      cDisk: 'Load {l1} on {cores}, with every core idle (%CPU 0 %): the number counts tasks waiting for disk (D), not a queue for a core.',
+      cDisk: 'Load {l1} on {cores}, with every core idle (%CPU 0%): the number counts tasks waiting for disk (D), not a queue for a core.',
       cUnderOne: 'Load {l1} on {cores}: the queue never exceeded what the machine runs in parallel. On 1 core the same number would mean a queue longer than capacity.',
       cWasOver: 'Load {l1} on {cores}: the 1-minute average is now within what the machine runs in parallel, but while the work ran, more tasks than that wanted a core or the disk.',
       cUnder: 'Load {l1} on {cores}: at most one task on average, within what the machine runs in parallel.',
@@ -195,7 +195,7 @@
         'over 1, 5 and 15 minutes. Tasks that compute nothing count too: the load measures the length of a queue, not how ' +
         'busy the CPU is.</p>' +
         '<p>The numbers are not divided by the number of cores. If the tasks only compute, load 1 on one core means it was busy all the time; on four ' +
-        'cores it means they were idle 75 % of the time. So read them next to <code>nproc</code>. Move the cores slider: ' +
+        'cores it means they were idle 75% of the time. So read them next to <code>nproc</code>. Move the cores slider: ' +
         '%CPU and the queue change, the numbers do not.</p>' +
         '<p>Every 5 s the system counts n = R + D and moves each average towards it: new = old · e + n · (1 − e), with ' +
         'e ≈ 0.920, 0.983 and 0.995; the kernel rounds in fixed point, so real values can be a few hundredths higher while the load rises and lower while it falls. So the 1-minute average rises first and falls first, the 15-minute one last. A series ' +

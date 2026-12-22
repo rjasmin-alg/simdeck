@@ -10,7 +10,6 @@
   var strings = {
     hr: {
       stage: 'CRUSH stablo, pravilo smještaja i kopije grupa smještaja',
-      thsep: '.',
       dec: ',',
 
       // controls
@@ -135,7 +134,6 @@
     },
     en: {
       stage: 'The CRUSH tree, the placement rule and the copies of placement groups',
-      thsep: ',',
       dec: '.',
 
       pool: 'Pool',

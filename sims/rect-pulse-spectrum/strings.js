@@ -73,7 +73,7 @@
       presetNinetyNine: 'Up to the 99th harmonic',
       presetNinetyNineHint: 'The overshoot at the jump stays',
       presetMax: 'Up to the 499th harmonic',
-      presetMaxHint: 'The end of the slider: the overshoot is still about 9 %',
+      presetMaxHint: 'The end of the slider: the overshoot is still about 9%',
       legendIdeal: 'ideal square wave',
       legendSum: 'Fourier approximation',
       legendBars: 'harmonic amplitudes',
@@ -82,18 +82,18 @@
       panelSpectrum: 'Spectrum',
       panelSpectrumNote: 'amplitude of harmonic k: 4/(k · π); no even ones',
       harmonicsInSum: ['{n} harmonic in the sum', '{n} harmonics in the sum'],
-      overshoot: 'overshoot {v} % of the jump',
+      overshoot: 'overshoot {v}% of the jump',
       ghostNote: '; dashed: odd harmonics not yet in the sum',
       axisK: 'harmonic k',
       captionOne: 'N = {n}: the fundamental alone, a sine of amplitude 4/π ≈ 1.27. It gives the square wave its period, but neither the flat top nor the steep edges.',
-      captionThree: 'N = {n}: the fundamental and the 3rd harmonic at a third of its amplitude. The top flattens and the edge gets steeper; next to the jump the sum overshoots by {o} % of the jump.',
-      captionFew: 'N = {n}: the sum of the odd harmonics 1, 3 … {k}. The highest has 1/{k} of the fundamental\'s amplitude. Each new harmonic flattens the top and steepens the edge, but next to the jump an overshoot of {o} % of the jump remains.',
-      captionMany: 'N = {n}: {count}. The ripple gets narrower, but the overshoot next to the jump does not go away: {o} % of the jump, heading for a limit of about 9 % (the Gibbs phenomenon).',
+      captionThree: 'N = {n}: the fundamental and the 3rd harmonic at a third of its amplitude. The top flattens and the edge gets steeper; next to the jump the sum overshoots by {o}% of the jump.',
+      captionFew: 'N = {n}: the sum of the odd harmonics 1, 3 … {k}. The highest has 1/{k} of the fundamental\'s amplitude. Each new harmonic flattens the top and steepens the edge, but next to the jump an overshoot of {o}% of the jump remains.',
+      captionMany: 'N = {n}: {count}. The ripple gets narrower, but the overshoot next to the jump does not go away: {o}% of the jump, heading for a limit of about 9% (the Gibbs phenomenon).',
       credit: 'After an applet from <a href="https://50ohm.de">50ohm.de</a>, © 50ohm.de-Autorenteam, AJW-Referat des DARC e.V., <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; translated and adapted for simdeck.',
       explain:
         '<p>A pure sine contains only its <b>fundamental</b> (the 1st harmonic, f<sub>0</sub>). A signal that departs from the sine shape also contains whole multiples N · f<sub>0</sub>, the <b>harmonics</b>.</p>' +
         '<p>A symmetric square wave contains only the <b>odd harmonics</b> (1, 3, 5 …), with an amplitude that falls as 1/k: the 3rd harmonic has a third of the fundamental\'s amplitude, the 5th a fifth. Its Fourier series is (4/π) · (sin x + sin 3x / 3 + sin 5x / 5 + …). Such a signal arises, for example, when an overdriven amplifier clips the peaks of a sine, and odd harmonics then appear in the transmitter\'s spectrum.</p>' +
-        '<p>At the jump itself the sum always passes through the middle (0). Right next to the jump it overshoots and undershoots: the <b>Gibbs phenomenon</b>. With more harmonics the overshoot gets narrower, but it never falls below about 9 % of the jump (the jump here is 2, so the peak reaches about 1.18).</p>' +
+        '<p>At the jump itself the sum always passes through the middle (0). Right next to the jump it overshoots and undershoots: the <b>Gibbs phenomenon</b>. With more harmonics the overshoot gets narrower, but it never falls below about 9% of the jump (the jump here is 2, so the peak reaches about 1.18).</p>' +
         '<p>A spectrum analyser shows what the lower plot shows, the signal in the frequency domain, but usually with the level of each harmonic in decibels.</p>'
     }
   };

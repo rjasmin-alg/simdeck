@@ -107,7 +107,7 @@
       map_notReachedPlain: 'Izvoz je {ro}: poslužitelj odbija svako pisanje, koji god broj zahtjev nosio, pa ni ' +
         'dozvole datoteke tu ništa ne mijenjaju.',
       map_squashedRoot: 'Zahtjev nosi samo broj: {uid}. Poslužitelj ga zbog {opt} preslikava u 65534 ({nobody}), ' +
-        'pa je za njega {root} s klijenta samo jedan od „ostalih“.',
+        'pa je za njega {root} s klijenta samo jedan od „ostalih”.',
       map_squashedAll: 'Zahtjev nosi {uid}. Zbog {opt} poslužitelj svaki broj preslikava u 65534 ({nobody}), pa ni ' +
         '{user} na izvozu više nema svoj broj.',
       map_rootKept: 'Zahtjev nosi {uid}, a {opt} ga ostavlja kakav jest: {root} s klijenta je {root} i na izvozu.',
@@ -125,7 +125,7 @@
       targetDirIn: 'direktoriju izvoza',
       capCls_owner: 'vlasnika',
       capCls_group: 'grupu',
-      capCls_others: '„ostale“',
+      capCls_others: '„ostale”',
 
       explain:
         '<p>NFS poslužitelj stavlja direktorij na raspolaganje kao [[export]], a klijent ga ugrađuje u svoje ' +

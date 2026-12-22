@@ -10,7 +10,6 @@
     hr: {
       stage: 'Red zahtjeva, uređaj i tri mjere u ovisnosti o dubini reda',
       dec: ',',
-      thou: '.',
       ms: '{v} ms',
       mbs: '{v} MB/s',
       kib: '{n} KiB',
@@ -30,11 +29,11 @@
       presetHddSeq: 'HDD slijedno, 1 MiB',
       presetHddSeqHint: '200 MB/s bez traženja; isti disk nasumično: 79 MB/s',
       presetNvmeQd: 'NVMe, 4 KiB, QD 32',
-      presetNvmeQdHint: 'Sve 32 trake rade: 393.288 IOPS uz 0,081 ms',
+      presetNvmeQdHint: 'Sve 32 trake rade: 393 288 IOPS uz 0,081 ms',
       presetNvmeBig: 'NVMe, 128 KiB, QD 32',
-      presetNvmeBigHint: 'Na stropu od 3000 MB/s: 22.888 IOPS, 1,4 ms',
+      presetNvmeBigHint: 'Na stropu od 3000 MB/s: 22 888 IOPS, 1,4 ms',
       presetSata: 'SATA SSD, 4 KiB, QD 32',
-      presetSataHint: '8 traka: 74.455 IOPS, 0,43 ms; usporedi s NVMe',
+      presetSataHint: '8 traka: 74 455 IOPS, 0,43 ms; usporedi s NVMe',
 
       legendQueued: 'zahtjev u redu',
       legendLane: 'zahtjev u traci',
@@ -98,7 +97,6 @@
     en: {
       stage: 'Request queue, device and three measures against queue depth',
       dec: '.',
-      thou: ',',
       ms: '{v} ms',
       mbs: '{v} MB/s',
       kib: '{n} KiB',

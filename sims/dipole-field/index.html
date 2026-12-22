@@ -491,7 +491,7 @@
       var st = c.state, pr = st.probe;
       var b = function (x) { return h('b', null, x); };
       var deg = function (v) { return t('deg', { v: num(v, Math.abs(v) < 10 && v !== 0 ? 1 : 0) }); };
-      var pct = function (v) { return num(Math.round(v * 100), 0) + ' %'; };
+      var pct = function (v) { return num(Math.round(v * 100), 0) + (Simdeck.lang === 'en' ? '%' : ' %'); };
       var vars = {
         t: b(t('deg', { v: num(st.t, 0) })), q: b(pct(st.dipole.q)), i: b(pct(st.dipole.i)),
         r: b(lam(pr.r) + ' λ'), Z: b(t('ohm', { v: num(pr.Z, 0) })), lead: b(deg(pr.lead))

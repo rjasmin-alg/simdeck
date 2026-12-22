@@ -173,7 +173,7 @@
         'kontrolna točka traži od gosta da disk dovede u dosljedno stanje i ne sprema memoriju; standardna sprema i ' +
         'memoriju. Na blokovima diska razlike nema.</p>' +
         '<p>Česte zablude: snimka nije kopija diska (prazan je sloj koji raste); brisanje snimke ne briše upise nastale nakon nje ' +
-        '(oni se spajaju dolje, nestaje samo povratak na nju); snimka nije sigurnosna kopija, jer nestaje s osnovnom slikom; „suvišan“ AVHDX ne smije se samo obrisati da se oslobodi prostor, jer ga trebaju slojevi iznad njega.</p>'
+        '(oni se spajaju dolje, nestaje samo povratak na nju); snimka nije sigurnosna kopija, jer nestaje s osnovnom slikom; „suvišan” AVHDX ne smije se samo obrisati da se oslobodi prostor, jer ga trebaju slojevi iznad njega.</p>'
     },
     en: {
       stage: 'Disk image chain',

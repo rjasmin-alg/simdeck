@@ -149,7 +149,7 @@
   function data(text, cls) { return h('span', { class: 'br-d' + (cls ? ' ' + cls : ''), translate: 'no' }, String(text)); }
   function inv(i) { return data(i + '…'); }
   /** A version with thousands grouped as the strings write 100,000 / 100 000. */
-  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? ' ' : ','); }
+  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? '\u00a0' : ','); }
   function host(id) { return data(HOST[id]); }
   /** Parts of a string with *English term* turned into <em lang="en">. Nodes are cloned, so one vars object may serve
       several sentences. */

@@ -412,7 +412,7 @@
         h('dd', { class: 'lm-sub' }, t('rLimit', { lim: ms(params().downtimeMs) })),
         h('dt', null, t('rRatio')), h('dd', { class: on('ratio'), translate: 'no' }, fixed2(s.ratio)),
         h('dd', { class: 'lm-sub' }, s.ratio < 1 ? '↓ ' : '= ', t(s.ratio < 1 ? 'rRatioShrinks' : s.throttlePct > 0 && s.outcome === 'converged' ? 'rRatioUnthrottled' : 'rRatioGrows')),
-        h('dt', null, t('rThrottle')), h('dd', { class: on('throttle'), translate: 'no' }, s.throttlePct + '\u00a0%')));
+        h('dt', null, t('rThrottle')), h('dd', { class: on('throttle'), translate: 'no' }, s.throttlePct + (Simdeck.lang === 'en' ? '%' : '\u00a0%'))));
   }
 
   // ── render; the changed marks follow param changes, not the round slider ──

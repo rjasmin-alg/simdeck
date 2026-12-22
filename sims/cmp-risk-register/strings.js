@@ -142,11 +142,11 @@
       pRegister: 'Registar',
       pRegisterHint: 'Dvanaest rizika, sve prihvaćeno: po bodovima su četiri iznad apetita.',
       pTreated: 'Po bodovima',
-      pTreatedHint: 'Smanjena su ta četiri: po bodovima je sve unutar apetita, za 51 000 € godišnje.',
+      pTreatedHint: 'Smanjena su ta četiri: po bodovima je sve unutar apetita, za 51 000 € godišnje.',
       pMoney: 'Isto u novcu',
       pMoneyHint: 'Isti odabir u novcu: dva rizika iznad apetita, a jedno smanjenje stoji više nego što uklanja.',
       pByMoney: 'Po novcu',
-      pByMoneyHint: 'Odabrano po novcu: 50 000 € godišnje, ništa iznad apetita i manji preostali gubitak.',
+      pByMoneyHint: 'Odabrano po novcu: 50 000 € godišnje, ništa iznad apetita i manji preostali gubitak.',
       pInsure: 'Osiguranje',
       pInsureHint: 'Ucjenjivački program i požar preneseni: unutar apetita, ali premije stoje više nego što uklanjaju.',
       legIn: 'prije postupanja',
@@ -167,7 +167,7 @@
         '<b>vlasnik rizika</b> (<i lang="en">risk owner</i>), a iznad nje treba još postupanja ili potpis uprave.</p>' +
         '<p>Bodovi su <b>redni</b>: 3 nije „tri puta više” od 1. Zato 5 × 1 i 1 × 5 imaju jednako bodova, a 3 × 3 ih ' +
         'oba nadmašuje, iako u novcu (učestalost × gubitak po događaju, <b>očekivani godišnji gubitak</b>) jednom u 20 ' +
-        'godina po 600 000 € stoji 30 000 € godišnje, a tri puta godišnje po 2 000 € samo 6 000 €. Ljestvica u novcu ' +
+        'godina po 600 000 € stoji 30 000 € godišnje, a tri puta godišnje po 2 000 € samo 6 000 €. Ljestvica u novcu ' +
         'pokazuje redoslijed koji umnožak bodova skriva; brojke na ljestvici su procjene, pa je i taj redoslijed ' +
         'procjena.</p>' +
         '<p>ISO/IEC 27001 traži upravo ovu petlju: kriterije prihvaćanja i procjenu rizika (točka 6.1.2), plan ' +

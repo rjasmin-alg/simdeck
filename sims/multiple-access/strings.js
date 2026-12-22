@@ -178,11 +178,11 @@
       cntLeft: 'room for',
       cntUnused: 'unused',
       cntPerUser: 'per user',
-      perUserV: '{bw} kHz × {ts} % of the time',
-      perUserCdma: '{bw} kHz × 100 % of the time, 4 chips per bit',
+      perUserV: '{bw} kHz × {ts}% of the time',
+      perUserCdma: '{bw} kHz × 100% of the time, 4 chips per bit',
       cntGuard: 'guard',
       cntCollided: 'colliding',
-      pct: '{v} %',
+      pct: '{v}%',
       capFdma: [
         'FDMA: the band is one channel of {w} kHz; the user keeps it all the time, even when silent.',
         'FDMA: the band is split into {n} channels of {w} kHz with guard bands between them; each user keeps its channel all the time.'

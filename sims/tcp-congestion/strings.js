@@ -138,8 +138,8 @@
       presetVsHint: 'Both, RTT 100 ms. Which one is back sooner after a loss?',
       presetLong: 'RTT 200 ms',
       presetLongHint: 'The same at RTT 200 ms. Which one is back sooner now, and why?',
-      presetRandom: 'Losses 1 %',
-      presetRandomHint: '1 % of segments are lost at random. What happens to the average window?',
+      presetRandom: 'Losses 1%',
+      presetRandomHint: '1% of segments are lost at random. What happens to the average window?',
       legendReno: 'Reno',
       legendCubic: 'CUBIC',
       legendSsthresh: 'ssthresh',
@@ -175,9 +175,9 @@
         'that it grows by one MSS per RTT (congestion avoidance).',
       captionRenoDup: 'Three duplicate ACKs at cwnd = {from}: Reno halves the window to {to} and grows by one MSS per RTT ' +
         'again. It takes {k} RTT, {s}, to get back to {from}.',
-      captionCubicDup: 'Three duplicate ACKs at cwnd = {from}: CUBIC keeps 70 % of the window ({to}) and is back at ' +
+      captionCubicDup: 'Three duplicate ACKs at cwnd = {from}: CUBIC keeps 70% of the window ({to}) and is back at ' +
         'Wmax = {from} after K = {s}, slower the closer it gets.',
-      captionCubicFriendly: 'Three duplicate ACKs at cwnd = {from}: CUBIC keeps 70 % of the window ({to}) and grows by the ' +
+      captionCubicFriendly: 'Three duplicate ACKs at cwnd = {from}: CUBIC keeps 70% of the window ({to}) and grows by the ' +
         'higher of two curves: the cubic or the Reno estimate (0.53 MSS per RTT). The estimate reaches {from} first: after ' +
         '{k} RTT, {s}, before K = {K}.',
       captionBothFriendly: 'At RTT {rtt}, Reno takes {rs} to climb back after {rfrom} → {rto}, and CUBIC {cs} after ' +
@@ -195,7 +195,7 @@
         'three duplicate ACKs Reno halves the window and grows by one MSS again: additive increase, multiplicative decrease (AIMD). Only ' +
         'a timeout, when acknowledgments stop coming at all, drops cwnd to 1 and starts slow start again, up to half the ' +
         'earlier window.</p>' +
-        '<p><strong>CUBIC.</strong> After a loss it keeps 70 % of the window (β = 0.7) and then computes it from the time ' +
+        '<p><strong>CUBIC.</strong> After a loss it keeps 70% of the window (β = 0.7) and then computes it from the time ' +
         'since the loss: W(t) = C·(t − K)³ + Wmax, C = 0.4. It grows fast, slows down near Wmax (the window at the loss), ' +
         'then speeds up again. It is back at Wmax after K = ∛(0.3·Wmax / 0.4) seconds whatever the RTT, while Reno needs ' +
         '(Wmax − Wmax/2) RTTs: twice the RTT, twice as long a tooth. With a short RTT, the Reno-friendly region keeps ' +

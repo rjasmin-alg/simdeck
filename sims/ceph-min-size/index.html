@@ -198,7 +198,7 @@
   /** Data (OSD, host, pool and PG names, numbers) is not language: the word check skips translate="no". */
   function data(text) { return h('span', { translate: 'no' }, String(text)); }
   function sp(parts) { return [' '].concat(parts); }
-  function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, t('thsep')); }
+  function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? '\u00a0' : ','); }
   function osd(x) { return 'osd.' + x; }
   function osdList(list) { return list.map(osd).join(', '); }
   function clock(m) { return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); }

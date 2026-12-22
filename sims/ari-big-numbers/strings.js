@@ -43,21 +43,21 @@
       errEmpty: 'Upiši broj.',
 
       pOver9999: 'Preko 9999',
-      pOver9999Hint: '9997, 9998, 9999, 10 000: četiri devetke postaju nule (prijelaz desettisućice).',
-      pOver99999: 'Preko 99 999',
-      pOver99999Hint: '99 999 + 1 = 100 000: pet devetki postaje nula (prijelaz stotisućice).',
+      pOver9999Hint: '9997, 9998, 9999, 10 000: četiri devetke postaju nule (prijelaz desettisućice).',
+      pOver99999: 'Preko 99 999',
+      pOver99999Hint: '99 999 + 1 = 100 000: pet devetki postaje nula (prijelaz stotisućice).',
       pBackThousands: 'Natrag po 1000',
-      pBackThousandsHint: '102 000, 101 000, 100 000, 99 000 …; tipična pogreška: 199 000.',
+      pBackThousandsHint: '102 000, 101 000, 100 000, 99 000 …; tipična pogreška: 199 000.',
       pMillion: 'Do milijuna',
-      pMillionHint: '999 999 + 1 = 1 000 000: šest prijenosa; dalje ne brojimo.',
-      pRead: 'Čitaj 345 678',
+      pMillionHint: '999 999 + 1 = 1 000 000: šest prijenosa; dalje ne brojimo.',
+      pRead: 'Čitaj 345 678',
       pReadHint: 'Razredi od po tri znamenke: tristo četrdeset pet tisuća šesto sedamdeset osam.',
-      pReadZeros: 'Čitaj 30 005',
+      pReadZeros: 'Čitaj 30 005',
       pReadZerosHint: 'Trideset tisuća pet; tipična pogreška: razredi slijeva, 300 05.',
       pCompare: 'Koji je veći?',
-      pCompareHint: '345 678 ili 345 687: isto, isto, isto, isto, a desetice odlučuju: 7 < 8.',
+      pCompareHint: '345 678 ili 345 687: isto, isto, isto, isto, a desetice odlučuju: 7 < 8.',
       pCompareLength: 'Više znamenaka',
-      pCompareLengthHint: '9876 ili 12 345: više znamenaka, veći broj; tipična pogreška: 9 > 1 poravnato slijeva.',
+      pCompareLengthHint: '9876 ili 12 345: više znamenaka, veći broj; tipična pogreška: 9 > 1 poravnato slijeva.',
 
       // legend
       legBand: 'mjesto koje gledamo',
@@ -167,7 +167,7 @@
 
       // captions: compare
       cCmpStartT: 'Koji je veći? Uspoređujemo mjesto po mjesto slijeva, od najvećeg mjesta ({pl}).',
-      cCmpStartA: 'Koji je veći? Jedna jedinica većeg mjesta vrijedi više od svih manjih mjesta zajedno (10 000 > 9999), pa prvo gledamo najveće mjesto ({pl}).',
+      cCmpStartA: 'Koji je veći? Jedna jedinica većeg mjesta vrijedi više od svih manjih mjesta zajedno (10 000 > 9999), pa prvo gledamo najveće mjesto ({pl}).',
       cCmpStartC: 'Koji je broj veći?',
       cEmpty0: 'Prazno mjesto vrijedi 0.',
       cSameT: '{pl}: {x} = {y}, isto. Gledamo sljedeće mjesto.',
@@ -220,11 +220,11 @@
 
       explain:
         '<p><b>Brojenje preko ruba.</b> Na svako mjesto tablice mjesnih vrijednosti stane najviše 9. Kad brojimo dalje ' +
-        'od 99 999, svaka devetka postaje 0, a 10 se zamijeni za 1 lijevo, kao na brojaču, dok 1 ne dođe na prazno mjesto: 100 000. ' +
-        'Unatrag je obratno: 100 000 − 1 = 99 999, svaka nula postaje 9 jer posuđuje 1 slijeva.</p>' +
+        'od 99 999, svaka devetka postaje 0, a 10 se zamijeni za 1 lijevo, kao na brojaču, dok 1 ne dođe na prazno mjesto: 100 000. ' +
+        'Unatrag je obratno: 100 000 − 1 = 99 999, svaka nula postaje 9 jer posuđuje 1 slijeva.</p>' +
         '<p><b>Razredi.</b> Znamenke se dijele u razrede od po tri, zdesna: jedinice, tisuće, milijuni. Svaki se razred ' +
-        'čita kao broj do 999, pa se doda ime razreda: 345 678 je „tristo četrdeset pet tisuća šesto sedamdeset osam”. ' +
-        'Razred 000 se ne čita. Razmak između razreda pišemo tek u brojevima s pet i više znamenaka: 9999, ali 10 000.</p>' +
+        'čita kao broj do 999, pa se doda ime razreda: 345 678 je „tristo četrdeset pet tisuća šesto sedamdeset osam”. ' +
+        'Razred 000 se ne čita. Razmak između razreda pišemo tek u brojevima s pet i više znamenaka: 9999, ali 10 000.</p>' +
         '<p><b>Uspoređivanje.</b> Brojeve pišemo jedinice ispod jedinica i gledamo slijeva. Prvo mjesto na kojem se ' +
         'razlikuju odlučuje, jer jedna jedinica tog mjesta vrijedi više od svih mjesta desno zajedno. Broj s više ' +
         'znamenaka je veći.</p>' +

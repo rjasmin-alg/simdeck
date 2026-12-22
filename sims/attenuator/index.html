@@ -127,7 +127,7 @@
   // A share of the power in %, to three significant digits, and its complement to the same decimals (99,99 %).
   function shares(p) {
     var pct = p * 100, d = Math.min(4, Math.max(0, 2 - Math.floor(Math.log10(pct))));
-    return { pct: num(parseFloat(pct.toFixed(d))) + ' %', heat: num(parseFloat((100 - pct).toFixed(d))) + ' %' };
+    return { pct: num(parseFloat(pct.toFixed(d))) + (Simdeck.lang === 'en' ? '%' : ' %'), heat: num(parseFloat((100 - pct).toFixed(d))) + (Simdeck.lang === 'en' ? '%' : ' %') };
   }
   function s(tag, attrs) {
     var e = document.createElementNS(SVG, tag);

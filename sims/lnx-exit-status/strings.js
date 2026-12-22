@@ -89,10 +89,10 @@
       cExNotLast: 'set -e ne gleda {cmd}: nije posljednja naredba popisa.',
       cStop: 'set -e: redak završava statusom {st} i nijedna iznimka ne vrijedi — ljuska izlazi odmah.',
       cPfStop: 'S pipefail cjevovod vraća status naredbe koja je doista pala ({st}); set -e zaustavlja skriptu.',
-      cPfStopMail: 'S pipefail cjevovod vraća status naredbe koja je doista pala ({st}); set -e zaustavlja skriptu i poruka „OK“ se ne šalje.',
+      cPfStopMail: 'S pipefail cjevovod vraća status naredbe koja je doista pala ({st}); set -e zaustavlja skriptu i poruka „OK” se ne šalje.',
       cGoesOn: 'Bez set -e skripta ide dalje.',
       cFile: 'Datoteka {file} je zapisana: {size}.',
-      cMail: 'Poslana je poruka „{subj}“. Ovaj redak ne provjerava nikakav status: poruka se šalje uvijek.',
+      cMail: 'Poslana je poruka „{subj}”. Ovaj redak ne provjerava nikakav status: poruka se šalje uvijek.',
       cCond: 'Redak {no}: uvjet if-a, {cmd}, vraća {st}.',
       cSunday: 'Danas je nedjelja (7).',
       cCondThen: 'Izvršava se grana then.',
@@ -102,8 +102,8 @@
       cEnd: 'Skripta je završila. Pozivatelj čita $? {st}: status posljednje naredbe.',
       cEndStop: 'Skripta je završila na retku {line}. Pozivatelj čita $? {st}: status naredbe na kojoj je set -e stao.',
       cEndExit: 'Skripta je završila naredbom exit. Pozivatelj čita $? {st}.',
-      cEndNightly: 'Pošta kaže „OK“, a {file} ima {size} (tjedan prije {prev}): status 0 ne kaže je li izlaz dobar.',
-      cEndNoMail: 'Poruka „OK“ nije poslana, a krnja datoteka {file} ({size}) ostala je na disku.',
+      cEndNightly: 'Pošta kaže „OK”, a {file} ima {size} (tjedan prije {prev}): status 0 ne kaže je li izlaz dobar.',
+      cEndNoMail: 'Poruka „OK” nije poslana, a krnja datoteka {file} ({size}) ostala je na disku.',
       explain: '<p>Svaka naredba ostavlja [[exit status]]: 0 je uspjeh, sve ostalo neuspjeh (127: naredba nije pronađena, ' +
         '126: pronađena, ali nije izvršna). Ljuska ga sprema u <code>$?</code>. Poruke idu na zaseban tok, [[standard error]], a ne u status: ' +
         'poruka o grešci status ne mijenja, a status sam ništa ne ispisuje.</p>' +

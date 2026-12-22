@@ -120,7 +120,7 @@
       energyTitle: 'Energy',
       energyE: 'in the electric field',
       energyM: 'in the magnetic field',
-      pct: '{v} %',
+      pct: '{v}%',
       formula: 'f₀ = 1 / (2π √(L·C)) = {f}',
       period: 'T = 1 / f₀ = {T}',
       timeRest: 't: capacitor not charged yet',

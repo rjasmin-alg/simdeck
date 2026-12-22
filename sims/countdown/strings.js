@@ -60,11 +60,11 @@
       explain: '<p>Mjerač za vježbe na satu: odaberi trajanje i pokreni ga razmaknicom (Space). Znamenke su dovoljno ' +
         'velike da se čitaju sa zadnjeg reda, a ispod njih piše u koliko sati vježba završava.</p>' +
         '<p>Preostalo vrijeme računa se iz trenutka početka, a ne brojanjem otkucaja, pa je točno i kad je kartica ' +
-        'bila u pozadini. „Zaustavi“ zaustavlja odbrojavanje (<i lang="en">countdown</i>); +1 min i −1 min mijenjaju ' +
+        'bila u pozadini. „Zaustavi” zaustavlja odbrojavanje (<i lang="en">countdown</i>); +1 min i −1 min mijenjaju ' +
         'trajanje dok vrijeme teče.</p>' +
         '<p>Faze se razlikuju oblikom i riječima, ne samo bojom: dok teče, okvir je tanak i pun, a traka puna; pri ' +
-        'kraju je okvir debeo i isprekidan, traka prugasta, a natpis kaže „zadnja minuta“; na kraju je okvir dvostruk, ' +
-        'cijelo polje obojeno i piše „Vrijeme!“. Zaustavljen mjerač ima točkast okvir i piše „Zaustavljeno“.</p>' +
+        'kraju je okvir debeo i isprekidan, traka prugasta, a natpis kaže „zadnja minuta”; na kraju je okvir dvostruk, ' +
+        'cijelo polje obojeno i piše „Vrijeme!”. Zaustavljen mjerač ima točkast okvir i piše „Zaustavljeno”.</p>' +
         '<p>Zvuk na kraju je isključen dok ga ne uključiš. Ako je kartica dugo u pozadini, zvuk može kasniti do jedne ' +
         'minute. <kbd>C</kbd> skriva ploču, <kbd>F</kbd> daje cijeli zaslon.</p>'
     },

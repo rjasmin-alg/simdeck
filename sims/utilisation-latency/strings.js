@@ -166,7 +166,7 @@
 
       axisX: 'utilisation ρ',
       axisY: 'time in system',
-      pct: '{v} %',
+      pct: '{v}%',
       sec: '{v} s',
       reqs: '{v} req/s',
       knee: 'knee',
@@ -185,7 +185,7 @@
       gW: 'Mean time W',
       gWSub: '{k} × service',
       gP99: '99th percentile',
-      gP99Sub: '1 % of requests take longer',
+      gP99Sub: '1% of requests take longer',
       gP99Same: 'all requests take the same time',
       gL: 'Requests in system L',
       gLSub: 'L = λ × W',
@@ -214,9 +214,9 @@
       met: '✓ met',
       missed: '✗ missed',
 
-      cState: 'Load {load}: a request spends {w} in the system on average, {k} times the service alone, and 1 % of requests spend more than {p99}.',
+      cState: 'Load {load}: a request spends {w} in the system on average, {k} times the service alone, and 1% of requests spend more than {p99}.',
       cConst: 'Load {load}: nobody waits and every service takes the same time, so every request spends exactly {w} in the system; p99 is {p99} too.',
-      cIdle: 'Load {load}: a request hardly waits, it spends {w} in the system, about the service alone; 1 % of requests spend more than {p99}.',
+      cIdle: 'Load {load}: a request hardly waits, it spends {w} in the system, about the service alone; 1% of requests spend more than {p99}.',
       cLoad: 'From {from} to {to} load, the mean time in the system goes from {w0} to {w1} (×{k}), and p99 from {p0} to {p1}.',
       cCv2: 'Variability cv² {a} → {b} at load {load}: mean time {w0} → {w1} (×{kw}), p99 {p0} → {p1} (×{kp}).',
       cCv2Tail: 'Variability cv² {a} → {b} at load {load}: mean time {w0} → {w1} (×{kw}), p99 {p0} → {p1} (×{kp}). The tail grows faster than the mean.',
@@ -232,10 +232,10 @@
         '<p>A request that arrives while the server is busy waits in the queue. The Pollaczek–Khinchine formula gives the ' +
         'mean wait: <var>W</var><sub>q</sub> = <var>ρ</var>/(1 − <var>ρ</var>) × (1 + cv²)/2 × 1/<var>C</var>, and the ' +
         'time in the system is <var>W</var> = <var>W</var><sub>q</sub> + 1/<var>C</var>. The denominator 1 − <var>ρ</var> ' +
-        'goes to zero: from 90 % to 99 % load, <var>W</var> grows tenfold. So 80 % busy is not 20 % headroom, and a server ' +
-        'is not “fine until it hits 100 %”.</p>' +
+        'goes to zero: from 90% to 99% load, <var>W</var> grows tenfold. So 80% busy is not 20% headroom, and a server ' +
+        'is not “fine until it hits 100%”.</p>' +
         '<p>cv² is the squared coefficient of variation of the service time: 0 when every request takes the same time, ' +
-        '1 for an exponential time. p99, the 99th percentile, is the time in the system 1 % of requests exceed. For cv² = 1 (M/M/1) ' +
+        '1 for an exponential time. p99, the 99th percentile, is the time in the system 1% of requests exceed. For cv² = 1 (M/M/1) ' +
         'p99 = ln 100 / (<var>C</var> − <var>λ</var>) exactly; for other cv² the p99 curve is that same curve times ' +
         '(1 + cv²)/2, an approximation marked “≈”. At low load more variability lifts the tail far more than the mean; ' +
         'near saturation it lifts both about equally. So the average latency ' +

@@ -131,7 +131,7 @@
       gbps: '{v} Gb/s',
       km: '{v} km',
       metres: '{v} m',
-      percent: '{v} %',
+      percent: '{v}%',
       ms: '{v} ms',
 
       'preset_slow-fast-link': 'Slow and fast link',
@@ -141,7 +141,7 @@
       preset_satellite: 'Via a satellite',
       hint_satellite: 'Geostationary satellite: 2 × 35 786 km, 50 Mb/s',
       'preset_busy-router': 'Busy router',
-      'hint_busy-router': 'Load 0 → 90 %, 100 Mb/s',
+      'hint_busy-router': 'Load 0 → 90%, 100 Mb/s',
       'preset_small-packet': 'Small packet',
       'hint_small-packet': '1500 B → 64 B, 10 Mb/s',
 
@@ -166,8 +166,8 @@
       fTrans: 'L / R = {bits} b ÷ {rate}',
       fProp: 'd / s = {d} ÷ {s} km/s',
       fProc: 'constant, per router',
-      fQueue: '{n} × {t} ms (U = {u} %)',
-      fQueueCap: 'grows towards ∞ as U → 100 %',
+      fQueue: '{n} × {t} ms (U = {u}%)',
+      fQueueCap: 'grows towards ∞ as U → 100%',
       was: 'before: {v} ms',
       timeline: 'time line',
       now: 'now',
@@ -193,8 +193,8 @@
       capNearer: 'A shorter path cut {pr} from {a} ms to {b} ms per link; {tr} stayed {t} ms.',
       capMedium: 'Another medium changed {pr} from {a} ms to {b} ms per link, as the signal now travels {s} km/s; {tr} stayed {t} ms.',
       capPath: 'Another path and medium changed {pr} from {a} ms to {b} ms per link, {ow} ms one way; {tr} stayed {t} ms.',
-      capLoad: 'At {u} % load the router\'s queue adds {q} ms; the link and the distance did not change.',
-      capLoadCap: 'At {u} % load the router\'s queue adds {q} ms, and it grows without bound as the load nears 100 %.',
+      capLoad: 'At {u}% load the router\'s queue adds {q} ms; the link and the distance did not change.',
+      capLoadCap: 'At {u}% load the router\'s queue adds {q} ms, and it grows without bound as the load nears 100%.',
       capLoadZero: 'With no other traffic the queue is empty: {qu} is 0 ms.',
       capProc: 'At the router, {pc} went from {a} ms to {b} ms; nothing else changed.',
       capMany: 'Several settings changed at once: the total delay went from {a} ms to {b} ms.',
@@ -211,7 +211,7 @@
         '<p><b>Processing delay</b> is the time the router needs to read the header and decide where the packet goes. ' +
         '<b>Queuing delay</b> is the time the packet waits until the way out is free. It depends on traffic: the time at ' +
         'the router grows as <b>D = D0 / (1 − U)</b>, where U is the load and D0 the time to transmit ' +
-        'one packet on an idle link (L / R). The formula assumes packets arriving at random and leaves processing out. At 50 % it doubles, and as U nears 100 % it ' +
+        'one packet on an idle link (L / R). The formula assumes packets arriving at random and leaves processing out. At 50% it doubles, and as U nears 100% it ' +
         'grows without bound. That is <b>congestion</b>.</p>' +
         '<p>Common mistakes: a faster link does not make the signal travel faster, it only puts the bits on sooner. ' +
         'Distance does not change transmission. Latency is not one number of a link but a sum over every hop. How the ' +

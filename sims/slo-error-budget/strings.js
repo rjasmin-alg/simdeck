@@ -102,7 +102,7 @@
 
       explain: '<p><i lang="en">Service level objective</i> (ciljana razina usluge, SLO) kaže koliki udio vremena ili ' +
         'zahtjeva mora biti ispravan, npr. 99,9 % kroz 30 dana. Ostatak je <b><i lang="en">error budget</i></b> ' +
-        '(proračun pogrešaka): (1 − SLO) × prozor = 0,1 % od 43 200 min = <b>43,2 min</b> potpunog ispada (ili isti ' +
+        '(proračun pogrešaka): (1 − SLO) × prozor = 0,1 % od 43 200 min = <b>43,2 min</b> potpunog ispada (ili isti ' +
         'udio neuspjelih zahtjeva). Incident troši stopa pogrešaka × trajanje.</p>' +
         '<p><b><i lang="en">Burn rate</i></b> (brzina trošenja) = stopa pogrešaka u prozoru / (1 − SLO). Brzina 1 ' +
         'troši točno cijeli proračun kroz cijeli prozor; 14,4 troši 2 % mjesečnog proračuna u jednom satu.</p>' +
@@ -122,7 +122,7 @@
       month: 'Error rate per hour over 30 days, the incidents, the cursor and when each alert was on',
       zoom: 'Detail around the cursor: error rate per minute and the alerts',
       dec: '.',
-      pct: '{v} %',
+      pct: '{v}%',
       noValue: '—',
 
       slo: 'Objective (SLO)',
@@ -139,15 +139,15 @@
       showWindows: 'Show windows',
 
       presetOutage: 'Outage 20 min',
-      presetOutageHint: '20 min at 100 %: 46 % of the budget, a page',
+      presetOutageHint: '20 min at 100%: 46% of the budget, a page',
       presetFast: 'Fast burn',
-      presetFastHint: '1.44 % for an hour: burn exactly 14.4',
+      presetFastHint: '1.44% for an hour: burn exactly 14.4',
       presetSlow: 'Slow burn',
-      presetSlowHint: '0.2 % steadily: the budget is gone on day 15',
+      presetSlowHint: '0.2% steadily: the budget is gone on day 15',
       presetBlip: 'Blip',
-      presetBlipHint: '2 min at 100 %: the page stops 5 min after it ends',
+      presetBlipHint: '2 min at 100%: the page stops 5 min after it ends',
       presetRadar: 'Under the radar',
-      presetRadarHint: '0.05 % all month: half the budget, no alert',
+      presetRadarHint: '0.05% all month: half the budget, no alert',
 
       legBar: 'errors',
       legInc: 'incident',
@@ -209,20 +209,20 @@
       cAfter: '{when}: no alert is on. The first was the {alert}, {first}; the incidents spend {usedAll} of the {budget} min budget ({pctAll}).',
 
       explain: '<p>A <i>service level objective</i> (SLO) says what share of the time or of the requests must be good, ' +
-        'e.g. 99.9 % over 30 days. The rest is the <b><i>error budget</i></b>: (1 − SLO) × window = 0.1 % of 43,200 ' +
+        'e.g. 99.9% over 30 days. The rest is the <b><i>error budget</i></b>: (1 − SLO) × window = 0.1% of 43,200 ' +
         'min = <b>43.2 min</b> of total failure (or the same share of failed requests). An incident spends its error ' +
         'rate × its duration.</p>' +
         '<p>The <b><i>burn rate</i></b> = the error rate over a window / (1 − SLO). Burn 1 spends exactly the whole ' +
-        'budget over the whole window; burn 14.4 spends 2 % of a 30-day budget in one hour.</p>' +
+        'budget over the whole window; burn 14.4 spends 2% of a 30-day budget in one hour.</p>' +
         '<p>Multiwindow alerts: <b>page</b> when the burn is ≥ 14.4 over 1 h <b>and</b> over 5 min, or ≥ 6 over 6 h ' +
         'and over 30 min; <b>ticket</b> when it is ≥ 1 over 3 days and over 6 h. The long window asks for enough ' +
         'budget spent to be worth waking someone; the short window ends the alert soon after the problem ends. In ' +
         'this model a burn exactly at the threshold fires too (≥); "The Site Reliability Workbook" compares strictly (>), so ' +
         'example 2 would not fire there.</p>' +
-        '<p>Misconceptions: "99.9 % allows a few seconds a day, nothing to plan" (it is 43 min a month, and a 20-minute ' +
+        '<p>Misconceptions: "99.9% allows a few seconds a day, nothing to plan" (it is 43 min a month, and a 20-minute ' +
         'outage takes almost half); "alert on any error" (it wakes people for what the budget covers); "a short ' +
         'outage is harmless" (example 1).</p>' +
-        '<p>Click or drag on a timeline to move the cursor; drag an incident\'s bracket to move the incident. Assumptions: no errors before day 0; overlapping incidents add up, to at most 100 %. The alerts do not ' +
+        '<p>Click or drag on a timeline to move the cursor; drag an incident\'s bracket to move the incident. Assumptions: no errors before day 0; overlapping incidents add up, to at most 100%. The alerts do not ' +
         'suppress one another here.</p>'
     }
   };

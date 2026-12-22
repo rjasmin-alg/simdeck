@@ -183,7 +183,7 @@
 
       stDown: 'down',
       stSolo: 'on its own',
-      roleLB: 'serves {pct} % of clients',
+      roleLB: 'serves {pct}% of clients',
       roleActive: 'active',
       roleStandby: 'standby',
       roleRange: 'own range {range}',
@@ -239,7 +239,7 @@
 
       capAt: 'Step {n}, {time}.',
       capStart_loadBalance: 'DHCP1 and DHCP2 share the scope 10.0.10.10–.209 (200 addresses) as a failover pair in load balance, {a}/{b}. Both keep the whole lease database; the free addresses are split: {fa} and {fb}. At 0:00, {n} clients switch on.',
-      capStart_hotStandby: 'DHCP1 and DHCP2 share the scope 10.0.10.10–.209 (200 addresses) as a failover pair in hot standby: DHCP1 is active, DHCP2 keeps a reserve of {r} addresses ({pct} % of the free ones). At 0:00, {n} clients switch on.',
+      capStart_hotStandby: 'DHCP1 and DHCP2 share the scope 10.0.10.10–.209 (200 addresses) as a failover pair in hot standby: DHCP1 is active, DHCP2 keeps a reserve of {r} addresses ({pct}% of the free ones). At 0:00, {n} clients switch on.',
       capStart_splitScope: 'The old 80/20 split scope: two independent servers with no shared database. DHCP1 hands out .10–.169 (160 addresses), DHCP2 .170–.209 (40). At 0:00, {n} clients switch on.',
       sDown: 'DHCP1 fails.',
       sCommInt: "DHCP2 loses contact with its partner and goes to COMMUNICATION INTERRUPTED: it can't tell a dead DHCP1 from a broken link.",
@@ -324,7 +324,7 @@
         '<p><b>Load balance</b>: a hash of the MAC address (RFC 3074) decides which server answers a DISCOVER; the free addresses are split in the same ratio. <b>Hot standby</b>: the active server answers everyone; the standby keeps a small reserve and steps in only when the active does not answer.</p>' +
         '<p><b>MCLT</b> (maximum client lead time, 1 hour by default): a server may give a lease at most MCLT longer than what its partner knows. So even a new client first gets MCLT only, and the full days at its first renewal.</p>' +
         "<p>When the partner disappears, the survivor can't tell a dead partner from a broken link (COMMUNICATION INTERRUPTED): it renews everyone, the partner's clients for MCLT only. Its own may get at most MCLT past the expiry the partner has acknowledged; to keep it simple, here they get MCLT too. It gives new addresses only from its own share. Only in PARTNER DOWN, declared by the admin or entered by itself after a set time, and after one more MCLT, may it use the whole pool.</p>" +
-        "<p>The old <b>80/20 split scope</b> is only partial redundancy: the two servers share no database, the second one doesn't know the first one's clients and doesn't renew them, and when their leases expire it has only its own 20 %.</p>"
+        "<p>The old <b>80/20 split scope</b> is only partial redundancy: the two servers share no database, the second one doesn't know the first one's clients and doesn't renew them, and when their leases expire it has only its own 20%.</p>"
     }
   };
 

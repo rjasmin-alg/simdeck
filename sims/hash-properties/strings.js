@@ -80,7 +80,7 @@
         '<p>Sažetak nije šifriranje: nema ključa ni puta natrag. Funkcija je <i lang="en">one-way</i> (jednosmjerna): ulaz se može ' +
         'samo pogađati, pokušaj po pokušaj. O tome ovisi spremanje lozinki.</p>' +
         '<p><i lang="en">Collision</i> (kolizija) mora postojati: ulaza ima beskonačno mnogo, a sažetaka 2²⁵⁶. Za sažetak ' +
-        'od n bitova prva se očekuje nakon oko √(π/2 · 2ⁿ) ulaza: oko 20 za 8 bitova, 321 za 16, 82 000 za 32. ' +
+        'od n bitova prva se očekuje nakon oko √(π/2 · 2ⁿ) ulaza: oko 20 za 8 bitova, 321 za 16, 82 000 za 32. ' +
         'Za 256 bitova to je oko 2¹²⁸ pokušaja: kolizije postoje, ali ih nitko ne zna naći.</p>'
     },
     en: {
@@ -156,7 +156,7 @@
         '<p>A hash is not encryption: there is no key and no way back. The function is one-way: the input can only be guessed, ' +
         'one try at a time. Password storage depends on this.</p>' +
         '<p>A collision must exist: there are infinitely many inputs and 2²⁵⁶ digests. For an n-bit digest the first ' +
-        'one is expected after about √(π/2 · 2ⁿ) inputs: about 20 for 8 bits, 321 for 16, 82 000 for 32. ' +
+        'one is expected after about √(π/2 · 2ⁿ) inputs: about 20 for 8 bits, 321 for 16, 82 000 for 32. ' +
         'For 256 bits that is about 2¹²⁸ tries: collisions exist, but nobody knows how to find one.</p>'
     }
   };

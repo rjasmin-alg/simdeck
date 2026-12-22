@@ -123,11 +123,11 @@
       presetTail: 'The tail decouples',
       presetTailHint: 'cv² 9 at ρ 0.1: mean ×1.4, p99 ×5',
       presetFan10: 'Fan-out to 10',
-      presetFan10Hint: '10 calls: 9.6 % of user requests are slow',
+      presetFan10Hint: '10 calls: 9.6% of user requests are slow',
       presetFan100: 'Fan-out to 100',
-      presetFan100Hint: '100 calls: 63.4 % of user requests are slow',
+      presetFan100Hint: '100 calls: 63.4% of user requests are slow',
       presetP999: 'Target on p99.9',
-      presetP999Hint: '100 calls, slow = above p99.9: 9.5 %',
+      presetP999Hint: '100 calls, slow = above p99.9: 9.5%',
 
       legendMean: 'mean',
       legendP99: 'p99',
@@ -140,7 +140,7 @@
       leftSub: 'C {c}, λ {l}',
       reqs: '{v} req/s',
       sec: '{v} s',
-      pct: '{v} %',
+      pct: '{v}%',
       axisT: 'time in system',
       slowest: 'slowest',
       fastest: 'fastest',
@@ -148,7 +148,7 @@
       meanAt: 'mean {v}',
       p99At: 'p99 {v}',
       p999At: 'p99.9 {v}',
-      tail99: 'slowest 1 %',
+      tail99: 'slowest 1%',
       gMean: 'Mean W',
       gP99: '99th percentile',
       gRatio: '×{k} against cv² 1',
@@ -189,10 +189,10 @@
         'model\'s mean and p99; at cv² 0 none is shorter than the service 1/<var>C</var>. The longest bar is always past the ' +
         'p99 line: one in a hundred.</p>' +
         '<p>On the right is fan-out: a user request sends <var>N</var> calls in parallel and answers only when the slowest ' +
-        'arrives. If each call is slow with probability 1 % and the calls are independent, the user request is slow with ' +
-        'probability 1 − 0.99<sup><var>N</var></sup>: with 100 calls, 63 %. One server\'s rare tail becomes the user\'s ' +
-        'normal case, so “p99 is the slowest 1 % of users” does not hold. That is why large services set targets on ' +
-        'p99.9: 1 − 0.999<sup>100</sup> = 9.5 %.</p>' +
+        'arrives. If each call is slow with probability 1% and the calls are independent, the user request is slow with ' +
+        'probability 1 − 0.99<sup><var>N</var></sup>: with 100 calls, 63%. One server\'s rare tail becomes the user\'s ' +
+        'normal case, so “p99 is the slowest 1% of users” does not hold. That is why large services set targets on ' +
+        'p99.9: 1 − 0.999<sup>100</sup> = 9.5%.</p>' +
         '<p>Independence is an assumption. A shared cause (one slow disk, pauses on one host) ties the calls together and ' +
         'changes the share. One remedy is the hedged request: after the p95, send a second copy and take the first answer ' +
         '(J. Dean and L. A. Barroso, “The Tail at Scale”, 2013). The model does not compute it. The tail is not noise to ' +

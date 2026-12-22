@@ -89,7 +89,7 @@
       // units
       ms: '{v} ms',
       hz: '{v} Hz',
-      pct: '{v} %',
+      pct: '{v}%',
       // presets
       presetHalf0: 'Half-wave, no C',
       presetHalf0Hint: 'One half-period every 20 ms: 50 Hz',

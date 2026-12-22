@@ -328,7 +328,7 @@
     var yticks = [h('span', { class: 'hh-ylabel' }, t('axisY'))], lines = [], names = [];
     var step = Y <= 200 ? 50 : Y <= 500 ? 100 : 200;
     for (var d = step; d < Y; d += step) {
-      yticks.push(h('span', { class: 'hh-ytick', style: { bottom: (100 * d / Y) + '%' } }, d + ' %'));
+      yticks.push(h('span', { class: 'hh-ytick', style: { bottom: (100 * d / Y) + '%' } }, d + (Simdeck.lang === 'en' ? '%' : ' %')));
     }
     yticks.push(h('span', { class: 'hh-ytick', style: { bottom: '0%' } }, '0'));
     // Each name sits at its line, but at least one name's height above the one below it (lines close on a tall axis).
@@ -390,7 +390,7 @@
       row.push(h('div', { class: 'hh-step' }, lenBtn(-1), data(dur(b.len)), lenBtn(1)));
       row.push(h('span', { class: 'hh-num hh-lvl' }, b.ear ? db(b.level) + ' → ' + db(b.levelEar) : db(b.level)));
       row.push(h('span', { class: 'hh-num hh-full' }, allowed(b.allowed)));
-      row.push(h('span', { class: 'hh-num hh-share' }, pct(s.doseEar ? 100 * b.doseEar / s.doseEar : 0) + ' %'));
+      row.push(h('span', { class: 'hh-num hh-share' }, pct(s.doseEar ? 100 * b.doseEar / s.doseEar : 0) + (Simdeck.lang === 'en' ? '%' : ' %')));
       row.push(btn({ class: 'hh-btn hh-ear', dataset: { ear: String(i) }, 'aria-pressed': b.ear ? 'true' : 'false' }, true,
         act(function (q) { return L.toggleEar(q, i); }, '[data-ear="' + i + '"]'),
         t('earLabel', { kind: name }), t(b.ear ? 'earOn' : 'earOff')));

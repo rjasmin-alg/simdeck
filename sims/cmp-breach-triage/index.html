@@ -222,7 +222,7 @@
     var m = C.moment(hr, L.WEEK0);
     return t('timeFmt', { wd: t('wd' + m.wd), d: m.d, mon: t('mo' + m.m), hh: pad(m.hour) });
   }
-  function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, t('thou')); }
+  function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? '\u00a0' : ','); }
   function people(n) { return t.n('peopleN', n, { num: num(n) }); }
   function b(text) { return h('b', null, text); }
   function seen(s, stage) { return L.STAGES.indexOf(s.stage) >= L.STAGES.indexOf(stage); }

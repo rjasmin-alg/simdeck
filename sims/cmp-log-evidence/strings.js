@@ -72,7 +72,7 @@
       ansBad: '✗ otvoren',
       yWho: 'adm07, s adrese 203.0.113.45',
       yWhat: 'svc-bkp2 je postao administrator',
-      yData: 'mapa Kupci, 4 812 datoteka',
+      yData: 'mapa Kupci, 4 812 datoteka',
       yOrder: 'prijava → novi administrator → kopiranje',
       yTamper: 'u 23:31 adm07 je obrisao lokalne zapisnike; kopije su u pohrani',
       whyUnlogged: 'čitanje datoteka nije se bilježilo',
@@ -122,10 +122,10 @@
       cOrderNone: 'Ostalo je premalo zapisa za bilo kakav redoslijed.',
       cOrderLucky: 'Redoslijed izgleda dobro, ali sat datotečnog poslužitelja kasni {drift}: bez usklađenih satova ' +
         'to se ne može dokazati.',
-      cOrderTie: 'Sat datotečnog poslužitelja kasni {drift}, pa kopiranje ima istu minutu kao radnja „{other}“: ' +
+      cOrderTie: 'Sat datotečnog poslužitelja kasni {drift}, pa kopiranje ima istu minutu kao radnja „{other}”: ' +
         'ne zna se što je bilo prije.',
       cOrderWrong: 'Sat datotečnog poslužitelja kasni {drift}: kopiranje nosi oznaku {stamp} i izgleda kao da je ' +
-        'bilo prije radnje „{other}“.',
+        'bilo prije radnje „{other}”.',
       cAnswersAll: 'Istraga odgovara na svih 5 pitanja.',
       cAnswersSome: 'Od 5 pitanja istraga odgovara na {yes}, djelomično na {partly}.',
       cAnswersCount: 'Od 5 pitanja istraga odgovara na {yes}.',

@@ -236,8 +236,8 @@
       capABFail: 'active-backup: {failed} failed; link monitoring notices within about 100 ms, {active} becomes active and sends a gratuitous ARP so the switch learns the MAC address on its new port. Still {d} Gbit/s, with no change on the switch.',
       capABBackup: 'active-backup: backup link {failed} failed; traffic stays on {active} and nothing moved.',
       capABSwitch: 'This mode does not need an aggregate on the switch.',
-      capRR: ['balance-rr: frames go to {list} in turn, so the flow gets {r} Gbit/s, more than one link, but its frames arrive out of order (80 % kept here).',
-        'balance-rr: frames go to {list} in turn; {n} flows share {d} Gbit/s, but frames arrive out of order (80 % kept here).'],
+      capRR: ['balance-rr: frames go to {list} in turn, so the flow gets {r} Gbit/s, more than one link, but its frames arrive out of order (80% kept here).',
+        'balance-rr: frames go to {list} in turn; {n} flows share {d} Gbit/s, but frames arrive out of order (80% kept here).'],
       capRROne: 'balance-rr with one link left ({k}): no reordering, {d} Gbit/s.',
       capRRFail: '{failed} failed: balance-rr just uses the remaining links.',
       capHash: '{lacp}Each flow takes one link (hash mod {m}); the fastest flow gets {f} Gbit/s, never more than one link. Delivered {d} of {cap} Gbit/s.',
@@ -260,7 +260,7 @@
         'over (<b>failover</b>) and sends a <b>gratuitous ARP</b> so the switch learns the MAC address on its new port. Here ' +
         'eth0 is set as the primary, so traffic returns to it when it is back.</li>' +
         '<li><b>balance-rr</b> (mode 0): frame by frame, the links in turn. The only mode in which one flow exceeds one link, ' +
-        'but frames arrive out of order and TCP loses some speed (simplified to 80 % here).</li>' +
+        'but frames arrive out of order and TCP loses some speed (simplified to 80% here).</li>' +
         '<li><b>balance-xor</b> (mode 2): each flow takes one link, chosen by [[hashing]] its headers; the <b>hash policy</b> ' +
         '<b>layer2</b> reads the MAC addresses, <b>layer3+4</b> the IP addresses and ports. The formulas are simplified here.</li>' +
         '<li><b>802.3ad</b> (mode 4, IEEE 802.1AX): hashing as in balance-xor, but the links are negotiated with the switch ' +

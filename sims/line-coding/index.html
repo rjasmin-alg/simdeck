@@ -225,7 +225,7 @@
   function bold(s) { return h('b', null, s); }
   function key(id) { return id.replace(/-/g, '_'); }
   function pct(x, n) { return (100 * x / n) + '%'; }
-  function driftText(d) { return (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + ' %'; }
+  function driftText(d) { return (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + (Simdeck.lang === 'en' ? '%' : ' %'); }
   function svg(tag, attrs) {
     var e = document.createElementNS(SVG, tag);
     Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });

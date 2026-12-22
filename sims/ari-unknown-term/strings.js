@@ -71,7 +71,7 @@
       p_wrong: 'b = 780 + 89?',
       p_between: '694 > c > 688',
       p_ends: 'Vrijede li 688 i 694?',
-      p_big: '12 395 < b < 12 402',
+      p_big: '12 395 < b < 12 402',
       ph_minus: 'Nepoznat je umanjitelj.',
       ph_plus: 'Nepoznat je pribrojnik.',
       ph_minuend: 'Ista činjenica, nepoznat je umanjenik.',

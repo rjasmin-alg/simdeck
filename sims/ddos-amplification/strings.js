@@ -100,7 +100,7 @@
 
       gaugeTitle: 'Access-link load',
       capMark: 'capacity',
-      loadLine: '{load} Mbit/s of {cap} Mbit/s ({pct} %)',
+      loadLine: '{load} Mbit/s of {cap} Mbit/s ({pct}%)',
       satTimes: 'traffic exceeds the link {times}×',
       freeLine: 'free for legitimate traffic: {free} Mbit/s',
       blockedSource: 'requests stopped at the source',
@@ -133,7 +133,7 @@
       legChanged: 'changed',
 
       capBaf: 'The bandwidth amplification factor is {baf}: every byte of request becomes {baf} bytes of reply. {sent} Mbit/s of forged requests reach the victim as about {refl} Mbit/s of replies.',
-      capUnder: 'That is {pct} % of the link capacity ({cap} Mbit/s) — the link is not saturated.',
+      capUnder: 'That is {pct}% of the link capacity ({cap} Mbit/s) — the link is not saturated.',
       capSat: 'That is {times}× the link capacity ({cap} Mbit/s) — the link is saturated, and legitimate traffic competes for what is left.',
       capIngress: 'Ingress filtering at the source (BCP 38) drops the forged requests inside the attacker network: nothing reaches the reflectors, so the victim link is free.',
       capClosed: 'The reflectors are closed: no public service answers, so no amplified traffic reaches the victim.',

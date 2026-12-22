@@ -149,7 +149,7 @@
       capExtraOk: '{dc} je promoviran i od sada i on određuje koliko domena smije visoko.',
 
       explain: '<p><i lang="en">Functional level</i> (funkcionalna razina) nije verzija Windowsa na ' +
-        '<i lang="en">domain controllers</i> (kontrolerima domene, DC-ovima). To je dogovor: „svi DC-ovi ove domene razumiju barem ovo“. Tek tada domena smije uključiti značajke koje to traže.</p>' +
+        '<i lang="en">domain controllers</i> (kontrolerima domene, DC-ovima). To je dogovor: „svi DC-ovi ove domene razumiju barem ovo”. Tek tada domena smije uključiti značajke koje to traže.</p>' +
         '<p><b>Domena</b> se smije podići samo ako svaki njezin DC radi na Windows Serveru koji podržava novu razinu. ' +
         '<b>Šuma</b> smije najviše do najniže razine domene. Razina se može i spustiti dok se ne koristi značajka koja je traži: ' +
         'najniže na 2008, a uz DC na Windows Serveru 2025 na 2016. Kad je uključen <i lang="en">AD Recycle Bin</i> (koš za smeće AD-a), šuma ne ide ispod 2008 R2.</p>' +

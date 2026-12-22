@@ -205,7 +205,7 @@
   var LOCALE = Simdeck.lang === 'hr' ? 'hr-HR' : 'en-GB';
   var NS = 'http://www.w3.org/2000/svg';
 
-  function dec(x, d, min) { return new Intl.NumberFormat(LOCALE, { maximumFractionDigits: d, minimumFractionDigits: min || 0 }).format(x); }
+  function dec(x, d, min) { return new Intl.NumberFormat(LOCALE, { maximumFractionDigits: d, minimumFractionDigits: min || 0 }).format(x).replace(/\./g, Simdeck.lang === 'hr' ? '\u00a0' : '.'); }
   /** a time in µs: "50 µs", "2,5 µs", "1 ms", "6,012 ms" */
   function time(us) { return us >= 1000 ? t('ms', { v: dec(us / 1000, 3) }) : t('us', { v: dec(us, 1) }); }
   function pct(v, d) { return t('pct', { v: dec(v, d == null ? 1 : d, d == null ? 1 : 0) }); }

@@ -143,8 +143,8 @@
       phaseClosed: 'Voting is closed',
       phaseRevealed: 'Results',
       hidden: 'hidden',
-      sumNote: 'Equal answers get equal percentages, so the total is {sum} %.',
-      barLabel: '{o}: {n}, {pct} %',
+      sumNote: 'Equal answers get equal percentages, so the total is {sum}%.',
+      barLabel: '{o}: {n}, {pct}%',
       yes: 'Yes',
       no: 'No',
       confA: 'I\'m sure',
@@ -166,7 +166,7 @@
       captionOpen: 'Answers: {n}. Results stay hidden until you reveal them.',
       captionClosed: 'Answers: {n}. Voting is closed; the results are still hidden.',
       captionRevealed: 'Answers: {n}. The results are revealed; "New question" starts a new poll.',
-      captionCorrect: '{o} is correct: {pct} %.',
+      captionCorrect: '{o} is correct: {pct}%.',
       captionSimClosed: 'Voting is closed: the practice class cannot answer any more.',
       captionSimAdded: 'Practice class: +{n}.',
       explain: '<p>Students answer a question from their phones (A, B, C or D), and the projector shows only how many ' +
@@ -178,7 +178,7 @@
         'name. This page keeps the id and the answers in the browser tab until the tab is closed; it sends ' +
         'nothing.</p>' +
         '<p>Percentages are whole numbers that add up to 100, but an equal number of answers always gets an equal ' +
-        'percentage: three equal thirds show as 33 + 33 + 33 = 99 %, not 34 + 33 + 33.</p>' +
+        'percentage: three equal thirds show as 33 + 33 + 33 = 99%, not 34 + 33 + 33.</p>' +
         '<p><strong>What this page cannot do yet:</strong> a static page without a network cannot receive answers ' +
         'from other devices. That is why the phone and the practice class are on the same screen here. How answers ' +
         'will arrive in the lecture room (shared state on the site\'s server, a small server on the lecture-room ' +

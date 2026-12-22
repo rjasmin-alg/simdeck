@@ -147,8 +147,8 @@
         '[[domain owner assessment policy]] (p=none, quarantine, reject) kaže što vlasnik domene traži. To je zamolba: ' +
         'prijemna strana ne smije odbiti poruku samo zato što zapis kaže p=reject, nego bez drugih saznanja s njom ' +
         'postupa kao da piše p=quarantine. Prijemni poslužitelj u ovom primjeru pravilo provodi doslovno.</p>' +
-        '<p><b>Česte zablude.</b> „SPF provjerava redak From:" — ne, provjerava omotnicu. „DKIM pass znači da je poruka ' +
-        'od onoga tko piše u From:" — ne, potpis zlo.example prolazi i na tuđem From:. „p=reject je najsigurniji izbor" ' +
+        '<p><b>Česte zablude.</b> „SPF provjerava redak From:” — ne, provjerava omotnicu. „DKIM pass znači da je poruka ' +
+        'od onoga tko piše u From:” — ne, potpis zlo.example prolazi i na tuđem From:. „p=reject je najsigurniji izbor” ' +
         '— lista poruku šalje sa svog stroja i pod svojom povratnom adresom, pa SPF domeni lab.example ne pomaže; bez ' +
         'potpisa poruka pada i biva odbijena, a lista čitatelje odjavljuje.</p>'
     },

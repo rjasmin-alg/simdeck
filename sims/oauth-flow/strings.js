@@ -103,7 +103,7 @@
       legChanged: 'novo u ovom koraku',
       capStart: 'Ana se prijavljuje u Fotoalbum računom kod davatelja identiteta. Prati tko vidi lozinku, kod i žetone.',
       capStartAttack: ' U ovom prolazu: {attack}.',
-      capClick: 'Ana u Fotoalbumu ({app}) klikne „Prijava“. Aplikacija od nje ne traži lozinku.',
+      capClick: 'Ana u Fotoalbumu ({app}) klikne „Prijava”. Aplikacija od nje ne traži lozinku.',
       capToIdp: 'Aplikacija pamti {state} i preusmjerava preglednik ({c302}) na davatelja identiteta s client_id, redirect_uri, scope i state. Preusmjeravanje ide kroz preglednik: to je {tFront} (prednji kanal).',
       capToIdpPkce: ' Uz to šalje {challenge}, sažetak SHA-256 tajnog {verifier} koji zadržava kod sebe.',
       capToIdpNoPkce: ' Bez PKCE nema code_challenge.',
@@ -146,8 +146,8 @@
         '<p><b><em lang="en">Access token</em></b> (pristupni žeton) aplikacija šalje API-ju kao <span translate="no">Authorization: Bearer …</span>; ' +
         'API vjeruje davatelju, ne aplikaciji. <b><em lang="en">ID token</em></b> (žeton identiteta) govori aplikaciji tko je korisnik: ' +
         'OAuth sam daje pristup, prijavu (identitet) dodaje OpenID Connect.</p>' +
-        '<p><b>Česte zablude.</b> „OAuth je protokol za prijavu“: ne, on daje ovlasti. „Aplikacija vidi moju lozinku kod davatelja“: ne vidi ' +
-        '(pogled „aplikacija“). „Kod u adresi je žeton“: nije; u žetone ga pretvara tek zamjena kod davatelja, a uz PKCE samo zajedno s code_verifier.</p>',
+        '<p><b>Česte zablude.</b> „OAuth je protokol za prijavu”: ne, on daje ovlasti. „Aplikacija vidi moju lozinku kod davatelja”: ne vidi ' +
+        '(pogled „aplikacija”). „Kod u adresi je žeton”: nije; u žetone ga pretvara tek zamjena kod davatelja, a uz PKCE samo zajedno s code_verifier.</p>',
       // the generic view words the page sets on its own controls
       termFront: 'front channel',
       termBack: 'back channel',

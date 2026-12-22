@@ -129,7 +129,7 @@
     },
 
     en: {
-      stage: 'Hosts as columns, OSDs as fill bars with the 85, 90 and 95 % thresholds',
+      stage: 'Hosts as columns, OSDs as fill bars with the 85, 90 and 95% thresholds',
 
       cluster: 'Cluster',
       clusterLab: 'three hosts',
@@ -148,20 +148,20 @@
       pFillHint: '14 TiB of data: the fullest OSD crosses the thresholds while the cluster is a third full.',
       pOneSmall: 'One small disk',
       pOneSmallHint: 'The small hosts have one 447 GiB disk each: every PG needs a copy on it.',
-      pHq: 'HQ: "only 38 % full"',
-      pHqHint: 'The cluster from the exercise material: 38 % raw, yet MAX AVAIL only 3.4 TiB.',
+      pHq: 'HQ: "only 38% full"',
+      pHqHint: 'The cluster from the exercise material: 38% raw, yet MAX AVAIL only 3.4 TiB.',
 
       legBar: 'OSD: outline = size, fill = used',
       legOver: 'past a threshold (hatched)',
-      legFull: 'full, 95 % (cross-hatched)',
-      legLine: 'thresholds 85 / 90 / 95 %',
+      legFull: 'full, 95% (cross-hatched)',
+      legLine: 'thresholds 85 / 90 / 95%',
       legDecide: 'fullest, decides (▲)',
       legHost: 'host',
       legChanged: 'just crossed a threshold',
 
       tib: '{n}\u00a0TiB',
       gib: '{n}\u00a0GiB',
-      pct: '{n}\u00a0%',
+      pct: '{n}%',
 
       dfRaw: 'Raw capacity',
       dfRawSub: ['{n} OSD in the cluster', '{n} OSDs in the cluster'],
@@ -193,12 +193,12 @@
       decides: '▲ osd.{id} decides: {pct}',
       osdOut: 'out',
       osdAria: 'osd.{id}: {used} of {size}, {pct}, {level}',
-      line: '{n} %',
+      line: '{n}%',
 
       lvl_ok: 'below the thresholds',
-      lvl_nearfull: 'nearfull (85 %)',
-      lvl_backfillfull: 'past backfillfull (90 %)',
-      lvl_full: 'full (95 %)',
+      lvl_nearfull: 'nearfull (85%)',
+      lvl_backfillfull: 'past backfillfull (90%)',
+      lvl_full: 'full (95%)',
       lvl_out: 'out of the cluster',
 
       cCopy: 'The cluster is {raw} full, but {osd} is at {pct}: every host has to carry a full copy of the data, and {host} keeps it on only {disks}, so that host decides how much more can be written (*MAX AVAIL*).',
@@ -206,7 +206,7 @@
       cCopyOther: 'The cluster is {raw} full. The hosts have nearly the same number of disks, so they fill about evenly; {osd} at {pct} decides only because PGs differ in size.',
       cSize2: 'With two copies a PG takes two of the three hosts, and CRUSH picks them by weight, so the host with more disks gets more copies, and no host has to carry a full copy any more. {osd} at {pct} still decides *MAX AVAIL*.',
       cEmpty: 'The pool is empty. {osd} will fill first: {fits} fits until then, while raw free ÷ {size} promises {naive}.',
-      cFull: 'The pool is full: {osd} reached 95 % at {stored} of data, so the remaining {refused} was refused, while the cluster is only {raw} full.',
+      cFull: 'The pool is full: {osd} reached 95% at {stored} of data, so the remaining {refused} was refused, while the cluster is only {raw} full.',
       cHq: 'HQ: the cluster is {raw} full, but {osd} is at {pct}, nearfull, so {pool} takes only {max} more (*MAX AVAIL*).',
       nLevel: 'The cluster already warns: {osd} is {level}.',
       nOver: '*MAX AVAIL* promises {max} because it assumes new data spreads by weight; with a full copy per host only {fits} fits before {osd} is full.',
@@ -218,8 +218,8 @@
 
       explain:
         '<p>A cluster has no "free space": it has a fullest OSD (a storage disk with its daemon). When that one reaches the ' +
-        '<em>full</em> ratio (95 % of its size), writes to every PG with a copy on it stop, and since every PG of a pool takes ' +
-        'data, the whole pool stops. Before that the cluster warns: <em>nearfull</em> at 85 % and <em>backfillfull</em> at 90 %.</p>' +
+        '<em>full</em> ratio (95% of its size), writes to every PG with a copy on it stop, and since every PG of a pool takes ' +
+        'data, the whole pool stops. Before that the cluster warns: <em>nearfull</em> at 85% and <em>backfillfull</em> at 90%.</p>' +
         '<p>So <em>MAX AVAIL</em> in <code>ceph df</code> is not raw free space divided by the number of copies, but a ' +
         'projection from the OSD that will fill first: how much more fits before it is full, if new data spreads by ' +
         '<em>CRUSH weight</em> (the disk\'s size in TiB).</p>' +

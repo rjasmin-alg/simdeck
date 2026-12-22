@@ -273,7 +273,7 @@
         'it is set to sync. A <em lang="en">downstream</em> server syncs from its upstream and gets only what the upstream ' +
         'has. A <em lang="en">replica</em> also takes the approvals and groups; its admin approves nothing. An ' +
         '<em lang="en">autonomous</em> server gets the metadata and approves on its own.</p>' +
-        '<p>Clients pull: each one asks the server its Group Policy names, about every 22 hours minus a random 0–20 %. A ' +
+        '<p>Clients pull: each one asks the server its Group Policy names, about every 22 hours minus a random 0–20%. A ' +
         'client detects only updates approved for its group, downloads them, installs at the scheduled time and reports ' +
         'its status at its next contact. Events at the same time run in order: sync, approval, server download, scan, ' +
         'client download, install, report.</p>' +

@@ -159,13 +159,13 @@
       pHq: 'HQ to cloud, 1 Gbit/s',
       pHqHint: '21.4 TB of file mirror over 1000/1000 Mbit/s: first copy 47.6 h, the nightly 214 GB in half an hour.',
       pBrk: 'Branch, 50 Mbit/s upload',
-      pBrkHint: '1 % daily change is 214 GB: under half an hour at 1 Gbit/s, but 9.5 hours over the branch\'s 50 Mbit/s upload.',
+      pBrkHint: '1% daily change is 214 GB: under half an hour at 1 Gbit/s, but 9.5 hours over the branch\'s 50 Mbit/s upload.',
       pTruck: 'First copy by truck',
       pTruckHint: 'The first full backup of 21.4 TB over 50 Mbit/s takes 39.6 days. By truck with disks: under three days.',
       pDumps: 'VM dumps, 10.4 TB',
       pDumpsHint: 'A full set takes 23.1 h: it fits no window. Only an incremental can run every night.',
       pNever: 'A queue that never drains',
-      pNeverHint: '5 TB at 2 % change over a 20 Mbit/s upload: the nightly 100 GB takes 11.1 h, the window is 8 h.',
+      pNeverHint: '5 TB at 2% change over a 20 Mbit/s upload: the nightly 100 GB takes 11.1 h, the window is 8 h.',
 
       legWindow: 'backup window',
       legFull: 'first full copy',
@@ -181,7 +181,7 @@
       days: '{n} days',
       tb: '{n} TB',
       gb: '{n} GB',
-      pct: '{n} %',
+      pct: '{n}%',
       mbit: '{n} Mbit/s',
       gbit: '{n} Gbit/s',
       mbs: '{n} MB/s',
@@ -257,7 +257,7 @@
         'Transfer time is the amount of data × 8 / (link speed × efficiency). 1 TB over 1 Gbit/s takes 2.2 hours, not ' +
         'a few seconds.</p>' +
         '<p>The first [[full backup]] moves everything; every night after it an [[incremental backup]] moves only what ' +
-        'changed (the change rate). That the nightly change fits the window does not mean the first copy does: 1 % ' +
+        'changed (the change rate). That the nightly change fits the window does not mean the first copy does: 1% ' +
         'of 21.4 TB is 214 GB.</p>' +
         '<p>While the offsite copy is being seeded, changes pile up in a queue. If the nightly change takes the whole ' +
         'window and the job stops at its end, the queue never drains. That is why the first copy often travels ' +

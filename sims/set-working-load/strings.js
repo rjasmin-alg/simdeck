@@ -183,7 +183,7 @@
       state_breaks: 'breaks',
       kgN: '{kg} kg ({n} N)',
       kg: '{v} kg',
-      share: '{pct} % of the WLL',
+      share: '{pct}% of the WLL',
       shareNone: 'WLL: none',
       margin: 'to breaking × {x}',
       marginGone: 'past its breaking strength',
@@ -214,11 +214,11 @@
       capCauseWorn: 'A new sling would have held the same jolt; wear ate the margin, and the label still says 100 kg.',
       capCauseSmall: 'A line is as strong as its weakest piece: the smaller shackle, not the 100 kg sling.',
       capCauseHook: 'Nobody knows what a hook with no rating holds.',
-      capOver: 'Over the working load limit: {f} kg on a line rated {wll} kg ({pct} %).',
+      capOver: 'Over the working load limit: {f} kg on a line rated {wll} kg ({pct}%).',
       capOverHeld: 'It held only on the margin to {b} kg, kept for wear and jolts; this jolt used it up.',
       capOverHeldPull: 'It holds only on the margin to {b} kg, kept for wear and jolts; this pull already eats into it.',
-      capOk: 'The line pulls {f} kg, {pct} % of its working load limit; it breaks at {b} kg (× {m}).',
-      capOkTwo: 'Each line pulls {f} kg, {pct} % of its working load limit; it breaks at {b} kg (× {m}).',
+      capOk: 'The line pulls {f} kg, {pct}% of its working load limit; it breaks at {b} kg (× {m}).',
+      capOkTwo: 'Each line pulls {f} kg, {pct}% of its working load limit; it breaks at {b} kg (× {m}).',
       capAngleHalf: 'At rest, at {a}° each carries more than half of the {w} kg lamp.',
       capAngleStraight: 'At rest, hanging straight, each carries exactly half of the {w} kg lamp.',
       capAngle120: 'At rest, at 120° each line carries the whole lamp.',
@@ -249,7 +249,7 @@
         'holds, whatever falls lands there. The page does not show how to rig.</p>' +
         '<p><b>What the page leaves out.</b> The lines are straight and weightless, the lamp hangs still, a drop is ' +
         'caught by the lines\' stretch alone (no damping, no give in the pipe), two lines are equally long; when one of two lines breaks, what the other then takes (the swing, a second jolt) is not shown; a worn sling ' +
-        'has exactly 40 % of a new one\'s strength. Masses, markings, stiffness and the safety factor are made up but ' +
+        'has exactly 40% of a new one\'s strength. Masses, markings, stiffness and the safety factor are made up but ' +
         'plausible; real hardware uses different factors by type and standard. The physics (the pull of lines at an ' +
         'angle, the energy of a drop) is real. The production\'s safety briefing and the key grip have the final ' +
         'word.</p>'

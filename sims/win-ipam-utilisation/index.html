@@ -248,15 +248,15 @@
   function data(text, cls) { return h('span', { translate: 'no', class: cls || null }, String(text)); }
   function B(node) { return h('b', null, node); }
   /** 65 536, 5 865: a space between thousands (four-digit numbers too, so 5 865 and 65 536 read alike side by side). */
-  function grouped(n) { return n >= 1000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : String(n); }
+  function grouped(n) { return n >= 1000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') : String(n); }
   /** A percentage to one decimal, ",0"/".0" dropped, the decimal sign of the page language: 27,5 % / 27.5 %. */
   function pctText(u) {
     var r = Math.round(u * 10) / 10;
     var s = r % 1 === 0 ? String(r) : r.toFixed(1);
-    return (Simdeck.lang === 'hr' ? s.replace('.', ',') : s) + ' %';
+    return (Simdeck.lang === 'hr' ? s.replace('.', ',') : s) + (Simdeck.lang === 'en' ? '%' : ' %');
   }
   function pct(u) { return data(pctText(u)); }
-  function thr(v) { return data(v + ' %'); }
+  function thr(v) { return data(v + (Simdeck.lang === 'en' ? '%' : ' %')); }
   /** Parts with *English term* turned into <em lang="en"> (the Croatian term rule); repeated nodes are cloned. */
   function rich(key, vars) {
     var out = [], seen = [];
@@ -421,7 +421,7 @@
     var c = chart(obj.trend, s.week, th, true);
     var el = c.el;
     [0, th.under, th.over, 100].forEach(function (u) {
-      el.append(h('span', { class: 'iu-ylab', style: { top: c.Y(u) + '%' } }, data(u + ' %')));
+      el.append(h('span', { class: 'iu-ylab', style: { top: c.Y(u) + '%' } }, data(u + (Simdeck.lang === 'en' ? '%' : ' %'))));
     });
     el.append(h('span', { class: 'iu-rlab iu-over', style: { top: c.Y(th.over) + '%' } }, '△ ', thr(th.over)));
     el.append(h('span', { class: 'iu-rlab iu-under', style: { top: c.Y(th.under) + '%' } }, '▽ ', thr(th.under)));
@@ -518,8 +518,8 @@
       { key: 'lease', type: 'choice', label: t('lease'), options: [[1, t('lease1')], [8, t('lease8')]] },
       { key: 'growth', type: 'range', label: t('growth'), min: 0, max: 20, step: 1, format: function (v) { return v + ' ' + t('growthUnit'); } },
       { key: 'visitors', type: 'range', label: t('visitors'), min: 0, max: 30, step: 1, format: function (v) { return v + ' ' + t('visitorsUnit'); } },
-      { key: 'over', type: 'range', label: t('over'), min: 60, max: 95, step: 5, format: function (v) { return v + ' %'; } },
-      { key: 'under', type: 'range', label: t('under'), min: 5, max: 40, step: 5, format: function (v) { return v + ' %'; } },
+      { key: 'over', type: 'range', label: t('over'), min: 60, max: 95, step: 5, format: function (v) { return v + (Simdeck.lang === 'en' ? '%' : ' %'); } },
+      { key: 'under', type: 'range', label: t('under'), min: 5, max: 40, step: 5, format: function (v) { return v + (Simdeck.lang === 'en' ? '%' : ' %'); } },
       { key: 'sel', type: 'select', label: t('hidden'), options: ['block'].concat(L.ids).map(function (v) { return [v, v]; }), visible: function () { return false; } }
     ],
 

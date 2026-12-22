@@ -166,7 +166,7 @@
       barScale: 'bar height: share of the full update downloaded',
 
       totWan: 'Over the WAN',
-      totWanOf: '{p} % of {base}, if everyone pulled the full update',
+      totWanOf: '{p}% of {base}, if everyone pulled the full update',
       totTime: 'Time at {rate}',
       totTimeNote: 'no protocol overhead, no other traffic',
       totClient: 'Each client downloads',

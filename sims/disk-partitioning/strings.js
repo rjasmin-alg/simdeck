@@ -139,7 +139,7 @@
       damageHint: 'GPT: the header in sector 1. MBR: sector 0.',
 
       pBook: 'The book\'s disk',
-      pBookHint: 'vdb of 2 GiB, partitions vjezba (1 MiB – 1 GiB) and druga (1 GiB – 100 %): on GPT druga ends at 2146MB.',
+      pBookHint: 'vdb of 2 GiB, partitions vjezba (1 MiB – 1 GiB) and druga (1 GiB – 100%): on GPT druga ends at 2146MB.',
       pFour: '4 TB',
       pFourHint: 'One partition on a 4 TB disk: GPT describes all of it, MBR only 2 TiB.',
       pFive: 'Five partitions',
@@ -226,7 +226,7 @@
         'of 512 B. Sector 0 holds a protective MBR: one entry of type <code>ee</code> over the whole disk, so that a ' +
         'tool that knows only MBR does not see the disk as empty and overwrite it. Sector 1 holds the [[header]], ' +
         'sectors 2–33 the entries, and the first partition starts at sector 2048 (1 MiB). At the end of the disk are a ' +
-        '[[backup]] of the entries and, in the last sector, the backup header. That is why "100 %" ends before the end ' +
+        '[[backup]] of the entries and, in the last sector, the backup header. That is why "100%" ends before the end ' +
         'of the disk, and why a damaged header is read from the backup.</p>' +
         '<p>Rule of thumb: a disk over 2 TiB (≈ 2.2 TB), or more than four partitions, means GPT.</p>'
     }

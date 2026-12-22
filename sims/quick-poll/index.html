@@ -627,7 +627,7 @@
             'aria-label': hidden ? r.option + ': ' + t('hidden') : t('barLabel', { o: r.option, n: r.count, pct: r.pct }) },
             hidden ? null : h('span', { class: 'qp-fill', style: { width: r.pct + '%' } }))),
         h('span', { class: 'qp-num', dataset: { hidden: String(hidden) } },
-          hidden ? '?' : [r.pct + ' %', ' ', h('small', null, '(' + r.count + ')'), r.top ? ' ▲' : '']));
+          hidden ? '?' : [r.pct + (Simdeck.lang === 'en' ? '%' : ' %'), ' ', h('small', null, '(' + r.count + ')'), r.top ? ' ▲' : '']));
     });
     var note = v.shown && v.total > 0 && v.sum !== 100 ? t('sumNote', { sum: v.sum }) : '';
     return h('section', { class: 'qp-proj', dataset: { phase: s.phase }, 'aria-label': t('projector') },

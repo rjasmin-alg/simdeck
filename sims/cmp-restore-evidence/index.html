@@ -244,7 +244,7 @@
   var MAX_NAMES = 4;                                  // the findings name at most four systems, then "and N more"
 
   function b(text) { return h('b', { translate: 'no' }, String(text)); }
-  function int(x) { return new Intl.NumberFormat(LOCALE).format(Math.round(x)); }
+  function int(x) { return new Intl.NumberFormat(LOCALE).format(Math.round(x)).replace(/\./g, Simdeck.lang === 'hr' ? '\u00a0' : '.'); }
   function hrs(x) { return t('hours', { h: int(x) }); }
   function sysName(i) { return t('sys_' + L.SYSTEMS[i].id); }
   function qName(q) { return t('q', { n: q + 1 }); }
@@ -333,7 +333,7 @@
   function tiles(s) {
     var m = s.m;
     return h('div', { class: 're-tiles' },
-      tile('green', t('kJobs'), '100 %', h('small', null, t('kJobsSub', { n: int(m.jobs) }))),
+      tile('green', t('kJobs'), Simdeck.lang === 'en' ? '100%' : '100 %', h('small', null, t('kJobsSub', { n: int(m.jobs) }))),
       tile(m.never.length ? 'gap' : 'plain', t('kTested'), int(m.tested) + ' / ' + int(L.N),
         h('small', null, t('kTestedSub', { n: int(m.never.length), c: int(m.neverCrit) }))),
       tile(m.found.length < m.fails ? 'gap' : 'plain', t('kFail'), int(m.found.length) + ' / ' + int(m.fails),

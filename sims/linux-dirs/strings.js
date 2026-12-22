@@ -99,7 +99,7 @@
       cap_host: 'Opisuje ili služi baš ovo računalo: ne dijeli se među računalima.',
       cap_lost: 'Smije se izgubiti: programi ne smiju računati da će to preživjeti.',
       cap_virtual: 'Nije na disku: sadržaj daje jezgra ili se briše pri podizanju.',
-      capNoneInRing: 'Među šest imena iz knjige nijedno nije takvo; za ostale odaberi prikaz „sve“.',
+      capNoneInRing: 'Među šest imena iz knjige nijedno nije takvo; za ostale odaberi prikaz „sve”.',
       capSel: '{path} čita se od korijena, ime po ime: {chain}.',
 
       explain: '<p>[[filesystem hierarchy]] počinje s <i lang="en">root directory</i> (korijenski direktorij) <code>/</code>, i svaka se [[absolute pathname]] čita odande, ime po ime. Raspored gornjih razina opisuje <i lang="en">Filesystem Hierarchy Standard</i> (FHS), da bi i programi i ljudi mogli predvidjeti gdje se što nalazi.</p>' +

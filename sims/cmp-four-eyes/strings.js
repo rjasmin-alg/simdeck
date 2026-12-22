@@ -143,7 +143,7 @@
       pColleague: 'A colleague signs',
       pColleagueHint: 'There is time, but a colleague on the same team signs: they rarely object.',
       pByRisk: 'A full queue, by risk',
-      pByRiskHint: 'The same queue, but the riskiest 10 % get an in-depth review, the rest only a signature.',
+      pByRiskHint: 'The same queue, but the riskiest 10% get an in-depth review, the rest only a signature.',
       pTooDeep: 'In depth for half',
       pTooDeepHint: 'Half "in depth": a minute and a half each, thin again.',
       legRisk: 'high risk',

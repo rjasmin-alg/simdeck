@@ -181,8 +181,8 @@
       presetRetxHint: 'Unit 4 is lost twice; the timeout doubles.',
       presetNoLoss: 'No loss',
       presetNoLossHint: 'Is UDP faster when nothing is lost?',
-      presetRandom: 'Random, 20 %',
-      presetRandomHint: '20 units, 20 % loss, seed 3.',
+      presetRandom: 'Random, 20%',
+      presetRandomHint: '20 units, 20% loss, seed 3.',
 
       legSeg: 'data',
       legAck: 'ACK',
@@ -226,7 +226,7 @@
       lostMany: 'Units {list} are lost.',
       lostTwice: '{k} (and its resend)',
       lostNone: 'Nothing is lost.',
-      lostRandom: 'Every send is lost with probability {loss} % (seed {seed}).',
+      lostRandom: 'Every send is lost with probability {loss}% (seed {seed}).',
       and: ' and ',
 
       capSlot: 'Slot {t}.',

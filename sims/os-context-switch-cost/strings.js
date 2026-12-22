@@ -115,7 +115,7 @@
       stage: 'CPU timeline, useful share of time and a chart against the quantum',
       us: '{v} µs',
       ms: '{v} ms',
-      pct: '{v} %',
+      pct: '{v}%',
 
       q: 'Quantum Q',
       qHint: 'How long a process runs before the next switch.',
@@ -147,7 +147,7 @@
       legW: 'W warm-up: runs, but stalls',
       legU: 'U full speed',
       legAB: 'A, B: processes or threads',
-      legChanged: 'crossed 90 % or 50 %',
+      legChanged: 'crossed 90% or 50%',
       segD: 'D',
       segW: 'W',
       segU: 'U',
@@ -164,7 +164,7 @@
       gU: 'useful work: U plus {r} of W',
       gRate: 'Switches per second',
       gCrossed: 'crossed {b}',
-      gLabel: 'Useful {p} of CPU time; marks at 50 % and 90 %.',
+      gLabel: 'Useful {p} of CPU time; marks at 50% and 90%.',
 
       cHead: 'Useful share against the quantum (log axis)',
       cNow: 'now',

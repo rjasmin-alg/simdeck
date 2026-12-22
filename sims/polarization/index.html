@@ -170,7 +170,7 @@
     return t('deg', { v: num(v, d) });
   }
   function angleTick(b) { return t('degVal', { v: String(b) }); }
-  function pct(v) { var q = Math.abs(v * 100); return num(v * 100, q > 0 && q < 9.95 ? 1 : 0) + ' %'; }
+  function pct(v) { var q = Math.abs(v * 100); return num(v * 100, q > 0 && q < 9.95 ? 1 : 0) + (Simdeck.lang === 'en' ? '%' : ' %'); }
   function dB(v) { return v === null ? t('dbNone') : t('dbVal', { v: num(v, Math.abs(v) < 10 ? 2 : 1) }); }
   function s(tag, attrs) {
     var e = document.createElementNS(SVG, tag);

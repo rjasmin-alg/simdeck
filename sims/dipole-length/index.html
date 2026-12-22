@@ -156,7 +156,7 @@
     v = v.replace('-', '−');
     return Simdeck.lang === 'hr' ? v.replace('.', ',') : v;
   }
-  function pct(v) { var q = Math.abs(v * 100); return num(q, q > 0 && q < 9.95 ? 1 : 0) + ' %'; }
+  function pct(v) { var q = Math.abs(v * 100); return num(q, q > 0 && q < 9.95 ? 1 : 0) + (Simdeck.lang === 'en' ? '%' : ' %'); }
   function deg(v) { return t('deg', { v: num(v, Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1) }); }
   function ohm(v) {
     if (v === null) return t('ohmInf');
@@ -351,7 +351,7 @@
     function row(label, value, key) {
       return h('tr', { class: key ? 'dl-key' : null }, h('th', { scope: 'row' }, label), h('td', null, value));
     }
-    var feed = st.feedOpen ? '0 %' : pct(st.feedPct);
+    var feed = st.feedOpen ? pct(0) : pct(st.feedPct);
     if (st.feedReversed) feed = t('pctRev', { p: feed });
     return h('table', { class: 'dl-table' }, h('tbody', null,
       row(t('rowLen'), lenTxt(st.len), true),

@@ -86,7 +86,7 @@
         'pa je trošak u knjigama svake godine isti. <b>Postupna zamjena</b> u skupinama raspoređuje i isplate; trošak ' +
         'po uređaju godišnje ostaje isti. U deset godina razlika između isplata i troška je promjena knjigovodstvene ' +
         'vrijednosti flote.</p>' +
-        '<p><b>Pretpostavke.</b> 240 uređaja po 1 200 €; preprodajna vrijednost se svake godine prepolovi; jamstvo 3 ' +
+        '<p><b>Pretpostavke.</b> 240 uređaja po 1 200 €; preprodajna vrijednost se svake godine prepolovi; jamstvo 3 ' +
         'godine, zatim podrška 8 % cijene godišnje i popravak 25 % cijene po kvaru; kvarovi 5 % u prvoj godini, svake ' +
         'godine 1,5 puta više; kvar odnese 6 sati korisnika; radni sat 40 €. Deset godina počinje u ustaljenom ritmu: ' +
         'svaka skupina kupljena je prije prve godine kako ciklus kaže.</p>'

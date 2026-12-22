@@ -121,7 +121,7 @@
         '077 daje 600, a ne 567, jer to nije oduzimanje brojeva. Maska je svojstvo ljuske i vrijedi samo za ono što se ' +
         'u njoj stvori poslije; postojeće datoteke ne mijenja.</p>' +
         '<p>Kod direktorija <code>x</code> znači <i lang="en">search</i> (dozvola pretraživanja): kroz direktorij se ' +
-        'smije proći prema onome što je u njemu, a ne „pokrenuti“ ga.</p>' +
+        'smije proći prema onome što je u njemu, a ne „pokrenuti” ga.</p>' +
         '<p>Šire: <code>umask</code> prima i simbolički zapis, a ondje <code>+</code> briše bit iz maske, ' +
         '<code>-</code> ga postavlja. Obje se obrnutosti ponište, pa <code>umask u+w</code> pisanje daje, kao i ' +
         '<code>chmod u+w</code>. Četvrta znamenka (posebni bitovi) i provjera pristupa obrađeni su u drugim simulatorima.</p>'

@@ -173,7 +173,7 @@
   /** Whole euros with a thousands separator from 10 000 up (Croatian style keeps four digits together). */
   function num(n) {
     var s = String(Math.round(n));
-    return s.length > 4 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, t('thou')) : s;
+    return s.length > 4 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? '\u00a0' : ',') : s;
   }
   function eur(n) { return t('eur', { v: num(n) }); }
   /** Money in a caption: data, but in the caption's own font. */

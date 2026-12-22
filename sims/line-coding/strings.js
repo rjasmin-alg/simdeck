@@ -109,12 +109,12 @@
 
       preset_book_1001: 'Book: 1 0 0 1',
       preset_book_1101: 'Book: 1 1 0 1',
-      preset_long_run: 'Long run, +10 %',
-      preset_alternating: 'Alternating, +10 %',
+      preset_long_run: 'Long run, +10%',
+      preset_alternating: 'Alternating, +10%',
       preset_all_ones: 'All ones',
       hint_book_1001: 'The example from chapter 6: two zeros in a row, a jump at the boundary between them.',
       hint_book_1101: 'Question 4 from chapter 6: a jump at the boundary between the two ones.',
-      hint_long_run: 'Eight zeros then eight ones with a 10 % slower clock: NRZ reads 14 bits instead of 16.',
+      hint_long_run: 'Eight zeros then eight ones with a 10% slower clock: NRZ reads 14 bits instead of 16.',
       hint_alternating: 'The bits alternate: NRZ has a transition at every cell boundary and stays right even with drift.',
       hint_all_ones: '16 ones: NRZ is a flat line, Manchester has 31 transitions.',
 
@@ -170,14 +170,14 @@
         'The receiver must know where each cell starts and ends, and the clock is not sent on a wire of its own: it has to be recoverable from the signal itself.</p>' +
         '<p><strong>NRZ</strong> holds the level for the whole cell: 1 high, 0 low (some textbooks swap them). ' +
         'Two equal bits in a row have no transition between them, so in a long run the receiver counts cells with its own clock. ' +
-        'If its clock is 10 % slower, a run of six or more equal bits loses a bit; if it is faster, it gains one.</p>' +
+        'If its clock is 10% slower, a run of six or more equal bits loses a bit; if it is faster, it gains one.</p>' +
         '<p><strong>Manchester</strong> (10BASE-T Ethernet) has a transition in the middle of every cell: low to high is 1, high to low is 0. ' +
         'The receiver reads the direction of that transition, not the level, and re-aligns on every one. ' +
         'Two equal bits in a row need a jump at the boundary between the cells, which is not a bit.</p>' +
         '<p>The cost: the level may change twice in every cell, so the shortest piece of signal lasts half a cell. 10 Mb/s Manchester therefore runs at 20 Mbaud: 20 million signal elements a second, twice as many as NRZ. ' +
         'Faster Ethernet therefore uses thriftier codes (4B/5B, 8B/10B, 64B/66B, MLT-3, PAM), not shown here.</p>' +
         '<p>The drift model is derived for this page: the receiver knows where the string starts (normally the preamble\'s job) and reads in the middle of its own cell. ' +
-        'The 10 % drift is exaggerated so that the effect shows within 16 bits: gigabit Ethernet allows only 0.01 %, and with that the same error would appear only after thousands of equal bits.</p>' +
+        'The 10% drift is exaggerated so that the effect shows within 16 bits: gigabit Ethernet allows only 0.01%, and with that the same error would appear only after thousands of equal bits.</p>' +
         '<p>Source: <em>Uvod u računalne mreže</em> (Introduction to computer networks), chapter 6, "How a signal carries bits"; IEEE 802.3, clauses 7 and 14.</p>'
     }
   };

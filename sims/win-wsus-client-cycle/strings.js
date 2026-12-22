@@ -275,7 +275,7 @@
       and: ' and ',
 
       explain: '<p>A client asks WSUS for new updates on its own. This <em lang="en">detection</em> (scan) runs every 22 hours (the ' +
-        '<em lang="en">detection frequency</em>) minus a random 0–20 %. So an approved update does not arrive within the hour: the client ' +
+        '<em lang="en">detection frequency</em>) minus a random 0–20%. So an approved update does not arrive within the hour: the client ' +
         'sees it only at its next scan.</p>' +
         '<p>What follows is set by <em lang="en">Automatic Updates</em>: option 2 only notifies, 3 downloads and notifies, 4 downloads ' +
         'and installs at the <em lang="en">scheduled install</em> time, here every day at 03:00. A computer that is off does nothing; a ' +

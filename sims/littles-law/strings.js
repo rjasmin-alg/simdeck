@@ -233,7 +233,7 @@
       eachShop: 'each',
       eachServer: 'each',
       eachFarm: 'each',
-      pct: '{v} %',
+      pct: '{v}%',
 
       cSolveL: '{l} × {w} = {L}: {items} {where} on average.',
       cSolveLConv: '{l} × {w} = {lw} × {w} = {L}: {items} {where} on average.',

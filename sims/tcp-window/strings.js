@@ -65,7 +65,7 @@
         'jednak tome puni vezu bez rupa; veći prozor ne ubrzava ništa, jer tada ograničava veza. Isti prozor na dvostruko ' +
         'duljem putu daje upola manju brzinu.</p>' +
         '<p><strong>16 bita.</strong> Polje prozora u zaglavlju TCP-a ima samo 16 bita, pa samo po sebi pokazuje najviše ' +
-        '65 535 okteta, premalo za mnoge današnje veze velike brzine i velikog kašnjenja. Zato TCP ima proširenje za ' +
+        '65 535 okteta, premalo za mnoge današnje veze velike brzine i velikog kašnjenja. Zato TCP ima proširenje za ' +
         'skaliranje prozora (poglavlje 13, „Šire o temi”).</p>' +
         '<p><strong>Kontrola toka naspram kontrole zagušenja.</strong> Polje prozora rješava kontrolu toka: njime ' +
         'primatelj pošiljatelju govori koliko je trenutačno spreman primiti, čime ga štiti od preplavljivanja vlastitim ' +

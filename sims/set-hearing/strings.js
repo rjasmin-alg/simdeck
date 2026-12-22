@@ -147,7 +147,7 @@
       preset_noisy: 'A noisy day',
       hint_noisy: 'generator, wind machine and blanks, no defenders',
       preset_blanks: 'A quiet day and blanks',
-      hint_blanks: 'half an hour, 12 shots: 92 % of today\'s dose',
+      hint_blanks: 'half an hour, 12 shots: 92% of today\'s dose',
       preset_defenders: 'Defenders for the noise',
       hint_defenders: '20 dB less at the ear',
       preset_lifted: 'Off 5 min an hour',
@@ -172,7 +172,7 @@
 
       totU: 'Without defenders',
       totE: 'At the ear',
-      doseOf: '{p} % of the dose',
+      doseOf: '{p}% of the dose',
       act_below: '80 or less',
       act_lower: 'over 80: lower action value',
       act_upper: '85 or more: upper action value',
@@ -184,7 +184,7 @@
 
       axisY: 'dose',
       line80: '80 dB(A)',
-      line85: '85 dB(A) = 100 %',
+      line85: '85 dB(A) = 100%',
       line87: '87 dB(A), at the ear',
 
       colKind: 'Block',
@@ -208,7 +208,7 @@
       addLabel: 'Add at the end of the day: {kind}',
       fullDay: 'the day is full: 6 blocks',
       emptyDay: 'The day is empty: add a block.',
-      chartLabel: 'Dose through the day: without defenders {u} %, at the ear {e} %',
+      chartLabel: 'Dose through the day: without defenders {u}%, at the ear {e}%',
       laneLabel: '{kind}, {from}–{to}, {ear}',
       foot: 'Simplified; the levels are illustrative. The production\'s safety briefing and the head of department have the final word.',
 
@@ -216,15 +216,15 @@
       legE: 'dose at the ear',
       legEar: 'ear defenders on',
 
-      capTotals: 'Without defenders the day is {lex} dB(A), {dose} % of a full daily dose; at the ear {lexE} dB(A), {doseE} %.',
+      capTotals: 'Without defenders the day is {lex} dB(A), {dose}% of a full daily dose; at the ear {lexE} dB(A), {doseE}%.',
       capEmpty: 'The day is empty: add blocks and watch the dose fill.',
-      capShots: '{shots} in the "{kind}" block, each a fraction of a second, carry {share} % of today\'s dose at the ear. The armourer announces them in the briefing and before every take: that is when the defenders go on. One shot close by can pass the peak limit (140 dB(C)) on its own; this page does not compute the peak.',
-      capShotsMore: '{shots}: {share} % of the dose; the armourer announces them, so the defenders go on first. One shot close by can pass the peak limit (140 dB(C)), which the page does not compute.',
+      capShots: '{shots} in the "{kind}" block, each a fraction of a second, carry {share}% of today\'s dose at the ear. The armourer announces them in the briefing and before every take: that is when the defenders go on. One shot close by can pass the peak limit (140 dB(C)) on its own; this page does not compute the peak.',
+      capShotsMore: '{shots}: {share}% of the dose; the armourer announces them, so the defenders go on first. One shot close by can pass the peak limit (140 dB(C)), which the page does not compute.',
       capPeakWorn: 'The page does not compute the shots\' peak pressure, not even with defenders on.',
       capLift: 'The defenders are off {lift} min every hour: of the 20 dB about {cut} dB are left, because in those minutes the noise gets through in full.',
-      capTop: 'The largest part of the dose at the ear: {kind}, {level} dB(A), a full dose in {allowed}; that is {share} % of today\'s dose. Every 3 dB more halves that time.',
-      capTopGen: 'The largest part of the dose at the ear: {kind}, {base} dB(A) at {d} m, a full dose in {allowed}; that is {share} % of today\'s dose. Each doubling of the distance takes about 6 dB: a quarter of the energy is left.',
-      capTopGenEar: 'The largest part of the dose at the ear: {kind}, {base} dB(A) at {d} m, {level} dB(A) at the ear with defenders, a full dose in {allowed}; that is {share} % of today\'s dose. Each doubling of the distance takes about 6 dB.',
+      capTop: 'The largest part of the dose at the ear: {kind}, {level} dB(A), a full dose in {allowed}; that is {share}% of today\'s dose. Every 3 dB more halves that time.',
+      capTopGen: 'The largest part of the dose at the ear: {kind}, {base} dB(A) at {d} m, a full dose in {allowed}; that is {share}% of today\'s dose. Each doubling of the distance takes about 6 dB: a quarter of the energy is left.',
+      capTopGenEar: 'The largest part of the dose at the ear: {kind}, {base} dB(A) at {d} m, {level} dB(A) at the ear with defenders, a full dose in {allowed}; that is {share}% of today\'s dose. Each doubling of the distance takes about 6 dB.',
 
       explain:
         '<p><b>Decibels do not add like metres.</b> Sound level in decibels is logarithmic: every 3 dB more is twice the ' +
@@ -232,7 +232,7 @@
         '88 it takes 4, at 91 2, at 97 half an hour. A 97 dB(A) wind machine is not "a bit louder" than a 91 dB(A) ' +
         'generator: it is four times the energy.</p>' +
         '<p><b>The dose adds up through the day.</b> Every block of the day adds its energy; the page adds it up and shows ' +
-        'it as a percentage of a full daily dose (8 hours at 85 dB(A) = 100 %) and as a daily level, the energy averaged ' +
+        'it as a percentage of a full daily dose (8 hours at 85 dB(A) = 100%) and as a daily level, the energy averaged ' +
         'over a nominal 8 hours. Short loud events weigh heavily: each blank shot lasts a fraction of a second, but twelve ' +
         'of them carry more than ten times the dose of eight hours of quiet dialogue.</p>' +
         '<p><b>Ear defenders work only while they are on.</b> Here they cut the level at the ear by 20 dB. Taken off for ' +

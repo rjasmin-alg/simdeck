@@ -52,7 +52,7 @@
         '<p><em lang="en">Sampling</em> (uzorkovanje): A/D pretvarač mjeri signal samo u trenucima razmaknutima 1/fs. Svaki je <em lang="en">sample</em> (uzorak) trenutačno stanje signala; što se događa između dva uzorka, ostaje nezabilježeno. Signal je nakon toga <b>vremenski diskretan</b>.</p>' +
         '<p><em lang="en">Quantisation</em> (kvantizacija): s n bitova na raspolaganju je samo 2ⁿ razina, razmaknutih Δ = 200 % / 2ⁿ. Svaki se uzorak pridružuje najbližoj razini, pa je pogreška najviše Δ/2. Signal je nakon toga <b>vrijednosno diskretan</b>. Svaki bit više prepolovi pogrešku; za puni sinus omjer signala i šuma kvantizacije iznosi približno 6,02 · n + 1,76 dB.</p>' +
         '<p>D/A pretvarač drži svaku razinu do sljedećeg uzorka, pa nastaje stepenasti signal: opet vremenski kontinuiran, ali i dalje vrijednosno diskretan. Usporedba: analogni dimer podešava svjetlinu proizvoljno fino, a stupnjevita sklopka s pet stupnjeva ima samo pet vrijednosti.</p>' +
-        '<p>CD uzorkuje zvuk brzinom od 44 100 uzoraka u sekundi (44,1 kS/s), sa 16 bitova po uzorku.</p>'
+        '<p>CD uzorkuje zvuk brzinom od 44 100 uzoraka u sekundi (44,1 kS/s), sa 16 bitova po uzorku.</p>'
     },
     en: {
       stage: 'A 1 Hz sine: the continuous-time signal and the output of the A/D and D/A converters',
@@ -65,7 +65,7 @@
       levelCount: ['{n} level', '{n} levels'],
       ms: '{v}\u00a0ms',
       s: '{v}\u00a0s',
-      pct: '{v}\u00a0%',
+      pct: '{v}%',
       presetFine: 'Fine (1024 samples/s, 16 bits)',
       presetFineHint: 'The output can hardly be told from the original signal',
       presetCoarseTime: 'Coarse in time (16 samples/s)',
@@ -88,7 +88,7 @@
       explain:
         '<p>Digitising an analogue signal involves two properties: at which instants the signal is measured, and how precisely the measured values can be written down.</p>' +
         '<p><em lang="en">Sampling</em>: the A/D converter measures the signal only at instants 1/fs apart. Each <em lang="en">sample</em> is the state of the signal at that instant; whatever happens between two samples is not recorded. The signal is now <b>discrete in time</b>.</p>' +
-        '<p><em lang="en">Quantisation</em>: with n bits there are only 2ⁿ levels, Δ = 200 % / 2ⁿ apart. Each sample goes to the nearest level, so the error is at most Δ/2. The signal is now <b>discrete in value</b>. Each extra bit halves the error; for a full-scale sine the signal-to-quantisation-noise ratio is about 6.02 · n + 1.76 dB.</p>' +
+        '<p><em lang="en">Quantisation</em>: with n bits there are only 2ⁿ levels, Δ = 200% / 2ⁿ apart. Each sample goes to the nearest level, so the error is at most Δ/2. The signal is now <b>discrete in value</b>. Each extra bit halves the error; for a full-scale sine the signal-to-quantisation-noise ratio is about 6.02 · n + 1.76 dB.</p>' +
         '<p>The D/A converter holds each level until the next sample, which gives a staircase: continuous in time again, but still discrete in value. Compare an analogue dimmer, which sets the brightness as finely as you like, with a five-position switch, which has only five values.</p>' +
         '<p>A CD samples sound 44,100 times a second (44.1 kS/s), with 16 bits per sample.</p>'
     }

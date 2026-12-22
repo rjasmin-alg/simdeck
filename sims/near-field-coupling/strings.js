@@ -227,7 +227,7 @@
         '<p><b>On the loop\'s axis</b> the near field is twice as strong as in the loop\'s plane, while the far field is zero (a small ' +
         'loop\'s pattern has a null along its axis). So a meter held close to an antenna misreads its pattern; the coupling on the ' +
         'axis and beside are equal at r = 0.375 λ.</p>' +
-        '<p>Model: both loops as point magnetic dipoles (radius 5 mm; from 5 cm out the error is under 3 %). No load, resonance, ' +
+        '<p>Model: both loops as point magnetic dipoles (radius 5 mm; from 5 cm out the error is under 3%). No load, resonance, ' +
         'several turns or ferrite core. Sources: Balanis, <em>Antenna Theory</em>, ch. 5; Griffiths, <em>Introduction to ' +
         'Electrodynamics</em>, ch. 7 and 11.</p>'
     }

@@ -107,7 +107,7 @@
         'Tih 12,5 dB <i>link budget</i> (bilance veze) između SF7 i SF12 daje oko 4 puta veći domet u slobodnom prostoru i oko 2,3 puta ' +
         'u izgrađenom području (prigušenje raste s 2. odnosno 3,5. potencijom udaljenosti, ilustrativno).</p>' +
         '<p>U podpojasu 868 MHz koji ovdje uzimamo smije se odašiljati najviše 1 % vremena (udio odašiljanja, <i>duty cycle</i>). Pojednostavljeno: nakon paketa uređaj šuti 99 puta ' +
-        'dulje nego što je odašiljao. SF12 zato nije „bolji“: za oko 4 puta veći domet plaća se 23 puta duljim zauzećem kanala i ' +
+        'dulje nego što je odašiljao. SF12 zato nije „bolji”: za oko 4 puta veći domet plaća se 23 puta duljim zauzećem kanala i ' +
         'čekanjem od dvije minute.</p>' +
         '<p>LoRa nije LoRaWAN: LoRa je modulacija (ovi cvrkuti), a LoRaWAN mrežni protokol iznad nje, s pristupnicima i mrežnim poslužiteljem.</p>'
     },
@@ -140,7 +140,7 @@
       legendData: 'symbol: start and value',
       legendPre: 'preamble',
       legendWrap: 'wrap',
-      legendChanged: 'changed > 10 %',
+      legendChanged: 'changed > 10%',
       axisTime: 'time',
       axisFreq: 'kHz from centre',
       bracketPre: 'preamble: 8',
@@ -162,7 +162,7 @@
       cardSens: 'sensitivity',
       barToa: 'Time on air',
       barRange: 'Range against SF7 / 125 kHz',
-      barWait: 'Silence after the packet (1 % duty cycle)',
+      barWait: 'Silence after the packet (1% duty cycle)',
       barRef: 'SF7 at 125 kHz',
       refNote: 'mark: SF7 at 125 kHz; full bar: SF12, 50 bytes, 4/8',
       thSf: 'SF',
@@ -179,7 +179,7 @@
       bps: '{v} bit/s',
       kbps: '{v} kbit/s',
       times: '× {v}',
-      capSf7: 'SF7: each symbol lasts {ts} and carries 7 bits. A packet of {pl} takes {toa}; after it the device must stay silent for {wait} (1 % duty cycle).',
+      capSf7: 'SF7: each symbol lasts {ts} and carries 7 bits. A packet of {pl} takes {toa}; after it the device must stay silent for {wait} (1% duty cycle).',
       capSf: 'SF{sf}: each symbol lasts {ts} and carries {sf} bits. A packet of {pl} takes {toa}, {x} times longer than at SF7, while range grows only about {r} times ({env}).',
       capSfDe: 'SF{sf}: each symbol lasts {ts} and carries {sf} bits (data symbols {d}: low-data-rate optimisation). A packet of {pl} takes {toa}, {x} times longer than at SF7, while range grows only about {r} times ({env}).',
       envFree: 'free space',
@@ -200,7 +200,7 @@
         'SF12. A signal below the noise is still received. From this, sensitivity = −174 + 10·log<sub>10</sub>(BW) + 6 + SNR. Those ' +
         '12.5 dB of link budget between SF7 and SF12 give about 4 times the range in free space and about 2.3 times in a built-up area ' +
         '(loss with the 2nd or 3.5th power of distance, illustrative).</p>' +
-        '<p>In the 868 MHz sub-band taken here a device may transmit at most 1 % of the time (duty cycle). Simplified: after a packet it stays silent 99 times as ' +
+        '<p>In the 868 MHz sub-band taken here a device may transmit at most 1% of the time (duty cycle). Simplified: after a packet it stays silent 99 times as ' +
         'long as it transmitted. So SF12 is not "better": about 4 times the range costs 23 times the channel time and a two-minute wait.</p>' +
         '<p>LoRa is not LoRaWAN: LoRa is the modulation (these chirps), LoRaWAN the network protocol on top of it, with gateways and a network server.</p>'
     }
