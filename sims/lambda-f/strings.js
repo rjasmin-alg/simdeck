@@ -47,7 +47,7 @@
         '<p>Razmak između dvaju bregova vala, odnosno dviju dolina vala, naziva se <em lang="en">wavelength</em> (valna duljina). Označava se grčkim slovom λ (lambda) i obično se izražava u metrima. Prikaz je snimka vala u jednom trenutku: vodoravna os je udaljenost, a ne vrijeme.</p>' +
         '<p>Valna duljina ovisi o <em lang="en">frequency</em> (frekvenciji): što je frekvencija veća, to je valna duljina manja. Val se u slobodnom prostoru širi brzinom svjetlosti, c ≈ 300 000 km/s. Val od 1 Hz prijeđe 300 000 km prije nego što stigne sljedeći brijeg, val od 1000 Hz samo 300 km, a val od 1 MHz samo 300 m. Zato je f · λ = c.</p>' +
         '<p>S frekvencijom u MHz i valnom duljinom u metrima to daje dvije jednostavne formule: f = 300 / λ i λ = 300 / f. Primjer: frekvenciji od 145,3 MHz odgovara λ = 300 / 145,3 ≈ 2,06 m. Točna brzina svjetlosti, 299 792 458 m/s, daje nešto manju frekvenciju od pravila; razlika je oko 0,07 %.</p>' +
-        '<p>Upola kraća valna duljina znači dvostruko veću frekvenciju. Zaokružena valna duljina daje i imena radioamaterskim pojasevima: 2-metarski pojas je 144–146 MHz.</p>'
+        '<p>Upola kraća valna duljina znači dvostruko veću frekvenciju. Zaokružena valna duljina daje i imena radioamaterskim pojasevima: 2-metarski pojas u Europi (Regija 1) obuhvaća 144–146 MHz.</p>'
     },
     en: {
       stage: 'A snapshot of a wave over 10 m of distance, with one wavelength marked',
@@ -80,7 +80,7 @@
         '<p>The distance between two crests of a wave, or between two troughs, is its <em lang="en">wavelength</em>. It is written with the Greek letter λ (lambda) and usually given in metres. The view is a snapshot of the wave at one instant: the horizontal axis is distance, not time.</p>' +
         '<p>The wavelength depends on the <em lang="en">frequency</em>: the higher the frequency, the shorter the wavelength. In free space a wave travels at the speed of light, c ≈ 300,000 km/s. A 1 Hz wave travels 300,000 km before the next crest follows, a 1000 Hz wave only 300 km, and a 1 MHz wave only 300 m. So f · λ = c.</p>' +
         '<p>With the frequency in MHz and the wavelength in metres this gives two simple formulas: f = 300 / λ and λ = 300 / f. For example, 145.3 MHz has λ = 300 / 145.3 ≈ 2.06 m. The exact speed of light, 299,792,458 m/s, gives a slightly lower frequency than the rule; the difference is about 0.07 %.</p>' +
-        '<p>Half the wavelength means twice the frequency. Rounded wavelengths also name the amateur radio bands: the 2 m band is 144–146 MHz.</p>'
+        '<p>Half the wavelength means twice the frequency. Rounded wavelengths also name the amateur radio bands: in Europe (Region 1) the 2 m band is 144–146 MHz.</p>'
     }
   };
 
