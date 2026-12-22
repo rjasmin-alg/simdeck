@@ -75,9 +75,10 @@ Task `docs/tasks/w3/retention-gfs.md` (wave 3, explorer, S, P2). Rules and numbe
   only after a successful job") and `student/logs/hqc/vzdump-history.txt` (jobs failing from 14 Sep to 1 Nov);
   scenario `student/scenarios/S8.md`. Only `student/` material was used.
 - The vendor's backup-pruning documentation (keep-last/-daily/-weekly/-monthly/-yearly, processing order, periods
-  already covered are skipped) and its prune simulator: the semantics as implemented. *(check)*: not re-read online
-  in this session; rule 7 (empty policy keeps everything) and rule 6's 25 Jan are from that semantics as remembered and
-  reproduced by script, worth one look at the vendor's prune simulator.
+  already covered are skipped) and its prune simulator: the semantics as implemented. Read 2026-12-22 at
+  https://pbs.proxmox.com/docs/maintenance.html: the options run in this order, each covers only backups within its own
+  period, only the latest backup of a period is kept, weeks are ISO weeks, periods without a backup do not count. Rule 7
+  (an empty policy keeps everything) is not stated there *(check)*.
 - No product, tool or command is named on the page.
 
 ## Term pairs

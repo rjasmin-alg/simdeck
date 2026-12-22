@@ -89,7 +89,7 @@
       sShortRun: '{rule} zadržava samo {got} od {asked}: dosad ih je bilo tek {total}.',
       sAll: 'Nijedno pravilo nije postavljeno, pa se ništa ne orezuje: čuva se svih {points} i prostor samo raste.',
       sNone: 'Nema nijedne kopije.',
-      sFailing: 'Poslovi padaju od {fail}, pa se ni orezivanje ne pokreće: {points} ostaju kakve su bile, a najnovija je stara {newest}. Nitko o tome ne dobiva obavijest.',
+      sFailing: 'Poslovi padaju od {fail}, pa se ni orezivanje ne pokreće: broj točaka se ne mijenja ({points}), a najnovija je stara {newest}. Nitko o tome ne dobiva obavijest.',
       vcNo: 'Greška primijećena nakon {after} nema se kamo vratiti: najstarija točka ({oldest}) novija je od greške, nastale {fault}, pa su sve kopije već zahvaćene.',
       vcYes: 'Greška primijećena nakon {after} ima čistu točku: oporavak se vraća na {clean}, {age} unatrag.',
 
@@ -104,7 +104,7 @@
         '11 tjedana.</p>' +
         '<p>Djed-otac-sin (<em lang="en">grandfather-father-son</em>, GFS): sinovi su dnevne kopije, očevi tjedne, ' +
         'djedovi mjesečne. Točke su guste blizu danas, a sve rjeđe što su starije, pa malo kopija seže daleko. ' +
-        '30 zadnjih kopija ima ih više nego 7 + 4 + 12, a seže samo 29 dana unatrag.</p>' +
+        '30 zadnjih kopija više ih je nego u rasporedu 7 + 4 + 12, a sežu samo 29 dana unatrag.</p>' +
         '<p>Orezivanje je postupno: kopija obrisana danas ne vraća se kad je kasnije pravilo „htjelo”. Zato je ' +
         'mjesečna točka siječnja 25. 1., zadnja tjedna koja je preživjela, a ne 31. 1.</p>' +
         '<p>Kad posao padne, ne nastaje nova kopija i ništa se ne briše: stare kopije ostaju, ali stare. Retencija ne ' +
