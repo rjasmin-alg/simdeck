@@ -124,6 +124,8 @@
   [data-sim="geo-angles"] .ga-paperbox { height: auto; }
   [data-sim="geo-angles"] .ga-wrap { container-type: inline-size; margin: 0.3em; }
   [data-sim="geo-angles"] .ga-field { width: 100%; }
+  /* the paper is small: the set square's name would cover the angle (the button and the caption name it) */
+  [data-sim="geo-angles"] .ga-lab[data-tool] { display: none; }
 }
 </style>
 </head>
@@ -301,7 +303,7 @@
     var q = 0.5;
     pp.path([add(s.v, r.ea, q), add(add(s.v, r.ea, q), n, q), add(s.v, n, q)], 'ga-rt');
     // its name inside it, past the arc
-    pp.lab(add(add(s.v, r.ea, len * 0.7), n, len * 0.15), t('wSquare'), 0, 0, { word: '' });
+    pp.lab(add(add(s.v, r.ea, len * 0.7), n, len * 0.15), t('wSquare'), 0, 0, { word: '', tool: '' });
   }
 
   // ── the top box ──
@@ -506,8 +508,16 @@
   // picture changes under it (the arms' lengths do not change the answer, so they keep it)
   var POS = ['mode', 'vx', 'vy', 'da', 'kb', 'tx', 'ty', 'swap'];
   var sig = null;
+  // the slider turns the second ray; with the names swapped that ray is called a, so the slider's name follows
+  function nameSlider(s) {
+    var word = t(s.swap ? 'kbSwap' : 'kb');
+    document.querySelectorAll('[data-sim="geo-angles"] .sd-ctl-label > span').forEach(function (el) {
+      if ((el.textContent === t('kb') || el.textContent === t('kbSwap')) && el.textContent !== word) el.textContent = word;
+    });
+  }
   sim.on(function (c) {
     var s = c.state, p = c.params, fix = {};
+    nameSlider(s);
     if (p.vx !== s.v[0] || p.vy !== s.v[1]) { fix.vx = s.v[0]; fix.vy = s.v[1]; }
     if (p.da !== s.da) fix.da = s.da;
     if (p.kb !== s.kb) fix.kb = s.kb;

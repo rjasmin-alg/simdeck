@@ -26,6 +26,7 @@
       mode_point: 'Točka',
       mode_name: 'Ime kuta',
       kb: 'Okreni krak b',
+      kbSwap: 'Okreni krak a',
       la: 'Duljina kraka a',
       lb: 'Duljina kraka b',
       cmFmt: '{n} cm',
@@ -115,17 +116,17 @@
       // captions: kind
       cAsk_kind: 'Razred odgovara: šiljasti, pravi ili tupi. V pokazuje odgovor.',
       cK_acute: 'Krak b prolazi unutar pravog kuta trokuta: kut aVb je manji od pravog, to je šiljasti kut.',
-      cK_right: 'Krak b leži točno na drugom rubu trokuta: kut aVb je pravi. Pravi kut označavamo lukom s točkom.',
-      cK_obtuse: 'Krak b prolazi izvan pravog kuta trokuta: kut aVb je veći od pravog, to je tupi kut.',
+      cK_right: 'Krak b leži točno na drugom rubu trokuta: kut aVb je pravi. Pravi kut označavamo lukom s točkom ili kvadratićem.',
+      cK_obtuse: 'Krak b prolazi izvan pravog kuta trokuta: kut aVb je veći od pravog, a manji od pola okreta, pa je tupi.',
       cKArms: 'Produlji ili skrati krakove: kut ostaje isti.',
       cKp_acute: 'Kut aVb je manji od pravog kuta: to je šiljasti kut. Uključi „Trokut” i usporedi.',
-      cKp_right: 'Kut aVb je pravi kut. Pravi kut označavamo lukom s točkom. Uključi „Trokut” i usporedi.',
-      cKp_obtuse: 'Kut aVb je veći od pravog kuta: to je tupi kut. Uključi „Trokut” i usporedi.',
+      cKp_right: 'Kut aVb je pravi kut. Pravi kut označavamo lukom s točkom ili kvadratićem. Uključi „Trokut” i usporedi.',
+      cKp_obtuse: 'Kut aVb je veći od pravog kuta, a manji od pola okreta: to je tupi kut. Uključi „Trokut” i usporedi.',
       cMist_notOnEdge: 'Česta pogreška: procjenjivati kut od oka. Trokut pokazuje da krak b leži točno na njegovu rubu: kut je pravi.',
       cMist_tilted: 'Česta pogreška: misliti da pravi kut mora stajati uspravno. I nakrivljen, kut je pravi kad krak b leži na rubu trokuta.',
       cMist_nearRight: 'Česta pogreška: misliti da je kut pravi jer tako izgleda. Krak b ne leži na rubu trokuta.',
       cMist_arms: 'Česta pogreška: suditi o kutu po duljini krakova ili veličini slike. Važno je koliko su krakovi razmaknuti: usporedi s pravim kutom trokuta.',
-      whyKind: 'Zašto: kut trokuta je pravi kut. Kut manji od pravog je šiljasti, veći je tupi; krakovi mogu biti dugi ili kratki.',
+      whyKind: 'Zašto: geometrijski trokut (pribor) ima pravi kut. Kut manji od pravog je šiljasti, a kut veći od pravog i manji od pola okreta je tupi; krakovi mogu biti dugi ili kratki.',
       cKC_acute: 'Šiljasti kut!',
       cKC_right: 'Pravi kut!',
       cKC_obtuse: 'Tupi kut!',
@@ -160,7 +161,7 @@
       ptLabel: 'Kut aVb i točka T. {verdict}',
       nmLabel: 'Dva kraka dijele ravninu na dio 1 i dio 2. {verdict}',
 
-      explain: '<p>Dva <b>polupravca</b> sa zajedničkom početnom točkom dijele ravninu na dva dijela. Svaki od tih dijelova, zajedno s polupravcima, je <b>kut</b>. Zajednička točka je <b>vrh</b> kuta V, a polupravci su njegovi <b>krakovi</b> a i b. Kut nije samo mali dio unutar luka kojim ga označavamo: to je cijeli dio ravnine između krakova, a krakovi su polupravci, pa se nastavljaju i iza dijela koji smo nacrtali.</p><p>Kut <b>uspoređujemo s pravim kutom</b>, kutom trokuta: vrh pravog kuta trokuta stavimo u V, a rub na krak a. Ako krak b prolazi unutar pravog kuta, kut je <b>šiljasti</b>; ako leži na rubu trokuta, kut je <b>pravi</b>; ako prolazi izvan, kut je <b>tupi</b>. Duljina krakova pritom ništa ne mijenja.</p><p>Točka <b>pripada kutu</b> kad je između krakova, na kraku ili u vrhu. Oznaka <b>kut aVb</b> čita se od kraka a do kraka b <b>suprotno od kretanja kazaljke na satu</b>: zamijenimo li imena krakova, kut aVb postaje onaj drugi dio ravnine.</p>'
+      explain: '<p>Dva <b>polupravca</b> sa zajedničkom početnom točkom dijele ravninu na dva dijela. Svaki od tih dijelova, zajedno s polupravcima, je <b>kut</b>. Zajednička točka je <b>vrh</b> kuta V, a polupravci su njegovi <b>krakovi</b> a i b. Kut nije samo mali dio unutar luka kojim ga označavamo: to je cijeli dio ravnine između krakova, a krakovi su polupravci, pa se nastavljaju i iza dijela koji smo nacrtali.</p><p>Kut <b>uspoređujemo s pravim kutom</b> na geometrijskom trokutu (priboru): vrh njegova pravog kuta stavimo u V, a rub na krak a. Ako krak b prolazi unutar pravog kuta, kut je <b>šiljasti</b>; ako leži na rubu trokuta, kut je <b>pravi</b>; ako prolazi izvan, a kut je manji od pola okreta, kut je <b>tupi</b>. Duljina krakova pritom ništa ne mijenja.</p><p>Točka <b>pripada kutu</b> kad je između krakova, na kraku ili u vrhu. Oznaka <b>kut aVb</b> čita se od kraka a do kraka b <b>suprotno od kretanja kazaljke na satu</b>: zamijenimo li imena krakova, kut aVb postaje onaj drugi dio ravnine.</p>'
     },
 
     en: {
@@ -180,6 +181,7 @@
       mode_point: 'Point',
       mode_name: 'Naming',
       kb: 'Turn arm b',
+      kbSwap: 'Turn arm a',
       la: 'Length of arm a',
       lb: 'Length of arm b',
       cmFmt: '{n} cm',
@@ -260,17 +262,17 @@
 
       cAsk_kind: 'The class answers: acute, right or obtuse. V shows the answer.',
       cK_acute: 'Arm b runs inside the set square\'s right angle: angle aVb is smaller than a right angle, it is an acute angle.',
-      cK_right: 'Arm b lies exactly on the set square\'s other edge: angle aVb is a right angle. A right angle is marked with an arc and a dot.',
-      cK_obtuse: 'Arm b runs outside the set square\'s right angle: angle aVb is bigger than a right angle, it is an obtuse angle.',
+      cK_right: 'Arm b lies exactly on the set square\'s other edge: angle aVb is a right angle. A right angle is marked with an arc and a dot, or with a small square.',
+      cK_obtuse: 'Arm b runs outside the set square\'s right angle: angle aVb is bigger than a right angle and smaller than half a turn, so it is an obtuse angle.',
       cKArms: 'Lengthen or shorten the arms: the angle stays the same.',
       cKp_acute: 'Angle aVb is smaller than a right angle: it is an acute angle. Turn on "Set square" and compare.',
-      cKp_right: 'Angle aVb is a right angle. A right angle is marked with an arc and a dot. Turn on "Set square" and compare.',
-      cKp_obtuse: 'Angle aVb is bigger than a right angle: it is an obtuse angle. Turn on "Set square" and compare.',
+      cKp_right: 'Angle aVb is a right angle. A right angle is marked with an arc and a dot, or with a small square. Turn on "Set square" and compare.',
+      cKp_obtuse: 'Angle aVb is bigger than a right angle and smaller than half a turn: it is an obtuse angle. Turn on "Set square" and compare.',
       cMist_notOnEdge: 'A common mistake: judging an angle by eye. The set square shows that arm b lies exactly on its edge: the angle is right.',
       cMist_tilted: 'A common mistake: thinking a right angle must stand upright. Tilted too, the angle is right when arm b lies on the set square\'s edge.',
       cMist_nearRight: 'A common mistake: thinking the angle is right because it looks so. Arm b does not lie on the set square\'s edge.',
       cMist_arms: 'A common mistake: judging an angle by the length of its arms or the size of the picture. What counts is how far apart the arms open: compare with the set square\'s right angle.',
-      whyKind: 'Why: the set square\'s corner is a right angle. An angle smaller than a right angle is acute, a bigger one is obtuse; the arms may be long or short.',
+      whyKind: 'Why: the set square\'s corner is a right angle. An angle smaller than a right angle is acute; one bigger than a right angle and smaller than half a turn is obtuse; the arms may be long or short.',
       cKC_acute: 'An acute angle!',
       cKC_right: 'A right angle!',
       cKC_obtuse: 'An obtuse angle!',
@@ -302,7 +304,7 @@
       ptLabel: 'Angle aVb and a point T. {verdict}',
       nmLabel: 'Two arms split the plane into part 1 and part 2. {verdict}',
 
-      explain: '<p>Two <b>rays</b> with a common starting point split the plane in two parts. Each of these parts, together with the rays, is an <b>angle</b>. The common point is the angle\'s <b>vertex</b> V and the rays are its <b>arms</b> a and b. An angle is not only the small part inside the arc that marks it: it is the whole part of the plane between the arms, and the arms are rays, so they go on past the part we drew.</p><p>We <b>compare an angle with a right angle</b>, the corner of a set square: put the set square\'s right-angle corner at V and an edge on arm a. If arm b runs inside the right angle, the angle is <b>acute</b>; if it lies on the set square\'s edge, the angle is <b>right</b>; if it runs outside, the angle is <b>obtuse</b>. The length of the arms changes nothing.</p><p>A point <b>belongs to an angle</b> when it is between the arms, on an arm or at the vertex. The name <b>angle aVb</b> is read from arm a to arm b <b>anticlockwise</b>: swap the arms\' names and angle aVb becomes the other part of the plane.</p>'
+      explain: '<p>Two <b>rays</b> with a common starting point split the plane in two parts. Each of these parts, together with the rays, is an <b>angle</b>. The common point is the angle\'s <b>vertex</b> V and the rays are its <b>arms</b> a and b. An angle is not only the small part inside the arc that marks it: it is the whole part of the plane between the arms, and the arms are rays, so they go on past the part we drew.</p><p>We <b>compare an angle with a right angle</b>, the corner of a set square: put the set square\'s right-angle corner at V and an edge on arm a. If arm b runs inside the right angle, the angle is <b>acute</b>; if it lies on the set square\'s edge, the angle is <b>right</b>; if it runs outside and the angle is less than half a turn, the angle is <b>obtuse</b>. The length of the arms changes nothing.</p><p>A point <b>belongs to an angle</b> when it is between the arms, on an arm or at the vertex. The name <b>angle aVb</b> is read from arm a to arm b <b>anticlockwise</b>: swap the arms\' names and angle aVb becomes the other part of the plane.</p>'
     }
   };
 

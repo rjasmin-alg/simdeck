@@ -119,7 +119,9 @@ the point T sit on corners; the arms leave V in whole-step directions, so every 
 
 Legend: arms (krakovi, lines from V), the angle (kut, the coloured part), the arc (luk, the mark). Colour is never
 alone: V, a, b, T are named; part 1 and part 2 are numbered and part 2 is hatched; the kind is said in words;
-✓ / ✗ only on the class's answer. A right angle's mark is an arc with a dot *(check)*. The set square is drawn with
+✓ / ✗ only on the class's answer. A right angle's mark is an arc with a dot *(check)*; the text names the small
+square too, which the set square carries and geo-lines uses (Matematički izazovi 5, p. 16,
+https://kabinet.alfa.hr/storage/6ed82286-f117-4e6f-827d-df03526e0aa8.pdf). The set square is drawn with
 its name. Revealed in mode `point` the arms go on as dashed rays to the paper's edge.
 
 Three audiences (`Simdeck.paperColumns.audience`): **teacher** (every control, ask first with the class's answer
