@@ -187,7 +187,7 @@ test('rule 6: yes/no has only A and B', () => {
   assert.equal(logic.vote(s, ballot(s, V[0], 'total')), s);
 });
 
-test('rule 7: a new question is a new open poll with no votes; settings stay', () => {
+test('rule 7: a new question is a new, empty open poll; only the kind stays', () => {
   let s = logic.setText(logic.setCorrect(polled('abcd', [[V[0], 'A'], [V[1], 'C']]), 'C'), 'Q1', { A: 'x', B: 'y' });
   s = logic.reveal(s);
   const n = logic.reset(s, 'Q2');
@@ -195,15 +195,16 @@ test('rule 7: a new question is a new open poll with no votes; settings stay', (
   assert.equal(n.phase, 'open');
   assert.deepEqual(n.votes, {});
   assert.equal(n.question, 'Q2');
-  assert.equal(n.correct, 'C');
-  assert.deepEqual(n.texts, { A: 'x', B: 'y', C: '', D: '' });
-  assert.equal(logic.reset(s).question, 'Q1', 'no new question keeps the old one');
+  assert.equal(n.kind, 'abcd');
+  assert.equal(n.correct, null, 'the last question\'s answer is not marked on the new one');
+  assert.deepEqual(n.texts, { A: '', B: '', C: '', D: '' });
+  assert.deepEqual(logic.reset(s), logic.create('abcd', s.pollId + 1), 'N clears the question too');
   assert.equal(logic.reset(s, '  a   b ' + 'x'.repeat(200)).question, ('a b ' + 'x'.repeat(200)).slice(0, 140), 'a new question is cut too');
   assert.equal(logic.create('abcd', 0).pollId, 1);
   assert.equal(logic.create('abcd', 2.5).pollId, 1);
 });
 
-test('rule 7: another kind is a new poll; the same kind changes nothing', () => {
+test('rule 7: another kind is a new, empty poll; the same kind changes nothing', () => {
   const s = logic.setCorrect(polled('abcd', [[V[0], 'A']]), 'D');
   assert.equal(logic.setKind(s, 'abcd'), s);
   const y = logic.setKind(s, 'yesno');
@@ -211,8 +212,8 @@ test('rule 7: another kind is a new poll; the same kind changes nothing', () => 
   assert.deepEqual(y.options, ['A', 'B']);
   assert.deepEqual(y.votes, {});
   assert.equal(y.correct, null, 'D does not exist in yes/no');
-  assert.equal(logic.setKind(logic.setText(s, 'Q', {}), 'yesno').question, 'Q', 'the question carries over');
-  assert.equal(logic.setKind(logic.setCorrect(s, 'B'), 'yesno').correct, 'B');
+  const full = logic.setText(logic.setCorrect(s, 'B'), 'Q', { A: 'x' });
+  assert.deepEqual(logic.setKind(full, 'yesno'), logic.create('yesno', 2), 'question, texts and correct answer are cleared');
   assert.equal(logic.setKind(s, 'nonsense').kind, 'abcd');
 });
 

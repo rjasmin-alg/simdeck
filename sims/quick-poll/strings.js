@@ -19,7 +19,7 @@
       kindAbcd: 'A–D',
       kindYesno: 'da / ne',
       kindConfidence: 'sigurnost',
-      kindHint: 'Promjena vrste počinje novu anketu.',
+      kindHint: 'Promjena vrste počinje novu anketu i briše tekst pitanja, odgovora i točan odgovor.',
       correct: 'Točan odgovor',
       correctNone: 'bez',
       correctNoneReason: 'Samoprocjena nema točnog odgovora.',
@@ -40,15 +40,15 @@
       keyAdvance: 'Zatvori glasanje, zatim otkrij rezultate',
       keyOpen: 'Zatvori ili ponovno otvori glasanje',
       keyReveal: 'Otkrij rezultate',
-      keyNext: 'Novo pitanje (nova anketa)',
+      keyNext: 'Novo pitanje (nova, prazna anketa)',
       textTitle: 'Točan odgovor i tekst pitanja',
       textQuestion: 'Pitanje',
       textQuestionPh: 'prazno: pitanje je na slajdu',
       textOption: 'Odgovor {o}',
       textOptionPh: 'prazno: samo slovo',
       questionOnSlide: 'Pitanje je na slajdu.',
-      joinTitle: 'Kod za pristup',
-      joinDemo: 'Pokazni način: odgovori stižu s telefona desno i iz probnog razreda.',
+      joinTitle: 'Kod za pristup (primjer)',
+      joinDemo: 'Pokazni način: odgovori stižu s nacrtanog telefona i iz probnog razreda.',
       count: ['odgovor', 'odgovora', 'odgovora'],
       phaseOpen: 'Glasanje je otvoreno',
       phaseClosed: 'Glasanje je zatvoreno',
@@ -73,7 +73,7 @@
       phoneStale: 'Ovo je bilo prethodno pitanje. Pričekaj novo.',
       phoneInvalid: 'Taj odgovor ne postoji u ovoj anketi.',
       phoneNoId: 'Ovaj preglednik nema anonimnu oznaku glasača, pa ne može glasati.',
-      phoneAnon: 'Anonimno: zapisuje se samo slovo, ne ime.',
+      phoneAnon: 'Bez imena: slovo i slučajna oznaka čuvaju se u ovoj kartici dok je ne zatvoriš.',
       captionOpen: 'Odgovora: {n}. Rezultati su skriveni dok ih ne otkrijete.',
       captionClosed: 'Odgovora: {n}. Glasanje je zatvoreno; rezultati su još skriveni.',
       captionRevealed: 'Odgovora: {n}. Rezultati su otkriveni; „Novo pitanje” počinje novu anketu.',
@@ -85,8 +85,9 @@
         'tada se vide stupci s brojem i postotkom odgovora, a točan odgovor, ako ste ga odabrali, ima ✓ i debeli ' +
         'okvir.</p>' +
         '<p>Svaki telefon glasa jednom; dok je glasanje otvoreno, student može promijeniti odgovor i vrijedi ' +
-        'zadnji. Nakon zatvaranja odgovori se odbijaju, a telefon to i kaže. Glasač je samo slučajna oznaka ' +
-        'preglednika, nikad ime.</p>' +
+        'zadnji. Nakon zatvaranja odgovori se odbijaju, a telefon to i kaže. Glasač je samo slučajna ' +
+        'oznaka, nikad ime. Ova stranica čuva oznaku i odgovore u kartici preglednika dok se kartica ne zatvori; ' +
+        'ništa ne šalje.</p>' +
         '<p>Postoci su cijeli brojevi koji zajedno daju 100, ali jednak broj odgovora uvijek ima jednak postotak: ' +
         'tri jednake trećine pokazuju se kao 33 + 33 + 33 = 99 %, a ne 34 + 33 + 33.</p>' +
         '<p><strong>Što ova stranica još ne može:</strong> statična stranica bez mreže ne može primati odgovore s ' +
@@ -107,7 +108,7 @@
       kindAbcd: 'A–D',
       kindYesno: 'yes / no',
       kindConfidence: 'confidence',
-      kindHint: 'Changing the type starts a new poll.',
+      kindHint: 'Changing the type starts a new poll and clears the question, the answer texts and the correct answer.',
       correct: 'Correct answer',
       correctNone: 'none',
       correctNoneReason: 'A self-assessment has no correct answer.',
@@ -128,15 +129,15 @@
       keyAdvance: 'Close voting, then reveal the results',
       keyOpen: 'Close or reopen voting',
       keyReveal: 'Reveal the results',
-      keyNext: 'New question (a new poll)',
+      keyNext: 'New question (a new, empty poll)',
       textTitle: 'Correct answer and question text',
       textQuestion: 'Question',
       textQuestionPh: 'empty: the question is on the slide',
       textOption: 'Answer {o}',
       textOptionPh: 'empty: the letter only',
       questionOnSlide: 'The question is on the slide.',
-      joinTitle: 'Join code',
-      joinDemo: 'Demo mode: answers come from the phone on the right and from the practice class.',
+      joinTitle: 'Join code (example)',
+      joinDemo: 'Demo mode: answers come from the drawn phone and from the practice class.',
       count: ['answer', 'answers'],
       phaseOpen: 'Voting is open',
       phaseClosed: 'Voting is closed',
@@ -161,7 +162,7 @@
       phoneStale: 'That was the previous question. Wait for the new one.',
       phoneInvalid: 'That answer is not in this poll.',
       phoneNoId: 'This browser has no anonymous voter id, so it cannot vote.',
-      phoneAnon: 'Anonymous: only the letter is recorded, not a name.',
+      phoneAnon: 'No name: the letter and a random id are kept in this tab until you close it.',
       captionOpen: 'Answers: {n}. Results stay hidden until you reveal them.',
       captionClosed: 'Answers: {n}. Voting is closed; the results are still hidden.',
       captionRevealed: 'Answers: {n}. The results are revealed; "New question" starts a new poll.',
@@ -173,8 +174,9 @@
         'Only then do the bars appear with the number and percentage of answers, and the correct answer, if you chose ' +
         'one, gets a ✓ and a thick outline.</p>' +
         '<p>Each phone votes once; while voting is open a student may change their answer and the last one counts. ' +
-        'After closing, answers are refused and the phone says so. A voter is only a random id of the browser, never ' +
-        'a name.</p>' +
+        'After closing, answers are refused and the phone says so. A voter is only a random id, never a ' +
+        'name. This page keeps the id and the answers in the browser tab until the tab is closed; it sends ' +
+        'nothing.</p>' +
         '<p>Percentages are whole numbers that add up to 100, but an equal number of answers always gets an equal ' +
         'percentage: three equal thirds show as 33 + 33 + 33 = 99 %, not 34 + 33 + 33.</p>' +
         '<p><strong>What this page cannot do yet:</strong> a static page without a network cannot receive answers ' +

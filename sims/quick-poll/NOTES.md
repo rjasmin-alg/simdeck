@@ -19,7 +19,7 @@ default is "only the model and layouts can be built", and that is what this is:
   receive answers from other devices yet.
 
 **Published as a demo** (owner, 2026-11-09): `status` is `"ready"` and the page sits in `lecturer › classroom › poll`.
-It says on the projector ("Pokazni način") and in the Ideja text that a static page cannot receive answers from other
+It says in the subtitle ("Pokazni primjer"), on the projector ("Pokazni način", "Kod za pristup (primjer)") and in the Ideja text that a static page cannot receive answers from other
 devices yet. The builder had held it at `"wip"` because a published "Brza anketa" that phones cannot reach promises
 more than it does; the owner chose to publish the demo anyway. A follow-up task that adds a transport should not need
 to change the model.
@@ -37,7 +37,11 @@ to change the model.
 - **Reveal also closes**: revealing an open poll closes it (no votes after the split is seen); a revealed poll cannot be
   reopened, only replaced with **Novo pitanje** (`N`). A closed poll can be reopened (`O`) for latecomers.
 - **Space** = the next of close → reveal (a page key; the kit gives Space only to steppers). `O` close / reopen, `V`
-  reveal, `N` new question, `D` practice class. A focused control keeps its own Space (as in `countdown`).
+  reveal, `N` new question, `D` practice class. A control focused by keyboard keeps its own Space (as in
+  `countdown`). A mouse click leaves no focus on a heading, button or switch: before, Space after closing the section
+  with the correct answer opened it again in front of the room instead of closing the vote (SPEC rule 11).
+- **A new question starts empty** (`N`, or another kind): question, option texts and correct answer are cleared, so
+  the last question's answer is not marked on the next one.
 - **Ballot instead of `vote(state, voterId, option)`** *(deviation)*: the ballot carries `pollId`, so a phone still on
   the previous question is refused as `stale`; `at` is the transport's arrival number, stored, never read.
 - **Rejected ballot codes in a fixed order** (SPEC rule 6), so the phone's message is predictable when several apply.
@@ -50,8 +54,8 @@ to change the model.
   both only after reveal. Before reveal every bar is the same hatched track and the number is "?": nothing about the
   split (lengths, ▲, ✓, aria-labels) is in the page.
 - **Number format**: "62 % (13)": the percentage first (what the room reads), the count beside it.
-- **Voter id**: 16 hex characters from `crypto.getRandomValues`, kept in `localStorage`
-  (`simdeck.quick-poll.voter`), so it is "random per browser" (rule 4); the model refuses anything that is not
+- **Voter id**: 16 hex characters from `crypto.getRandomValues`, kept in `sessionStorage`
+  (`simdeck.quick-poll.voter`) until the tab is closed (rule 4), as the phone text says; the model refuses anything that is not
   8–32 lower-case letters and digits, so a name cannot be a voter id. The practice class uses ids `sim<poll>v<n>`.
 - **Join code**: four characters without look-alikes (no 0/O, 1/I/L), from a number drawn once per browser session
   (`crypto`), kept in `sessionStorage` with the poll. No QR code: it would need a vendored encoder and there is no
@@ -59,7 +63,7 @@ to change the model.
 - **Practice class**: five new voters per press; each vote from `Simdeck.rng(pollId · 100003 + n)` over weights per
   kind (A–D 2:5:2:1, yes/no 3:2, confidence 2:4:3:1), so a demo looks like a class and repeats exactly. Refused when
   the poll is not open (the caption says so).
-- **Lecturer text**: the kit has no text param, so the panel has a collapsed "Tekst pitanja i odgovora" with the
+- **Lecturer text**: the kit has no text param, so the panel has a collapsed "Točan odgovor i tekst pitanja" with the
   question and the option fields (page-owned inputs). Empty question: the projector says "Pitanje je na slajdu."
   (preset `abcd-blank`). Empty option: the letter alone (A–D), Da/Ne (yes/no), or the confidence scale. Typed text is
   shown with `translate="no"` (it is the lecturer's language, not the page's). Enter or Esc leaves the field so the

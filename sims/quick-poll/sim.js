@@ -88,19 +88,17 @@
   function open(s) { return s.phase === 'closed' ? copy(s, { phase: 'open' }) : s; }
   /** Open or closed → revealed; revealing an open poll also closes it, so nobody votes after seeing the split. */
   function reveal(s) { return s.phase === 'revealed' ? s : copy(s, { phase: 'revealed' }); }
-  /** A new poll for a new question: next pollId, no votes, open; kind, option texts and correct answer stay. */
+  /** A new poll for a new question: next pollId, open, no votes; only the kind stays. The question, the option texts and
+      the correct answer belonged to the last question, so they are cleared (rule 7). */
   function reset(s, question) {
-    return copy(s, { pollId: s.pollId + 1, question: question === undefined ? s.question : cut(question, MAX_QUESTION),
-      phase: 'open', votes: {} });
+    var n = create(s.kind, s.pollId + 1);
+    n.question = cut(question, MAX_QUESTION);
+    return n;
   }
-  /** Another kind changes the letters, so the votes cannot carry over: a new poll. */
+  /** Another kind changes the letters: a new poll, cleared like reset (rule 7). */
   function setKind(s, kind) {
     var k = kindOf(kind);
-    if (k === s.kind) return s;
-    var n = create(k, s.pollId + 1);
-    n.question = s.question;
-    n.correct = correctFor(n, s.correct);
-    return n;
+    return k === s.kind ? s : create(k, s.pollId + 1);
   }
   function correctFor(s, c) {
     return !NO_CORRECT[s.kind] && s.options.indexOf(c) >= 0 ? c : null;

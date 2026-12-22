@@ -26,8 +26,8 @@
     "en": "Quick poll"
   },
   "concept": {
-    "hr": "Studenti odgovaraju A–D s telefona, rezultati na projektoru",
-    "en": "Students answer A–D from phones, results on the projector"
+    "hr": "Pokazni primjer: studenti odgovaraju A–D s telefona, rezultati na projektoru",
+    "en": "A demo: students answer A–D from phones, results on the projector"
   },
   "summary": {
     "hr": "Pitanje s odgovorima A–D: projektor broji pristigle odgovore, a raspodjelu pokazuje tek kad je otkrijete.",
@@ -436,17 +436,19 @@
     try { sessionStorage.setItem(KEY, JSON.stringify(page)); } catch (e) { /* unavailable: a reload starts empty */ }
   }
 
-  // This browser's voter id (rule 4): random, kept per browser, never a name. Without storage it lasts this page load.
+  // This tab's voter id (rule 4): random, never a name, kept until the tab is closed (a reload is the same voter).
+  // Without storage it lasts this page load. An id an earlier version left in localStorage is removed.
+  try { localStorage.removeItem(VOTER_KEY); } catch (e) { /* unavailable */ }
   var voterId = (function () {
     var id = null;
-    try { id = localStorage.getItem(VOTER_KEY); } catch (e) { /* unavailable */ }
+    try { id = sessionStorage.getItem(VOTER_KEY); } catch (e) { /* unavailable */ }
     if (L.isVoterId(id)) return id;
     try {
       var a = new Uint8Array(8);
       crypto.getRandomValues(a);
       id = Array.prototype.map.call(a, function (b) { return (b + 256).toString(16).slice(1); }).join('');
     } catch (e) { return null; }
-    try { localStorage.setItem(VOTER_KEY, id); } catch (e) { /* unavailable */ }
+    try { sessionStorage.setItem(VOTER_KEY, id); } catch (e) { /* unavailable */ }
     return id;
   })();
 
@@ -501,6 +503,24 @@
     advance();
   }
 
+  // After a mouse click no switch, button or section heading keeps the focus: otherwise the next Space would press it
+  // again instead of closing the vote, and the heading of the
+  // correct answer would open in front of the room. The keyboard keeps its focus, except on a section it has just closed.
+  var byPointer = false;
+  document.addEventListener('pointerdown', function () { byPointer = true; }, true);
+  document.addEventListener('keydown', function () { byPointer = false; }, true);
+  document.addEventListener('click', function (e) {
+    var sum = e.target instanceof Element ? e.target.closest('summary') : null;
+    var pointer = byPointer;
+    function drop(closed) {
+      var a = document.activeElement;
+      if (!(a instanceof HTMLElement) || !a.matches('summary, button, input[type="checkbox"], input[type="radio"]')) return;
+      if (pointer || (closed && sum && a === sum && !sum.parentElement.open)) a.blur();
+    }
+    drop(false);
+    setTimeout(function () { drop(true); }, 0); // after the browser has focused a label's switch, or closed the section
+  });
+
   // ── option labels: what the lecturer typed, else the kind's own words, else the letter alone ──
   function defaultText(kind, l) {
     if (kind === 'yesno') return t(l === 'A' ? 'yes' : 'no');
@@ -524,9 +544,11 @@
   var cSelect = h('select', { id: 'qp-c' });
   var cHint = h('small', { class: 'sd-hint', id: 'qp-c-hint' });
   cSelect.setAttribute('aria-describedby', 'qp-c-hint');
+  // Enter or Escape leaves the select, as the text fields; a choice made with the mouse leaves it by itself
+  cSelect.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); cSelect.blur(); } });
   cSelect.addEventListener('change', function () {
     var next = L.setCorrect(page.poll, cSelect.value);
-    cSelect.blur(); // the clicker's keys work again at once
+    if (byPointer) cSelect.blur(); // the clicker's keys work again at once
     if (next !== page.poll) { page.poll = next; save(); sim.render(); }
   });
   fieldsBox.append(h('div', { class: 'qp-field' }, h('label', { for: 'qp-c' }, t('correct')), cSelect, cHint));
@@ -563,11 +585,11 @@
     var sig = s.pollId + '|' + s.kind;
     if (sig === fieldsFor) return;
     fieldsFor = sig;
-    if (document.activeElement !== qInput) qInput.value = s.question;
+    qInput.value = s.question;
     L.LETTERS.forEach(function (l) {
       var o = optInputs[l], has = s.options.indexOf(l) >= 0;
       o.wrap.hidden = !has;
-      if (document.activeElement !== o.input) o.input.value = has ? s.texts[l] : '';
+      o.input.value = has ? s.texts[l] : '';
       o.input.placeholder = defaultText(s.kind, l) || t('textOptionPh');
     });
   }

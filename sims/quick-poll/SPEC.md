@@ -36,7 +36,9 @@ Kinds (presets): `abcd` A–D, `yesno` A–B, `confidence` A–D (A sure … D g
    A closed poll can be reopened (`open`): latecomers, before anything was shown.
 4. **Voter ids are random per browser, never names** (task rule 4): `^[a-z0-9]{8,32}$`; anything else (a name with
    a capital or a space, a short id, not a string) is refused with `invalid-voter`. The page makes the phone's id from
-   `crypto.getRandomValues` and keeps it in that browser's `localStorage`; the practice class gets counter ids
+   `crypto.getRandomValues` and keeps it in the tab's `sessionStorage`: a reload is the same voter, a closed tab
+   leaves nothing behind (an id an earlier version left in `localStorage` is removed on load). The phone and the
+   Ideja text say what is kept and for how long. The practice class gets counter ids
    (`sim<poll>v<n>`), and the seeded `Simdeck.rng` picks their letters. Nothing else about a voter is stored.
 5. **Percentages: whole numbers, largest remainder, ties shown as ties** (task rule 5). Floors first; options with
    the same count form a group; groups take the leftover points in order of remainder (largest first; equal
@@ -45,16 +47,22 @@ Kinds (presets): `abcd` A–D, `yesno` A–B, `confidence` A–D (A sure … D g
 6. **Ballot checks in a fixed order** (tie-break when several apply): `invalid-voter`, `stale` (another `pollId`),
    `closed`, `invalid-option` (a letter this poll does not have, e.g. C in yes/no), then `same` / `changed` /
    `recorded`. A rejected ballot returns the state object itself.
-7. **New poll** (`reset`): `pollId + 1`, no votes, `open`; kind, option texts and correct answer stay (they are the
-   lecturer's settings). Changing the **kind** is a new poll too (the letters change, the votes cannot carry over).
+7. **New poll** (`reset`): `pollId + 1`, no votes, `open`; only the kind stays. The question, the option texts and the
+   correct answer are cleared: they belonged to the last question, and an old answer would be marked ✓ on the new
+   one. Changing the **kind** is a new poll too, cleared in the same way.
 8. **Correct answer**: none or one of the poll's letters; a letter the poll lacks (C in yes/no) and any letter in
    `confidence` (a self-assessment) give none. Shown only after reveal: ✓ and a thick outline on that bar. It is part
    of the poll, not a kit param: the kit shows params in the panel and writes them into the URL, where the room would
    read it before reveal; the page sets it from a select in the collapsed "Točan odgovor i tekst pitanja" section.
 9. **Lecturer text**: question cut to 140 characters, option texts to 60 (characters, so an emoji is never split),
-   whitespace collapsed; votes are kept. A kind change keeps the question; option texts start empty.
+   whitespace collapsed; votes are kept.
 10. **Join code**: four characters from `23456789ABCDEFGHJKMNPQRSTUVWXYZ` (no 0/O, 1/I/L), the integer in base 31,
-    wrapping at 31⁴ = 923 521. The page draws the integer once per browser session.
+    wrapping at 31⁴ = 923 521. The page draws the integer once per browser session. The stage calls it an example: no
+    phone can join (the page is a demo).
+11. **Nothing pressed by chance shows the correct answer while voting is open**: the select is in a section that is
+    closed at the start; a heading, button or switch clicked with the mouse gives the focus up, and so does a heading
+    whose section was just closed, so Space, O, V, N and D always act on the poll. By keyboard the section opens with
+    Tab and Enter or Space.
 
 ## Expected numbers (checked with node before the tests, `percents`)
 
