@@ -288,7 +288,7 @@
       var restarted = s.servers.filter(function (x) { return !x.up; }).map(function (x) { return x.id; });
       if (!s.partition && !restarted.length) { s.notes.push({ k: 'already', act: 'heal' }); return; }
       s.partition = null;
-      restarted.forEach(function (id) { var x = srv(s, id); x.up = true; toFollower(s, p, x); });
+      restarted.forEach(function (id) { var x = srv(s, id); x.up = true; x.commitIndex = 0; toFollower(s, p, x); }); // commitIndex is volatile (Figure 2)
       s.notes.push({ k: 'heal', restarted: restarted });
     }
   }

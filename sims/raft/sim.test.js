@@ -369,6 +369,16 @@ test('rule 3/5: the majority counts the configured five, not the servers up (2 d
   assert.ok(!states.some((x) => x.servers.some((v) => v.role === 'leader' && v.term === 1)), '2 of 5 is no majority, even with three up');
 });
 
+test('Figure 2: commitIndex is volatile, so a restarted server learns it again from the leader', () => {
+  const p = { sc: 'leader-crash', acts: '9:heal' };
+  const S1 = (n) => at(p, n).servers.find((v) => v.id === 'S1');
+  assert.ok(S1(8).commitIndex > 0, 'it had committed entries before');
+  assert.equal(S1(9).commitIndex, 0, 'restarted: nothing known to be committed');
+  assert.ok(S1(9).log.length > 0, 'the log is kept');
+  const all = run(p);
+  assert.ok(all[all.length - 1].servers.find((v) => v.id === 'S1').commitIndex > 0, 'the leader tells it');
+});
+
 test('a crash keeps term, vote and log', () => {
   const s = at({ sc: 'leader-crash' }, 1);
   const v = srv(s, 'S1');

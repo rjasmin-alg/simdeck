@@ -56,15 +56,18 @@ Task `docs/tasks/w3/raft.md` (catalogue `ha-raft`, §4.7). Built in thread t-027
   copy was available offline in this thread.
 - Majority count: `sims/quorum-split-brain/` (task `docs/tasks/w2/quorum-split-brain.md`).
 
+## Confirmed (https://raft.github.io/raft.pdf)
+
+- Election timeouts are drawn at random, e.g. from 150–300 ms (§5.2); here fixed per preset.
+- `commitIndex = min(leaderCommit, index of last new entry)`, and `commitIndex` is volatile on all servers (Figure 2).
+
 ## Not checked *(check)*
 
 - The task asked to check the preset numbers against a reference implementation's trace before coding. No reference
   implementation was available offline; the numbers come from this model and are pinned by `sim.test.js` and a trace
   script. A check against the paper's Figure 2 by a fresh reviewer is recorded below.
-- Randomized election timeouts of 150–300 ms ([R] §5.2/§9.3) *(check)*: here fixed per preset.
 - Message delay 10 ms and heartbeat 50 ms are this sim's choices (task file), not values from the paper.
-- `commitIndex = min(leaderCommit, index of last new entry)` for a heartbeat (no entries) uses `prevIndex` as the last
-  new entry *(check)* against Figure 2's wording.
+- A heartbeat (no entries) uses `prevIndex` as the "last new entry"; Figure 2 does not say what it is without entries.
 - Croatian terms (below) *(check)*.
 
 ## Term pairs (missing from `kit/glossary.js`)

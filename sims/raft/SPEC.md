@@ -36,7 +36,7 @@ heartbeat), `AER` its reply (`success`, `match`).
 Constants: 5 servers, majority `floor(5/2) + 1 = 3` (`neededOf`, copied from `sims/quorum-split-brain/sim.js`);
 message delay 10 ms (this sim's choice, task file); heartbeat every 50 ms (this sim's choice, task file; [R] §5.2
 only asks that it is well below the election timeout); election timeouts fixed per preset and server (below)
-instead of drawn at random from 150–300 ms ([R] §5.2, §9.3 *(check)*), so every run is the same.
+instead of drawn at random from 150–300 ms ([R] §5.2, §9.3), so every run is the same.
 
 ### Rules
 
@@ -75,9 +75,10 @@ instead of drawn at random from 150–300 ms ([R] §5.2, §9.3 *(check)*), so ev
    When it hears a higher term (after the partition heals) it steps down (rule 1) and its uncommitted entries are
    replaced (rule 7).
 
-Outside the paper's rules, this sim's own: **crash** keeps a server's term, vote, log and commit index and drops its
-role (it restarts as a follower with a fresh timer when the network heals; volatile state is kept for simplicity,
-out of scope); **heal** joins the partition and restarts crashed servers; a **client command** goes to the leader
+Outside the paper's rules, this sim's own: **crash** keeps a server's term, vote and log and drops its
+role. It restarts as a follower with a fresh timer when the network heals, with `commitIndex` 0: the commit index is
+volatile state ([R] Figure 2), so its entries count as committed again only when a leader's message says so. While the
+server is down its card still shows the last commit index; **heal** joins the partition and restarts crashed servers; a **client command** goes to the leader
 named in the preset, or for the button to the up leader with the highest term (lowest id on a tie); it is refused
 when there is none (caption says why).
 
