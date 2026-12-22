@@ -72,7 +72,6 @@ the owner's list, so *(check)* with the colleague who trains crews:
   sets of five as far as I know *(check)*; the page says "as thick as a phase" for this distribution.
 - BS 7909 and the film guidance pointing to it (the competent person plans the distribution, including the load per
   phase): found by a web search for set-circuit-load, not read in full; not named on the page.
-- EN 60898-1, the breaker's thermal delay ("a few minutes"): as in set-circuit-load.
 - The Croatian rules on who may work on electrical installations and connect temporary supplies (catalogue §4.14):
   not named on the page; the page says only "licensed electricians". To check: the Zakon o zaštiti na radu and the
   rulebook on low-voltage installations in Narodne novine.
@@ -112,10 +111,11 @@ differ) and ran 82 deliberate breaks: 64 failed a test, 6 were equivalent (no po
 survived. Fixed since:
 
 - **The breaker's delay.** The explanation said a small overload trips "after a few minutes". At 34.78 A on 32 A
-  (1.087 In) a breaker may hold for over an hour (EN 60898-1's non-tripping current is 1.13 In *(check)*). Now: "it can
+  (1.087 In) a breaker may hold for over an hour (EN 60898-1's non-tripping current is 1.13 In). Then: "it can
   hold for a long time, tens of minutes or more, and then trip mid-take; the page shows the end state". SPEC.md rule 3
-  says why. **The same wording is in set-circuit-load's explanation** (17.4 A on 16 A, also 1.087 In): a fix for that
-  sim, not made here (another sim's folder).
+  says why. **The same wording is in set-circuit-load's explanation** (17.4 A on 16 A, also 1.087 In).
+  Audit, 2026-12-22: both pages now give what the standard gives, at least an hour up to 1.13 times and within an hour
+  from 1.45 times (https://www.se.com/za/en/faqs/FA369327), and no other time.
 - "When a phase trips the other two have nothing left to cancel against" contradicted the model (two equal phases
   still cancel in part). Now: "cancel each other only in part".
 - The camera chip said "always on" while drawn dark after a trip. Now: "wired in" / "stalno spojeno".

@@ -92,7 +92,7 @@
         'nulvodič (neutralni vodič). Svaki reflektor spojen je između jedne faze i nulvodiča, na 230 V, pa vuče I = P / U; ' +
         'između dviju faza je 400 V. Svaka faza ima svoj osigurač, ovdje 32 A, oko 7,4 kW. Agregat od 22 kW daje toliko ' +
         'samo kad je opterećenje raspoređeno: četiri reflektora od 2 kW na jednoj fazi izbace je kod 8 kW, a druge dvije ' +
-        'stoje gotovo prazne. Kod malog preopterećenja osigurač ne izbaci odmah: može izdržati dugo, desetke minuta i više, pa izbaci usred kadra; stranica pokazuje krajnje stanje.</p>' +
+        'stoje gotovo prazne. Kod malog preopterećenja osigurač ne izbaci odmah: po normi EN 60898-1 do 1,13 puta oznake drži barem sat, a unutar sata sigurno izbaci tek od 1,45 puta. Zato reflektori prođu probu, a osigurač može izbaciti kasnije, usred kadra; stranica odmah pokazuje krajnje stanje. To što drži ne znači da je faza u granici.</p>' +
         '<p><b>Nulvodič.</b> Struje triju faza kasne jedna za drugom za trećinu periode. U zajedničkom nulvodiču se ' +
         'zbrajaju, a kad su jednake, poništavaju se: po planu nulvodičem teče manje od 1 A. Kad nisu jednake, nulvodičem se ' +
         'vraća ono što se ne poništi: isti reflektori krivo raspoređeni daju 12,6 A. Kad jedna faza izbaci, preostale dvije ' +
@@ -192,7 +192,7 @@
         'a shared neutral conductor. Each lamp is connected between one phase and the neutral, at 230 V, so it draws ' +
         'I = P / V; between two phases there are 400 V. Each phase has its own breaker, here 32 A, about 7.4 kW. A 22 kW ' +
         'generator gives that much only when the load is spread: four 2 kW lamps on one phase trip it at 8 kW while the ' +
-        'other two stand nearly idle. On a small overload the breaker does not trip at once: it can hold for a long time, tens of minutes or more, and then trip mid-take; the page shows the end state.</p>' +
+        'other two stand nearly idle. On a small overload the breaker does not trip at once: by the standard EN 60898-1 it holds for at least an hour up to 1.13 times its rating, and is sure to trip within an hour only from 1.45 times. So the lamps get through the rehearsal and the breaker can trip later, mid-take; the page shows the end state at once. That it holds does not mean the phase is within its limit.</p>' +
         '<p><b>The neutral.</b> The three phases\' currents lag one another by a third of a period. In the shared neutral ' +
         'they add up, and when they are equal they cancel: as planned, less than 1 A flows in the neutral. When they are ' +
         'not equal, what does not cancel comes back through the neutral: the same lamps badly spread give 12.6 A. When one ' +
