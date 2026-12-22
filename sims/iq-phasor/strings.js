@@ -36,15 +36,17 @@
       presetNoneHint: 'Nema signala, faza nema značenja',
       // legend
       legendPhasor: 'kazaljka',
-      legendI: 'I: vodoravna projekcija',
-      legendQ: 'Q: okomita projekcija',
+      legendI: 'vodoravna projekcija (pri t = 0: I)',
+      legendQ: 'okomita projekcija (pri t = 0: Q)',
       legendStart: 'položaj pri t = 0',
       // stage
-      waveQ: 'Q: sinus',
-      waveI: 'I: kosinus',
+      waveQ: 'okomita projekcija: sinus',
+      waveI: 'vodoravna projekcija: kosinus',
       timeRight: 'ωt →',
       timeDown: 'ωt ↓',
       readNow: 'Sada',
+      readHor: 'vodoravno: {v}',
+      readVer: 'okomito: {v}',
       readStart: 'Pri t = 0',
       readWt: 'ωt = {v}',
       readI: 'I = {v}',
@@ -56,17 +58,17 @@
       captionTurn: 'ωt = {wt}: kazaljka se okrenula za {turn} i stoji pod kutom {angle}. Vodoravna projekcija (kosinus) je sada {i}, okomita (sinus) {q}.',
       captionFull: 'ωt = {wt}: jedan puni okret. Kazaljka je opet na početku, a obje su projekcije prešle po jednu punu periodu, međusobno pomaknute za 90°.',
       captionNone: 'A = {zero}: nema kazaljke, pa obje projekcije ostaju nula. Bez amplitude ni faza nema značenja.',
-      axisIpos: ' Kazaljka leži na pozitivnoj I osi: Q je nula, a kosinus je na vrhu.',
-      axisIneg: ' Kazaljka leži na negativnoj I osi: Q je nula, a kosinus je na dnu.',
-      axisQpos: ' Kazaljka leži na pozitivnoj Q osi: I je nula, a sinus je na vrhu.',
-      axisQneg: ' Kazaljka leži na negativnoj Q osi: I je nula, a sinus je na dnu.',
+      axisIpos: ' Kazaljka leži na pozitivnoj I osi: okomita projekcija je nula, a kosinus je na vrhu.',
+      axisIneg: ' Kazaljka leži na negativnoj I osi: okomita projekcija je nula, a kosinus je na dnu.',
+      axisQpos: ' Kazaljka leži na pozitivnoj Q osi: vodoravna projekcija je nula, a sinus je na vrhu.',
+      axisQneg: ' Kazaljka leži na negativnoj Q osi: vodoravna projekcija je nula, a sinus je na dnu.',
       // attribution (CC BY 4.0)
       credit: 'Prema apletu s <a href="https://50ohm.de">50ohm.de</a>, © 50ohm.de-Autorenteam, AJW-Referat des DARC e.V., <a href="https://creativecommons.org/licenses/by/4.0/deed.hr">CC BY 4.0</a>; preveden i prilagođen za simdeck.',
       explain:
         '<p>Stanje signala u trenutku t = 0 određeno je amplitudom A i faznim položajem φ. U prikazu kazaljkom amplituda je duljina kazaljke, a fazni položaj njezin kut prema vodoravnoj osi.</p>' +
         '<p>Kazaljka se rastavlja na vodoravni i okomiti udio. Vodoravni je <i>I</i>, za <i>in-phase component</i> (komponenta u fazi), a okomiti <i>Q</i>, za <i>quadrature component</i> (kvadraturna komponenta):<br>I = A · cos φ,&nbsp;&nbsp; Q = A · sin φ.</p>' +
         '<p>Pustimo li vrijeme dalje teći, kazaljka se okreće s nositeljem. Njezine projekcije na obje osi teku sinusno i međusobno su fazno pomaknute za 90°: vodoravna je kosinus, okomita sinus.</p>' +
-        '<p>Za simbol nas ne zanima trajno okretanje, nego početno stanje. Ucrtaju li se moguća početna stanja kao točke u <b>I/Q ravnini</b>, nastaje <b>konstelacijski dijagram</b>: udaljenost točke od ishodišta je amplituda, a kut prema I osi fazni položaj.</p>'
+        '<p>Za simbol nas ne zanima trajno okretanje, nego početno stanje: I i Q su zato stalan par, projekcije pri t = 0. Ucrtaju li se moguća početna stanja kao točke u <b>I/Q ravnini</b>, nastaje <b>konstelacijski dijagram</b>: udaljenost točke od ishodišta je amplituda, a kut prema I osi fazni položaj.</p>'
     },
     en: {
       stage: 'The phasor in the I/Q plane, its vertical projection (sine) to the right and its horizontal one (cosine) below',
@@ -89,14 +91,16 @@
       presetNone: 'A = 0',
       presetNoneHint: 'No signal, the phase means nothing',
       legendPhasor: 'phasor',
-      legendI: 'I: horizontal projection',
-      legendQ: 'Q: vertical projection',
+      legendI: 'horizontal projection (at t = 0: I)',
+      legendQ: 'vertical projection (at t = 0: Q)',
       legendStart: 'position at t = 0',
-      waveQ: 'Q: sine',
-      waveI: 'I: cosine',
+      waveQ: 'vertical projection: sine',
+      waveI: 'horizontal projection: cosine',
       timeRight: 'ωt →',
       timeDown: 'ωt ↓',
       readNow: 'Now',
+      readHor: 'horizontal: {v}',
+      readVer: 'vertical: {v}',
       readStart: 'At t = 0',
       readWt: 'ωt = {v}',
       readI: 'I = {v}',
@@ -107,16 +111,16 @@
       captionTurn: 'ωt = {wt}: the phasor has turned by {turn} and stands at {angle}. The horizontal projection (cosine) is now {i}, the vertical one (sine) {q}.',
       captionFull: 'ωt = {wt}: one full turn. The phasor is back at its start, and each projection has run through one full period, the two 90° apart.',
       captionNone: 'A = {zero}: there is no phasor, so both projections stay at zero. Without an amplitude the phase means nothing either.',
-      axisIpos: ' The phasor lies on the positive I axis: Q is zero and the cosine is at its peak.',
-      axisIneg: ' The phasor lies on the negative I axis: Q is zero and the cosine is at its trough.',
-      axisQpos: ' The phasor lies on the positive Q axis: I is zero and the sine is at its peak.',
-      axisQneg: ' The phasor lies on the negative Q axis: I is zero and the sine is at its trough.',
+      axisIpos: ' The phasor lies on the positive I axis: the vertical projection is zero and the cosine is at its peak.',
+      axisIneg: ' The phasor lies on the negative I axis: the vertical projection is zero and the cosine is at its trough.',
+      axisQpos: ' The phasor lies on the positive Q axis: the horizontal projection is zero and the sine is at its peak.',
+      axisQneg: ' The phasor lies on the negative Q axis: the horizontal projection is zero and the sine is at its trough.',
       credit: 'After an applet from <a href="https://50ohm.de">50ohm.de</a>, © 50ohm.de-Autorenteam, AJW-Referat des DARC e.V., <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; translated and adapted for simdeck.',
       explain:
         '<p>The state of a signal at the moment t = 0 is set by its amplitude A and its phase φ. In the phasor picture the amplitude is the length of the phasor and the phase its angle to the horizontal axis.</p>' +
         '<p>The phasor splits into a horizontal and a vertical part. The horizontal part is <i>I</i>, the in-phase component, the vertical part <i>Q</i>, the quadrature component:<br>I = A · cos φ,&nbsp;&nbsp; Q = A · sin φ.</p>' +
         '<p>Let time run on and the phasor turns with the carrier. Its projections onto the two axes run as sine waves, 90° apart: the horizontal one is a cosine, the vertical one a sine.</p>' +
-        '<p>For a symbol it is not the turning that matters but the starting state. Plot the possible starting states as points in the <b>I/Q plane</b> and you get a <b>constellation diagram</b>: a point\'s distance from the origin is the amplitude, its angle to the I axis the phase.</p>'
+        '<p>For a symbol it is not the turning that matters but the starting state, so I and Q are a fixed pair, the projections at t = 0. Plot the possible starting states as points in the <b>I/Q plane</b> and you get a <b>constellation diagram</b>: a point\'s distance from the origin is the amplitude, its angle to the I axis the phase.</p>'
     }
   };
 

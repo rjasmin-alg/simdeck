@@ -50,8 +50,11 @@ come from that section (hr), without its exam question (AF633) and without the i
 - **Added**: the I and Q parts drawn along the axes (the "horizontal and vertical part" of the 50ohm text), the circle
   the tip runs on, the part of each wave already run drawn bold and the rest faint, the start position (dotted line and
   ring) kept while the phasor turns, the arc φ kept too (the original shows it only before the toggle), a readout of
-  the current I, Q, ωt and of the symbol's A, φ, I, Q at t = 0, captions per step, a note when the phasor lies on an
+  the current ωt and the two projections, and of the symbol's A, φ, I, Q at t = 0, captions per step, a note when the phasor lies on an
   axis, six presets.
+- **I and Q are the fixed pair at t = 0** (audit, 2026-12): the running values are called the horizontal and the
+  vertical projection, never I and Q. In `iq-signals` I and Q are constant weights and the Q carrier is
+  cos(ωt + 90°) = −sin ωt, so a running "Q" of +A · sin(ωt + φ) here would contradict it.
 - **Tie-breaks**: A = 0 is no signal: both projections stay 0, no axis note, the caption says the phase means
   nothing; the angle is folded into (−180°, 180°], so φ = −180° is the same phasor as 180° (the slider keeps showing
   −180°); cos and sin are exact on the axes, so a projection there is 0 or ±A and never −0; shown values round half
