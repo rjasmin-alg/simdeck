@@ -25,9 +25,9 @@ explorer.
 - **Sleep is capped at the need (8 h) and never paid back within the week.** Recovery sleep, naps, the body clock and
   the weekend are out of scope (the explanation says so).
 - **Remedies as separate switches**, so they can be applied one at a time or combined:
-  - *Fixed minimum rest*: 11 h counted from each person's release to their own next call (the EU minimum, Directive
-    2003/88/EC art. 3). The unit's call moves to wrap + 11 h + 90 min (the make-up artist's pre-call and packing, the
-    largest), and the day keeps its length, so the week slides (Friday wraps at 02:00 on Saturday in the preset). The
+  - *Fixed minimum rest*: 12 h counted from each person's release to their own next call (Zakon o radu čl. 74; until the
+    audit of 2026-12-22 the EU's 11 h). The unit's call moves to wrap + 12 h + 90 min (the make-up artist's pre-call and packing, the
+    largest), and the day keeps its length, so the week slides (Friday wraps at 06:00 on Saturday in the preset). The
     point: rest protects sleep but not the drive after a long day.
   - *Wrap on time*: every overrun cut; the 1st AD calls wrap at the planned time (the task's "an earlier wrap"). With
     the overruns, it equals the planned week; the planned day itself is the `length` slider.
@@ -63,13 +63,13 @@ Loanwords from the owner's list, used as written: *turnaround* (in the title), *
 
 ## Unchecked (*(check)*)
 
-- **Zakon o radu, daily rest:** the Croatian figure (from memory 12 consecutive hours for adult workers) and its
-  article; not on the page, which names only the EU's 11 h with its directive. Source to check: Zakon o radu, NN 93/14
-  and amendments (127/17, 98/19, 151/22, 64/23).
-- **"The rest rules and the Zakon o zaštiti na radu apply to everyone on set, whatever their contract"**: on the page
-  because the owner decided it (2026-11-08). The page does not tie the rest rules to the Zakon o radu, whose rest
-  rules bind employers of workers in employment; crew on service or author contracts may fall outside them. Worth the
-  owner's second look.
+- **Zakon o radu, daily rest:** checked 2026-12-22, čl. 74 (12 h) and čl. 89 (exceptions, not below 10 h, by collective
+  agreement 8 h, replacement rest): https://www.zakon.hr/z/307/zakon-o-radu. On the page. Whether a collective agreement for
+  film exists is *(check)*.
+- **Who the rules cover:** the page used to say that both laws "apply to everyone on set, whatever their contract"
+  (owner, 2026-11-08). The texts do not say that (Zakon o radu čl. 4(1); Zakon o zaštiti na radu čl. 3 t. 11 and 4(5),
+  https://www.zakon.hr/z/167/zakon-o-zastiti-na-radu), so since the audit of 2026-12-22 the page says that the rest rules cover
+  employees and the safety Act employees and, unless it says otherwise, *osobe na radu*.
 - **Croatian blood-alcohol limit** 0.5 g/kg for most drivers (Zakon o sigurnosti prometa na cestama); the page says
   only "many countries" and 0.5 ‰.
 - **Film and TV guidance on hours and the drive home** (industry safety committees, broadcasters' pages): not read;
@@ -83,13 +83,13 @@ Loanwords from the owner's list, used as written: *turnaround* (in the title), *
 
 An independent Python script (written apart from `week.js`/`sim.js`, the rules typed again from SPEC.md) gave every
 number in SPEC.md's presets table: planned (turnaround 13 h; camera assistant 15.5 → 16.5 h, 1 h owed), overrun
-(turnaround 11 h; sleep 7.5 / 6.5 / 5.75 h; owed 2 / 6 / 9 h; camera assistant 17.5 → 26.5 h), min-rest (calls 07:00,
-08:30, 10:00, 11:30, 13:00, Friday's wrap 02:00 Saturday; camera assistant 7.25 h sleep, 3 h owed, 17.5 → 20.5 h),
+(turnaround 11 h; sleep 7.5 / 6.5 / 5.75 h; owed 2 / 6 / 9 h; camera assistant 17.5 → 26.5 h), min-rest (with 12 h, recomputed 2026-12-22: calls
+07:00, 09:30, 12:00, 14:30, 17:00, Friday's wrap 06:00 Saturday; camera assistant 8 h sleep, no debt, 17.5 h every day),
 shorter (Tue–Fri 09:00–20:00; camera assistant 17.5, then 15.75 → 16.5 h, 1 h owed), room (camera assistant 15 h, no
 debt), driver (as overrun, not at the wheel). Wrap on time with the overruns equals planned.
 
 Research numbers: Dawson & Reid, Nature 388:235 (1997): 17 h awake ≈ 0.05 %; Williamson & Feyer, Occup Environ Med
-57:649–655 (2000): 17–19 h ≈ 0.05 % or worse. EU daily rest: Directive 2003/88/EC art. 3, 11 consecutive hours per
+57:649–655 (2000): 17–19 h ≈ 0.05 % or worse, longer up to 0.1 % (https://pubmed.ncbi.nlm.nih.gov/10984335/). EU daily rest: Directive 2003/88/EC art. 3, 11 consecutive hours per
 24-hour period.
 
 ## Term pairs (glossary)

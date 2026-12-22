@@ -143,13 +143,19 @@
     return out;
   }
 
+  /** Rule 4's measure for the caption: in the first night nobody's own rest (release → own next call) reaches the
+   *  minimum. */
+  function allShort(s) {
+    return s.crew.every(function (c) { return c.days[0].rest < week.MIN_REST; });
+  }
+
   var logic = {
     week: week, DAYS: DAYS, MORNING: MORNING, EVENING: EVENING, NEED: NEED, FAR: FAR, ROOM: ROOM,
     TRAVEL_MIN: TRAVEL_MIN, TRAVEL_MAX: TRAVEL_MAX, TRAVEL_STEP: TRAVEL_STEP, OVERRUN_STEP: OVERRUN_STEP,
     RAISED: RAISED, HIGH: HIGH, CREW: CREW, EXTRA_REST: EXTRA_REST, OVERRUN_KEYS: OVERRUN_KEYS,
     FAR_MODES: FAR_MODES, WHO: WHO,
     defaults: defaults, presets: presets, withDefaults: withDefaults,
-    initial: derive, derive: derive, clampTravel: clampTravel, riskOf: riskOf, bump: bump, changedRisk: changedRisk
+    initial: derive, derive: derive, clampTravel: clampTravel, riskOf: riskOf, bump: bump, changedRisk: changedRisk, allShort: allShort
   };
 
   if (typeof module === 'object' && module.exports) module.exports = logic;

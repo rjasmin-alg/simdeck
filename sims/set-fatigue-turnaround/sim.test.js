@@ -87,15 +87,16 @@ test('tie-break (rule 8): no time left to sleep is 0 h, never negative', () => {
 });
 
 test('tie-break (rule 4): the minimum rest moves nothing when the planned call already gives it', () => {
-  // 11 h days: wrap 18:00, planned call 07:00 = 13 h ≥ 11 + 1.5: unchanged
-  const a = D({ minRest: true });
-  assert.deepEqual(a.days.map((x) => x.call), D({}).days.map((x) => x.call));
-  // 11.5 h days: wrap 18:30 + 12.5 h = exactly 07:00: unchanged (the planned call wins the tie)
-  const b = D({ minRest: true, length: 690 });
+  // 10 h days: wrap 17:00, planned call 07:00 = 14 h ≥ 12 + 1.5: unchanged
+  const a = D({ minRest: true, length: 600 });
+  assert.deepEqual(a.days.map((x) => x.call), D({ length: 600 }).days.map((x) => x.call));
+  // 10.5 h days: wrap 17:30 + 13.5 h = exactly 07:00: unchanged (the planned call wins the tie)
+  const b = D({ minRest: true, length: 630 });
   assert.deepEqual(b.days.map((x) => clock(x.call)), ['07:00', '07:00', '07:00', '07:00', '07:00']);
-  assert.deepEqual(b.turnaround, [750, 750, 750, 750]);
-  // 30 min more and it moves
-  const c = D({ minRest: true, length: 720 });
+  assert.deepEqual(b.turnaround, [810, 810, 810, 810]);
+  // 30 min more, the planned week, and it moves: 13 h of turnaround leave the make-up artist 11 h 30
+  assert.equal(M(D({}), 'makeup').days[0].rest, 690);
+  const c = D({ minRest: true });
   assert.equal(clock(c.days[1].call), '07:30');
 });
 
@@ -148,16 +149,16 @@ test('rule 3: shorter next day: the day after an overrun starts later by it and 
   assert.deepEqual(t.map((d) => clock(d.call)), ['07:00', '07:00', '07:00', '07:00', '07:00']);
 });
 
-test('rule 4: the minimum rest moves the next call to wrap + 11 h + the extra, and the week slides', () => {
+test('rule 4: the minimum rest moves the next call to wrap + 12 h + the extra, and the week slides', () => {
   const s = week.schedule({ days: 5, length: 660, overruns: [120, 120, 120, 120, 120], minRest: true, extraRest: 90 });
-  assert.deepEqual(s.map((d) => clock(d.call)), ['07:00', '08:30', '10:00', '11:30', '13:00']);
+  assert.deepEqual(s.map((d) => clock(d.call)), ['07:00', '09:30', '12:00', '14:30', '17:00']);
   assert.deepEqual(s.map((d) => d.len), [780, 780, 780, 780, 780], 'the day keeps its length');
-  assert.equal(s[4].wrap, 4 * 1440 + 1440 + 120, 'Friday wraps at 02:00 on Saturday');
-  assert.deepEqual(week.turnarounds(s), [750, 750, 750, 750]);
-  // without extra: exactly 11 h
+  assert.equal(s[4].wrap, 4 * 1440 + 1440 + 360, 'Friday wraps at 06:00 on Saturday');
+  assert.deepEqual(week.turnarounds(s), [810, 810, 810, 810]);
+  // without extra: exactly 12 h
   const t = week.schedule({ days: 5, length: 780, overruns: [], minRest: true });
-  assert.deepEqual(week.turnarounds(t), [660, 660, 660, 660]);
-  assert.equal(week.MIN_REST, 660);
+  assert.deepEqual(week.turnarounds(t), [720, 720, 720, 720]);
+  assert.equal(week.MIN_REST, 720, 'Zakon o radu čl. 74(1)');
 });
 
 test('rule 5: turnaround = next call − wrap, one fewer than days', () => {
@@ -177,13 +178,16 @@ test('rules 1–4 with odd inputs: rounding, Infinity, long overruns, shorter wi
   // planned stays 07:00 under shorter; base records the later start
   assert.deepEqual(a.map((d) => clock(d.planned)), ['07:00', '07:00', '07:00', '07:00', '07:00']);
   assert.deepEqual(a.map((d) => clock(d.base)), ['07:00', '11:00', '07:00', '07:00', '07:00']);
-  // shorter + minimum rest with 2 h overruns: the shorter start already gives the rest, nothing more moves
-  const b = D(Object.assign({ shorter: true, minRest: true }, OVER2));
+  // shorter + minimum rest with 2 h overruns on 11 h days: the later start is not enough, half an hour a day is missing
+  const b11 = D(Object.assign({ shorter: true, minRest: true }, OVER2));
+  assert.deepEqual(b11.days.map((d) => clock(d.call)), ['07:00', '09:30', '10:00', '10:30', '11:00']);
+  // on 10 h days the shorter start already gives the rest, nothing more moves
+  const b = D(Object.assign({ shorter: true, minRest: true, length: 600 }, OVER2));
   assert.deepEqual(b.days.map((d) => clock(d.call)), ['07:00', '09:00', '09:00', '09:00', '09:00']);
   assert.ok(b.days.every((d) => d.call === d.base), 'the minimum rest moved nothing');
-  // the minimum rest moves only Tuesday after a 1 h Monday overrun on 12 h days
+  // 12 h days: the minimum rest moves Tuesday, base stays the planned call
   const c = D({ minRest: true, length: 720, o1: 0 });
-  assert.equal(clock(c.days[1].call), '07:30');
+  assert.equal(clock(c.days[1].call), '08:30');
   assert.equal(c.days[1].base, c.days[1].planned);
   // the longest planned day is not clamped by the model
   assert.equal(D({ length: 840 }).days[0].wrap, 420 + 840);
@@ -324,17 +328,17 @@ test('preset overrun: 11 h turnaround, and still everyone owes sleep', () => {
   assert.deepEqual(risks(s, 'ac'), ['high', 'high', 'high', 'high', 'high']);
 });
 
-test('preset min-rest: the calls slide, no debt for the near, the far still high', () => {
+test('preset min-rest: the calls slide, no debt for anyone, the far still high', () => {
   const s = logic.derive(preset('min-rest'));
-  assert.deepEqual(s.days.map((d) => clock(d.call)), ['07:00', '08:30', '10:00', '11:30', '13:00']);
-  assert.equal(clock(s.days[4].wrap), '02:00');
+  assert.deepEqual(s.days.map((d) => clock(d.call)), ['07:00', '09:30', '12:00', '14:30', '17:00']);
+  assert.equal(clock(s.days[4].wrap), '06:00');
   assert.equal(Math.floor(s.days[4].wrap / 1440), 5, 'Saturday');
-  assert.deepEqual(s.turnaround.map((x) => x / 60), [12.5, 12.5, 12.5, 12.5]);
-  for (const c of s.crew) for (const r of c.days.slice(0, 4)) assert.ok(r.rest >= 660, `${c.id} rests at least 11 h`);
-  assert.equal(M(s, 'makeup').days[0].rest, 660, 'the make-up artist exactly 11 h');
-  assert.equal(M(s, 'grip').debtEnd + M(s, 'makeup').debtEnd, 0);
-  assert.deepEqual(sleeps(s, 'ac'), [7.25, 7.25, 7.25, 7.25]);
-  assert.deepEqual(effs(s, 'ac'), [17.5, 18.25, 19, 19.75, 20.5]);
+  assert.deepEqual(s.turnaround.map((x) => x / 60), [13.5, 13.5, 13.5, 13.5]);
+  for (const c of s.crew) for (const r of c.days.slice(0, 4)) assert.ok(r.rest >= 720, `${c.id} rests at least 12 h`);
+  assert.equal(M(s, 'makeup').days[0].rest, 720, 'the make-up artist exactly 12 h');
+  assert.equal(M(s, 'grip').debtEnd + M(s, 'makeup').debtEnd + M(s, 'ac').debtEnd, 0);
+  assert.deepEqual(sleeps(s, 'ac'), [8, 8, 8, 8]);
+  assert.deepEqual(effs(s, 'ac'), [17.5, 17.5, 17.5, 17.5, 17.5]);
   assert.deepEqual(effs(s, 'makeup'), [16.75, 16.75, 16.75, 16.75, 16.75]);
 });
 
@@ -384,6 +388,12 @@ test('state is JSON-safe', () => {
     const s = logic.initial(p);
     assert.deepEqual(JSON.parse(JSON.stringify(s)), s);
   }
+});
+
+test('allShort: true only when nobody has the minimum rest in the first night (the caption says so)', () => {
+  assert.equal(logic.allShort(D(OVER2)), true, 'overrun: 10.25, 9.5 and 10 h');
+  assert.equal(logic.allShort(D({})), false, 'planned: the grip has exactly 12 h, which is enough');
+  assert.equal(logic.allShort(D(Object.assign({ minRest: true }, OVER2))), false);
 });
 
 test('the model is deterministic and does not mutate its params', () => {

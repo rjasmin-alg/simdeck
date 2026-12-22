@@ -442,6 +442,7 @@
         ? t('capWorst', { who: who, dayIn: t('dayIn' + r.d), awake: dur(r.awake), debt: dur(r.debtBefore), eff: dur(r.effective) })
         : t('capWorstNoDebt', { who: who, dayIn: t('dayIn' + r.d), eff: dur(r.effective) }));
       out.push(t({ high: 'capHigh', raised: 'capRaised', low: 'capLow' }[r.risk]));
+      if (r.risk === 'high' && r.debtBefore) out.push(t('capHighDebt'));
     } else {
       var w = 0;
       m.days.forEach(function (x, d) { if (x.effective > m.days[w].effective) w = d; });
@@ -452,7 +453,10 @@
     if (m.roomed) out.push(t('capRoom', { t: dur(m.travel), set: dur(m.travelSet) }));
     else if (p.minRest && s.days.some(function (d) { return d.call > d.base; })) {
       out.push(t(Math.floor(fri.wrap / 1440) > L.DAYS - 1 ? 'capMinRestSat' : 'capMinRest', { clock: clock(fri.wrap) }));
-    } else out.push(t('capNight', { ta: dur(s.turnaround[0]), sleep: dur(m.days[0].sleep) }));
+    } else {
+      out.push(t('capNight', { ta: dur(s.turnaround[0]), sleep: dur(m.days[0].sleep) }));
+      if (L.allShort(s)) out.push(t('capAllShort'));
+    }
     return out.join(' ');
   }
 

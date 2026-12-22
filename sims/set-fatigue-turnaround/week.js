@@ -12,7 +12,7 @@
   var DAY = 1440;          // minutes in a day
   var CALL = 420;          // the planned call, 07:00
   var MAX_OVERRUN = 240;   // minutes a day may run over (illustrative)
-  var MIN_REST = 660;      // Directive 2003/88/EC art. 3: 11 consecutive hours of daily rest
+  var MIN_REST = 720;      // Zakon o radu čl. 74(1): 12 consecutive hours of daily rest (the EU's own minimum is 11)
 
   /** Rule 1: an overrun in whole minutes within 0 … MAX_OVERRUN; anything that is not a number is 0. */
   function clampOverrun(x) {
