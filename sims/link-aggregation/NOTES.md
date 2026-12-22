@@ -79,10 +79,13 @@ SVG for the strands).
   # [1, 2, 2, 3, 2, 2, 3, 3] [1, 1, 3, 1, 1, 3, 1, 1]: 7 moved, F4 F7 F8 from link 3
   ```
 
+The kernel's `xmit_hash_policy` formulas fold more bits and, for layer2, add the packet type: confirmed in
+https://raw.githubusercontent.com/torvalds/linux/master/Documentation/networking/bonding.rst. The page says "simplified"
+and the explanation says the real formula mixes more bits. The same document calls these modes load balancing, so the
+page does not say that hashing "is not load balancing", only that it does not look at how busy the links are.
+
 ## Unchecked *(check)*
 
-- The kernel's exact `xmit_hash_policy` formulas (they fold more bits and, for layer2, add the packet type); the page
-  says "simplified" and the explanation says the real formula mixes more bits.
 - That 802.1AX names the unit a "conversation" mapped to one link (task file's wording).
 - Croatian terms marked *(check)* in the task: članska veza, *bond* (udruženo sučelje), sažetak (*hash*), raspodjela
   opterećenja, LACP (protokol za udruživanje veza).

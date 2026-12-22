@@ -111,7 +111,7 @@
         'Formule su ovdje pojednostavljene (XOR zadnjih okteta); prava formula miješa više bitova, ali vrijedi isto: isti ' +
         'ulaz, ista veza. Promet koji dolazi preko usmjernika nosi MAC adresu usmjernika, pa ga layer2 sav šalje jednom vezom; ' +
         'layer3+4 razdvaja i tokove istog klijenta.</p>' +
-        '<p>Sažetak ne gleda opterećenje (to nije <em lang="en">load balancing</em>, raspodjela opterećenja): jedna veza može ' +
+        '<p>Sažetak ne gleda opterećenje: tokove raspodjeljuje po poljima zaglavlja, a ne prema zauzetosti veza. Jedna veza može ' +
         'biti puna dok druga miruje, a slobodni kapacitet ne posuđuje se tokovima s druge veze.</p>' +
         '<p>Kad veza ispadne, LACP (protokol za udruživanje veza, IEEE 802.1AX) ili nadzor veze to primijeti, veza se izbaci ' +
         'i svi se tokovi ponovno raspoređuju (mod N − 1). Pomaknuti se mogu i tokovi s ispravnih veza, ali nijedan prijenos ' +
@@ -215,7 +215,8 @@
         'addresses and the ports. The formulas here are simplified (XOR of the last bytes); the real formula mixes more bits, ' +
         'but the rule holds: the same input, the same link. Traffic that arrives through a router carries the router\'s MAC ' +
         'address, so layer2 sends all of it over one link; layer3+4 splits even one client\'s flows.</p>' +
-        '<p>The hash does not look at load (this is not <b>load balancing</b>): one link can be full while another is idle, ' +
+        '<p>The hash does not look at load: it spreads flows by their header fields, not by how busy the links are. One link can be ' +
+        'full while another is idle, ' +
         'and spare capacity is never lent to flows on another link.</p>' +
         '<p>When a link fails, LACP (the Link Aggregation Control Protocol, IEEE 802.1AX) or link monitoring notices, the link ' +
         'is removed and every flow is re-hashed (mod N − 1). Flows on working links can move too, but no transfer is cut: ' +
