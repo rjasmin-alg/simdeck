@@ -155,7 +155,9 @@
         '<p>Za sve ostalo (PUT, vlastito polje zaglavlja, <code translate="no">application/json</code>) preglednik najprije ' +
         'šalje <i>preflight request</i> (prethodni zahtjev) <code translate="no">OPTIONS</code>, i stvarni zahtjev šalje tek ' +
         'ako odgovor dopušta metodu i polja. Uz <i>credentials</i> (vjerodajnice), tj. kolačiće, <code translate="no">*</code> ' +
-        'ne vrijedi: odgovor mora navesti točno ishodište i <code translate="no">Access-Control-Allow-Credentials: true</code>.</p>'
+        'ne vrijedi: odgovor mora navesti točno ishodište i <code translate="no">Access-Control-Allow-Credentials: true</code>. ' +
+        'Kolačić na drugo web-mjesto ide samo ako je postavljen sa <code translate="no">SameSite=None; Secure</code>; ovdje je tako postavljen. ' +
+        'Na isto ishodište preglednik kolačiće šalje i bez toga; prekidač je važan za drugo ishodište.</p>'
     },
     en: {
       stage: 'Script, browser and server',
@@ -304,7 +306,9 @@
         '<p>For anything else (PUT, a custom header field, <code translate="no">application/json</code>) the browser first sends a ' +
         '<i>preflight request</i>, <code translate="no">OPTIONS</code>, and sends the actual request only if the answer allows the ' +
         'method and the fields. With <i>credentials</i> (cookies) <code translate="no">*</code> does not count: the answer must ' +
-        'name the exact origin and carry <code translate="no">Access-Control-Allow-Credentials: true</code>.</p>'
+        'name the exact origin and carry <code translate="no">Access-Control-Allow-Credentials: true</code>. A cookie goes to ' +
+        'another site only if it was set with <code translate="no">SameSite=None; Secure</code>; here it was. To the same origin ' +
+        'the browser sends cookies anyway; the switch matters for another origin.</p>'
     }
   };
 

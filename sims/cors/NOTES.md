@@ -53,11 +53,11 @@ origins, the exchange as text and the server's log are page panels beside it.
 ## Sources
 
 - RFC 6454 "The Web Origin Concept" §4 (origin of a URI, effective port), §5 (comparing origins), §6.2 (ASCII
-  serialisation: default port left out). From memory.
+  serialisation: default port left out). https://www.rfc-editor.org/rfc/rfc6454.txt.
 - WHATWG Fetch Standard: "CORS protocol", "CORS-safelisted method", "CORS-safelisted request-header" (Content-Type
   essence), "CORS-unsafe request-header names" (lowercase, sorted), "CORS-preflight fetch" (credentials omitted on
   OPTIONS, the order of checks), "CORS check" (ACAO, `*` without credentials, ACAC `true`), "append a request Origin
-  header" (cross-origin, or a method other than GET/HEAD). From memory, no network in this session.
+  header" (cross-origin, or a method other than GET/HEAD). https://fetch.spec.whatwg.org/
 - MDN "Cross-Origin Resource Sharing (CORS)" for the shape of the examples (from memory).
 - UL `book/chapters/21-web-posluzitelji.md` "Kako web-poslužitelj dolazi do odgovora" for header-field wording; the
   books have no CORS text. Croatian terms: *ishodište* and *vjerodajnice* occur in the books; *prethodni zahtjev* and
@@ -66,10 +66,11 @@ origins, the exchange as text and the server's log are page panels beside it.
 
 ## Unchecked *(check)*
 
-- Section names and numbers above (RFC 6454 §4–§6.2, the Fetch Standard section titles) are from memory.
-- That a same-origin POST/PUT carries `Origin` (Fetch "append a request Origin header"; the referrer policy can turn
-  its value into `null` in some cases, ignored here).
-- That `text/plain` with a parameter (`;charset=UTF-8`) is still safelisted (the essence is compared).
+- Checked: RFC 6454 §4, §5, §6.2 (https://www.rfc-editor.org/rfc/rfc6454.txt).
+- Checked (https://fetch.spec.whatwg.org/): a same-origin POST/PUT carries `Origin` ("included for all requests whose method
+  is neither GET nor HEAD"; the referrer policy can turn its value into `null` in some cases, ignored here); `text/plain`
+  with a parameter is still safelisted (the "mimeType's essence" is compared); the order of the CORS check; the default
+  credentials mode is `same-origin`.
 - Croatian terms: *ishodište* for origin, *pravilo istog ishodišta* for same-origin policy, *prethodni zahtjev* for
   preflight request (the task marks all three *(check)*).
 

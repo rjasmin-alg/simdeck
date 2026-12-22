@@ -89,8 +89,9 @@ never sent and the server log has only OPTIONS. POST with JSON and `allowPut` of
 ## Simplifications
 
 - Cookies are sent only when `credentials` is on, also to the same origin (a real browser's default mode
-  `same-origin` sends them there anyway; it changes no outcome here). Cookie rules (SameSite, third-party blocking)
-  are out of scope.
+  `same-origin` sends them there anyway; it changes no outcome here). The page says so. Cookie rules (SameSite,
+  third-party blocking) are not modelled: app.example and api.example are different sites, so the cookie is taken to be set
+  with `SameSite=None; Secure`, and the page says that too.
 - No wildcard `*` in Allow-Methods/Allow-Headers, no custom request header in the controls (the model handles any
   header list and is tested with one), no `Access-Control-Expose-Headers`.
 - Out of scope (task): CSP, CSRF tokens, `Access-Control-Max-Age`, private network access, opaque responses and
