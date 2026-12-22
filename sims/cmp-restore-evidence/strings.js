@@ -105,7 +105,7 @@
       legFail: 'obnova ne uspijeva',
       legNever: 'nije testiran',
       legDone: 'zapis bez vremena',
-      rejFull: '{q} je popunjeno ({s} termina): makni neki test ili dodaj termin.',
+      rejFull: '{q} je popunjeno (termina: {s}): makni neki test ili dodaj termin.',
       rejNone: 'Nema termina za testove: dodaj ih u postavkama.',
 
       // the caption
@@ -238,7 +238,7 @@
       legFail: 'restore fails',
       legNever: 'never tested',
       legDone: 'record without time',
-      rejFull: '{q} is full ({s} slots): remove a test or add a slot.',
+      rejFull: '{q} is full (slots: {s}): remove a test or add a slot.',
       rejNone: 'No test slots: add some in the settings.',
 
       nTests: ['{n} test', '{n} tests'],
