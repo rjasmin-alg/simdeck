@@ -108,8 +108,8 @@
       explain:
         '<p><b>Iznimka</b> (<i lang="en">exception</i>) od standarda je <b>prihvaćanje rizika</b> (<i lang="en">risk acceptance</i>): ' +
         'tvrtka zna da sustav ne zadovoljava standard i odlučuje to neko vrijeme podnositi. Kao svaki prihvaćeni ' +
-        'rizik, treba <b>vlasnika</b> (<i lang="en">owner</i>) koji za nju odgovara, <b>kompenzacijsku kontrolu</b> ' +
-        '(<i lang="en">compensating control</i>) koja u međuvremenu smanjuje rizik, i <b>rok isteka</b> (<i lang="en">expiry date</i>). ' +
+        'rizik, treba <b>vlasnika</b> (<i lang="en">owner</i>) koji za nju odgovara. Uz to treba <b>kompenzacijsku kontrolu</b> ' +
+        '(<i lang="en">compensating control</i>) koja u međuvremenu smanjuje rizik i <b>rok isteka</b> (<i lang="en">expiry date</i>). ' +
         'Unutar apetita za rizik potpisuje vlasnik, iznad njega uprava.</p>' +
         '<ul>' +
         '<li>Bez roka nitko ponovno ne pita: iznimke se gomilaju dok okruženje ne opisuju bolje od standarda. ' +
@@ -124,7 +124,7 @@
         'dužnosti (kompenzacijske kontrole).</p>' +
         '<p>Odakle: ISO/IEC 27001:2022, točka 6.1.3 (postupanje s rizikom; vlasnici rizika prihvaćaju preostali ' +
         'rizik) i 10.2 (nesukladnost i korektivne radnje); NIS2, Direktiva (EU) 2022/2555, čl. 20. st. 1. ' +
-        '(upravljačka tijela odobravaju mjere upravljanja kibernetičkim rizicima i nadziru ih) i čl. 21. st. 1.</p>'
+        '(upravljačka tijela odobravaju mjere upravljanja kibersigurnosnim rizicima i nadziru ih) i čl. 21. st. 1.</p>'
     },
 
     en: {
@@ -229,7 +229,7 @@
       explain:
         '<p>An <b>exception</b> to a standard is a <b>risk acceptance</b>: the firm knows a system does not meet the ' +
         'standard and decides to live with it for a while. Like any accepted risk it needs an <b>owner</b> who ' +
-        'answers for it, a <b>compensating control</b> that lowers the risk in the meantime, and an <b>expiry ' +
+        'answers for it. It also needs a <b>compensating control</b> that lowers the risk in the meantime, and an <b>expiry ' +
         'date</b>. Within the risk appetite the owner signs, above it the board.</p>' +
         '<ul>' +
         '<li>Without an end date nobody asks again: the exceptions pile up until they describe the estate better ' +

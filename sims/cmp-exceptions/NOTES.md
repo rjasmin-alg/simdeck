@@ -48,6 +48,10 @@ signed as in `cmp-risk-register`, §5.24). Rules and expected numbers: `SPEC.md`
   firm, systems, requests and numbers" is said once, in the stage's foot.
 - **No answer keys:** nothing from `dr-lecture-estate/instructor/`; the entry has no estate seed.
 
+- **Owner, control, end date:** the explanation says that every accepted risk needs an owner, and that an exception needs
+  a compensating control and an end date besides. An accepted risk as such needs no control (`cmp-risk-register`:
+  "Accept: it stays as it is, at no cost").
+
 ## Deviations from the task
 
 - The task's "Model and presets" section was empty; `SPEC.md` fills it.
@@ -64,8 +68,8 @@ signed as in `cmp-risk-register`, §5.24). Rules and expected numbers: `SPEC.md`
   residual risk) and clause 10.2 (nonconformity and corrective action), by number only. *(check: clause numbers and
   the acceptance item against a copy of the 2022 edition)*
 - NIS2, Directive (EU) 2022/2555, art. 20(1) (management bodies approve the cybersecurity risk-management measures and
-  oversee their implementation) and art. 21(1), EUR-Lex. *(check: the official Croatian wording "upravljačka tijela"
-  and "mjere upravljanja kibernetičkim sigurnosnim rizicima" against EUR-Lex; the page paraphrases)*
+  oversee their implementation) and art. 21(1). Croatian wording checked 2026-12-22 („upravljačka tijela”, „mjere
+  upravljanja kibersigurnosnim rizicima”), http://publications.europa.eu/resource/celex/32022L2555; the page paraphrases.
 - Time-limited exceptions with an owner and a compensating control: common governance and audit practice, not a
   clause; presented as such. *(check: no clause is cited for it on the page)*
 - The scoring and signing of a residual risk: `cmp-risk-register` SPEC rules 1, 4 and 5.

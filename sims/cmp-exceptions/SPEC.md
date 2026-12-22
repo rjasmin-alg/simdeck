@@ -193,8 +193,8 @@ system.
   (nonconformity and corrective action), by number only, never quoted. *(check: clause numbers and the acceptance item
   against the 2022 edition)*
 - NIS2, Directive (EU) 2022/2555, art. 20(1) (management bodies approve the cybersecurity risk-management measures and
-  oversee them) and art. 21(1) (appropriate and proportionate measures), EUR-Lex. *(check: the official Croatian
-  wording for "upravljačka tijela" against EUR-Lex)*
+  oversee them) and art. 21(1) (appropriate and proportionate measures), EUR-Lex. Croatian wording
+  („upravljačka tijela”, „mjere upravljanja kibersigurnosnim rizicima”) checked, http://publications.europa.eu/resource/celex/32022L2555.
 - Compensating controls and time-limited exceptions as common governance practice (not a clause), as in
   `cmp-sod-toxic` and `cmp-patch-sla`.
 - The scoring and signing of a residual risk: `cmp-risk-register` SPEC rules 1, 4 and 5 (functions copied).
