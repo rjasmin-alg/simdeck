@@ -97,6 +97,12 @@ tables with the English term in italics on the Croatian page:
 - wear — trošenje
 - TRIM — TRIM
 
+## Stale mapping line
+
+The old mapping is a dotted grey line without a cross. The kit's `broken` link puts its ✕ halfway along the longest leg,
+which could land on a free page of a block in between and read as an invalid page; the page the line ends on is already
+crossed (invalid) and highlighted.
+
 ## Shared requests
 
 - **K3: keep the crossing on a changed invalid cell.** `kit.css` `.sd-bg .sd-bg-cell.sd-changed` sets

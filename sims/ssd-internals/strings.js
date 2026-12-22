@@ -93,12 +93,12 @@
         '<em lang="en">garbage collection</em> (skupljanje smeća) bira blok s najviše nevaljanih stranica, kopira njegove ' +
         'valjane stranice u taj pričuvni blok i briše ga. Te kopije računalo nije tražilo: <em lang="en">write ' +
         'amplification</em> (pojačanje pisanja) = pisanja u NAND / pisanja računala. Svako brisanje troši blok ' +
-        '(<em lang="en">wear</em>, trošenje): brojač ispod bloka. 6 od 16 stranica je <em lang="en">over-provisioning</em> ' +
+        '(<em lang="en">wear</em>, trošenje): brojač pokraj bloka. 6 od 16 stranica je <em lang="en">over-provisioning</em> ' +
         '(pričuvni prostor) koji računalo ne vidi.</p>' +
         '<p>Brisanje datoteke mijenja samo datotečni sustav. Disk to ne zna i kopira stare podatke dalje, dok mu ' +
-        'računalo naredbom <em lang="en">TRIM</em> ne javi da ti LBA-ovi više nisu u uporabi.</p>' +
+        'računalo naredbom <em lang="en">TRIM</em> ne javi da ti LBA-ovi više nisu u uporabi ili dok ih ponovno ne zapiše.</p>' +
         '<p><b>Česte zablude.</b> „SSD prepisuje blok na istom mjestu kao tvrdi disk.” Ne: piše na novu stranicu. ' +
-        '„Brisanje datoteke oslobađa flash.” Tek TRIM. „Pojačanje pisanja svojstvo je diska.” Ovisi o uzorku pisanja i ' +
+        '„Brisanje datoteke oslobađa flash.” Ne: disk to dozna tek iz TRIM-a ili kad se isti LBA ponovno zapiše. „Pojačanje pisanja svojstvo je diska.” Ovisi o uzorku pisanja i ' +
         'slobodnom prostoru: isti disk ovdje daje 1,0, 1,75 ili 3,25.</p>' +
         '<p>Pojednostavljeno: nema izjednačavanja trošenja statičkih podataka, SLC predmemorije ni paralelnih kanala.</p>'
     },
@@ -188,9 +188,9 @@
         'Every erase wears the block (<em>wear</em>): the counter beside each block. 6 of the 16 pages are ' +
         '<em>over-provisioning</em> the host never sees.</p>' +
         '<p>Deleting a file changes only the filesystem. The drive does not know and keeps copying the old data until ' +
-        'the host sends <em>TRIM</em> to say those LBAs are no longer in use.</p>' +
+        'the host sends <em>TRIM</em> to say those LBAs are no longer in use, or writes them again.</p>' +
         '<p><b>Common misconceptions.</b> "An SSD overwrites a block in place like a hard disk." No: it writes a new ' +
-        'page. "Deleting a file frees the flash." Only TRIM does. "Write amplification is a property of the drive." It ' +
+        'page. "Deleting a file frees the flash." No: the drive learns of it only from TRIM, or when the same LBA is written again. "Write amplification is a property of the drive." It ' +
         'depends on the workload and the free space: the same drive gives 1.0, 1.75 or 3.25 here.</p>' +
         '<p>Simplified: no wear levelling of static data, no SLC cache, no parallel channels.</p>'
     }

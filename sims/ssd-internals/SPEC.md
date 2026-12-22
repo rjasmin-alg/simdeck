@@ -19,8 +19,8 @@ One kit block grid (K3, `kit/blockgrid.js`), so the arrows can join the host's v
   badge on its label; the erase counter is each block's `aside` ("erased ×2"), with a flash mark and "+1" in the
   step that erased it.
 - **Arrows** (with `showMap` on; the toggle hides them all): in a write step, from the LBA to its new page (`now`), and to the page it left, as
-  a `broken` link (the stale mapping). In a GC step, one arrow per moved page from the victim's old page to its copy
-  in the reserve block. In a TRIM step, `broken` links from each trimmed LBA to the page it pointed to.
+  a dotted link (the stale mapping). In a GC step, one arrow per moved page from the victim's old page to its copy
+  in the reserve block. In a TRIM step, dotted links from each trimmed LBA to the page it pointed to.
 - **Card on the right:** counters (host writes, NAND writes, write amplification = NAND / host, GC runs) and the
   GC log (`GC 1: EB0 → EB3, 2 pages moved`).
 
@@ -120,7 +120,7 @@ Default params = preset `hot-data`, so `sim.json` `steps` = 12.
 ## Legend
 
 free page (empty) · valid page (solid, LBA label) · invalid page (crossed, struck) · active block (bracket) ·
-reserve block ("R") · GC copy / FTL pointer (arrow) · stale mapping (broken arrow) · erased (flash, +1) · changed.
+reserve block ("R") · GC copy / FTL pointer (arrow) · stale mapping (dotted line) · erased (flash, +1) · changed.
 
 ## Out of scope
 

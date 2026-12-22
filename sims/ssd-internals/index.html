@@ -76,10 +76,7 @@
   content: 'R'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.75em; font-weight: 700; color: var(--ink);
 }
 [data-sim="ssd-internals"] .sd-swatch[data-shape="si-stale"] {
-  position: relative; border: 0; background: linear-gradient(var(--muted), var(--muted)) center / 100% 0.15rem no-repeat;
-}
-[data-sim="ssd-internals"] .sd-swatch[data-shape="si-stale"]::after {
-  content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.75em; font-weight: 700; color: var(--danger);
+  border: 0; border-radius: 0; background: radial-gradient(circle, var(--c8) 0 0.1rem, transparent 0.12rem) center / 0.35rem 0.35rem repeat-x;
 }
 
 /* an invalid page changed in this step keeps its cross on the highlight (kit.css .sd-changed resets the background,
@@ -278,11 +275,11 @@
       });
     } else if (ev && p.showMap) {
       if (ev.kind === 'write') {
-        if (ev.from) links.push({ from: { row: 'host', cell: ev.lba }, to: { row: 'eb' + ev.from[0], cell: ev.from[1] }, broken: true, head: false });
+        if (ev.from) links.push({ from: { row: 'host', cell: ev.lba }, to: { row: 'eb' + ev.from[0], cell: ev.from[1] }, style: 'dotted', c: 8, head: false });
         links.push({ from: { row: 'host', cell: ev.lba }, to: { row: 'eb' + ev.to[0], cell: ev.to[1] }, now: true });
       }
       if (ev.kind === 'trim') ev.hits.forEach(function (x) {
-        links.push({ from: { row: 'host', cell: x.lba }, to: { row: 'eb' + x.at[0], cell: x.at[1] }, broken: true, head: false });
+        links.push({ from: { row: 'host', cell: x.lba }, to: { row: 'eb' + x.at[0], cell: x.at[1] }, style: 'dotted', c: 8, head: false });
       });
     }
 
