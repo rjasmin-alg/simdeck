@@ -122,8 +122,8 @@
       x587: 'Predaja (RFC 6409): klijent poruku predaje ovdje, poslužitelji je dalje nose na 25.',
       x636: 'LDAP unutar TLS-a od prvog bajta.',
       x853: 'Upiti DNS-a unutar TLS-a, pa ih usput nitko ne čita.',
-      x993: 'TLS počinje odmah; 143 je port bez šifriranja.',
-      x995: 'TLS počinje odmah; 110 je port bez šifriranja.',
+      x993: 'TLS počinje odmah; na 143 veza počinje bez šifriranja, a klijent je može naknadno prebaciti na TLS (STARTTLS).',
+      x995: 'TLS počinje odmah; na 110 veza počinje bez šifriranja, a klijent je može naknadno prebaciti na TLS (STLS).',
       x3306: 'Registar uslugu imenuje po protokolu jednog poslužitelja baze podataka.',
       x3389: 'U korisničkom rasponu: registriran, ali nije sistemski.',
       x5353: 'Višeodredišni DNS: računala u lokalnoj mreži sama odgovaraju za svoja imena, bez poslužitelja.',
@@ -149,7 +149,7 @@
 
       pBook: 'Pet iz knjige',
       pBookHint: '80, 443, 53, 22 i 25 (URM, 13. poglavlje)',
-      pUdp: 'Samo UDP',
+      pUdp: 'Preko UDP-a',
       pUdpHint: 'Koje usluge koriste UDP',
       pPairs: 'Sigurni parovi',
       pPairsHint: 'Običan i siguran broj jedan do drugoga',
@@ -181,8 +181,8 @@
         'dobro poznati <i>portovi</i>) 0–1023, <i>user ports</i> (korisnički <i>portovi</i>) 1024–49151 i ' +
         '<i>dynamic ports</i> (dinamički, odnosno privatni <i>portovi</i>) 49152–65535, koji se nikome ne dodjeljuju.</p>' +
         '<p>Poslužitelj sluša na registriranom broju <i>service</i> (usluge), npr. 443 za HTTPS. Klijent za svoju stranu ' +
-        'veze dobiva slobodan broj iz dinamičkog raspona, npr. 52140, pa dvije kartice preglednika prema istom ' +
-        'poslužitelju imaju dva različita klijentska porta. Iznimka je DHCP: klijent ima svoj broj, 68, jer odgovor mora ' +
+        'veze dobiva slobodan broj iz dinamičkog raspona, npr. 52140 (neki sustavi klijentske portove uzimaju iz širega raspona, npr. ' +
+        '32768–60999), pa dvije kartice preglednika prema istom poslužitelju imaju dva različita klijentska porta. Iznimka je DHCP: klijent ima svoj broj, 68, jer odgovor mora ' +
         'stići stroju koji još nema adresu.</p>' +
         '<p>Svaka kartica kaže preko kojeg <i>transport protocol</i> (transportnog protokola) usluga radi: TCP, UDP ili ' +
         'oba. Registar je prije RFC-a 6335 brojeve dodjeljivao za oba protokola, koristila ih usluga ili ne; kartica ' +
@@ -304,8 +304,8 @@
       x587: 'Submission (RFC 6409): the client hands the message in here, servers then carry it on 25.',
       x636: 'LDAP inside TLS from the first byte.',
       x853: 'DNS queries inside TLS, so nobody on the way reads them.',
-      x993: 'TLS starts at once; 143 is the port without encryption.',
-      x995: 'TLS starts at once; 110 is the port without encryption.',
+      x993: 'TLS starts at once; on 143 the connection starts unencrypted, and the client can then switch it to TLS (STARTTLS).',
+      x995: 'TLS starts at once; on 110 the connection starts unencrypted, and the client can then switch it to TLS (STLS).',
       x3306: "The registry names the service after one database server's protocol.",
       x3389: 'In the user range: registered, but not a system port.',
       x5353: 'Multicast DNS: hosts on the local network answer for their own names, with no server.',
@@ -331,7 +331,7 @@
 
       pBook: 'Five from the book',
       pBookHint: '80, 443, 53, 22 and 25 (URM, chapter 13)',
-      pUdp: 'UDP only',
+      pUdp: 'Over UDP',
       pUdpHint: 'Which services use UDP',
       pPairs: 'Secure pairs',
       pPairsHint: 'The plain and the secure number side by side',
@@ -362,8 +362,8 @@
         'IANA keeps the numbers in a registry, split into three ranges: the well-known (system) ports 0–1023, the user ' +
         'ports 1024–49151 and the dynamic (private) ports 49152–65535, which are never assigned.</p>' +
         '<p>A server listens on the registered number of its service, e.g. 443 for HTTPS. A client gets a free number ' +
-        'from the dynamic range for its side of the connection, e.g. 52140, so two browser tabs to the same server have ' +
-        'two different client ports. DHCP is the exception: the client has its own number, 68, because the answer must ' +
+        'from the dynamic range for its side of the connection, e.g. 52140 (some systems take client ports from a wider ' +
+        'range, e.g. 32768–60999), so two browser tabs to the same server have two different client ports. DHCP is the exception: the client has its own number, 68, because the answer must ' +
         'reach a machine that has no address yet.</p>' +
         '<p>Each card says which transport protocol the service runs over: TCP, UDP or both. Before RFC 6335 the ' +
         'registry assigned numbers for both protocols whether the service used them or not; the card shows what the ' +

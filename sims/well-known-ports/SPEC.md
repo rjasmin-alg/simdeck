@@ -19,9 +19,9 @@ Sources (all read offline on 2026-11-09):
   20/21), RFC 4253 §4.1 (SSH 22), RFC 9110 §4.2.1–2 (80, 443), RFC 9114 §3.1 (HTTP/3 on UDP), RFC 1939 §3 (110),
   RFC 9051 §2.1 (143, 993), RFC 8314 §7.1–7.2 (995, 993), RFC 6409 §3.1 (587), RFC 5905 (123, via UL ch18). Offline in
   the two books' `references/`.
-- Not offline, marked *(check)*: RFC 7858 §3.1 (853), RFC 4120 §7.2 (88), RFC 6762 (5353), RFC 3417 (161/162),
-  RFC 4511 (389; 636 has the registry only), RFC 5426 (514/udp). The numbers
-  themselves are checked against the registry; only the RFC sections are unchecked.
+- Read at rfc-editor.org: RFC 7858 §3.1 (853), RFC 4120 §7.2 (88), RFC 6762 (5353), RFC 3417 (161/162),
+  RFC 4511 (389; 636 has the registry only), RFC 5426 (514/udp). RFC 8314 §3 and RFC 2595 (STARTTLS on 143, STLS on
+  110: the connection starts unencrypted and is switched to TLS).
 - URM = *Uvod u računalne mreže*: ch13 "Brojevi *portova*: rasponi i imenovana mjesta" (ranges; "80 za HTTP, 443 za
   HTTPS, 53 za DNS, 22 za SSH, 25 za SMTP"), "Šire o temi" (the client's port from the third range), Primjer 1
   (client ports 52140, 52141, 53217), Primjer 2 (51000, 51001 to the same server port 443); ch14 sections DNS, DHCP,
@@ -66,24 +66,24 @@ Chapters: the chapter that teaches the service; **bold** where the chapter print
 | 67 | UDP | DHCP server | bootps: tcp udp | name | | RFC 2131 §4.1 | 14 | **18** |
 | 68 | UDP | DHCP client | bootpc: tcp udp | name | | RFC 2131 §4.1 | 14 | **18** |
 | 80 | TCP | HTTP | http: tcp udp sctp | web | → 443 | RFC 9110 §4.2.1 | **13**, **14** | **21** |
-| 88 | TCP+UDP | Kerberos | kerberos: tcp udp | directory | | RFC 4120 §7.2 *(check)* | | |
+| 88 | TCP+UDP | Kerberos | kerberos: tcp udp | directory | | RFC 4120 §7.2 | | |
 | 110 | TCP | POP3 | pop3: tcp udp | mail | → 995 | RFC 1939 §3 | 14 | **20** |
 | 123 | UDP | NTP | ntp: tcp udp | time | | RFC 5905 | | **18** |
 | 143 | TCP | IMAP | imap: tcp (udp Reserved) | mail | → 993 | RFC 9051 §2.1 | 14 | **20** |
-| 161 | UDP | SNMP | snmp: tcp udp | time | | RFC 3417 *(check)* | | |
-| 162 | UDP | SNMP trap | snmptrap: tcp udp | time | | RFC 3417 *(check)* | | |
-| 389 | TCP | LDAP | ldap: tcp udp | directory | → 636 | RFC 4511 *(check)* | | |
+| 161 | UDP | SNMP | snmp: tcp udp | time | | RFC 3417 | | |
+| 162 | UDP | SNMP trap | snmptrap: tcp udp | time | | RFC 3417 | | |
+| 389 | TCP | LDAP | ldap: tcp udp | directory | → 636 | RFC 4511 | | |
 | 443 | TCP+UDP | HTTPS | https: tcp udp sctp | web | secures 80 (TLS) | RFC 9110 §4.2.2; RFC 9114 §3.1 (UDP) | **13**, **14** | **21** |
 | 445 | TCP | SMB | microsoft-ds: tcp udp | files | | registry | | **18** |
-| 514 | UDP | syslog | syslog: udp (tcp 514 is `shell`) | time | | RFC 5426 *(check)* | | **13**, **15**, **18** |
+| 514 | UDP | syslog | syslog: udp (tcp 514 is `shell`) | time | | RFC 5426 | | **13**, **15**, **18** |
 | 587 | TCP | mail submission | submission: tcp udp | mail | | RFC 6409 §3.1 | | **20** |
 | 636 | TCP | LDAPS | ldaps: tcp udp | directory | secures 389 (TLS) | registry | | |
-| 853 | TCP | DNS over TLS | domain-s: tcp udp | name | secures 53 (TLS) | RFC 7858 §3.1 *(check)* | | |
+| 853 | TCP | DNS over TLS | domain-s: tcp udp | name | secures 53 (TLS) | RFC 7858 §3.1 | | |
 | 993 | TCP | IMAPS | imaps: tcp (udp Reserved) | mail | secures 143 (TLS) | RFC 8314 §7.2, RFC 9051 §2.1 | | **20** |
 | 995 | TCP | POP3S | pop3s: tcp udp | mail | secures 110 (TLS) | RFC 8314 §7.1 | | |
 | 3306 | TCP | MySQL protocol | mysql: tcp udp | db | | registry | | **22** |
 | 3389 | TCP | remote desktop | ms-wbt-server: tcp udp | remote | | registry | | |
-| 5353 | UDP | mDNS | mdns: tcp udp | name | | RFC 6762 *(check)* | | |
+| 5353 | UDP | mDNS | mdns: tcp udp | name | | RFC 6762 | | |
 | 5432 | TCP | PostgreSQL protocol | postgresql: tcp udp | db | | registry | | **22** |
 
 Per family (poster order): web 2 (80, 443); remote access 3 (22, 23, 3389); name and address services 5 (53, 67, 68,
@@ -103,7 +103,8 @@ Secure pairs (plain → secure, mechanism): 80 → 443 TLS, 110 → 995 TLS, 143
    because the dynamic range is never assigned.
 2. **A client's own port comes from the dynamic range; servers listen on the registered number** (URM ch13 "Šire o
    temi", Primjer 1 and 2). The model's example connection, a browser to HTTPS: client port 52140 (URM ch13
-   Primjer 1), server port 443; `rangeOf(52140) = dynamic`, `rangeOf(443) = system`. The `ranges` view marks 443
+   Primjer 1), server port 443 (some systems use a wider range, 32768–60999, ip-sysctl `ip_local_port_range`; the
+   explanation says so once); `rangeOf(52140) = dynamic`, `rangeOf(443) = system`. The `ranges` view marks 443
    (system), 3389 (user) and 52140 (dynamic, "the browser's own port"). The DHCP client (68) is the exception the
    UL book explains (ch18 "Portovi 67 i 68, i zašto su dva": the answer must reach a machine that has no address
    yet), so 68 is the one card whose `side` is `client`; all others are `server`.

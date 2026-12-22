@@ -87,11 +87,11 @@ and the caption gives the number, transport, range and a one-line note (the misc
 - UL ch13 (514), ch15 (22), ch18 (ranges; 67/68; 123; 445; 514), ch19 (53), ch20 (25, 587, 110, 143, 993), ch21 (80,
   443), ch22 (3306, 5432).
 
+Checked at <https://www.rfc-editor.org/rfc/> (`rfc7858.txt`, …): RFC 7858 §3.1 (853), RFC 4120 §7.2 (88), RFC 6762 (5353),
+RFC 3417 (161/162), RFC 4511 (389), RFC 5426 (514/udp), RFC 8314 §3 and RFC 2595 (STARTTLS, STLS).
+
 ## Unchecked *(check)*
 
-RFC sections not available offline (the numbers are checked against the registry):
-
-- RFC 7858 §3.1 (853), RFC 4120 §7.2 (88), RFC 6762 (5353), RFC 3417 (161/162), RFC 4511 (389), RFC 5426 (514/udp).
 - 636 LDAPS has only the registry entry as its reference.
 
 ## Term pairs (not in `kit/glossary.js`; written out in the Croatian explanation)
