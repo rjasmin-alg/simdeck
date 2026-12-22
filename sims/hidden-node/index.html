@@ -327,7 +327,7 @@
         } else cells.push(h('div', { class: 'hn-cell hn-none' }));
       }
 
-      function delivered(x) { var d = s.sta[x].delivered; return x + (d ? ' ✓ ' + d + '.' : ' –'); }
+      function delivered(x) { var d = s.sta[x].delivered; return d ? t('deliveredAt', { who: x, n: d }) : x + ' –'; }
       var facts = h('div', { class: 'hn-facts' },
         h('div', { class: 'hn-box' }, t('factDelivered'), data(delivered('A')), data(delivered('C'))),
         h('div', { class: 'hn-box' + (s.collisions ? ' hn-bad' : '') }, t('factCollide'), data(s.collisions)),
