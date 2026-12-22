@@ -9,14 +9,14 @@ Checks) and is asserted in `sim.test.js`.
 
 ## Scene (kit view K5, paper columns: `kit/papercolumns.js`, docs/sim-ui.md §14)
 
-- **The paper**, the Croatian school layout *(check)*: the factors on one line, `457·36`, with the centred dot in
+- **The paper**, the Croatian school layout (sources in NOTES.md): the factors on one line, `457·36`, with the centred dot in
   its own square; the second factor's ones at place 0. Under a line, one **partial product** per digit of the second
-  factor, **from its left digit to its right** (the Croatian order *(check)*): each one ends under the digit it was
+  factor, **from its left digit to its right** (the Croatian order): each one ends under the digit it was
   multiplied by (`at` = that digit's place), so `457 · 3` = 1371 ends under the 3 (tens) and `457 · 6` = 2742 under
-  the 6 (ones). The last partial product has the `+` sign *(check)*. Under a second full line the **product**. A
-  small **carry row** between the first line and the first partial product holds the carries of the final sum, as
-  in `ari-column-addition`. Rows: the place row (J, D, S, T… in base 10, bᵏ in other bases), the factors, the sum's
-  carry row, the partial products, the product. With a one-digit second factor there is no sum: the only partial
+  the 6 (ones). The last partial product has the `+` sign. Under a second full line the **product**. A
+  small **carry row** between the place row and the first partial product holds the carries of the final sum, as
+  in `ari-column-addition`. Rows: the factors, the place row (J, D, S, T… in base 10, bᵏ in other bases; under the factors'
+  line, because the letters name the products' columns and not the first factor's digits), the sum's carry row, the partial products, the product. With a one-digit second factor there is no sum: the only partial
   product is the product (bold, under the line), and there is no carry row.
 - **While a partial product is written** (one step per digit of the first factor): the band (tint and thick outline)
   marks the two factor digits being multiplied and the square being written; the digit written this step has the
@@ -93,7 +93,7 @@ Step 0: the factors written. Then, row by row from the left digit of the second 
 4. **Tie-break: a digit 0 or 1 writes its row in one step** (0: zeros, as many as the first factor's digits, keeping
    the columns; 1: the first factor itself), in every base; this is what makes base 2 shift-and-add. A one-digit
    second factor 0 writes a single 0 (it is the product: no leading zeros). 312 · 205: 624, 000, 1560 → 63960.
-5. **Order:** the rows from the second factor's left digit to its right *(check)*, each from the first factor's ones
+5. **Order:** the rows from the second factor's left digit to its right, each from the first factor's ones
    to its left digit; the sum last.
 6. **The shift:** row j ends under its digit: `at` = m − 1 − j, so its value on the paper is `value · base^place`.
    457 · 36: 1371 at 1 (= 13710), 2742 at 0; 13710 + 2742 = **16452**; the sum's carry: one, into the thousands
@@ -139,7 +139,7 @@ any base-2 product; a one-digit second factor for `noshift`) marks nothing and t
 
 | | teacher (default) | adult | child |
 |---|---|---|---|
-| captions | the school step: "7 · 3 = 21: pišem 1, pamtim 2" | why: the digit's place value, the carry as carry · base + digit, each row's shift | the spoken step: "7 puta 3 je 21. Pišem 1, pamtim 2." *(check)* |
+| captions | the school step: "3 · 7 = 21: pišem 1, pamtim 2" | why: the digit's place value, the carry as carry · base + digit, each row's shift | the spoken step: "3 puta 7 je 21. Pišem 1, pamtim 2." *(check)* |
 | area model | yes (switch) | yes (switch) | no |
 | digits | normal | normal | larger |
 | base | any | any | 10 only |
@@ -157,7 +157,7 @@ step (kit `hl`).
 | pisano množenje | column multiplication (long multiplication) |
 | faktor | factor |
 | umnožak | product |
-| djelomični umnožak *(check)* | partial product |
+| djelomični umnožak | partial product |
 | pišem 1, pamtim 2 *(check)* | write 1, carry 2 |
 | model površine *(check)* | area model |
 

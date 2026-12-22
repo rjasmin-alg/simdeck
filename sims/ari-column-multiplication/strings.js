@@ -13,8 +13,8 @@
       stage: 'Pisano množenje',
 
       // audience switch (header)
-      audLabel: 'Prikaz',
-      audGroup: 'Za koga je prikaz',
+      audLabel: 'Za koga',
+      audGroup: 'Prikaz za',
       audTeacher: 'Učitelj',
       audAdult: 'Odrasli',
       audChild: 'Dijete',
@@ -81,6 +81,8 @@
       placeName1: 'desetice',
       placeName2: 'stotice',
       placeName3: 'tisućice',
+      placeName4: 'desettisućice',
+      placeName5: 'stotisućice',
       placeName: 'mjesto vrijednosti {v}',
       cellCarry: 'pamtim {v}',
       cellSumCarry: 'prijenos {v}',
@@ -90,7 +92,7 @@
       u1: ['{n} desetica', '{n} desetice', '{n} desetica'],
       u2: ['{n} stotica', '{n} stotice', '{n} stotica'],
       u3: ['{n} tisućica', '{n} tisućice', '{n} tisućica'],
-      uGen: ['{n} jedinica mjesta ×{v}', '{n} jedinice mjesta ×{v}', '{n} jedinica mjesta ×{v}'],
+      uGen: ['{n} jedinica mjesta {v}', '{n} jedinice mjesta {v}', '{n} jedinica mjesta {v}'],
       shift: ['za {n} mjesto', 'za {n} mjesta', 'za {n} mjesta'],
 
       // area model
@@ -108,9 +110,9 @@
       mtCarryFirst: 'zapamćeno dodano prije množenja',
       mtInstead: 'umjesto {res}',
       whyNoshift: 'Znamenka {d} vrijedi {dv}, pa je {a} · {d} zapravo {a} · {dv}: redak mora završiti ispod znamenke {d}. Bez pomaka umnožak je premalen.',
-      whyCarry: '„Pamtim {cin}” znači {cinU}: {ad} · {d} + {cin} = {right}. Bez zapamćenoga je {wrong}, pa je umnožak premalen.',
+      whyCarry: '„Pamtim {cin}” znači {cinU}: {d} · {ad} + {cin} = {right}. Bez zapamćenoga je {wrong}, pa je umnožak premalen.',
       carryU: ['{n} jedinica ovog mjesta, prenesena zdesna', '{n} jedinice ovog mjesta, prenesene zdesna', '{n} jedinica ovog mjesta, prenesenih zdesna'],
-      whyCarryFirst: 'Zapamćeno se dodaje umnošku, a ne znamenki: {ad} · {d} + {cin} = {right}, a ne ({ad} + {cin}) · {d} = {wrong}. Umnožak je zato prevelik.',
+      whyCarryFirst: 'Zapamćeno se dodaje umnošku, a ne znamenki: {d} · {ad} + {cin} = {right}, a ne {d} · ({ad} + {cin}) = {wrong}. Umnožak je zato prevelik.',
       sameNoshift: 'Ovdje zaboravljeni pomak ne bi promijenio umnožak, pa se ova pogreška ne vidi. Probaj primjer 1 (457 · 36 u bazi 10).',
       sameCarry: 'Ovdje se ništa ne pamti, pa se ova pogreška ne vidi. Probaj primjer 1 (457 · 36 u bazi 10).',
       wrongCell: 'pogrešno: {w}',
@@ -129,34 +131,34 @@
       rowC: 'Sada puta {d}.',
 
       // captions: one digit of the first factor times the digit
-      dKeepT: '{ad} · {d} = {p}: pišem {w}, pamtim {c}.',
-      dInKeepT: '{ad} · {d} = {p}, i {cin} je {s}: pišem {w}, pamtim {c}.',
-      dEndT: '{ad} · {d} = {p}: pišem {w}.',
-      dInEndT: '{ad} · {d} = {p}, i {cin} je {s}: pišem {w}.',
-      dLastT: '{ad} · {d} = {p}: pišem {w}.',
-      dInLastT: '{ad} · {d} = {p}, i {cin} je {s}: pišem {w}.',
-      dKeepA: '{ad} · {d} = {s} = {c} · {B} + {wd}: {w} ostaje na ovom mjestu, {c} ide na sljedeće (pamtim {c}).',
-      dInKeepA: '{ad} · {d} + {cin} zapamćeno = {s} = {c} · {B} + {wd}: {w} ostaje na ovom mjestu, {c} ide na sljedeće.',
-      dEndA: '{ad} · {d} = {s}, manje od {B}: pišem {w}, ništa ne prenosim.',
-      dInEndA: '{ad} · {d} + {cin} zapamćeno = {s}, manje od {B}: pišem {w}, ništa ne prenosim.',
-      dLastA: '{ad} · {d} = {s}. To je zadnja znamenka prvog faktora, pa pišem cijeli {w}.',
-      dInLastA: '{ad} · {d} + {cin} zapamćeno = {s}. To je zadnja znamenka prvog faktora, pa pišem cijeli {w}.',
-      dKeepC: '{ad} puta {d} je {p}. Pišem {w}, pamtim {c}.',
-      dInKeepC: '{ad} puta {d} je {p}, i {cin} je {s}. Pišem {w}, pamtim {c}.',
-      dEndC: '{ad} puta {d} je {p}. Pišem {w}.',
-      dInEndC: '{ad} puta {d} je {p}, i {cin} je {s}. Pišem {w}.',
-      dLastC: '{ad} puta {d} je {p}. Pišem {w}.',
-      dInLastC: '{ad} puta {d} je {p}, i {cin} je {s}. Pišem {w}.',
+      dKeepT: '{d} · {ad} = {p}: pišem {w}, pamtim {c}.',
+      dInKeepT: '{d} · {ad} = {p}, i {cin} je {s}: pišem {w}, pamtim {c}.',
+      dEndT: '{d} · {ad} = {p}: pišem {w}.',
+      dInEndT: '{d} · {ad} = {p}, i {cin} je {s}: pišem {w}.',
+      dLastT: '{d} · {ad} = {p}: pišem {w}.',
+      dInLastT: '{d} · {ad} = {p}, i {cin} je {s}: pišem {w}.',
+      dKeepA: '{d} · {ad} = {s} = {c} · {B} + {wd}: {w} ostaje na ovom mjestu, {c} ide na sljedeće (pamtim {c}).',
+      dInKeepA: '{d} · {ad} + {cin} zapamćeno = {s} = {c} · {B} + {wd}: {w} ostaje na ovom mjestu, {c} ide na sljedeće.',
+      dEndA: '{d} · {ad} = {s}, manje od {B}: pišem {w}, ništa ne pamtim.',
+      dInEndA: '{d} · {ad} + {cin} zapamćeno = {s}, manje od {B}: pišem {w}, ništa ne pamtim.',
+      dLastA: '{d} · {ad} = {s}. To je zadnja znamenka prvog faktora, pa pišem cijeli {w}.',
+      dInLastA: '{d} · {ad} + {cin} zapamćeno = {s}. To je zadnja znamenka prvog faktora, pa pišem cijeli {w}.',
+      dKeepC: '{d} puta {ad} je {p}. Pišem {w}, pamtim {c}.',
+      dInKeepC: '{d} puta {ad} je {p}, i {cin} je {s}. Pišem {w}, pamtim {c}.',
+      dEndC: '{d} puta {ad} je {p}. Pišem {w}.',
+      dInEndC: '{d} puta {ad} je {p}, i {cin} je {s}. Pišem {w}.',
+      dLastC: '{d} puta {ad} je {p}. Pišem {w}.',
+      dInLastC: '{d} puta {ad} je {p}, i {cin} je {s}. Pišem {w}.',
 
       // captions: a row of a 0 or a 1, in one step
       rowZeroT: 'Množim znamenkom 0 ({du}): umnožak je 0, pišem {z}.',
       rowZeroA: 'Znamenka 0: {a} · 0 = 0. Nule ne mijenjaju zbroj, samo drže mjesta.',
       rowZeroA1: 'Znamenka 0: {a} · 0 = 0, pa je i umnožak 0.',
-      rowZeroC: '{a} puta 0 je 0. Pišem {z}.',
+      rowZeroC: '0 puta {a} je 0. Pišem {z}.',
       rowOneT: 'Množim znamenkom 1 ({du}): umnožak je sam prvi faktor, pišem {a}.',
       rowOneA: 'Znamenka 1 vrijedi {dv}: {a} · {dv} je {a} pomaknut {shift} ulijevo. Ništa se ne računa, samo se pomiče.',
       rowOneA0: 'Znamenka 1 na mjestu jedinica: {a} · 1 = {a}, bez pomaka.',
-      rowOneC: '{a} puta 1 je {a}. Pišem {a}.',
+      rowOneC: '1 puta {a} je {a}. Pišem {a}.',
 
       // captions: the sum
       sumT: 'Zbrajam djelomične umnoške po stupcima, od jedinica, kao u pisanom zbrajanju.',
@@ -180,9 +182,9 @@
         'dijelom pa dijelove zbrojimo: 457 · 36 = 457 · 30 + 457 · 6.</p>' +
         '<p><b>Pomak:</b> 457 · 30 je 457 · 3 desetice = 1371 desetica = 13710. Zato redak 1371 završava ispod ' +
         'znamenke 3, u stupcu desetica: pomak za jedno mjesto ulijevo isto je što i množenje s 10. Model površine ' +
-        'pokazuje isto: pravokutnik 457 × 36 rastavljen na dijelove 400, 50, 7 i 30, 6.</p>' +
-        '<p><b>Pišem, pamtim:</b> 7 · 3 = 21 su 2 desetice i 1 jedinica. Jedinicu pišem, a 2 desetice dodajem ' +
-        'sljedećem umnošku, onom desetica: 5 · 3 + 2 = 17. Zapamćeno se dodaje umnošku, ne znamenki.</p>' +
+        'pokazuje isto: pravokutnik 457 · 36 rastavljen na dijelove 400, 50, 7 i 30, 6.</p>' +
+        '<p><b>Pišem, pamtim:</b> 3 · 7 = 21 su 2 desetice i 1 jedinica. Jedinicu pišem, a 2 desetice dodajem ' +
+        'sljedećem umnošku, onom desetica: 3 · 5 + 2 = 17. Zapamćeno se dodaje umnošku, ne znamenki.</p>' +
         '<p>Na papiru retke pišemo od lijeve znamenke drugog faktora; u nekim zemljama počinju od jedinica. ' +
         'Redoslijed ne mijenja zbroj, jer svaki redak stoji na svom mjestu.</p>' +
         '<p>Baza je samo način zapisa broja. U bazi 2 znamenke su samo 0 i 1, pa je svaki redak prvi faktor ili ' +
@@ -192,8 +194,8 @@
       stage: 'Column multiplication',
 
       // audience switch (header)
-      audLabel: 'View',
-      audGroup: 'Who the view is for',
+      audLabel: 'For',
+      audGroup: 'View for',
       audTeacher: 'Teacher',
       audAdult: 'Adult',
       audChild: 'Child',
@@ -260,6 +262,8 @@
       placeName1: 'tens',
       placeName2: 'hundreds',
       placeName3: 'thousands',
+      placeName4: 'ten thousands',
+      placeName5: 'hundred thousands',
       placeName: 'the place worth {v}',
       cellCarry: 'carry {v}',
       cellSumCarry: 'carry {v}',
@@ -269,7 +273,7 @@
       u1: ['{n} ten', '{n} tens'],
       u2: ['{n} hundred', '{n} hundreds'],
       u3: ['{n} thousand', '{n} thousands'],
-      uGen: ['{n} unit of the place ×{v}', '{n} units of the place ×{v}'],
+      uGen: ['{n} unit of the {v}s place', '{n} units of the {v}s place'],
       shift: ['by {n} place', 'by {n} places'],
 
       // area model
@@ -287,9 +291,9 @@
       mtCarryFirst: 'the carry added before multiplying',
       mtInstead: 'instead of {res}',
       whyNoshift: 'The digit {d} is worth {dv}, so {a} · {d} is really {a} · {dv}: its row must end under the digit {d}. Without the shift the product is too small.',
-      whyCarry: '“Carry {cin}” means {cinU}: {ad} · {d} + {cin} = {right}. Without the carry it is {wrong}, so the product is too small.',
+      whyCarry: '“Carry {cin}” means {cinU}: {d} · {ad} + {cin} = {right}. Without the carry it is {wrong}, so the product is too small.',
       carryU: ['{n} unit of this place, brought from the right', '{n} units of this place, brought from the right'],
-      whyCarryFirst: 'The carry is added to the product, not to the digit: {ad} · {d} + {cin} = {right}, not ({ad} + {cin}) · {d} = {wrong}. So the product is too big.',
+      whyCarryFirst: 'The carry is added to the product, not to the digit: {d} · {ad} + {cin} = {right}, not {d} · ({ad} + {cin}) = {wrong}. So the product is too big.',
       sameNoshift: 'Here a forgotten shift would not change the product, so this mistake does not show. Try example 1 (457 · 36 in base 10).',
       sameCarry: 'Nothing is carried here, so this mistake does not show. Try example 1 (457 · 36 in base 10).',
       wrongCell: 'wrong: {w}',
@@ -308,34 +312,34 @@
       rowC: 'Now times {d}.',
 
       // captions: one digit of the first factor times the digit
-      dKeepT: '{ad} · {d} = {p}: write {w}, carry {c}.',
-      dInKeepT: '{ad} · {d} = {p}, and {cin} is {s}: write {w}, carry {c}.',
-      dEndT: '{ad} · {d} = {p}: write {w}.',
-      dInEndT: '{ad} · {d} = {p}, and {cin} is {s}: write {w}.',
-      dLastT: '{ad} · {d} = {p}: write {w}.',
-      dInLastT: '{ad} · {d} = {p}, and {cin} is {s}: write {w}.',
-      dKeepA: '{ad} · {d} = {s} = {c} · {B} + {wd}: {w} stays in this place, {c} goes to the next (carry {c}).',
-      dInKeepA: '{ad} · {d} + {cin} carried = {s} = {c} · {B} + {wd}: {w} stays in this place, {c} goes to the next.',
-      dEndA: '{ad} · {d} = {s}, less than {B}: write {w}, nothing to carry.',
-      dInEndA: '{ad} · {d} + {cin} carried = {s}, less than {B}: write {w}, nothing to carry.',
-      dLastA: '{ad} · {d} = {s}. That is the first factor\'s last digit, so I write all of {w}.',
-      dInLastA: '{ad} · {d} + {cin} carried = {s}. That is the first factor\'s last digit, so I write all of {w}.',
-      dKeepC: '{ad} times {d} is {p}. Write {w}, carry {c}.',
-      dInKeepC: '{ad} times {d} is {p}, and {cin} is {s}. Write {w}, carry {c}.',
-      dEndC: '{ad} times {d} is {p}. Write {w}.',
-      dInEndC: '{ad} times {d} is {p}, and {cin} is {s}. Write {w}.',
-      dLastC: '{ad} times {d} is {p}. Write {w}.',
-      dInLastC: '{ad} times {d} is {p}, and {cin} is {s}. Write {w}.',
+      dKeepT: '{d} · {ad} = {p}: write {w}, carry {c}.',
+      dInKeepT: '{d} · {ad} = {p}, and {cin} is {s}: write {w}, carry {c}.',
+      dEndT: '{d} · {ad} = {p}: write {w}.',
+      dInEndT: '{d} · {ad} = {p}, and {cin} is {s}: write {w}.',
+      dLastT: '{d} · {ad} = {p}: write {w}.',
+      dInLastT: '{d} · {ad} = {p}, and {cin} is {s}: write {w}.',
+      dKeepA: '{d} · {ad} = {s} = {c} · {B} + {wd}: {w} stays in this place, {c} goes to the next (carry {c}).',
+      dInKeepA: '{d} · {ad} + {cin} carried = {s} = {c} · {B} + {wd}: {w} stays in this place, {c} goes to the next.',
+      dEndA: '{d} · {ad} = {s}, less than {B}: write {w}, nothing to carry.',
+      dInEndA: '{d} · {ad} + {cin} carried = {s}, less than {B}: write {w}, nothing to carry.',
+      dLastA: '{d} · {ad} = {s}. That is the first factor\'s last digit, so I write all of {w}.',
+      dInLastA: '{d} · {ad} + {cin} carried = {s}. That is the first factor\'s last digit, so I write all of {w}.',
+      dKeepC: '{d} times {ad} is {p}. Write {w}, carry {c}.',
+      dInKeepC: '{d} times {ad} is {p}, and {cin} is {s}. Write {w}, carry {c}.',
+      dEndC: '{d} times {ad} is {p}. Write {w}.',
+      dInEndC: '{d} times {ad} is {p}, and {cin} is {s}. Write {w}.',
+      dLastC: '{d} times {ad} is {p}. Write {w}.',
+      dInLastC: '{d} times {ad} is {p}, and {cin} is {s}. Write {w}.',
 
       // captions: a row of a 0 or a 1, in one step
       rowZeroT: 'Multiplying by the digit 0 ({du}): the product is 0, write {z}.',
       rowZeroA: 'The digit 0: {a} · 0 = 0. The zeros do not change the sum, they only hold the places.',
       rowZeroA1: 'The digit 0: {a} · 0 = 0, so the product is 0.',
-      rowZeroC: '{a} times 0 is 0. Write {z}.',
+      rowZeroC: '0 times {a} is 0. Write {z}.',
       rowOneT: 'Multiplying by the digit 1 ({du}): the product is the first factor itself, write {a}.',
       rowOneA: 'The digit 1 is worth {dv}: {a} · {dv} is {a} shifted {shift} to the left. Nothing is worked out, it only moves.',
       rowOneA0: 'The digit 1 in the ones place: {a} · 1 = {a}, with no shift.',
-      rowOneC: '{a} times 1 is {a}. Write {a}.',
+      rowOneC: '1 times {a} is {a}. Write {a}.',
 
       // captions: the sum
       sumT: 'Adding the partial products column by column, from the ones, as in column addition.',
@@ -359,9 +363,9 @@
         'add the parts: 457 · 36 = 457 · 30 + 457 · 6.</p>' +
         '<p><b>The shift:</b> 457 · 30 is 457 · 3 tens = 1371 tens = 13710. That is why the row 1371 ends under the ' +
         'digit 3, in the tens column: shifting one place to the left is the same as multiplying by 10. The area model ' +
-        'shows the same: a 457 × 36 rectangle cut into the parts 400, 50, 7 and 30, 6.</p>' +
-        '<p><b>Write, carry:</b> 7 · 3 = 21 is 2 tens and 1 one. Write the one; the 2 tens are added to the next ' +
-        'product, the tens one: 5 · 3 + 2 = 17. The carry is added to the product, not to the digit.</p>' +
+        'shows the same: a 457 · 36 rectangle cut into the parts 400, 50, 7 and 30, 6.</p>' +
+        '<p><b>Write, carry:</b> 3 · 7 = 21 is 2 tens and 1 one. Write the one; the 2 tens are added to the next ' +
+        'product, the tens one: 3 · 5 + 2 = 17. The carry is added to the product, not to the digit.</p>' +
         '<p>On a Croatian school paper the rows start from the second factor\'s left digit; English textbooks start ' +
         'from the ones. The order does not change the sum, because each row stands in its own place.</p>' +
         '<p>A base is only a way of writing a number. In base 2 the only digits are 0 and 1, so every row is the ' +

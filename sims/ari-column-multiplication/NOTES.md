@@ -6,15 +6,18 @@ New stepper (task `docs/tasks/w3/ari-column-multiplication.md`, catalogue §4.16
 
 ## Decisions
 
-- **The Croatian layout** *(check)*: the factors on one line (`457·36`, the centred dot in its own square), the partial
+- **The Croatian layout** (confirmed, Sources): the factors on one line (`457·36`, the centred dot in its own square), the partial
   products from the second factor's **left** digit, each ending under the digit it multiplies by, then the sum under
   a second line. The catalogue's wording ("each partial product one place further left") is the English order
   (from the ones); the page keeps the Croatian order and the explanation says the order does not change the sum. The
-  `+` sign on the last partial product follows docs/sim-ui.md §14's sketch *(check: whether pupils write it)*.
-- **Place labels only over the product's columns** (n + m places): the first factor's digits stand on the factors
-  line, not in the places of the working below, so the square over its top digit is left unlabelled. The other
-  first-factor digits still sit under labels (DT over the 5 of 457); that is the paper's column, not the digit's
-  place. Accepted; the area model and the adult captions carry the place value.
+  `+` sign on the last partial product follows docs/sim-ui.md §14's sketch and the class page in Sources.
+- **Place letters under the factors, over the partial products** (n + m places). Until 2026-12-22 they stood above the
+  factors, where the 5 of 457 sat under DT and the dot under S: a child reads that as the digit's place. The kit's
+  `places` row is always the first, so the page reserves an empty row and puts the labels there itself.
+- **The multiplier is said first:** for 457 · 3, "3 puta 7 je 21" and "3 · 7 = 21" in every view, as two Croatian
+  publishers do ("2 puta 6 J je 12 J" for 36 · 2, https://www.profil-klett.hr/sites/default/files/metodicki-kutak/supermatematika_3_matematika_prir_web.pdf ;
+  "2 puta 7 J je 14 J" for 37 · 2, https://kabinet.alfa.hr/storage/675aaf9b-ba9c-4317-9498-aff7e0154344.pdf).
+  Whole numbers keep the task's order (457 · 30).
 - **Step granularity:** one step per digit of the first factor (the school's "pišem 1, pamtim 2"), one step for a
   whole row of a digit 0 or 1 (zeros, or the first factor itself), one step for the final sum (column addition is
   `ari-column-addition`'s concept; the carries appear in the carry row). This makes base 2 shift-and-add visible: every
@@ -37,7 +40,7 @@ New stepper (task `docs/tasks/w3/ari-column-multiplication.md`, catalogue §4.16
   multiplying). The card fills row by row with the paper. `noshift` writes the right digits in the wrong place, so
   only the product's digits are crossed.
 - **Audiences:** the kit's switch (same storage key and `?audience=` as the other `ari-` pages). Child: the paper only,
-  bigger digits, base 10 forced, the spoken step ("7 puta 3 je 21. Pišem 1, pamtim 2."). Adult: each row's place value
+  bigger digits, base 10 forced, the spoken step ("3 puta 7 je 21. Pišem 1, pamtim 2."). Adult: each row's place value
   and shift, each carry as carry · base + digit. Teacher: the school step.
 - **Panel fit:** with six presets, the field, the base control, the area switch and the mistake select, the panel ran
   over at 1920×1080. The field's hint is its tooltip (the line under it shows only a refusal) and the switch has no
@@ -59,10 +62,10 @@ New stepper (task `docs/tasks/w3/ari-column-multiplication.md`, catalogue §4.16
 
 ## Sources
 
-- Phrasing: the owner (s-002, "pišem 7, pamtim 1") and the task file. Croatian textbooks for grades 3–4 and the
-  curriculum (NN 7/2019) were not read: the layout (factors on one line, rows from the left digit, the `+`, the zero
-  row), "djelomični umnožak", "množim znamenkom 3" and the child's "7 puta 3 je 21" are general knowledge of Croatian
-  school practice *(check)*.
+- Phrasing: the owner (s-002, "pišem 7, pamtim 1") and the task file. The layout (factors on one line, rows from the
+  left digit, the `+`) and "djelomični umnožak": a Croatian class page, https://sites.google.com/view/2o4bjeii/arhiva/mat-do-17-4 ;
+  each next row one place to the right: a grade 4 manual, https://www.profil-klett.hr/sites/default/files/metodicki-kutak/super_matematika_4_prir_2021_-_low.pdf .
+  The zero row and "pišem 1, pamtim 2" are general knowledge of Croatian school practice *(check)*.
 - The typical mistakes (not shifting, forgetting the carry, adding the carry before multiplying) are the classic
   multiplication bugs of the school-arithmetic literature, from general knowledge *(check)*.
 - The area model is the standard place-value rectangle; the arithmetic was checked by script.
@@ -102,7 +105,7 @@ says there is no shift when the product is just 0.
 | column multiplication | pisano množenje |
 | factor | faktor |
 | product | umnožak |
-| partial product | djelomični umnožak *(check)* |
+| partial product | djelomični umnožak |
 | area model | model površine *(check)* |
 | shift-and-add | pomicanje i zbrajanje |
 

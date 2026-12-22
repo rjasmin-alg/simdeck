@@ -74,12 +74,15 @@
 [data-sim="ari-column-multiplication"] .am-side { display: flex; flex-direction: column; gap: 1.4cqh; min-height: 0; min-width: 0; }
 [data-sim="ari-column-multiplication"] .am-side > * { flex: 1 1 0; }
 
+/* the child's big digits: the place letters stay smaller than the digits they now stand among */
+[data-sim="ari-column-multiplication"] .sd-paper[data-big] .sd-pc-pl { font-size: max(16px, calc(var(--pc-cell) * 0.4)); }
+
 /* ── area model ── */
-[data-sim="ari-column-multiplication"] .am-area { display: flex; flex-direction: column; gap: 0.4em; overflow: hidden; }
+[data-sim="ari-column-multiplication"] .am-area { display: flex; flex-direction: column; gap: 0.4em; overflow: hidden; container-type: inline-size; }
 [data-sim="ari-column-multiplication"] .am-grid {
   flex: 1 1 0; min-height: 0;
   display: grid; gap: 0; align-content: center;
-  font-family: var(--mono); font-size: 1.12em;
+  font-family: var(--mono); font-size: max(16px, min(1.12em, calc(100cqw / var(--em))));
 }
 [data-sim="ari-column-multiplication"] .am-grid > div { display: grid; place-items: center; min-width: 0; padding: 0.1em 0.25em; white-space: nowrap; }
 [data-sim="ari-column-multiplication"] .am-grid .am-ch, [data-sim="ari-column-multiplication"] .am-grid .am-rh { font-weight: 700; color: var(--muted); }
@@ -218,7 +221,7 @@
   function qtyText(v, b) { var n = L.textOf(v, b); return n === String(v) ? n : n + ' (' + v + ')'; }
   function qty(v, b) { return plain(qtyText(v, b)); }
   function pow(b, k) { return Math.pow(b, k); }
-  /** n units of place k: "3 desetice" in base 10 (k ≤ 3), "3 jedinice mjesta ×16" otherwise. */
+  /** n units of place k: "3 desetice" in base 10 (k ≤ 3), "3 jedinice mjesta 16" otherwise. */
   function units(b, k, n) { return k === 0 || (b === 10 && k <= 3) ? t.n('u' + k, n) : t.n('uGen', n, { v: pow(b, k) }); }
   /** A row of digits (ones first) as a numeral. */
   function rowText(ds) { return ds.slice().reverse().map(function (d) { return L.DIGITS[d]; }).join(''); }
@@ -226,7 +229,7 @@
   function placeLabels(b, W) {
     var out = [], titles = [];
     for (var k = 0; k < W; k++) {
-      if (b === 10 && k <= 8) { out.push(t('place' + k)); titles.push(k <= 3 ? t('placeName' + k) : t('placeName', { v: pow(b, k) })); }
+      if (b === 10 && k <= 8) { out.push(t('place' + k)); titles.push(k <= 5 ? t('placeName' + k) : t('placeName', { v: pow(b, k) })); }
       else { out.push(P.power(b, k)); titles.push(t('placeName', { v: pow(b, k) })); }
     }
     return { labels: out, titles: titles };
@@ -239,7 +242,9 @@
     plan.A.forEach(function (d) { cells.push(L.DIGITS[d]); });
     return cells;
   }
-  function rowIndex(plan, j) { return (plan.m > 1 ? 2 : 1) + j; }
+  /** The paper's rows: the factors, the place letters, the sum's carries (more than one partial product), the rows. */
+  var PLACES_ROW = 1;
+  function rowIndex(plan, j) { return (plan.m > 1 ? 3 : 2) + j; }
   /** Is row j fully written in state s? */
   function rowDone(s, plan, j) { return !!s.parts[j] && s.parts[j].length === plan.rows[j].digits.length; }
 
@@ -247,9 +252,10 @@
   function paper(c, plan) {
     var s = c.state, prev = c.prev, b = c.params.base;
     var m = plan.m;
-    var rows = [{ cells: factorCells(plan) }];
+    // the letters name the products' columns, so they stand under the factors: above them, 5 of 457 would read DT
+    var rows = [{ cells: factorCells(plan) }, { rule: true, cells: [] }];
     if (m > 1) {
-      rows.push({ kind: 'carry', rule: true, cells: plan.carries.map(function (x, k) {
+      rows.push({ kind: 'carry', cells: plan.carries.map(function (x, k) {
         if (!s.sum || !x) return null;
         return { text: L.textOf(x, b), now: s.phase === 'sum', label: t('cellSumCarry', { v: L.textOf(x, b) }) };
       }) });
@@ -260,7 +266,7 @@
       var cells = got.map(function (d, i) { return { text: L.DIGITS[d], now: c.n > 0 && i >= before && s.row === j && s.phase !== 'sum' }; });
       if (s.row === j && s.carry > 0) cells.push({ text: ' ', tag: L.textOf(s.carry, b), label: t('cellCarry', { v: L.textOf(s.carry, b) }) });
       var row = { at: r.place, cells: cells };
-      if (m === 1) { row.kind = 'result'; row.rule = true; }
+      if (m === 1) row.kind = 'result';
       else if (j === m - 1) row.sign = '+';
       rows.push(row);
     });
@@ -276,12 +282,13 @@
       for (var i = before2; i < s.parts[s.row].length; i++) band.push({ k: r.place + i, from: ri, to: ri });
     }
     var pl = placeLabels(b, Math.min(plan.cols, plan.n + plan.m));
-    return P({
-      cols: plan.cols, signs: m > 1, big: audience === 'child', label: t('paper'),
-      // places only over the product's columns (n + m): the first factor's digits on the factors line are not in
-      // those places, so the squares above them stay unlabelled where they can be
-      places: pl.labels, placeTitles: pl.titles, band: band, rows: rows
+    var spec = { cols: plan.cols, signs: m > 1, big: audience === 'child', label: t('paper'), band: band, rows: rows };
+    var el = P(spec), at = P.layout(spec);
+    pl.labels.forEach(function (label, k) {
+      el.appendChild(h('div', { class: 'sd-pc-c sd-pc-pl', title: pl.titles[k],
+        style: { gridRow: String(at.first + PLACES_ROW), gridColumn: String(at.gc(k)) } }, label));
     });
+    return el;
   }
 
   // ── the area model: the first factor split by place across, the second down; each cell a product ──
@@ -289,6 +296,10 @@
     var p = c.params, s = c.state, b = p.base;
     var ar = L.areaOf(p);
     var n = ar.cols.length;
+    // the width the grid needs, in em (a mono digit is 0.6 em): the text shrinks until every whole number fits
+    var longest = function (vs) { return vs.reduce(function (w, v) { return Math.max(w, L.textOf(v, b).length); }, 1); };
+    var em = 0.6 * (longest(ar.rows.map(function (r) { return r.value; })) + n * longest([].concat.apply([], ar.cells)) +
+      Math.max(2 + longest(ar.rowTotals.concat([ar.total])), 5 + longest(plan.rows.map(function (r) { return r.value; })) + plan.m)) + 0.5 * (n + 1) + 1.2;
     var kids = [h('div', { class: 'am-ch' }, '·')];
     ar.cols.forEach(function (col) { kids.push(h('div', { class: 'am-ch', translate: 'no' }, L.textOf(col.value, b))); });
     kids.push(h('div', { class: 'am-ch' }, t('areaRow')));
@@ -314,7 +325,7 @@
     kids.push(h('div', { class: 'am-rh', style: { gridColumn: '2 / ' + (n + 2), justifySelf: 'end' } }, t('areaTotal')));
     kids.push(h('div', { class: 'am-rt am-tot' + (whole && c.last ? ' am-cur' : ''), translate: 'no' }, whole ? '= ' + L.textOf(ar.total, b) : '= ?'));
     var grid = h('div', { class: 'am-grid', role: 'img', 'aria-label': t('areaLabel'),
-      style: { gridTemplateColumns: 'auto repeat(' + n + ', minmax(0, 1fr)) auto', gridTemplateRows: 'auto repeat(' + ar.rows.length + ', minmax(1.6em, 4em)) auto' } }, kids);
+      style: { '--em': em.toFixed(1), gridTemplateColumns: 'auto repeat(' + n + ', minmax(max-content, 1fr)) auto', gridTemplateRows: 'auto repeat(' + ar.rows.length + ', minmax(1.6em, 4em)) auto' } }, kids);
     return h('section', { class: 'am-box am-area' },
       h('div', { class: 'am-head' }, h('span', null, t('areaTitle')),
         h('span', { class: 'am-small' }, b !== 10 ? t('areaInBase', { b: b }) + ', ' + t('areaSub') : t('areaSub'))),
