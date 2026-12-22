@@ -112,7 +112,7 @@
       capEngineRun: 'Novi kontejner {ns}: novi imenski prostor, veth par s jednim krajem unutra (`eth0`) i drugim spojenim u br0, adresa {addr} i zadana ruta preko mosta.',
       // captions: pings
       capPingLinkDownSelf: 'Ping stane već na {dev}: sučelje je isključeno, pa {ns} nema nijednu rutu. Ping javlja `Network is unreachable`.',
-      capPingLinkDown: 'Ping stane na {dev} {where}: sučelje je isključeno. ARP upit ne prođe dalje, pa {from} javlja `Destination Host Unreachable`.',
+      capPingLinkDown: 'Ping stane na {dev} {where}: sučelje je isključeno. ARP upit ne prođe dalje i ping ostaje bez odgovora. Poruke o grešci nema jer je u {from} i `lo` isključen.',
       capPingNoArp: '{from} ARP-om pita tko ima {dst}. Upit izađe na {at} kod domaćina, a taj kraj nije spojen ni na što i nitko ne odgovara. Dva kraja kod domaćina su dva labava kabela.',
       capPingNoArpOther: 'Na ARP upit za {dst} nitko ne odgovara: na tom segmentu nitko nema tu adresu.',
       capPingNoRoute: '{ns} nema rutu do {dst}: jedina ruta mu je do njegove podmreže. Ping javlja `Network is unreachable`.',
@@ -244,7 +244,7 @@
       capEngineRun: 'A new container {ns}: a new namespace, a veth pair with one end inside (`eth0`) and the other plugged into br0, the address {addr} and a default route via the bridge.',
       // captions: pings
       capPingLinkDownSelf: 'The ping stops at {dev} already: the interface is down, so {ns} has no route at all. Ping says `Network is unreachable`.',
-      capPingLinkDown: 'The ping stops at {dev} {where}: the interface is down. The ARP request gets no further, so {from} reports `Destination Host Unreachable`.',
+      capPingLinkDown: 'The ping stops at {dev} {where}: the interface is down. The ARP request gets no further and the ping gets no reply. There is no error message because `lo` in {from} is down too.',
       capPingNoArp: '{from} asks by ARP who has {dst}. The request comes out at {at} on the host, which is plugged into nothing, and nobody answers. The two host ends are two loose cables.',
       capPingNoArpOther: 'Nobody answers the ARP request for {dst}: no one on that segment has the address.',
       capPingNoRoute: '{ns} has no route to {dst}: its only route is to its own subnet. Ping says `Network is unreachable`.',

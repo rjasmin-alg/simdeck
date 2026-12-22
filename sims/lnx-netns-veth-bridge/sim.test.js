@@ -162,12 +162,14 @@ test('rule 4: a link is down until up; only an up link has its connected route',
   assert.equal(logic.carrier(s, logic.link(s, 'ns1', 'veth1')), false, 'no carrier while the other end is down');
 });
 
+const SILENT = ['1 packets transmitted, 0 received, 100% packet loss'];
+
 test('rule 4: a down link anywhere on the way stops the frame (ARP fails), and is the stage', () => {
   const s = down(wired(), 'root', 'veth2-br');
   const r = ping(s, 'ns1', '10.0.0.3');
   assert.equal(r.stage, 'link-down');
   assert.equal(r.at, 'root:veth2-br');
-  assert.equal(r.out[0], 'From 10.0.0.2 icmp_seq=1 Destination Host Unreachable');
+  assert.deepEqual(r.out, SILENT, 'ns1 has lo down: no error message');
   assert.equal(ping(down(wired(), 'root', 'br0'), 'ns1', '10.0.0.3').at, 'root:br0', 'a down bridge too');
 });
 
@@ -178,7 +180,11 @@ test('rule 5: without a bridge the host ends are loose: nobody answers ARP', () 
   const r = ping(t, 'ns1', '10.0.0.3');
   assert.equal(r.stage, 'no-arp');
   assert.equal(r.at, 'root:veth1-br');
-  assert.deepEqual(r.out, ['From 10.0.0.2 icmp_seq=1 Destination Host Unreachable', '1 packets transmitted, 0 received, +1 errors, 100% packet loss']);
+  // the kernel's own "Host Unreachable" reaches ping over the sender's lo: none while lo is down
+  assert.deepEqual(r.out, SILENT);
+  const u = ping(run(t, { op: 'link-up', ns: 'ns1', dev: 'lo' }), 'ns1', '10.0.0.3');
+  assert.equal(u.stage, 'no-arp');
+  assert.deepEqual(u.out, ['From 10.0.0.2 icmp_seq=1 Destination Host Unreachable', '1 packets transmitted, 0 received, +1 errors, 100% packet loss']);
   assert.equal(ping(s, 'ns1', '10.0.0.3').ok, true);
 });
 
@@ -358,6 +364,7 @@ test('preset by-hand: the five numbers of the story', () => {
   const p9 = at('by-hand', 9).ping, p14 = at('by-hand', 14).ping, p19 = at('by-hand', 19).ping;
   assert.deepEqual([p9.stage, p9.at], ['link-down', 'ns1:veth1']);
   assert.deepEqual([p14.stage, p14.at], ['no-arp', 'root:veth1-br']);
+  assert.deepEqual(p14.out, SILENT);
   assert.deepEqual([p19.ok, p19.out[0]], [true, '64 bytes from 10.0.0.3: icmp_seq=1 ttl=64 time=0.051 ms']);
   assert.deepEqual(at('by-hand', 18).lastPing.stage, 'no-arp', 'the last result stays until the next ping');
 });

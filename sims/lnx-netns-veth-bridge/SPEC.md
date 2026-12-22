@@ -37,15 +37,14 @@ interfaces that left a namespace are listed as gone for this step.
 
 1. **A network namespace has its own** interfaces, addresses, routes, ARP table and firewall. A new one contains only
    `lo`, and `lo` is down (no address until it is up: then 127.0.0.1/8). A ping to 127.0.0.0/8 or to one of the
-   namespace's own addresses goes through its own `lo`: with `lo` down it is "link down" (`Network is unreachable`
-   *(check)*); it never leaves the namespace, and nobody answers ARP for a loopback address. (network_namespaces(7),
+   namespace's own addresses goes through its own `lo`: with `lo` down it is "link down" (`Network is unreachable`); it never leaves the namespace, and nobody answers ARP for a loopback address. (network_namespaces(7),
    ip-netns(8).)
 2. **A veth pair** is two linked interfaces: a frame sent into one end comes out of the other. Both ends start in the
    namespace where they were made (`peer name … netns X` puts the peer straight into X), both down. The peer is
-   registered first, so it gets the lower interface index *(check)*. (veth(4).)
+   registered first, so it gets the lower interface index (run on Linux 6.8). (veth(4).)
 3. **An interface belongs to exactly one namespace.** `ip link set X netns ns1` removes it from the host's view, and it
    arrives down, without addresses, out of any bridge; routes and ARP entries through it in the old namespace go.
-   (ip-link(8); addresses dropped *(check)*.)
+   (ip-link(8); addresses dropped: run on Linux 6.8.)
 4. **A link is down until `up`.** Only an interface that is up gets the connected route of its address; a frame is not
    sent out of, or received on, a down link. A ping out of a down link has no route: `ping: connect: Network is
    unreachable`. (ip-link(8).) A connected route on an interface that is up without carrier (its veth peer down) is
@@ -69,7 +68,7 @@ interfaces that left a namespace are listed as gone for this step.
 8. **Replies from outside need a way back.** The gateway routes only 192.168.122.0/24, so a request with source
    10.0.0.2 gets no reply. Masquerade on the way out of `enp1s0` rewrites the source to 192.168.122.57; the reply comes
    to the host, which hands it back to `ns1`. A rule matches `ip saddr <net>` and `oifname "<if>"` (or `!= "<if>"`).
-   (nft(8) `masquerade` *(check)*.) The rule is the host's (its own firewall, rule 1): it applies where the host
+   (nft(8) `masquerade`; run on Linux 6.8.) The rule is the host's (its own firewall, rule 1): it applies where the host
    forwards, never to a packet the host or a namespace sends itself. Inside the model a reply walks back the same way the request came, and must find a
    route too.
 9. **Tie-break for the ping diagnosis:** the first failing stage in the order link down → no route → no ARP reply →
@@ -84,7 +83,9 @@ interfaces that left a namespace are listed as gone for this step.
   illustrative), then `1 packets transmitted, 1 received, 0% packet loss`.
 - no route at the sender (its link down included): `ping: connect: Network is unreachable`, nothing else.
 - no ARP reply for the sender's next hop: `From <sender's address> icmp_seq=1 Destination Host Unreachable`, then
-  `1 packets transmitted, 0 received, +1 errors, 100% packet loss`. A router that has no route reports `From <its
+  `1 packets transmitted, 0 received, +1 errors, 100% packet loss`; only if the sender's own `lo` is up, because the
+  kernel sends that error to the sender's own address. With `lo` down (`ns1` and `ns2` in every preset but
+  `container-view`): just `1 packets transmitted, 0 received, 100% packet loss` (run on Linux 6.8). A router that has no route reports `From <its
   address> icmp_seq=1 Destination Net Unreachable` (the gateway, for anything beyond 192.168.122.0/24).
 - dropped later (not forwarded, no return path): `1 packets transmitted, 0 received, 100% packet loss`.
 
@@ -98,8 +99,7 @@ from where `by-hand` ends.
    → `ip link set veth1 netns ns1` (the task's caption), `veth2 netns ns2` → `ip -n ns1 addr add 10.0.0.2/24 dev
    veth1`, `ns2 … 10.0.0.3/24 dev veth2` → **ping ns1 → 10.0.0.3: link down at `ns1:veth1`** (`Network is
    unreachable`) → `ip -n ns1 link set veth1 up`, `ns2 veth2`, `ip link set veth1-br up`, `veth2-br up` → **ping:
-   no ARP reply at `root:veth1-br`** (`From 10.0.0.2 … Destination Host Unreachable`: the host ends are two loose
-   cables) → `ip link add br0 type bridge` → `ip link set veth1-br master br0`, `veth2-br` → `ip link set br0 up`
+   no ARP reply at `root:veth1-br`** (silent, `lo` is down: the host ends are two loose cables) → `ip link add br0 type bridge` → `ip link set veth1-br master br0`, `veth2-br` → `ip link set br0 up`
    → **ping: reply, ttl 64**; ns1 learnt veth2's MAC, ns2 veth1's, br0 one MAC per port. br0 has no address.
 2. `to-the-world` (7), from `by-hand`'s end (tables empty): **ping ns1 → 192.168.122.1: no route at `ns1`** →
    `ip addr add 10.0.0.1/24 dev br0` → `ip -n ns1 route add default via 10.0.0.1` → `sysctl -w
@@ -107,7 +107,7 @@ from where `by-hand` ends.
    the masquerade rule (three `nft` commands: table, chain, rule `ip saddr 10.0.0.0/24 oifname "enp1s0" masquerade`) →
    **ping: reply, ttl 63**.
 3. `forgot-up` (4), everything of `by-hand` but `veth2-br` never up: **ping ns1 → 10.0.0.3: link down at
-   `root:veth2-br`** (ping itself prints `Destination Host Unreachable`) → `ip -br link show master br0` (`veth1-br@if4
+   `root:veth2-br`** (silent) → `ip -br link show master br0` (`veth1-br@if4
    UP`, `veth2-br@if6 DOWN`) → `ip link set veth2-br up` → **ping: reply**.
 4. `forgot-forward` (4), `by-hand` + br0's address, the route and the masquerade rule, `ip_forward` 0: **ping ns1 →
    192.168.122.1: not forwarded at `root:br0`** (silent) → `sysctl net.ipv4.ip_forward` (`= 0`) → `sysctl -w

@@ -8,7 +8,7 @@ own scene in HTML and CSS.
 ## Decisions
 
 - **Scene.** The command strip on top (who ran it, the command as typed, what it printed). Below, the host as a large
-  box (root namespace): in its head `enp1s0` 192.168.122.57/24, with its cable out through the frame to the gateway
+  box (root namespace): in its head `enp1s0` 192.168.122.57/24, with its (grey) cable out through the frame to the gateway
   192.168.122.1, a dashed card outside the box that says it knows only 192.168.122.0/24 (rule 8). Inside: the bridge
   `br0` as a bar across two columns; under it, per column, the host-side veth end (a stub up to the bar when it is
   `master br0`, else "not in a bridge"), a veth cable down to a namespace box (`ns1`, `ns2`; a rounded frame) with its
@@ -30,7 +30,7 @@ own scene in HTML and CSS.
 - **The ping is two walks** (rule 9). The real walk is what the kernel does (what ping prints, what the ARP and MAC
   tables learn). The diagnosis walk passes down links and a host that does not forward, noting both; the stage is the
   first in rule 9's order among those found, else where the real packet stopped. So `forgot-up` reports "link down at
-  veth2-br" although ping itself only sees an unanswered ARP (and prints `Destination Host Unreachable`).
+  veth2-br" although ping itself only sees an unanswered ARP (and, with `lo` down in ns1, prints no error at all).
 - **Where the packet stopped** is a ✗ badge with the stage on the interface (or the namespace head for "no route", the
   gateway card for "no return path"); the interfaces on its path get a thick ring in `--c1`; the cable and stub between
   two path interfaces get the ring too. A reply gets ✓ on the target. Reduced motion: nothing moves anyway (badges pop
@@ -74,10 +74,10 @@ own scene in HTML and CSS.
   52:54:00:dc:b4:80 from the link-local address there), `default via 192.168.122.1`. URM `02-gradja-mreze.md`:
   *premosnik* for the device. NLA `meta/toc.md` T06 („VLAN-ovi, mostovi i udruživanje sučelja"), T07 („Mrežni imenski
   prostori — ista tehnika koja nosi kontejnere"), T08 (`nftables`), T16 („Mreža kontejnera"); no chapters written yet.
-- Unchecked against a lab *(check)*: the peer of a veth pair gets the lower ifindex (so `veth1-br@if4`); moving an
+- Run in a lab (2026-12-22, Linux 6.8, iproute2, nft): the peer of a veth pair gets the lower ifindex (so `veth1-br@if4`); moving an
   interface drops its IPv4 addresses; a fresh namespace's `lo` has no address until up; `ip -br link` state and
   flags for a port and for a veth whose peer is down (`LOWERLAYERDOWN`, `NO-CARRIER`); with `ip_forward` 0 the packet
-  is dropped without an ICMP error; `Destination Host Unreachable` with `+1 errors` after a failed ARP; the masquerade
+  is dropped without an ICMP error; `Destination Host Unreachable` with `+1 errors` after a failed ARP, but only with the sender's `lo` up; the masquerade
   rule's `priority srcnat` keyword (nft 0.9.6 and later). If the host has `br_netfilter` loaded and a FORWARD policy of
   drop (as some container engines set), bridged traffic is filtered too; out of scope.
 - Numbers: derived from the model and printed by a script before the page was written (SPEC.md "Presets"); asserted

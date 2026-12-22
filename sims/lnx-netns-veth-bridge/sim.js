@@ -248,10 +248,12 @@
       if (diag.downs.length) { res.stage = 'link-down'; res.at = diag.downs[0]; }
       else { res.stage = real.stage; res.at = real.at; }
     }
-    res.out = pingLines(real, dst);
+    res.out = pingLines(real, dst, link(s, from, 'lo').up);
     return res;
   }
-  function pingLines(real, dst) {
+  /** loUp: the sender's own lo. The kernel sends "Host Unreachable" to the sender's own address, so it comes in over lo;
+      with lo down ping never sees it. */
+  function pingLines(real, dst, loUp) {
     if (real.ok) {
       var ttl = 64 - real.forwards;
       return ['64 bytes from ' + dst + ': icmp_seq=1 ttl=' + ttl + ' time=' + (real.forwards ? '0.412' : '0.051') + ' ms',
@@ -259,7 +261,7 @@
     }
     if ((real.stage === 'no-route' || real.stage === 'link-down') && !real.reporter && real.at !== 'gateway') return ['ping: connect: Network is unreachable'];
     var errLoss = '1 packets transmitted, 0 received, +1 errors, 100% packet loss';
-    if (real.stage === 'no-arp') return ['From ' + (real.reporter || real.src) + ' icmp_seq=1 Destination Host Unreachable', errLoss];
+    if (real.stage === 'no-arp' && (real.reporter || loUp)) return ['From ' + (real.reporter || real.src) + ' icmp_seq=1 Destination Host Unreachable', errLoss];
     if (real.stage === 'no-route') return ['From ' + (real.reporter || real.src) + ' icmp_seq=1 Destination Net Unreachable', errLoss];
     return ['1 packets transmitted, 0 received, 100% packet loss'];
   }
