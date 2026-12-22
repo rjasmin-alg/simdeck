@@ -632,7 +632,7 @@
         if (A === 'child') { put(t('cNoneC')); return out; }
         if (A === 'teacher' && s.rimNotEdge) putHl(t('cMistRim'));
         if (s.show === 'v') put(t(s.solid === 'cylinder' ? 'cNone_vCyl' : 'cNone_v'));
-        else { put(t('cNone_e')); if (s.rimNotEdge) put(t('cRims')); }
+        else { if (A !== 'teacher' || !s.rimNotEdge) put(t('cNone_e')); if (s.rimNotEdge) put(t('cRims')); }
         if (A === 'adult') put(t('whyCount'));
         return out;
       }
@@ -665,7 +665,7 @@
         if (A === 'adult') put(t('whyCount'));
         return out;
       }
-      if (A === 'child') { put(t('cGoC', { n: countPhrase(s, s.n) })); return out; }
+      if (A === 'child') { put(t('cSoFarC', { n: countPhrase(s, s.n) })); return out; }
       put(t('cGo', { n: countPhrase(s, s.n) }));
       if (e && e.kind === 'next' && e.hidden) put(t('cGoHidden'));
       return out;

@@ -100,11 +100,14 @@ surface meets the curved one.
    stores the order as Σ (iₖ + 1) · 13ᵏ (at most 12 items, indices 0 … 11): [0, 1, 2] → 534. Changing the solid or
    what is counted puts everything out; turning does not.
 5. **The count** (count). Lit n of N; the page writes the n-th number on the item. When n = N the readout is the
-   solid's number ("Kocka ima 8 vrhova"). The teacher line says how many are seen and how many hidden in this view.
+   solid's number ("Kocka ima 8 vrhova"); until then it says that n are counted so far, so 0 is never read as the solid's
+   number. The teacher line says how many are seen and how many hidden in this view.
    **Counting only what is seen** (the typical mistake) is named while exactly the seen items are lit, all of them,
    and a hidden one is not (cube, `seen`: after 7; no longer once a hidden one is lit, edges: after 9 but not after
    10).
-6. **Edges are segments.** A cylinder and a cone have no edges (brid je dužina, C.2.1); their rims (2 and 1) are
+6. **Edges are segments here**, and the page says that this is its definition (C.2.1 takes edges as segments, but the
+   recommendation at C.1.2 links straight and curved lines with the edges of solids, so a curved edge is no error in
+   itself). So a cylinder and a cone have no edges; their rims (2 and 1) are
    shown and named when edges are counted, as lines that are not edges. A sphere has no rim. Vertices: a cone has
    one, a cylinder and a sphere none.
 7. **Surfaces are flat or curved** (C.1.1). Counting `f` lights the flat ones and the curved one alike, and the
@@ -134,7 +137,7 @@ surface meets the curved one.
 13. **Ask first** (`hide`): count, the total is "?" until everything is lit (the seen count stays: "we see 7, how
     many are there?"); net, the faces' sizes and the kind are "?" until the net is open. V shows.
 14. **Typical mistakes** (teacher, highlighted): counting only what is seen (rule 5); a rim counted as an edge
-    (rule 6); a sphere has no surface, or no flat one means none (sphere `f`); the pyramid's four triangles without
+    (rule 6; said with the definition, not called a mistake); a sphere has no surface, or no flat one means none (sphere `f`); the pyramid's four triangles without
     the square under it (pyramid `f`: the four triangles lit and the square not; named instead of
     "only what is seen" when both hold); a cuboid's faces all equal
     (cuboid net); the sugar "cube" (rule 12).

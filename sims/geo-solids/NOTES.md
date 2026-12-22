@@ -71,7 +71,7 @@ C.2.2; thread t-0448). Rules and expected numbers: `SPEC.md`.
   - the sugar cube's size 16 × 16 × 11 mm (a common size; others are true cubes);
   - "mreža kocke" as the word for the unfolded faces at this level;
   - the English textbook words: "faces", "surfaces", "rim", "net", "sugar cube", "cuboid".
-- The misconceptions (counting only what is seen, a pyramid with 4 faces, a cylinder's rims as edges, a sphere
+- The misconceptions (counting only what is seen, a pyramid with 4 faces, a cylinder's rims as edges (by this page's definition of an edge as a line segment), a sphere
   without a surface, a cuboid with six equal faces, the sugar cube) are the classic ones for this topic, from general
   knowledge *(check)*; the last is the curriculum's own.
 

@@ -109,7 +109,7 @@
       cardRims: 'rubovi',
 
       // the readout
-      sayCount: '{solid}: {n}',
+      sayCount: '{solid}, prebrojeno do sada: {n}',
       sayHas: '{solid} ima {n}.',
       sayNone_v: '{solid} nema vrhova.',
       sayNone_e: '{solid} nema bridova.',
@@ -140,6 +140,7 @@
       cGo: 'Do sada: {n}.',
       cGoHidden: 'Ovo je iza tijela, zato je crtkano.',
       cGoC: '{n}!',
+      cSoFarC: 'Do sada: {n}!',
       cAll: 'Sve je prebrojeno.',
       cMistSeen: 'Tipična pogreška: prebrojiti samo ono što se vidi, a {h}.',
       cMistSeenAsk: 'Tipična pogreška: prebrojiti samo ono što se vidi. Ima li ih još?',
@@ -148,13 +149,13 @@
       cSeenC: 'Ima još iza! Okreni.',
       cNone_v: 'Vrh je točka u kojoj se sastaju bridovi, a ovo tijelo nema ni bridova.',
       cNone_vCyl: 'Vrh je točka u kojoj se sastaju bridovi, ili šiljak kao kod stošca; valjak nema ni jedno ni drugo.',
-      cNone_e: 'Brid je dužina, ravna crta između dvaju vrhova, a ovo tijelo nema nijedne.',
-      cRims: 'Crta gdje se ravna ploha spaja sa zakrivljenom je zakrivljena: to je rub, a ne brid.',
-      cMistRim: 'Tipična pogreška: rub valjka ili stošca brojati kao brid.',
+      cNone_e: 'Bridom ovdje zovemo dužinu, ravnu crtu između dvaju vrhova, a ovo tijelo nema nijedne.',
+      cRims: 'Crta gdje se ravna ploha spaja sa zakrivljenom je zakrivljena, pa je zovemo rub.',
+      cMistRim: 'Pazi: rub valjka ili stošca ne brojimo kao brid jer bridom ovdje zovemo samo dužinu.',
       cNoneC: 'Nema ih!',
       cDoneE: 'Brid je dužina u kojoj se sastaju dvije strane. Ista dužina na liku zove se stranica.',
       cDoneV: 'Vrh je točka u kojoj se sastaju bridovi.',
-      cDoneVCone: 'Stožac ima jedan vrh, a nema nijednoga brida.',
+      cDoneVCone: 'Vrh stošca je njegov šiljak: ima jedan vrh, a nijedan brid.',
       cDoneF: 'Ravne plohe su likovi: kvadrat, pravokutnik, trokut, krug.',
       cDoneFRound: 'Ravne plohe su likovi, a zakrivljena ploha nije lik: tijelo se po njoj kotrlja.',
       cMistSphere: 'Tipična pogreška: „kugla nema plohu“. Ima jednu, zakrivljenu.',
@@ -211,8 +212,8 @@
       explain: '<p><b>Geometrijska tijela</b> razlikujemo po plohama, bridovima i vrhovima. <b>Plohe</b> su ravne ili ' +
         'zakrivljene. Ravne plohe kocke, kvadra i piramide zovemo <b>strane</b>; one su likovi: kvadrat, pravokutnik, ' +
         'trokut. <b>Brid</b> je dužina u kojoj se sastaju dvije strane, a <b>vrh</b> je točka u kojoj se sastaju ' +
-        'bridovi. Kocka i kvadar imaju 8 vrhova, 12 bridova i 6 strana; piramida 5 vrhova, 8 bridova i 5 strana. ' +
-        'Valjak, stožac i kugla imaju zakrivljenu plohu i nemaju bridova (rub nije dužina); stožac ima jedan vrh.</p>' +
+        'bridovi; kod stošca vrhom zovemo njegov šiljak. Kocka i kvadar imaju 8 vrhova, 12 bridova i 6 strana; piramida 5 vrhova, 8 bridova i 5 strana. ' +
+        'Valjak, stožac i kugla imaju zakrivljenu plohu i nemaju bridova, jer bridom ovdje zovemo samo dužinu, a rub je zakrivljen; stožac ima jedan vrh.</p>' +
         '<p>Tijelo uvijek vidimo s jedne strane: dio vrhova, bridova i ploha je iza. Zato ga okrećemo, a skrivene ' +
         'bridove crtamo crtkano.</p>' +
         '<p>Kad kocku ili kvadar rasklopimo, strane leže jedna do druge: to je <b>mreža</b>. Kocka ima 6 jednakih ' +
@@ -316,7 +317,7 @@
       cardCurved: 'curved',
       cardRims: 'rims',
 
-      sayCount: 'The {solid}: {n}',
+      sayCount: 'The {solid}: {n} counted so far',
       sayHas: 'The {solid} has {n}.',
       sayNone_v: 'The {solid} has no vertices.',
       sayNone_e: 'The {solid} has no edges.',
@@ -346,6 +347,7 @@
       cGo: 'So far: {n}.',
       cGoHidden: 'This one is at the back, so it is dashed.',
       cGoC: '{n}!',
+      cSoFarC: 'So far: {n}!',
       cAll: 'Everything is counted.',
       cMistSeen: 'Typical mistake: counting only what we can see, but {h}.',
       cMistSeenAsk: 'Typical mistake: counting only what we can see. Are there more?',
@@ -354,13 +356,13 @@
       cSeenC: 'There are more at the back! Turn it.',
       cNone_v: 'A vertex is a point where edges meet, and this solid has no edges either.',
       cNone_vCyl: 'A vertex is a corner point where edges meet, or a tip like a cone\'s; a cylinder has neither.',
-      cNone_e: 'An edge is a line segment, a straight line between two vertices, and this solid has none.',
-      cRims: 'Where a flat surface meets the curved one the line is curved: it is a rim, not an edge.',
-      cMistRim: 'Typical mistake: counting the rim of a cylinder or a cone as an edge.',
+      cNone_e: 'Here an edge means a line segment, a straight line between two vertices, and this solid has none.',
+      cRims: 'Where a flat surface meets the curved one the line is curved, so we call it a rim.',
+      cMistRim: 'Careful: we do not count the rim of a cylinder or a cone as an edge, because here only a line segment is called an edge.',
       cNoneC: 'There are none!',
       cDoneE: 'An edge is a line segment where two faces meet. On a flat shape the same segment is called a side.',
       cDoneV: 'A vertex is a point where edges meet.',
-      cDoneVCone: 'A cone has one vertex and no edges.',
+      cDoneVCone: 'The vertex of a cone is its tip: it has one vertex and no edges.',
       cDoneF: 'Flat surfaces are shapes: a square, a rectangle, a triangle, a circle.',
       cDoneFRound: 'The flat surfaces are shapes, and the curved surface is not: the solid rolls on it.',
       cMistSphere: 'Typical mistake: “a sphere has no surface”. It has one, a curved one.',
@@ -413,9 +415,9 @@
       explain: '<p><b>Solids</b> are told apart by their surfaces, edges and vertices. <b>Surfaces</b> are flat or ' +
         'curved. The flat surfaces of a cube, a cuboid and a pyramid are called <b>faces</b>; they are shapes: a ' +
         'square, a rectangle, a triangle. An <b>edge</b> is a line segment where two faces meet, and a <b>vertex</b> ' +
-        'is a point where edges meet. A cube and a cuboid have 8 vertices, 12 edges and 6 faces; a pyramid 5 ' +
-        'vertices, 8 edges and 5 faces. A cylinder, a cone and a sphere have a curved surface and no edges (a rim is ' +
-        'not a segment); a cone has one vertex.</p>' +
+        'is a point where edges meet; on a cone the tip is called its vertex. A cube and a cuboid have 8 vertices, 12 edges and 6 faces; a pyramid 5 ' +
+        'vertices, 8 edges and 5 faces. A cylinder, a cone and a sphere have a curved surface and no edges, because ' +
+        'here only a line segment is called an edge and a rim is curved; a cone has one vertex.</p>' +
         '<p>We always see a solid from one side: some vertices, edges and surfaces are behind. So we turn it, and draw ' +
         'the hidden edges dashed.</p>' +
         '<p>Unfold a cube or a cuboid and its faces lie side by side: a <b>net</b>. A cube has 6 equal squares, a ' +
