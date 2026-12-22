@@ -84,7 +84,8 @@
       nNoError: 'Bez pogreške sve ide standardnim izlazom: razlika između tih zapisa vidi se tek kad naredba nešto napiše na deskriptor 2.',
       explain: '<p>Svaki proces pri pokretanju zatekne tri otvorena toka: [[standard input]], [[standard output]] i ' +
         '[[standard error]]. Oni imaju propisane brojeve, 0, 1 i 2; takav broj je <i lang="en">file descriptor</i> ' +
-        '(datotečni deskriptor). Na početku sva tri vode na zaslon, jer ih proces nasljeđuje od ljuske.</p>' +
+        '(datotečni deskriptor). Na početku su sva tri na terminalu (0 čita s tipkovnice, 1 i 2 pišu na ' +
+        'zaslon), jer ih proces nasljeđuje od ljuske.</p>' +
         '<p>Svako [[redirection]] mijenja kamo vodi jedan deskriptor, i to prije nego što naredba išta napiše. ' +
         '<code>&gt; f</code> veže deskriptor 1 uz datoteku i odmah je prazni (stvara je ako je nema), <code>&gt;&gt; f</code> ' +
         'dopisuje, <code>&lt; f</code> veže deskriptor 0, a broj ispred znaka bira deskriptor: <code>2&gt; f</code>. ' +
@@ -178,7 +179,8 @@
       nNoError: 'Without an error everything goes to standard output: the difference between these lines shows only when the command writes something to descriptor 2.',
       explain: '<p>Every process starts with three streams already open: [[standard input]], [[standard output]] and ' +
         '[[standard error]]. They have fixed numbers, 0, 1 and 2; such a number is a <i>file descriptor</i>. At the start ' +
-        'all three point to the screen, because the process inherits them from the shell.</p>' +
+        'all three are on the terminal (0 reads from the keyboard, 1 and 2 write to the screen), because the process ' +
+        'inherits them from the shell.</p>' +
         '<p>A [[redirection]] changes where one descriptor points, before the command writes anything. ' +
         '<code>&gt; f</code> ties descriptor 1 to a file and empties it at once (creating it if missing), ' +
         '<code>&gt;&gt; f</code> appends, <code>&lt; f</code> ties descriptor 0, and a number in front picks the ' +
