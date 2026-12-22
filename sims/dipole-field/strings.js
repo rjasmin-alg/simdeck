@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Every visible string of dipole-field, in both languages (docs/sim-ui.md §9). Same keys in hr and en.
    {name} is a placeholder. The title and subtitle come from sim.json (title, concept).
-   Croatian terms: 50ohm-contents-hr where it has them (reaktivno blisko polje, zračeće blisko polje, daleko polje,
+   Croatian terms: 50ohm-contents-hr where it has them (reaktivno blisko polje, daleko polje,
    silnice električnog polja, valni otpor polja, jalov); the rest are marked (check) in NOTES.md. */
 (function (root) {
   'use strict';
 
   var strings = {
     hr: {
-      stage: 'Silnice električnog polja kratkog dipola kroz jednu periodu, sonda i njezina polja',
+      stage: 'Silnice električnog polja Hertzova dipola kroz jednu periodu, sonda i njezina polja',
       credit: 'Ideja: objašnjenje zračenja lomom silnica, s predavanja iz Antena na FER-u',
 
       c: 'Brzina svjetlosti c',
@@ -45,7 +45,7 @@
       cInf: 'c = ∞',
       pinchLabel: 'petlja se odvaja',
       zoneNear: 'reaktivno blisko polje',
-      zoneMid: 'zračeće blisko polje',
+      zoneMid: 'prijelazno područje',
       zoneFar: 'daleko polje',
       zoneAll: 'sve je blisko polje',
       tickNear: 'λ/2π',
@@ -68,7 +68,7 @@
       ohm: '{v} Ω',
       deg: '{v}°',
       mw: '{v} mW',
-      units: 'Kratki dipol duljine λ/50 (0,6 m), struja 1 A, 10 MHz. Snaga kroz sferu: srednji tok prema van, 4πr²·⅔·½·E·H·cos(pomak H ispred E).',
+      units: 'Hertzov dipol duljine λ/50 (0,6 m), ista struja 1 A duž cijele žice, 10 MHz. Snaga kroz sferu: srednji tok prema van, 4πr²·⅔·½·E·H·cos(pomak H ispred E).',
 
       plotTime: 'Na sondi kroz jednu periodu',
       max: 'maks.',
@@ -89,13 +89,15 @@
       cap_lines: 'Blizu dipola silnice izlaze iz njega i vraćaju se svake pola periode; od otprilike {r} van odvajaju se zatvorene petlje i putuju van, a daleko brzinom c.',
       cap_inf: 'S beskonačnom c silnice samo rastu i skupljaju se s nabojem dipola: nijedna se ne odvaja i ništa ne odlazi.',
       p_near: 'Sonda na {r} je u reaktivnom bliskom polju: E/H = {Z}, a H je {lead} ispred E, pa energija odlazi i vraća se.',
-      p_mid: 'Sonda na {r} je izvan λ/2π, u zračećem bliskom polju: E/H = {Z}, H je {lead} ispred E.',
+      p_mid: 'Sonda na {r} je izvan λ/2π, u prijelaznom području: E/H = {Z}, H je {lead} ispred E.',
       p_far: 'Sonda na {r} je u dalekom polju: E i H su u fazi (razlika {lead}), E/H = {Z}, blizu 377 Ω, i oba padaju kao 1/r.',
       p_inf: 'Sonda na {r}: E/H = {Z} = 377 Ω / kr, H je točno 90° ispred E, a srednji tok snage je nula.',
 
-      explain: '<p>Kratki dipol je žica, mnogo kraća od valne duljine, u kojoj naboj titra gore-dolje: na krajevima je ' +
+      explain: '<p>Hertzov dipol je žica, mnogo kraća od valne duljine, s istom strujom duž cijele duljine. Naboj u njoj titra gore-dolje: na krajevima je ' +
         'naboj ±q, a kroz žicu teče struja koja je 90° ispred naboja. Silnice ovdje su točno rješenje Maxwellovih jednadžbi za takav dipol ' +
-        '(Hertz, 1889): razinske krivulje funkcije sin²θ·[cos(ωt − kr)/(kr) − sin(ωt − kr)], gdje je k = 2π/λ.</p>' +
+        '(Hertz, 1889): razinske krivulje funkcije sin²θ·[cos(ωt − kr)/(kr) − sin(ωt − kr)], gdje je k = 2π/λ. ' +
+        'Stvarnom kratkom dipolu struja prema krajevima pada na nulu, pa uz istu struju napajanja daje upola slabije polje i ' +
+        'četvrtinu snage.</p>' +
         '<p><b>Reaktivno blisko polje</b> (r &lt; λ/2π, kr &lt; 1). Silnice izlaze iz pozitivnog kraja i vraćaju se u negativni, ' +
         'kao kod kondenzatora. Svake pola periode skupe se natrag u dipol i izađu suprotnog smjera. E pada kao 1/r³ i prati naboj, ' +
         'H pada kao 1/r² i prati struju, pa je H 90° ispred E: energija se pohranjuje u polju i vraća anteni, kao u kondenzatoru ' +
@@ -105,7 +107,9 @@
         'a ono što je vani zatvori se u petlju bez naboja koja putuje van, a daleko od dipola brzinom c. Takva petlja je zračenje.</p>' +
         '<p><b>Daleko polje</b> (kr ≫ 1). Ostaje samo dio koji pada kao 1/r: E i H su okomiti, u fazi, a E/H je valni otpor polja ' +
         'slobodnog prostora, μ0·c ≈ 377 Ω. Prijelaz nije oštar: E/H padne ispod 377 Ω kod kr = 0,71, najniži je 257 Ω kod kr = 1,17 ' +
-        'pa se odozdo približava 377 Ω (367 Ω na λ, 374 Ω na 2 λ). Za stvarne žičane antene propisi uzimaju daleko polje od oko 4 λ.</p>' +
+        'pa se odozdo približava 377 Ω (367 Ω na λ, 374 Ω na 2 λ). Za stvarne žičane antene propisi uzimaju daleko polje od oko 4 λ. ' +
+        'Između λ/2π i λ ovdje je samo prijelaz: zasebno zračeće blisko polje, u kojem se dijagram zračenja mijenja s udaljenošću, ' +
+        'ima tek antena koja nije malena prema λ.</p>' +
         '<p>Srednji tok snage kroz sferu oko dipola isti je na svakoj udaljenosti: u bliskom polju su E i H veliki, ali je njihov ' +
         'umnožak većinom jalov i vraća se. Da je c beskonačna, H bi uvijek bio 90° ispred E, tok bi bio nula, a silnice bi samo ' +
         'rasle i skupljale se s nabojem: nema odvajanja ni zračenja.</p>' +
@@ -113,7 +117,7 @@
         'Purcell i Morin, <em>Electricity and Magnetism</em>, dodatak H.</p>'
     },
     en: {
-      stage: 'Electric field lines of a short dipole over one period, a probe and its fields',
+      stage: 'Electric field lines of a Hertzian dipole over one period, a probe and its fields',
       credit: 'Idea: explaining radiation by kinking field lines, from the antenna lectures at FER',
 
       c: 'Speed of light c',
@@ -150,7 +154,7 @@
       cInf: 'c = ∞',
       pinchLabel: 'a loop pinches off',
       zoneNear: 'reactive near field',
-      zoneMid: 'radiating near field',
+      zoneMid: 'transition zone',
       zoneFar: 'far field',
       zoneAll: 'all of it is near field',
       tickNear: 'λ/2π',
@@ -173,7 +177,7 @@
       ohm: '{v} Ω',
       deg: '{v}°',
       mw: '{v} mW',
-      units: 'A short dipole λ/50 long (0.6 m), 1 A, 10 MHz. Power through the sphere: the mean outward flow, 4πr²·⅔·½·E·H·cos(lead of H).',
+      units: 'A Hertzian dipole λ/50 long (0.6 m), the same 1 A along the whole wire, 10 MHz. Power through the sphere: the mean outward flow, 4πr²·⅔·½·E·H·cos(lead of H).',
 
       plotTime: 'At the probe over one period',
       max: 'max',
@@ -194,13 +198,15 @@
       cap_lines: 'Near the dipole the lines come out of it and go back in every half period; from about {r} out closed loops break away and travel out, far out at c.',
       cap_inf: 'With c infinite the lines only grow and shrink with the dipole\'s charge: none breaks away and nothing leaves.',
       p_near: 'The probe at {r} is in the reactive near field: E/H = {Z}, and H is {lead} ahead of E, so energy flows out and back.',
-      p_mid: 'The probe at {r} is past λ/2π, in the radiating near field: E/H = {Z}, H is {lead} ahead of E.',
+      p_mid: 'The probe at {r} is past λ/2π, in the transition zone: E/H = {Z}, H is {lead} ahead of E.',
       p_far: 'The probe at {r} is in the far field: E and H are in phase (apart by {lead}), E/H = {Z}, close to 377 Ω, and both fall as 1/r.',
       p_inf: 'The probe at {r}: E/H = {Z} = 377 Ω / kr, H is exactly 90° ahead of E, and the mean power flow is zero.',
 
-      explain: '<p>A short dipole is a wire, much shorter than the wavelength, in which charge swings up and down: the ends carry ' +
-        '±q and the wire a current 90° ahead of the charge. The lines here are the exact solution of Maxwell\'s equations for such a dipole ' +
-        '(Hertz, 1889): the contours of sin²θ·[cos(ωt − kr)/(kr) − sin(ωt − kr)], with k = 2π/λ.</p>' +
+      explain: '<p>A Hertzian dipole is a wire, much shorter than the wavelength, with the same current along its whole length. Charge swings ' +
+        'up and down in it: the ends carry ±q and the wire a current 90° ahead of the charge. The lines here are the exact solution of Maxwell\'s equations for such a dipole ' +
+        '(Hertz, 1889): the contours of sin²θ·[cos(ωt − kr)/(kr) − sin(ωt − kr)], with k = 2π/λ. ' +
+        'In a real short dipole the current falls to zero at the ends, so for the same feed current it gives half the field and a ' +
+        'quarter of the power.</p>' +
         '<p><b>Reactive near field</b> (r &lt; λ/2π, kr &lt; 1). The lines leave the positive end and return to the negative one, ' +
         'as in a capacitor. Every half period they shrink back into the dipole and come out the other way. E falls as 1/r³ and ' +
         'follows the charge, H falls as 1/r² and follows the current, so H is 90° ahead of E: energy is stored in the field and ' +
@@ -211,7 +217,8 @@
         '<p><b>Far field</b> (kr ≫ 1). Only the part that falls as 1/r is left: E and H are at right angles and in phase, and ' +
         'E/H is the wave impedance of free space, μ0·c ≈ 377 Ω. The change is gradual: E/H drops below 377 Ω at kr = 0.71, is ' +
         'lowest, 257 Ω, at kr = 1.17, and then approaches 377 Ω from below (367 Ω at λ, 374 Ω at 2 λ). For real wire antennas ' +
-        'the regulations take the far field from about 4 λ.</p>' +
+        'the regulations take the far field from about 4 λ. Between λ/2π and λ there is only a transition here: a separate radiating ' +
+        'near field, where the pattern changes with distance, exists only for an antenna that is not small beside λ.</p>' +
         '<p>The mean power through a sphere round the dipole is the same at every distance: in the near field E and H are large, ' +
         'but most of their product is reactive and flows back. If c were infinite, H would always be 90° ahead of E, the flow would ' +
         'be zero, and the lines would only grow and shrink with the charge: no loops break away, nothing radiates.</p>' +

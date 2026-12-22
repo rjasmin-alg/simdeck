@@ -105,7 +105,8 @@ out of it). E_r is zero there.
 
 `zoneOf(r)`: 'near' for r < λ/2π (0.159 λ, kr < 1), 'mid' for λ/2π ≤ r < λ, 'far' from λ. **Tie-break: a boundary
 belongs to the outer zone.** With c infinite everything is 'near'. Names from 50ohm-contents-hr: reaktivno blisko polje
-(d < λ/2π), zračeće blisko polje, daleko polje. The page puts the far-field mark at λ, where E/H is within 2.5 % of
+(d < λ/2π), daleko polje. Between them the page says "prijelazno područje / transition zone", not "radiating near
+field": that region (the pattern changes with distance) need not exist for an antenna not large beside λ (IEV 712-02-04). The page puts the far-field mark at λ, where E/H is within 2.5 % of
 η0 and H within 0.25° of E; 50ohm-contents-hr (after the German regulator) takes the far field of wire antennas from
 about 4 λ: the explanation says so, and that the boundary is not sharp. The zones are drawn as dashed circles at λ/2π
 and λ, with their names, and as dashed lines in the distance plot; not with c infinite.
@@ -115,7 +116,7 @@ and λ, with their names, and as dashed lines in the distance plot; not with c i
 | # | id | Params | What the lecturer shows |
 |---|---|---|---|
 | 1 | `near` | t 0°, c finite, r 0.08 λ | probe in the reactive near field: E/H 603 Ω, H 82.8° ahead; charge at its peak, no current; H is zero now while E is at its peak |
-| 2 | `pinch` | t 60°, r 0.25 λ | the X point at 0.152 λ and the separatrix: a loop closing off; probe at 0.25 λ (radiating near field), E/H 277 Ω, H 14° ahead |
+| 2 | `pinch` | t 60°, r 0.25 λ | the X point at 0.152 λ and the separatrix: a loop closing off; probe at 0.25 λ (transition zone), E/H 277 Ω, H 14° ahead |
 | 3 | `edge` | t 90°, r 0.16 λ | just past λ/2π: E/H 265.7 Ω, H 44.5° ahead; no X point (it has just reached the dipole) |
 | 4 | `far` | t 0°, r 1.5 λ | far field: E/H 372.5 Ω, in phase (0.07°); the plot's E and H curves lie on each other |
 | 5 | `inf` | t 60°, c infinite, r 1.5 λ | the same moment as `pinch` with c infinite: a few lines round the dipole, no loop, E/H 40 Ω = η0/kr, H 90° ahead, no power |

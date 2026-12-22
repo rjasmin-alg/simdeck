@@ -15,9 +15,12 @@ explorer; nothing copied from outside simdeck, so `sim.json` has no `credits`. T
   the page and is `module.exports` under node, so the coordinator can move it to `models/` unchanged (catalogue §5.26
   model 2; `ant-near-field-coupling` builds on it). It knows nothing of units, strings or the page. `sim.js` adds the
   situation (10 MHz, λ/50, 1 A), the params, zones, presets and SI units.
-- **One concrete dipole**: 10 MHz (λ = 29.98 m, shown as 30 m), a short dipole λ/50 = 0.60 m long, 1 A. The numbers in
+- **One concrete dipole**: 10 MHz (λ = 29.98 m, shown as 30 m), a Hertzian dipole λ/50 = 0.60 m long, the same 1 A along the whole
+  wire. The numbers in
   V/m and mA/m are then real, and the power through a sphere (0.158 W, R_rad = 0.32 Ω) is Balanis' to 4 digits. E/H,
-  the phase and the slopes do not depend on this choice.
+  the phase and the slopes do not depend on this choice. A real short dipole (current falling to zero at the ends) gives
+  half the field and a quarter of the power for the same feed current (39.5 mW here): the explanation says so (Ellingson,
+  *Electromagnetics II*, §9.5, LibreTexts).
 - **Distances in wavelengths**, probe 0.04 … 1.5 λ. The lower end is 2·l: closer in, a real wire's field is not the
   point dipole's. The upper end and the picture's width (−0.13 … 1.62 λ) keep the pinch-off (0.15 … 0.23 λ) large
   enough to see at 1920×1080; at first the probe went to 2 λ, which made the near field too small on the stage.
@@ -25,10 +28,11 @@ explorer; nothing copied from outside simdeck, so `sim.json` has no `credits`. T
   until paused; reduced motion jumps 45° once a second. → / PgDn and ← / PgUp step 15° (24 per period, so 0°, 45°, 90°
   … are reachable); Home 0°, End 355°. P plays (Space stays the kit's). The scrubber is in the transport bar, as in
   `accelerated-charge`. The time is a param, so a link opens at that moment.
-- **Zones**: reactive near field r < λ/2π, radiating near field λ/2π … λ, far field from λ (boundary belongs to the
+- **Zones**: reactive near field r < λ/2π, transition zone λ/2π … λ, far field from λ (boundary belongs to the
   outer zone). The 50ohm text (after the German regulator) puts the far field of wire antennas at about 4 λ; for a
   point dipole E/H is within 2.5 % of 377 Ω at λ and the phase within 0.25°, so the page marks λ and the explanation
-  names the 4 λ rule and says the boundary is not sharp. With c infinite there are no zones ("all of it is near field").
+  names the 4 λ rule and says the boundary is not sharp. "Radiating near field" is not used for the middle zone: for an
+  antenna not large beside λ it need not exist (IEV 712-02-04), and the explanation says so. With c infinite there are no zones ("all of it is near field").
 - **c infinite** keeps the same λ as a ruler and keeps only the instantaneous terms (E ∝ p/r³, H ∝ I/r²). The lines
   then are the static dipole's, r = C·sin²θ, scaled by cos ωt: they grow, shrink, vanish at 90° and come back reversed.
   E/H = η0/kr and H is exactly 90° ahead at every distance; the mean power is zero.
@@ -119,7 +123,8 @@ Terms not settled (used as below, each *(check)*):
   lines pinch).
 - *(check)* **H je … ispred E** (H is … ahead of E) for the phase lead.
 - *(check)* **snaga kroz sferu** (power through the sphere), **suprotni smjer** (opposite sense of a field line).
-- *(check)* **kratki dipol** (short dipole; 1 hit in 50ohm) and **Hertzov dipol** (1 hit).
+- *(check)* **Hertzov dipol** (uniform current; 1 hit in 50ohm) against **kratki dipol** (triangular current; 1 hit).
+- *(check)* **prijelazno područje** (transition zone, λ/2π … λ; no hit in 50ohm).
 - The far-field mark at λ instead of 50ohm's 4 λ (see Decisions): the owner may prefer 4 λ, which would need the
   picture to reach 4 λ.
 
@@ -128,7 +133,8 @@ Terms not settled (used as below, each *(check)*):
 | English | Croatian | Status |
 |---|---|---|
 | reactive near field | reaktivno blisko polje | 50ohm-contents-hr |
-| radiating near field | zračeće blisko polje | 50ohm-contents-hr |
+| transition zone | prijelazno područje | *(check)* |
+| radiating near field (alias, explanation) | zračeće blisko polje | 50ohm-contents-hr |
 | far field | daleko polje | 50ohm-contents-hr |
 | field line | silnica (električnog polja) | 50ohm-contents-hr |
 | wave impedance (of the field) | valni otpor polja | 50ohm-contents-hr (catalogue: valna impedancija) |

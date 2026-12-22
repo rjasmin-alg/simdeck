@@ -2,7 +2,7 @@
    Model for dipole-field: the oscillating (Hertzian) dipole over one period; near field, far field, and loops that
    break away (SPEC.md).
    The physics is hertzian-dipole.js (pure, promotable: catalogue §5.26, model 2). This file adds the page's
-   situation: one short dipole at 10 MHz, the params (time as a phase, c finite or infinite, the probe's distance,
+   situation: one Hertzian dipole at 10 MHz, the params (time as a phase, c finite or infinite, the probe's distance,
    the zones), the probe readout in volts, amperes and ohms, the zones, the pinch-off, the presets.
    Pure: no DOM, no Math.random, no Date, no timers. State is plain JSON.
    Units: distances in wavelengths λ (the page's ruler, also with c infinite), time as the phase ωt in degrees,
@@ -20,7 +20,7 @@
   var FREQ = 10e6;                          // Hz: the dipole's frequency
   var LAMBDA = C0 / FREQ;                   // m, 29.98 m
   var PERIOD_NS = 1e9 / FREQ;               // ns, 100 ns
-  var LEN = LAMBDA / 50;                    // m: a short dipole, l = λ/50 (0.60 m)
+  var LEN = LAMBDA / 50;                    // m: a Hertzian dipole, l = λ/50 (0.60 m), uniform current
   var I0 = 1;                               // A: peak current at the feed (uniform along a Hertzian dipole)
   var K = TAU / LAMBDA;                     // rad/m
   var E_U = I0 * LEN * K * K * ETA0 / (4 * Math.PI);   // V/m: the model's E unit, p0·k³/(4π·ε0) with I0·l = ω·p0
