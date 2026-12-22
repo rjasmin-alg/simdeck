@@ -74,10 +74,12 @@ task's preset numbers all hold: 76.3 Hz, 13.1 ms, 76 rows/s, ≈ 164 bins (2 m);
 
 ## Unchecked *(check)*
 
-- Harris Table 1 values are from memory of the paper, not re-read; the model's own numbers (derived from the
-  closed-form Hann response) agree with them. *(check)*
+- Harris Table 1 values are from memory of the paper, not re-read *(check)*. The numbers themselves are confirmed: a
+  4096-point Hann window computed on its own (numpy) gives ENBW 1.500, scalloping 1.424 dB, 3 dB width 1.44 and 6 dB
+  width 2.00 bins.
 - The resolution criterion "≥ 2 bins" (the 6 dB bandwidth) holds for equal, in-phase carriers; for carriers in
-  quadrature or added in power the limit is nearer the 3 dB width (1.44 bins). *(check)*
+  quadrature or added in power the limit is nearer the 3 dB width (1.44 bins). Both widths are confirmed by the same computation; the page says "about two
+  bins".
 - Croatian terms not in the glossary or the books: *prikazani raspon* (span), *frekvencijski stupac* (bin),
   *preklapanje spektra* (aliasing) are the task's suggestions, marked (check) there. *(check)*
 - The DC spike level (−80 dBFS), the noise density (−131 dBFS/Hz) and the signal levels are illustrative, not

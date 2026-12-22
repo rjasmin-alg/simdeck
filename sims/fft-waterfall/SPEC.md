@@ -9,7 +9,7 @@ Class: explorer (no steps). Every number below was checked with a script (`NOTES
 
 Top: the amplitude spectrum of the newest FFT block, dBFS against frequency, the tuned (centre) frequency in the
 middle, the span −fs/2 … +fs/2 (or a zoomed part of it). Below it, sharing the frequency axis: the waterfall, one row
-per FFT block, newest at the top, 40 rows, brightness = power. Beside them a card: span, bin width Δf, block
+per FFT block, newest at the top, 40 rows, colour = power. Beside them a card: span, bin width Δf, block
 duration, rows per second, the 40-row history in seconds, bins per 12.5 kHz channel, the two-carrier test, and the
 strongest signal found (DC guard excluded).
 
@@ -46,7 +46,7 @@ The positions are chosen so that no folded copy (rule 5) lands on DC or on anoth
 
 1. **Span.** Complex sampling at fs shows −fs/2 … +fs/2 around the tuned frequency: span = fs. A signal is inside
    when −fs/2 ≤ offset < +fs/2 (**tie-break**: exactly +fs/2 is outside and folds to −fs/2, the FFT's bin −N/2 after
-   fftshift; exactly −fs/2 is inside). Source: HamMonitor `DESIGN.md` "Frequency Coverage" (2 m 2.5 MSPS for 2 MHz,
+   fftshift; exactly −fs/2 is inside). Source: HamMonitor `DESIGN.md` "Frequency Coverage" (the page's choice, with room for the filter's edges: 2 m 2.5 MSPS for 2 MHz,
    70 cm 12.5 MSPS for 10 MHz).
 2. **Bins.** An N-point FFT gives N bins k = −N/2 … N/2 − 1 of width Δf = fs/N, bin k centred on k·Δf. HamMonitor
    `config.yaml`: `fft_size: 32768 # larger = better freq resolution, fewer blocks/sec`.

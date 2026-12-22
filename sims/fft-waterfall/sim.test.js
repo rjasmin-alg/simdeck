@@ -86,7 +86,7 @@ test('rule 1: the span is fs, centred on the tuned frequency', () => {
   }
   const s = S(preset('2m-monitor'));
   assert.equal(s.spanLo, 143.75e6); assert.equal(s.spanHi, 146.25e6);
-  // the whole 2 m band (144–146 MHz) fits at 2.5 MSPS; the 70 cm band (430–440) needs 12.5
+  // the whole 2 m band (144–146 MHz) fits at 2.5 MSPS; the 70 cm band (430–440) fits at 12.5
   assert.ok(s.signals.every((x) => x.inSpan));
   assert.ok(S({ fs: 2.5, band: '70cm' }).signals.every((x) => !x.inSpan));
   assert.ok(S(preset('70cm-monitor')).signals.every((x) => x.inSpan));

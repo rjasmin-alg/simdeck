@@ -28,7 +28,7 @@
       'preset_2m-monitor': 'Pojas 2 m: 2,5 MSPS, FFT 32 768',
       'preset_2m-monitorHint': 'Cijeli pojas od 2 MHz stane u raspon od 2,5 MHz; stupac 76,3 Hz, redak svakih 13,1 ms.',
       'preset_70cm-monitor': 'Pojas 70 cm: 12,5 MSPS, FFT 32 768',
-      'preset_70cm-monitorHint': 'Pojas od 10 MHz traži 12,5 MSPS; stupac 381,5 Hz, redak svakih 2,6 ms.',
+      'preset_70cm-monitorHint': 'Pojas od 10 MHz uz 12,5 MSPS; stupac 381,5 Hz, redak svakih 2,6 ms.',
       'preset_two-carriers': 'Dva nosioca 200 Hz jedan od drugog',
       'preset_two-carriersHint': 'FFT 4096 (610 Hz): jedna grba. Prebacite na 65 536 (38 Hz): dva vrha.',
       'preset_fm-burst': 'Kratki FM prasak',
@@ -97,8 +97,8 @@
       cap_burstCut: 'Povijest od 40 redaka seže samo {hist} unatrag: na dnu vodopada vidi se tek kraj praska, koji je počeo prije 55 ms.',
       // explanation
       explain: '<p>Prijamnik uzima kompleksne (I/Q) uzorke brzinom fs. Takvo uzorkovanje pokazuje frekvencije od −fs/2 do +fs/2 ' +
-        'oko podešene frekvencije: <b>prikazani raspon određuje brzina uzorkovanja</b>, a ne zaslon. Za pojas od 2 MHz treba ' +
-        '2,5 MSPS, za pojas od 10 MHz 12,5 MSPS.</p>' +
+        'oko podešene frekvencije: <b>prikazani raspon određuje brzina uzorkovanja</b>, a ne zaslon. Pojas od 2 MHz stane ' +
+        'u nešto više od 2 MSPS; ovdje se uzima 2,5 MSPS, a za 10 MHz 12,5 MSPS, da ostane mjesta za rubove filtra.</p>' +
         '<p>FFT od N točaka dijeli taj raspon na N frekvencijskih stupaca, <em>bin</em> (frekvencijski stupac), širine ' +
         'Δf = fs/N. Ali za N točaka treba N uzoraka, pa jedan blok traje N/fs, a vodopad dobiva fs/N redaka u sekundi. ' +
         '<b>Razlučivost po frekvenciji plaća se razlučivošću u vremenu</b>: veći FFT razdvaja bliske nosioce, ali kratki ' +
@@ -106,7 +106,7 @@
         '<p>Hannov prozor širi svaki nosilac na nekoliko stupaca; dva jednaka nosioca razlučuju se kad su razmaknuta barem ' +
         'oko dva stupca. Šum po stupcu pada za 3 dB pri svakom udvostručenju N-a, a nosilac ostaje na istoj razini.</p>' +
         '<p><em>Amplitude spectrum</em> (amplitudni spektar) i <em>waterfall diagram</em> (vodopadni dijagram) oba imaju ' +
-        'frekvenciju na vodoravnoj osi. Vodopad vrijeme pokazuje odozgo prema dolje, a svjetlinom jakost; to nije oscilogram, ' +
+        'frekvenciju na vodoravnoj osi. Vodopad vrijeme pokazuje odozgo prema dolje, a bojom jakost (ljestvica je pokraj dijagrama); to nije oscilogram, ' +
         'kojem je vrijeme vodoravno. Signal izvan ±fs/2 bez filtra se preklapa u raspon na f − k·fs (<em>aliasing</em> (preklapanje spektra)). Srednji stupac nosi istosmjernu (DC) smetnju, pa se ±4 stupca oko njega ne mjere.</p>' +
         '<p class="sd-attrib">Pojmovi amplitudnog spektra i vodopadnog dijagrama prema tečaju 50ohm.de (odjeljak wasserfall, ' +
         'hrvatski prijevod), © 50ohm.de-Autorenteam, AJW-Referat des DARC e.V., ' +
@@ -129,14 +129,14 @@
       focus_pair: 'pair',
       focus_burst: 'burst',
       focus_strong: 'strong',
-      'preset_2m-monitor': '2 m band: 2.5 MSPS, FFT 32 768',
+      'preset_2m-monitor': '2 m band: 2.5 MSPS, FFT 32,768',
       'preset_2m-monitorHint': 'The whole 2 MHz band fits in a 2.5 MHz span; bins of 76.3 Hz, a row every 13.1 ms.',
-      'preset_70cm-monitor': '70 cm band: 12.5 MSPS, FFT 32 768',
-      'preset_70cm-monitorHint': 'A 10 MHz band needs 12.5 MSPS; bins of 381.5 Hz, a row every 2.6 ms.',
+      'preset_70cm-monitor': '70 cm band: 12.5 MSPS, FFT 32,768',
+      'preset_70cm-monitorHint': 'A 10 MHz band at 12.5 MSPS; bins of 381.5 Hz, a row every 2.6 ms.',
       'preset_two-carriers': 'Two carriers 200 Hz apart',
-      'preset_two-carriersHint': 'FFT 4096 (610 Hz): one bump. Switch to 65 536 (38 Hz): two peaks.',
+      'preset_two-carriersHint': 'FFT 4096 (610 Hz): one bump. Switch to 65,536 (38 Hz): two peaks.',
       'preset_fm-burst': 'A short FM burst',
-      'preset_fm-burstHint': 'A 40 ms burst: sharp at FFT 4096 (1.6 ms rows), smeared at 65 536 (26.2 ms).',
+      'preset_fm-burstHint': 'A 40 ms burst: sharp at FFT 4096 (1.6 ms rows), smeared at 65,536 (26.2 ms).',
       preset_alias: 'Alias: 0.25 MSPS, no filter',
       preset_aliasHint: '145.200 MHz is outside ±125 kHz and appears at 144.950 MHz.',
       legendTrace: 'spectrum',
@@ -195,8 +195,8 @@
       cap_burstGone: 'The 40 ms burst was 15–55 ms ago, and the 40-row history reaches back only {hist}.',
       cap_burstCut: 'The 40-row history reaches back only {hist}: at the bottom of the waterfall only the end of the burst shows; it began 55 ms ago.',
       explain: '<p>The receiver takes complex (I/Q) samples at a rate fs. Such sampling shows the frequencies from −fs/2 to ' +
-        '+fs/2 round the tuned frequency: <b>the span is set by the sample rate</b>, not by the screen. A 2 MHz band needs ' +
-        '2.5 MSPS, a 10 MHz band 12.5 MSPS.</p>' +
+        '+fs/2 round the tuned frequency: <b>the span is set by the sample rate</b>, not by the screen. A 2 MHz band fits ' +
+        'in a little over 2 MSPS; here 2.5 MSPS is used, and 12.5 MSPS for 10 MHz, to leave room for the filter\'s edges.</p>' +
         '<p>An N-point FFT cuts that span into N bins of width Δf = fs/N. But N points need N samples, so one block lasts ' +
         'N/fs and the waterfall gets fs/N rows a second. <b>Resolution in frequency is paid for with resolution in ' +
         'time</b>: a bigger FFT separates close carriers, but smears a short burst over one long block.</p>' +
@@ -204,7 +204,7 @@
         'about two bins apart. The noise per bin falls by 3 dB with every doubling of N, while a carrier stays at the ' +
         'same level.</p>' +
         '<p>The amplitude spectrum and the waterfall diagram both have frequency on the horizontal axis. The waterfall ' +
-        'shows time from the top down and strength as brightness; it is not an oscillogram, whose time runs across. ' +
+        'shows time from the top down and strength as colour (the scale is beside the plot); it is not an oscillogram, whose time runs across. ' +
         'Without the filter, a signal outside ±fs/2 folds into the span at f − k·fs (aliasing). The centre bin carries ' +
         'a DC artefact, so ±4 bins round it are not measured.</p>' +
         '<p class="sd-attrib">The amplitude spectrum and waterfall diagram after the 50ohm.de course (section wasserfall, ' +

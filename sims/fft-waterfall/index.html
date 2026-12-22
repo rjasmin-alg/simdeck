@@ -150,7 +150,7 @@
     var neg = v.charAt(0) === '-';
     if (neg) v = v.slice(1);
     var parts = v.split('.');
-    if (parts[0].length > 4) parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    if (parts[0].length > 4) parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, Simdeck.lang === 'hr' ? '\u00a0' : ',');
     v = parts.join(Simdeck.lang === 'hr' ? ',' : '.');
     return (neg ? '−' : '') + v;
   }
