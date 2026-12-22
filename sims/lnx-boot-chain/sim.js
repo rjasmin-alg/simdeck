@@ -14,8 +14,8 @@
 
   /* Stage fields: label, sub, lives, hands are string keys; needs are need ids (the page shows need_<id>); screen and
      failText are console lines ({var} filled from the chain's vars) or { t: key } for a described screen. does: what
-     the stage leaves behind when it finishes (root, pid1, time, target, facts); onFail: what a failure leaves (target,
-     facts). facts: { row: [part] } for the card rows a chain lists in factRows; a part is data (a string) or { t: key },
+     the stage leaves behind when it finishes (root, pid1, time, target, facts); phase: the time phase the stage runs in
+     (phases()); onFail: what a failure leaves (target, facts, and also: facts that are not the fault). facts: { row: [part] } for the card rows a chain lists in factRows; a part is data (a string) or { t: key },
      both {var}-filled; facts set by onFail are the bad ones (factsBad). A chain reads its break from p[breakKey]. */
   var CHAINS = {
     linux: {
@@ -40,11 +40,11 @@
             'The highlighted entry will be executed automatically in 5s.'],
           failText: ['error: file `/vmlinuz-{kver}\' not found.', 'error: you need to load the kernel first.', '',
             'Press any key to continue...'], failState: 'loaderPrompt' },
-        { id: 'kernel', label: 'stKernel', sub: null, lives: 'livesKernel', hands: 'handsKernel', needs: [],
+        { id: 'kernel', label: 'stKernel', sub: null, lives: 'livesKernel', hands: 'handsKernel', needs: [], phase: 'kernel',
           screen: ['Linux version {kver}', 'Command line: BOOT_IMAGE=(hd0,gpt3)/vmlinuz-{kver} root=UUID={uuid} ro'],
           does: { root: 'initramfs', pid1: 'systemd', time: 'kernel' } },
         { id: 'initramfs', label: 'stInitramfs', sub: null, lives: 'livesRamdisk', hands: 'handsInitramfs',
-          needs: ['diskDriver', 'rootUuid'],
+          needs: ['diskDriver', 'rootUuid'], phase: 'initrd',
           screen: ['Trying to unpack rootfs image as initramfs...', 'Run /init as init process',
             '[  OK  ] Reached target basic.target - Basic System.'],
           failText: ['[ TIME ] Timed out waiting for device /dev/disk/by-uuid/{uuid}.',
@@ -53,12 +53,12 @@
             'Entering emergency mode. Exit the shell to continue.', 'Type "journalctl" to view system logs.', '',
             'dracut:/#'], failState: 'initrdEmergency',
           does: { root: 'real', time: 'initrd' } },
-        { id: 'init', label: 'stInit', sub: 'systemd, PID 1', lives: 'livesRealRoot', hands: 'handsInit', needs: [],
+        { id: 'init', label: 'stInit', sub: 'systemd, PID 1', lives: 'livesRealRoot', hands: 'handsInit', needs: [], phase: 'userspace',
           screen: ['[  OK  ] Found device /dev/disk/by-uuid/{uuid}.', '[  OK  ] Mounted sysroot.mount - /sysroot.',
             '[  OK  ] Reached target initrd.target - Initrd Default Target.',
             '         Starting initrd-switch-root.service - Switch Root...'] },
         { id: 'target', label: 'stTarget', sub: 'default.target → {target}', lives: 'livesUnits', hands: 'handsTarget',
-          needs: ['targetUnit'],
+          needs: ['targetUnit'], phase: 'userspace',
           screen: ['[  OK  ] Mounted boot.mount - /boot.', '[  OK  ] Mounted boot-efi.mount - /boot/efi.'],
           failText: ['[ TIME ] Timed out waiting for device /dev/disk/by-uuid/{vjezba}.',
             '[DEPEND] Dependency failed for mnt-vjezba.mount - /mnt/vjezba.',
@@ -120,7 +120,7 @@
           failText: [':(', '', 'Your PC ran into a problem and needs to restart. We\'re just collecting some error info, and then we\'ll restart for you.', '', 'If you call a support person, give them this info:',
             'Stop code: CRITICAL_PROCESS_DIED'], failState: 'bugcheckEf',
           does: { facts: { s0: ['csrss.exe, wininit.exe → services.exe, lsass.exe'], s1: ['csrss.exe, winlogon.exe'] } },
-          onFail: { facts: { s0: ['csrss.exe', { t: 'wWininitDied' }] } } },
+          onFail: { facts: { s0: ['csrss.exe', { t: 'wWininitDied' }] }, also: { s1: [{ t: 'wS1Parallel' }] } } },
         { id: 'winlogon', label: 'wStWinlogon', sub: 'winlogon.exe → LogonUI', lives: 'wLivesSession1',
           hands: 'wHandsWinlogon', needs: [], screen: [{ t: 'wScrWinlogon' }] }
       ],
@@ -203,7 +203,7 @@
         o.failedAt = st.id; o.halt = st.failState || 'halt'; o.changed = null;
         o.screen = screenOf(st.failText || [], vars);
         if (st.onFail && st.onFail.target) o.target = st.onFail.target;
-        if (st.onFail) setFacts(o, st.onFail.facts, vars, true);
+        if (st.onFail) { setFacts(o, st.onFail.facts, vars, true); setFacts(o, st.onFail.also, vars, false); }
         return o;
       }
       o.done.push(st.id);
@@ -230,6 +230,19 @@
         o.screen = screenOf((c.end && (c.end[p.target] || c.end.any)) || [], vars);
       }
       return o;
+    },
+
+    /** Each time phase in state s: 'done' (has a time), 'unmeasured' (over, no time known), 'now' (one of its stages is in
+        control), 'cut' (the chain stopped in it), 'never' (the chain stopped before it) or 'wait'. null without timing. */
+    phases: function (s, p) {
+      var c = chainOf(p), out = {};
+      if (!c.timing) return null;
+      var cur = c.stages[s.at];
+      ['kernel', 'initrd', 'userspace'].forEach(function (ph) {
+        out[ph] = s.t[ph] !== null ? 'done' : s.at >= c.stages.length ? 'unmeasured'
+          : cur && cur.phase === ph ? (s.failedAt ? 'cut' : 'now') : s.failedAt ? 'never' : 'wait';
+      });
+      return out;
     },
 
     targetName: targetName

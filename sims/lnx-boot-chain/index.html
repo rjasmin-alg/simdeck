@@ -154,6 +154,8 @@
 [data-sim="lnx-boot-chain"] .bc-seg[data-st="done"][data-k="userspace"] {
   background-image: repeating-linear-gradient(0deg, transparent 0 0.3em, color-mix(in srgb, var(--bg) 40%, transparent) 0.3em 0.42em);
 }
+[data-sim="lnx-boot-chain"] .bc-seg[data-st="cut"] { background-color: color-mix(in srgb, var(--sc) 30%, var(--bg)); }
+[data-sim="lnx-boot-chain"] .bc-seg[data-st="cut"],
 [data-sim="lnx-boot-chain"] .bc-seg[data-st="never"] { background-image: repeating-linear-gradient(45deg, transparent 0 0.35em, color-mix(in srgb, var(--ink) 25%, transparent) 0.35em 0.5em); }
 [data-sim="lnx-boot-chain"] .bc-tick { position: absolute; top: -0.55rem; bottom: -0.55rem; width: 0.3rem; margin-left: -0.15rem; background: var(--ink); }
 [data-sim="lnx-boot-chain"] .bc-tlegend { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; font-size: var(--fs-sm); }
@@ -373,16 +375,16 @@
     var total = full.kernel + full.initrd + full.userspace;
     var stopped = !!s.failedAt;
     var finished = !stopped && s.at >= chain.stages.length;
+    var states = L.phases(s, p), words = { unmeasured: 'tNotMeasured', now: 'tNow', cut: 'tCut', never: 'tNotRun', wait: 'tWait' };
     var segs = [], legend = [];
     PHASES.forEach(function (ph) {
       var v = s.t[ph[0]];
-      var st = v != null ? 'done' : stopped ? 'never' : 'wait';
-      var notMeasured = finished && v == null;
+      var st = states[ph[0]];
       segs.push(h('div', { class: 'bc-seg', dataset: { k: ph[0], st: st },
         style: { flex: '0 0 ' + (100 * full[ph[0]] / total) + '%', '--sc': ph[2] } }));
       legend.push(h('span', null, h('span', { class: 'bc-sw', dataset: { k: ph[0] }, style: { '--sc': ph[2] } }),
         t(ph[1]) + ': ', v != null ? h('b', { translate: 'no' }, secs(v) + ' s')
-          : t(notMeasured ? 'tNotMeasured' : stopped ? 'tNotRun' : 'tWait')));
+          : t(words[st])));
     });
     var tick = null;
     if (s.t.targetAt != null) {

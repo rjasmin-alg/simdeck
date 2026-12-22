@@ -57,7 +57,10 @@ Params: `chain` (hidden; `linux`, or `windows` from the Windows presets, see "Wi
    is not a way out, because it pulls in the very mounts that failed (`local-fs.target` `OnFailure=emergency.target`;
    `rescue.target` requires `sysinit.target`, which wants `local-fs.target`: checked in the systemd units). State: `target = 'emergency.target'`, `halt = 'emergency'`, `pid1` stays `'systemd'`.
 7. **A failure stops the chain at the first stage whose input is missing**; later stages never run (not in `done`, no
-   screen, no time), so there are no logs from them (derived).
+   screen, no time), so there are no logs from them (derived). `phases(s, p)` gives each time phase its state: the phase
+   the chain stopped in is `cut` (`initrd` for a stop in the initramfs, `userspace` for a stop at the target), the ones
+   after it `never`; a stop in the firmware or the loader leaves all three `never`. Without a stop: `wait`, `now`, `done`,
+   or `unmeasured` (userspace with `graphical`).
 
 ## Tie-breaks and edge cases
 
@@ -145,8 +148,9 @@ Rules:
 - **W6, smss fans out:** session 0 `csrss.exe, wininit.exe → services.exe, lsass.exe`; session 1 `csrss.exe,
   winlogon.exe`.
 - **W7, a critical process dies:** `wininit.exe` in session 0 dies; stop code `CRITICAL_PROCESS_DIED` (0xEF), 6 steps;
-  no logon screen; the kernel stage is done (fine) *(check: a missing csrss/winlogon at start can also give
-  0xC000021A)*.
+  no logon screen; the kernel stage is done (fine). Microsoft lists `wininit.exe` among the critical processes of 0xEF
+  (Learn, "Bug Check 0xEF CRITICAL_PROCESS_DIED"). smss sets up session 1 in parallel with session 0 (Tech Community,
+  "WS2008: Startup Processes and Delayed Automatic Start"), so its row says it is starting (`onFail.also`, not a bad row).
 - **W8:** no time bar, no target, no PID 1 or root rows.
 
 Tie-breaks: **W-T1** each chain reads only its own break; **W-T2** `none` and a break no stage needs change nothing;

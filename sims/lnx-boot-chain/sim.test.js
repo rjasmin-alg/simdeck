@@ -252,6 +252,21 @@ test('rule 7: a failure stops the chain; later stages are not done, leave no scr
   assert.deepEqual(end({ break: 'diskDriver' }).t, { kernel: 1.363, initrd: null, userspace: null, targetAt: null });
 });
 
+test('rule 7: the phase the chain stopped in did not finish; only the phases after it never ran', () => {
+  const ph = (p, k) => { const q = P(p); return Object.values(logic.phases(kit.stateAt(logic, q, k ?? logic.steps(q)), q)); };
+  assert.deepEqual(ph({ break: 'bootEntry' }), ['never', 'never', 'never']);
+  assert.deepEqual(ph({ break: 'kernelFile' }), ['never', 'never', 'never']);
+  assert.deepEqual(ph({ break: 'diskDriver' }), ['done', 'cut', 'never'], 'the initramfs shell is running');
+  assert.deepEqual(ph({ break: 'rootUuid' }), ['done', 'cut', 'never']);
+  assert.deepEqual(ph({ break: 'targetUnit' }), ['done', 'done', 'cut'], 'PID 1 runs on the real root');
+  assert.deepEqual(ph({}), ['done', 'done', 'done']);
+  assert.deepEqual(ph({ target: 'graphical' }), ['done', 'done', 'unmeasured']);
+  const w = ['wait', 'wait', 'wait'];
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map((k) => ph({}, k)), [w, w, w, ['now', 'wait', 'wait'], ['done', 'now', 'wait'],
+    ['done', 'done', 'now'], ['done', 'done', 'now']], 'the phase in control is in progress, not waiting');
+  assert.equal(logic.phases(wend({}), W({})), null, 'Windows has no time bar');
+});
+
 test('rule 7: steps before the failing one are the same as in a whole boot', () => {
   for (const brk of ['kernelFile', 'diskDriver', 'targetUnit']) {
     const p = P({ break: brk });
@@ -376,7 +391,7 @@ test('W7: a critical session-0 process dies: CRITICAL_PROCESS_DIED after the ker
   assert.ok(text(s).includes('Stop code: CRITICAL_PROCESS_DIED'));
   assert.deepEqual(s.facts.s0, ['csrss.exe', { t: 'wWininitDied' }]);
   assert.deepEqual(s.factsBad, ['s0']);
-  assert.equal(s.facts.s1, undefined);
+  assert.deepEqual(s.facts.s1, [{ t: 'wS1Parallel' }], 'smss sets up session 1 in parallel with session 0');
   assert.ok(!s.screen.some((l) => l.t === 'wScrLogon'));
 });
 
@@ -493,7 +508,7 @@ test('every string key the chain names exists in both tables', () => {
       if (s.failState) keys.push('halt_' + s.failState);
       for (const n of s.needs) keys.push('need_' + n);
       for (const l of [].concat(s.screen || [], s.failText || [], Array.isArray(s.sub) ? s.sub : [])) if (typeof l !== 'string') keys.push(l.t);
-      for (const f of [(s.does || {}).facts, (s.onFail || {}).facts]) {
+      for (const f of [(s.does || {}).facts, (s.onFail || {}).facts, (s.onFail || {}).also]) {
         for (const parts of Object.values(f || {})) for (const x of parts) if (typeof x !== 'string' && !x.t.includes('{')) keys.push(x.t);
       }
     }

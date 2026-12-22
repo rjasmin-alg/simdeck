@@ -41,8 +41,10 @@ New stepper (task `docs/tasks/w2/lnx-boot-chain.md`, catalogue §4.4, overlap §
   `Startup finished in 1.363s (kernel) + 3.996s (initrd) + 26.504s (userspace)` without the `= total` systemd adds,
   because the book's line is cut there.
 - **Time fill:** `t.kernel` fills when the kernel hands over, `t.initrd` at switch root, `t.userspace` and the target tick
-  when the target is reached. On a stop the unfinished phases are hatched "nije izvedeno", and the head says there is no
-  total. With `graphical` the book has no measurement, so userspace says "nije izmjereno" and there is no tick; kernel
+  when the target is reached. A phase whose stage is in control says "u tijeku". On a stop the
+  phase the chain stopped in says "nije završeno" (hatched over its own pale colour: the initramfs shell, or PID 1 on the
+  real root, is running), only the phases after it say "nije izvedeno" (hatched), and the head says there is no total.
+  With `graphical` the book has no measurement, so userspace says "nije izmjereno" and there is no tick; kernel
   and initrd keep the book's numbers (they do not depend on the default target).
 - **The card** shows only the rows the chain's stages fill (`does.root`, `does.pid1`, `does.target`). "Traži se / Na
   disku" shows while the initramfs is the root; the answer (disk invisible, or its UUID) appears only once the initramfs
@@ -143,14 +145,19 @@ Rules, numbers and sources: `SPEC.md` "Windows". Decisions:
   boot-start drivers and leaves the rest out; the kernel is the first that needs it (W-T3). Same step (5) and same
   place after the loader as Linux `no-driver`.
 - **`win-critical-service`:** `wininit.exe` dies (the task's "e.g. wininit/csrss"); `CRITICAL_PROCESS_DIED` 0xEF.
+  Microsoft names wininit.exe among the critical processes of this stop error
+  (https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-0xef--critical-process-died). The
+  session 1 row says it is starting in parallel: "In parallel with the creation of Session 0, a Console session is also
+  initialized"
+  (https://techcommunity.microsoft.com/blog/askperf/ws2008-startup-processes-and-delayed-automatic-start/372692).
+  Which session 1 processes already run when wininit dies is not fixed, so the row names none.
 - **Entries:** `win-normal` ("The Windows boot chain") and `win-no-bcd` (the task's "break the BCD"). Aliases gain the
   Windows terms (BCD, winload, smss, …).
 
 Unchecked *(check)*: the recovery screen's exact text on Windows 10/11 (taken from reports of 0xc000000f, UEFI path);
 the stop screens' wording (`Your PC ran into a problem…`, `Stop code: …` with underscores; versions differ);
 `storahci` `Start=3` as the example of a driver that is not boot-start (the Microsoft 7B article names a changed
-controller mode; the storahci detail is from memory); 0xEF vs 0xC000021A for a session-0 process (a missing csrss or
-winlogon at start-up is often reported as 0xC000021A); the hr terms below.
+controller mode; the storahci detail is from memory); the hr terms below.
 
 Term pairs (Windows, not in `kit/glossary.js`; written out in the tables): *boot configuration data* — podaci o
 konfiguraciji pokretanja (BCD) *(check)*; *OS loader* — učitavač sustava *(check)*; *Session Manager* — upravitelj
