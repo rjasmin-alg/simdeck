@@ -28,7 +28,7 @@ Rules and expected numbers: `SPEC.md`.
   the eavesdropper has read in that column. In 1.3 the list shows "not the certificate (encrypted)", hatched, next to
   1.2's "certificate", so rule 5 is visible at the end without stepping back.
 - **The failing presets** draw one chart ("The client offers only TLS 1.1") and a "Where is the error from?" panel:
-  client wants, client policy, server accepts, and the verdict (local, nothing sent / from the server, a TLS alert) with
+  client wants, client policy, server accepts, and the verdict (local, no ClientHello sent / from the server, a TLS alert) with
   the error text as data (`no protocols available`, `alert protocol_version (70)`). That is the task's misconception
   "an error mentioning the handshake came from the server", and the book's Primjer 5.
 - **No tool names.** The book's `openssl s_client`, `update-crypto-policies`, Apache and `ssl.conf` stay in Sources; the
@@ -60,7 +60,11 @@ Rules and expected numbers: `SPEC.md`.
 - `uvod-u-racunalne-mreze/book/chapters/18-kiberneticka-sigurnost.md` "Šifriranje prometa …" (asymmetric for the
   agreement, symmetric for the data); ch6 for *kružno vrijeme*.
 - RFC 5246 §7.3, §7.4.9, Appendix E.1; RFC 8446 §2, §4.1.2, §6.2; RFC 8996. RFC 9846 as the book's current TLS 1.3
-  document *(check: its section numbers are taken from the book's citation, not read in the RFC)*.
+  document: §2 (figure), §4.2.2 (ClientHello), §6.2 (alerts), read at https://www.rfc-editor.org/rfc/rfc9846.txt. RFC 9849
+  (Encrypted Client Hello), https://www.rfc-editor.org/rfc/rfc9849.txt.
+- "No ClientHello", not "nothing": a client told to offer only TLS 1.1 with the policy forbidding it printed "no
+  protocols available" and wrote 7 bytes, its own fatal alert 70 (15 03 03 00 02 02 46), seen by a local listener on
+  2026-12-22. The chart leaves that alert out; the explanation mentions it.
 - The diagrams in `uvod-u-linux/assets/diagrams/chapter-21/` are about the chain of trust and the reverse proxy, not the
   handshake; nothing taken from them.
 
@@ -80,7 +84,7 @@ Rules and expected numbers: `SPEC.md`.
   certificate no longer "proves who the server is" on its own: caption and explanation say it binds the public key to the
   name and the server proves the private key by signing (ServerKeyExchange / CertificateVerify); "the secret from its own
   private part and the other side's public part"; the 1.3 suite name also lacks the signature algorithm (agreed
-  separately); "one round trip less on every full handshake" (resumption is out of scope); the book preset's step 3 now
+  separately); "one round trip less when the server accepts the offered key share" (otherwise HelloRetryRequest adds one); the book preset's step 3 now
   also says where the certificate is readable; captions say the ACK and the teardown are not drawn; SPEC state brought
   in line; tests for the counter, the old ClientHello's reads and the data row; Croatian wording (pogreška, rukovanje in
   the captions, grammar in the explanation, the policy hint) and the English hint. Its 6 surviving mutations are caught
@@ -92,7 +96,6 @@ Rules and expected numbers: `SPEC.md`.
 
 ## Unchecked *(check)*
 
-- RFC 9846 section numbers (above).
 - Croatian "javni dio ključa" for *key share* and "prelazak na šifriranje" for what ChangeCipherSpec does: not book terms.
 - "no protocols available" is the error text one TLS library prints (the book quotes it); the task asks for it, so it is
   shown as data in the fail panel and the caption, without naming the library. Owner may prefer a generic label.

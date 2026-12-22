@@ -281,7 +281,7 @@
       items.push(h('span', { class: 'th-item', dataset: Object.assign({ hidden: '', cert: '' }, fresh ? { new: '' } : {}) }, t('oCertHidden')));
     }
     if (r.indexOf('alert') >= 0) item('oAlert', 'alert');
-    return items.length ? h('span', { class: 'th-read' }, items) : h('span', { class: 'th-none' }, t('obsNothing'));
+    return items.length ? h('span', { class: 'th-read' }, items) : h('span', { class: 'th-none' }, t(col.failed === 'no_protocols_local' ? 'sNothing' : 'obsNothing'));
   }
   function counter(c, col, prev) {
     var rtt = c.params.rttMs, rows = [];

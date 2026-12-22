@@ -14,7 +14,7 @@ Class: stepper. Model: `sim.js` (pure). Tests: `sim.test.js`. Words: `strings.js
   authenticated, the client optionally; definition *rukovanje* (version, algorithms, authentication, shared key
   material; application traffic protected after it). Its "Šire o temi": the TLS 1.2 and 1.3 connections from
   `democli1` to `www1.lab.example:443` with `ECDHE-RSA-AES256-GCM-SHA384` and `TLS_AES_256_GCM_SHA384`; TLS 1.1
-  refused first locally ("no protocols available" while the handshake is being prepared, nothing sent), then, with
+  refused first locally ("no protocols available" while the handshake is being prepared, no ClientHello sent), then, with
   the client allowed to offer it, by the server's alert number 70; RFC 8996. **Primjer 5** ("provjeri dopuštamo li
   stari TLS"): a local error says nothing about the server.
 - **[URM18]** `uvod-u-racunalne-mreze/book/chapters/18-kiberneticka-sigurnost.md`, "Šifriranje prometa: VPN, TLS i
@@ -25,8 +25,8 @@ Class: stepper. Model: `sim.js` (pure). Tests: `sim.test.js`. Words: `strings.js
   only versions above the client's sends `protocol_version`).
 - **[8446]** RFC 8446 §2 (TLS 1.3 handshake, figure 1: `{}` = protected with keys from the handshake secret), §4.1.2
   (ClientHello `key_share`, `supported_versions`), §6 / §6.2 (alerts, `protocol_version(70)`). RFC 9846 is the book's
-  current TLS 1.3 document (the same version, a minor update); its §2 keeps the figure *(check: section numbers taken
-  from the book's citation, not from the RFC text)*.
+  current TLS 1.3 document (the same version, a minor update); its §2 keeps the figure (ClientHello is §4.2.2 there,
+  alerts §6.2; https://www.rfc-editor.org/rfc/rfc9846.txt).
 - **[8996]** RFC 8996: TLS 1.0 and 1.1 deprecated, "MUST NOT be used" and must not be negotiated.
 
 ## Scene
@@ -132,7 +132,8 @@ Steps: `side-by-side` and `book-versions` **6** (TCP, then up to five flights; 1
    Same steps as 1. The 1.2 name carries the key exchange (ECDHE) and the authentication (RSA); the 1.3 name only the
    cipher and the hash, because in 1.3 the key exchange travels in `key_share` and the signature algorithm is agreed
    separately (`signature_algorithms`). The step-3 caption also says the certificate is readable in 1.2, encrypted in 1.3.
-3. `old-version-local`: `clientOffers = old-forbidden`: no protocols available, local, nothing sent [UL21].
+3. `old-version-local`: `clientOffers = old-forbidden`: no protocols available, local, no ClientHello sent [UL21]. A measured client
+   still sends its own alert 70 as it closes; the chart does not draw it, the explanation says so.
 4. `old-version-alert`: `clientOffers = old-allowed`: alert 70 `protocol_version` from the server [UL21].
 
 ## Simplifications
