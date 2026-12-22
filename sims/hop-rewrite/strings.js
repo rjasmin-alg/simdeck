@@ -116,13 +116,13 @@
       capCsum: ', pa se kontrolni zbroj zaglavlja ponovno računa: {c1} → {c2}.',
       capEnd: '.',
       capHeld: '{r} smanjuje TTL ({a} → {b}) i usmjerava paket prema {hop}, ali u svojoj ARP tablici nema MAC adresu za {hop}. Paket čeka.',
-      capArpReq: '{r} na segmentu {k} emitira ARP zahtjev: „Tko ima {hop}? Javi {asker}.“',
-      capArpRep: '{n} odgovara samo usmjerniku {r}: „{hop} je na {mac}.“ Sad {r} može sagraditi okvir.',
+      capArpReq: '{r} na segmentu {k} emitira ARP zahtjev: „Tko ima {hop}? Javi {asker}.”',
+      capArpRep: '{n} odgovara samo usmjerniku {r}: „{hop} je na {mac}.” Sad {r} može sagraditi okvir.',
       capArrive: 'B provjerava: odredišna MAC {mac} je njegova, odredišna IP {dst} je njegova. TTL {ttl} ne smanjuje, jer to rade samo usmjernici. Ping je stigao.',
       capDrop: '{r} smanjuje TTL s {a} na 0, pa paket ovdje staje: {r} ga odbacuje i ne gradi nov okvir.',
       capIcmp: '{r} šalje ICMP Time Exceeded (tip 11, kod 0) natrag na {src}, izvorišnu adresu koja se nijednom nije promijenila. To je nov paket, od {from}; R1 ga prosljeđuje kao svaki drugi.',
       capIcmpDirect: '{r} šalje ICMP Time Exceeded (tip 11, kod 0) natrag na {src}, izvorišnu adresu koja se nijednom nije promijenila. To je nov paket, od {from}.',
-      capSummary: 'Usporedi prvi i zadnji segment: oba para MAC adresa i FCS su drukčiji, TTL je pao s {a} na {b}, a izvorišna i odredišna IP adresa su iste kao na početku.',
+      capSummary: 'Usporedi prvi i zadnji segment: obje MAC adrese i FCS su drukčiji, TTL je pao s {a} na {b}, a izvorišna i odredišna IP adresa su iste kao na početku.',
       capSummaryDrop: 'Paket nije stigao do B. Na svakom segmentu do {r} MAC adrese su bile nove, a IP adrese iste; TTL je pao na 0 i {r} je o tome javio izvoru.',
 
       explain: '<p>Na putu kroz mrežu paket nosi dvije vrste adresa. <b>IP adrese</b> (izvorišna i odredišna) govore čiji je paket i ' +

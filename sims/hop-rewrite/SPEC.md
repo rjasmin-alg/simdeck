@@ -54,12 +54,12 @@ MAC to the end of the payload (no padding needed). Preamble and SFD are not show
    (the router before it sent it on with TTL 1, which is not 0). The dropped packet's checksum is not recomputed, and
    no new frame is built.
    The ICMP message is a new packet from the dropping router: its source is the address of the interface it is sent
-   from towards 192.168.1.10 (RFC 1812 §4.3.2.4 *(check)*): R2 10.0.0.2, or R1 192.168.1.1 when R1 drops. Its TTL is the
+   from towards 192.168.1.10 (RFC 1812 §4.3.2.4, https://www.rfc-editor.org/rfc/rfc1812.txt): R2 10.0.0.2, or R1 192.168.1.1 when R1 drops. Its TTL is the
    router's own initial value, here 64 (assumption; RFC 1812 leaves it configurable). Its header checksum and FCS are
    new and are not computed here (its payload, the dropped header plus 8 B, is not modelled). It travels back
    through R1 like any packet; the sim shows it as one step.
 5. **Header checksum recomputed at every hop**, because TTL is in the header (RFC 791 "Header Checksum"; RFC 1812
-   §4.2.2.5 *(check)*; incremental form RFC 1624 eq. 3: HC' = ~(~HC + ~m + m')). TTL is the high byte of the 16-bit
+   §4.2.2.5, https://www.rfc-editor.org/rfc/rfc1812.txt; incremental form RFC 1624 eq. 3: HC' = ~(~HC + ~m + m')). TTL is the high byte of the 16-bit
    word TTL|protocol, so TTL − 1 adds 0x0100 to the checksum (one's complement, with end-around carry when the high
    byte wraps). The model recomputes it in full (RFC 791) and a test checks it against the incremental form,
    including a wrapping case.

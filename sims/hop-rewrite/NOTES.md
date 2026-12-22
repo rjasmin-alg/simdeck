@@ -52,8 +52,9 @@ New stepper (task `docs/tasks/w2/hop-rewrite.md`, catalogue `net-hop-rewrite`, �
   segment, IPs stay) and Primjer 1 (A 192.168.1.10/24, R1 Gi0/0 192.168.1.1/24, Gi0/1 192.168.2.1/24, B
   192.168.2.20/24, TTL 64 → 63); figure `assets/diagrams/ch11-skok-sto-se-mijenja.svg`.
 - URM ch08 "Građa IP zaglavlja" (header checksum field) and Primjer 5b (ARP for the gateway).
-- RFC 791 Header Checksum; RFC 1812 §5.3.1 (TTL, Time Exceeded code 0), §4.2.2.5 *(check: section number from the
-  task file, not verified offline)*, §4.3.2.4 ICMP source address *(check)*; RFC 1624 eq. 3; RFC 792 type 11; IEEE
+- RFC 791 Header Checksum; RFC 1812 §5.3.1 (TTL, Time Exceeded code 0), §4.2.2.5 (header checksum, incremental
+  update allowed) and §4.3.2.4 (ICMP source: "one of the IP addresses associated with the physical interface over
+  which the ICMP message is transmitted"), https://www.rfc-editor.org/rfc/rfc1812.txt; RFC 1624 eq. 3; RFC 792 type 11; IEEE
   802.3 CRC-32.
 - Derived and checked here: every checksum and FCS in SPEC.md. Reference script (python3, standard library), run
   2026-10-05, values equal to the model's:
@@ -80,7 +81,6 @@ New stepper (task `docs/tasks/w2/hop-rewrite.md`, catalogue `net-hop-rewrite`, �
 
 ## Unchecked *(check)*
 
-- RFC 1812 section numbers §4.2.2.5 and §4.3.2.4 (no offline copy of the RFC).
 - The ICMP message's TTL 64 is an assumption (the router's own default).
 
 ## Term pairs (missing from `kit/glossary.js`; written out in both tables)
