@@ -18,7 +18,7 @@
       ['gsm', 880, 960], ['umts', 1920, 2170], ['lte', 700, 2600], ['lte-a-pro', 700, 3500],
       ['nr-sub6', 600, 6000], ['nr-mmwave', 24000, 40000], ['redcap', 700, 3500]] },
     { id: 'wlan', type: 'mixed', c: 1, techs: [
-      ['wifi4', 2400, 2500], ['wifi5', 5150, 5850], ['wifi6', 2400, 5850], ['wifi6e', 5925, 7125],
+      ['wifi4', 2400, 2483.5], ['wifi5', 5150, 5850], ['wifi6', 2400, 5850], ['wifi6e', 5925, 7125],
       ['wifi7', 2400, 7125], ['bluetooth', 2402, 2480], ['zigbee', 2405, 2480], ['thread', 2405, 2480],
       ['zwave', 868, 869], ['uwb', 6240, 8240], ['nfc', 13.56, 13.56], ['dect', 1880, 1900]] },
     { id: 'iot', type: 'mixed', c: 3, techs: [
@@ -32,9 +32,9 @@
       ['am', 0.526, 1.606], ['fm', 87.5, 108], ['dab', 174, 240], ['dvbt2', 470, 694],
       ['dvbs2', 10700, 12750], ['dvbc2', 50, 862], ['sw', 2.3, 26.1]] },
     { id: 'ham', type: 'amateur', c: 6, techs: [
-      ['hf', 1.8, 29.7], ['vhf2m', 144, 146], ['uhf70', 430, 440], ['ham23', 1240, 1300],
+      ['hf', 1.81, 29.7], ['vhf2m', 144, 146], ['uhf70', 430, 440], ['ham23', 1240, 1300],
       ['ham13', 2300, 2450], ['dstar', 144, 1300], ['dmr-ham', 430, 440], ['c4fm', 144, 440],
-      ['ft8', 1.8, 50], ['npr', 430, 440], ['aprs', 144.8, 144.8], ['qo100', 2400, 2410]] },
+      ['ft8', 1.81, 50], ['npr', 430, 440], ['aprs', 144.8, 144.8], ['qo100', 2400, 2410]] },
     { id: 'pmr', type: 'professional', c: 5, techs: [
       ['tetra', 380, 400], ['dmr3', 400, 470], ['p25', 138, 870], ['nxdn', 400, 520],
       ['dpmr', 400, 470], ['pmr446', 446, 446.2], ['mcptt', 700, 3500], ['cb', 26.965, 27.405]] },
@@ -110,12 +110,12 @@
 
   // ── frequencies as text ──
 
-  /** A frequency in MHz as { num, unit }: kHz under 1 MHz, GHz from 1000 MHz, else MHz; at most 3 decimals,
+  /** A frequency in MHz as { num, unit }: kHz under 1 MHz, GHz from 1000 MHz, else MHz; at most 4 decimals,
       trailing zeros dropped (13.56 stays 13.56, where the original rounded it to 13.6). `num` uses a point. */
   function formatFreq(f) {
     var unit = 'MHz', v = f;
     if (f < 1) { unit = 'kHz'; v = f * 1000; } else if (f >= 1000) { unit = 'GHz'; v = f / 1000; }
-    var s = v.toFixed(3);
+    var s = v.toFixed(4);
     if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
     return { num: s, unit: unit };
   }

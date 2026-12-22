@@ -70,6 +70,15 @@ test('the ITU bands left of the axis are cut, the rest keep their decade from 3 
 
 // ── frequencies as text ──
 
+test('the ranges corrected against a source (NOTES.md, Sources)', () => {
+  const r = (id) => [L.BY_ID[id].fMin, L.BY_ID[id].fMax];
+  assert.deepEqual(r('wifi4'), [2400, 2483.5]);
+  assert.deepEqual(L.formatFreq(2483.5), { num: '2.4835', unit: 'GHz' });
+  // amateur bands: NN 150/2022, annex 1
+  assert.deepEqual([r('hf'), r('vhf2m'), r('uhf70'), r('ham23'), r('ham13')],
+    [[1.81, 29.7], [144, 146], [430, 440], [1240, 1300], [2300, 2450]]);
+});
+
 test('frequencies pick kHz under 1 MHz, GHz from 1000 MHz, and drop trailing zeros', () => {
   assert.deepEqual(L.formatFreq(0.526), { num: '526', unit: 'kHz' });
   assert.deepEqual(L.formatFreq(13.56), { num: '13.56', unit: 'MHz' });

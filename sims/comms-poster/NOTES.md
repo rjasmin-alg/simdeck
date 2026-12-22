@@ -27,7 +27,7 @@ catalogue `spl-comms-poster`). The simdeck copy is canonical from here on.
   fell back to identical shapes).
 - **Colours:** the same category → series colour mapping as `rf-bandplan` (fixed access shares `--c1` with WLAN
   and is hatched), so the two radio pages agree.
-- **Frequencies** are formatted with up to three decimals and trailing zeros dropped, in kHz / MHz / GHz, with a
+- **Frequencies** are formatted with up to four decimals and trailing zeros dropped, in kHz / MHz / GHz, with a
   decimal comma in Croatian. The original's format rounded (13.56 → 13.6 MHz, 144.8 → 145 MHz, 446.2 → 446 MHz).
 
 ## Deviations from the original (and why)
@@ -63,6 +63,16 @@ built; `sim.json` `related` links this page to rf-bandplan. *Owner:* keep both, 
 ## Sources
 
 - The original page (data table, ranges, notes, axis range, ITU bands, category types).
+- Checked in the audit of December 2026:
+  - amateur bands: *Pravilnik o amaterskim radijskim komunikacijama*, NN 150/2022 of 21 December 2022, annex 1, table 1,
+    https://narodne-novine.nn.hr/clanci/sluzbeni/2022_12_150_2313.html . 160 m starts at 1810 kHz (was 1.8 MHz); 2 m,
+    70 cm, 23 cm and 13 cm agree;
+  - Wi-Fi 6E in the EU, 5945–6425 MHz: Decision (EU) 2021/1067, https://eur-lex.europa.eu/eli/dec_impl/2021/1067/oj/eng .
+    The bar shows the whole 6 GHz band (US);
+  - Z-Wave LR, a star network with 1.6 km in line of sight: https://z-wavealliance.org/?p=2404 (100 m is per mesh hop);
+  - NPR, 70–500 kbit/s usable: https://cdn.hackaday.io/files/1640927020512128/NPR70_introduction_EN_v3.6.pdf ;
+  - Wi-Fi 4 works at 2.4 and 5 GHz (general knowledge, no source opened); its bar is the 2.4 GHz band and ends at
+    2483.5 MHz, as in rf-bandplan.
 - Corrections cross-checked with `sims/rf-bandplan/NOTES.md` (same author's data, corrected there earlier).
 
 ## Term pairs
