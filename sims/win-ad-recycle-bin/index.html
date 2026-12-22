@@ -217,7 +217,7 @@
     return JSON.stringify(get(c.state)) !== JSON.stringify(get(c.prev));
   }
   function stateWord(o) {
-    if (o.state === 'live') return o.by === 'reanimate' ? t('byReanimate') : o.by === 'bin' ? t('byBin') : o.by === 'auth' ? t('byAuth') : t('stLive');
+    if (o.state === 'live') return o.by === 'reanimate' ? t(o.kind === 'user' ? 'byReanimateUser' : 'byReanimate') : o.by === 'bin' ? t('byBin') : o.by === 'auth' ? t('byAuth') : t('stLive');
     return t({ deleted: 'stDeleted', tombstone: 'stTombstone', recycled: 'stRecycled', gone: 'stGone' }[o.state]);
   }
 

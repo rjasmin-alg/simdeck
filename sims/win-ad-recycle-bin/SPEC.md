@@ -21,8 +21,8 @@ and **`OU=Brackenridge`** (44 users), 2 + 65 = **67 objects** (estate student ma
   so = 180), the backup.
 - **Restore panel**: reanimate a tombstone, restore from the Recycle Bin, authoritative restore from a backup: each
   available or not (with why), and what it brings back. The action of this step is marked.
-- At the **outcome** step each stack gets three verdicts: logs on (or needs a new password), its own files (ACLs by
-  SID), group access.
+- At the **outcome** step each stack gets three verdicts: logs on (or is disabled, with no password), its own
+  files (ACLs by SID), group access.
 
 ## State
 
@@ -73,30 +73,31 @@ backup of Active Directory" (via search, 2026-11-04).
 
 1. **Tombstone** (Recycle Bin off). A deleted object becomes a tombstone: `isDeleted`, moved to `CN=Deleted
    Objects`, DN mangled, most non-link attributes cleared, link-valued attributes (group memberships) removed. It
-   keeps `objectSid`, `objectGUID` and its name (`name`, `sAMAccountName` are among the attributes kept by default);
-   attributes, memberships and the password are gone. *(Task: "only SID and GUID"; the vendor's list keeps the name
-   too, so the card keeps the name.)*
+   keeps a few attributes, among them `objectSid`, `objectGUID` and its name (`name`, `sAMAccountName`; the full list is
+   in [MS-ADTS] "Tombstone Requirements"); the other attributes, memberships and the password are gone. *(Task: "only
+   SID and GUID"; the vendor's list keeps the name too, so the card keeps the name.)*
 2. **Tombstone lifetime.** A tombstone lives `tombstoneLifetime` days (180 in forests created on Windows Server 2003
    SP1 or later; estate: 180). Garbage collection (every 12 h) removes it at its first run after that.
    **Tie-break:** on day 180 exactly it is still there; on day 190 (the next value of the range) it is gone.
 3. **Reanimation** brings a tombstone back live with its SID and objectGUID (ACLs and profiles match again) and its
-   name, but without the cleared attributes and the removed memberships; the account has no password and must be
-   given a new one.
+   name, but without the cleared attributes and the removed memberships; the account is disabled and has no
+   password: it must be given a new one and enabled again (KB 840001).
 4. **Recycle Bin** (forest level 2008 R2 or later, an optional feature, irreversible). A deletion makes a **deleted
    object** that keeps every attribute and link for `msDS-deletedObjectLifetime` (not set = `tombstoneLifetime`);
-   then it becomes a **recycled object** (attributes stripped like a tombstone) for `tombstoneLifetime` more *(check:
-   the vendor text says the recycled object stays "until its recycled object lifetime expires"; the clock is taken
-   from the recycling)*, then garbage collection removes it. Deleted on day 0: deleted object to day 180, recycled
+   then it becomes a **recycled object** (attributes stripped like a tombstone) for `tombstoneLifetime` more
+   ([MS-ADTS] "Recycled-Object Requirements": at least the tombstone lifetime "after its transformation into a
+   recycled-object"), then garbage collection removes it. Deleted on day 0: deleted object to day 180, recycled
    to day 360, gone from day 370 (range step). A recycled object cannot be restored from the Recycle Bin nor
    reanimated. **Tie-breaks:** day 180 still a deleted object, day 360 still recycled.
 5. **Restore from the Recycle Bin** brings a deleted object back with every attribute and membership (and its
    password). **Parents first:** an OU must be live before its users can be restored. The same holds for
    reanimation (the object goes back under its last known parent).
 6. **Enabling the Recycle Bin after the deletion** brings nothing back, and worse: every tombstone that exists then
-   becomes a recycled object, no longer in `CN=Deleted Objects`, not restorable from the Recycle Bin and no longer
-   reanimatable. The only way back is an authoritative restore from a backup taken before. *(Vendor, "Important" box.
-   The task file says "they stay tombstones"; it is corrected here, see NOTES.md.)* The recycled objects keep their
-   tombstone clock: gone after day 180 *(check)*.
+   becomes a recycled object: still in `CN=Deleted Objects` but no longer visible there, not restorable from the
+   Recycle Bin and no longer reanimatable. The only way back is an authoritative restore from a backup taken before.
+   *(Vendor, "Important" box. The task file says "they stay tombstones"; it is corrected here, see NOTES.md.)* The
+   recycled objects keep their tombstone clock: gone after day 180. This is a simplification, and the explanation says
+   so: no source states whether enabling restarts the clock *(check)*.
 7. **Authoritative restore** (a DC restored from a system-state backup in DSRM, the subtree marked authoritative):
    the objects come back as of the backup, with every attribute and membership (changes after the backup are lost);
    their version numbers are raised so they win over the deletion on every DC (the mechanism is
@@ -107,9 +108,9 @@ backup of Active Directory" (via search, 2026-11-04).
 8. **Restore order tie-break.** Restoring users while their OU is not live fails, every one of them, with "the parent
    does not exist"; nothing changes. After the OU is restored, the same users restore.
 9. **Outcome** (the page's verdicts, from the model's `verdict`): logs on = live with a password; a live account
-   without one needs a new password. Own files (ACLs by SID) = live with its SID. Group access = live with its
-   memberships. An account re-created by hand gets a new SID, so none of the three hold for the old ACLs and groups
-   (caption, misconception).
+   without one is a reanimated one: disabled, and in need of a new password. Own files (ACLs by SID) = live with its
+   SID. Group access = live with its memberships. An account re-created by hand gets a new SID, so none of the three
+   hold for the old ACLs and groups (caption, misconception).
 
 ## Params
 
@@ -128,7 +129,7 @@ to any estate image on the page.
 
 | Preset | Params | Steps | Expected |
 |---|---|---|---|
-| `no-recycle-bin` | defaults | 4 | 67 tombstones; reanimate 2 OUs, 65 users: SID, GUID, name back; attributes, memberships, passwords lost; 65 need a new password |
+| `no-recycle-bin` | defaults | 4 | 67 tombstones; reanimate 2 OUs, 65 users: SID, GUID, name back; attributes, memberships, passwords lost; 65 are disabled and need a new password |
 | `with-recycle-bin` | `recycleBin` `before` | 4 | 67 deleted objects; restore 2 OUs, then 65 users with everything; 65 log on |
 | `enable-after` | `recycleBin` `after` | 4 | 67 tombstones become 67 recycled objects; the attempt finds nothing (`recycled`); no backup; 65 lost |
 | `too-late` | `daysSince` 200 | 4 | day 200: 67 gone (collected after day 180); the attempt finds nothing (`gone`); 65 lost |

@@ -9,7 +9,7 @@ scaled. Rules and expected numbers: `SPEC.md`.
 
 - **Rule 6 corrected against the vendor.** The task says that after a late enable the deleted accounts "stay
   tombstones". Microsoft's Recycle Bin page ("Important" box) says the opposite: every tombstone that exists when the
-  Recycle Bin is turned on becomes a recycled object, leaves `CN=Deleted Objects`, and can no longer be restored from
+  Recycle Bin is turned on becomes a recycled object, is no longer visible in `CN=Deleted Objects` (it stays there), and can no longer be restored from
   the Recycle Bin or reanimated; only an authoritative restore from an earlier backup brings it back. The model and the
   captions follow the vendor. The task's second caption ("…the 65 accounts are still tombstones") is changed to "none
   of the 65 accounts is in it", followed by "worse: all 67 tombstones are now recycled objects".
@@ -31,14 +31,18 @@ scaled. Rules and expected numbers: `SPEC.md`.
 - **The outcome step** adds three verdicts per stack (logs on / own files by SID / group access), which carries the
   misconceptions "a reanimated tombstone is a full restore" and "re-creating accounts is the same".
 - **A tombstone keeps its name**, not only SID and GUID as the task says. `name` and `sAMAccountName` are among the
-  attributes preserved on tombstones (Microsoft, "Reanimating Active Directory Tombstone Objects", from memory).
+  attributes preserved on tombstones ([MS-ADTS] "Tombstone Requirements", see Sources). The list is longer than the card
+  shows, so the captions say "a few attributes, among them …".
 - **Reanimation needs the parent too.** Rule 8's tie-break applies to both restore methods (the object returns under
   `lastKnownParent`).
-- **Backup lifetime** (KB 216993): a backup older than the tombstone lifetime cannot be restored. With the task's 80 days
-  that makes `too-late` with a backup refused (280 days), which matches "only a backup helps" only for a backup younger
-  than 180 days. The tie-break is exactly 180 days: usable.
+- **Backup lifetime** (KB 216993): a backup older than the tombstone lifetime cannot be restored. With the task's 80
+  days that makes `too-late` with a backup refused (280 days), which matches "only a backup helps" only for a backup
+  younger than 180 days. The tie-break is exactly 180 days: usable.
 - **Recycled objects after a late enable keep the tombstone clock** (gone after day 180). With the Recycle Bin on from
-  the start, the recycled phase lasts `tombstoneLifetime` from the recycling (gone after day 360). Both are *(check)*.
+  the start, the recycled phase lasts `tombstoneLifetime` from the recycling (gone after day 360; confirmed, see Sources). The late-enable end day is a
+  simplification, said in the explanation; whether enabling restarts the clock is *(check)*.
+- **Reanimated accounts are disabled** as well as without a password (KB 840001, see Sources): the captions, the users'
+  badge, the verdict and the explanation say so.
 - **Example users** (`j.ashby`, `t.mercer`), SIDs, GUIDs and group names are made up. One card stands for each OU's
   users, because all of them share their state in every reachable run.
 - **The model is not shared:** `models/` has no AD model, and this one has nothing in common with
@@ -61,12 +65,17 @@ scaled. Rules and expected numbers: `SPEC.md`.
 - Microsoft Learn (archived), "What's New in AD DS: Active Directory Recycle Bin" (Windows Server 2008 R2), read
   2026-11-04: tombstone contents, deleted vs recycled objects, `msDS-deletedObjectLifetime` null = `tombstoneLifetime`,
   default 180, irreversible, the "Important" box on existing tombstones becoming recycled objects.
+- [MS-ADTS] "Tombstone Requirements" (the attributes kept) and "Recycled-Object Requirements" (they "exist only in the
+  Deleted Objects container"; kept for at least the tombstone lifetime "after its transformation"), read 2026-12-22:
+  https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/89e942fa-e1f4-4c2e-ac3a-fd1b770a9799,
+  https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/e2afecb0-4408-4343-878d-86a5ad9d150e
+- Microsoft KB 840001, read 2026-12-22 (after a manual undelete: "change the account from disabled to enabled"):
+  https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/retore-deleted-accounts-and-groups-in-ad
 - Microsoft KB 216993 and "AD DS: The resultant backup lifetime in this forest should be equal to or greater than 180
   days" (search summary, 2026-11-04): the backup's useful life = the tombstone lifetime, or the smaller of the two
   lifetimes with the Recycle Bin.
 - "Active Directory Recycle Bin Step-by-Step Guide", "Reanimating Active Directory Tombstone Objects", "Performing an
-  authoritative restore of Active Directory objects": from memory, not re-read (parents first, the attributes a
-  tombstone keeps, the LDIF files for memberships in other domains).
+  authoritative restore of Active Directory objects": from memory, not re-read (parents first, the LDIF files for memberships in other domains).
 - Estate, student side: `student/scenarios/S15.md`, `student/configs/ad/quillmoor/forest.txt`, `ou-tree.txt`.
 - Estate, instructor side: `instructor/scenarios/S15.md` was read only to check the model. Its trap on a late enable
   confirmed the rule 6 correction. Nothing from it is on the page.
@@ -85,9 +94,7 @@ scaled. Rules and expected numbers: `SPEC.md`.
 
 ## Unchecked *(check)*
 
-- The recycled object's lifetime when the Recycle Bin was on at the deletion (from the recycling vs from the deletion),
-  and the end of a recycled object made by a late enable (the tombstone's clock).
-- The exact list of attributes a tombstone keeps (name kept, from memory).
+- The end of a recycled object made by a late enable (the tombstone's clock, or a new one from the enabling).
 - That reanimation, like the Recycle Bin restore, refuses a child whose parent is not live.
 - Croatian terms (the task marks them *(check)*): nadgrobni zapis, životni vijek nadgrobnog zapisa, koš za smeće AD-a,
   oživljavanje, mjerodavna obnova, čišćenje, obrisani objekt; and "reciklirani objekt" (mine).

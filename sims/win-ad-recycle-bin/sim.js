@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Model for win-ad-recycle-bin: two OUs and their 65 users are deleted on day 0, then recovered. Without the Recycle
-   Bin a deleted object is a tombstone (SID, objectGUID and name only) for tombstoneLifetime days; with it, a deleted
+   Bin a deleted object is a tombstone (SID, objectGUID, name and little else) for tombstoneLifetime days; with it, a deleted
    object that keeps everything for msDS-deletedObjectLifetime, then a recycled object for tombstoneLifetime more.
    Garbage collection removes an object at its first run after its lifetime. Turning the Recycle Bin on afterwards
    turns every tombstone into a recycled object. Reanimation brings a tombstone back without attributes, memberships
@@ -33,7 +33,7 @@
     FIELDS.forEach(function (f) { k[f] = on; });
     return k;
   }
-  /** Rule 1: what a tombstone (or a recycled object) keeps. */
+  /** Rule 1: which of the shown fields a tombstone (or a recycled object) keeps. */
   function keepsStripped() {
     return { sid: true, guid: true, name: true, attrs: false, groups: false, password: false };
   }
@@ -204,7 +204,7 @@
     return s.objects.filter(function (o) { return o.kind === kind && (!pred || pred(o)); }).length;
   }
 
-  /** Rule 9: what a user can do after the recovery. */
+  /** Rule 9: what a user can do after the recovery. 'reset': reanimated, so disabled and without a password. */
   function verdict(o) {
     var live = o.state === 'live';
     return {

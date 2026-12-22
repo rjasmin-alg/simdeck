@@ -42,6 +42,7 @@
       stRecycled: 'reciklirani objekt',
       stGone: 'nestao',
       byReanimate: 'oživljen',
+      byReanimateUser: 'oživljen, onemogućen',
       byBin: 'vraćen iz koša',
       byAuth: 'vraćen iz kopije',
 
@@ -81,7 +82,7 @@
       asOf: 'stanje s dana {d}',
       vdLogon: 'Prijava',
       vdYes: 'da',
-      vdReset: 'treba novu lozinku',
+      vdReset: 'onemogućen, bez lozinke',
       vdNo: 'ne',
       vdFiles: 'Vlastite datoteke (ACL po SID-u)',
       vdGroups: 'Pristup preko grupa',
@@ -108,7 +109,7 @@
       capStart: 'Dan 0. U šumi je *Recycle Bin* (koš za smeće AD-a) {bin}, *tombstone lifetime* (životni vijek nadgrobnog zapisa) je {tsl}. Upravo će se obrisati {ous} sa svim korisnicima: {n}.',
       capBinOn: 'uključen',
       capBinOff: 'isključen',
-      capDelete: 'Bez *Recycle Bin* (koša za smeće AD-a) obrisani korisnik postaje *tombstone* (nadgrobni zapis): SID ostaje, članstva u grupama nestaju. Tako i ostalih {n} objekata: premješteni su u CN=Deleted Objects, a od atributa ostaju samo SID, objectGUID i ime.',
+      capDelete: 'Bez *Recycle Bin* (koša za smeće AD-a) obrisani korisnik postaje *tombstone* (nadgrobni zapis): SID ostaje, članstva u grupama nestaju. Tako i ostalih {n} objekata: premješteni su u CN=Deleted Objects, a od atributa ostaje samo nekoliko njih, među njima SID, objectGUID i ime.',
       capDeleteBin: 'S uključenim košem {n} objekata postaje *deleted object* (obrisani objekt): u CN=Deleted Objects zadržavaju sve, i atribute, i članstva u grupama, i lozinku, idućih {dol}.',
       capWait: 'Prošlo je {d}. *Garbage collection* (čišćenje) radi svakih 12 sati: već {gc} puta.',
       capWaitSame: 'Objekti su i dalje u istom stanju: životni vijek još nije istekao.',
@@ -116,12 +117,12 @@
       capWaitGoneTomb: 'Istekao je životni vijek nadgrobnog zapisa: čišćenje je uklonilo svih {n} objekata. Nema ih više nigdje.',
       capWaitGone: 'Istekao je i zadnji životni vijek: čišćenje je uklonilo svih {n} objekata. Nema ih više nigdje.',
       capEnable: 'Uključivanje koša nakon brisanja ne vraća ništa: nijedan od {n} računa nije u košu.',
-      capEnableWorse: 'I gore od toga: svih {n} *tombstonea* sada su reciklirani objekti. Više nisu u CN=Deleted Objects i ne mogu se ni oživjeti.',
+      capEnableWorse: 'I gore od toga: svih {n} *tombstonea* sada su reciklirani objekti. U CN=Deleted Objects više se ne vide i ne mogu se ni oživjeti.',
       capEnableNone: 'Objekata više nema, pa se nema što pretvoriti.',
       capOusBin: 'Iz koša se najprije vraćaju roditelji: {ous} ponovo postoje, sa svim atributima.',
       capOusRe: 'Oživljavanje kreće od roditelja: {ous} ponovo postoje, ali bez atributa kao što su opis i poveznice na GPO-ove.',
       capUsersBin: 'Iz koša se vraća {n} korisnika s atributima, članstvima u grupama i lozinkama: kao da brisanja nije bilo.',
-      capUsersRe: 'Oživljeno je {n} korisnika: vratili su se SID i objectGUID, pa ACL-ovi i profili opet odgovaraju. Atributi i članstva u grupama su izgubljeni, a računi nemaju lozinku.',
+      capUsersRe: 'Oživljeno je {n} korisnika: vratili su se SID i objectGUID, pa ACL-ovi i profili opet odgovaraju. Atributi i članstva u grupama su izgubljeni, a računi su onemogućeni i nemaju lozinku.',
       capParent: 'Vraćanje {n} korisnika ne uspijeva: roditelj ne postoji. Korisnik se vraća pod svog zadnjeg roditelja, a {ous} još su obrisani. Prvo OU, pa korisnici.',
       capAttemptRecycled: 'U košu nema ničega za vratiti, a reciklirani objekti ne mogu se ni oživjeti: {n} objekata je izvan dosega.',
       capAttemptGone: 'Nema ni *tombstonea* ni obrisanih objekata: čišćenje je sve uklonilo. Pomoći može samo kopija.',
@@ -129,14 +130,14 @@
       capAuth: '*Authoritative restore* (mjerodavna obnova): DC obnovljen iz kopije stare {age}, stablo označeno kao mjerodavno. Objekti se vraćaju u stanju s dana {d}, a viši brojevi verzija pobjeđuju brisanje na svim DC-ovima. Članstva u drugim domenama traže generirane LDIF datoteke.',
       capAuthOld: 'Kopija je stara {age}: starija od životnog vijeka ({life}). Takva se kopija ne smije vratiti: vratila bi objekte koje su ostali DC-ovi već zaboravili.',
       capOutBin: 'Ishod: svih {n} korisnika prijavljuje se kao prije, s istim grupama i lozinkama.',
-      capOutRe: 'Ishod: {n} korisnika ima stari SID, pa vlastite datoteke rade, ali pristup preko grupa ne radi dok se članstva ne vrate, a svima treba nova lozinka. Oživljeni *tombstone* nije potpuni povratak.',
+      capOutRe: 'Ishod: {n} korisnika ima stari SID, pa vlastite datoteke rade, ali pristup preko grupa ne radi dok se članstva ne vrate, a svaki račun treba novu lozinku i ponovno omogućavanje. Oživljeni *tombstone* nije potpuni povratak.',
       capOutAuth: 'Ishod: {n} korisnika vraćeno je u stanju kopije. Sve što se promijenilo nakon dana {d} treba ponoviti ručno.',
       capOutNone: 'Ishod: {n} računa je izgubljeno. Ponovno stvoreni računi s istim imenima dobivaju nove SID-ove, pa im stari ACL-ovi i grupe ne pripadaju.',
 
-      explain: '<p>Obrisani objekt AD-a ne nestaje odmah. Bez <em lang="en">Recycle Bin</em> (koša za smeće AD-a) postaje <em lang="en">tombstone</em> (nadgrobni zapis): ostaju SID, objectGUID i ime, a atributi, članstva u grupama i lozinka nestaju. Nakon <em lang="en">tombstone lifetime</em> (životnog vijeka nadgrobnog zapisa, ovdje 180 dana) uklanja ga <em lang="en">garbage collection</em> (čišćenje) koje radi svakih 12 sati.</p>' +
-        '<p><em lang="en">Reanimation</em> (oživljavanje) vraća <em lang="en">tombstone</em> sa starim SID-om, pa ACL-ovi i profili opet odgovaraju, ali bez izgubljenih atributa i članstava. Ponovno stvaranje računa s istim imenom nije isto: novi račun dobiva novi SID.</p>' +
+      explain: '<p>Obrisani objekt AD-a ne nestaje odmah. Bez <em lang="en">Recycle Bin</em> (koša za smeće AD-a) postaje <em lang="en">tombstone</em> (nadgrobni zapis): ostaje nekoliko atributa, među njima SID, objectGUID i ime, a ostali atributi, članstva u grupama i lozinka nestaju. Nakon <em lang="en">tombstone lifetime</em> (životnog vijeka nadgrobnog zapisa, ovdje 180 dana) uklanja ga <em lang="en">garbage collection</em> (čišćenje) koje radi svakih 12 sati.</p>' +
+        '<p><em lang="en">Reanimation</em> (oživljavanje) vraća <em lang="en">tombstone</em> sa starim SID-om, pa ACL-ovi i profili opet odgovaraju, ali bez izgubljenih atributa i članstava. Račun je onemogućen i nema lozinku: treba mu postaviti novu i ponovno ga omogućiti. Ponovno stvaranje računa s istim imenom nije isto: novi račun dobiva novi SID.</p>' +
         '<p>S uključenim košem (razina šume 2008 R2 ili viša, nepovratno) obrisani objekt najprije je <em lang="en">deleted object</em> (obrisani objekt) koji čuva sve, pa se vraća potpun. Vraćaju se roditelji prije djece. Nakon toga postaje reciklirani objekt, jednako ogoljen kao <em lang="en">tombstone</em>, i više se ne može vratiti.</p>' +
-        '<p>Uključivanje koša nije retroaktivno: svaki postojeći <em lang="en">tombstone</em> postaje recikliranim objektom. Tada ostaje samo <em lang="en">authoritative restore</em> (mjerodavna obnova) iz kopije mlađe od životnog vijeka; mehanizam je u simulatoru obnove DC-a. Zaštita od slučajnog brisanja na OU-u sprječava ovakvo brisanje prije nego što se dogodi.</p>'
+        '<p>Uključivanje koša nije retroaktivno: svaki postojeći <em lang="en">tombstone</em> postaje recikliranim objektom. Tada ostaje samo <em lang="en">authoritative restore</em> (mjerodavna obnova) iz kopije mlađe od životnog vijeka; mehanizam je u simulatoru obnove DC-a. Dan nestanka takvih objekata ovdje se i dalje računa od brisanja; to je pojednostavljenje, jer izvor ne kaže počinje li rok uključivanjem koša teći iznova. Zaštita od slučajnog brisanja na OU-u sprječava ovakvo brisanje prije nego što se dogodi.</p>'
     },
     en: {
       stage: 'The life of deleted objects and the ways back',
@@ -170,6 +171,7 @@
       stRecycled: 'recycled object',
       stGone: 'gone',
       byReanimate: 'reanimated',
+      byReanimateUser: 'reanimated, disabled',
       byBin: 'restored from the Recycle Bin',
       byAuth: 'restored from the backup',
 
@@ -206,7 +208,7 @@
       asOf: 'as of day {d}',
       vdLogon: 'Logs on',
       vdYes: 'yes',
-      vdReset: 'needs a new password',
+      vdReset: 'disabled, no password',
       vdNo: 'no',
       vdFiles: 'Own files (ACLs by SID)',
       vdGroups: 'Access through groups',
@@ -231,7 +233,7 @@
       capStart: 'Day 0. The forest has the *Recycle Bin* {bin}, and a *tombstone lifetime* of {tsl}. {ous} are about to be deleted with all their users: {n}.',
       capBinOn: 'on',
       capBinOff: 'off',
-      capDelete: 'Without the Recycle Bin a deleted user becomes a tombstone: the SID stays, group memberships are gone. So do the other {n} objects: moved to CN=Deleted Objects, they keep only SID, objectGUID and name.',
+      capDelete: 'Without the Recycle Bin a deleted user becomes a tombstone: the SID stays, group memberships are gone. So do the other {n} objects: moved to CN=Deleted Objects, they keep only a few attributes, among them SID, objectGUID and name.',
       capDeleteBin: 'With the Recycle Bin on, the {n} objects become *deleted objects*: in CN=Deleted Objects they keep everything, attributes, group memberships and password, for the next {dol}.',
       capWait: '{d} have passed. *Garbage collection* runs every 12 hours: {gc} times so far.',
       capWaitSame: 'The objects are still in the same state: their lifetime has not run out.',
@@ -239,12 +241,12 @@
       capWaitGoneTomb: 'The tombstone lifetime has run out: garbage collection has removed all {n} objects. They are nowhere any more.',
       capWaitGone: 'The last lifetime has run out too: garbage collection has removed all {n} objects. They are nowhere any more.',
       capEnable: 'Turning the Recycle Bin on after the deletion brings nothing back: none of the {n} accounts is in it.',
-      capEnableWorse: 'Worse: all {n} *tombstones* have become recycled objects. They are no longer in CN=Deleted Objects and cannot even be reanimated.',
+      capEnableWorse: 'Worse: all {n} *tombstones* have become recycled objects. They are no longer visible in CN=Deleted Objects and cannot even be reanimated.',
       capEnableNone: 'The objects are already gone, so there is nothing to turn.',
       capOusBin: 'The Recycle Bin restores parents first: {ous} exist again, with every attribute.',
       capOusRe: 'Reanimation starts with the parents: {ous} exist again, but without attributes such as the description and the linked GPOs.',
       capUsersBin: '{n} users come back from the Recycle Bin with their attributes, group memberships and passwords: as if nothing had happened.',
-      capUsersRe: '{n} users are reanimated: SID and objectGUID are back, so ACLs and profiles match again. Attributes and group memberships are lost, and the accounts have no password.',
+      capUsersRe: '{n} users are reanimated: SID and objectGUID are back, so ACLs and profiles match again. Attributes and group memberships are lost, and the accounts are disabled and have no password.',
       capParent: 'Restoring the {n} users fails: the parent does not exist. A user goes back under its last known parent, and {ous} are still deleted. OU first, then the users.',
       capAttemptRecycled: 'There is nothing in the Recycle Bin to restore, and recycled objects cannot be reanimated either: {n} objects are out of reach.',
       capAttemptGone: 'No tombstones and no deleted objects: garbage collection has removed everything. Only a backup could bring them back.',
@@ -252,14 +254,14 @@
       capAuth: '*Authoritative restore*: a DC restored from a backup {age} old, the subtree marked authoritative. The objects come back as of day {d}, and their higher version numbers beat the deletion on every DC. Memberships in other domains need the generated LDIF files.',
       capAuthOld: 'The backup is {age} old: older than the lifetime ({life}). Such a backup must not be restored: it would bring back objects the other DCs have already forgotten.',
       capOutBin: 'Outcome: all {n} users log on as before, with the same groups and passwords.',
-      capOutRe: 'Outcome: {n} users have their old SID, so their own files work, but access through groups does not until the memberships are put back, and everyone needs a new password. A reanimated *tombstone* is not a full restore.',
+      capOutRe: 'Outcome: {n} users have their old SID, so their own files work, but access through groups does not until the memberships are put back, and every account needs a new password and has to be enabled again. A reanimated *tombstone* is not a full restore.',
       capOutAuth: 'Outcome: {n} users are back as they were in the backup. Everything changed after day {d} has to be redone by hand.',
       capOutNone: 'Outcome: {n} accounts are lost. Accounts re-created with the same names get new SIDs, so the old ACLs and groups do not belong to them.',
 
-      explain: '<p>A deleted AD object does not vanish at once. Without the <em>Recycle Bin</em> it becomes a <em>tombstone</em>: SID, objectGUID and name stay; attributes, group memberships and the password are gone. After the <em>tombstone lifetime</em> (here 180 days) <em>garbage collection</em>, which runs every 12 hours, removes it.</p>' +
-        '<p><em>Reanimation</em> brings a tombstone back with its old SID, so ACLs and profiles match again, but without the lost attributes and memberships. Re-creating an account with the same name is not the same: the new account gets a new SID.</p>' +
+      explain: '<p>A deleted AD object does not vanish at once. Without the <em>Recycle Bin</em> it becomes a <em>tombstone</em>: a few attributes stay, among them SID, objectGUID and name; the other attributes, group memberships and the password are gone. After the <em>tombstone lifetime</em> (here 180 days) <em>garbage collection</em>, which runs every 12 hours, removes it.</p>' +
+        '<p><em>Reanimation</em> brings a tombstone back with its old SID, so ACLs and profiles match again, but without the lost attributes and memberships. The account is disabled and has no password until it is given a new one and enabled again. Re-creating an account with the same name is not the same: the new account gets a new SID.</p>' +
         '<p>With the Recycle Bin on (forest level 2008 R2 or later, irreversible) a deleted object is first a <em>deleted object</em> that keeps everything, and comes back whole. Parents are restored before their children. After that it becomes a recycled object, as bare as a tombstone, and can no longer be brought back.</p>' +
-        '<p>Turning the Recycle Bin on is not retroactive: every existing tombstone becomes a recycled object. Then only an <em>authoritative restore</em> from a backup younger than the lifetime is left; its mechanism is in the DC restore simulator. Protection from accidental deletion on an OU stops a deletion like this before it happens.</p>'
+        '<p>Turning the Recycle Bin on is not retroactive: every existing tombstone becomes a recycled object. Then only an <em>authoritative restore</em> from a backup younger than the lifetime is left; its mechanism is in the DC restore simulator. The day such objects disappear is still counted from the deletion here; that is a simplification, because the source does not say whether turning the Recycle Bin on restarts the clock. Protection from accidental deletion on an OU stops a deletion like this before it happens.</p>'
     }
   };
 
