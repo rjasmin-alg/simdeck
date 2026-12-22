@@ -126,3 +126,7 @@ in italics, Croatian in parentheses, in the explanation). Proposed for the gloss
 
 Start 2026-11-15 10:04, done 10:35: about half an hour of wall time in one session (the fresh review ran
 alongside for about 9 minutes).
+
+## Audit fixes (2026-12-22)
+
+- The spacing row says "none" for ∞ and NaN before the printed form (it showed only what a program prints).
