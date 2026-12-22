@@ -81,8 +81,9 @@ the expected values in SPEC.md §3 and the preset tests.
 ## Unchecked *(check)*
 
 - Presets 3–7 against a running authoritative server (derived from the rules, as the task file says).
-- That an authoritative server adds the in-zone A records of MX exchanges and NS hosts to the additional section
-  (common practice; not required by the RFCs).
+- That an authoritative server adds the in-zone A records of the zone's own NS hosts to the additional section of an
+  ordinary NS answer (common practice). For MX it is checked: "MX records cause type A additional section processing"
+  (RFC 1035 §3.3.9, https://www.rfc-editor.org/rfc/rfc1035.txt); for the glue of a referral, RFC 1034 §4.3.2 step 3b.
 - The aa flag when a CNAME in the zone leads under a delegation (model: kept, RFC 1035 §4.1.1 reading).
 - SERVFAIL for a CNAME loop at the authoritative server (implementations differ).
 
@@ -96,6 +97,7 @@ the expected values in SPEC.md §3 and the preset tests.
 | owner (of a record) | vlasnik (UL ch19) |
 | preference (MX) | prednost (UL ch19) |
 | referral | uputa (URM ch14) |
+| authoritative (answer, server) | autoritativan, autoritativni poslužitelj (`kit/glossary.js`, UL) |
 | RRset | RRset (UL ch19, not translated) |
 
 Used from the glossary: *resource record*, *record type*, *zone apex*, *delegation*.

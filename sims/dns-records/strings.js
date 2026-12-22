@@ -21,7 +21,7 @@
 
       // presets
       presetUl: 'Zona iz knjige',
-      presetUlHint: 'posluzitelj.lab.example, vrsta A: mjerodavan odgovor',
+      presetUlHint: 'posluzitelj.lab.example, vrsta A: autoritativan odgovor',
       presetNx: 'Nema imena',
       presetNxHint: 'nepostojece.lab.example: NXDOMAIN',
       presetCname: 'Nadimak',
@@ -72,14 +72,14 @@
       chkNotLoaded: 'Zona se ne učitava; odgovara zadnja ispravna zona.',
 
       // query and answer
-      queryTitle: 'Upit mjerodavnom poslužitelju',
+      queryTitle: 'Upit autoritativnom poslužitelju',
       kindAnswer: 'odgovor',
       kindNodata: 'ime postoji, ali nema zapisa te vrste',
       kindNx: 'ime ne postoji',
       kindReferral: 'uputa na delegiranu zonu',
       kindFail: 'odgovor nije moguć',
-      aaYes: 'aa: mjerodavan odgovor',
-      aaNo: 'bez aa: nije mjerodavan',
+      aaYes: 'aa: autoritativan odgovor',
+      aaNo: 'bez aa: nije autoritativan',
       secAnswer: 'Odgovor',
       secAuthority: 'Nadležnost',
       secAdditional: 'Dodatno',
@@ -92,14 +92,14 @@
       followOutside: 'kanonsko ime je izvan zone; rezolver ga traži drugdje',
 
       // captions
-      capAnswer: ['{name} ima {n} zapis vrste {type}; odgovor ga nosi uz zastavicu aa, jer je poslužitelj mjerodavan za zonu.',
+      capAnswer: ['{name} ima {n} zapis vrste {type}; odgovor ga nosi uz zastavicu aa, jer je poslužitelj autoritativan za zonu.',
         '{name} ima {n} zapisa vrste {type}; odgovor nosi cijeli RRset uz zastavicu aa.',
         '{name} ima {n} zapisa vrste {type}; odgovor nosi cijeli RRset uz zastavicu aa.'],
       capA: 'A zapis nosi jednu IPv4 adresu.',
       capAaaa: 'AAAA zapis nosi jednu IPv6 adresu.',
       capTxt: 'TXT zapis nosi jedan ili više nizova znakova.',
       capSoa: 'SOA opisuje samu zonu; zadnje polje, 900, kaže koliko se pamti negativan odgovor.',
-      capNsApex: 'NS na vrhu zone imenuje mjerodavni poslužitelj; njegova adresa ide u dodatni odjeljak.',
+      capNsApex: 'NS na vrhu zone imenuje autoritativni poslužitelj; njegova adresa ide u dodatni odjeljak.',
       capCnameQ: 'Upit za vrstu CNAME vraća sam nadimak i ne slijedi ga.',
       capCname: '{from} ima CNAME zapis: odgovor nosi nadimak i zatim {type} zapis kanonskog imena {to}.',
       capCnameNodata: '{from} ima CNAME zapis: odgovor nosi nadimak, ali kanonsko ime {to} nema zapis vrste {type}.',
@@ -108,7 +108,7 @@
       capMxHost: 'MX nosi ime, a ne adresu: adresu izmjenjivača, {addr}, daje njegov vlastiti zapis A ili AAAA.',
       capNodata: '{name} postoji, ali nema zapis vrste {type}: NOERROR s praznim odgovorom (NODATA), a ne NXDOMAIN.',
       capNx: '{name} ne postoji u zoni: NXDOMAIN uz zastavicu aa, odgovor je prazan.',
-      capReferral: 'Poddomena {cut} je delegirana: ova zona za to ime nije mjerodavna, pa vraća uputu na {ns} bez zastavice aa.',
+      capReferral: 'Poddomena {cut} je delegirana: ova zona za to ime nije autoritativna, pa vraća uputu na {ns} bez zastavice aa.',
       capApex: 'CNAME na vrhu zone nije dopušten: lab.example već nosi SOA i NS, a ime s CNAME zapisom ne smije nositi ništa drugo.',
       capLastValid: 'Zona se ne učitava; poslužitelj odgovara iz zadnje ispravne zone.',
       capFail: 'Lanac nadimaka se vrti u krug ili je predug: SERVFAIL.',
@@ -116,7 +116,7 @@
 
       explain: '<p>Zona je skup zapisa. Svaki [[resource record]] ima vlasnika, TTL i razred, a [[record type]] kaže ' +
         'kako se podatak čita. <code>A</code> nosi jednu IPv4 adresu, <code>AAAA</code> jednu IPv6 adresu, ' +
-        '<code>TXT</code> nizove znakova, <code>NS</code> ime mjerodavnog poslužitelja, a <code>MX</code> prednost i ime ' +
+        '<code>TXT</code> nizove znakova, <code>NS</code> ime autoritativnog poslužitelja, a <code>MX</code> prednost i ime ' +
         'izmjenjivača pošte. Zapisi istog vlasnika i vrste čine RRset i vraćaju se zajedno.</p>' +
         '<p><code>CNAME</code> kaže da je vlasnik <em lang="en">alias</em> (nadimak) za <em lang="en">canonical name</em> ' +
         '(kanonsko ime): odgovor nosi nadimak, a traženje se nastavlja na kanonskom imenu. Ime s CNAME zapisom ne smije ' +
@@ -125,7 +125,7 @@
         '<p>Nema zapisa te vrste nije isto što i nema imena: ime koje postoji bez tražene vrste daje NOERROR s praznim ' +
         'odgovorom (NODATA), a ime koje ne postoji daje NXDOMAIN.</p>' +
         '<p><code>MX</code> imenuje računalo, a ne adresu; niža prednost se pokušava prva. NS na vrhu zone su ' +
-        'mjerodavni podaci; NS ispod vrha je [[delegation]]: za sva imena ispod njega zona vraća uputu, bez zastavice ' +
+        'autoritativni podaci; NS ispod vrha je [[delegation]]: za sva imena ispod njega zona vraća uputu, bez zastavice ' +
         '<code>aa</code>.</p>' +
         '<p>Imena u datoteci zone su relativna prema ishodištu (<code>@</code>), osim ako završavaju točkom.</p>'
     },
