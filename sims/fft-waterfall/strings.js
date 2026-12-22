@@ -29,7 +29,7 @@
       'preset_2m-monitorHint': 'Cijeli pojas od 2 MHz stane u raspon od 2,5 MHz; stupac 76,3 Hz, redak svakih 13,1 ms.',
       'preset_70cm-monitor': 'Pojas 70 cm: 12,5 MSPS, FFT 32 768',
       'preset_70cm-monitorHint': 'Pojas od 10 MHz uz 12,5 MSPS; stupac 381,5 Hz, redak svakih 2,6 ms.',
-      'preset_two-carriers': 'Dva nosioca 200 Hz jedan od drugog',
+      'preset_two-carriers': 'Dva nositelja 200 Hz jedan od drugog',
       'preset_two-carriersHint': 'FFT 4096 (610 Hz): jedna grba. Prebacite na 65 536 (38 Hz): dva vrha.',
       'preset_fm-burst': 'Kratki FM prasak',
       'preset_fm-burstHint': 'Prasak od 40 ms: oštar uz FFT 4096 (redak 1,6 ms), razmazan uz 65 536 (26,2 ms).',
@@ -73,7 +73,7 @@
       rowRate: 'Redaka u sekundi',
       rowHistory: 'Povijest od 40 redaka',
       rowChannel: 'Stupaca u kanalu od 12,5 kHz',
-      rowPair: 'Dva nosioca, 200 Hz',
+      rowPair: 'Dva nositelja, 200 Hz',
       rowPeak: 'Najjači signal',
       spanCell: '{w}: {lo} – {hi}',
       pairOne: '{b} stupca: jedna grba',
@@ -89,8 +89,8 @@
       cap_halve: 'Prepolovite FFT: stupci su dvostruko širi, a redci dolaze dvostruko češće.',
       cap_alias: 'Bez filtra se signali izvan ±{half} preklapaju u raspon: {f} vidi se na {to}, označen kao alias.',
       cap_narrow: 'Uz filtar se vidi samo raspon od {span}; signali pojasa leže izvan njega.',
-      cap_pairOne: 'Dva nosioca 200 Hz jedan od drugog razmaknuta su samo {b} stupca: stapaju se u jednu grbu.',
-      cap_pairTwo: 'Dva nosioca razmaknuta su {b} stupca: vide se dva vrha, ali novi redak stiže tek svakih {block}.',
+      cap_pairOne: 'Dva nositelja 200 Hz jedan od drugog razmaknuta su samo {b} stupca: stapaju se u jednu grbu.',
+      cap_pairTwo: 'Dva nositelja razmaknuta su {b} stupca: vide se dva vrha, ali novi redak stiže tek svakih {block}.',
       cap_burstSharp: ['Prasak od 40 ms zauzima {n} redak vodopada: početak i kraj su oštri.', 'Prasak od 40 ms zauzima {n} retka vodopada: početak i kraj su oštri.', 'Prasak od 40 ms zauzima {n} redaka vodopada: početak i kraj su oštri.'],
       cap_burstSmear: ['Prasak od 40 ms pada u {n} redak vodopada: rubovi su razmazani po bloku od {block}.', 'Prasak od 40 ms pada u samo {n} retka vodopada: rubovi su razmazani po blokovima od {block}.', 'Prasak od 40 ms pada u {n} redaka vodopada: rubovi su razmazani po blokovima od {block}.'],
       cap_burstGone: 'Prasak od 40 ms bio je prije 15–55 ms, a povijest od 40 redaka seže samo {hist} unatrag.',
@@ -101,10 +101,10 @@
         'u nešto više od 2 MSPS; ovdje se uzima 2,5 MSPS, a za 10 MHz 12,5 MSPS, da ostane mjesta za rubove filtra.</p>' +
         '<p>FFT od N točaka dijeli taj raspon na N frekvencijskih stupaca, <em>bin</em> (frekvencijski stupac), širine ' +
         'Δf = fs/N. Ali za N točaka treba N uzoraka, pa jedan blok traje N/fs, a vodopad dobiva fs/N redaka u sekundi. ' +
-        '<b>Razlučivost po frekvenciji plaća se razlučivošću u vremenu</b>: veći FFT razdvaja bliske nosioce, ali kratki ' +
+        '<b>Razlučivost po frekvenciji plaća se razlučivošću u vremenu</b>: veći FFT razdvaja bliske nositelje, ali kratki ' +
         'prasak razmaže po jednom dugom bloku.</p>' +
-        '<p>Hannov prozor širi svaki nosilac na nekoliko stupaca; dva jednaka nosioca razlučuju se kad su razmaknuta barem ' +
-        'oko dva stupca. Šum po stupcu pada za 3 dB pri svakom udvostručenju N-a, a nosilac ostaje na istoj razini.</p>' +
+        '<p>Hannov prozor širi svaki nositelj na nekoliko stupaca; dva jednaka nositelja razlučuju se kad su razmaknuta barem ' +
+        'oko dva stupca. Šum po stupcu pada za 3 dB pri svakom udvostručenju N-a, a nositelj ostaje na istoj razini.</p>' +
         '<p><em>Amplitude spectrum</em> (amplitudni spektar) i <em>waterfall diagram</em> (vodopadni dijagram) oba imaju ' +
         'frekvenciju na vodoravnoj osi. Vodopad vrijeme pokazuje odozgo prema dolje, a bojom jakost (ljestvica je pokraj dijagrama); to nije oscilogram, ' +
         'kojem je vrijeme vodoravno. Signal izvan ±fs/2 bez filtra se preklapa u raspon na f − k·fs (<em>aliasing</em> (preklapanje spektra)). Srednji stupac nosi istosmjernu (DC) smetnju, pa se ±4 stupca oko njega ne mjere.</p>' +
