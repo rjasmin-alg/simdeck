@@ -126,6 +126,17 @@
     };
   }
 
+  /** Rule 3: the cash line as drawn, months 0…to, as [month, amount] points. Every invoice is paid at once, so the line
+      is level and climbs only in the middle of a month with a payment, over its coin; month ends keep their values. */
+  function cashSteps(line, to) {
+    var pts = [[0, line[0]]];
+    for (var m = 1; m <= to; m++) {
+      if (line[m] !== line[m - 1]) pts.push([m - 0.5, line[m - 1]], [m - 0.5, line[m]]);
+      pts.push([m, line[m]]);
+    }
+    return pts;
+  }
+
   /** What month n's posting did to one contract (rule 6). */
   function eventOf(it, n) {
     if (n === 0 || (it.payNow === 0 && it.useNow === 0)) return 'none';
@@ -179,6 +190,7 @@
     normalise: normalise,
     calMonth: calMonth,
     eventOf: eventOf,
+    cashSteps: cashSteps,
     captionKey: captionKey,
     quarterOf: quarterOf
   };

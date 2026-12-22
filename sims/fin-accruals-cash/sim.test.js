@@ -138,6 +138,22 @@ test('rule 3: nothing is posted before the year; this month\'s amounts', () => {
   assert.deepEqual([s13.cashNow, s13.expNow], [10500, 0]);
 });
 
+test('rule 3: the cash line climbs in steps in mid-month and keeps every month-end value', () => {
+  for (const p of subsets()) {
+    const { cash } = at(p, logic.MONTHS).lines;
+    for (const to of [0, 1, 6, logic.MONTHS]) {
+      const pts = logic.cashSteps(cash, to);
+      for (let m = 0; m <= to; m++) assert.deepEqual(pts.filter((q) => q[0] === m).map((q) => q[1]), [cash[m]]);
+      for (let i = 1; i < pts.length; i++) {
+        const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+        assert.ok(x0 === x1 || y0 === y1, 'level or straight up, never a slope');
+        if (y0 !== y1) assert.equal(x1 % 1, 0.5);
+      }
+      assert.deepEqual(pts.at(-1), [to, cash[to]]);
+    }
+  }
+});
+
 test('rule 5: for every set of contracts the lines meet at month 13 at the year\'s expense', () => {
   for (const p of subsets()) {
     const s = at(p, 13);

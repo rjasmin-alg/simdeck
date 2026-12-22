@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- fin-accruals-cash: an expense belongs to the month the service is used, not the month it is paid.
      One grid whose thirteen month columns (the fiscal year, then the next year's first month) are shared by the chart
-     on top (cash paid so far, solid; expensed so far, dashed; the gap shaded up to the cursor) and the contracts
+     on top (cash paid so far, solid, in steps; expensed so far, dashed; the gap shaded up to the cursor) and the contracts
      beneath (a coin where an invoice is paid, a hatched bar where the service is used, each contract's balance on the
      right). Each step posts one month. Ledger: ledger.js (promotable); model: sim.js; rules: SPEC.md; words:
      strings.js. -->
@@ -329,12 +329,13 @@
     var X = function (k) { return 1000 * k / M; };
     var Yp = function (v) { return 1000 * (1 - v / top); };
     var pct = function (v) { return (100 * (1 - v / top)) + '%'; };
-    var pts = function (arr, from, to, rev) {
-      var d = '', ks = [];
-      for (var k = from; k <= to; k++) ks.push(k);
-      if (rev) ks.reverse();
-      ks.forEach(function (k, i) { d += (i === 0 ? 'M' : 'L') + X(k).toFixed(2) + ' ' + Yp(arr[k]).toFixed(2); });
-      return d;
+    // a payment is made at once, so cash climbs in steps; use runs through the month, so the expense climbs evenly
+    var points = {
+      cash: function (to) { return L.cashSteps(lines.cash, to); },
+      expense: function (to) { return lines.expense.slice(0, to + 1).map(function (v, k) { return [k, v]; }); }
+    };
+    var path = function (list) {
+      return list.map(function (q, i) { return (i === 0 ? 'M' : 'L') + X(q[0]).toFixed(2) + ' ' + Yp(q[1]).toFixed(2); }).join('');
     };
 
     var ticks = [], grid = [];
@@ -345,11 +346,11 @@
     grid.push(h('div', { class: 'ac-ye', style: { left: (100 * Y / M) + '%' } }));
 
     var g = svg('svg', { class: 'ac-svg', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
-    if (n > 0) g.appendChild(svg('path', { class: 'ac-gap', d: pts(lines.cash, 0, n) + pts(lines.expense, 0, n, true).replace(/^M/, 'L') + 'Z' }));
+    if (n > 0) g.appendChild(svg('path', { class: 'ac-gap', d: path(points.cash(n).concat(points.expense(n).reverse())) + 'Z' }));
     [['cash', '1'], ['expense', '2']].forEach(function (kc) {
       var k = kc[0];
-      g.appendChild(svg('path', { class: 'ac-l ac-future', 'data-k': k, 'data-c': kc[1], d: pts(lines[k], 0, M) }));
-      if (n > 0) g.appendChild(svg('path', { class: 'ac-l', 'data-k': k, 'data-c': kc[1], d: pts(lines[k], 0, n) }));
+      g.appendChild(svg('path', { class: 'ac-l ac-future', 'data-k': k, 'data-c': kc[1], d: path(points[k](M)) }));
+      if (n > 0) g.appendChild(svg('path', { class: 'ac-l', 'data-k': k, 'data-c': kc[1], d: path(points[k](n)) }));
     });
     var left = (100 * n / M) + '%';
     var dots = [['cash', '1'], ['expense', '2']].map(function (kc) {

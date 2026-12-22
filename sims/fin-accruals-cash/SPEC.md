@@ -9,7 +9,7 @@ support contract is spread over twelve months; service used in the year's last m
 year's first month is accrued in the last month.
 
 **The contrast on the stage:** one grid whose thirteen month columns are shared by the chart on top and the
-contracts beneath. The chart draws two running totals, **cash paid so far** (solid) and **expensed so far**
+contracts beneath. The chart draws two running totals, **cash paid so far** (solid, in steps) and **expensed so far**
 (dashed), with the gap between them shaded up to the cursor and the four totals at the cursor on the right (paid,
 expensed, prepaid, accrued). Each contract row shows a coin with the amount in the month an invoice is paid and a
 hatched bar over the months the service is used, and on the right its balance at the cursor (▲ prepaid, ▼ accrued,
@@ -51,6 +51,9 @@ default. `fy` is rounded and must be 1…12, else the default.
    the ledger this is the row's `cash`.
 3. **Running lines.** At step n: cash paid so far = Σ cash(0…n), expensed so far = Σ expense(0…n), summed over the
    contracts that are on (ledger `totals`). The chart draws both over months 0…13 for the contracts that are on.
+   The cash line climbs in steps: an invoice is paid at once, so the line is level and goes straight up in the middle of
+   the month, over the coin (the model knows the month, not the day). The expense line climbs evenly through the month,
+   as the service is used. Only the month-end values count, and both lines pass through them.
 4. **Balance (tie-break first).** Each contract's balance at step n is paid so far − expensed so far:
    **> 0 prepaid** (paid ahead of use, an asset), **< 0 accrued** (used ahead of payment, a liability), **= 0 settled**
    (neither). On the page a zero balance with nothing paid and nothing used yet reads "nothing yet" instead of
@@ -99,7 +102,7 @@ Full-year caption leads, months 0…13: `cStart`, `cPrepay` (support), `cAccrue`
 
 ## Legend
 
-Paid (cash): solid line, `--c1`. Expense (month of use): dashed line, `--c2`. Invoice paid: a coin with its amount
+Paid (cash): solid stepped line, `--c1`. Expense (month of use): dashed line, `--c2`. Invoice paid: a coin with its amount
 (`--c1`, filled). Service used: a hatched bar (`--c2`). Month posted: the highlighted column (`--hl`). In grayscale
 the lines differ by dash, coins and bars by shape, balances by ▲ / ▼ / = and their word.
 
