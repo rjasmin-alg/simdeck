@@ -120,7 +120,7 @@
         'za jedan manje, jer izravno spojenoj mreži daju 0.</p>' +
         '<p>Metrika 16 znači nedostupno, pa put ne smije biti dulji od 15 skokova. Kad mreža nestane, dva se usmjernika mogu ' +
         'jedan na drugoga osloniti i javljati si stari put, svaki put skok dulji, dok ne dođu do 16. To je ' +
-        '<i>count to infinity</i> (brojanje do beskonačnosti); dok traje, paketi kruže u <i>routing loop</i> ' +
+        '<i>count to infinity</i> (brojanje do beskonačnosti); dok traje, paketi mogu kružiti u <i>routing loop</i> ' +
         '(petlja usmjeravanja). Zato je beskonačnost tako mala.</p>' +
         '<p><i>Split horizon</i> (podijeljeni horizont): usmjernik ne javlja put susjedu od kojeg ga je naučio. ' +
         '<i>Poisoned reverse</i> (otrovani povratak): javlja ga, ali s metrikom 16. Oboje zaustavlja petlju dvaju usmjernika, ' +
@@ -128,7 +128,7 @@
         'javiti (primjer 6). U stvarnoj mreži krugovi nisu usklađeni, pa redoslijed poruka mijenja gdje se i kada petlja pojavi.</p>' +
         '<p><i>Convergence</i> (konvergencija) je stanje u kojem se nijedna tablica više ne mijenja. Pravi RIP šalje tablicu ' +
         'svakih 30 s, put proglašava nedostupnim nakon 180 s bez vijesti i briše ga 120 s nakon toga, a ima i okidana ' +
-        'ažuriranja i zadržavanje puta. To je ovdje izostavljeno: jedan korak je jedan krug.</p>'
+        'ažuriranja; neki usmjernici dodaju i zadržavanje puta (<i>hold-down</i>), kojega u standardu nema. To je ovdje izostavljeno: jedan korak je jedan krug.</p>'
     },
     en: {
       stage: 'Routers and their routing tables',
@@ -237,7 +237,7 @@
         'travel. Some routers print a learned route one lower, because they give a directly connected network 0.</p>' +
         '<p>Metric 16 means unreachable, so no path may be longer than 15 hops. When a network disappears, two routers can ' +
         'lean on each other and keep telling each other the old route, one hop longer each time, until they reach 16. That ' +
-        'is <i>count to infinity</i>; while it lasts, packets go round a <i>routing loop</i>. This is why infinity is ' +
+        'is <i>count to infinity</i>; while it lasts, packets can go round a <i>routing loop</i>. This is why infinity is ' +
         'so small.</p>' +
         '<p><i>Split horizon</i>: a router does not advertise a route to the neighbour it learned it from. ' +
         '<i>Poisoned reverse</i>: it does, but with metric 16. Both stop a loop between two routers, but not a loop through ' +
@@ -245,8 +245,8 @@
         '(example 6). In a real network the rounds are not in step, so the order of the messages changes where and when ' +
         'the loop appears.</p>' +
         '<p><i>Convergence</i> is the state in which no table changes any more. Real RIP sends its table every 30 s, marks a ' +
-        'route unreachable after 180 s without news and deletes it 120 s later, and it also has triggered updates and ' +
-        'hold-down. All of that is left out here: one step is one round.</p>'
+        'route unreachable after 180 s without news and deletes it 120 s later, and it also has triggered updates; ' +
+        'some routers add <i>hold-down</i>, which is not in the standard. All of that is left out here: one step is one round.</p>'
     }
   };
 

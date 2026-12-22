@@ -209,5 +209,5 @@ number in the tables above is its output; `sim.test.js` asserts the same numbers
 
 ## Out of scope
 
-RIP timers in seconds, triggered updates and hold-down, RIP message format, link state (`link-state-spf`), the
+RIP timers in seconds, triggered updates, hold-down (a vendor addition, not in RFC 1058 or RFC 2453), RIP message format, link state (`link-state-spf`), the
 optional "send a packet" check (task "Reuse": not built, see NOTES.md).
