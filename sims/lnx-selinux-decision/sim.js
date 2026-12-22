@@ -9,12 +9,13 @@
 
   /** Security contexts as UL ch15 prints them (`ps -eZ`, `id -Z`, `ls -Z`, the AVC record). */
   var CTX_SSHD = 'system_u:system_r:sshd_t:s0-s0:c0.c1023';
+  var CTX_HTTPD = 'system_u:system_r:httpd_t:s0';
   var CTX_USER = 'unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023';
 
-  /** A small excerpt of the allow rules: `allow source_t target_t:class perm` (row 1 and 2 from UL ch15; 3, 4 derived). */
+  /** A small excerpt of the allow rules: `allow source_t target_t:class perm` (row 1 from UL ch15; all four are in the policy Rocky Linux ships, SPEC.md). */
   var POLICY = [
     { src: 'sshd_t', tgt: 'ssh_port_t', tclass: 'tcp_socket', perm: 'name_bind' },
-    { src: 'sshd_t', tgt: 'ssh_home_t', tclass: 'file', perm: 'read' },
+    { src: 'httpd_t', tgt: 'httpd_sys_content_t', tclass: 'file', perm: 'read' },
     { src: 'sshd_t', tgt: 'etc_t', tclass: 'file', perm: 'read' },
     { src: 'unconfined_t', tgt: 'user_tmp_t', tclass: 'file', perm: 'read' }
   ];
@@ -23,11 +24,11 @@
   var PORT_LABELS = { 22: 'ssh_port_t', 8991: 'unreserved_port_t' };
 
   /** User names by UID (data). */
-  var USERS = { 0: 'root', 1000: 'student', 1001: 'ana' };
+  var USERS = { 0: 'root', 48: 'apache', 1000: 'student', 1001: 'ana' };
 
   /** The type a new file gets in a place, and what restorecon resets it to (rule 7; UL ch15 "Šire o temi"). */
   function defaultType(path) {
-    if (/^~\/\.ssh\//.test(path)) return 'ssh_home_t';
+    if (/^\/var\/www\//.test(path)) return 'httpd_sys_content_t';
     if (/^\/tmp\//.test(path)) return 'user_tmp_t';
     if (/^~\//.test(path)) return 'user_home_t';
     return 'etc_t';
@@ -37,13 +38,15 @@
   function typeOf(context) { return String(context).split(':')[2]; }
   function withType(context, type) { var f = String(context).split(':'); f[2] = type; return f.join(':'); }
 
-  var KEYS = '~/.ssh/authorized_keys';
+  var PAGE = '/var/www/html/index.html';
+  var COPY = '~/index.html';
   var SECRET = '/tmp/plan.txt';
 
-  /** The three scenes: who tries what on which object (UL ch15; `secret` derived). */
+  /** The three scenes: who tries what on which object (`port` is UL ch15's run; the others derived). `keys` is the web
+      page scene: the id is older than the scene and stays, because saved links carry it. */
   var SCENES = {
     port: { proc: { comm: 'sshd', uid: 0, scontext: CTX_SSHD }, perm: 'name_bind', tclass: 'tcp_socket', port: 8991, pre: [] },
-    keys: { proc: { comm: 'sshd', uid: 1000, scontext: CTX_SSHD }, perm: 'read', tclass: 'file', path: KEYS, pre: ['cp', 'mv'] },
+    keys: { proc: { comm: 'httpd', uid: 48, scontext: CTX_HTTPD }, perm: 'read', tclass: 'file', path: PAGE, pre: ['cp', 'mv'] },
     secret: { proc: { comm: 'cat', uid: 1000, scontext: CTX_USER }, perm: 'read', tclass: 'file', path: SECRET, pre: [] }
   };
   var SCENE_IDS = Object.keys(SCENES);
@@ -130,7 +133,7 @@
       seen: null
     };
     if (s.scene === 'keys') {
-      s.files.push({ inode: 1, path: KEYS, owner: 1000, group: 1000, mode: 'rw-------', tcontext: 'unconfined_u:object_r:ssh_home_t:s0' });
+      s.files.push({ inode: 1, path: PAGE, owner: 0, group: 0, mode: 'rw-r--r--', tcontext: 'unconfined_u:object_r:httpd_sys_content_t:s0' });
     } else if (s.scene === 'secret') {
       s.files.push({ inode: 1, path: SECRET, owner: 1001, group: 1001, mode: p.dacOk === false ? 'rw-------' : 'rw-r--r--',
         tcontext: 'unconfined_u:object_r:user_tmp_t:s0' });
@@ -149,21 +152,20 @@
     return plan;
   }
 
-  /** The command a step types (data, not language); null where nothing is typed (sshd reads on a key login, a boot). */
+  /** The command a step types (data, not language); null where nothing is typed (a boot). */
   function commandOf(s, what) {
     var sc = SCENES[s.scene];
     switch (what) {
-      case 'cp': return 'cp ' + KEYS + ' /tmp/ak';
-      case 'mv': return 'mv /tmp/ak ' + KEYS;
+      case 'cp': return 'cp ' + PAGE + ' ' + COPY;
+      case 'mv': return 'sudo mv ' + COPY + ' ' + PAGE;
       case 'semanage': return 'sudo semanage port -a -t ssh_port_t -p tcp ' + sc.port;
-      case 'restorecon': return (s.scene === 'secret' ? 'sudo ' : '') + 'restorecon -v ' + sc.path;
+      case 'restorecon': return 'sudo restorecon -v ' + sc.path;
       case 'setenforce0': return 'sudo setenforce 0';
       case 'setenforce1': return 'sudo setenforce 1';
       case 'reboot': return 'sudo reboot';
       case 'try':
         if (s.scene === 'port') return s.actions[s.actions.length - 1] === 'reboot' ? null : 'sudo systemctl restart sshd';
-        if (s.scene === 'secret') return 'cat ' + SECRET;
-        return null;
+        return s.scene === 'secret' ? 'cat ' + SECRET : 'curl -i http://localhost/index.html';
     }
     return null;
   }
@@ -173,15 +175,15 @@
     var sc = SCENES[s.scene];
     var changed = [];
     if (what === 'cp') { // a new file, labelled for its new place (rule 7)
-      var src = fileAt(s, KEYS);
+      var src = fileAt(s, PAGE);
       var inode = s.files.reduce(function (m, f) { return Math.max(m, f.inode); }, 0) + 1;
-      s.files.push({ inode: inode, path: '/tmp/ak', owner: 1000, group: 1000, mode: src.mode,
-        tcontext: withType(src.tcontext, defaultType('/tmp/ak')) });
+      s.files.push({ inode: inode, path: COPY, owner: 1000, group: 1000, mode: src.mode,
+        tcontext: withType(src.tcontext, defaultType(COPY)) });
       changed.push('file:' + inode);
-    } else if (what === 'mv') { // the same inode under a new name: its label goes with it (rule 7)
-      var moved = fileAt(s, '/tmp/ak');
-      s.files = s.files.filter(function (f) { return f.path !== KEYS; });
-      moved.path = KEYS;
+    } else if (what === 'mv') { // the file under its old name: its label goes with it (rule 7)
+      var moved = fileAt(s, COPY);
+      s.files = s.files.filter(function (f) { return f.path !== PAGE; });
+      moved.path = PAGE;
       changed.push('file:' + moved.inode);
     } else if (what === 'restorecon') { // the type back to the default for the path; user, role, range stay (rule 7)
       var f = fileAt(s, sc.path);
@@ -279,7 +281,7 @@
 
     // pure helpers, for the page and the tests
     POLICY: POLICY, PORT_LABELS: PORT_LABELS, USERS: USERS, SCENES: SCENES, SCENE_IDS: SCENE_IDS,
-    CTX_SSHD: CTX_SSHD, CTX_USER: CTX_USER,
+    CTX_SSHD: CTX_SSHD, CTX_HTTPD: CTX_HTTPD, CTX_USER: CTX_USER, PAGE: PAGE, COPY: COPY,
     typeOf: typeOf, withType: withType, defaultType: defaultType, dacCheck: dacCheck, dacPort: dacPort,
     lookup: lookup, decide: decide, planOf: planOf, framesOf: framesOf, frames: frames
   };

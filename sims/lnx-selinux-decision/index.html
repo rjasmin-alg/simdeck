@@ -114,7 +114,7 @@
 [data-sim="lnx-selinux-decision"] .sx-detail { font-size: max(var(--fs-sm), 0.9em); min-width: 0; }
 /* small items take a compact changed mark (the kit's ring would cover their neighbours) */
 [data-sim="lnx-selinux-decision"] .sx .sx-out.sd-changed, [data-sim="lnx-selinux-decision"] .sx .sx-ctx.sd-changed,
-[data-sim="lnx-selinux-decision"] .sx .sx-avc.sd-changed, [data-sim="lnx-selinux-decision"] .sx .sx-login b.sd-changed,
+[data-sim="lnx-selinux-decision"] .sx .sx-avc.sd-changed,
 [data-sim="lnx-selinux-decision"] .sx .sx-v.sd-changed, [data-sim="lnx-selinux-decision"] .sx .sx-cmd code.sd-changed { outline: 0.12rem solid var(--ink); outline-offset: 0; box-shadow: none; }
 [data-sim="lnx-selinux-decision"] .sx-detail [translate="no"] { overflow-wrap: anywhere; }
 [data-sim="lnx-selinux-decision"] .sx-v { margin-top: auto; font-weight: 700; padding: 0 0.25rem; border-radius: var(--radius-sm); align-self: flex-start; }
@@ -144,7 +144,7 @@
 [data-sim="lnx-selinux-decision"] .sx-out-word { font-size: 1.25em; }
 
 /* the lower part: object and what you see on the left, the policy table on the right */
-[data-sim="lnx-selinux-decision"] .sx-low { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.45fr); gap: 1.2cqw; min-height: 0; }
+[data-sim="lnx-selinux-decision"] .sx-low { display: grid; grid-template-columns: minmax(0, 0.66fr) minmax(0, 1.59fr); gap: 1.2cqw; min-height: 0; }
 [data-sim="lnx-selinux-decision"] .sx-col { display: flex; flex-direction: column; gap: 1.1cqh; min-width: 0; min-height: 0; }
 [data-sim="lnx-selinux-decision"] .sx-rows { display: grid; gap: 0.25rem; margin-top: 0.2rem; }
 [data-sim="lnx-selinux-decision"] .sx-file { padding: 0.15rem 0.35rem; border: var(--line-w) solid var(--line); border-radius: var(--radius-sm); background: var(--bg); }
@@ -165,12 +165,11 @@
 [data-sim="lnx-selinux-decision"] .sx-term .sx-in { color: var(--muted); }
 [data-sim="lnx-selinux-decision"] .sx-term .sx-out { padding: 0 0.25rem; border-radius: var(--radius-sm); overflow-wrap: anywhere; }
 [data-sim="lnx-selinux-decision"] .sx-term .sx-out.sd-changed { background: var(--hl); color: var(--on-hl); }
-[data-sim="lnx-selinux-decision"] .sx-login { margin-top: 0.2rem; }
-[data-sim="lnx-selinux-decision"] .sx-login b { padding: 0 0.25rem; border-radius: var(--radius-sm); }
-[data-sim="lnx-selinux-decision"] .sx-login b.sd-changed { background: var(--hl); color: var(--on-hl); }
 
 /* the policy table (kit view K4) */
 [data-sim="lnx-selinux-decision"] .sx-low .sd-rt { flex: 0 1 auto; }
+/* the longest type pair (httpd_t, httpd_sys_content_t) with its marks fits without a scroll bar */
+[data-sim="lnx-selinux-decision"] .sx-low .sd-rt-table td:not(.sd-rt-ptr) { padding-left: 0.25rem; padding-right: 0.25rem; }
 [data-sim="lnx-selinux-decision"] .sx-off .sd-rt-table { opacity: 0.75; }
 [data-sim="lnx-selinux-decision"] .sx-note { margin: 0.3rem 0 0; color: var(--muted); font-size: var(--fs-sm); font-style: italic; }
 
@@ -283,7 +282,7 @@
     if (s.cmd) return h('div', { class: 'sx-cmd', 'aria-label': t('cmdLabel') }, h('span', { class: 'sx-prompt', 'aria-hidden': 'true' }, '$'),
       h('code', { translate: 'no', class: acting ? 'sd-changed' : null }, s.cmd));
     var say = s.phase === 'start' ? t('before')
-      : s.scene === 'keys' ? t('readsKeys') : s.actions[s.actions.length - 1] === 'reboot' ? t('boots') : t('noCmd');
+      : s.actions[s.actions.length - 1] === 'reboot' ? t('boots') : t('noCmd');
     return h('div', { class: 'sx-cmd', 'aria-label': t('cmdLabel') }, h('span', { class: 'sx-prompt', 'aria-hidden': 'true' }, '$'),
       h('span', { class: 'sx-say' }, say));
   }
@@ -396,8 +395,11 @@
         h('div', { class: 'sx-in' }, '$ sudo semanage port -l | grep ssh_port_t'),
         h('div', { class: 'sx-out' + (has(s, 'port:8991') ? ' sd-changed' : '') }, 'ssh_port_t   tcp   ' + sshPorts.join(', ')));
     } else if (s.scene === 'keys') {
-      var lw = s.seen === 'ok' ? t('loginOk') : s.seen === 'denied' ? t('loginNo') : t('loginNotYet');
-      body = h('div', { class: 'sx-login' }, t('keyLogin'), ' ', h('b', { class: has(s, 'outcome') ? 'sd-changed' : null }, lw));
+      var lit = has(s, 'outcome') ? ' sd-changed' : '';
+      var answer = s.seen === 'ok' ? [h('div', { class: 'sx-out' + lit, translate: 'no' }, 'HTTP/1.1 200 OK'), h('div', { class: 'sx-out' }, t('pageText'))]
+        : s.seen === 'denied' ? h('div', { class: 'sx-out' + lit, translate: 'no' }, 'HTTP/1.1 403 Forbidden')
+        : h('div', { class: 'sx-empty' }, t('notRunYet'));
+      body = h('div', { class: 'sx-term' }, h('div', { class: 'sx-in', translate: 'no' }, '$ curl -i http://localhost/index.html'), answer);
     } else {
       var out = s.seen === 'ok' ? h('div', { class: 'sx-out' + (has(s, 'outcome') ? ' sd-changed' : '') }, t('fileText'))
         : s.seen === 'denied' ? h('div', { class: 'sx-out' + (has(s, 'outcome') ? ' sd-changed' : ''), translate: 'no' }, 'cat: ' + s.obj.name + ': Permission denied')
@@ -460,8 +462,9 @@
   function rich(parts) {
     var out = [];
     (Array.isArray(parts) ? parts : [parts]).forEach(function (p) {
-      if (typeof p !== 'string') { out.push(p); return; }
-      p.split('`').forEach(function (bit, i) { if (bit) out.push(i % 2 ? code(bit) : bit); });
+      var txt = typeof p === 'string' ? p : p.nodeType === 3 ? p.textContent : null;   // t.parts gives text nodes
+      if (txt === null) { out.push(p); return; }
+      txt.split('`').forEach(function (bit, i) { if (bit) out.push(i % 2 ? code(bit) : bit); });
     });
     return out;
   }
@@ -479,7 +482,7 @@
         var ch = s.changed.length > 0;
         switch (s.action) {
           case 'cp': {
-            var copy = s.files.filter(function (f) { return f.path === '/tmp/ak'; })[0];
+            var copy = s.files.filter(function (f) { return f.path === L.COPY; })[0];
             return t.parts('cCp', { cmd: cmd, type: code(L.typeOf(copy.tcontext)), old: tObj });
           }
           case 'mv': return t.parts('cMv', { cmd: cmd, type: tObj });
