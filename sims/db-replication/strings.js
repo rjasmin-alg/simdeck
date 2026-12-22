@@ -83,9 +83,9 @@
         'mali zaostatak replika stigne na vrijeme.',
       capReadStaleNone: 'Čitanje s replike u {at} ms: još nije primijenila nijedan zapis, pa vrijednost koju si upisao u ' +
         '{ownAt} ms nije ondje. Vraća {got}: *stale read* (zastarjelo čitanje).',
-      capReadHeldNone: 'Čitanje s replike u {at} ms, uz „pričekaj moj zapis {own}": replika još nije primijenila nijedan ' +
+      capReadHeldNone: 'Čitanje s replike u {at} ms, uz „pričekaj moj zapis {own}”: replika još nije primijenila nijedan ' +
         'zapis, pa čitanje zadržava dok ne primijeni {own}.',
-      capReadHeld: 'Čitanje s replike u {at} ms, uz „pričekaj moj zapis {own}": replika ima zapise samo do {has}, pa čitanje ' +
+      capReadHeld: 'Čitanje s replike u {at} ms, uz „pričekaj moj zapis {own}”: replika ima zapise samo do {has}, pa čitanje ' +
         'zadržava dok ne primijeni {own}.',
       capServed: 'Replika {from} primijenila je zapis {k} u {at} ms i tek tada odgovara: tvoj vlastiti upis, ' +
         '*read-your-writes* (čitanje vlastitih upisa). Čekanje je trajalo {waited} ms.',
@@ -100,16 +100,17 @@
       capFailRepNone: 'Replika {id} nema nijedan zapis; {list} do nje više nikad neće stići.',
       capPromote: '*Failover* (preuzimanje): replika {id} postaje novi primarni.',
       whyOnly: 'Jedina je replika.',
-      whyHighest: 'Ima najviši primijenjeni LSN, {k}.',
+      whyHighest: 'Ima najviši primljeni LSN, {k}.',
       whyPrefer: 'Obje imaju LSN {k}; izjednačenje rješava zadana prednost.',
       whyLowerId: 'Obje imaju LSN {k}; izjednačenje rješava niža oznaka.',
-      capLost: '*Primary* (primarni poslužitelj) potvrdio je zapise {list}, ali ih replika {id} još nije primijenila. Nakon ' +
+      capLost: '*Primary* (primarni poslužitelj) potvrdio je zapise {list}, ali ih replika {id} još nije primila. Nakon ' +
         'preuzimanja ti su zapisi izgubljeni.',
-      capLostOne: '*Primary* (primarni poslužitelj) potvrdio je zapis {list}, ali ga replika {id} još nije primijenila. Nakon ' +
+      capLostOne: '*Primary* (primarni poslužitelj) potvrdio je zapis {list}, ali ga replika {id} još nije primila. Nakon ' +
         'preuzimanja taj je zapis izgubljen.',
-      capLostSize: 'Klijent je za njih dobio „potvrđeno": {n}, otprilike zadnjih {ms} ms upisa.',
+      capLostSize: 'Klijent je za njih dobio „potvrđeno”: {n}, otprilike zadnjih {ms} ms upisa.',
+      capLostSizeOne: 'Klijent je za njega dobio „potvrđeno”: {n}, otprilike zadnjih {ms} ms upisa.',
       recordsN: ['{n} zapis', '{n} zapisa', '{n} zapisa'],
-      capNoLoss: 'Ništa nije izgubljeno: replika {id} primijenila je svaki potvrđeni zapis.',
+      capNoLoss: 'Ništa nije izgubljeno: replika {id} primila je svaki potvrđeni zapis.',
       capFollow: 'Replika {id} sada prati novog primarnog {np} i prima zapise {list} koji su joj nedostajali. Sada ima zapise ' +
         'do {k}.',
       capFollowLevel: 'Replika {id} sada prati novog primarnog {np}; ima iste zapise, do {k}.',
@@ -141,7 +142,7 @@
       // presets
       prSteady: 'Zaostatak',
       prRead: 'Svoj upis',
-      prReadHint: 'Uključi „Čekaj moj zapis" i ponovi.',
+      prReadHint: 'Uključi „Čekaj moj zapis” i ponovi.',
       prTail: 'Gubi se rep',
       prTwo: 'Dvije replike',
       prOld: 'Povratak',
@@ -180,15 +181,15 @@
       capRate: 'Svaka potvrda trajala je {rtt} ms dulje. Klijent koji čeka svaku potvrdu prije sljedećeg upisa stigne ' +
         'najviše {rate} potvrda u sekundi (1000 / {rtt}).',
       capDownBlock: '{t} ms: replika R1 postaje nedostupna (pala je ona ili veza do nje). Primarni je sinkron, a politika ' +
-        'je „čekaj": od sada ne potvrđuje nijedan upis dok se R1 ne vrati.',
+        'je „čekaj”: od sada ne potvrđuje nijedan upis dok se R1 ne vrati.',
       capDownDegrade: '{t} ms: replika R1 postaje nedostupna (pala je ona ili veza do nje). Politika je „prijeđi na ' +
-        'asinkrono": primarni nastavlja potvrđivati bez nje. Upisi teku, ali novi zapisi postoje samo na primarnom, i ' +
+        'asinkrono”: primarni nastavlja potvrđivati bez nje. Upisi teku, ali novi zapisi postoje samo na primarnom, i ' +
         'nitko za to ne zna.',
-      capFailBlocked: 'Upisi {list} nikad nisu potvrđeni: klijent za njih nije dobio „potvrđeno".',
-      capRpo0: 'To je *RPO* 0 (ciljna točka oporavka). Usporedi s primjerom „{tail}": isti pad, asinkrono.',
+      capFailBlocked: 'Upisi {list} nikad nisu potvrđeni: klijent za njih nije dobio „potvrđeno”.',
+      capRpo0: 'To je *RPO* 0 (ciljna točka oporavka). Usporedi s primjerom „{tail}”: isti pad, asinkrono.',
       capNoLossBlocked: 'Upisi {list} nikad nisu potvrđeni, pa nema izgubljenih potvrđenih podataka.',
-      capLostDegraded: 'Klijent je za njih dobio „potvrđeno": {n}, svi upisi otkad je R1 postala nedostupna u {at} ms. I ' +
-        'sinkrona replika može zaostajati: uz „prijeđi na asinkrono" zaostaje bez upozorenja.',
+      capLostDegraded: 'Klijent je za njih dobio „potvrđeno”: {n}, svi upisi otkad je R1 postala nedostupna u {at} ms. I ' +
+        'sinkrona replika može zaostajati: uz „prijeđi na asinkrono” zaostaje bez upozorenja.',
       pMode: 'Replika R1',
       optAsync: 'asinkrona',
       optSync: 'sinkrona',
@@ -198,11 +199,11 @@
       optBlock: 'čekaj',
       optDegrade: 'prijeđi na asinkrono',
       prSync: 'Sinkrono',
-      prSyncHint: 'Usporedi s „Gubi se rep": isti pad, asinkrono.',
+      prSyncHint: 'Usporedi s „Gubi se rep”: isti pad, asinkrono.',
       prWan: 'Preko WAN-a',
       prDown: 'Bez replike',
       prDegrade: 'Tiho asinkrono',
-      prDegradeHint: 'Isto kao „Bez replike", ali primarni prelazi na asinkrono, a zatim pada.',
+      prDegradeHint: 'Isto kao „Bez replike”, ali primarni prelazi na asinkrono, a zatim pada.',
       lgWait: 'čeka potvrdu',
       lgConfirm: 'potvrda replike',
       lgBlocked: 'blokirano',
@@ -214,8 +215,9 @@
         '<p>Čitanje s replike može vratiti staru vrijednost: <em lang="en">stale read</em> (zastarjelo čitanje). Klijent ' +
         'koji mora vidjeti svoj upis, <em lang="en">read-your-writes</em> (čitanje vlastitih upisa), čita s primarnog ili ' +
         'traži od replike da pričeka njegov LSN. Čekanje traje koliko i zaostatak.</p>' +
-        '<p>Kad primarni padne, <em lang="en">failover</em> (preuzimanje) promiče repliku s najvišim primijenjenim LSN-om. ' +
-        'Potvrđeni zapisi iznad njega su izgubljeni: klijent je dobio „potvrđeno", a podataka više nema. Gubi se otprilike ' +
+        '<p>Kad primarni padne, <em lang="en">failover</em> (preuzimanje) promiče repliku s najvišim primljenim LSN-om. ' +
+        'Primljene zapise replika primijeni prije nego što postane primarni; radi jednostavnosti ovdje ih prima i ' +
+        'primjenjuje u istom trenutku. Potvrđeni zapisi koje nije primila izgubljeni su: klijent je dobio „potvrđeno”, a podataka više nema. Gubi se otprilike ' +
         'zadnjih toliko milisekundi upisa koliki je zaostatak.</p>' +
         '<p>Stari primarni koji se vrati ne smije primati upise ni priključiti se takav kakav je: njegovi zapisi iznad ' +
         'novog primarnog sukobljavaju se s novom poviješću. Zato ga se ogradi, <em lang="en">fencing</em> (ograđivanje), ' +
@@ -324,16 +326,17 @@
       capFailRepNone: 'Replica {id} has no record at all; {list} will never reach it now.',
       capPromote: '*Failover*: replica {id} becomes the new primary.',
       whyOnly: 'It is the only replica.',
-      whyHighest: 'It has the highest applied LSN, {k}.',
+      whyHighest: 'It has the highest received LSN, {k}.',
       whyPrefer: 'Both have LSN {k}; the configured priority breaks the tie.',
       whyLowerId: 'Both have LSN {k}; the lower id breaks the tie.',
-      capLost: 'The *primary* acknowledged records {list}, but replica {id} had not applied them yet. After the failover ' +
+      capLost: 'The *primary* acknowledged records {list}, but replica {id} had not received them yet. After the failover ' +
         'they are lost.',
-      capLostOne: 'The *primary* acknowledged record {list}, but replica {id} had not applied it yet. After the failover it ' +
+      capLostOne: 'The *primary* acknowledged record {list}, but replica {id} had not received it yet. After the failover it ' +
         'is lost.',
       capLostSize: 'The client was told "committed" for them: {n}, about the last {ms} ms of writes.',
+      capLostSizeOne: 'The client was told "committed" for it: {n}, about the last {ms} ms of writes.',
       recordsN: ['{n} record', '{n} records'],
-      capNoLoss: 'Nothing is lost: replica {id} had applied every acknowledged record.',
+      capNoLoss: 'Nothing is lost: replica {id} had received every acknowledged record.',
       capFollow: 'Replica {id} now follows the new primary {np} and receives records {list} it lacked. It now has records ' +
         'up to {k}.',
       capFollowLevel: 'Replica {id} now follows the new primary {np}; it has the same records, up to {k}.',
@@ -440,8 +443,9 @@
         '<p>A read from a replica can return an old value: a <em lang="en">stale read</em>. A client that must see its own ' +
         'write (<em lang="en">read-your-writes</em>) reads from the primary, or asks the replica to wait for its LSN. The ' +
         'wait lasts as long as the lag.</p>' +
-        '<p>When the primary fails, <em lang="en">failover</em> promotes the replica with the highest applied LSN. ' +
-        'Acknowledged records above it are lost: the client was told "committed", and the data is gone. About the last lag ' +
+        '<p>When the primary fails, <em lang="en">failover</em> promotes the replica with the highest received LSN. ' +
+        'A replica applies what it has received before it becomes the primary; to keep it simple, here it receives and ' +
+        'applies a record at the same moment. Acknowledged records it never received are lost: the client was told "committed", and the data is gone. About the last lag ' +
         'worth of writes is lost.</p>' +
         '<p>An old primary that comes back must not take writes or rejoin as it is: its records above the new primary ' +
         'conflict with the new history. It is fenced (<em lang="en">fencing</em>) and rebuilt from the new primary.</p>' +

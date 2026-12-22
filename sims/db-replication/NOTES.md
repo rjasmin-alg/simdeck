@@ -71,7 +71,9 @@ New stepper (task `docs/tasks/w2/db-replication.md`, catalogue `ha-db-replicatio
   asynchronous, replication lag, reading your own writes, failover losing writes, the old leader coming back
   *(check: from memory, no local copy)*.
 - PostgreSQL documentation, "High Availability, Load Balancing, and Replication" (streaming replication asynchronous
-  by default; a failed primary must not come back as a primary) *(check: from memory)*.
+  by default; received WAL is replayed before promotion): https://www.postgresql.org/docs/current/warm-standby.html.
+  An old primary comes back as a standby of the new one, rewound or rebuilt:
+  https://www.postgresql.org/docs/current/app-pgrewind.html
 - MySQL documentation, "Replication" *(not consulted: not available offline)*.
 
 ## Checks
@@ -193,7 +195,7 @@ loss on failover**. Rules, tie-break and numbers: `SPEC.md`, "Synchronous commit
 - M. Kleppmann, *Designing Data-Intensive Applications*, ch. 5 "Synchronous Versus Asynchronous Replication"
   *(check: from memory, no local copy)*.
 - PostgreSQL documentation, "Synchronous Replication": commits wait for the synchronous standby; while none is
-  connected they wait *(check: from memory)*. Which database blocks and which degrades by default *(check)*.
+  connected they wait: https://www.postgresql.org/docs/current/warm-standby.html ("Synchronous Replication"). Which database blocks and which degrades by default *(check)*.
 - `~/projects/dr-lecture-estate/student/handbook/sites.md`, "WAN links": one-way latencies 0.8–14 ms (hq–brk IPsec 9
   ms), so 40 ms RTT is a long WAN link, 10 ms a regional one *(not re-read in this session; the task's numbers used)*.
 - NLA `meta/toc.md` T55 (chapter not written).

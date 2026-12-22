@@ -539,7 +539,7 @@
       // the lost records were written in the last `lag` ms before the failure, never before the first write
       if (ext(s) && s.servers[s.promoted].reachable === false) {
         out.push(t.parts('capLostDegraded', { n: t.n('recordsN', s.lost.length), at: data(L.DOWN_AT) }));
-      } else out.push(t.parts('capLostSize', { n: t.n('recordsN', s.lost.length), ms: data(Math.min(np.lagMs, s.failedAt)) }));
+      } else out.push(t.parts(s.lost.length === 1 ? 'capLostSizeOne' : 'capLostSize', { n: t.n('recordsN', s.lost.length), ms: data(Math.min(np.lagMs, s.failedAt)) }));
     } else {
       out.push(t.parts('capNoLoss', { id: data(s.promoted) }));
       if (ext(s) && s.blocked.length) out.push(t.parts('capNoLossBlocked', { list: data(range(s.blocked)) }));

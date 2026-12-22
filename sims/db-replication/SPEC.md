@@ -45,7 +45,9 @@ memory)*.
 3. **Read-your-writes.** The client's own last write is LSN n. A read sees it only on a server with `applied ≥ n`: the
    primary, or a replica that has caught up. With `rywWait` the replica holds the read until it has applied n and
    answers at the moment it does (`at_n + lagMs`, never before the read was asked).
-4. **Failover** promotes the reachable replica with the **highest applied LSN**.
+4. **Failover** promotes the reachable replica with the **highest received LSN**. A real standby replays every record it
+   has received before it is promoted, so only records never received are lost (PostgreSQL, "Log-Shipping Standby
+   Servers"). The model receives and applies a record at one moment, so `applied` is both; the explanation says so.
 5. **Lost tail.** Acknowledged records above the promoted replica's LSN are lost, although the client was told
    "committed": `lost = promoted LSN + 1 … primary LSN`, `primary LSN − promoted LSN` records.
 6. **Other replicas follow the new primary**: one behind it receives the records it lacks; one **ahead** of it (it
