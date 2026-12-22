@@ -67,7 +67,8 @@ template. Rules and numbers: `SPEC.md`.
 - RFC 9293 §3.5.2, §3.10.7.1 (reset for CLOSED, `<SEQ=0><ACK=SEG.SEQ+SEG.LEN><CTL=RST,ACK>`); RFC 6298 §2.1, §5.5
   (1 s, doubling); RFC 1812 §5.2.7.1 (code 13); RFC 5737 (documentation addresses).
 - iptables-extensions(8), REJECT `--reject-with tcp-reset` and `icmp-admin-prohibited`; Linux `tcp(7)`
-  `tcp_syn_retries` (6 → 127 s).
+  `tcp_syn_retries` (6; <https://www.kernel.org/doc/Documentation/networking/ip-sysctl.rst>: the final timeout is after
+  131 s with four linear first timeouts, so the page says "about two minutes" without a sum).
 
 ## Unchecked *(check)*
 

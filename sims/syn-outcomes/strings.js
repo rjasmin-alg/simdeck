@@ -90,7 +90,7 @@
       presetDrop: 'Odbaci ili odbij',
       presetDropHint: 'Isti blokirani port 22 tri puta, svaki put drugom radnjom',
       presetNoHost: 'Nema hosta',
-      presetNoHostHint: 'Adresa na kojoj nema uređaja: tišina kao kod vatrozida',
+      presetNoHostHint: 'Adresa na kojoj nema uređaja: ovdje tišina, kao kod vatrozida',
 
       // legend
       legSeg: 'TCP segment (zastavice na oznaci)',
@@ -137,11 +137,12 @@
         'odgovara se RST-om), pa je <em lang="en">port</em> <b>zatvoren</b>. <b>Tišina</b>: ni jedno ni drugo, ni nakon ponovljenih SYN-ova; ' +
         '<em lang="en">port</em> je <b>filtriran</b>.</p>' +
         '<p>Tišina ne dokazuje ništa određeno: uređaja na adresi nema, ili je paket usput tiho odbacio [[firewall]]. ' +
+        'Kad uređaja nema, zadnji usmjernik često ipak javi ICMP tip 3, kod 1 (<em lang="en">host</em> nedostupan); ovdje te poruke nema. ' +
         'Zato „filtriran” govori o putu, ne o <em lang="en">hostu</em>. Iza vatrozida koji odbacuje može osluškivati poslužitelj. ' +
         'Vatrozid može i odbiti: porukom ICMP tip 3, kod 13 (administrativno zabranjeno), sa svoje adrese, ili RST-om ' +
         'u ime <em lang="en">hosta</em>. Takav RST izgleda isto kao pravi, pa blokirani <em lang="en">port</em> izgleda zatvoren.</p>' +
         '<p>Kad odgovor ne stiže, klijent isti SYN šalje ponovno: prvi put nakon 1 s, pa svaki put nakon dvostruko ' +
-        'duljeg čekanja (RFC 6298). Neki sustavi pokušaju šest puta, oko dvije minute (1 + 2 + … + 64 = 127 s), drugi ' +
+        'duljeg čekanja (RFC 6298). Neki sustavi SYN ponove šest puta i odustanu nakon oko dvije minute, drugi ' +
         'odustanu ranije; stranica pokazuje dva ponovna SYN-a. U snimci iz knjige ponovni SYN-ovi stižu oko 1 s jedan za drugim: neki sustavi prve ' +
         'ponavljaju u jednakim razmacima.</p>' +
         '<p>Skeniranje <em lang="en">portova</em> nije ništa drugo nego ovo isto, ponovljeno za mnogo <em lang="en">portova</em>. Poluotvoreno ' +
@@ -225,7 +226,7 @@
       presetDrop: 'Drop or reject',
       presetDropHint: 'The same blocked port 22 three times, with a different action each time',
       presetNoHost: 'No host',
-      presetNoHostHint: 'An address with no device: silence, as with a firewall',
+      presetNoHostHint: 'An address with no device: silence here, as with a firewall',
 
       legSeg: 'TCP segment (flags on the tag)',
       legIcmp: 'ICMP message',
@@ -270,12 +271,13 @@
         'the CLOSED state every segment except an RST is answered with an RST), so the port is <b>closed</b>. ' +
         '<b>Silence</b>: neither, even after repeated SYNs; the port is <b>filtered</b>.</p>' +
         '<p>Silence proves nothing definite: there is no device at the address, or a [[firewall]] dropped the packet on ' +
-        'the way without a word. So “filtered” is about the path, not the host. A server may listen behind a firewall ' +
+        'the way without a word. When there is no device, the last router often does report ICMP type 3, code 1 (host ' +
+        'unreachable); that message is not shown here. So “filtered” is about the path, not the host. A server may listen behind a firewall ' +
         'that drops. A firewall can also reject: with an ICMP type 3, code 13 message (administratively prohibited) from ' +
         'its own address, or with an RST in the host\'s name. Such an RST looks the same as the real one, so a blocked ' +
         'port looks closed.</p>' +
         '<p>When no answer comes, the client sends the same SYN again: first after 1 s, then each time after twice the ' +
-        'wait (RFC 6298). Some systems try six times, about two minutes (1 + 2 + … + 64 = 127 s), others give up sooner; the page shows ' +
+        'wait (RFC 6298). Some systems repeat the SYN six times and give up after about two minutes, others give up sooner; the page shows ' +
         'two repeated SYNs. ' +
         'In the book\'s capture the repeated SYNs come about 1 s apart: some systems repeat the first ones at equal ' +
         'intervals.</p>' +
