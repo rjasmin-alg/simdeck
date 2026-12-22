@@ -93,9 +93,9 @@
         S.q = o.bit; S.wl = 1; S.bl = o.bit ? 'vdd' : 'gnd'; S.blb = o.bit ? 'gnd' : 'vdd';
         D.bit = o.bit; D.charge = o.bit ? 100 : 0; D.since = 0; D.wl = 1; D.bl = o.bit ? 'vdd' : 'gnd';
       } else if (o.op === 'read') {
-        // SRAM: the latch drives the precharged bitlines apart; nothing in the cell changes.
+        // SRAM: both bitlines are precharged high; the side that holds 0 pulls its line down, the other stays high.
         ev.sram.read = S.q;
-        if (S.q !== null) { S.wl = 1; S.bl = S.q ? 'up' : 'down'; S.blb = S.q ? 'down' : 'up'; }
+        if (S.q !== null) { S.wl = 1; S.bl = S.q ? 'high' : 'down'; S.blb = S.q ? 'down' : 'high'; }
         // DRAM: charge sharing, then the sense amplifier compares with V_DD/2.
         ev.dram.dv = deltaV(D.charge);
         D.charge = share(D.charge);

@@ -22,12 +22,12 @@ commit on the branch is the original copied as-is (sha256 `c972f9e8e780…`); th
 - **The charge chart** keeps the original's "refresh timeline" idea: the DRAM charge over 0–128 ms with the V_DD/2
   sense threshold and the 64 ms window.
 - **Original numbers kept:** V_DD 1.2 V, C_s 20 fF, C_BL 200 fF, bitline precharged to V_DD/2, refresh window 64 ms,
-  tREFI 7.8 µs, the comparison table's figures, sense threshold "charge > 50 % reads 1" (tie at exactly V_DD/2 → 0).
+  tREFI 7.8 µs, the comparison table's figures except the corrected ones below, sense threshold "charge > 50 % reads 1" (tie at exactly V_DD/2 → 0).
 - Signal and part names (WL, BL, BL̄, Q, P1…N4, C_s, SA), voltages, percentages and times are data (`translate="no"`).
   The cell functions (`leak`, `share`, `deltaV`, `sense`) are pure over numbers, ready for `models/` if `rowhammer`
   wants them.
 
-## Deviations from the original's model (physics fixes) *(check)*
+## Deviations from the original's model (physics fixes)
 
 1. **Leakage drains toward GND, not toward V_DD/2.** The original moved a 0 *up* toward 50 % ("leak toward the
    midpoint, V_DD/2 cell plate voltage"). Junction and sub-threshold leakage (the original's own info card) drain the
@@ -41,7 +41,12 @@ commit on the branch is the original copied as-is (sha256 `c972f9e8e780…`); th
 4. **Bitline swing is signed:** ΔV = (V_cell − V_DD/2)·C_s/(C_s + C_BL), ±54.5 mV for a full or empty cell. The
    original showed `charge × 0.055 V`, which gave 0 V for an empty cell; its info card wrote the unsigned
    `V_cell × C_s/(C_s + C_BL)`. The explanation now writes the signed form.
-5. **Dropped:** the "power-on read → metastable" message (a read before any write); the start caption says the latch
+5. **SRAM read:** the bitlines are precharged high, so the side that holds 0 falls and the other *stays high*; the
+   original's "rising" line is gone (model value `high`).
+6. **Comparison table corrected (audit, 2026-12-22):** energy per access (DRAM far above SRAM), access times, ECC in
+   caches, DDR5's 32 ms window; the prices, unsourced and dated, became words. The β ratio (N1 to N3) is read stability;
+   the write margin is N3 against P1. Sources below.
+7. **Dropped:** the "power-on read → metastable" message (a read before any write); the start caption says the latch
    settled into an unknown state instead. The "charge below sense threshold, bit flip imminent" warning became the
    "bit lost" tag (hatched, dashed card, ✗), shown whenever a read now would give the wrong bit.
 
@@ -55,6 +60,20 @@ grayscale screenshots.
 ## Sources
 
 - The original page (model, numbers, wording of the step boxes, info cards and the comparison table).
+- Energy per access: M. Horowitz, ISSCC 2014, https://gwern.net/doc/cs/hardware/2014-horowitz-2.pdf ("The energy cost of a
+  DRAM access (1 to 2nJ) is a couple of orders-of-magnitude higher than the cost of an internal cache access").
+- Cache latency: https://cvw.cac.cornell.edu/code-optimization/single-core-optimization/memory-access-times (L1 2 ns, L2
+  7 ns, L3 26 ns, main memory 90 ns on one server processor).
+- tRCD, CL, tRFC, tREFI: Mukundan et al., ISCA 2013, https://www.csl.cornell.edu/~martinez/doc/isca13-mukundan.pdf.
+  Table 3: DDR4-1600, tRCD 10 and tCL 10 cycles of 1.25 ns, so 25 ns together. Table 1: tRFC 350 ns (8 Gb) and 480 ns
+  (16 Gb) against tREFI 7.8 µs, so 4.5 % and 6.2 % of the time; tREFI halves above 85 °C. *(check)* The upper ends
+  (30 ns, 7 %) leave room for other speed grades and the final 16 Gb parts; no maker's datasheet could be opened.
+- DDR5 refresh window 32 ms: https://arxiv.org/pdf/2407.16038, Table I.
+- Read stability and write margin ratios: https://arxiv.org/pdf/2508.09419 (cell ratio pull-down to pass-gate for a stable
+  read; "the PG transistor must be stronger than the corresponding PU transistor" for a write).
+- ECC in caches: https://orion.polito.it/iolts/iolts19/doc/sridharan.pdf ("ECC on L2, L3, and queues").
+- Precharged bitlines, one of which drops: https://en.wikipedia.org/wiki/Static_random-access_memory.
+- *(check)* Not verified: cell areas in F², 30–50 % of the die for cache, tRC 45–50 ns.
 - Charge sharing and the signed swing: the standard 1T1C read equation, the same quantities as the original's info card.
 
 ## Term pairs (missing from kit/glossary.js; written out in strings.js)

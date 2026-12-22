@@ -46,7 +46,6 @@
       high: 'visoko',
       low: 'nisko',
       blPre: 'predpunjena',
-      blUp: 'raste',
       blDown: 'pada',
       blShare: 'dijeli naboj',
       opStart: 'Uključeno napajanje',
@@ -85,16 +84,16 @@
       cmp2: 'Površina ćelije | oko 100–150 F² | oko 6–8 F²',
       cmp3: 'Način pohrane | bistabil od unakrsno spregnutih invertora (aktivan) | naboj na kondenzatoru (pasivan)',
       cmp4: 'Čitanje | nerazorno | razorno (dijeljenje naboja)',
-      cmp5: 'Osvježavanje | ne treba | treba, svakih 64 ms (tREFW)',
-      cmp6: 'Vrijeme pristupa (tipično) | 0,5–2 ns (L1–L3) | 10–15 ns (tRCD + CL)',
+      cmp5: 'Osvježavanje | ne treba | treba, svakih 64 ms (tREFW), u DDR5 32 ms',
+      cmp6: 'Vrijeme pristupa (tipično) | oko 1–2 ns (L1) do 10–30 ns (L3) | oko 25–30 ns na čipu (tRCD + CL)',
       cmp7: 'Trajanje ciklusa | oko 1 ns | oko 45–50 ns (tRC u DDR4)',
       cmp8: 'Propusnost | vrlo velika (široka sabirnica na čipu) | ograničena brojem pinova i širinom sučelja',
-      cmp9: 'Potrošnja pri radu | veća po pristupu (pokreće bistabil) | manja po pristupu, ali osvježavanje dodaje svoje',
+      cmp9: 'Potrošnja pri radu | manja po pristupu (kratke linije na čipu) | puno veća po pristupu (cijeli red i sučelje), uz osvježavanje',
       cmp10: 'Potrošnja u mirovanju | samo podpražno curenje | prevladava osvježavanje',
-      cmp11: 'Cijena po GB | 500 $ i više (kao priručna memorija) | oko 3–5 $ (masovna roba)',
+      cmp11: 'Cijena po GB | puno veća (zauzima površinu procesora) | mala (masovna proizvodnja)',
       cmp12: 'Gustoća | mala (MB na čipu) | velika (GB po modulu)',
       cmp13: 'Tipična uporaba | L1/L2/L3 priručna memorija, registri, TCAM | glavna memorija, okvirni spremnici, HBM',
-      cmp14: 'Zaštita ECC | paritetni bitovi po liniji priručne memorije | ECC na čipu (DDR5), bočni ECC',
+      cmp14: 'Zaštita ECC | paritet ili ECC po liniji priručne memorije | ECC na čipu (DDR5), bočni ECC',
       cmp15: 'Ranjivost na rowhammer | ne postoji (nema pohrane naboja) | postoji: parazitska sprega susjednih redova',
       cmp16: 'Izazov smanjivanja | površina 6T ćelije, stabilnost pri čitanju | smanjivanje kondenzatora (dielektrici visokog κ), vrijeme zadržavanja',
 
@@ -103,14 +102,14 @@
         'drži bit dok god ima napajanja, pa SRAM ne treba osvježavanje, ali troši šest tranzistora po bitu. Dva ' +
         '<i lang="en">access transistors</i> (pristupni tranzistori), N3 i N4, spajaju ćeliju na linije bita kad ' +
         '<i lang="en">wordline</i> (linija riječi, WL) poraste.</p>' +
-        '<p><b>Čitanje SRAM-a:</b> obje <i lang="en">bitlines</i> (linije bita, BL i BL̄) predpune se, WL poraste, a Q i Q̄ ' +
-        'razmaknu linije za 50–100 mV. <i lang="en">Sense amplifier</i> (osjetilno pojačalo) pojača tu razliku. Čitanje je ' +
+        '<p><b>Čitanje SRAM-a:</b> obje <i lang="en">bitlines</i> (linije bita, BL i BL̄) predpune se, WL poraste, a Q ili Q̄ ' +
+        'spusti jednu od njih za 50–100 mV, a druga ostane visoko. <i lang="en">Sense amplifier</i> (osjetilno pojačalo) pojača tu razliku. Čitanje je ' +
         'nerazorno: bistabil sam pokreće linije. <b>Upis:</b> upisni pokretači jači su od PMOS tranzistora ćelije i ' +
-        'preokrenu bistabil; rezerva upisa ovisi o omjeru veličina tranzistora (<i lang="en">β ratio</i>).</p>' +
+        'preokrenu bistabil. O omjeru veličina N1 i N3 (<i lang="en">β ratio</i>) ovisi stabilnost čitanja, a o omjeru N3 i P1 rezerva upisa.</p>' +
         '<p><b>DRAM</b> (dinamička memorija) pamti bit kao naboj na kondenzatoru od oko 20 fF iza jednog pristupnog ' +
         'tranzistora. <i lang="en">Leakage</i> (curenje) kroz spoj i ispod praga stalno odvodi taj naboj, pa svaki red mora ' +
         'dobiti <i lang="en">refresh</i> (osvježavanje) unutar 64 ms (32 ms pri visokoj temperaturi). Kontroler zato šalje ' +
-        'naredbu REF svakih 7,8 µs (tREFI); osvježavanje je čitanje i povratni upis i u DDR4 uzima 5–10 % propusnosti.</p>' +
+        'naredbu REF svakih 7,8 µs (tREFI); osvježavanje je čitanje i povratni upis i u DDR4 uzima oko 4–7 % vremena, a pri visokoj temperaturi dvostruko.</p>' +
         '<p><b>Čitanje DRAM-a je razorno.</b> Kondenzator (C_s, oko 20 fF) dijeli naboj s linijom bita (C_BL, oko 200 fF) ' +
         'predpunjenom na V_DD/2: pomak je ΔV = (V_cell − V_DD/2) × C_s / (C_s + C_BL), za punu ćeliju samo oko 55 mV. Nakon ' +
         'dijeljenja ćelija je blizu V_DD/2, pa pojačalo odmah mora napraviti <i lang="en">write-back</i> (povratni upis).</p>' +
@@ -162,7 +161,6 @@
       high: 'high',
       low: 'low',
       blPre: 'precharged',
-      blUp: 'rising',
       blDown: 'falling',
       blShare: 'sharing charge',
       opStart: 'Power on',
@@ -201,16 +199,16 @@
       cmp2: 'Cell area | about 100–150 F² | about 6–8 F²',
       cmp3: 'Storage | cross-coupled bistable latch (active) | charge on a capacitor (passive)',
       cmp4: 'Read | non-destructive | destructive (charge sharing)',
-      cmp5: 'Refresh | not needed | needed, every 64 ms (tREFW)',
-      cmp6: 'Access time (typical) | 0.5–2 ns (L1–L3) | 10–15 ns (tRCD + CL)',
+      cmp5: 'Refresh | not needed | needed, every 64 ms (tREFW), 32 ms in DDR5',
+      cmp6: 'Access time (typical) | about 1–2 ns (L1) to 10–30 ns (L3) | about 25–30 ns at the chip (tRCD + CL)',
       cmp7: 'Cycle time | about 1 ns | about 45–50 ns (tRC in DDR4)',
       cmp8: 'Bandwidth | very high (wide on-die bus) | limited by pin count and interface width',
-      cmp9: 'Power, active | higher per access (drives the latch) | lower per access, but refresh adds its own',
+      cmp9: 'Power, active | lower per access (short on-die lines) | much higher per access (a whole row and the interface), plus refresh',
       cmp10: 'Power, standby | sub-threshold leakage only | refresh power dominates',
-      cmp11: 'Cost per GB | $500 and more (as cache) | about $3–5 (commodity)',
+      cmp11: 'Cost per GB | far higher (takes processor die area) | low (commodity)',
       cmp12: 'Density | low (MBs on die) | high (GBs per module)',
       cmp13: 'Typical use | L1/L2/L3 cache, register files, TCAMs | main memory, frame buffers, HBM',
-      cmp14: 'ECC | parity bits per cache line | on-die ECC (DDR5), sideband ECC',
+      cmp14: 'ECC | parity or ECC per cache line | on-die ECC (DDR5), sideband ECC',
       cmp15: 'Rowhammer | not applicable (no stored charge) | vulnerable: parasitic coupling between rows',
       cmp16: 'Scaling challenge | 6T cell area, read stability margin | capacitor scaling (high-κ dielectrics), retention time',
 
@@ -218,21 +216,21 @@
         'P1/N1 and P2/N2. The positive feedback holds the bit for as long as the supply is on, so SRAM needs no refresh, ' +
         'but it costs six transistors per bit. Two <i>access transistors</i>, N3 and N4, connect the cell to the bitlines ' +
         'when the <i>wordline</i> (WL) goes high.</p>' +
-        '<p><b>SRAM read:</b> both <i>bitlines</i> (BL and BL̄) are precharged, WL goes high, and Q and Q̄ pull the lines ' +
-        '50–100 mV apart. The <i>sense amplifier</i> amplifies that difference. The read is non-destructive: the latch ' +
+        '<p><b>SRAM read:</b> both <i>bitlines</i> (BL and BL̄) are precharged, WL goes high, and Q or Q̄ pulls one ' +
+        'of them 50–100 mV down while the other stays high. The <i>sense amplifier</i> amplifies that difference. The read is non-destructive: the latch ' +
         'drives the lines itself. <b>Write:</b> the write drivers are stronger than the cell\'s PMOS pull-ups and flip ' +
-        'the latch; the write margin depends on transistor sizing (the <i>β ratio</i>).</p>' +
+        'the latch. The size ratio of N1 to N3 (the <i>β ratio</i>) sets the read stability, the ratio of N3 to P1 the write margin.</p>' +
         '<p><b>DRAM</b> (dynamic memory) keeps a bit as charge on a capacitor of about 20 fF behind one access ' +
         'transistor. Junction and sub-threshold <i>leakage</i> drains that charge all the time, so every row needs a ' +
         '<i>refresh</i> within 64 ms (32 ms at high temperature). The controller issues a REF command every 7.8 µs ' +
-        '(tREFI); a refresh is a read plus a write-back and takes 5–10 % of the bandwidth in DDR4.</p>' +
+        '(tREFI); a refresh is a read plus a write-back and takes about 4–7% of the time in DDR4, twice that at high temperature.</p>' +
         '<p><b>A DRAM read is destructive.</b> The capacitor (C_s, about 20 fF) shares its charge with the bitline (C_BL, ' +
         'about 200 fF), precharged to V_DD/2: the swing is ΔV = (V_cell − V_DD/2) × C_s / (C_s + C_BL), only about 55 mV ' +
         'for a full cell. After the sharing the cell sits near V_DD/2, so the sense amplifier must do a <i>write-back</i> ' +
         'at once.</p>' +
         '<p><b>Why not just SRAM?</b> A DRAM cell takes about 6 F², an SRAM cell about 100–150 F². So SRAM is the fast, ' +
         'expensive cache (L1, L2, L3) and DRAM the dense, cheap main memory. Processors speed up faster than memory (the ' +
-        '<i>memory wall</i>), so today\'s processors give 30–50 % of the die to cache.</p>' +
+        '<i>memory wall</i>), so today\'s processors give 30–50% of the die to cache.</p>' +
         '<p><b>Security:</b> DRAM\'s stored charge allows disturbance between neighbouring rows (rowhammer), and the time ' +
         'difference between a cache hit and a DRAM access is a side channel (Flush+Reload, Spectre, Meltdown). The SRAM ' +
         'latch is immune to disturbance, but whether a line is in the cache is itself the side channel.</p>' +

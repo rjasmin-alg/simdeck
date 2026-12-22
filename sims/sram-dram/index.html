@@ -199,7 +199,7 @@
   }
   function data(text, cls) { return h('span', { translate: 'no', class: 'sr-data' + (cls ? ' ' + cls : '') }, text); }
   function bold(text) { return h('b', { translate: 'no' }, text); }
-  function pct(c) { return Math.round(c) + ' %'; }
+  function pct(c) { return Math.round(c) + (Simdeck.lang === 'hr' ? ' %' : '%'); }
   function mv(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v) * 1000, 1) + ' mV'; }
   function ms(x) { return x + ' ms'; }
   function changed(on) { return on ? ' sd-changed' : ''; }
@@ -208,7 +208,7 @@
   function level(v) {
     if (v === 'vdd') return data('V_DD');
     if (v === 'gnd') return data('GND');
-    return h('span', null, t({ pre: 'blPre', up: 'blUp', down: 'blDown', share: 'blShare' }[v]));
+    return h('span', null, t({ pre: 'blPre', high: 'high', down: 'blDown', share: 'blShare' }[v]));
   }
 
   // ── circuits: coordinates in a 400 × 300 box; the SVG draws the lines, HTML the labels ──
@@ -333,7 +333,7 @@
     [0, 50, 100].forEach(function (c) {
       svg.append(s('line', { class: 'sr-grid', x1: pad.l, x2: pad.l + cw, y1: Y(c), y2: Y(c) }));
       var tx = s('text', { x: pad.l - 0.4 * rem, y: Y(c) + 0.35 * rem, 'text-anchor': 'end' });
-      tx.textContent = c + ' %';
+      tx.textContent = pct(c);
       svg.append(tx);
     });
     var every = cw < 25 * rem ? 2 * L.WAIT : L.WAIT; // fewer ticks on a phone, so the labels do not touch

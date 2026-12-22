@@ -105,7 +105,7 @@ test('SRAM: a read leaves the latch as it was; only writes change Q, whatever th
   const r = at({}, 2);
   assert.equal(r.ev.sram.read, 1);
   assert.equal(r.sram.wl, 1);
-  assert.equal(r.sram.bl, 'up');
+  assert.equal(r.sram.bl, 'high', 'precharged high, and the side holding 1 leaves it there');
   assert.equal(r.sram.blb, 'down');
 });
 
