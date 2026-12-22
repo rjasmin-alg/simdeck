@@ -341,6 +341,17 @@ test('captions pick the sentence for each effect and verdict, and the misconcept
   for (const k of keys) for (const lang of ['hr', 'en']) assert.ok(k in strings[lang], lang + ': ' + k);
 });
 
+test('the end row (rule 6) applies only when no module succeeded and no line failed the stack', () => {
+  assert.equal(logic.endRow(null), 'open');
+  assert.equal(logic.endRow(run('req:I suf:F').final), 'decides');
+  for (const txt of ['req:F suf:S', 'req:S req:I', 'suf:S', 'rqs:F']) assert.equal(logic.endRow(run(txt).final), 'unused', txt);
+  // every preset is decided by a line, so the row never stands as the reason at its verdict
+  for (const pr of logic.PRESETS) {
+    assert.equal(logic.endRow(end(PR(pr.id)).final), 'unused', pr.id);
+    assert.equal(logic.endRow(at(PR(pr.id), 0).final), 'open', pr.id);
+  }
+});
+
 // ── generic checks every sim keeps ──
 
 test('state is JSON-safe at every step', () => {

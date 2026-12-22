@@ -15,8 +15,9 @@ Task `docs/tasks/w3/lnx-pam-stack.md` (wave 3, Linux, stepper, S, P2, NLA). Rule
   was needed. Mapping: not run yet → pending; ignore result or ignored failure → `no` (–); a result that counts →
   `hit` (▷ counts); a success ignored after a failure → `beaten` (▽, the result struck); the line that decides →
   `win` (▶ decides + the outcome); lines below a return → `skip` (hatched, "not run"). The verdict so far is an
-  `extra` column. The implicit row is "end of the stack: no module succeeded → refused": it wins only when nothing
-  succeeded (rule 6), and is hatched by the page after a return. The line where the stack returns gets a thick bar
+  `extra` column. The implicit row is "end of the stack with no success → refused": it wins only when nothing
+  succeeded (rule 6). The page hatches it after a return, and at every verdict that a line decided ("does not apply",
+  `endRow`), so it never reads as the reason next to a module that succeeded. The line where the stack returns gets a thick bar
   under it and a "■ the stack returns" note.
 - **Editing lives on the stage, the attempt in the panel.** A first version had a line selector, flag and result
   controls and ▲/▼ buttons in the panel; it was 1295 px tall (gate: panel ≤ 800). Now the flag cell and the result
@@ -65,11 +66,15 @@ Task `docs/tasks/w3/lnx-pam-stack.md` (wave 3, Linux, stepper, S, P2, NLA). Rule
 - NLA `meta/toc.md` T58 (and T56): the topic; no chapter exists yet.
 - `docs/catalogue.md` §5.1.
 
+## Checked against sources (audit, 2026-12)
+
+- The `unix-then-sss` shape: the authselect `sssd` profile's `system-auth` has the same skeleton (`pam_env` required,
+  `pam_unix` sufficient, `pam_sss` sufficient, `pam_deny` required). The real file adds `pam_faildelay`,
+  `pam_usertype` and `pam_localuser` with bracket lines, and `nullok`; the preset is the four-keyword skeleton.
+  https://raw.githubusercontent.com/authselect/authselect/master/profiles/sssd/system-auth
+
 ## Unchecked *(check)*
 
-- The `unix-then-sss` shape against the lab machine's generated `system-auth` (the task asks for it; no lab machine
-  here). The real RHEL file uses bracket lines (`[default=1 ignore=ignore success=ok] pam_usertype.so …`,
-  `pam_unix … nullok`, `[default=die] pam_faillock`); the preset is the four-keyword skeleton.
 - `pam_unix` and `pam_sss` results per user are from their man pages, not run (pam_unix as non-root can only check
   the caller's own password; no SSSD here). The control-flag logic does not depend on them: it was run with
   `pam_debug` standing in.

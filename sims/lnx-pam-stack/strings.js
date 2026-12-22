@@ -75,8 +75,9 @@
       markWin: 'odlučuje',
       markBeaten: 'poništen',
       markSkip: 'nije pokrenut',
-      implicitText: 'kraj stoga: nijedan modul nije uspio',
+      implicitText: 'kraj stoga bez ijednog uspjeha',
       implicitAction: 'odbijeno',
+      implicitUnused: 'ne primjenjuje se',
       // stage: the outcome
       outTitle: 'Ishod prijave',
       outWait: 'čeka',
@@ -218,8 +219,9 @@
       markWin: 'decides',
       markBeaten: 'overruled',
       markSkip: 'not run',
-      implicitText: 'end of the stack: no module succeeded',
+      implicitText: 'end of the stack with no success',
       implicitAction: 'refused',
+      implicitUnused: 'does not apply',
       // stage: the outcome
       outTitle: 'Login outcome',
       outWait: 'waiting',
