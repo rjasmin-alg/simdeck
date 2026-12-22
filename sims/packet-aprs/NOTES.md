@@ -23,7 +23,7 @@ A new native stepper, one slot per step.
   here (SPEC R4) and is not modelled.
 - **Text form of the path** follows the task: used aliases get `*` (`WIDE1*`), inserted call signs are plain, every
   used element is bold and underlined on the card. Real TNC2-format monitors print one `*` after the last repeated
-  element only *(check)*.
+  element only (Dire Wolf's guide, Sources); the explanation says so.
 - **Call signs** are the station ids (fictional), destination `APRS`, info `>n` (a status with the beacon number):
   the frame quoted in HamMonitor's `aprs_logger.py` has a real call sign and a software-specific destination, so
   neither is copied (concepts, not tools).
@@ -71,7 +71,10 @@ A new native stepper, one slot per step.
   answers WIDE1-1 and WIDEn-N, the call sign inserted before the alias, N decremented, `WIDEn*` at N = 0. No local copy.
 - *(check)* AX.25 2.2 §3.12: up to 8 digipeater addresses; the has-been-repeated bit. No local copy. The "no insertion
   when 8 elements are full" behaviour is the common digipeater practice, not checked.
-- *(check)* Duplicate suppression window of 30 s and the check against sent and heard-repeated packets.
+- Duplicate suppression: "usually 30 seconds", comparing "the source, destination, and information part"; the call sign
+  inserted before the alias and N decremented; at the last hop some digipeaters insert, others replace; one `*` after the last
+  used digipeater: Dire Wolf, *APRS Digipeaters*, https://raw.githubusercontent.com/wb2osz/direwolf-doc/main/APRS-Digipeaters.pdf.
+  A trap cuts a large N to one hop: https://argentdata.com/support/aprs_digipeaters/. Ignoring a packet only heard repeated *(check)*.
 - The KAKA slide "APRS u kriznim uvjetima" (tracking field teams; iGate or RF-only relay) was not opened (pptx); it
   only motivates the iGate station.
 

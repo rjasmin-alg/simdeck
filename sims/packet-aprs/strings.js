@@ -108,7 +108,9 @@
         '(zamjensko ime): <b>WIDE1-1</b> traži jedan skok preko bliskog digipeatera (<em>fill-in</em> ili širokog), a <b>WIDEn-N</b> ' +
         'skokove preko širokih digipeatera na visokim točkama. Digipeater odgovara samo na prvi neiskorišteni element: ' +
         'umeće svoj pozivni znak (vidi se kuda je paket prošao) i smanjuje N; kad N padne na 0, element postaje ' +
-        '<b>WIDEn*</b> (iskorišten).</p>' +
+        '<b>WIDEn*</b> (iskorišten). Tako radi dio digipeatera; drugi potrošeni element zamijene svojim znakom. Mnogi ' +
+        'velik N (npr. WIDE7-7) skrate na jedan skok. Ovdje zvjezdica stoji uz svaki potrošeni alias; uobičajeni ispis ' +
+        'stavlja jednu, iza zadnjeg iskorištenog elementa.</p>' +
         '<p>Digipeater ne ponavlja paket (isti izvor, odredište i sadržaj) koji je u zadnjih 30 s već poslao (neki ni onaj ' +
         'koji su već čuli ponovljenog). Duži put ne čini dostavu pouzdanijom: isti paket samo zauzme kanal na većem području i dulje.</p>' +
         '<p>U modelu je odsječak oko 0,25 s, a paket traje 2 odsječka (ilustrativno). <em>iGate</em> R bilježi prvu ' +
@@ -217,7 +219,10 @@
         'digipeater repeats a packet is written in the <em>path</em> after the destination, as <em>aliases</em>: ' +
         '<b>WIDE1-1</b> asks for one hop through a nearby digipeater (<em>fill-in</em> or wide), <b>WIDEn-N</b> for hops through ' +
         'wide digipeaters on high sites. A digipeater answers only the first unused element: it inserts its call sign ' +
-        '(so the route can be traced) and decrements N; when N reaches 0 the element becomes <b>WIDEn*</b> (used).</p>' +
+        '(so the route can be traced) and decrements N; when N reaches 0 the element becomes <b>WIDEn*</b> (used). Some ' +
+        'digipeaters work this way; others replace the used-up element with their call sign. Many cut a large N (such as ' +
+        'WIDE7-7) to one hop. Here every used alias has an asterisk; the usual monitor output prints one, after the last ' +
+        'used element.</p>' +
         '<p>A digipeater does not repeat a packet (same source, destination and content) that it has sent in the last ' +
         '30 s (some also skip one they have already heard repeated). A longer path does not make delivery more reliable: the same packet just occupies ' +
         'the channel over a larger area for longer.</p>' +

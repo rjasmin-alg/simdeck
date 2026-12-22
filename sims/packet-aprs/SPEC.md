@@ -24,7 +24,7 @@ status `>n` (beacon number n of that tracker; shown as `>1`, `>2`).
 | slot | one step | about 0.25 s, illustrative |
 | packet airtime | 2 slots (≈ 0.5 s at 1200 bit/s) | depends on length and TX delay |
 | digipeater turnaround | the copy is ready in the slot after reception | a few hundred ms |
-| duplicate memory | 120 slots = 30 s, longer than any demo | 30 s *(check)* |
+| duplicate memory | 120 slots = 30 s, longer than any demo | 30 s (Dire Wolf's guide, NOTES.md) |
 
 ## Rules (with sources)
 
@@ -55,7 +55,7 @@ Path and digipeater rules:
   alias is used and written `WIDEn*`. `WIDE1-1,WIDE2-1` → after D1 `D1,WIDE1*,WIDE2-1` → after D2
   `D1,WIDE1*,D2,WIDE2*`; `WIDE2-2` → after D1 `D1,WIDE2-1` → after D2 `D1,D2,WIDE2*` *(check against the spec)*. The
   text form marks used aliases with `*` and writes inserted calls plain, as the task does; real monitors in the TNC2
-  format print one `*` after the last repeated element only *(check)*. "Changed" marks the inserted call and the
+  format print one `*` after the last repeated element only (Dire Wolf's guide, NOTES.md). "Changed" marks the inserted call and the
   rewritten alias in the slot the copy starts.
 - **R4 Duplicates.** A digipeater drops a packet (same source, destination, info) it has sent, or heard repeated (a
   copy with any used element), in the last 30 s; an original heard from the tracker does not count. The check comes
