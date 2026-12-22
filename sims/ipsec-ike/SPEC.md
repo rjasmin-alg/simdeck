@@ -5,8 +5,9 @@ Task `docs/tasks/w3/ipsec-ike.md`, catalogue `sec-ipsec-ike` (§4.3). One concep
 mode, ESP**. The student steps a site-to-site tunnel coming up, a packet crossing it, and a rekey.
 
 Sources: RFC 7296 (IKEv2) §1.2, §1.3, §1.4.1, §2.8, §2.9; RFC 4301 (IPsec architecture) §3.2, §4.1, §4.4.1, §5.1,
-§5.2; RFC 4303 (ESP) §2, §2.6, §3.1, §3.3.3, §3.4. Section numbers from memory of the RFCs, not re-fetched offline:
-*(check)*. NLA T09 chapters are not written yet, so nothing is quoted from them.
+§5.2; RFC 4303 (ESP) §2, §2.6, §3.1, §3.3.3, §3.4. Section numbers from memory of the RFCs
+*(check)*; opened since and matching: RFC 7296 §1.2, §1.3.1, §1.3.3, §1.4.1, §2.8; RFC 4301 §4.1, §4.4.1; RFC 4303
+§3.4.3, §3.4.4 (https://www.rfc-editor.org/rfc/rfc7296.txt, rfc4301.txt, rfc4303.txt). NLA T09 chapters are not written yet, so nothing is quoted from them.
 
 ## Scene
 
@@ -35,12 +36,15 @@ subnet behind GW-B that the tunnel's selectors do not cover; in transport mode a
    (`SK {…}`), each side proves its identity (PSK: a MAC with the shared key; certificate: CERT and a signature)
    and the first Child SA pair is created with its traffic selectors (RFC 7296 §1.2). With certificates the
    INIT response carries CERTREQ and each AUTH message carries CERT.
-3. **SAs are one-way.** An SA is identified by SPI + protocol (ESP) + destination; a two-way tunnel needs a pair
+   **Transport mode is asked for**: N(USE_TRANSPORT_MODE) goes beside the SA payload in the IKE_AUTH request and
+   response, and in CREATE_CHILD_SA for a rekey; without it the Child SA is a tunnel one (RFC 7296 §1.3.1, §1.3.3,
+   appendix C).
+3. **SAs are one-way.** The receiver finds a unicast SA by its SPI alone (RFC 4301 §4.1); a two-way tunnel needs a pair
    (RFC 4301 §4.1; RFC 4303 §2.1). The receiver picks the SPI of its inbound SA (RFC 7296 §1.3: the SPI in SA
-   payload is the sender's inbound SPI *(check)*), so the SA into B is `b2000001` (chosen by B) and the SA into A
-   is `a1000001`. Inbound lookup by (SPI, ESP, own address); no SA → drop (RFC 4303 §3.4.2). The triple is the task's
-   wording (and RFC 2401's); RFC 4301 §4.1 lets a receiver find a unicast SA by the SPI alone or SPI + protocol
-   *(check)*. The sim's SPIs are unique, so every reading finds the same SA.
+   payload is the sending entity's, which it expects in inbound packets), so the SA into B is `b2000001` (chosen by B) and the SA into A
+   is `a1000001`. Inbound lookup: the SPI among the receiver's own ESP SAs; no SA → drop (RFC 4303 §3.4.2). The task's
+   triple SPI + protocol + destination is RFC 2401's wording; using the protocol too is a local matter in RFC 4301.
+   The sim's SPIs are unique, so every reading finds the same SA.
 4. **Tunnel vs transport is about who is protected.** Tunnel: a new outer IP header (gateway → gateway) wraps the
    whole original packet; ESP trailer *next header* = 4 (IPv4). The gateways protect the hosts behind them; the
    LAN legs (Host A → GW-A, GW-B → Host B) are plain. Transport: the original IP header stays (protocol 50) and only
@@ -50,15 +54,15 @@ subnet behind GW-B that the tunnel's selectors do not cover; in transport mode a
    the payload part and the ESP trailer; authenticated (ICV) = ESP header + encrypted part. The outer IP header
    is not encrypted (anyone on the path reads it). Inbound: find the SA by SPI, check the ICV, and only then decrypt
    (RFC 4303 §3.4); a bad ICV → drop. The anti-replay check of the sequence number (RFC 4303 §3.4.3) comes before
-   the ICV and is not drawn *(check)*. ESP never covers the IP header in front of it; AH (integrity only, also over
+   the ICV and is not drawn. ESP never covers the IP header in front of it; AH (integrity only, also over
    the unchanging fields of the outer IP header) is named in the explanation, not simulated.
 6. **Traffic selectors decide which packets enter which SA** (RFC 7296 §2.9). Outbound, the sender's SPD
    (RFC 4301 §4.4.1) gives PROTECT (through the Child SA), DISCARD or BYPASS. Inbound, after decryption, the receiver
    checks the inner addresses against the SA's selectors and drops a packet outside them (RFC 4301 §5.2).
 
-**Tie-break (outbound SPD).** Overlapping entries: the most specific destination prefix wins (task). RFC 4301
-§4.4.1 orders the SPD and takes the first match; the sim lists the entries most specific first, so both readings
-give the same answer *(check)*. A packet matching no entry takes the implicit last entry, **BYPASS** (the normal
+**Tie-break (outbound SPD).** The SPD is an ordered list and the first matching entry decides (RFC 4301 §4.4.1); the
+task's "most specific prefix wins" is not the rule. The sim lists the narrower entry first, so the answers are the
+same. A packet matching no entry takes the implicit last entry, **BYPASS** (the normal
 route, in the clear).
 
 | entry (sender A's SPD) | tunnel | transport | action |
@@ -73,7 +77,7 @@ route, in the clear).
 | 10.2.1.9 | 2 (/8), implicit | 2, DISCARD: not tunnelled, not sent in the clear (the sim shows DISCARD) |
 | 192.0.2.80 (tests only) | implicit | BYPASS |
 
-**Rekey** (RFC 7296 §1.3.3, §2.8): SA lifetimes are local policy, not negotiated *(check)*; the example is 1 h. Before
+**Rekey** (RFC 7296 §1.3.3, §2.8): SA lifetimes are local policy, not negotiated; the example is 1 h. Before
 it runs out a CREATE_CHILD_SA exchange inside the IKE SA (`SK {N(REKEY_SA), SA, Ni, TSi, TSr}`) makes a new pair
 (`a1000002`, `b2000002`); traffic moves to it with the ESP sequence number starting again at 1 (RFC 4303 §3.3.3);
 then an INFORMATIONAL exchange with Delete payloads removes the old pair (each side names its inbound SPI,

@@ -23,30 +23,33 @@ for (const mode of ['tunnel', 'transport'])
 
 // ── tie-breaks (SPD, rule 6) ──
 
-test('tie-break: overlapping entries, the most specific destination wins: 10.2.0.9 hits /24 PROTECT and /8 DISCARD → PROTECT', () => {
+test('tie-break: the SPD is ordered, the first matching entry decides: 10.2.0.9 hits /24 PROTECT and /8 DISCARD → PROTECT', () => {
   const spd = L.spdFor('tunnel');
   const lk = L.spdLookup(spd, '10.1.0.5', '10.2.0.9');
   assert.deepEqual(lk.hits, [true, true]);
   assert.equal(lk.win, 0);
   assert.equal(lk.action, 'protect');
-  // the order of the entries does not matter
+  // the order of the entries decides, not the prefix length: with the /8 first the packet is discarded
   const swapped = [spd[1], spd[0]];
   const lk2 = L.spdLookup(swapped, '10.1.0.5', '10.2.0.9');
-  assert.equal(lk2.action, 'protect');
-  assert.equal(lk2.win, 1);
-  // transport: /32 beats /8 as well
+  assert.equal(lk2.action, 'discard');
+  assert.equal(lk2.win, 0);
+  // transport: the /32 is listed before the /8 as well
   assert.equal(L.spdLookup(L.spdFor('transport'), '10.1.0.5', '10.2.0.9').action, 'protect');
 });
 
-test('tie-break: equal destination prefixes → the more specific source, then the earlier entry', () => {
+test('tie-break: a more specific source further down does not win over an earlier match', () => {
   const spd = [
     { src: '10.0.0.0/8', dst: '10.2.0.0/24', action: 'discard' },
     { src: '10.1.0.0/24', dst: '10.2.0.0/24', action: 'protect' },
     { src: '10.1.0.0/24', dst: '10.2.0.0/24', action: 'bypass' }
   ];
   const lk = L.spdLookup(spd, '10.1.0.5', '10.2.0.9');
-  assert.equal(lk.win, 1);
-  assert.equal(lk.action, 'protect');
+  assert.deepEqual(lk.hits, [true, true, true]);
+  assert.equal(lk.win, 0);
+  assert.equal(lk.action, 'discard');
+  // an earlier entry that does not match is passed over
+  assert.equal(L.spdLookup([{ src: '10.9.0.0/24', dst: '10.2.0.0/24', action: 'discard' }].concat(spd.slice(1)), '10.1.0.5', '10.2.0.9').win, 1);
 });
 
 test('tie-break: a packet matching no entry takes the implicit last entry, BYPASS', () => {
@@ -143,7 +146,26 @@ test('rule 2: IKE_AUTH travels inside SK, authenticates, and creates the first C
   assert.ok(!atPhase({ auth: 'psk' }, 'init').ike[1].clear.includes('CERTREQ'));
 });
 
-// ── rule 3: one-way SAs, SPI + protocol + destination ──
+test('rule 2: transport mode is asked for and accepted with N(USE_TRANSPORT_MODE), in IKE_AUTH and in a rekey; tunnel mode has none', () => {
+  const N = 'N(USE_TRANSPORT_MODE)';
+  for (const auth of ['psk', 'cert']) {
+    for (const [over, phase] of [[{}, 'auth'], [{ action: 'rekey' }, 'ccs']]) {
+      const tr = atPhase(Object.assign({ auth, mode: 'transport' }, over), phase).ike;
+      const tu = atPhase(Object.assign({ auth, mode: 'tunnel' }, over), phase).ike;
+      assert.equal(tr.length, 2);
+      tr.forEach((m, i) => {
+        assert.equal(m.sk.filter((x) => x === N).length, 1, phase + ' message ' + i);
+        assert.ok(/^SA/.test(m.sk[m.sk.indexOf(N) + 1]), 'right before the SA payload');
+        assert.deepEqual(m.sk.filter((x) => x !== N), tu[i].sk, 'the rest is the same as in tunnel mode');
+      });
+    }
+  }
+  // the other exchanges never carry it
+  assert.ok(!atPhase({ mode: 'transport' }, 'init').ike.some((m) => m.clear.concat(m.sk).includes(N)));
+  assert.ok(!atPhase({ mode: 'transport', action: 'rekey' }, 'delete').ike.some((m) => m.sk.includes(N)));
+});
+
+// ── rule 3: one-way SAs, found by the receiver's SPI ──
 
 test('rule 3: a Child SA pair is two one-way SAs; each SPI is chosen by its receiver', () => {
   const s = atPhase({}, 'auth');
@@ -155,11 +177,11 @@ test('rule 3: a Child SA pair is two one-way SAs; each SPI is chosen by its rece
   assert.deepEqual(ba.ts, { src: '10.2.0.0/24', dst: '10.1.0.0/24' });
 });
 
-test('rule 3: an SA is found by SPI, protocol and destination together', () => {
+test('rule 3: a receiver finds its SA by the SPI, among its own ESP SAs', () => {
   const sas = L.childPair(1, L.selectorsFor('tunnel'));
   assert.equal(L.findSA(sas, 'b2000001', 'esp', 'B').spi, 'b2000001');
-  assert.equal(L.findSA(sas, 'b2000001', 'esp', 'A'), null, 'right SPI, wrong destination');
-  assert.equal(L.findSA(sas, 'b2000001', 'ah', 'B'), null, 'right SPI, wrong protocol');
+  assert.equal(L.findSA(sas, 'b2000001', 'esp', 'A'), null, 'B\'s SPI is not among A\'s inbound SAs');
+  assert.equal(L.findSA(sas, 'b2000001', 'ah', 'B'), null, 'not an ESP SA');
   assert.equal(L.findSA(sas, 'b2000009', 'esp', 'B'), null, 'unknown SPI');
   sas[0].state = 'deleted';
   assert.equal(L.findSA(sas, 'b2000001', 'esp', 'B'), null, 'deleted');

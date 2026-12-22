@@ -53,7 +53,6 @@
   // ── addresses and prefixes ──
 
   function ipToInt(ip) { return ip.split('.').reduce(function (acc, o) { return acc * 256 + Number(o); }, 0); }
-  function prefixLen(prefix) { return Number(prefix.split('/')[1]); }
   /** Whether ip lies in prefix (a.b.c.d/len). Arithmetic, not bit operators, so /0 … /32 stay unsigned. */
   function inPrefix(ip, prefix) {
     var parts = prefix.split('/'), size = Math.pow(2, 32 - Number(parts[1]));
@@ -71,7 +70,7 @@
     return mode === 'transport' ? { local: ADDR.HA + '/32', remote: ADDR.HB + '/32' } : { local: SITE.A, remote: SITE.B };
   }
 
-  /** A's outbound SPD (RFC 4301 §4.4.1), most specific entry first; the implicit last entry is BYPASS. */
+  /** A's outbound SPD (RFC 4301 §4.4.1): an ordered list, the narrower entry listed first; the implicit last entry is BYPASS. */
   function spdFor(mode) {
     var ts = selectorsFor(mode);
     return [
@@ -80,22 +79,15 @@
     ];
   }
 
-  /** Rule 6 and the tie-break: every entry whose source and destination match is a hit; the most specific
-      destination prefix wins (then the more specific source; then the earlier entry). No hit: the implicit
-      entry (index spd.length), BYPASS. */
+  /** Rule 6 and the tie-break: every entry whose source and destination match is a hit; the SPD is ordered, so the
+      first hit decides, however narrow a later one is. No hit: the implicit entry (index spd.length), BYPASS. */
   function spdLookup(spd, src, dst) {
     var hits = spd.map(function (e) { return inPrefix(src, e.src) && inPrefix(dst, e.dst); });
-    var win = -1;
-    hits.forEach(function (hit, i) {
-      if (!hit) return;
-      if (win < 0) { win = i; return; }
-      var a = spd[i], w = spd[win];
-      if (prefixLen(a.dst) > prefixLen(w.dst) || (prefixLen(a.dst) === prefixLen(w.dst) && prefixLen(a.src) > prefixLen(w.src))) win = i;
-    });
+    var win = hits.indexOf(true);
     return { src: src, dst: dst, hits: hits, win: win < 0 ? spd.length : win, action: win < 0 ? 'bypass' : spd[win].action };
   }
 
-  /** Rule 3: an SA is found by SPI + protocol + destination; deleted SAs are gone. */
+  /** Rule 3: the receiver finds its SA by the SPI, among its own ESP SAs; deleted SAs are gone. */
   function findSA(sas, spi, proto, dst) {
     for (var i = 0; i < sas.length; i++) {
       var sa = sas[i];
@@ -141,8 +133,8 @@
     };
   }
 
-  /** Inbound ESP at receiver `me` (rules 3, 5, 6, RFC 4303 §3.4, RFC 4301 §5.2), in this order: the SA by SPI + ESP +
-      destination; the ICV (before decrypting); then the inner addresses against that SA's selectors.
+  /** Inbound ESP at receiver `me` (rules 3, 5, 6, RFC 4303 §3.4, RFC 4301 §5.2), in this order: its own ESP SA by the
+      SPI; the ICV (before decrypting); then the inner addresses against that SA's selectors.
       Returns { sa, spiOk, authOk, tsOk, delivered, drop }. */
   function receiveEsp(sas, pkt, me) {
     var sa = findSA(sas, pkt.spi, 'esp', me);
@@ -169,9 +161,12 @@
     return q.selectorMatch ? PHASES.bringUp : PHASES.bringUpOff;
   }
 
-  /** IKE payloads (RFC 7296 §1.2, §1.3, §1.4.1). `sk` lists what travels inside SK {…}, encrypted with the IKE SA. */
-  function ikeMsg(exchange, from, to, auth) {
+  /** IKE payloads (RFC 7296 §1.2, §1.3, §1.4.1, order of appendix C). `sk` lists what travels inside SK {…}, encrypted
+      with the IKE SA. Transport mode is asked for, and accepted, with N(USE_TRANSPORT_MODE) beside the SA payload
+      (§1.3.1); without it the Child SA is a tunnel one. */
+  function ikeMsg(exchange, from, to, auth, mode) {
     var cert = auth === 'cert';
+    var ask = mode === 'transport' ? ['N(USE_TRANSPORT_MODE)'] : [];
     var m = { kind: 'ike', exchange: exchange, from: from, to: to, port: IKE_PORT, clear: [], sk: [] };
     var i = from === 'A';
     switch (exchange) {
@@ -180,10 +175,10 @@
         m.ke = i ? powMod(DH.g, DH.a, DH.p) : powMod(DH.g, DH.b, DH.p);
         break;
       case 'IKE_AUTH':
-        m.sk = (i ? ['IDi'] : ['IDr']).concat(cert ? ['CERT'] : [], ['AUTH', i ? 'SAi2' : 'SAr2', 'TSi', 'TSr']);
+        m.sk = (i ? ['IDi'] : ['IDr']).concat(cert ? ['CERT'] : [], ['AUTH'], ask, [i ? 'SAi2' : 'SAr2', 'TSi', 'TSr']);
         break;
       case 'CREATE_CHILD_SA':
-        m.sk = i ? ['N(REKEY_SA)', 'SA', 'Ni', 'TSi', 'TSr'] : ['SA', 'Nr', 'TSi', 'TSr'];
+        m.sk = (i ? ['N(REKEY_SA)'] : []).concat(ask, ['SA', i ? 'Ni' : 'Nr', 'TSi', 'TSr']);
         break;
       case 'INFORMATIONAL':
         m.sk = ['D'];
@@ -246,7 +241,7 @@
       function ch() { for (var i = 0; i < arguments.length; i++) if (s.changed.indexOf(arguments[i]) < 0) s.changed.push(arguments[i]); }
       function sa(spi) { for (var i = 0; i < s.childSAs.length; i++) if (s.childSAs[i].spi === spi) return s.childSAs[i]; return null; }
       function ike(exchange, from, extra) {
-        var m = ikeMsg(exchange, from, from === 'A' ? 'B' : 'A', q.auth);
+        var m = ikeMsg(exchange, from, from === 'A' ? 'B' : 'A', q.auth, q.mode);
         if (extra) Object.keys(extra).forEach(function (k) { m[k] = extra[k]; });
         s.ike.push(m);
         row({ kind: 'msg', from: s.peers[from], to: s.peers[m.to], msg: exchange, lock: m.sk.length > 0, fields: m.clear.length ? m.clear : m.sk, ike: true,
@@ -309,7 +304,7 @@
           ch('packet');
           break;
 
-        case 'match':     // 4. A's SPD: most specific entry wins; PROTECT names the Child SA (rule 6, tie-break)
+        case 'match':     // 4. A's SPD: the first matching entry decides; PROTECT names the Child SA (rule 6, tie-break)
           s.lookup = spdLookup(s.spd, s.packet.innerSrc, s.packet.innerDst);
           if (s.lookup.action === 'protect') {
             var o = outboundSA(s.childSAs, 'A', s.packet.innerSrc, s.packet.innerDst);

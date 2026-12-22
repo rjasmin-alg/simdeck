@@ -83,7 +83,7 @@
       actBypass: 'PROPUSTI',
       implicitAny: 'sve ostalo',
       wWin: 'odlučuje',
-      wBeaten: 'širi',
+      wSkip: 'ne čita se',
       outProtect: 'u SA {spi}',
       outDiscard: 'odbačen',
       outBypass: 'nešifrirano',
@@ -119,11 +119,12 @@
       peersTransport: 'računala {a} i {b}',
       capInit: 'IKE_SA_INIT: {peers} Diffie–Hellmanom dogovaraju ključeve za upravljački kanal. Nešifrirano idu ponude, KE i jednokratni brojevi (nonce): {kei} i {ker}, a obje strane izračunaju {s}. Još nitko nije dokazao tko je.',
       capAuth: 'IKE_AUTH, već šifriran ključevima iz prvog koraka (SK): svaka strana dokazuje identitet {how} i odmah se stvara prvi par ESP SA-ova sa selektorima {tsi} ↔ {tsr}. IKE SA je uspostavljen.',
+      capAuthTransport: 'IKE_AUTH, već šifriran ključevima iz prvog koraka (SK): svaka strana dokazuje identitet {how} i stvara se prvi par ESP SA-ova, {tsi} ↔ {tsr}. Transportni način traži se posebnom oznakom, USE_TRANSPORT_MODE; bez nje SA je tunelski.',
       howPsk: 'unaprijed dijeljenim ključem',
       howCert: 'certifikatom i potpisom',
       capSendTunnel: 'Računalo 10.1.0.5 šalje paket za {dst}. Do svog pristupnika ide kao običan IP: u lokalnoj mreži nije zaštićen.',
       capSendTransport: 'Aplikacija na 10.1.0.5 šalje paket za {dst}. Računalo je i samo sudionik IPseca, pa paket još nije izašao iz njega.',
-      capMatchProtect: '{who} traži paket u SPD-u: {dst} je i u {tsr} i u 10.0.0.0/8. Pobjeđuje uži unos, ZAŠTITI, kroz izlazni SA {spi}.',
+      capMatchProtect: '{who} traži paket u SPD-u: {dst} je i u {tsr} i u 10.0.0.0/8. Popis je uređen: prvi odgovara unos 1, ZAŠTITI, kroz izlazni SA {spi}.',
       capMatchDiscard: '{who} traži paket u SPD-u: {dst} nije u selektorima tunela ({tsr}), nego samo u 10.0.0.0/8, a taj unos kaže ODBACI.',
       capPolicy: 'Paket se odbacuje već kod {who}: izvan selektora ne ulazi u tunel, a privatni promet ne smije ni nešifriran van. Druga strana ne vidi ništa.',
       capWrapTunnel: 'Tunelski način: cijeli izvorni paket dobiva novo vanjsko IP zaglavlje. ESP ga šifrira i autenticira (SPI {spi}, slijedni broj {seq}); na mreži se vide samo adrese pristupnika, {src} → {dst}.',
@@ -145,11 +146,12 @@
         'nešifrirano; nakon nje strane dijele ključeve, ali ne znaju s kim. <em lang="en">IKE_AUTH</em> putuje već ' +
         'šifriran: svaka strana dokazuje identitet (<em lang="en">pre-shared key</em>, unaprijed dijeljeni ključ, ili ' +
         '[[certificate]]) i dogovara prvi par <em lang="en">Child SA</em> za podatke. Same podatke IKE nikad ne nosi.</p>' +
-        '<p><em lang="en">Security association</em> (sigurnosna asocijacija, SA) jednosmjerna je: prepoznaje se po SPI-ju, ' +
-        'protokolu (ESP) i odredištu. Za promet u oba smjera treba par, a SPI bira strana koja prima.</p>' +
+        '<p><em lang="en">Security association</em> (sigurnosna asocijacija, SA) jednosmjerna je: ' +
+        'primatelj je prepoznaje po SPI-ju, koji je sam odabrao. Za promet u oba smjera treba par.</p>' +
         '<p>Koji paket ulazi u koji SA, odlučuje <em lang="en">traffic selector</em> (selektor prometa) i SPD, baza ' +
         'sigurnosnih politika pošiljatelja: ZAŠTITI (<em lang="en">PROTECT</em>), ODBACI (<em lang="en">DISCARD</em>) ' +
-        'ili PROPUSTI (<em lang="en">BYPASS</em>). Ovdje pobjeđuje najuži unos.</p>' +
+        'ili PROPUSTI (<em lang="en">BYPASS</em>). SPD je uređen popis: ' +
+        'vrijedi prvi unos koji odgovara. Ovdje je uži unos naveden prvi, pa on odlučuje.</p>' +
         '<p><em lang="en">Tunnel mode</em> (tunelski način): cijeli izvorni paket dobiva novo vanjsko zaglavlje, pa ' +
         '[[gateway]] štiti računala iza sebe. <em lang="en">Transport mode</em> (transportni način): zaglavlje ostaje, ' +
         'štiti se samo sadržaj, a sudionici su sama računala. Oba koriste isti ESP: razlika nije u jačini, nego u tome ' +
@@ -240,7 +242,7 @@
       actBypass: 'BYPASS',
       implicitAny: 'everything else',
       wWin: 'decides',
-      wBeaten: 'wider',
+      wSkip: 'not read',
       outProtect: 'into SA {spi}',
       outDiscard: 'discarded',
       outBypass: 'in the clear',
@@ -276,11 +278,12 @@
       peersTransport: 'the hosts {a} and {b}',
       capInit: 'IKE_SA_INIT: {peers} agree keys for the control channel with Diffie–Hellman. Proposals, KE and nonces go in the clear: {kei} and {ker}, and both sides compute {s}. Nobody has proved who they are yet.',
       capAuth: 'IKE_AUTH, already encrypted with the keys from step 1 (SK): each side proves who it is {how}, and the first pair of ESP SAs is created, with traffic selectors {tsi} ↔ {tsr}. The IKE SA is up.',
+      capAuthTransport: 'IKE_AUTH, already encrypted with the keys from step 1 (SK): each side proves who it is {how}, and the first pair of ESP SAs is created, {tsi} ↔ {tsr}. Transport mode is asked for with a notification, USE_TRANSPORT_MODE; without it the SA is a tunnel one.',
       howPsk: 'with the pre-shared key',
       howCert: 'with a certificate and a signature',
       capSendTunnel: 'Host 10.1.0.5 sends a packet to {dst}. It goes to its gateway as plain IP: on the local network it is not protected.',
       capSendTransport: 'An application on 10.1.0.5 sends a packet to {dst}. The host is its own IPsec peer, so the packet has not left it yet.',
-      capMatchProtect: '{who} looks the packet up in its SPD: {dst} lies in {tsr} and in 10.0.0.0/8. The narrower entry wins, PROTECT, through outbound SA {spi}.',
+      capMatchProtect: '{who} looks the packet up in its SPD: {dst} lies in {tsr} and in 10.0.0.0/8. The list is ordered: entry 1 matches first, PROTECT, through outbound SA {spi}.',
       capMatchDiscard: '{who} looks the packet up in its SPD: {dst} is not in the tunnel\'s selectors ({tsr}), only in 10.0.0.0/8, and that entry says DISCARD.',
       capPolicy: 'The packet is discarded at {who} already: outside the selectors it does not enter the tunnel, and private traffic may not go out in the clear either. The other side sees nothing.',
       capWrapTunnel: 'Tunnel mode: the whole original packet gets a new outer IP header. ESP encrypts and authenticates it (SPI {spi}, sequence number {seq}); on the wire only the gateways\' addresses show, {src} → {dst}.',
@@ -301,10 +304,11 @@
         'IKE_SA_INIT is a key exchange with Diffie–Hellman, in the clear; after it the sides share keys but do not know ' +
         'whom with. IKE_AUTH is already encrypted: each side proves who it is (a pre-shared key or a [[certificate]]) and ' +
         'they agree the first Child SA pair for the data. IKE never carries the data itself.</p>' +
-        '<p>A security association (SA) is one-way: it is found by its SPI, the protocol (ESP) and the destination. ' +
-        'Traffic both ways needs a pair, and the receiving side picks the SPI.</p>' +
+        '<p>A security association (SA) is one-way: the receiver finds it by its SPI, which it chose itself. ' +
+        'Traffic both ways needs a pair.</p>' +
         '<p>Which packet enters which SA is decided by the traffic selectors and the sender\'s SPD, its security policy ' +
-        'database: PROTECT, DISCARD or BYPASS. Here the narrowest entry wins.</p>' +
+        'database: PROTECT, DISCARD or BYPASS. The SPD is an ordered list: the first ' +
+        'matching entry applies. Here the narrower entry is listed first, so it decides.</p>' +
         '<p>Tunnel mode: the whole original packet gets a new outer header, so a [[gateway]] protects the hosts behind ' +
         'it. Transport mode: the header stays, only the payload is protected, and the hosts themselves are the peers. ' +
         'Both use the same ESP: the difference is not strength but who is protected. ESP encrypts and authenticates; AH ' +

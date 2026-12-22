@@ -3,7 +3,7 @@
 
 New stepper (task `docs/tasks/w3/ipsec-ike.md`, catalogue `sec-ipsec-ike`, §4.3, wave 3). Rules, tie-breaks and
 expected numbers: `SPEC.md`. Drawn with kit view **K1** (message sequence chart, `kit/sequence.js`) as the task asks,
-plus kit view **K4** (rule table, `kit/ruletable.js`, mode "most specific") for the sender's SPD, which the task does
+plus kit view **K4** (rule table, `kit/ruletable.js`, mode "first match") for the sender's SPD, which the task does
 not name but which is exactly the selector lookup of step 4.
 
 ## Decisions
@@ -30,8 +30,12 @@ not name but which is exactly the selector lookup of step 4.
   "encrypted" (single) and "authenticated (ICV)" (double). The ESP trailer shows *next header* 4 or 6.
 - **Off the selectors** the destination is 10.2.1.9, a second subnet behind GW-B that the tunnel's selectors
   (10.2.0.0/24) do not cover. The SPD has PROTECT (the selectors), DISCARD 10.0.0.0/8 and an implicit BYPASS, so
-  10.2.0.9 shows the tie-break (/24 beats /8) and 10.2.1.9 is **discarded** at GW-A: not tunnelled and not sent in the
+  10.2.0.9 shows the tie-break (both entries match, the first one decides) and 10.2.1.9 is **discarded** at GW-A: not tunnelled and not sent in the
   clear (the task's *(check which the sim shows)*: the sim shows DISCARD; BYPASS is in the table and the tests).
+- **The SPD is an ordered list** (RFC 4301 §4.4.1), so the first match decides; the task's "most specific wins" is not
+  the rule. The narrower entry is listed first, so the results are the task's.
+- **Transport mode is negotiated**: N(USE_TRANSPORT_MODE) is in the IKE_AUTH request and response, and in
+  CREATE_CHILD_SA for a rekey (RFC 7296 §1.3.1, §1.3.3); the IKE_AUTH caption of transport mode says so.
 - **Lifetime**: step 8 of bring-up is a note on A's lane; the rekey preset shows the soft limit, CREATE_CHILD_SA, the
   move to the new SA (seq back to 1), the Delete, and a reply on the other SA of the new pair; in tunnel mode the
   traffic steps draw the plain LAN legs too. N(REKEY_SA) shows the SPI it replaces in the packet view. A K1 timer bar for the
@@ -57,8 +61,10 @@ not name but which is exactly the selector lookup of step 4.
 - RFC 7296 (IKEv2) §1.2 (IKE_SA_INIT, IKE_AUTH payloads), §1.3 (CREATE_CHILD_SA, SA payload SPI), §1.4.1 (Delete),
   §2.8 (rekeying, lifetimes local), §2.9 (traffic selectors). RFC 4301 §3.2, §4.1 (tunnel/transport, SAs one-way),
   §4.4.1 (SPD, PROTECT/BYPASS/DISCARD), §5.1, §5.2 (outbound/inbound processing). RFC 4303 §2 (ESP format), §2.6
-  (next header), §3.3.3 (sequence number), §3.4 (inbound: SA lookup, ICV before decryption). Read from memory, not
-  re-fetched offline: *(check)* the section numbers.
+  (next header), §3.3.3 (sequence number), §3.4 (inbound: SA lookup, ICV before decryption). Written from memory.
+  Opened since, and matching: https://www.rfc-editor.org/rfc/rfc7296.txt (§1.2, §1.3.1, §1.3.3, §1.4.1, §2.8,
+  appendix C), https://www.rfc-editor.org/rfc/rfc4301.txt (§4.1, §4.4.1), https://www.rfc-editor.org/rfc/rfc4303.txt
+  (§3.4.3, §3.4.4).
 - URM `book/chapters/18-kiberneticka-sigurnost.md`, "Šire o temi" (VPN protects the whole traffic between two
   points) and footnote nist80041-vpn (gateway-to-gateway vs host-to-gateway architectures).
 - NLA `meta/toc.md` T09 "VPN — WireGuard i IPsec" (chapters not written yet).
@@ -66,11 +72,11 @@ not name but which is exactly the selector lookup of step 4.
 
 ## Unchecked *(check)*
 
-- RFC section numbers above (from memory).
-- SA lifetime "1 h" is an example of local policy, not a standard value.
+- The RFC section numbers above that are not in the "opened since" list.
 - "sigurnosna asocijacija" and "selektor prometa" (task marks both *(check)*).
-- RFC 4301 orders the SPD (first match); the task's tie-break says most specific. The SPD here is listed most
-  specific first, so both give the same answer.
+
+Checked since: SA lifetime "1 h" is an example of local policy, not a standard value
+(https://www.rfc-editor.org/rfc/rfc7296.txt §2.8).
 
 ## Term pairs
 
@@ -98,9 +104,9 @@ Used from the glossary: `[[gateway]]` (pristupnik), `[[certificate]]` (certifika
 
 ## Checks
 
-- Tests: 46. Four SPD tie-breaks first (most specific destination, equal destination → more specific source then
-  earlier, no match → implicit BYPASS, 10.2.1.9 → DISCARD), then rules 1–6, rekey, steps per action, the presets,
-  `changed`, params, lanes, duplicate keys in `strings.js`, then the template's generic block (JSON-safe, replay =
+- Tests: 47. Four SPD tie-breaks first (first match by order, a narrower source further down does not win,
+  no match → implicit BYPASS, 10.2.1.9 → DISCARD), then rules 1–6 (with the transport-mode notification), rekey, steps
+  per action, the presets, `changed`, params, lanes, duplicate keys in `strings.js`, then the template's generic block (JSON-safe, replay =
   step back, no mutation, both tables, presets valid).
 - Mutation pass: 28 own mutants over every rule and the tie-breaks; 27 killed at first, the survivor (the sender
   preferring the newer of two active SAs) now has a direct test. The reviewer's 21 more: 12 survived at first

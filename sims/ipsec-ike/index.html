@@ -4,7 +4,7 @@
      traffic selectors), a packet crosses as ESP in tunnel or transport mode, and the SA pair is rekeyed. A stepper.
      Drawn with kit view K1 (message sequence chart, kit/sequence.js): four lanes, Host A, GW-A, GW-B, Host B; the cards
      of the two IPsec peers hold the IKE SA box (control) and the ESP SA box (data, one SPI per direction). Under it the
-     sender's SPD as kit view K4 (rule table, kit/ruletable.js, most specific wins) and the packet view: the original
+     sender's SPD as kit view K4 (rule table, kit/ruletable.js, first match) and the packet view: the original
      packet and the same packet wrapped by ESP, in columns, so the header added (tunnel) or kept (transport) lines up.
      Model: sim.js; rules: SPEC.md; words: strings.js. -->
 <html lang="hr" data-sim="ipsec-ike">
@@ -270,19 +270,18 @@
     });
   }
 
-  // ── SPD (K4, most specific) ──
+  // ── SPD (K4, first match: the SPD is an ordered list) ──
   function actWord(a) { return t(a === 'protect' ? 'actProtect' : a === 'discard' ? 'actDiscard' : 'actBypass'); }
   function spdTable(c) {
     var s = c.state, lk = s.lookup;
     var rows = s.spd.map(function (e, i) {
       var action = actWord(e.action);
-      return { no: i + 1, cells: { dst: e.dst }, action: action, rank: Number(e.dst.split('/')[1]) * 100 + Number(e.src.split('/')[1]),
-        hit: lk ? lk.hits[i] : null };
+      return { no: i + 1, cells: { dst: e.dst }, action: action, hit: lk ? lk.hits[i] : null };
     });
     var who = laneGen(s, s.peers.A);
     return Simdeck.ruleTable({
       dir: c.dir,
-      mode: 'specific',
+      mode: 'first',
       title: h('span', { class: 'ik-hl' + chg(has(s, 'spd')) }, t.parts('spdTitle', { who: who, src: data(s.spd[0].src) })),
       columns: [{ key: 'dst', label: t('colDst') }],
       actionLabel: t('colAction'),
@@ -296,7 +295,7 @@
         if (a === 'protect') return h('span', { class: 'sd-rt-verdict', dataset: { ok: 'true' } }, '✓ ', t.parts('outProtect', { spi: data(lk.sa || '–') }));
         return Simdeck.ruleTable.verdict(a === 'bypass', t(a === 'discard' ? 'outDiscard' : 'outBypass'));
       },
-      words: { win: t('wWin'), beaten: t('wBeaten') },
+      words: { win: t('wWin'), skip: t('wSkip') },
       changed: false
     });
   }
@@ -403,7 +402,7 @@
         var dh = s.ikeSA.dh;
         return t.parts('capInit', { peers: h('span', null, t.parts(tunnel ? 'peersTunnel' : 'peersTransport', tunnel ? { a: data('GW-A'), b: data('GW-B') } : { a: data(L.ADDR.HA), b: data(L.ADDR.HB) })),
           kei: formula(DH.g, DH.a, dh.KEi), ker: formula(DH.g, DH.b, dh.KEr), s: data(dh.sA) });
-      case 'auth': return t.parts('capAuth', { how: t(q.auth === 'cert' ? 'howCert' : 'howPsk'), tsi: data(ts.local), tsr: data(ts.remote) });
+      case 'auth': return t.parts(tunnel ? 'capAuth' : 'capAuthTransport', { how: t(q.auth === 'cert' ? 'howCert' : 'howPsk'), tsi: data(ts.local), tsr: data(ts.remote) });
       case 'send': return t.parts(tunnel ? 'capSendTunnel' : 'capSendTransport', { dst: data(p.innerDst) });
       case 'match':
         if (s.lookup.action === 'protect') return t.parts('capMatchProtect', { who: who, dst: data(p.innerDst), tsr: data(ts.remote), spi: data(s.lookup.sa) });
