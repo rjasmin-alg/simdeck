@@ -127,10 +127,21 @@
 [data-sim="http-exchange"] .sd-seq-cause:has(> .hx-cls) { border: 0; padding: 0; }
 [data-sim="http-exchange"] .sd-seq-cause { font-size: var(--fs-sm); }
 
+/* a message row whose fields do not fit beside the chip has them under the arrow, between the arrow's two lifelines */
+[data-sim="http-exchange"] .sd-seq-lane:has(.hx-under) { height: 3.9rem; }
+[data-sim="http-exchange"] .sd-seq-fields:has(> .hx-under) { position: absolute; top: 2.35rem; }
+[data-sim="http-exchange"] .sd-seq-label[data-side='r'] > .sd-seq-fields:has(> .hx-under) { left: 0; }
+[data-sim="http-exchange"] .sd-seq-label[data-side='l'] > .sd-seq-fields:has(> .hx-under) { right: 0; }
+
 /* The kit sets [hidden] on a control whose visible() is false, but .sd-ctl's display wins (NOTES.md, Shared requests). */
 [data-sim="http-exchange"] .sd-panel [hidden] { display: none; }
 
-/* legend swatches (the kit has line, dash and hl) */
+/* legend swatches (the kit has hl): a request goes right, a response comes back left */
+[data-sim="http-exchange"] .sd-swatch[data-shape^="hx-"] { position: relative; border: 0; background: transparent; }
+[data-sim="http-exchange"] .sd-swatch[data-shape^="hx-"]::before { content: ''; position: absolute; left: 0.1em; right: 0.1em; top: calc(50% - 1px); border-top: 2px solid var(--ink); }
+[data-sim="http-exchange"] .sd-swatch[data-shape^="hx-"]::after { content: ''; position: absolute; top: calc(50% - 0.3em); border-top: 0.3em solid transparent; border-bottom: 0.3em solid transparent; }
+[data-sim="http-exchange"] .sd-swatch[data-shape="hx-req"]::after { right: 0; border-left: 0.45em solid var(--ink); }
+[data-sim="http-exchange"] .sd-swatch[data-shape="hx-resp"]::after { left: 0; border-right: 0.45em solid var(--ink); }
 [data-sim="http-exchange"] .sd-swatch[data-shape="badge"] { width: 1.6em; background: transparent; border: 0.18rem dashed var(--ink); border-radius: var(--radius-sm); }
 
 /* Phone and portrait: the stage grows with its content and the columns stack (the kit stacks the lanes). */
@@ -223,7 +234,7 @@
         k++;
         var host = L.fieldValues(m.headers, 'Host');
         return { from: 'C', to: 'S', c: 1, label: m.method + ' ' + m.target, changed: changed, time: String(k),
-          fields: host.length ? 'Host: ' + host.join(', ') : h('span', null, t('noHost')),
+          fields: h('span', { class: 'hx-under' }, host.length ? data('Host: ' + host.join(', '), null) : t('noHost')),
           cause: m.via === 'redirect' ? data('Location', '') : undefined };
       }
       return { from: 'S', to: 'C', c: CLASS_C[L.statusClass(m.code)], label: m.code + ' ' + m.reason, place: 'mid', changed: changed,
@@ -359,7 +370,7 @@
           out = parts('capReqFollow', { line: B(reqLine(last)) });
           var orig = s.messages[s.messages.length - 3];
           if (orig && orig.method === 'POST') out = out.concat(' ', t('capReqFollowPost'));
-        } else if (!host.length) out = parts('capReqNoHost', { line: B(reqLine(last)) });
+        } else if (!host.length) out = parts(last.method === 'POST' ? 'capReqNoHostPost' : 'capReqNoHost', { line: B(reqLine(last)) });
         else out = parts(last.method === 'POST' ? 'capReqPost' : 'capReq', { line: B(reqLine(last)), host: B(host[0]) });
         if (last.via !== 'redirect') out = out.concat(' ', last.method === 'POST'
           ? parts('capBodyPost', { len: B(L.utf8Length(last.body)) }) : parts('capBodyNone', { method: B(last.method) }));
@@ -432,8 +443,8 @@
     ],
 
     legend: [
-      { shape: 'line', label: t('legReq') },
-      { shape: 'line', label: t('legResp') },
+      { shape: 'hx-req', label: t('legReq') },
+      { shape: 'hx-resp', label: t('legResp') },
       { shape: 'badge', label: t('legBadge') },
       { shape: 'hl', label: t('legChanged') }
     ],

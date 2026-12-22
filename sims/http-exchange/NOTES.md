@@ -66,13 +66,14 @@ tie-breaks and expected numbers: `SPEC.md`. The messages are drawn with kit view
   web-poslužitelj dolazi do odgovora" (definitions; the `Host:` 400/200 example; 200/403/404), "Šire o temi"
   (request-line, status-line, reason phrases, 403 vs 404), Primjer 3 (unknown name → first virtual host, 200).
 - RFC 9110 §9.3.1–9.3.3, §15 (classes, x00, reason phrases), §15.4.2, §15.5.4–15.5.6; RFC 9112 §2.1, §3, §3.2, §4,
-  §5: from memory, no network in this session.
+  §5: section numbers and rules checked against the text (https://www.rfc-editor.org/rfc/rfc9110.txt,
+  https://www.rfc-editor.org/rfc/rfc9112.txt).
 - Numbers checked with a scratch script over all five presets before the page was written.
 
-## Unchecked *(check)*
+## Unchecked
 
-- RFC section numbers above are from memory.
-- That a client repeats a POST as GET after 301 (RFC 9110 §15.4.2: "for historical reasons, a user agent MAY").
+Nothing open. A client may repeat a POST as GET after 301: "For historical reasons, a user agent MAY change the request
+method from POST to GET for the subsequent request" (RFC 9110 §15.4.2, https://www.rfc-editor.org/rfc/rfc9110.txt).
 
 ## Term pairs
 

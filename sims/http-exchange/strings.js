@@ -70,7 +70,7 @@
       noHeaders: '(nijedno)',
       noBody: '(nema tijela)',
       reads: 'Klijent čita samo broj:',
-      cls1: 'obavijesni',
+      cls1: 'informativni',
       cls2: 'uspjeh',
       cls3: 'preusmjeravanje',
       cls4: 'pogreška klijenta',
@@ -96,6 +96,7 @@
       capStart: 'Klijent, {client}, ima spreman zahtjev za {url}. Pritisni → da ga pošalje.',
       capReq: 'Klijent šalje zahtjev: [[request-line]] {line}, zatim [[header field]] Host: {host} i prazan redak.',
       capReqNoHost: 'Klijent šalje {line} bez polja Host: poruka ima samo [[request-line]] i prazan redak.',
+      capReqNoHostPost: 'Klijent šalje {line} bez polja Host.',
       capReqPost: 'Klijent šalje zahtjev: [[request-line]] {line}, zatim polja zaglavlja Host: {host}, Content-Type i Content-Length te prazan redak.',
       capReqFollow: 'Korisnik ništa nije kliknuo: klijent sam sastavlja novi zahtjev {line} iz zaglavlja Location i šalje ga istom poslužitelju.',
       capReqFollowPost: 'Klijent na novoj adresi ponavlja zahtjev kao GET, bez tijela: tako klijenti iz povijesnih razloga postupaju s POST nakon 301.',
@@ -126,7 +127,7 @@
         'neobavezan tekst.</p>' +
         '<p>Polje <b>Host</b> je obavezno: zahtjev HTTP/1.1 bez njega, ili s dva, dobiva 400. Po njemu poslužitelj bira ' +
         '[[virtual host]]; ime koje ne poznaje završava na prvom, zadanom, i dobiva <b>200 s tuđom stranicom</b>.</p>' +
-        '<p>Prva znamenka koda je razred: 1xx obavijesni, 2xx uspjeh, 3xx preusmjeravanje, 4xx pogreška klijenta, 5xx ' +
+        '<p>Prva znamenka koda je razred: 1xx informativni, 2xx uspjeh, 3xx preusmjeravanje, 4xx pogreška klijenta, 5xx ' +
         'pogreška poslužitelja. Nepoznat kod klijent čita kao x00 svog razreda. Tekst iza broja (OK, Not Found) služi ' +
         'ljudima; klijent ga ne tumači. 301 nosi novu adresu u zaglavlju Location. HEAD dobiva ista zaglavlja kao GET, bez tijela. 404 smije ' +
         'sakriti i resurs koji postoji.</p>' +
@@ -221,6 +222,7 @@
       capStart: 'The client, {client}, has a request ready for {url}. Press → to send it.',
       capReq: 'The client sends a request: the [[request-line]] {line}, then the [[header field]] Host: {host} and an empty line.',
       capReqNoHost: 'The client sends {line} without a Host field: the message has only the [[request-line]] and the empty line.',
+      capReqNoHostPost: 'The client sends {line} without a Host field.',
       capReqPost: 'The client sends a request: the [[request-line]] {line}, then the header fields Host: {host}, Content-Type and Content-Length, and an empty line.',
       capReqFollow: 'The user clicked nothing: the client builds the new request {line} from the Location header itself and sends it to the same server.',
       capReqFollowPost: 'At the new address the client repeats the request as GET, without the body: for historical reasons that is what clients do with POST after a 301.',
