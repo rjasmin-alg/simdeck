@@ -59,8 +59,10 @@ New stepper (task `docs/tasks/w2/dedup-chunking.md`, catalogue `sto-dedup-chunki
 - UL `book/chapters/23-odrzavanje-sustava.md`: „odsječci podataka", „spremište", „sažetak" (the Croatian terms).
 - A. Muthitacharoen, B. Chen, D. Mazières, "A Low-bandwidth Network File System", SOSP 2001 (Rabin-fingerprint
   boundaries, min/max chunk sizes); W. Xia et al., "FastCDC", USENIX ATC 2016 (Gear hash); restic design document
-  "Chunking"; BorgBackup docs "Internals: chunker" *(not re-read; as cited by the task)*. The toy sum hash is derived
-  for the lecture *(check)*.
+  "Chunking"; BorgBackup docs "Internals: chunker" *(not re-read; as cited by the task)*. LBFS and FastCDC read:
+  https://pdos.csail.mit.edu/papers/lbfs:sosp01/lbfs.pdf,
+  https://www.usenix.org/system/files/conference/atc16/atc16-paper-xia.pdf. The toy sum hash is made up for the
+  lecture, and the page says so.
 
 ## Term pairs (missing from `kit/glossary.js`; written out in both tables)
 

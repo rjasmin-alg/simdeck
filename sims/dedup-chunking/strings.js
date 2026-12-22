@@ -98,7 +98,7 @@
       capTotalsNoSync: 'Jedan bajt pomaknuo je sve fiksne odsječke iza sebe. Ovdje se ni granice po sadržaju nisu vratile do kraja datoteke: rez na najvećoj duljini ovisi o tome gdje je pao prethodni rez, pa nosi pomak dalje.',
       capTotalsNone: 'Kad se ništa ne pomiče, obje metode sve pronalaze u spremištu: stalna duljina dobra je dok nema umetanja ni brisanja.',
 
-      explain: '<p>Sigurnosna kopija ne sprema datoteke cijele, nego ih dijeli na <em lang="en">chunks</em> (odsječke), računa svakom <em lang="en">hash</em> ' +
+      explain: '<p>Sigurnosna kopija s deduplikacijom ne sprema datoteke cijele, nego ih dijeli na <em lang="en">chunks</em> (odsječke), računa svakom <em lang="en">hash</em> ' +
         '(sažetak) i sprema samo odsječke čiji sažetak još nije u spremištu. To je <em lang="en">deduplication</em> (deduplikacija) na razini ' +
         'odsječaka; traženje istih cijelih datoteka drugi je postupak.</p>' +
         '<p><b>Stalna duljina:</b> granice su na 0, S, 2S, … Prepisan bajt mijenja jedan odsječak, ali umetnut ili obrisan ' +
@@ -187,14 +187,14 @@
       capCdcSame: 'The hash is already in the store.',
       capCdcNew: 'The hash is new, {len} B are stored.',
       capCdcGroup: 'Content-defined chunks {a}–{b}: same {same}, new {nw}.',
-      capResyncAll: 'CDC found the boundary after {txt} again: from here on every chunk matches the stored one.',
-      capResync: 'CDC found the boundary after {txt} again, and the chunk matches the stored one.',
+      capResyncAll: 'The boundary after {txt} was found again: from here on every chunk matches the stored one.',
+      capResync: 'The boundary after {txt} was found again, and the chunk matches the stored one.',
       capTotals: 'Totals. Fixed size: reused {fs} of {fn}, new {fb} B. Content-defined: {cs} of {cn}, new {cb} B.',
       capTotalsShift: 'One byte moved every fixed chunk after it; the content-defined boundaries came back after the edit, so the end of the file was found in the store again.',
       capTotalsNoSync: 'One byte moved every fixed chunk after it. Here even the content-defined boundaries did not come back before the end of the file: a cut at the maximum length depends on where the previous cut fell, so it carries the shift on.',
       capTotalsNone: 'When nothing shifts, both methods find everything in the store: fixed size is fine as long as nothing is inserted or deleted.',
 
-      explain: '<p>A backup does not store whole files: it splits them into chunks, computes a hash of each, and stores ' +
+      explain: '<p>A deduplicating backup does not store whole files: it splits them into chunks, computes a hash of each, and stores ' +
         'only the chunks whose hash is not in the store yet. That is block-level deduplication; finding identical whole ' +
         'files is a different method.</p>' +
         '<p><b>Fixed size:</b> the boundaries are at 0, S, 2S, … An overwritten byte changes one chunk, but an inserted or ' +
