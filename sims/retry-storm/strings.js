@@ -58,7 +58,7 @@
       gate: 'Kontrola prijema',
       demand: 'šalju {d}/s',
       timeoutIs: 'istek {t} s',
-      retries: 'ponavlja ×{m}',
+      retries: '{m} poziva po zahtjevu',
       noRetries: 'bez ponavljanja',
       gateOff: 'propušta sve',
       gateOn: 'odbija {x}/s',
@@ -85,8 +85,8 @@
       cShedOff: 'kontrola prijema je isključena.',
       cFirst: 'Nema prošlog takta, pa nema ni ponavljanja.',
       cNoRetry: 'p99 prošlog takta {p} s nije iznad isteka: bez ponavljanja.',
-      cRetry: 'p99 prošlog takta {p} s iznad je isteka: API ponavlja, ×{m}.',
-      cRetrySat: 'Baza je u prošlom taktu bila zasićena: API ponavlja, ×{m}.',
+      cRetry: 'p99 prošlog takta {p} s iznad je isteka: API ponavlja, {m} poziva po zahtjevu.',
+      cRetrySat: 'Baza je u prošlom taktu bila zasićena: API ponavlja, {m} poziva po zahtjevu.',
       cRetryOff: 'p99 prošlog takta iznad je isteka, ali API ne ponavlja.',
       cLoad: 'Baza dobiva {l}/s ({o} izvornih + {r} ponovljenih), ρ {rho}:',
       cLoadPlain: 'Baza dobiva {l}/s, ρ {rho}:',
@@ -124,7 +124,8 @@
         'vraća. Ostane li uključena, trajno odbija i zdrave zahtjeve.</p>' +
         '<p>Pojednostavljenja: svaki takt računa se iznova iz <var>λ</var> i <var>C</var>, bez reda koji se prenosi u ' +
         'sljedeći takt, a p99 je formula M/M/1 iz simulatora o iskorištenosti: p99 = ln 100 / (<var>C</var> − <var>λ</var>), ' +
-        'neograničen za <var>ρ</var> ≥ 1.</p>'
+        'neograničen za <var>ρ</var> ≥ 1. Odbijeni zahtjevi ovdje se ne ponavljaju: u stvarnosti odgovor mora klijentu reći ' +
+        'da ne pokušava ponovno, inače i odbijanje hrani oluju.</p>'
     },
     en: {
       stage: 'Clients, API and database; per tick the database load (original requests and retries) against capacity, and the database p99 against the timeout',
@@ -175,7 +176,7 @@
       gate: 'Admission control',
       demand: 'send {d}/s',
       timeoutIs: 'timeout {t} s',
-      retries: 'retries ×{m}',
+      retries: '{m} calls per request',
       noRetries: 'no retries',
       gateOff: 'lets all in',
       gateOn: 'turns away {x}/s',
@@ -202,8 +203,8 @@
       cShedOff: 'admission control is off.',
       cFirst: 'There is no last tick, so no retries.',
       cNoRetry: 'Last tick\'s p99 {p} s is not over the timeout: no retries.',
-      cRetry: 'Last tick\'s p99 {p} s is over the timeout: the API retries, ×{m}.',
-      cRetrySat: 'The database was saturated last tick: the API retries, ×{m}.',
+      cRetry: 'Last tick\'s p99 {p} s is over the timeout: the API retries, {m} calls per request.',
+      cRetrySat: 'The database was saturated last tick: the API retries, {m} calls per request.',
       cRetryOff: 'Last tick\'s p99 is over the timeout, but the API does not retry.',
       cLoad: 'The database gets {l}/s ({o} original + {r} retries), ρ {rho}:',
       cLoadPlain: 'The database gets {l}/s, ρ {rho}:',
@@ -241,7 +242,8 @@
         'keeps turning away healthy requests too.</p>' +
         '<p>Simplifications: each tick is computed afresh from <var>λ</var> and <var>C</var>, with no queue carried into ' +
         'the next tick, and p99 is the M/M/1 formula from the utilisation simulator: p99 = ln 100 / (<var>C</var> − ' +
-        '<var>λ</var>), unbounded for <var>ρ</var> ≥ 1.</p>'
+        '<var>λ</var>), unbounded for <var>ρ</var> ≥ 1. Requests turned away are not retried here: in reality the answer has to ' +
+        'tell the client not to try again, or turning requests away feeds the storm too.</p>'
     }
   };
 

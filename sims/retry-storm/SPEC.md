@@ -46,7 +46,9 @@ raised capacity 15. The task's six params are four controls here, so the panel f
    demand × (1 + retryFactor) ≥ C → saturated again.
 6. **Raising capacity after the collapse may not escape it**: the amplified demand (36) still exceeds the new
    capacity (15) (dc-sim `test_capacity_raised_after_collapse_does_not_fully_recover`).
-7. **Admission control breaks the loop**: shed cuts λ directly, below C, so p99 falls, the breach and with it the
+7. **Admission control breaks the loop** (requests turned away are never retried in the model, which the explanation
+   states: in practice the server has to "return a specific status when overloaded" so that clients do not retry,
+   https://sre.google/sre-book/addressing-cascading-failures/): shed cuts λ directly, below C, so p99 falls, the breach and with it the
    retries fall next tick (dc-sim `test_shedding_after_collapse_recovers_without_extra_capacity`).
 8. **Backoff and jitter** are not in dc-sim; here they are a lower `retryFactor` (fewer extra calls per breach),
    derived *(check)*: the practice is described in Amazon Builders' Library, "Timeouts, retries, and backoff with
