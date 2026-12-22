@@ -218,7 +218,7 @@
     return Simdeck.lang === 'hr' ? s.replace('.', ',') : s;
   }
   function swrText(v) { var s = L.shown(v); return s === null ? '∞' : num(s, 2); }
-  function pctText(v) { return num(v, 1) + ' %'; }
+  function pctText(v) { return num(v, 1) + (Simdeck.lang === 'en' ? '%' : ' %'); }
   function wText(v) { return num(v, 1) + ' W'; }
   function gammaText(g) { return (g > 0 ? '+' : '') + num(g, 2); }
   function data(text, cls) { return h('span', { translate: 'no', class: cls || null }, String(text)); }
@@ -407,7 +407,7 @@
       { key: 'z0', type: 'choice', label: t('z0'), options: L.Z0_CHOICES.map(function (z) { return [z, z + ' Ω']; }) },
       { key: 'lossDb', type: 'range', label: t('lossDb'), min: L.LOSS_MIN, max: L.LOSS_MAX, step: 0.5,
         format: function (v) { return num(v, 1) + ' dB'; } },
-      { key: 'animate', type: 'toggle', label: t('animate'),
+      { key: 'animate', type: 'toggle', label: t('animate'), shown: animating,
         disabled: function () { return Simdeck.reducedMotion() ? t('animOff') : false; } }
     ],
 

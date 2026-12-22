@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
 
-  var VERSION = '0.8.3';
+  var VERSION = '0.8.4';
   var hasDom = typeof document !== 'undefined';
 
   // ── pure core ──
@@ -734,7 +734,7 @@
       var wrap = ctlWrap(s);
       var hint;
       if (s.type === 'range') {
-        var fmt = s.format || function (v) { return String(v) + (s.unit ? ' ' + s.unit : ''); };
+        var fmt = s.format || function (v) { return String(v) + (s.unit ? (s.unit === '%' && Simdeck.lang === 'en' ? '' : ' ') + s.unit : ''); };
         var out = h('output', { for: id });
         var input = releaseAfterPointer(h('input', { type: 'range', class: 'sd-range', id: id, step: s.step || 1, 'aria-describedby': id + '-hint' }));
         var show = function (v) { out.textContent = fmt(v); input.setAttribute('aria-valuetext', fmt(v)); };
@@ -756,7 +756,7 @@
         cb.addEventListener('change', function () { set(kv(s.key, cb.checked)); });
         wrap.append(noFocusSteal(h('label', { class: 'sd-switch', for: id }, cb, h('span', null, s.label), state)));
         hint = addHint(wrap, s, id);
-        ui.sync.push(function (c) { cb.checked = !!c.params[s.key]; state.textContent = cb.checked ? S.on : S.off; });
+        ui.sync.push(function (c) { cb.checked = s.shown ? !!s.shown(c.params) : !!c.params[s.key]; state.textContent = cb.checked ? S.on : S.off; });
         syncState(wrap, hint, s, function () { return [cb]; });
       } else if (s.type === 'choice') {
         var group = h('div', { class: 'sd-seg', role: 'group', 'aria-labelledby': id + '-lbl', 'aria-describedby': id + '-hint' });

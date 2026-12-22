@@ -105,7 +105,7 @@
       preset_folded_dipole: 'Folded dipole',
       preset_lossy_open: 'Open, 5 dB',
       hint_matched: 'R = Z₀ = 50 Ω: SWR 1, nothing is reflected, the envelope is flat.',
-      hint_book_100: 'The book\'s example: 100 Ω on 50 Ω gives SWR 2 and 11 % reflected power; a maximum at the antenna.',
+      hint_book_100: 'The book\'s example: 100 Ω on 50 Ω gives SWR 2 and 11% reflected power; a maximum at the antenna.',
       hint_book_10: 'The book\'s example: 10 Ω on 50 Ω gives SWR 5; a minimum at the antenna.',
       hint_swr_3: 'Forward power 100 W, reflected 25 W: SWR 3, a quarter of the power returns to the transmitter (R = 150 Ω).',
       hint_folded_dipole: 'A folded dipole has 240–300 Ω: 300 Ω on 50 Ω cable gives SWR 6.',
@@ -148,7 +148,7 @@
         '<p>For a purely resistive R the reflection factor is Γ = (R − Z₀) / (R + Z₀), and Γ² of the power is reflected. ' +
         'The <em>standing wave ratio</em> (SWR) is s = R / Z₀ or Z₀ / R, whichever is ≥ 1. ' +
         'An SWR meter measures the <em>forward</em> and <em>reflected power</em> and computes s = (√P<sub>V</sub> + √P<sub>R</sub>) / (√P<sub>V</sub> − √P<sub>R</sub>). ' +
-        'SWR 2 means 11 % reflected power, SWR 3 means 25 %.</p>' +
+        'SWR 2 means 11% reflected power, SWR 3 means 25%.</p>' +
         '<p>The forward and reflected waves add up to a <em>standing wave</em>: the voltage on the line has maxima U<sub>max</sub> and minima U<sub>min</sub>, neighbouring maxima are λ/2 apart, and U<sub>max</sub> / U<sub>min</sub> = s. ' +
         'If R is larger than Z₀ there is a voltage maximum at the antenna; if smaller, a minimum. An open or shorted end reflects everything: SWR = ∞.</p>' +
         '<p>Reflected power is not all lost as heat: depending on the output stage and the matching network, some or nearly all of it is reflected toward the antenna again. The danger is to the transmitter\'s final stage, which is why modern radios cut their power at a bad SWR. ' +
