@@ -75,12 +75,13 @@ expected numbers: `SPEC.md`.
 - `~/projects/cluster-design-sim-scoping.md` §5 item 2 and `~/projects/faultline/PEDAGOGY.md` §7 item 2 (one small
   disk caps a tier). Read.
 - Ceph documentation "Monitoring a Cluster" (`ceph df`, MAX AVAIL) and "Storage Capacity" (`mon_osd_full_ratio`
-  0.95, `mon_osd_backfillfull_ratio` 0.90, `mon_osd_nearfull_ratio` 0.85) *(check: from memory, no network)*.
-- Ceph source `PGMap::get_rule_avail` and `CrushWrapper::get_rule_weight_osd_map` *(check: from memory)*: the
+  0.95, `mon_osd_backfillfull_ratio` 0.90, `mon_osd_nearfull_ratio` 0.85):
+  https://github.com/ceph/ceph/blob/squid/src/common/options/global.yaml.in.
+- Ceph source `PGMap::get_rule_avail` and `CrushWrapper::get_rule_weight_osd_map`
+  (https://github.com/ceph/ceph/blob/squid/src/mon/PGMap.cc, src/crush/CrushWrapper.cc): the
   projection divides each OSD's headroom by its share of the rule's flat CRUSH-weight sum, so real Ceph
-  over-promises with unbalanced hosts as cephsim does (the task's preset 3 question). As far as I recall, an out OSD
-  keeps its weight in the sum there and is only skipped in the minimum, which would give 3.57 TiB at HQ, not the
-  file's 3.4 *(check)*.
+  over-promises with unbalanced hosts as cephsim does (the task's preset 3 question). An out OSD keeps its
+  weight in the sum there, which gives 3.57 TiB at HQ, not the file's 3.4.
 
 ## Checks
 
