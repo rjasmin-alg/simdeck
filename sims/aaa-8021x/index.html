@@ -210,7 +210,8 @@
   }
   function lanes(s) {
     var tls = s.method === 'tls', wrong = s.credentials === 'wrong';
-    var cred = h('span', { class: wrong ? 'ax-bad' : null }, data('••••••', ''), ' ',
+    // a password is hidden; a certificate is public, so no dots
+    var cred = h('span', { class: wrong ? 'ax-bad' : null }, tls ? null : [data('••••••', ''), ' '],
       t(tls ? (wrong ? 'certWrong' : 'certOk') : (wrong ? 'credWrong' : 'credOk')), wrong ? ' ✕' : null);
     var portChanged = s.changed.indexOf('port') >= 0;
     return [
@@ -250,7 +251,7 @@
       return h('span', null, t('fVlan', { vlan: L.VLAN }), m.attrs.some(function (a) { return a.name === 'PMK'; }) ? [' · ', data('PMK', '')] : null);
     }
     if (m.name === 'Access-Reject') return data('EAP-Failure', '');
-    if (m.name === 'Accounting-Request') return data('Start · UDP ' + m.udp, '');
+    if (m.name === 'Accounting-Request') return data('Start', ''); // the port is in the server's card and the caption
     if (m.name === '4-way handshake') return t('fHandshake');
     return null;
   }

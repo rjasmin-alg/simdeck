@@ -19,7 +19,8 @@ Task `docs/tasks/w3/aaa-8021x.md` (wave 3), thread t-0203. A new stepper on kit 
 - **Rounds are folded per step** but every one of the four messages of a round is drawn (Access-Challenge,
   EAP-Request, EAP-Response, Access-Request), so the relay is visible every time. The RADIUS rows say only `EAP`
   beside the message name; what is inside (TLS hello, password proof…) is on the EAPOL row next to it. This keeps the
-  receiver word ("proof correct", "wrong password") clear of the fields.
+  receiver word ("proof correct", "wrong password") clear of the fields. The words beside a message are
+  short enough to stay between two lifelines ("tunnel: proof", "certificate, request"); the caption says the rest.
 - **The server's verdict** is a receiver word at the server on the Access-Request of the round where it checks, and
   a ✕ in the AAA column.
 - **Accounting** shows both the Accounting-Request (Start) and the Accounting-Response in step 14.
@@ -50,12 +51,13 @@ Task `docs/tasks/w3/aaa-8021x.md` (wave 3), thread t-0203. A new stepper on kit 
 
 As in `SPEC.md` §Sources: URM ch18 „Tko je to, i smije li…" (four steps, AAA, NIST SP 800-12 Rev. 1 §10, figure
 `ch18-aaa-koraci.svg`), URM ch17 „Sigurnost bežične mreže…" and Primjer 5, IEEE 802.1X-2020, RFC 3748, RFC 2865,
-RFC 2866, RFC 3579, RFC 3580. Nothing copied: no figure or text from the book is reused on the page, so no `credits`.
+RFC 2866, RFC 3579, RFC 3580. Sections read: https://www.rfc-editor.org/rfc/rfc2865 §2.5, §3;
+https://www.rfc-editor.org/rfc/rfc2866; https://www.rfc-editor.org/rfc/rfc3579 §2.6.3;
+https://www.rfc-editor.org/rfc/rfc3580 §3.31. Nothing copied: no figure or text from the book is reused on the page, so no `credits`.
 
 ## Unchecked *(check)*
 
 - IEEE 802.1X-2020 clause numbers for the controlled/uncontrolled port (the standard was not at hand).
-- RFC 2865 §2.5 (retransmission) and RFC 3579 §2.6, RFC 3580 §3.31 section numbers, cited from memory.
 - The authenticator's timeout value (deliberately not shown).
 - How many round trips PEAP and EAP-TLS take in practice (folded on purpose; see Deviations).
 

@@ -24,13 +24,13 @@ Class: stepper. Model: `sim.js` (pure). Tests: `sim.test.js`. Words: `strings.js
 - **[EAP]** RFC 3748, EAP: codes Request 1, Response 2, Success 3, Failure 4; type Identity 1; the authenticator as a
   pass-through (§2, §3).
 - **[R]** RFC 2865, RADIUS: Access-Request 1, Access-Accept 2, Access-Reject 3, Access-Challenge 11; UDP port 1812
-  (§3); retransmission by the client when no reply comes (§2.5 *(check)*).
+  (§3); retransmission by the client when no reply comes (§2.5).
 - **[RA]** RFC 2866, RADIUS Accounting: Accounting-Request 4 with Acct-Status-Type Start, Accounting-Response 5;
   UDP port 1813.
 - **[RE]** RFC 3579, RADIUS Support for EAP: the NAS puts each EAP packet in EAP-Message attributes; Access-Challenge
-  carries the next EAP-Request; Access-Accept carries EAP-Success, Access-Reject carries EAP-Failure (§2.6 *(check)*).
+  carries the next EAP-Request; Access-Accept carries EAP-Success, Access-Reject carries EAP-Failure (§2.6.3).
 - **[RV]** RFC 3580, IEEE 802.1X RADIUS Usage Guidelines: VLAN assignment in Access-Accept with Tunnel-Type = VLAN (13),
-  Tunnel-Medium-Type = 802 (6), Tunnel-Private-Group-ID = the VLAN ID (§3.31 *(check)*).
+  Tunnel-Medium-Type = 802 (6), Tunnel-Private-Group-ID = the VLAN ID (§3.31).
 - **[T]** The task file's "Model and presets" (step list, presets, captions, misconceptions).
 
 ## Scene
