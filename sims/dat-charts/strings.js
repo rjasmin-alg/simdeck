@@ -175,6 +175,10 @@
       picsPart: ['{n} sličica i komad sličice', '{n} sličice i komad sličice', '{n} sličica i komad sličice'],
       picsPart0: 'komad sličice',
       picsNone: 'nijedna sličica',
+      // what a pupil who counts the pictures would say (cMistPics)
+      saidHalf: '{n} i pol',
+      saidHalf0: 'pola',
+      saidPart: '{n} i nešto',
 
       // ballots
       ballotsLab: 'Glasački listići',
@@ -299,7 +303,7 @@
 
     en: {
       stage: 'A table, a pictogram and a bar chart of the same data',
-      audLabel: 'For whom',
+      audLabel: 'For',
       audGroup: 'View for',
       audTeacher: 'Teacher',
       audAdult: 'Adult',
@@ -459,6 +463,9 @@
       picsPart: ['{n} picture and a piece of one', '{n} pictures and a piece of one'],
       picsPart0: 'a piece of a picture',
       picsNone: 'no pictures',
+      saidHalf: '{n} and a half',
+      saidHalf0: 'a half',
+      saidPart: '{n} and a bit',
 
       ballotsLab: 'Ballots',
       ballotsLeft: '{n} of {m} counted',
