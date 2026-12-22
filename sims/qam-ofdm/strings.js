@@ -90,9 +90,9 @@
       capHeadQpsk: 'QPSK nosi 2 bita po simbolu; susjedne točke udaljene su d_min = {d}.',
       capHead: '{m}-QAM nosi {b} po simbolu, ali su točke {x} puta bliže nego kod QPSK-a (d_min = {d}).',
       capNone: ' Uz {snr} nijedan od {of} simbola ne prelazi u susjedno područje odluke (teorijski SER {th}).',
-      capSome: [' Uz {snr} {n} od {of} simbola pada u susjedno područje odluke ({ser}; teorija {th}).',
-        ' Uz {snr} {n} od {of} simbola padaju u susjedno područje odluke ({ser}; teorija {th}).',
-        ' Uz {snr} {n} od {of} simbola pada u susjedno područje odluke ({ser}; teorija {th}).'],
+      capSome: [' Uz {snr}, {n} od {of} simbola pada u susjedno područje odluke ({ser}; teorija {th}).',
+        ' Uz {snr}, {n} od {of} simbola padaju u susjedno područje odluke ({ser}; teorija {th}).',
+        ' Uz {snr}, {n} od {of} simbola pada u susjedno područje odluke ({ser}; teorija {th}).'],
       bitsN: ['{n} bit', '{n} bita', '{n} bitova'],
       capGray: ' Zbog Grayeva koda većina pogrešnih simbola ima samo jedan pogrešan bit.',
       capOfdm: ['{n} nositelj po {r} daje isti ukupni protok od 16 kBd: simbol traje {T}, nositelji su {df} udaljeni i svaki sjedi u nulama susjeda. Jeka od 0,1 ms iznosi {echo} simbola.',
@@ -114,7 +114,7 @@
       explain:
         '<p>Kod kvadraturne amplitudne modulacije (<em lang="en">quadrature amplitude modulation</em>, QAM) svaki simbol (<em lang="en">symbol</em>) ima i svoju amplitudu i svoj fazni položaj: u konstelacijskom dijagramu (<em lang="en">constellation diagram</em>) to je točka (I, Q). Kvadratni M-QAM ima √M razina na svakoj osi i nosi log₂M bitova po simbolu: QPSK 2, 16-QAM 4, 64-QAM 6, 256-QAM 8.</p>' +
         '<p>Uz istu srednju energiju simbola više točaka znači manji razmak: d_min = √(6/(M − 1)) pada s 1,414 na 0,632, 0,309 i 0,153; sa svakim se korakom razmak približno prepolovi, pa za istu vjerojatnost pogreške treba oko 6 dB veći omjer signal-šum (<em lang="en">signal-to-noise ratio</em>). Šum pomiče primljenu točku i po I i po Q, ne samo po amplitudi. Prijamnik bira najbližu idealnu točku; mreža pravaca su granice njegovih područja odluke (<em lang="en">decision regions</em>). Susjedne se točke razlikuju u samo jednom bitu (<em lang="en">Gray code</em>, Grayev kod). Teorijski SER = 1 − (1 − p)², p = 2(1 − 1/√M)·Q(√(3·SNR/(M − 1))).</p>' +
-        '<p><em lang="en">Orthogonal frequency-division multiplexing</em> (ortogonalno frekvencijsko multipleksiranje, OFDM) dijeli tok podataka na N sporih nositelja. Uz isti ukupni protok svaki nosi N puta sporije, pa mu simbol traje N puta dulje, a <em lang="en">inter-symbol interference</em> (intersimbolna interferencija) zbog jeke je manja. Nositelji su razmaknuti točno Δf = 1/T: spektri im se preklapaju, ali svaki ima nulu na vrhu susjeda, pa se ne ometaju i ne trebaju zaštitne pojaseve. Uskopojasna smetnja pogađa samo nositelj ispod sebe; kanalno kodiranje s redundancijom tada ispravlja te pogreške.</p>' +
+        '<p><em lang="en">Orthogonal frequency-division multiplexing</em> (ortogonalno frekvencijsko multipleksiranje, OFDM) dijeli tok podataka na N sporih nositelja. Uz isti ukupni protok svaki nosi N puta sporije, pa mu simbol traje N puta dulje, a <em lang="en">inter-symbol interference</em> (intersimbolna interferencija) zbog jeke je manja. Nositelji su razmaknuti točno Δf = 1/T: spektri im se preklapaju, ali svaki ima nulu na vrhu susjeda, pa se ne ometaju i ne trebaju zaštitne pojaseve. Uskopojasna smetnja točno na frekvenciji nositelja pogađa samo njega; između dva nositelja smeta obama, a slabije i ostalima. Kanalno kodiranje s redundancijom tada ispravlja te pogreške.</p>' +
         '<p>Izvan opsega: kanalno kodiranje, prilagodljiva modulacija, ciklički prefiks i FFT, fazni šum, nekvadratni QAM (npr. 8-QAM s dvije amplitude).</p>'
     },
     en: {
@@ -218,7 +218,7 @@
       explain:
         '<p>In <em>quadrature amplitude modulation</em> (QAM) every <em>symbol</em> has its own amplitude and its own phase: in the <em>constellation diagram</em> it is a point (I, Q). Square M-QAM has √M levels on each axis and carries log₂M bits per symbol: QPSK 2, 16-QAM 4, 64-QAM 6, 256-QAM 8.</p>' +
         '<p>At the same average symbol energy, more points means less room: d_min = √(6/(M − 1)) falls from 1.414 to 0.632, 0.309 and 0.153; each step roughly halves it, so the same error rate needs about 6 dB more <em>signal-to-noise ratio</em>. Noise moves the received point in I and in Q, not only in amplitude. The receiver picks the nearest ideal point; the grid of lines is the border of its <em>decision regions</em>. Neighbouring points differ in one bit only (<em>Gray code</em>). Theoretical SER = 1 − (1 − p)², p = 2(1 − 1/√M)·Q(√(3·SNR/(M − 1))).</p>' +
-        '<p><em>Orthogonal frequency-division multiplexing</em> (OFDM) splits the data over N slow subcarriers. At the same total rate each carries N times slower, so its symbol lasts N times longer and the <em>inter-symbol interference</em> from an echo is smaller. The carriers are exactly Δf = 1/T apart: their spectra overlap, but each has a null on its neighbours\' peaks, so they do not disturb each other and need no guard bands. A narrow-band interferer hits only the carrier under it; channel coding with redundancy then corrects those errors.</p>' +
+        '<p><em>Orthogonal frequency-division multiplexing</em> (OFDM) splits the data over N slow subcarriers. At the same total rate each carries N times slower, so its symbol lasts N times longer and the <em>inter-symbol interference</em> from an echo is smaller. The carriers are exactly Δf = 1/T apart: their spectra overlap, but each has a null on its neighbours\' peaks, so they do not disturb each other and need no guard bands. A narrow-band interferer exactly on a carrier\'s frequency hits only that carrier; between two carriers it disturbs both, and the others more weakly. Channel coding with redundancy then corrects those errors.</p>' +
         '<p>Out of scope: channel coding, adaptive modulation, the cyclic prefix and the FFT, phase noise, non-square QAM (such as 8-QAM with two amplitudes).</p>'
     }
   };

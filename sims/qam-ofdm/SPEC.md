@@ -4,7 +4,7 @@
 One concept: **constellation size against noise; subcarriers.** More points in the constellation carry more bits per
 symbol, but at the same energy they sit closer together, so the same noise pushes more received points across a
 decision boundary. OFDM spreads the same symbols over many slow subcarriers that overlap without disturbing each other,
-so a narrow-band interferer spoils only the carrier under it. Class: explorer (the state is derived from the params).
+so a narrow-band interferer exactly on a carrier spoils only that one. Class: explorer (the state is derived from the params).
 Task: `docs/tasks/w3/qam-ofdm.md`; catalogue `ham-qam-ofdm` (§4.10). Builds on `sims/qpsk` (§ Reuse).
 
 Sources: 50ohm-contents-hr `contents/sections/qam.md`, `ofdm.md`, `psk.md` and `contents/html/applet_qpsk.html`

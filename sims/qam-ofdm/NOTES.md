@@ -48,7 +48,8 @@ re-derived (Gray code per axis gives qpsk's 11/01/00/10 for M = 4, tested). **Fo
 - **Interferer** = extra noise of the signal's power (0 dB, *illustrative*) on its carrier only: effective SNR
   1/(1/SNR + 1) ≈ −0.04 dB at 20 dB, 16-QAM SER 74 %. Modelled as noise, not as a tone (the task asks only for "a
   narrow-band interferer that hits the carrier under it"). It sits exactly on a carrier, so it falls on every other
-  carrier's null (rule 5); an off-centre interferer leaking into neighbours is out of scope.
+  carrier's null (rule 5); an off-centre interferer leaking into neighbours is not simulated; the explanation
+  mentions it (halfway between two carriers both get −3.9 dB of it, the next ones −13.5 dB).
 - **Theory values below 10⁻¹²** are shown as "< 10⁻¹²" (QPSK at 20 dB is 1.5·10⁻²³, which reads as noise on a
   slide); the model keeps the exact value.
 - **Bit labels**: all points for M ≤ 16, the upper-right quadrant for 64, none for 256 (hover: an SVG `<title>` on
@@ -117,6 +118,8 @@ Tag `modulation` and topic `radio` exist in `tags.json`.
   256-QAM at 30 dB, OFDM with 32 carriers at 12 dB (hr, en, dark, phone). A browser script checked the changed mark
   (16 → 64 marks; high → high does not; mode switch does not), the mode buttons, the table, key 5, and no console
   errors.
+- The SER formula was checked against an independent simulation of 200 000 symbols (audit 2026-12-22: 64-QAM at 20 dB
+  5.02 % against 5.03 %).
 - Not checked: Proakis itself (above); a real projector; the Croatian terms with the HRS translation team.
 
 ## Time
