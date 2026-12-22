@@ -90,10 +90,10 @@ natural: "1st AD-a" (sim.json summary). Not on the owner's list, so *(check)* wi
   catalogue's "Idemo dalje!" means moving on to the next setup.
 - *ukor* for "told off" *(check: or "dobiva po nosu", "kritika")*
 - Croatian law named on the page without article numbers: Zakon o zaštiti na radu; procjena rizika; osposobljavanje za
-  rad na siguran način; the worker's right to stop or leave work in serious and imminent danger without consequence
-  (owner, 2026-11-08: may be named). The articles and current amendments *(check)*: the Narodne novine consolidated text
-  of the Zakon o zaštiti na radu (NN 71/14 and amendments, from memory *(check)*); the right to stop in the article on
-  the worker's rights in case of serious and imminent danger *(check)*.
+  rad na siguran način; the worker's right to refuse work and leave when life and health are directly at risk
+  (owner, 2026-11-08: may be named). Checked 2026-12-22 against the consolidated text (čl. 3 t. 11, 4(5), 69(4) and (6)):
+  https://www.zakon.hr/z/167/zakon-o-zastiti-na-radu. The page no longer says that the Act applies to "everyone on set, whatever
+  their contract": it covers employees and *osobe na radu*, unless it says otherwise.
 
 ## Unchecked (*(check)*)
 

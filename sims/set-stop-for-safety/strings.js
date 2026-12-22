@@ -165,9 +165,10 @@
         'put netko prešuti. S pravilom nitko nije kriv za stop koji se pokaže nepotrebnim: cijena je nekoliko minuta.</p>' +
         '<p><b>Poslije stopa.</b> Odjel kojemu opasnost pripada popravlja ju (stativ dobiva vreću ili se miče, kabel ide ' +
         'drugim putem, reflektor se gasi i odmiče), a 1st AD nastavlja rad.</p>' +
-        '<p><b>Za sve na setu.</b> Zakon o zaštiti na radu vrijedi za svakoga na setu, bez obzira na ugovor: poslodavac ' +
-        'procjenjuje rizike (procjena rizika) i osposobljava za rad na siguran način, a radnik smije prekinuti rad ili se ' +
-        'udaljiti kad prijeti ozbiljna i neposredna opasnost, bez posljedica za sebe.</p>' +
+        '<p><b>Za sve na setu.</b> Po Zakonu o zaštiti na radu poslodavac procjenjuje rizike (procjena rizika) i ' +
+        'osposobljava za rad na siguran način, a štiti radnike i, ako Zakon ne propisuje drukčije, osobe koje za njega rade a ' +
+        'nisu kod njega u radnom odnosu (osobe na radu). Radnik smije odbiti raditi i napustiti mjesto rada kad mu izravno ' +
+        'prijeti rizik za život i zdravlje, bez štetnih posljedica za sebe; o tome mora obavijestiti poslodavca.</p>' +
         '<p><b>Česte zablude.</b> „Nije moj odjel”: vlasnik opasnost možda nije vidio. „Reći ću na pauzi”: pauza dođe ' +
         'poslije nesreće. „Rekao sam kolegi, dovoljno je”: kolega koji misli da nije njegovo poruku zadrži. „Nepotreban ' +
         'stop je greška”: to je cijena pravila, ne krivnja.</p>' +
@@ -323,9 +324,11 @@
         'that turns out unnecessary: the price is a few minutes.</p>' +
         '<p><b>After the stop.</b> The department that owns the hazard fixes it (the stand gets its bag or is moved, the ' +
         'cable takes another route, the lamp is switched off and moved away), and the 1st AD restarts the work.</p>' +
-        '<p><b>For everyone on set.</b> In Croatia the occupational safety law (Zakon o zaštiti na radu) applies to ' +
-        'everyone on set, whatever their contract: the employer assesses the risks and trains people to work safely, and ' +
-        'a worker may stop work or leave in serious and imminent danger without consequences for them.</p>' +
+        '<p><b>For everyone on set.</b> Under the Croatian occupational safety law (Zakon o zaštiti na radu) the employer ' +
+        'assesses the risks and trains people to work safely, and protects employees and, unless the law says otherwise, ' +
+        'people who work for the employer without being employed there (osobe na radu). A worker may refuse to work and ' +
+        'leave the workplace when their life and health are directly at risk, without harmful consequences for them; they ' +
+        'must tell the employer.</p>' +
         '<p><b>Common mistakes.</b> “Not my department”: the owner may not have seen it. “I\'ll say it at the break”: the ' +
         'break comes after the accident. “I told a colleague, that\'s enough”: a colleague who thinks it is not theirs ' +
         'keeps it. “An unnecessary stop is a mistake”: it is the price of the rule, not a fault.</p>' +
