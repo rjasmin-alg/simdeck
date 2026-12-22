@@ -200,7 +200,7 @@
   var t = Simdeck.useStrings(window.SimStrings);
 
   /** Numbers are data: a percentage, and a multiplier with the language's decimal mark. */
-  function pct(p) { return Math.round(p * 100) + ' %'; }
+  function pct(p) { return Math.round(p * 100) + (Simdeck.lang === 'hr' ? ' %' : '%'); }
   function times(v) { var s = (Math.round(v * 10) / 10).toFixed(1); return (Simdeck.lang === 'hr' ? s.replace('.', ',') : s) + '×'; }
   function bold(text) { return h('b', { translate: 'no' }, String(text)); }
   function muted(text) { return h('div', { class: 'hx-muted' }, text); }

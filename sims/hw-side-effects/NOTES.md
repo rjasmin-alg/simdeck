@@ -16,7 +16,7 @@ as the topic. Nothing was copied from it, so there is no `origin`; `credits` nam
   state below, ◆ where a 1-bit left a trace.
 - **Both axes leak information** (the other program learns secret bits); the victim's own data and result never change,
   so "the victim's result is always correct" holds on both. On the space axis this is the data-dependent form of
-  row disturbance; the corrupting form (flipping someone else's bits) is the `rowhammer` sim's subject, linked from the
+  row disturbance (real-world case: RAMBleed); the corrupting form (flipping someone else's bits) is the `rowhammer` sim's subject, linked from the
   explanation and `related`.
 - **Probability model:** quadratic per axis (slow at first, then faster), PMAX 80 %, combined as independent events.
   Traces are deterministic (evenly spaced toughness per axis), so the grid's share of traced bits matches the chance
@@ -33,7 +33,7 @@ as the topic. Nothing was copied from it, so there is no `origin`; `credits` nam
   "Sve ostale granice brzine su fizičke. Ova je granica povjerenja." / "Every other limit on speed is physical. This one
   is a limit of trust." Preset 6 (`trusted`) is the closing step. The explanation ends with the conclusion.
 - **Left out entirely:** instruction names, code, access patterns, timing, fault suppression, CVE numbers, exploit
-  details. Spectre, Meltdown and Rowhammer are named only as real-world examples (panel subtitles, the explanation with a year, aliases).
+  details. Spectre, Meltdown, Rowhammer and RAMBleed are named only as real-world examples (panel subtitles, the explanation with a year, aliases).
 - Tags: `attacks`, `caches`, `memory`, `cpu`, `performance`; topic `architecture` (the task's); level `core`.
 
 ## Colour and shape
@@ -50,13 +50,15 @@ the grayscale screenshots.
 - Topic only: `single-page-labs/spectre-meltdown.html`.
 - Kocher et al., "Spectre Attacks" (2018); Lipp et al., "Meltdown" (2018); Kim et al., "Flipping Bits in Memory Without
   Accessing Them" (ISCA 2014): for the years and the one-line descriptions only.
+- RAMBleed, https://rambleed.com/ ("it uses Rowhammer for reading data"; paper dated 2019-06-03, CVE-2019-0174): the
+  space panel shows bits being *read*, which plain Rowhammer (flipping bits) does not do.
 - All model numbers are the sim's own (SPEC.md).
 
 ## Term pairs (missing from kit/glossary.js; written out in strings.js)
 
 | en | hr |
 |---|---|
-| side channel | sporedni kanal |
+| side channel | bočni kanal (as in `sram-dram`; "sporedni kanal" is a secondary radio channel in `set-radio-discipline`) |
 | speculative execution | spekulativno izvršavanje |
 | rollback (of work done ahead) | poništavanje |
 | running ahead | rad unaprijed |

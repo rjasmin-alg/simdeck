@@ -44,7 +44,7 @@
       axisSpeed: 'Brzina → trag koji preživi poništavanje',
       exampleSpeed: 'stvarni primjer: Spectre, Meltdown',
       axisSpace: 'Prostor → smetnja u susjednom retku',
-      exampleSpace: 'stvarni primjer: Rowhammer',
+      exampleSpace: 'stvarni primjer: Rowhammer (čitanje: RAMBleed)',
       rowSecret: 'tajni podaci žrtve',
       rowCache: 'dijeljena predmemorija: topla nakon poništavanja',
       rowVictim: 'redak žrtve u memoriji',
@@ -89,7 +89,7 @@
         '<h3>Odgovor</h3>' +
         '<p>Napad živi u nuspojavama između dijelova od kojih svaki radi po specifikaciji. Specifikacija kaže kakav je rezultat, ali ne i što ' +
         'usput ostaje u dijeljenom stanju: u [[cache]] ili u susjednim retcima memorije. Programska provjera vidi samo rezultat, a on je ispravan. ' +
-        'Drugi program, koji dijeli isto sklopovlje, vidi trag i iz njega zaključuje nešto o tajni. Ovo je <em lang="en">side channel</em> (sporedni kanal).</p>' +
+        'Drugi program, koji dijeli isto sklopovlje, vidi trag i iz njega zaključuje nešto o tajni. Ovo je <em lang="en">side channel</em> (bočni kanal).</p>' +
         '<h3>Brzina → trag (Spectre)</h3>' +
         '<p>Brz procesor radi unaprijed, prije nego što zna treba li mu taj rad (<em lang="en">speculative execution</em>, spekulativno izvršavanje), ' +
         'i dijeli [[=cache]] među programima. Nepotreban rad se poništi i rezultat ostaje ispravan, ali ono što je usput dotaknuo ostaje toplo. ' +
@@ -97,7 +97,7 @@
         '<h3>Prostor → smetnja (Rowhammer)</h3>' +
         '<p>Gušći čip ima manje ćelije i retke bliže jedan drugome, pa ono što se događa u jednom retku malo poremeti susjedne. ' +
         '<b>Rowhammer</b> (2014): aktivnost u jednom retku DRAM-a mijenja bitove u susjednim retcima (simulator ' +
-        '<a href="../rowhammer/index.html">Rowhammer</a>).</p>' +
+        '<a href="../rowhammer/index.html">Rowhammer</a>). Isti učinak može i odati što piše u susjednom retku: <b>RAMBleed</b> (2019).</p>' +
         '<h3>Kompromis</h3>' +
         '<p>Što je više optimizacije za brzinu i prostor, to je veća šansa da trag preživi. Sve isključeno: sigurno, ali sporo, veliko i ' +
         'troši više energije. Zaštite postoje u sklopovlju, operacijskom sustavu i prevoditeljima, i svaka usporava rad.</p>' +
@@ -147,21 +147,21 @@
       axisSpeed: 'Speed → a trace that survives the rollback',
       exampleSpeed: 'real-world example: Spectre, Meltdown',
       axisSpace: 'Space → disturbance in the next row',
-      exampleSpace: 'real-world example: Rowhammer',
+      exampleSpace: 'real-world example: Rowhammer (reading: RAMBleed)',
       rowSecret: 'the victim\'s secret data',
       rowCache: 'shared cache: warm after the rollback',
       rowVictim: 'the victim\'s row in memory',
       rowNeighbour: 'the other program\'s row next to it',
       ahead: 'running ahead: {n} of {max}, results rolled back',
       aheadNone: 'no running ahead',
-      spacing: 'row spacing: {v} %',
+      spacing: 'row spacing: {v}%',
       perBit: 'chance per bit',
       traces: 'traces',
       curveX: 'level',
 
       meter: 'Chance of a leak (either kind)',
       riskHostile: 'Risk: {p}, because some code may be hostile',
-      riskTrusted: 'Risk: 0 %, because all code is trusted',
+      riskTrusted: 'Risk: 0%, because all code is trusted',
       illustrative: 'illustrative model, not measured',
       costHead: 'Cost (1× = both at maximum, no mitigations)',
       costTime: 'time per task',
@@ -201,7 +201,7 @@
         '<h3>Space → disturbance (Rowhammer)</h3>' +
         '<p>A denser chip has smaller cells and rows closer together, so what happens in one row disturbs its neighbours a little. ' +
         '<b>Rowhammer</b> (2014): activity in one DRAM row changes bits in the rows next to it (the ' +
-        '<a href="../rowhammer/index.html">Rowhammer</a> simulator).</p>' +
+        '<a href="../rowhammer/index.html">Rowhammer</a> simulator). The same effect can also reveal what a neighbouring row holds: <b>RAMBleed</b> (2019).</p>' +
         '<h3>The trade-off</h3>' +
         '<p>The more a machine is optimised for speed and space, the higher the chance that a trace survives. Everything off: safe, but slow, ' +
         'large and costlier in energy. Mitigations exist in hardware, in the operating system and in compilers, and every one costs performance.</p>' +
@@ -212,7 +212,7 @@
         'enforced by software and policy (isolation, mitigations, slowing down on purpose), not by physics. ' +
         '<b>Every other limit on speed is physical. This one is a limit of trust.</b></p>' +
         '<h3>The model</h3>' +
-        '<p>Illustrative, not measured. The chance per bit on each axis = 80 % × (level / 10)², a quarter of that with mitigations. The chance ' +
+        '<p>Illustrative, not measured. The chance per bit on each axis = 80% × (level / 10)², a quarter of that with mitigations. The chance ' +
         'of a leak = 1 − (1 − p(speed)) × (1 − p(space)). Time and energy grow linearly with every level below the maximum, and area with the square of the cell size.</p>'
     }
   };
