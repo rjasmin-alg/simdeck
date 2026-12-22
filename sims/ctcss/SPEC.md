@@ -6,7 +6,7 @@ Decisions and deviations: `NOTES.md`.
 
 ## Scene
 
-A receiver or repeater R with its squelch mode (tone squelch at a set tone, default 88.5 Hz, or carrier squelch),
+A receiver R with its squelch mode (tone squelch at a set tone, default 88.5 Hz, or carrier squelch),
 three stations A, B, C with a tone each (default A 88.5 Hz, B none, C 91.5 Hz), and a time strip in 0.25 s slots: a
 row per station (keyed, tone sent), the detector row and R's loudspeaker row. The detector card shows the audio
 collected (of 0.5 s), the power at all 49 tones as bars in dB over their median with the +12 dB line, the strongest
@@ -63,7 +63,7 @@ events }`. Plain JSON; `-0` is normalised to `0`.
      later, over the fresh 0.5 s.
 5. **The tone is filtered out** of the audio the listener hears (high-pass ≈ 300 Hz *(check)*). In the model every
    tone is below `HPF_HZ` = 300 and every speech component above it; the page says so whenever the speaker is open.
-6. **The channel is still shared** (50ohm `relaisfunkstellen`: simultaneous speech garbles the repeater, "dupliranje").
+6. **The channel is still shared** (50ohm `relaisfunkstellen`: simultaneous speech garbles the channel, "dupliranje").
    A station without the tone is not heard on a tone-squelch receiver, but its carrier still collides: two received
    carriers in a slot = doubled, whatever the loudspeaker shows. The doubled slot's audio is the sum of both
    stations' audio (simplification), so a lock on A's tone survives the doubling and the listener hears garble.

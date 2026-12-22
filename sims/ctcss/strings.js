@@ -9,7 +9,7 @@
 
   var strings = {
     hr: {
-      stage: 'Repetitor R s tonskom šumnom bravom, stanice A, B i C, detektor tona i vremenska traka po četvrtinama sekunde',
+      stage: 'Prijamnik R s tonskom šumnom bravom, stanice A, B i C, detektor tona i vremenska traka po četvrtinama sekunde',
       hz: '{f} Hz',
       // params
       squelch: 'Šumna brava na R',
@@ -53,8 +53,8 @@
       sends: 'šalje {f} Hz',
       sendsNone: 'bez tona',
       weakTag: 'preslaba: ispod praga',
-      // repeater
-      rRole: 'repetitor',
+      // the receiver R
+      rRole: 'prijamnik',
       modeTone: 'tonska šumna brava, {f} Hz',
       modeCarrier: 'šumna brava po nositelju',
       carrierYes: 'nositelj: ima ga',
@@ -144,9 +144,9 @@
         '<p>Detektor skupi 0,5 s demoduliranog zvuka (ton od 67 Hz u tom vremenu napravi oko 33 titraja), izmjeri ' +
         'snagu na svih 49 tonova i prihvati najjači samo ako je barem 12 dB iznad medijana svih 49. Pola sekunde daje ' +
         'razlučivost od oko 2 Hz, dovoljno za najbliže standardne tonove (2,4 Hz razmaka). Zato se tonska brava ne ' +
-        'otvara odmah: prvih pola sekunde govora se gubi.</p>' +
+        'otvara odmah. U ovom modelu detektor skuplja pola sekunde; stvarni dekoderi obično otvaraju brže, pa se gubi samo početak prve riječi.</p>' +
         '<p>CTCSS kanal ne čini privatnim. Stanica bez tona ili s drugim tonom ne čuje se na tvom prijamniku, ali njen ' +
-        'nositelj i dalje dijeli isti kanal: kad dvije stanice odašilju odjednom, repetitor prenosi zbrku ' +
+        'nositelj i dalje dijeli isti kanal: kad dvije stanice odašilju odjednom, prijamnik čuje zbrku ' +
         '(dupliranje). Zato se prije odašiljanja sluša bez tonske brave.</p>' +
         '<p>Izvan ovog prikaza: DCS (digitalno kodirana brava), ton od 1750 Hz za otvaranje repetitora, rep šumne ' +
         'brave i obrnuti fazni skok na kraju odašiljanja, te sam FM demodulator.</p>' +
@@ -154,7 +154,7 @@
         'hrvatski prijevod), licenca CC BY 4.0, sažeto i prerađeno.</p>'
     },
     en: {
-      stage: 'Repeater R with tone squelch, stations A, B and C, the tone detector and a time strip in quarter seconds',
+      stage: 'Receiver R with tone squelch, stations A, B and C, the tone detector and a time strip in quarter seconds',
       hz: '{f} Hz',
       squelch: 'Squelch on R',
       sqTone: 'tone (CTCSS)',
@@ -194,7 +194,7 @@
       sends: 'sends {f} Hz',
       sendsNone: 'no tone',
       weakTag: 'too weak: under the threshold',
-      rRole: 'repeater',
+      rRole: 'receiver',
       modeTone: 'tone squelch, {f} Hz',
       modeCarrier: 'carrier squelch',
       carrierYes: 'carrier: present',
@@ -281,10 +281,11 @@
         '<p>The detector collects 0.5 s of demodulated audio (a 67 Hz tone makes about 33 cycles in that time), ' +
         'measures the power at all 49 tones and accepts the strongest only if it is at least 12 dB above the median ' +
         'of all 49. Half a second gives a resolution of about 2 Hz, enough for the closest standard tones (2.4 Hz ' +
-        'apart). That is why tone squelch does not open at once: the first half second of speech is lost.</p>' +
+        'apart). That is why tone squelch does not open at once. In this model the detector collects half a second; real decoders usually ' +
+        'open faster, so only the start of the first word is lost.</p>' +
         '<p>CTCSS does not make a channel private. A station without the tone, or with another one, is not heard ' +
         'on your receiver, but its carrier still shares the channel: when two stations transmit at once, the ' +
-        'repeater passes on garble (doubling). That is why you listen without tone squelch before you transmit.</p>' +
+        'receiver hears garble (doubling). That is why you listen without tone squelch before you transmit.</p>' +
         '<p>Not shown: DCS (digital-coded squelch), the 1750 Hz tone burst that opens a repeater, the squelch tail ' +
         'and the reverse burst at the end of a transmission, and the FM demodulator itself.</p>' +
         '<p class="sd-attrib">Squelch, threshold and doubling after the 50ohm.de course (DARC e.V., AJW-Referat, ' +

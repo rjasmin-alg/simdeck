@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
-   Model for ctcss: a receiver or repeater R with tone squelch opens its loudspeaker only when the carrier carries the
+   Model for ctcss: a receiver R with tone squelch opens its loudspeaker only when the carrier carries the
    set sub-audible tone. Rules and numbers: SPEC.md.
    One step = one 0.25 s slot. The detector is the real thing in miniature: each keyed station's demodulated audio is
    synthesised (tone + speech above 300 Hz + a little noise, 8000 samples/s), and a Goertzel filter measures the power

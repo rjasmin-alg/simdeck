@@ -29,6 +29,10 @@ Task `docs/tasks/w3/ctcss.md` (catalogue `ham-ctcss`, §4.10). Rules, tie-breaks
   on one screen). A weak station is under R's threshold: not received, no carrier, no doubling. 50ohm `squelch`
   says squelch shuts out weak signals too; that a weak carrier does not double a strong one is FM capture,
   simplified *(check)*.
+- **R is a receiver** (audit, 2026-12; it was labelled "repeater"): it has the loudspeaker the listener hears, and
+  the explanation speaks of "your receiver". A repeater retransmits.
+- **The 0.5 s window is the model's choice**; the page says real decoders usually open faster *(check)* (no figure
+  with a source found).
 - **Doubling.** A doubled slot's audio is the sum of both stations; A's tone survives in it, so the speaker stays open
   and the listener hears garble ("×" in the speaker row). Carrier squelch shows the same doubling.
 - **Schedule param.** Four fixed schedules (A, B, C, A and B) with a hint giving the times; each preset is a schedule
