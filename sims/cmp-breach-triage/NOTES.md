@@ -51,8 +51,10 @@ clocks of `cmp-incident-clocks`, §5.24). Rules and expected numbers: `SPEC.md`.
 See `SPEC.md` "Sources": GDPR art. 4(12), 9, 33(1), 33(5), 34(1)–(3); EDPB Guidelines 9/2022 and 01/2021.
 Unchecked in this session, marked *(check)* there:
 
-- the Croatian wording of art. 33(5) and 34(3)(a) on EUR-Lex *(check)*;
-- the EDPB paragraph and example numbers *(check)*.
+- the example numbers of EDPB Guidelines 01/2021 *(check)*.
+
+The Croatian wording of art. 33(5) and 34(3)(a) and the paragraphs of Guidelines 9/2022 were checked 2026-12-22
+(addresses in `SPEC.md`).
 
 ## For the owner
 

@@ -186,13 +186,14 @@ communication (art. 34(4)); NIS2 reporting of the same incident; national rules;
   action), art. 34(1) (communicate to the data subject when "likely to result in a high risk"), art. 34(2) (clear and
   plain language), art. 34(3)(a) (not required when the data is unintelligible to unauthorised persons, such as by
   encryption). Croatian terms from the official Croatian version: povreda osobnih podataka, nadzorno tijelo,
-  ispitanik, voditelj obrade, "bez nepotrebnog odgađanja". *(check: the Croatian wording of art. 33(5) and 34(3)(a)
-  was not re-read on EUR-Lex in this session)*
+  ispitanik, voditelj obrade, "bez nepotrebnog odgađanja". Read 2026-12-22 at
+  http://publications.europa.eu/resource/celex/32016R0679.
 - EDPB, Guidelines 9/2022 on personal data breach notification under GDPR (v2.0, 28 March 2023): the
   confidentiality / integrity / availability categories; a loss of availability is a breach; encrypted data with a
   secure, uncompromised key and a backup makes a lost device unlikely to result in a risk; the factors for assessing
   risk (type, sensitivity and volume of data, ease of identification, severity of consequences, special
-  characteristics of individuals, number of individuals). *(check: paragraph numbers)*
+  characteristics of individuals, number of individuals). Paras 31 and 34 (aware) and 76–79
+  (encryption, backup): https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202209_personal_data_breach_notification_v2.0_en.pdf.
 - EDPB, Guidelines 01/2021 on examples regarding personal data breach notification: ransomware with and without
   exfiltration, stolen encrypted devices, mis-sent e-mails. *(check: example numbers)*
 - Illustrative (the page says so once): the points per kind of data, the +1 for 1000 people, the thresholds 2 and 3,
