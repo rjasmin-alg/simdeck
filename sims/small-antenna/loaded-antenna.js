@@ -37,7 +37,8 @@
     return rs / (2 * Math.PI * a) * integ / Math.pow(Math.sin(Math.PI * len), 2);
   }
 
-  /** Chu's lower bound on the Q of any antenna inside a sphere of radius a: 1/(ka)³ + 1/(ka) (Chu 1948, McLean 1996). */
+  /** Chu's lower bound on the Q of any lossless, linearly polarized antenna inside a sphere of radius a:
+      1/(ka)³ + 1/(ka) (Chu 1948, McLean 1996). */
   function chuQ(ka) { return 1 / (ka * ka * ka) + 1 / ka; }
 
   /** The tuned antenna at f0: o = { len (λ at f0), radiusM, f0, coil (bool), qc (number, or 0/null for lossless) }.

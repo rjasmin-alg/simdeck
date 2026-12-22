@@ -75,7 +75,7 @@
       tradeChu: 'Chu',
       tradeLen: '{v} λ',
       tradePath: 'Q {q}, sve duljine',
-      tradePathIdeal: 'bez gubitaka, sve duljine',
+      tradePathIdeal: 'Q ∞, sve duljine',
       tradeIdeal: '∞',
 
       rowLen: 'duljina L',
@@ -142,7 +142,7 @@
         'u pojasu od oko 0,71·f / Q. Gubici snižavaju Q, pa loša zavojnica daje širi pojas, ali ga plaća toplinom: umjetno opterećenje ima ' +
         'SWR 1 posvuda. SWR 1 ne znači da antena zrači; ovdje je SWR 1 uz 14 % zračene snage.</p>' +
         '<p><b>Nema besplatnog ručka.</b> Za danu duljinu umnožak η × širina pojasa ne ovisi o zavojnici: bolja zavojnica samo pomiče antenu ' +
-        'po istom pravcu. Chuova granica (pojednostavnjena: Q ≥ 1/(ka)³ + 1/(ka), a = L/2) donja je granica za svaku antenu te veličine; ' +
+        'po istom pravcu. Chuova granica (pojednostavnjena: Q ≥ 1/(ka)³ + 1/(ka), a = L/2) donja je granica za svaku linearno polariziranu antenu te veličine bez gubitaka; ' +
         'tanka žica daleko je iznad nje. Bliže granici vode deblji zračitelj i kapacitivni šeširi na krajevima; zavojnica dalje od napajanja podiže otpor zračenja; ' +
         'ovdje ih nema. Vertikalna antena nad tlom polovica je dipola: otpori su upola manji, a gubici tla dodaju se zavojnici.</p>' +
         '<p>Izvori: Balanis, <em>Antenna Theory</em>, pogl. 4 i 8 (vlastita impedancija); Yaghjian i Best (2005), Q i širina pojasa; ' +
@@ -216,7 +216,7 @@
       tradeChu: 'Chu',
       tradeLen: '{v} λ',
       tradePath: 'Q {q}, every length',
-      tradePathIdeal: 'lossless, every length',
+      tradePathIdeal: 'Q ∞, every length',
       tradeIdeal: '∞',
 
       rowLen: 'length L',
@@ -284,7 +284,7 @@
         'stays under 2 in a band about 0.71·f / Q wide. Losses lower Q, so a poor coil gives a wider band, but pays for it in heat: a dummy ' +
         'load has an SWR of 1 everywhere. An SWR of 1 does not mean the antenna radiates; here it is 1 with 14 % radiated.</p>' +
         '<p><b>No free lunch.</b> For a given length the product η × bandwidth does not depend on the coil: a better coil only moves the ' +
-        'antenna along the same line. Chu\'s limit (simplified: Q ≥ 1/(ka)³ + 1/(ka), a = L/2) is a floor for any antenna of that size; ' +
+        'antenna along the same line. Chu\'s limit (simplified: Q ≥ 1/(ka)³ + 1/(ka), a = L/2) is a floor for any lossless, linearly polarized antenna of that size; ' +
         'a thin wire is far above it. A thicker radiator and capacitive hats at the ends come closer; a coil further from the feed raises ' +
         'the radiation resistance; none of these is modelled here. A vertical over ground is half a dipole: half the resistances, and the ground\'s loss adds to the coil\'s.</p>' +
         '<p>Sources: Balanis, <em>Antenna Theory</em>, ch. 4 and 8 (self impedance); Yaghjian and Best (2005), Q and bandwidth; ' +

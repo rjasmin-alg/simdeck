@@ -63,8 +63,9 @@ Units: lengths in wavelengths at the frequency in question, resistances in Ω, f
   = R_s/(2π·a)·[L/2 − sin(2πL)/(4π)] / sin²(πL) (Balanis §2.14, the ohmic loss of a thin wire with a known current,
   *(check section)*). R_s = √(π·f·μ₀/σ), σ = 5.8·10⁷ S/m: R_s = 0.6952 mΩ at 7.1 MHz.
 - `surfaceResistance(f, σ)`.
-- `chuQ(ka) = 1/(ka)³ + 1/(ka)`: Chu's lower bound on the Q of any antenna inside a sphere of radius a (Chu 1948, in
-  the corrected form of McLean 1996; "simplified": one mode, the bound only). Here the sphere holds the dipole, radius
+- `chuQ(ka) = 1/(ka)³ + 1/(ka)`: Chu's lower bound on the Q of any lossless, linearly polarized antenna inside a sphere of radius a (Chu 1948, in
+  the corrected form of McLean 1996; "simplified": one mode, the bound only; circular polarization or losses go lower:
+  https://en.wikipedia.org/wiki/Chu%E2%80%93Harrington_limit). Here the sphere holds the dipole, radius
   L/2, so ka = π·L/λ.
 - `system(o)`: the tuned antenna as a function of frequency: o = { len, radiusM, f0, coil, qc } →
   { rRad, xAnt, rWire, xCoil, rCoil, rIn, z(f) }. At frequency f the electrical length is len·f/f₀ and the radius
@@ -110,7 +111,7 @@ Units: lengths in wavelengths at the frequency in question, resistances in Ω, f
 9. **Without the coil** the transformer still matches R_rad + R_wire, so z = 1 + jX/R and the SWR at f₀ is about (X/R)²: 1.29·10⁶ at 0.1 λ, 4179 at 0.25 λ, 1.43 at 0.48 λ (almost resonant); the power that gets
    in, 1 − |Γ|², is 3.1·10⁻⁶ of the 100 W at 0.1 λ (0.31 mW), 9.6·10⁻⁴ at 0.25 λ.
 10. **Chu's limit**: Q_rad ≥ Q_chu over the whole slider (0.1 λ: 1271 against 35.4; 0.05 λ: 9199 against 264; 0.48 λ:
-    12.5 against 0.95). The thin wire is far above the limit; the limit is a floor no antenna of that size gets under, and
+    12.5 against 0.95). The thin wire is far above the limit; the limit is a floor no lossless, linearly polarized antenna of that size gets under, and
     as η·BW ≤ 0.7071·f₀/Q_chu it is drawn as a line on the trade-off chart.
 11. **Power** of the 100 W offered at f₀: in = 100·(1 − |Γ|²); radiated = in·η; coil = in·R_coil/R_in; wire =
     in·R_wire/R_in; reflected = 100 − in.
