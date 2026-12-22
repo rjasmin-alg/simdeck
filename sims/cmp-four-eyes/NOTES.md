@@ -52,8 +52,8 @@ New explorer (task `docs/tasks/w3/cmp-four-eyes.md`, catalogue `cmp-four-eyes` �
 - ISO/IEC 27001:2022, Annex A 5.3, segregation of duties, by number only. *(check: number and title against the 2022
   edition)*
 - NIS2, Directive (EU) 2022/2555, art. 21(2)(i): "human resources security, access control policies and asset
-  management", EUR-Lex. *(check: the point letter, and the official Croatian wording; the page says "politike
-  kontrole pristupa")*
+  management", EUR-Lex. Letter and wording read 2026-12-22 at
+  http://publications.europa.eu/resource/celex/32022L2555: "politike kontrole pristupa".
 - B. O. Koopman, *Search and Screening* (1946; 1980): the random-search formula p = 1 − e^(−t/τ). *(check: that the
   shape is fair for a human reviewer; the constants are made up and the page says so)*
 - Design vs operating effectiveness (a signature shows the control exists; looking again at approved requests shows

@@ -154,8 +154,8 @@ The JavaScript gives the same numbers (tests "presets: the table in SPEC.md", ru
 - ISO/IEC 27001:2022, Annex A 5.3 (segregation of duties), by number only; the four-eyes principle is one way to
   operate it. *(check: number and title against the 2022 edition)*
 - NIS2, Directive (EU) 2022/2555, art. 21(2)(i): human resources security, access control policies and asset
-  management, EUR-Lex. *(check: the point letter, and the official Croatian wording; the page says "politike
-  kontrole pristupa", as `cmp-sod-toxic` and `cmp-privileged-access` do)*
+  management, EUR-Lex. Letter and wording read 2026-12-22 at
+  http://publications.europa.eu/resource/celex/32022L2555: "politike kontrole pristupa".
 - Design vs operating effectiveness of a control (a signature proves the control exists, re-performance shows whether
   it works): general audit practice, as in `cmp-policy-to-record` and `cmp-audit-sampling`; no standard number on the
   page.
