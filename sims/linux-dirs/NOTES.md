@@ -76,8 +76,8 @@ the task's five views.
   `/usr/local`**, **5.8 `/var/lib`**, **6.1.5 `/proc`** (the task's three *(check)* items, now checked). 3.5 does not
   mention `/boot/efi`. The refspecs.linuxfoundation.org copy refused automated reading; the freedesktop copy is
   labelled 3.0.
-- FHS ch. 2 (shareable/unshareable, static/variable and its example table): from memory of the standard, not
-  re-read this session *(check)*.
+- FHS ch. 2 (shareable/unshareable, static/variable and its example table): read 2026-12-22,
+  <https://specifications.freedesktop.org/fhs/latest/filesystem.html>.
 
 ## Term pairs (not in `kit/glossary.js`; written out at first mention in the Croatian explanation, *English* (Croatian))
 
