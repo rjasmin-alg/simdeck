@@ -31,7 +31,8 @@
       // legend
       legendBuf: 'bajt u buf',
       legendCanary: 'kanarinac',
-      legendSlot: 'FP, povratna adresa',
+      legendFp: 'spremljeni FP',
+      legendRa: 'povratna adresa',
       legendOver: 'prepisano',
       legendChanged: 'u ovom koraku',
       legendJump: 'skok procesora',
@@ -55,7 +56,7 @@
       raBufOld: 'buf u drugom pokretanju',
       raAdminOld: 'admin() u drugom pokretanju',
       raMixed: 'dio ulaz, dio stara vrijednost',
-      jumpHere: 'procesor skače ovamo',
+      jumpHere: 'skok ovamo',
       codeTitle: 'Program',
       noCheck: 'nema provjere granica',
       inputTitle: 'Ulaz',
@@ -145,7 +146,9 @@
         'povratku, prije skoka, provjerava kôd što ga dodaje prevoditelj; čuva povratnu adresu, ne svaki upis. ' +
         '<i>Non-executable stack</i> (neizvršivi stog, NX) ne da izvoditi bajtove sa stoga, ali skok u postojeći kôd ne ' +
         'zaustavlja. <i>Address space layout randomization</i> (nasumično raspoređivanje adresnog prostora, ASLR) mijenja ' +
-        'adrese pri svakom pokretanju, pa je fiksna adresa samo pogađanje, osim ako program negdje ne oda adresu.</p>' +
+        'adrese pri svakom pokretanju, pa je fiksna adresa samo pogađanje, osim ako program negdje ne oda adresu. ' +
+        'Kôd samog programa pomiče se samo ako je preveden kao neovisan o položaju (PIE); inače mu adresa ostaje ista. ' +
+        'Ovdje se pomiče i on.</p>' +
         '<p>Nijedna zaštita sama nije dovoljna, a svaka preljev uglavnom pretvara u rušenje. Adrese su male ' +
         'ilustrativne vrijednosti, ne stvaran raspored memorije.</p>'
     },
@@ -170,7 +173,8 @@
       presetAllOn: 'All three',
       legendBuf: 'byte in buf',
       legendCanary: 'canary',
-      legendSlot: 'FP, return address',
+      legendFp: 'saved FP',
+      legendRa: 'return address',
       legendOver: 'overwritten',
       legendChanged: 'this step',
       legendJump: 'CPU jump',
@@ -193,7 +197,7 @@
       raBufOld: 'buf in another run',
       raAdminOld: 'admin() in another run',
       raMixed: 'part input, part old value',
-      jumpHere: 'the CPU jumps here',
+      jumpHere: 'jump here',
       codeTitle: 'Program',
       noCheck: 'no bounds check',
       inputTitle: 'Input',
@@ -283,7 +287,8 @@
         'address, checked on return, before the jump, by code the compiler adds; it guards the return address, not every write. A ' +
         '<i>non-executable stack</i> (NX) will not run bytes from the stack, but does not stop a jump into existing code. ' +
         '<i>Address space layout randomization</i> (ASLR) moves the addresses on every run, so a fixed address is only a ' +
-        'guess, unless the program leaks an address somewhere.</p>' +
+        'guess, unless the program leaks an address somewhere. The program\'s own code moves only if it is built ' +
+        'position-independent (PIE); otherwise its address stays the same. Here it moves too.</p>' +
         '<p>No protection is enough alone, and each mostly turns an overflow into a crash. The addresses are small ' +
         'illustrative values, not a real memory layout.</p>'
     }

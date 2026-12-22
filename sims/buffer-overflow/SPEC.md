@@ -62,7 +62,8 @@ everywhere else. The target address is taken from a run **without** ASLR: buf's 
 5. **NX.** When on, the stack is not executable: a jump to an address on the stack faults (`nx-block`). A jump into
    existing code (`target` = code) is not stopped by NX: outcome `hijack`; reusing existing code is named as the
    consequence, not simulated further (CPU no-execute bit, textbook).
-6. **ASLR.** When on, this run's stack and code are elsewhere; the input's fixed address (from a run without ASLR) is
+6. **ASLR.** When on, this run's stack and code are elsewhere (the program is assumed to be position-independent, PIE;
+   otherwise its code would not move: https://www.kernel.org/doc/Documentation/sysctl/kernel.txt, `randomize_va_space`); the input's fixed address (from a run without ASLR) is
    not mapped now → `aslr-miss` (a crash, not a takeover), for either target. Without an address leak a fixed target
    is a guess (textbook).
 7. **Independent layers.** The CPU meets them in the order canary (on return), then ASLR (is the address there at
