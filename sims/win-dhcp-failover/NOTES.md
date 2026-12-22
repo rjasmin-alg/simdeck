@@ -31,10 +31,13 @@ numbers: `SPEC.md`.
   (DHCP1 the low part), hot standby the reserve at the top (`.200–.209`). No rebalancing: a real pair rebalances its
   free addresses (the draft's pool requests; Windows periodically *(check)*), so the reserve would shrink as the
   active leases addresses. Out of scope here; it is why the reserve is 10, not the task's 5.
-- **The lease rule (rule 4)** is the simplified one Microsoft documents: new lease or unacknowledged → MCLT;
-  acknowledged renewal in NORMAL → 8 days; anything while the partner is unreachable → MCLT. The draft's exact rule
-  (≤ acknowledged potential expiration + MCLT) would let DHCP2 extend its own clients' 8-day leases by an hour in
-  COMM-INT; here they drop to MCLT, as the task's caption says. Marked *(check)*.
+- **The lease rule (rule 4)**: new lease or unacknowledged → MCLT; acknowledged renewal in NORMAL → 8 days; anything
+  while the partner is unreachable → MCLT. Microsoft documents MCLT for the **partner's** clients ("DHCP Failover
+  Examples"). For the survivor's **own** clients the published rule is only an upper limit: the lease expires before
+  the expiration the partner has acknowledged plus MCLT ([MS-DHCPF] Overview, draft § 5.2.1). In the draft's example
+  the first binding update already carries a potential expiration of MCLT/2 + the full lease, so the renewal at 0:30
+  could still get 8 days. No source found says what a Windows server gives there, so the model keeps MCLT: the
+  caption says "in this example", and the explanation names the limit and calls MCLT a simplification. Open *(check on a real server)*.
 - **A down server's database is frozen** (shown "stale"), and in the split scope its expired addresses do not return
   to its pool: the counters show what that server would believe if it came back.
 - **Waiting clients** retry once per later step (they retry every few minutes in reality; the ones in between change
@@ -83,20 +86,27 @@ numbers: `SPEC.md`.
   `-StateSwitchInterval`), "DHCP Best Practices" (80/20). No network access was used; none of the titles or defaults
   was confirmed online *(check)*.
 
+## Confirmed
+
+- MCLT default 1 h, reserve default 5 % of the **free** addresses, load-balance default 50 %, automatic switchover off
+  by default: https://learn.microsoft.com/en-us/powershell/module/dhcpserver/add-dhcpserverv4failover
+- A new lease lasts MCLT and its renewal gets the full lease; the partner's clients get MCLT in COMMUNICATION
+  INTERRUPTED; the partner's free addresses only after PARTNER DOWN + MCLT, where "All leases are granted for the MCLT
+  duration": https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-R2-and-2012/dn338973(v=ws.11)
+- The limit "acknowledged expiration + MCLT": https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpf/819b06e2-809d-4331-bd0a-75a9348eb5c2
+- Failover is for IPv4 scopes: https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-failover
+
 ## Unchecked *(check)*
 
-- MCLT default 1 h; the reserve default 5 % and that it is a share of the **free** addresses; load-balance default
-  50 %; the state switchover interval off by default and 60 min when enabled in the wizard.
+- The state switchover interval of 60 min when enabled in the wizard.
+- What a Windows server gives its **own** clients while the partner is unreachable (rule 4).
 - That Windows splits the free addresses between the partners in the load-balance ratio, and how (and how often) it
   rebalances them.
 - Moments at half seconds with MCLT 15 min (T2 = 787.5 s) are shown rounded down (0:13:07).
-- A new lease lasts MCLT and the first renewal gets the full lease; in COMMUNICATION INTERRUPTED and PARTNER DOWN
-  every lease lasts MCLT (rule 4's simplification of the draft).
 - COMMUNICATION INTERRUPTED is entered at once when the partner goes down (the real detection takes the keep-alive
   timeout).
-- The survivor in PARTNER DOWN uses the partner's free addresses only after MCLT; leases stay MCLT long there.
 - Split scope: DHCP2's offer delay; DHCP2 silent (rather than NAK) to a rebinding client it has no record of.
-- The 8-day default lease; Windows failover is IPv4 only.
+- The 8-day default lease.
 - RFC 3074's hash values (illustrative here).
 - Croatian terms below.
 

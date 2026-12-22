@@ -69,12 +69,13 @@ while bound, T2 after a lost renewal, the lease end after a lost rebind), and th
 4. **MCLT** (maximum client lead time, default 1 h): a server may give or extend a lease only up to MCLT beyond what
    its partner knows. Here: a **new lease lasts MCLT** (the partner knows nothing yet); a **renewal in NORMAL of a lease
    the partner has acknowledged gets the scope's full lease** (8 days); every lease given while the partner is
-   unreachable lasts MCLT. Simplification of the draft's rule (expiry ≤ the partner's acknowledged potential
-   expiration + MCLT), as Microsoft documents it *(check)*. Sources: draft-ietf-dhc-failover-12 § 5.2; Microsoft,
-   "DHCP failover overview" *(check)*.
+   unreachable lasts MCLT. The published rule is an upper limit: expiry < the expiration the partner has acknowledged +
+   MCLT ([MS-DHCPF] 1.3 Overview; draft-ietf-dhc-failover-12 § 5.2.1). For the **partner's** clients Microsoft documents
+   MCLT ("DHCP Failover Examples"). For the survivor's **own** clients no source says what a Windows server gives; the
+   limit would allow more than MCLT, and MCLT here is a simplification the page states *(check)*.
 5. **COMMUNICATION INTERRUPTED.** When DHCP1 fails, DHCP2 loses contact and enters COMMUNICATION INTERRUPTED (at once
    here; *(check)* the detection delay). It cannot tell a dead partner from a broken link, so it answers **every**
-   client (renewals, rebinding broadcasts, DISCOVERs), renews for **MCLT only**, and gives new addresses **from its own
+   client (renewals, rebinding broadcasts, DISCOVERs), renews for **MCLT** (its own clients: a simplification, rule 4), and gives new addresses **from its own
    pool only** (load balance: its share; hot standby: the reserve). Source: draft-ietf-dhc-failover-12 § 9.6;
    Microsoft *(check)*.
 6. **PARTNER DOWN** is entered by the admin (button) or automatically after the **state switchover interval** (off by
