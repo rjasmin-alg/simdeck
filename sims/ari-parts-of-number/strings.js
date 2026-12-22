@@ -138,7 +138,7 @@
     en: {
       stage: 'A whole split into parts: in words, as a calculation and as a picture',
 
-      audLabel: 'For whom',
+      audLabel: 'For',
       audGroup: 'View for',
       audTeacher: 'Teacher',
       audAdult: 'Adult',
