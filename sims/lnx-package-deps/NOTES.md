@@ -28,7 +28,7 @@ draws its own in HTML. Rules and expected numbers: `SPEC.md`.
 - **Problem texts** are the package manager's English lines as data: `No match for argument: htop` /
   `Error: Unable to find a match: htop` (ch09 "Kad paketa nema", checked on the book's machine); the conflict and
   "nothing provides" lines follow the format of a real run (SPEC.md, Checked on a real system); "nothing provides"
-  and "conflicting requests" are libsolv's wording *(check)*. The package manager's own hint `(try to add '--allowerasing' …)` is shown
+  and "conflicting requests" are libsolv's wording (https://raw.githubusercontent.com/openSUSE/libsolv/master/src/problems.c). The package manager's own hint `(try to add '--allowerasing' …)` is shown
   as output (the task: "real dnf would offer `--allowerasing`"); the abort caption says letting mta-b in would need
   mta-a to go, "another, larger transaction".
 - **Commands and output on the page** (`dnf install htop`, the plan table, `Install 3 Packages`) are the subject

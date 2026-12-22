@@ -157,6 +157,7 @@
         '(<code>Conflicts</code>). Svaki [[repository]] te podatke objavljuje kao metapodatke (<i>metadata</i>), i to ' +
         'svaki svoje: za repozitorij koji je upravo uključen najprije se preuzme njegov popis.</p>' +
         '<p>[[dependency]] ne imenuje paket nego [[capability]]: ime knjižnice, datoteku ili ime paketa. ' +
+        'Prava sposobnost knjižnice nosi i oznaku arhitekture, npr. <code>libhwloc.so.15()(64bit)</code>; ovdje je izostavljena. ' +
         'Upravitelj paketima ih pri razrješavanju uzima jednu po jednu s popisa. Ako je instalirani ili planirani paket već pruža, to je ✓ i ništa se ne ' +
         'dodaje; inače bira pružatelja iz uključenih repozitorija i njegove zahtjeve stavlja na popis. Kad istu ' +
         '[[=capability]] pruža više paketa, odlučuje redom: niži <code>priority</code> repozitorija, ime jednako ' +
@@ -314,7 +315,8 @@
         'the package provides (<code>Provides</code>), what it requires (<code>Requires</code>) and what it conflicts ' +
         'with (<code>Conflicts</code>). Each [[repository]] publishes this as its metadata, each its own: a repository ' +
         'that has just been enabled first has its list downloaded.</p>' +
-        '<p>A [[dependency]] names not a package but a [[capability]]: a library name, a file or a package name. The ' +
+        '<p>A [[dependency]] names not a package but a [[capability]]: a library name, a file or a package name. ' +
+        'A real library capability also carries an architecture mark, e.g. <code>libhwloc.so.15()(64bit)</code>; it is left out here. The ' +
         'resolver takes them off its list one at a time. If an installed or planned package already provides it, ' +
         'that is ✓ and nothing is added; otherwise it picks a provider from the enabled repositories and puts that ' +
         'one\'s requirements on the list. When several packages provide the same [[=capability]], it decides in ' +
