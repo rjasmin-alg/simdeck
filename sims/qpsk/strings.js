@@ -22,7 +22,7 @@
       presetClean: 'Bez šuma',
       presetCleanHint: 'Svaka primljena točka leži točno na idealnom simbolu',
       presetOriginal: 'Šum 18 %',
-      presetOriginalHint: 'Početna vrijednost izvornog appleta: točke se rasprše, ali ostaju u svom području',
+      presetOriginalHint: 'Početna vrijednost izvornog apleta: točke se rasprše, ali ostaju u svom području',
       presetStrong: 'Jak šum (45 %)',
       presetStrongHint: 'Dvije točke prelaze granicu u susjedno područje',
       presetMax: 'Vrlo jak šum (60 %)',
@@ -50,7 +50,7 @@
       captionWrong: ['pogrešan simbol, {n} pogrešan bit.', 'pogrešan simbol, {n} pogrešna bita.', 'pogrešan simbol, {n} pogrešnih bitova.'],
       captionEnd: ' Ukupno pogrešnih simbola: {se} od {total}, pogrešnih bitova: {be} od {nb}.',
       // attribution (CC BY 4.0)
-      credit: 'Prema appletu s <a href="https://50ohm.de">50ohm.de</a>, © 50ohm.de-Autorenteam, AJW-Referat des DARC e.V., <a href="https://creativecommons.org/licenses/by/4.0/deed.hr">CC BY 4.0</a>; preveden i prilagođen za simdeck.',
+      credit: 'Prema apletu s <a href="https://50ohm.de">50ohm.de</a>, © 50ohm.de-Autorenteam, AJW-Referat des DARC e.V., <a href="https://creativecommons.org/licenses/by/4.0/deed.hr">CC BY 4.0</a>; preveden i prilagođen za simdeck.',
       explain:
         '<p>Kod kvadraturne fazne manipulacije (<em lang="en">quadrature phase-shift keying</em>, QPSK) nositelj ima četiri fazna položaja, pa svaki <em lang="en">symbol</em> (simbol) prenosi dva bita. U <em lang="en">constellation diagram</em> (konstelacijski dijagram) četiri idealna simbola (križići) leže na kružnici: 11 na 45°, 01 na 135°, 00 na 225° i 10 na 315°.</p>' +
         '<p>U stvarnom sustavu signal je pod utjecajem šuma i drugih smetnji, pa primljena točka ne leži točno na idealnom položaju, nego odstupa i amplitudom i fazom. Prijamnik je pridružuje najbližem simbolu: četiri kvadranta su njegova <em lang="en">decision regions</em> (područja odluke). Dok god točka leži u području odaslanog simbola, on se ispravno prepoznaje; prijeđe li zbog jakog šuma granicu, prijamnik se odlučuje za pogrešan simbol.</p>' +
