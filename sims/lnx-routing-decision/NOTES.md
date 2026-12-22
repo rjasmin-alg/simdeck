@@ -73,12 +73,16 @@ The LAN is kit view K2 (`kit/topology.js`), the routing table kit view K4 (`kit/
   `ping` to `.99` with 100 % loss and exit 1), Primjer 2 and 3. Diagram `cetiri-podatka-i-tri-mjesta.svg`.
 - `sims/routing-table/sim.js` @ 7bd975d: `parse`, `format`, `mask`, `match` copied into `sim.js` (models/ has no IPv4
   model yet); the lookup itself is new because it adds the metric tie-break.
-- From memory, not checked against a machine *(check)*: metric as the tie-break at equal prefix (ip-route(8)); the
-  kernel removing routes whose `src` was a deleted address (the DHCP default route); `ip link set down` removing the
-  device's routes; `RTNETLINK answers: Network is unreachable` and `ping: connect: Network is unreachable`, both exit 2;
-  `Error: Nexthop has invalid gateway.` for a gateway that is not on the link; ping's `Temporary failure in name
-  resolution` / `Name or service not known` and exit 2 (the reviewer confirmed these with high confidence); nss-myhostname's `127.0.0.2` without an address; the listing
-  order of `ip route` (network, the longer prefix first, metric); `nmcli connection up` restoring the address and routes.
+- Run on Linux 6.8 in a network namespace (2026-12-22): deleting the address or `ip link set down` empties `ip route`,
+  the DHCP default route included; `RTNETLINK answers: Network is unreachable` and `ping: connect: Network is unreachable`,
+  both exit 2; `Error: Nexthop has invalid gateway.`; the listing order of `ip route`.
+- ping's text for a name that does not resolve, same run, glibc 2.39, no route to the name server, exit 2 each time:
+  `hosts: files dns myhostname` → `Name or service not known`; `files dns` and `files myhostname dns` → `Temporary failure
+  in name resolution`. The last source asked decides.
+- Metric as the tie-break at equal prefix: ip-route(8), https://man7.org/linux/man-pages/man8/ip-route.8.html ("routes with
+  lower values are preferred"). `127.0.0.2` without an address:
+  https://man7.org/linux/man-pages/man8/nss-myhostname.8.html.
+- From memory *(check)*: `nmcli connection up` restoring the address and routes.
 - Made up: `www.example.org` → `203.0.113.10` (RFC 5737, task), the DNS zone, the `.99` and `.250` addresses (task).
 
 ## Concepts, not tools
@@ -92,7 +96,7 @@ other product is named. The commands only read state or make the book's own chan
 From the glossary: *network interface*, *IP address*, *network prefix*, *default route*, *gateway*, *name
 resolution*, *resolver*. Missing from `kit/glossary.js`, written out in both tables:
 
-- *routing table* — **usmjerivačka tablica** (UL ch14; task "Terms")
+- *routing table* — **tablica usmjeravanja** (URM ch11, as in the other routing sims; UL ch14 says *usmjerivačka tablica*)
 - *route lookup* — **traženje rute** (task caption)
 
 ## Shared requests

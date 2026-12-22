@@ -135,7 +135,8 @@
 [data-sim="lnx-routing-decision"] .rd-net .sd-topo-badges { justify-content: center; }
 [data-sim="lnx-routing-decision"] .rd-net .sd-topo-card[data-kind='cloud'] { padding: 0.4rem 0.2rem; }
 [data-sim="lnx-routing-decision"] .rd-net { display: flex; flex-direction: column; min-height: 0; }
-[data-sim="lnx-routing-decision"] .rd-net .sd-topo { flex: 1 1 auto; }
+[data-sim="lnx-routing-decision"] .rd-net .sd-topo { flex: 0 0 auto; }
+[data-sim="lnx-routing-decision"] .rd-lan { margin: 0; text-align: center; font-size: var(--fs-sm); line-height: 1.3; }  /* under the bus */
 [data-sim="lnx-routing-decision"] .rd-term { display: flex; flex-direction: column; gap: 0.3rem; min-height: 0; }
 [data-sim="lnx-routing-decision"] .rd-exit { margin-left: auto; padding: 0 0.4rem; border: var(--line-w) solid var(--ok); border-radius: var(--radius-sm); color: var(--ok); font-size: var(--fs-sm); font-weight: 700; }
 [data-sim="lnx-routing-decision"] .rd-exit[data-bad] { border: 0.25rem double var(--danger); color: var(--danger); }
@@ -413,7 +414,8 @@
       packets: packets
     });
     return h('section', { class: 'rd-box rd-net', dataset: usedPlaces(s).link ? { here: '' } : {} },
-      h('h3', null, t('lan'), data('192.168.122.0/24', 'rd-sub')), topo);
+      h('h3', null, t('net')), topo,
+      h('p', { class: 'rd-lan', style: { width: ((cols.length - 1) / cols.length * 100) + '%' } }, h('b', null, t('lan')), ' ', data('192.168.122.0/24', 'rd-sub')));
   }
 
   // ── the terminal ──

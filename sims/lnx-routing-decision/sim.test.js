@@ -169,9 +169,22 @@ test('rule 1: nobody at the name server → a time-out, exit 2', () => {
   const s = at({ script: 'bad-resolver', break: 'resolver' }, 3);
   assert.equal(s.exit, 2);
   assert.equal(s.name.trace[1].why, 'timeout');
-  assert.equal(s.name.err, 'tempfail');
+  assert.equal(s.name.err, 'notfound', 'myhostname, asked last, says no');
   assert.equal(s.lookup.purpose, 'dns');
   assert.ok(s.lookup.winner >= 0, 'the route to 192.168.122.250 exists (on-link)');
+});
+
+test('rule 1: the last source decides ping\'s message when DNS is unavailable', () => {
+  const ping = { k: 'ping', name: 'www.example.org', ip: '203.0.113.10' };
+  for (const brk of ['address', 'resolver']) {
+    const cfg = logic.configFor(brk);
+    assert.deepEqual(logic.run(cfg, ping, P({})).out, ['ping: www.example.org: Name or service not known'], brk);
+    cfg.nsswitch = ['files', 'dns'];
+    assert.deepEqual(logic.run(cfg, ping, P({})).out, ['ping: www.example.org: Temporary failure in name resolution'], brk);
+    cfg.nsswitch = ['files', 'myhostname', 'dns'];
+    assert.equal(logic.run(cfg, ping, P({})).exit, 2);
+    assert.equal(logic.resolve(cfg, 'www.example.org').err, 'tempfail');
+  }
 });
 
 test('rule 1: a name nobody knows → not found (getent exit 2, ping: Name or service not known)', () => {

@@ -52,23 +52,24 @@ place have one phase (`read` or `change`). Step 0 is the configuration with the 
    UL "Ime umjesto adrese"). `files`: the first line of `/etc/hosts` that names it, answering before DNS is asked, and
    silently (UL Primjer 2). `dns`: needs a route to the `nameserver` of `/etc/resolv.conf` (no route: the source is
    unavailable) and a server answering there (none: a time-out, unavailable); the zone has the name or not.
-   `myhostname`: the host's own name, to its address, or `127.0.0.2` without one (nss-myhostname(8) *(check)*).
+   `myhostname`: the host's own name, to its address, or `127.0.0.2` without one (nss-myhostname(8)).
    `getent hosts` exit status 2 = not found (UL, getent(1)); its line is the address padded to 15 columns, then the
-   names. `ping` with a name that does not resolve: `ping: <name>: Temporary failure in name resolution` when a source
-   was unavailable, `Name or service not known` when every source said no; exit 2 *(check)*.
+   names. `ping` with a name that does not resolve: `ping: <name>: Temporary failure in name resolution` when the **last**
+   source asked was unavailable, `Name or service not known` when it said no; exit 2. With `files dns myhostname` the last
+   one is `myhostname`, so an unreachable DNS also ends in `Name or service not known` (run with glibc 2.39, NOTES.md).
 2. **Route lookup.** Of the routes whose prefix contains the destination, the **longest prefix wins**; `default` is
    `0/0` and matches every address with length 0 (UL; RFC 4632; ip-route(8); LPM as in `routing-table`).
-3. **Tie-breaks.** Equal prefix length → the lowest `metric` (ip-route(8) *(check)*); equal metric → the first in
+3. **Tie-breaks.** Equal prefix length → the lowest `metric` (ip-route(8)); equal metric → the first in
    table order. Only the same prefix can tie (two `default` routes, metric 100 and 600). The table is listed by
-   network, then the longer prefix first, then metric *(check)*; `ip route` prints `proto boot` and metric 0 as nothing.
+   network, then the longer prefix first, then metric; `ip route` prints `proto boot` and metric 0 as nothing.
 4. **Connected routes** (`proto kernel scope link`) exist only while the interface has an address in that prefix and is
    administratively up. Removing the device's last IPv4 address flushes every route on the device, the connected and the
-   DHCP default route among them *(check)*; `ip link set down` removes every route on the device *(check)*.
+   DHCP default route among them; `ip link set down` removes every route on the device.
 5. **Next hop.** On-link destination (the winning row has no `via`) → no `via` in `ip route get` (UL: `ip route get
    192.168.122.57` on democli1); off-link → `via` the gateway (UL: `1.1.1.1 via 192.168.122.1 dev enp1s0 src
    192.168.122.57 uid 1000`). No matching route → `RTNETLINK answers: Network is unreachable` (exit 2) / `ping: connect:
-   Network is unreachable` (exit 2) *(check)*. A new route's gateway must be on the link, else `Error: Nexthop has
-   invalid gateway.` (exit 2) *(check)*.
+   Network is unreachable` (exit 2). A new route's gateway must be on the link, else `Error: Nexthop has
+   invalid gateway.` (exit 2).
 6. **Source and the other side.** The source address is the route's `src`, else the interface's address. The packet
    goes to the next hop; a reply comes only if someone is at the next hop and, beyond the gateway, at the destination.
    A ping without a reply: 100 % packet loss, exit 1, no line per packet (UL, `ping -c 2 -W 1 192.168.122.99`); the

@@ -37,7 +37,7 @@
       legChanged: 'pročitano ili promijenjeno',
       // the three places
       placeIface: 'Sučelje',
-      placeRoute: 'Usmjerivačka tablica',
+      placeRoute: 'Tablica usmjeravanja',
       placeName: 'Imena',
       admin: 'administrativno',
       noAddr: 'nema IPv4 adrese',
@@ -72,7 +72,8 @@
       phRead: 'čita',
       phChange: 'mijenja',
       // topology
-      lan: 'lokalna mreža',
+      net: 'Mreža',
+      lan: 'LAN',
       gateway: 'pristupnik',
       dnsRole: 'i poslužitelj imena',
       internet: 'internet',
@@ -138,7 +139,7 @@
       explain:
         '<p>Da bi razgovarao s mrežom, stroj treba tri stvari, i one stoje na tri različita mjesta. Prvo je [[network interface]]: ' +
         'na njemu stoje [[IP address]] i [[network prefix]], zajedno 192.168.122.57/24; prefiks kaže dokle seže vlastita mreža.</p>' +
-        '<p>Drugo je <i lang="en">routing table</i> (usmjerivačka tablica) jezgre. Za odredište se traže retci čiji prefiks ga sadrži, ' +
+        '<p>Drugo je <i lang="en">routing table</i> (tablica usmjeravanja) jezgre. Za odredište se traže retci čiji prefiks ga sadrži, ' +
         'i vrijedi <b>najdulji</b>; [[default route]] (default = 0/0) sadrži svaku adresu, s duljinom 0, pa vrijedi samo kad nijedan dulji ne vrijedi. ' +
         'Pri jednakoj duljini odlučuje manji metric, zatim redoslijed. Redak s via imenuje [[gateway]], usmjernik sljedećeg skoka; ' +
         'redak vlastite mreže (proto kernel scope link) postoji samo dok sučelje ima adresu u tom prefiksu i dok je gore.</p>' +
@@ -205,7 +206,8 @@
       phLink: 'the other side',
       phRead: 'reads',
       phChange: 'changes',
-      lan: 'local network',
+      net: 'Network',
+      lan: 'LAN',
       gateway: 'gateway',
       dnsRole: 'and name server',
       internet: 'internet',

@@ -246,11 +246,11 @@
    * Resolve a name by the sources of the hosts: line, in order, until one has a result. files: a line of /etc/hosts
    * naming it. dns: needs a route to the name server of /etc/resolv.conf (else unavailable) and someone answering
    * there (else a time-out); the zone has the name or not. myhostname: the host's own name, to its address (none:
-   * 127.0.0.2). Returns the trace of the sources, the address (or null) and, on failure, whether a source was
-   * unavailable ('tempfail') or every source said no ('notfound').
+   * 127.0.0.2). Returns the trace of the sources, the address (or null) and, on failure, what the last source
+   * said, which is what the caller sees: unavailable ('tempfail') or no such name ('notfound').
    */
   function resolve(cfg, name) {
-    var trace = [], ip = null, from = null, unavail = false, dns = null;
+    var trace = [], ip = null, from = null, dns = null;
     for (var i = 0; i < cfg.nsswitch.length; i++) {
       var src = cfg.nsswitch[i];
       if (ip) { trace.push({ src: src, result: 'skip' }); continue; }
@@ -263,8 +263,8 @@
         var ns = cfg.resolv.nameserver;
         var rg = routeGet(cfg, ns);
         dns = { ns: ns, lookup: rg.lookup, ok: rg.ok, hop: rg.ok ? rg.hop : null };
-        if (!rg.ok) { unavail = true; trace.push({ src: src, result: 'unavail', why: 'noroute', ns: ns }); }
-        else if (!serverAnswers(ns)) { unavail = true; trace.push({ src: src, result: 'unavail', why: 'timeout', ns: ns }); }
+        if (!rg.ok) trace.push({ src: src, result: 'unavail', why: 'noroute', ns: ns });
+        else if (!serverAnswers(ns)) trace.push({ src: src, result: 'unavail', why: 'timeout', ns: ns });
         else if (cfg.dnsZone[name]) { ip = cfg.dnsZone[name]; from = 'dns'; trace.push({ src: src, result: 'hit', ip: ip, ns: ns }); }
         else trace.push({ src: src, result: 'miss', ns: ns });
       } else if (src === 'myhostname') {
@@ -275,7 +275,8 @@
         } else trace.push({ src: src, result: 'miss' });
       }
     }
-    return { name: name, ip: ip, from: from, trace: trace, dns: dns, err: ip ? null : unavail ? 'tempfail' : 'notfound' };
+    var last = trace[trace.length - 1];
+    return { name: name, ip: ip, from: from, trace: trace, dns: dns, err: ip ? null : last && last.result === 'unavail' ? 'tempfail' : 'notfound' };
   }
   function serverAnswers(ns) { return ns === DNS_SERVER; }
 
