@@ -79,3 +79,8 @@ Adopted from `single-page-labs/webserver-amdahl.html` (task `docs/tasks/w1/webse
 ## Time
 
 Start 2026-10-02 06:08, done 06:17 (about 10 minutes of wall clock, one session).
+
+## Audit fixes (2026-12-22)
+
+- The Total bar's stack is stretched to the track (`right: 0`): without a width its percentage parts collapsed
+  instead of showing, for example, 37 % of the bar.
