@@ -97,7 +97,7 @@
       cRun: ['{size} ne stane u zapis od {r} B: podaci su nerezidentni, a zapis čuva samo niz {runs}. ⌈{bytes} / 4096⌉ = {n} klaster.',
         '{size} ne stane u zapis od {r} B: podaci su nerezidentni, a zapis čuva samo niz {runs}. ⌈{bytes} / 4096⌉ = {n} klastera.',
         '{size} ne stane u zapis od {r} B: podaci su nerezidentni, a zapis čuva samo niz {runs}. ⌈{bytes} / 4096⌉ = {n} klastera.'],
-      cRuns: ['{size} treba {n} klastera, a slobodni nisu u komadu: zapis čuva {k} niz {runs}.', '{size} treba {n} klastera, a slobodni nisu u komadu: zapis čuva {k} niza {runs}.', '{size} treba {n} klastera, a slobodni nisu u komadu: zapis čuva {k} nizova {runs}.'],
+      cRuns: ['Broj klastera za {size}: {n}. Slobodni nisu u komadu, pa zapis čuva {k} niz {runs}.', 'Broj klastera za {size}: {n}. Slobodni nisu u komadu, pa zapis čuva {k} niza {runs}.', 'Broj klastera za {size}: {n}. Slobodni nisu u komadu, pa zapis čuva {k} nizova {runs}.'],
       nZone: 'Preuzeta datoteka nosi i imenovani tok Zone.Identifier ({z} B, ZoneId=3: zona Internet), rezidentan u istom zapisu. Explorer i dir pokazuju samo {size}; dir /r pokazuje i tok.',
       nZoneOut: 'Tok Zone.Identifier ({z} B) više ne stane u zapis pa je i on nerezidentan.',
       nBig: 'Imenovani tok od 5 MiB: Explorer pokazuje {size}, a na disku je zauzeto {nb} klastera samo za tok.',
