@@ -75,7 +75,7 @@
       legKept: 'u igri',
       legBeaten: 'gubi unutar svoje skupine',
       legDropped: 'ispada (ne gleda se)',
-      legWin: 'pobjednik, upisan u msDS-ResultantPSO',
+      legWin: 'pobjednik, vraća ga msDS-ResultantPSO',
       legChanged: 'upravo ocijenjeno',
       list2: '{a} i {b}',
       listMore: '{a}, {b}',
@@ -96,9 +96,9 @@
       capDropDirect: 'Korak {n}: postoji izravni PSO, pa se grupni PSO-ovi uopće ne gledaju, čak ni {group} s manjim brojem {q}. Ispada i pravilo domene.',
       capDropDomain: 'Korak {n}: PSO {pso} vrijedi, pa pravilo domene ({ddp}, min. {min}) za korisnicu {user} ispada: PSO ga zamjenjuje u cijelosti.',
       capWinDirect: 'Izravno dodijeljen PSO {pso} (prednost {p}) pobjeđuje grupni {group} ({q}): izravni se gledaju prvi.',
-      capWinTie: 'Kod iste prednosti pobjeđuje {pso} s manjim GUID-om; upisuje se u msDS-ResultantPSO.',
-      capWin: 'Pobjeđuje {pso} (prednost {p}) i upisuje se u msDS-ResultantPSO.',
-      capWinDomain: 'Nijedan PSO ne stiže do korisnice {user}: vrijedi pravilo domene, a msDS-ResultantPSO ostaje prazan.',
+      capWinTie: 'Kod iste prednosti pobjeđuje {pso} s manjim GUID-om; to vraća msDS-ResultantPSO.',
+      capWin: 'Pobjeđuje {pso} (prednost {p}): to vraća msDS-ResultantPSO.',
+      capWinDomain: 'Nijedan PSO ne stiže do korisnice {user}: vrijedi pravilo domene, a msDS-ResultantPSO je prazan.',
       capWeak: ['U Quillmooru PSO {pso} dopušta lozinke od {n} znaka — što je slabije od pravila domene.', 'U Quillmooru PSO {pso} dopušta lozinke od {n} znaka — što je slabije od pravila domene.', 'U Quillmooru PSO {pso} dopušta lozinke od {n} znakova — što je slabije od pravila domene.'],
       capWhole: 'PSO zamjenjuje cijelo pravilo domene: vrijedi njegovo zaključavanje ({a}), ne ono iz domene ({b}).',
       explain: '<p><strong>Jedno pravilo domene.</strong> Lozinke i zaključavanje računa domene postavlja GPO povezan na korijen domene (obično <span translate="no">Default Domain Policy</span>). GPO s lozinkama povezan na OU ne mijenja račune domene: postavlja samo lokalne račune računala u tom OU-u.</p>'
@@ -107,7 +107,7 @@
         + '<li>Inače pobjeđuje grupni PSO (i preko ugniježđenih grupa) s najmanjim brojem.</li>'
         + '<li>Ista prednost: pobjeđuje manji <span translate="no">objectGUID</span>.</li>'
         + '<li>Nema PSO-a: vrijedi pravilo domene.</li></ol>'
-        + '<p>Pobjednik se upisuje u <span translate="no">msDS-ResultantPSO</span> i zamjenjuje pravilo domene <strong>u cijelosti</strong>: vrijednosti se ne spajaju polje po polje.</p>'
+        + '<p>Pobjednika vraća atribut <span translate="no">msDS-ResultantPSO</span>, koji kontroler domene izračuna pri čitanju. Pobjednik zamjenjuje pravilo domene <strong>u cijelosti</strong>: vrijednosti se ne spajaju polje po polje.</p>'
         + '<p><strong>Česte zablude.</strong> GPO na OU-u ne daje tim korisnicima drugo pravilo lozinki. PSO nije uvijek stroži: <span translate="no">Default-Staff</span> dopušta 4 znaka. Manji broj ne pobjeđuje izravni PSO.</p>'
         + '<p>Izvan teme: mehanika zaključavanja računa, alati za izradu PSO-a, filtri lozinki.</p>'
     },
@@ -179,7 +179,7 @@
       legKept: 'in the running',
       legBeaten: 'loses in its tier',
       legDropped: 'dropped (not looked at)',
-      legWin: 'winner, written to msDS-ResultantPSO',
+      legWin: 'winner, returned by msDS-ResultantPSO',
       legChanged: 'just evaluated',
       list2: '{a} and {b}',
       listMore: '{a}, {b}',
@@ -200,9 +200,9 @@
       capDropDirect: 'Step {n}: there is a direct PSO, so group PSOs are not looked at at all, not even {group} with the lower number {q}. The domain policy is dropped too.',
       capDropDomain: 'Step {n}: the PSO {pso} applies, so the domain policy ({ddp}, min. {min}) is dropped for {user}: the PSO replaces it as a whole.',
       capWinDirect: 'The directly applied PSO {pso} (precedence {p}) beats the group PSO {group} ({q}): direct PSOs are considered first.',
-      capWinTie: 'At equal precedence {pso} wins on its smaller GUID; it is written to msDS-ResultantPSO.',
-      capWin: '{pso} (precedence {p}) wins and is written to msDS-ResultantPSO.',
-      capWinDomain: 'No PSO reaches {user}: the domain policy applies, and msDS-ResultantPSO stays empty.',
+      capWinTie: 'At equal precedence {pso} wins on its smaller GUID; msDS-ResultantPSO returns it.',
+      capWin: '{pso} (precedence {p}) wins: msDS-ResultantPSO returns it.',
+      capWinDomain: 'No PSO reaches {user}: the domain policy applies, and msDS-ResultantPSO is empty.',
       capWeak: ['At Quillmoor the {pso} PSO allows {n}-character passwords — weaker than the domain policy.', 'At Quillmoor the {pso} PSO allows {n}-character passwords — weaker than the domain policy.'],
       capWhole: 'The PSO replaces the whole domain policy: its lockout ({a}) counts, not the domain\'s ({b}).',
       explain: '<p><strong>One domain policy.</strong> The password and lockout policy of domain accounts comes from the GPO linked at the domain root (by convention the <span translate="no">Default Domain Policy</span>). A password GPO linked to an OU does not change domain accounts: it only sets the local accounts of the computers in that OU.</p>'
@@ -211,7 +211,7 @@
         + '<li>Otherwise the group PSO (nested groups count) with the lowest number wins.</li>'
         + '<li>Equal precedence: the smaller <span translate="no">objectGUID</span> wins.</li>'
         + '<li>No PSO: the domain policy applies.</li></ol>'
-        + '<p>The winner is written to <span translate="no">msDS-ResultantPSO</span> and replaces the domain policy <strong>as a whole</strong>: values are not merged field by field.</p>'
+        + '<p>The attribute <span translate="no">msDS-ResultantPSO</span>, which the domain controller computes when it is read, returns the winner. The winner replaces the domain policy <strong>as a whole</strong>: values are not merged field by field.</p>'
         + '<p><strong>Common mistakes.</strong> A GPO on an OU does not give those users a different password policy. A PSO is not always stricter: <span translate="no">Default-Staff</span> allows 4 characters. A lower number does not beat a direct PSO.</p>'
         + '<p>Out of scope: the account lockout mechanics, the tools that create PSOs, password filters.</p>'
     }

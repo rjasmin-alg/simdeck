@@ -48,7 +48,11 @@ Thread t-0238, 2026-11-04. Task `docs/tasks/w3/win-fgpp.md`.
 
 ## Sources
 
-- Microsoft Learn, "AD DS fine-grained password and account lockout policy step-by-step guide" *(check title)*.
+- Microsoft Learn, "AD DS fine-grained password and account lockout policy step-by-step guide":
+  <https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc770842(v=ws.10)>; rules in its Appendix A:
+  <https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc754544(v=ws.10)>.
+- MS-ADTS 3.1.1.4.5.36, `msDS-ResultantPSO` is a constructed attribute (computed when read, never written):
+  <https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/ad735d45-ba6a-42fc-a41c-e91ced8e72d9>.
 - Microsoft Learn, "Configuring fine-grained password policies for AD DS" *(check title)*: precedence, direct before
   group, GUID tie-break, `msDS-ResultantPSO`.
 - `~/projects/dr-lecture-estate/student/configs/ad/quillmoor/pso.txt` (PSO `Default-Staff`, precedence 10, applies
@@ -59,14 +63,21 @@ Thread t-0238, 2026-11-04. Task `docs/tasks/w3/win-fgpp.md`.
 
 ## Unchecked *(check)*
 
-- Both documentation titles above.
+- The title "Configuring fine-grained password policies for AD DS" (no page with it was found).
 - Rule 5: PSOs reach a user through **nested** global groups (modelled and tested; not on the page's scene).
-- Rule 6: "smallest objectGUID" — compared how (bytes or string form)? The scene's GUIDs repeat one byte in the
-  first group, so both orders agree; the model compares lowercase hex text.
-- Rule 3: PSOs on universal or domain-local groups are ignored (the docs say global security groups) — modelled.
-- A PSO applied both directly and through a group counts as direct (modelled).
 - Default Domain Policy's complexity default (on); the lockout threshold 10 is invented.
 - Croatian terms below.
+
+Settled in the audit (2026-12-22):
+
+- Rule 6: the DC compares the GUIDs byte by byte, "the right-most byte of the first portion of the GUID is compared
+  first" (cc754544). The scene's GUIDs repeat one byte in the first group, so the model's text comparison agrees; for
+  other GUIDs it would not.
+- Rule 3: "PSOs that are linked to distribution groups or other types of security groups are ignored" (cc754544).
+- A PSO applied both directly and through a group counts as direct: groups are looked at only when no PSO is linked to
+  the user (MS-ADTS 3.1.1.4.5.36).
+- The page said the winner is "written to" `msDS-ResultantPSO`; it is computed when read. The pin beside ana in `OU=HQ`
+  is gone: the pin means "applied directly" only.
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
 

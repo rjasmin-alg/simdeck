@@ -3,7 +3,7 @@
 
 One concept: **one domain password policy comes from the GPO at the domain root; PSOs override it by precedence**.
 Task: `docs/tasks/w3/win-fgpp.md`; catalogue §4.5.1. The student applies PSOs to the user and her groups and sees
-which policy wins and lands in `msDS-ResultantPSO`.
+which policy wins and is returned by `msDS-ResultantPSO`.
 
 ## 1. Scene
 
@@ -20,13 +20,13 @@ User `ana` sits in `OU=HQ,OU=Staff` (the estate's staff OU layout, `ou-tree.txt`
 | GPO `Staff Passwords` | linked to `OU=Staff` when `ouGpo` | — | — | 14 | on | 5 | task (min 14); the rest invented |
 
 GUIDs are full 36-character values in `sim.js`; their first group repeats one byte so the order is the same whether
-GUIDs are compared as text or as the stored bytes (the first four bytes are stored little-endian) *(check: which
-comparison the DC uses)*.
+GUIDs are compared as text or as the stored bytes (the first four bytes are stored little-endian). The DC compares bytes, "the right-most byte of the first portion of
+the GUID" first (Appendix A of the guide, cc754544).
 
 ## 2. Rules
 
-Sources: Microsoft Learn, "AD DS fine-grained password and account lockout policy step-by-step guide" *(check
-title)*; "Configuring fine-grained password policies for AD DS" *(check title)*: precedence, direct vs group, GUID
+Sources: Microsoft Learn, "AD DS fine-grained password and account lockout policy step-by-step guide"
+(cc770842) and its Appendix A (cc754544); "Configuring fine-grained password policies for AD DS" *(check title)*: precedence, direct vs group, GUID
 tie-break.
 
 1. **Domain policy from the domain root.** The password and lockout policy of domain accounts comes from GPOs linked
@@ -62,7 +62,7 @@ Candidate rows, top down: direct PSOs, group PSOs (each tier sorted by precedenc
 then OU-linked password GPOs. One step looks at one tier (direct, group, domain) that has rows: its best row is kept,
 the others are beaten; an OU-linked GPO is dropped (rule 2). Once a tier has kept a row, the next step drops every
 row below it at once (group PSOs: a direct PSO came first; the domain policy: a PSO applies; an OU GPO: rule 2). The
-last step names the winner, copies it to `msDS-ResultantPSO` and shows the resultant settings.
+last step names the winner, shows it as the value of `msDS-ResultantPSO` (computed when read, never stored: MS-ADTS 3.1.1.4.5.36) and shows the resultant settings.
 
 Steps = tiers looked at + 1: 3 when a PSO applies, 2 when only the domain policy does. The task's maximum is 4.
 

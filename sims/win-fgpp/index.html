@@ -4,7 +4,7 @@
      password GPOs are linked; right, the password policies competing for ana as a rule table (kit view K4,
      kit/ruletable.js, docs/sim-ui.md §12, with marks the page sets: the selection rule is direct first, then the
      lowest precedence number, then the smallest GUID). One step looks at one tier (direct, group, domain); the last
-     names the winner and fills msDS-ResultantPSO. Model: sim.js; rules: SPEC.md; words: strings.js. The table and
+     names the winner, which msDS-ResultantPSO returns. Model: sim.js; rules: SPEC.md; words: strings.js. The table and
      the "winning row" box follow sims/win-gpo-precedence. -->
 <html lang="hr" data-sim="win-fgpp">
 <head>
@@ -307,7 +307,7 @@
           ouGpo ? gpoPill(ouGpo, 'ou') : h('div', { class: 'fg-small fg-muted' }, t('noPwGpo')),
           h('div', { class: 'fg-sub' },
             h('div', { class: 'fg-head' }, data('OU', 'fg-kind'), data('OU=HQ'), '·',
-              h('span', { class: 'fg-here' }, pinIcon(), h('b', null, name(s.user)), h('span', { class: 'fg-small' }, t('userHereShort'))))))));
+              h('span', { class: 'fg-here' }, h('b', null, name(s.user)), h('span', { class: 'fg-small' }, t('userHereShort'))))))));
     return h('div', { class: 'fg-left' }, card, psos, gpos);
   }
 
