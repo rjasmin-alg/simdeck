@@ -55,7 +55,7 @@ packet's values in.
 
 - Six presets, not five: the task's item 3 is two presets (`min-frame`, `max-frame`).
 - The card is not at the bottom (see Decisions); the nesting strip is.
-- `book-tcp-offset` shows Data Offset 6; the capture figure's 10 (40 octets, 20 of options) is in the caption only,
+- `book-tcp-offset` shows Data Offset 6; an offset of 10 (40 octets, 20 of options) is in the caption only,
   since the options row is drawn as one row standing for 0–40 octets.
 
 ## Numbers
@@ -91,8 +91,11 @@ reachable only without values (no example uses them), so those value branches ha
 ## Unchecked
 
 - RFC section for the Ethernet frame shown as "IEEE 802.3 §3.1.1" on the card *(check)*.
-- UDP checksum "required in IPv6" (RFC 8200 §8.1; RFC 6935/6936 allow exceptions for tunnels) — kept short on the
-  card *(check wording)*.
+
+Checked: the UDP checksum is "not optional" in IPv6 (https://www.rfc-editor.org/rfc/rfc8200.txt §8.1; the tunnel
+exceptions of RFC 6935/6936 are left out on the card). The lowest of TCP's four reserved bits is AE, used by AccECN
+(https://www.iana.org/assignments/tcp-parameters/tcp-header-flags.csv; https://www.rfc-editor.org/rfc/rfc9768.txt,
+April 2026).
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
 

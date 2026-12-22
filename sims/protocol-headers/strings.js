@@ -167,7 +167,7 @@
       d_tcp_seq: 'Redni broj prvog okteta podataka u segmentu (u SYN-u početni broj); po njemu primatelj slaže podatke.',
       d_tcp_ack: 'Sljedeći oktet koji pošiljatelj očekuje od druge strane; vrijedi kad je ACK postavljen.',
       d_tcp_offset: 'Duljina TCP zaglavlja u 32-bitnim riječima: 5 je 20 okteta, 6 je 24 (4 okteta opcija), najviše 15, to jest 60.',
-      d_tcp_reserved: 'Četiri bita za buduću upotrebu; šalju se kao 0.',
+      d_tcp_reserved: 'Četiri bita za buduću upotrebu; neiskorišteni se šalju kao 0. Zadnji od njih od 2026. koristi AccECN, točnija dojava zagušenja.',
       d_tcp_flags: 'Osam bitova: CWR, ECE, URG, ACK, PSH, RST, SYN, FIN. SYN otvara vezu, FIN je zatvara, ACK kaže da broj potvrde vrijedi.',
       d_tcp_window: 'Koliko okteta pošiljatelj ovog segmenta još može primiti; druga strana ne šalje više.',
       d_tcp_checksum: 'Pokriva pseudozaglavlje (IP adrese, protokol, duljinu), TCP zaglavlje i podatke.',
@@ -226,26 +226,26 @@
       nestPad: 'nadopuna',
       nestMinMax: 'okvir: najmanje {min}, najviše {max} okteta',
 
-      capDefault: 'Pet zaglavlja u istom mjerilu: redak je 32 bita, 4 okteta. Prijeđi mišem preko polja ili ga klikni.',
+      capDefault: 'Četiri zaglavlja u istom mjerilu: redak je 32 bita, 4 okteta. Ethernet okvir iznad njih crta se po oktetima. Prijeđi mišem preko polja ili ga klikni.',
       capSel: '{header} · {field}: {size}.',
       'capc_ipv4-ipv6': 'IPv4 (20…60 okteta) i IPv6 (uvijek 40): = isto, ↔ preimenovano, ✕ samo s jedne strane. Klikni polje i vidi njegov par.',
       'capc_tcp-udp': 'TCP (20…60 okteta) i UDP (8): zajednički su samo portovi i kontrolni zbroj. Ostatak TCP-a služi vezi, redoslijedu i pouzdanosti.',
       'cap_book-ipv4': 'IHL = 5 znači 5 riječi po 32 bita: zaglavlje ima 20 okteta. Od ukupne duljine 1240 okteta na podatke otpada 1220.',
-      'cap_book-tcp-offset': 'Data Offset = 6 znači 6 riječi po 32 bita: TCP zaglavlje ima 24 okteta, od toga 4 okteta opcija. U snimci iz knjige piše 10: 40 okteta, od toga 20 okteta opcija.',
+      'cap_book-tcp-offset': 'Data Offset = 6 znači 6 riječi po 32 bita: TCP zaglavlje ima 24 okteta, od toga 4 okteta opcija. Data Offset = 10 značio bi 40 okteta, od toga 20 okteta opcija.',
       'cap_min-frame': 'Paket od 40 okteta (IPv4 20 + TCP 20, bez podataka) nadopunjuje se sa 6 okteta: 6 + 6 + 2 + 46 + 4 = 64, najkraći okvir.',
       'cap_max-frame': 'Najviše 1500 okteta podataka: 6 + 6 + 2 + 1500 + 4 = 1518. Ovdje IPv4 20 + UDP 8 + 1472 okteta podataka.',
       'cap_ipv4-vs-ipv6': 'IPv4 ima 20 okteta, IPv6 uvijek 40. IPv6 nema kontrolni zbroj ni polja za fragmentaciju; TTL je Hop Limit, Protocol Next Header, a Payload Length ne broji zaglavlje.',
       'cap_overhead': 'Od 1518 okteta okvira 1460 su podaci (96,2 %); zaglavlja i podnožje uzimaju 14 + 20 + 20 + 4 = 58. Preambula i SFD (8) dolaze povrh toga.',
 
       explain: '<p>Svaki sloj stavlja svoje [[header]] ispred podataka koje dobije odozgo: TCP ili UDP ispred podataka aplikacije, ' +
-        'IP ispred segmenta, Ethernet ispred paketa, a [[frame]] na kraju dobiva i [[trailer]], FCS. Plakat crta sva zaglavlja ' +
-        'u istom mjerilu: jedan redak je 32 bita, to jest 4 okteta, a polje je široko koliko ima bitova.</p>' +
+        'IP ispred segmenta, Ethernet ispred paketa, a [[frame]] na kraju dobiva i [[trailer]], FCS. Plakat crta IPv4, IPv6, ' +
+        'TCP i UDP zaglavlje u istom mjerilu: jedan redak je 32 bita, to jest 4 okteta, a polje je široko koliko ima bitova. Ethernet okvir iznad njih crta se po oktetima.</p>' +
         '<p>Duljine koje se broje u 32-bitnim riječima (IHL u IPv4, Data Offset u TCP-u) treba pomnožiti s 4. Svi višeoktetni ' +
         'brojevi putuju s najznačajnijim oktetom prvim (mrežni redoslijed).</p>' +
         '<p><strong>Česte zablude.</strong> Ethernet okvir ne može biti proizvoljno kratak: najmanje 64 okteta, kraći se paket ' +
         'nadopunjuje. IPv6 zaglavlje nije IPv4 zaglavlje s duljim adresama: uvijek ima 40 okteta, nema kontrolni zbroj ni polja ' +
         'za fragmentaciju. TCP zaglavlje nije uvijek 20 okteta: koliko je dugo, kaže Data Offset.</p>' +
-        '<p>Oznake VLAN-a i 802.1Q, tuneli i sva polja Etherneta i IP-a podrobno: simulator „L2 i L3 protokoli”.</p>'
+        '<p>Oznake VLAN-a i 802.1Q, tuneli i sva polja Etherneta i IP-a podrobno: simulator „Enkapsulacija na drugom i trećem sloju”.</p>'
     },
     en: {
       stage: 'Header poster: Ethernet, IPv4, IPv6, TCP and UDP',
@@ -404,7 +404,7 @@
       d_tcp_seq: 'The number of the segment\'s first data octet (in a SYN, the initial number); the receiver puts data in order by it.',
       d_tcp_ack: 'The next octet the sender expects from the other side; valid when ACK is set.',
       d_tcp_offset: 'The TCP header\'s length in 32-bit words: 5 is 20 octets, 6 is 24 (4 octets of options), at most 15, that is 60.',
-      d_tcp_reserved: 'Four bits for future use; sent as 0.',
+      d_tcp_reserved: 'Four bits for future use; unused ones are sent as 0. Since 2026 the last of them is used by AccECN, a more accurate congestion signal.',
       d_tcp_flags: 'Eight bits: CWR, ECE, URG, ACK, PSH, RST, SYN, FIN. SYN opens a connection, FIN closes it, ACK says the acknowledgment number is valid.',
       d_tcp_window: 'How many more octets the sender of this segment can take; the other side sends no more.',
       d_tcp_checksum: 'Covers a pseudo-header (IP addresses, protocol, length), the TCP header and the data.',
@@ -463,12 +463,12 @@
       nestPad: 'padding',
       nestMinMax: 'frame: at least {min}, at most {max} octets',
 
-      capDefault: 'Five headers to one scale: a row is 32 bits, 4 octets. Hover over a field or click it.',
+      capDefault: 'Four headers to one scale: a row is 32 bits, 4 octets. The Ethernet frame above them is drawn in octets. Hover over a field or click it.',
       capSel: '{header} · {field}: {size}.',
       'capc_ipv4-ipv6': 'IPv4 (20…60 octets) and IPv6 (always 40): = same, ↔ renamed, ✕ one side only. Click a field to see its pair.',
       'capc_tcp-udp': 'TCP (20…60 octets) and UDP (8): only the ports and the checksum are shared. The rest of TCP serves the connection, order and reliability.',
       'cap_book-ipv4': 'IHL = 5 means 5 words of 32 bits: the header is 20 octets. Of the total length of 1240 octets, 1220 are data.',
-      'cap_book-tcp-offset': 'Data Offset = 6 means 6 words of 32 bits: the TCP header is 24 octets, 4 of them options. The capture in the book reads 10: 40 octets, 20 of options.',
+      'cap_book-tcp-offset': 'Data Offset = 6 means 6 words of 32 bits: the TCP header is 24 octets, 4 of them options. A Data Offset of 10 would mean 40 octets, 20 of them options.',
       'cap_min-frame': 'A 40-octet packet (IPv4 20 + TCP 20, no data) is padded with 6 octets: 6 + 6 + 2 + 46 + 4 = 64, the shortest frame.',
       'cap_max-frame': 'At most 1500 octets of data: 6 + 6 + 2 + 1500 + 4 = 1518. Here IPv4 20 + UDP 8 + 1472 octets of data.',
       'cap_ipv4-vs-ipv6': 'IPv4 is 20 octets, IPv6 always 40. IPv6 has no checksum and no fragmentation fields; TTL is Hop Limit, Protocol is Next Header, and Payload Length does not count the header.',
@@ -476,14 +476,14 @@
 
       explain: '<p>Every layer puts its own [[header]] in front of the data it gets from above: TCP or UDP in front of the ' +
         'application\'s data, IP in front of the segment, Ethernet in front of the packet, and the [[frame]] also gets a ' +
-        '[[trailer]] at the end, the FCS. The poster draws every header to one scale: a row is 32 bits, that is 4 octets, ' +
-        'and a field is as wide as its bits.</p>' +
+        '[[trailer]] at the end, the FCS. The poster draws IPv4, IPv6, TCP and UDP to one scale: a row is 32 bits, that is 4 octets, ' +
+        'and a field is as wide as its bits. The Ethernet frame above them is drawn in octets.</p>' +
         '<p>Lengths counted in 32-bit words (IHL in IPv4, Data Offset in TCP) must be multiplied by 4. Every multi-octet ' +
         'number travels most significant octet first (network byte order).</p>' +
         '<p><strong>Common misconceptions.</strong> An Ethernet frame cannot be any small size: at least 64 octets, and a ' +
         'shorter packet is padded. An IPv6 header is not an IPv4 header with longer addresses: it is always 40 octets, with ' +
         'no checksum and no fragmentation fields. A TCP header is not always 20 octets: Data Offset says how long it is.</p>' +
-        '<p>VLAN and 802.1Q tags, tunnels and every Ethernet and IP field in depth: the "L2 and L3 protocols" simulator.</p>'
+        '<p>VLAN and 802.1Q tags, tunnels and every Ethernet and IP field in depth: the "Encapsulation on layers 2 and 3" simulator.</p>'
     }
   };
 

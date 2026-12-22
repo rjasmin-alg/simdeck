@@ -2,7 +2,7 @@
 # protocol-headers: spec
 
 Reference poster (task `docs/tasks/w3/protocol-headers.md`, catalogue `ref-protocol-headers`, §4.11). One concept:
-**the Ethernet, IPv4, IPv6, TCP and UDP headers side by side**, drawn to one scale. No steps: the params drive the
+**the Ethernet, IPv4, IPv6, TCP and UDP headers side by side**, the last four drawn to one scale. No steps: the params drive the
 view live. Numbers checked with a small script before coding (NOTES.md, "Numbers").
 
 ## Scene
@@ -134,7 +134,7 @@ An example's stack (its IP and its transport) is "in use"; the other IP and the 
 | # | id | params | selected | caption (en) |
 |---|---|---|---|---|
 | 1 | `book-ipv4` | example `book-ipv4` | `ipv4.ihl` | the task's caption: IHL = 5 … 1220 are data |
-| 2 | `book-tcp-offset` | example `book-tcp-offset` | `tcp.offset` | Data Offset 6 → 24 octets, 4 of options; the book's capture reads 10 → 40, 20 of options |
+| 2 | `book-tcp-offset` | example `book-tcp-offset` | `tcp.offset` | Data Offset 6 → 24 octets, 4 of options; an offset of 10 would be 40, 20 of options |
 | 3 | `min-frame` | example `min-frame` | `eth.data` | 40-octet packet padded with 6: 6 + 6 + 2 + 46 + 4 = 64 |
 | 4 | `max-frame` | example `max-frame` | `eth.data` | 6 + 6 + 2 + 1500 + 4 = 1518 |
 | 5 | `ipv4-vs-ipv6` | example `ipv4-vs-ipv6`, compare `ipv4-ipv6` | `ipv4.ttl` | 20 vs 40; checksum and fragmentation gone; three renamed |
