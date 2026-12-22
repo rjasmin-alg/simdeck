@@ -132,6 +132,13 @@
 [data-sim="cookies-sessions"] .cs-card kbd { font-family: var(--mono); font-weight: 700; padding: 0 0.3rem; border: 0.12rem solid var(--line); border-radius: var(--radius-sm); }
 [data-sim="cookies-sessions"] .sd-seq-cause { font-size: var(--fs-sm); }
 
+/* a message row whose fields do not fit beside the chip has them under the arrow, between the arrow's two lifelines */
+[data-sim="cookies-sessions"] .sd-seq-lane:has(.cs-under) { height: 3.9rem; }
+[data-sim="cookies-sessions"] .sd-seq-fields:has(> .cs-under) { position: absolute; top: 2.35rem; }
+[data-sim="cookies-sessions"] .sd-seq-label[data-side='r'] > .sd-seq-fields:has(> .cs-under) { left: 0; }
+[data-sim="cookies-sessions"] .sd-seq-label[data-side='l'] > .sd-seq-fields:has(> .cs-under) { right: 0; }
+[data-sim="cookies-sessions"] .sd-seq-label[data-side='r'] > .sd-seq-fields:has(> .cs-under--mid) { left: 50%; transform: translateX(-50%); }
+
 /* legend swatches (the kit has line, dash, hollow and hl) */
 [data-sim="cookies-sessions"] .sd-swatch[data-shape="ck-sent"] { background: var(--c6); border-color: var(--c6); border-radius: 1rem; }
 [data-sim="cookies-sessions"] .sd-swatch[data-shape="ck-kept"] { background: transparent; border: 0.16rem dashed var(--c6); border-radius: 1rem; }
@@ -246,7 +253,7 @@
     var sent = r.cookie ? r.cookie.split('; ') : [];
     if (!sent.length && !r.held.length) return h('span', { class: 'cs-muted', translate: 'no' }, '—');
     function chip(x, st) { return h('span', { class: 'cs-chip cs-chip--sm', dataset: { st: st, site: r.to }, translate: 'no' }, x); }
-    return h('span', null, sent.map(function (x) { return chip(x, 'sent'); }), r.held.map(function (x) { return chip(x, 'kept'); }));
+    return h('span', { class: 'cs-under' }, sent.map(function (x) { return chip(x, 'sent'); }), r.held.map(function (x) { return chip(x, 'kept'); }));
   }
 
   function renderChart(c) {
@@ -260,7 +267,7 @@
           cause: r.cross ? h('span', null, t('cross')) : undefined };
       }
       return { from: r.from, to: 'B', c: LANE_C[r.from], label: String(r.status), place: 'mid', changed: changed,
-        fields: r.setCookie.length ? 'Set-Cookie: ' + r.setCookie.map(function (x) { return x.split(';')[0]; }).join(', ') : undefined };
+        fields: r.setCookie.length ? h('span', { class: 'cs-under cs-under--mid' }, data('Set-Cookie: ' + r.setCookie.map(function (x) { return x.split(';')[0]; }).join(', '), null)) : undefined };
     });
     var lanes = [
       { id: 'D', mark: 'D', c: 4, name: t('laneOther'), tags: data(L.OTHER, 'cs-mono cs-sm'),

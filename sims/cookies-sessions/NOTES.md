@@ -78,20 +78,23 @@ tie-breaks and expected numbers: `SPEC.md`. The messages are drawn with kit view
 
 - RFC 6265 §1, §3 (overview, a session ID in a cookie), §4.1.2.1–2 (Expires, Max-Age), §4.1.2.5–6 (Secure,
   HttpOnly), §5.1.3–4 (domain and path match), §5.3 (storage: session cookie, replace keeps creation time, expired
-  eviction), §5.4 (Cookie header: which cookies, order). From memory; the rules match the RFC text as I know it.
+  eviction), §5.4 (Cookie header: which cookies, order). Section numbers and rules checked against
+  https://www.rfc-editor.org/rfc/rfc6265.txt.
 - draft-ietf-httpbis-rfc6265bis (Cookies: HTTP State Management Mechanism): -22, December 2025, in the RFC Editor
   queue, no RFC number yet (datatracker, checked 2026-11-12 by web search). SameSite Strict/Lax/None, Lax on top-level
   safe-method navigations, None requires Secure.
-- MDN "Set-Cookie", "SameSite cookies" (default Lax in current major browsers): from memory.
+- MDN "Set-Cookie" https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie: "Some browsers use Lax
+  as the default value if SameSite is not specified"; session restore: "Session cookies will also be restored, as if the
+  browser was never closed" (said in the explanation; the model's close always drops them).
 - Course books: UL ch21 "Kako web-poslužitelj dolazi do odgovora" (request/response, header fields), URM ch14 "HTTP i
   HTTPS"; UL ch22 uses *kolačić* for cookie. No course book covers cookies.
 - Numbers checked with a scratch script over all five presets (and `browser-closed` with `persistent`) before the page.
 
 ## Unchecked *(check)*
 
-- RFC 6265 section numbers above (from memory) and RFC 9110 §3.3 for statelessness.
-- 6265bis section numbers for SameSite (§5.6.7 / §5.8.3 in recent drafts) and that a request with no initiator
-  (typed into the address bar) counts as same-site.
+- That a request with no initiator (typed into the address bar) counts as same-site. (The section numbers are checked:
+  RFC 6265 and RFC 9110 §3.3 as above; SameSite is §5.6.7 and retrieval §5.8.3 in
+  https://www.ietf.org/archive/id/draft-ietf-httpbis-rfc6265bis-22.txt.)
 - Default Lax for cookies without SameSite: Chromium-based browsers do it; other engines' current default *(check)*.
   The two-minute "Lax+POST" allowance of some browsers is out of scope and not modelled.
 - Term pairs below marked *(check)*.

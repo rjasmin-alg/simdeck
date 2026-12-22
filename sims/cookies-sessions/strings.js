@@ -144,6 +144,7 @@
         '(oznaka sjednice); korisnik i košarica su na poslužitelju. Zato odjava mora obrisati redak na poslužitelju: brisanje ' +
         'kolačića u pregledniku ne briše sjednicu.</p>' +
         '<p>Kolačić bez <code>Expires</code> i <code>Max-Age</code> je kolačić sjednice i nestaje zatvaranjem preglednika. ' +
+        'Preglednik koji pri pokretanju vraća prethodne kartice vraća i kolačiće sjednice, pa oni mogu preživjeti zatvaranje. ' +
         '<code>Secure</code> ga šalje samo preko HTTPS-a, <code>HttpOnly</code> ga skriva od skripti stranice.</p>' +
         '<p><code>SameSite</code> odlučuje samo prilaže li se kolačić uz <em lang="en">cross-site request</em> (zahtjev s drugog ' +
         'sjedišta), ne blokira sam zahtjev: <code>Strict</code> nikad, <code>Lax</code> samo uz navigaciju GET (poveznicu), ' +
@@ -286,7 +287,8 @@
         'server. That is why log out must delete the row on the server: deleting the cookie in the browser does not end the ' +
         'session.</p>' +
         '<p>A cookie without <code>Expires</code> or <code>Max-Age</code> is a session cookie and is gone when the browser ' +
-        'closes. <code>Secure</code> sends it only over HTTPS, <code>HttpOnly</code> hides it from page scripts.</p>' +
+        'closes. A browser set to restore its previous tabs restores session cookies too, so they can outlive the close. ' +
+        '<code>Secure</code> sends it only over HTTPS, <code>HttpOnly</code> hides it from page scripts.</p>' +
         '<p><code>SameSite</code> decides only whether the cookie is attached to a cross-site request; it does not block the ' +
         'request: <code>Strict</code> never, <code>Lax</code> only with a GET navigation (a link), <code>None</code> always ' +
         '(with <code>Secure</code>). Some browsers read a cookie without SameSite as Lax (so does the jar here: “(Lax)”); others still send it as None. The main defence against another ' +
