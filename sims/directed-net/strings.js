@@ -122,7 +122,7 @@
         'potvrde nije predana. Nadmetanje za kanal postaje red čekanja.</p>' +
         '<p>NCS mrežu ne čini bržom od sretnog slučaja, nego predvidljivom: 1 + 2·n + 1 odsječaka, svaki put jednako.</p>' +
         '<p>Pojednostavljeno: jedan odsječak traje oko 15 s, odgode su zadane, a ne slučajne, i bez NCS-a potvrdu ' +
-        'podrazumijevamo. Pozivni znakovi su izmišljeni.</p>'
+        'podrazumijevamo. Na FM-u jača stanica često nadjača slabiju, pa se pri dupliranju ipak čuje. Pozivni znakovi su izmišljeni.</p>'
     },
     en: {
       stage: 'One channel: the stations, the NCS and the channel by slots',
@@ -235,7 +235,7 @@
         'call (ACK). A message without an ACK is not delivered. Contention for the channel becomes a queue.</p>' +
         '<p>The NCS does not make the net faster than the lucky case; it makes it predictable: 1 + 2·n + 1 slots, the same every time.</p>' +
         '<p>Simplified: one slot lasts about 15 s, the backoffs are fixed rather than random, and without an NCS the ACK is ' +
-        'assumed. The call signs are made up.</p>'
+        'assumed. On FM the stronger station often captures the receiver, so it is heard despite the doubling. The call signs are made up.</p>'
     }
   };
 
