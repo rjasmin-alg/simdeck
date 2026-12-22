@@ -123,7 +123,8 @@
         'Prvo skenira: <b>pasivno</b>, slušajući <i>beacon</i> (signalni okvir) koji svaki <i>access point</i> ' +
         'periodički šalje, ili <b>aktivno</b>, šaljući <i>Probe Request</i> (sondu) na svakom kanalu i čekajući ' +
         '<i>Probe Response</i> (odgovor na sondu). Oba načina daju istu informaciju, i SSID (mrežno ime).</p>' +
-        '<p>Odgovara svaki <i>access point</i> koji čuje sondu. <b>Bira stanica</b>, obično prema najjačem signalu ' +
+        '<p>Na sondu bez imena mreže odgovara svaki <i>access point</i> koji je čuje, osim onih sa skrivenim SSID-om; na ' +
+        'sondu s imenom samo onaj koji ima tu mrežu. <b>Bira stanica</b>, obično prema najjačem signalu ' +
         'mreže koju želi; norma ne propisuje kako.</p>' +
         '<p><b>Autentikacija uvijek prethodi pridruživanju.</b> Kod WPA2 to je otvoreni sustav (<i>Open System</i>): ' +
         'pušta svakoga i ne štiti ništa; lozinku provjerava tek [[4-way handshake]]. Kod WPA3 u okvirima ' +
@@ -247,7 +248,8 @@
       explain: '<p>Before any data frame a station goes through <b>association</b>. First it scans: <b>passively</b>, ' +
         'listening for the Beacon each access point sends periodically, or <b>actively</b>, sending a Probe Request on ' +
         'each channel and waiting for Probe Responses. Both give the same information, the SSID (network name) included.</p>' +
-        '<p>Every access point that hears the probe answers. <b>The station chooses</b>, usually the strongest signal of ' +
+        '<p>A probe that names no network is answered by every access point that hears it, except those hiding their SSID; ' +
+        'a probe that names one, only by an access point with that network. <b>The station chooses</b>, usually the strongest signal of ' +
         'the network it wants; the standard does not say how.</p>' +
         '<p><b>Authentication always comes before association.</b> With WPA2 it is Open System: it lets anyone in and ' +
         'protects nothing; the password is checked only by the [[4-way handshake]]. With WPA3 the Authentication frames ' +

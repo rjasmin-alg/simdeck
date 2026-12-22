@@ -65,10 +65,13 @@ tie-breaks and expected numbers: `SPEC.md`. The frames are drawn with kit view *
   session.
 - Numbers checked with a scratch script over all six presets before the page was written.
 
+Status code 17 (AP unable to handle more stations) is confirmed by the Linux 802.11 header, `WLAN_STATUS_AP_UNABLE_TO_HANDLE_NEW_STA = 17`:
+https://raw.githubusercontent.com/torvalds/linux/v6.8/include/linux/ieee80211.h (the table in the standard was not opened).
+An AP that hides its SSID ignores a probe without the full SSID: hostapd.conf, `ignore_broadcast_ssid`
+(https://raw.githubusercontent.com/latelee/hostapd/master/hostapd/hostapd.conf, a mirror).
+
 ## Unchecked *(check)*
 
-- Status code 17 = "association denied because the AP is unable to handle additional associated STAs" (IEEE
-  802.11-2020 Table 9-50), from memory.
 - SAE order: the station's Commit first, then the AP's; then the station's Confirm, then the AP's (the usual
   exchange; the standard lets the AP's Commit and Confirm come in either order relative to the station's).
 - That the station's AP choice is left to the implementation (task rule 2, "check").
