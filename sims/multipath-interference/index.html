@@ -222,7 +222,7 @@
       var b = function (x) { return h('b', null, x); };
       var vars = {
         phi: b(t('deg', { v: st.phase })), amp: b(pct(st.amp)), sum: b(pct(st.A * 100)), db: db(st.db),
-        effect: b(t('eff_' + st.effect)), path: b(t('lambdas', { v: num(parseFloat(st.pathFraction.toFixed(3))) }))
+        effect: b(t(L.effectKey(st))), path: b(t('lambdas', { v: num(parseFloat(st.pathFraction.toFixed(3))) }))
       };
       return t.parts(st.effect === 'cancelled' ? 'cap_cancelled' : st.effect === 'none' ? 'cap_none' : 'caption', vars);
     }

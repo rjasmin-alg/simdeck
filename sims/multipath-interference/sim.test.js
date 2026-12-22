@@ -53,6 +53,22 @@ test('tie-break: no reflection is "none" before any other effect, whatever the p
   assert.equal(at({ phase: 180, amp: 1 }).effect, 'weaker');
 });
 
+test('caption: "constructive" only at 0° and 360°, "destructive" only at 180°; elsewhere the sum against the direct signal', () => {
+  const say = (lang, phase, amp = 100) => strings[lang][logic.effectKey(at({ phase, amp }))];
+  const hr = { 0: /^konstruktivna.*jači/, 90: /^zbroj je jači od izravnog signala$/, 120: /^zbroj je jednako jak kao izravni signal$/, 180: /^potpuno poništenje$/, 360: /^konstruktivna.*jači/ };
+  const en = { 0: /^constructive.*stronger/, 90: /^the sum is stronger than the direct signal$/, 120: /^the sum is as strong as the direct signal$/, 180: /^complete cancellation$/, 360: /^constructive.*stronger/ };
+  for (const phase of [0, 90, 120, 180, 360]) {
+    assert.match(say('hr', phase), hr[phase], `hr ${phase}°`);
+    assert.match(say('en', phase), en[phase], `en ${phase}°`);
+  }
+  assert.match(say('hr', 180, 50), /^destruktivna.*slabiji/);
+  assert.match(say('en', 180, 50), /^destructive.*weaker/);
+  for (let phase = 1; phase < 360; phase++) {
+    if (phase !== 180) for (const amp of [0, 50, 100]) assert.doesNotMatch(say('hr', phase, amp) + say('en', phase, amp), /struktiv|structive/, `${phase}°, ${amp}%`);
+  }
+  for (const phase of [0, 180, 360]) assert.equal(logic.effectKey(at({ phase, amp: 0 })), 'eff_none');
+});
+
 // ── rules of this model ──
 
 test('the sum amplitude A = √((1 − a)² + 2a(1 + cos φ)) is the peak of the summed curve', () => {
@@ -157,7 +173,7 @@ test('initial is deterministic and does not mutate its params', () => {
 test('both languages: same keys, plural forms and placeholders', () => {
   assert.deepEqual(kit.checkStrings(strings), []);
   for (const lang of ['hr', 'en']) {
-    for (const e of ['stronger', 'weaker', 'same', 'cancelled', 'none']) assert.ok(strings[lang]['eff_' + e], `${lang} eff_${e}`);
+    for (const e of ['stronger', 'weaker', 'constructive', 'destructive', 'same', 'cancelled', 'none']) assert.ok(strings[lang]['eff_' + e], `${lang} eff_${e}`);
   }
 });
 

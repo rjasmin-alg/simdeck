@@ -52,8 +52,11 @@ have. The charts redraw on `change` only (when the slider is released).
   plot's title row, and the caption gives it with its level against the direct signal, 20·log10 A dB, to 0.1 dB.
   Written in that form, A is exactly 0 at a = 1, φ = 180° (cos π = −1 exactly).
 - **Effects and tie-breaks** (tested, in this order): a = 0 is "no interference", whatever φ; A < 1e-9 is complete
-  cancellation (only 180° at 100 %); |A − 1| < 1e-9 is "gain and loss balance" (e.g. 120° and 240° at 100 %, where
-  cos 120° is not exactly −0.5 in floating point); otherwise constructive (A > 1) or destructive (A < 1).
+  cancellation (only 180° at 100 %); |A − 1| < 1e-9 is "as strong as the direct signal" (e.g. 120° and 240° at
+  100 %, where cos 120° is not exactly −0.5 in floating point); otherwise stronger (A > 1) or weaker (A < 1) than it.
+  The caption says "constructive" only at 0° and 360° and "destructive" only at 180°
+  (https://en.wikipedia.org/wiki/Wave_interference: a phase difference of an even or an odd multiple of π; in between,
+  intermediate): at 90° the sum is stronger than either signal, yet not in full constructive interference.
 - **Path difference**: the caption says the phase difference comes from a path longer by φ/360 λ (360° → 0 λ), or
   by that plus whole wavelengths. The explanation adds that the reflection itself can shift the phase (the 50ohm
   figure caption says so), so the caption does not claim the path is the only cause.

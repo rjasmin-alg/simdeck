@@ -2,7 +2,7 @@
    Model for multipath interference: a receiver gets the direct signal and a reflected copy that arrives later, so
    shifted in phase by φ and weaker by a factor a. The receiver adds them (interference):
      sin(ωt) + a · sin(ωt − φ) = A · sin(ωt − θ),  A = √((1 − a)² + 2a(1 + cos φ)).
-   A > 1: the sum is stronger (constructive), A < 1: weaker (destructive), A = 0: cancelled. An explorer: no steps;
+   A > 1: the sum is stronger than the direct signal, A < 1: weaker, A = 0: cancelled. An explorer: no steps;
    the page draws initial(params).
    Adopted from 50ohm-contents-hr/contents/html/applet_interferenz.html (the phase slider 0 … 360°, the two plots of
    2.5 periods: signal and shifted copy at ±100 %, their sum at ±200 %), CC BY 4.0, 50ohm.de-Autorenteam,
@@ -41,6 +41,15 @@
     if (A < EPS) return 'cancelled';
     if (Math.abs(A - 1) < EPS) return 'same';
     return A > 1 ? 'stronger' : 'weaker';
+  }
+
+  /** The string that names the effect in the caption. "Constructive" and "destructive" only where the two signals are
+      exactly in phase (0°, 360°) or in opposite phase (180°); between them the caption compares the sum with the
+      direct signal. */
+  function effectKey(st) {
+    if (st.effect === 'stronger' && st.phase % 360 === 0) return 'eff_constructive';
+    if (st.effect === 'weaker' && st.phase === 180) return 'eff_destructive';
+    return 'eff_' + st.effect;
   }
 
   /** The sum's level against the direct signal alone, in dB (20 log10 A), rounded to 0.1 dB; null when cancelled
@@ -107,6 +116,7 @@
     initial: initial,
     sumAmplitude: sumAmplitude,
     effectOf: effectOf,
+    effectKey: effectKey,
     levelDb: levelDb,
     signals: signals,
     curve: curve
