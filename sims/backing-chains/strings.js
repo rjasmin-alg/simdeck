@@ -329,7 +329,7 @@
         'checkpoint asks the guest to bring its disk to a consistent state and saves no memory; a standard checkpoint saves ' +
         'the memory too. The disk blocks are the same either way.</p>' +
         '<p>Common mistakes: a snapshot is not a copy of the disk (it is an empty layer that grows); deleting a snapshot ' +
-        'does not delete the writes made after it (they merge down; only the way back to it is gone); a snapshot is not a backup, because it dies with its base image; an orphaned AVHDX cannot simply be deleted to save space, because the layers above it need it.</p>'
+        'does not delete the writes made after it (they merge down; only the way back to it is gone); a snapshot is not a backup, because it dies with its base image; a seemingly unneeded AVHDX cannot simply be deleted to save space, because the layers above it need it.</p>'
     }
   };
 

@@ -62,9 +62,11 @@ kit 0.6.0). Rules and expected numbers: `SPEC.md`.
 
 - QEMU documentation "QCOW2 Image Format" (backing file, unallocated clusters read from the backing file or as
   zeros), "Disk Images", `qemu-img(1)` (`create -b`, `commit`, `rebase`), "Live Block Operations" (block-commit,
-  block-stream): from memory, not re-read online *(check)*.
+  block-stream): https://github.com/qemu/qemu/blob/master/docs/interop/qcow2.rst and
+  https://github.com/qemu/qemu/blob/master/docs/interop/live-block-operations.rst.
 - Microsoft Learn "Using checkpoints to revert virtual machines to a previous state" and "Choose between standard or
-  production checkpoints in Hyper-V" (deleting a checkpoint merges its AVHDX): not re-read *(check)*.
+  production checkpoints in Hyper-V" (deleting a checkpoint merges its AVHDX): now one page, "Using checkpoints",
+  https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/checkpoints (titles above are the old ones).
 - VMware vSphere "Delete a Snapshot" / "Consolidate Snapshots" (deleting a snapshot writes its delta into the parent):
   not re-read; titles unchecked *(check)*.
 - NLA `meta/toc.md` T20, T22 for „snimke"; UL ch23 „lanac prirasnih kopija" for „lanac".
@@ -170,7 +172,7 @@ in `SPEC.md`.
 - **Captions per format:** apply also works on qcow2 and VMDK (revert to a snapshot) with their own words
   (`applyHead_*`, `none_*`, `second_*`, `third_*`, `kept_*`). The presets use VHDX.
 - **Explanation:** one Hyper-V paragraph (checkpoint = the state before its AVHDX; delete = merge; apply; branches; an
-  AVHDX deleted by hand; production vs standard, which changes no block). The misconception line gains "an orphaned
+  AVHDX deleted by hand; production vs standard, which changes no block). The misconception line gains "a seemingly unneeded
   AVHDX cannot simply be deleted". "Windows Server 2016" and "VSS" stay out of the page (concepts, not tools). The
   page says "asks the guest to bring its disk to a consistent state".
 - **Not shown:** checkpoint names on the rows (C1, C2, C3 appear in captions only); `.vmrs` memory files, export and
@@ -183,7 +185,8 @@ in `SPEC.md`.
   *Choose between standard or production checkpoints in Hyper-V* (production uses the guest's backup technology and
   no memory state; default since Windows Server 2016), *Enable or disable checkpoints in Hyper-V*. From memory, not
   re-read online; titles unchecked *(check)*.
-- Do not delete `.avhdx` files directly (Microsoft Learn checkpoint guidance) *(check)*.
+- Do not delete `.avhdx` files directly: https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/checkpoints
+  (also: a production checkpoint takes no memory state and is the default).
 
 ### Unchecked *(check)*
 
