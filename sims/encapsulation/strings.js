@@ -92,6 +92,7 @@
       capStartEmpty: 'Početak: {proto} pošiljatelja šalje jedinicu bez podataka aplikacije, primjerice samu potvrdu (ACK). Pritisni → za sljedeći korak.',
       capCreate: 'Aplikacijski sloj pošiljatelja stvara podatke: {b}. Silazit će kroz stog, a svaki sloj dodat će svoje.',
       capCreateEmpty: 'Aplikacija ovaj put nema što poslati: 0 okteta podataka. Ovu jedinicu transportni sloj stvara sam.',
+      capCreateEmptyUdp: 'Aplikacija šalje praznu poruku: 0 okteta podataka. UDP će joj dodati samo zaglavlje.',
       capTransportEmpty: 'Transportni sloj stvara {hdr} ({h}) bez ikakvih podataka iza njega; nastaje {unit} od {b}.',
       capTransport: 'Transportni sloj dodaje {hdr} ({h}) ispred podataka; nastaje {unit} od {b}. Unutrašnjost ne čita.',
       capNetwork: 'Mrežni sloj dodaje {hdr} ({h}) ispred {below}; nastaje {unit} od {b}. Unutrašnjost ne čita.',
@@ -100,13 +101,15 @@
       capLinkPad: 'Paket ima samo {p}, manje od 46, pa se prije FCS-a dodaje *padding* (nadopuna) od {pad}: okvir ima najmanju dopuštenu duljinu, 64 okteta.',
       capWire: 'Okvir putuje medijem kao niz bitova. Ispred njega ide 8 okteta preambule i SFD-a, koji se ne broje u duljinu okvira: na žici je {w}, okvir ima {b}.',
       capStripLink: 'Sloj podatkovne veze primatelja provjerava FCS i skida zaglavlje i podnožje Etherneta; {unit} od {ba} ide gore {next}.',
-      capStripLinkPad: 'Sloj podatkovne veze primatelja provjerava FCS i skida zaglavlje, nadopunu ({pad}) i podnožje Etherneta; {unit} od {ba} ide gore {next}.',
+      capStripLinkPad: 'Sloj podatkovne veze primatelja provjerava FCS i skida zaglavlje i podnožje Etherneta; {unit} od {ba} ide gore {next}, a za njim i nadopuna ({pad}): Ethernet ne zna gdje paket završava.',
       capStripTunnel: 'Tunel primatelja skida vanjsko zaglavlje IP-a i zaglavlje GRE; izvorni {unit} od {ba} ide gore mrežnom sloju, nepromijenjen.',
       capStripNetwork: 'Mrežni sloj primatelja čita i skida {hdr}; {unit} od {ba} ide gore transportnom sloju.',
+      capStripNetworkPad: 'Mrežni sloj primatelja čita i skida {hdr}. Po ukupnoj duljini iz zaglavlja zna gdje paket završava, pa odbacuje nadopunu ({pad}); {unit} od {ba} ide gore transportnom sloju.',
       capStripTransport: 'Transportni sloj primatelja čita i skida {hdr}; {b} podataka ide gore aplikaciji.',
       capStripTransportEmpty: 'Transportni sloj primatelja čita i skida {hdr}. Podataka nema (0 okteta): ova jedinica nosila je samo zaglavlje.',
       capDeliver: 'Aplikacija poslužitelja čita podatke: ostalo je samo izvornih {b}. Zaglavlja su skinuta obrnutim redom od dodavanja, svako na svom sloju.',
       capDeliverEmpty: 'Primatelj je skinuo sva zaglavlja obrnutim redom od dodavanja. Do aplikacije ne stiže ništa: podataka nije ni bilo.',
+      capDeliverEmptyUdp: 'Primatelj je skinuo sva zaglavlja obrnutim redom od dodavanja. Aplikacija dobiva praznu poruku: podataka nije ni bilo.',
       explain: '<p><em lang="en">Encapsulation</em> (enkapsulacija): dok poruka silazi kroz slojeve, svaki sloj stavlja svoje ' +
         '[[header]] ispred <em lang="en">PDU</em> (protokolne podatkovne jedinice) koju je dobio odozgo. Unutrašnjost ne čita ' +
         'i ne mijenja: za njega je to samo teret.</p>' +
@@ -115,7 +118,8 @@
         '[[trailer]] (FCS, 4 okteta), a paket kraći od 46 okteta nadopunjuje tako da okvir ima 64 okteta. Preambula i SFD ' +
         '(8 okteta) idu na žicu, ali se ne broje u duljinu okvira.</p>' +
         '<p><em lang="en">Decapsulation</em> (dekapsulacija) je isto obrnuto: kod primatelja svaki sloj skida samo svoje ' +
-        'zaglavlje, od najvanjskijeg prema unutra, dok ne ostanu izvorni podaci. Imena jedinica (podaci, segment ili datagram, ' +
+        'zaglavlje, od najvanjskijeg prema unutra, dok ne ostanu izvorni podaci. Nadopunu odbacuje ' +
+        'tek mrežni sloj, po ukupnoj duljini iz zaglavlja IP-a. Imena jedinica (podaci, segment ili datagram, ' +
         'paket, okvir) nastavna su konvencija, ne strogo pravilo. Tunel je još jedna omotnica: cijeli paket postaje teret ' +
         'vanjskog paketa.</p>'
     },
@@ -203,6 +207,7 @@
       capStartEmpty: 'Start: the sender\'s {proto} sends a unit without application data, for example a bare acknowledgement (ACK). Press → for the next step.',
       capCreate: 'The sender\'s application layer creates the data: {b}. It will go down the stack, and each layer will add its own.',
       capCreateEmpty: 'The application has nothing to send this time: 0 octets of data. The transport layer makes this unit by itself.',
+      capCreateEmptyUdp: 'The application sends an empty message: 0 octets of data. UDP will add only its header.',
       capTransportEmpty: 'The transport layer makes the {hdr} ({h}) with no data behind it; the result is a {unit} of {b}.',
       capTransport: 'The transport layer adds the {hdr} ({h}) in front of the data; the result is a {unit} of {b}. It does not read the inside.',
       capNetwork: 'The network layer adds the {hdr} ({h}) in front of the {below}; the result is a {unit} of {b}. It does not read the inside.',
@@ -211,13 +216,15 @@
       capLinkPad: 'The packet is only {p}, less than 46, so {pad} of padding go in before the FCS: the frame has the minimum length, 64 octets.',
       capWire: 'The frame travels the medium as a stream of bits. In front of it go 8 octets of preamble and SFD, which do not count in the frame length: {w} on the wire, the frame is {b}.',
       capStripLink: 'The receiver\'s link layer checks the FCS and strips the Ethernet header and trailer; the {ba} {unit} goes up to {next}.',
-      capStripLinkPad: 'The receiver\'s link layer checks the FCS and strips the Ethernet header, the padding ({pad}) and the trailer; the {ba} {unit} goes up to {next}.',
+      capStripLinkPad: 'The receiver\'s link layer checks the FCS and strips the Ethernet header and trailer. The {ba} {unit} goes up to {next} with the padding ({pad}) still behind it: Ethernet does not know where the packet ends.',
       capStripTunnel: 'The receiver\'s tunnel strips the outer IP header and the GRE header; the original {ba} {unit} goes up to the network layer, unchanged.',
       capStripNetwork: 'The receiver\'s network layer reads and strips the {hdr}; the {ba} {unit} goes up to the transport layer.',
+      capStripNetworkPad: 'The receiver\'s network layer reads and strips the {hdr}. The total length in the header tells it where the packet ends, so it drops the padding ({pad}); the {ba} {unit} goes up to the transport layer.',
       capStripTransport: 'The receiver\'s transport layer reads and strips the {hdr}; {b} of data go up to the application.',
       capStripTransportEmpty: 'The receiver\'s transport layer reads and strips the {hdr}. There is no data (0 octets): this unit carried only the header.',
       capDeliver: 'The server\'s application reads the data: only the original {b} are left. The headers came off in the reverse order of adding, each at its own layer.',
       capDeliverEmpty: 'The receiver has stripped every header in the reverse order of adding. Nothing reaches the application: there was no data.',
+      capDeliverEmptyUdp: 'The receiver has stripped every header in the reverse order of adding. The application gets an empty message: there was no data.',
       explain: '<p>Encapsulation: as a message goes down the layers, each layer puts its [[header]] in front of the PDU (protocol ' +
         'data unit) it got from above. It does not read or change the inside: to it, that is just payload.</p>' +
         '<p>The order of adding is data → TCP or UDP → IP → Ethernet, so the Ethernet header is outermost in the finished frame. ' +
@@ -225,7 +232,8 @@
         '[[trailer]] too (the FCS, 4 octets), and it pads a packet shorter than 46 octets so that the frame is 64 octets. The ' +
         'preamble and SFD (8 octets) go on the wire but do not count in the frame length.</p>' +
         '<p>Decapsulation is the same in reverse: at the receiver each layer strips only its own header, outermost first, until ' +
-        'only the original data is left. The unit names (data, segment or datagram, packet, frame) are a teaching convention, ' +
+        'only the original data is left. The padding is dropped only by the network layer, from the total length in the IP ' +
+        'header. The unit names (data, segment or datagram, packet, frame) are a teaching convention, ' +
         'not a strict rule. A tunnel is one more envelope: the whole packet becomes the payload of an outer packet.</p>'
     }
   };

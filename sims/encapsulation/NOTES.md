@@ -21,10 +21,12 @@ expected numbers: `SPEC.md`.
   sees what the layer took away and from which side (the link layer takes the front and the back).
 - **The wire step** puts a dotted "preamble + SFD, 8 B, not counted" block in front of the frame, outside the frame
   bracket, and the middle shows "on the wire 366 octets (with preamble)".
-- **Padding** is a hollow dashed block between the packet and the FCS (rule 5); the receiving link layer strips it
-  with its header and trailer. In a real stack with the type field the Ethernet layer cannot tell padding from data;
-  the receiving IP layer drops it using its Total Length (RFC 894). The page keeps the teaching version (the layer
-  that added it takes it away) and does not show IP's Total Length (header field contents are out of scope).
+- **Padding** is a hollow dashed block between the packet and the FCS (rule 5); on the way up it stays behind
+  the packet at the link strip and goes at the network strip: with the type field the Ethernet layer cannot tell
+  padding from data, and IP cuts it off by its total length. https://www.rfc-editor.org/rfc/rfc894.txt: "This padding
+  is not part of the IP packet and is not included in the total length field of the IP header"; Linux
+  net/ipv4/ip_input.c trims "to the true length of the frame" for the same reason. The middle shows the packet's own
+  size, without the padding.
 - **`pure-ack` has a 0-octet data block**, drawn hollow ("data 0 B"), so the bracket "data · 0 octets" still marks
   where application data would be; the captions say there is no data.
 - **Names on the stage are in the page language** (okvir, paket, segment, datagram, podaci); captions use the term
@@ -63,7 +65,8 @@ expected numbers: `SPEC.md`.
   `03-put-podataka.md` "Put kroz mrežu" (the scenario).
 - RFC 1983 "Encapsulation"; RFC 768 (UDP header 8 B); RFC 2784 §2.1 (GRE header 4 B with C = 0); RFC 894 (padding,
   46-octet minimum data field).
-- `dns-udp` (40 B query) and `gre-tunnel` sizes are derived, *(check)* as the task marks them.
+- `dns-udp` (40 B query) and `gre-tunnel` sizes are derived and recomputed: 40 → 48 → 68 → 86 and 300 → 320 → 340 → 364 → 382
+  (https://www.rfc-editor.org/rfc/rfc768.txt, https://www.rfc-editor.org/rfc/rfc2784.txt).
 
 ## Checks
 

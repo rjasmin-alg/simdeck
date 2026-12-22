@@ -52,12 +52,15 @@
     return inside;
   }
 
-  /** Going up: `layer` removes only its own blocks from the outside (front and back), outermost first (rule 7). */
+  /** Going up: `layer` removes only its own blocks from the outside (front and back), outermost first (rule 7).
+      Padding is the exception: the link layer cannot tell it from data, so it goes up behind the packet and the first
+      IP layer drops it, by the total length in its header. */
   function decapsulate(pdu, layer) {
     var out = pdu.slice(), removed = [];
+    var readsIp = out.length > 0 && out[0].layer === layer && (out[0].kind === 'ip' || out[0].kind === 'oip');
     while (out.length && out[0].layer === layer) removed.push(out.shift().kind);
     var back = [];
-    while (out.length && out[out.length - 1].layer === layer) back.unshift(out.pop().kind);
+    while (out.length && (out[out.length - 1].kind === 'pad' ? readsIp : out[out.length - 1].layer === layer)) back.unshift(out.pop().kind);
     return { pdu: out, removed: removed.concat(back) };
   }
 

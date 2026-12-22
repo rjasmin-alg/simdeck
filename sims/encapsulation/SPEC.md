@@ -48,7 +48,7 @@ as drawn: highlight the layer → add/remove the block(s) → rename the unit �
 | 3 | sender network adds IPv4 header | same |
 | 4 | sender link adds Ethernet header + FCS (+ padding) | sender tunnel adds GRE + outer IPv4 |
 | 5 | wire (preamble + SFD shown, not counted) | sender link adds Ethernet header + FCS |
-| 6 | receiver link checks FCS, strips header, FCS, padding | wire |
+| 6 | receiver link checks FCS, strips header and FCS (padding stays) | wire |
 | 7 | receiver network strips IPv4 | receiver link strips |
 | 8 | receiver transport strips TCP/UDP | receiver tunnel strips outer IPv4 + GRE |
 | 9 | receiver application reads the data (done) | receiver network strips IPv4 |
@@ -82,7 +82,8 @@ the kit counts transitions, so 10 positions are 9 steps (NOTES.md, deviations).
    Primjer 4: the names are a teaching convention, not a strict rule.)
 7. **Going up, strip only your own, outermost first:** each receiving layer removes exactly the outermost block(s)
    it owns, in the reverse order of adding, and hands the rest up unchanged, until only the original data is left.
-   The link layer checks the FCS, then removes its header, the FCS and the padding. (URM ch04 "Dekapsulacija";
+   The link layer checks the FCS, then removes its header and the FCS. It cannot tell padding from data, so padding
+   goes up behind the packet and the network layer drops it, by the IP total length (RFC 894). (URM ch04 "Dekapsulacija";
    Primjer 2, last sentence.)
 8. **Tunnel (`gre-tunnel`):** the tunnel layer treats the whole IPv4 packet as its payload: it prepends the GRE
    header (4 B) and an outer IPv4 header (20 B), adding and removing both in one step each way; the inner packet is
@@ -117,7 +118,7 @@ padding, frame 64; udp 1460 → 1506; tunnel 1430 → outer 1494, frame 1512.
 ## Presets
 
 1. `http-get` — HTTP GET over TCP, 300 B (URM ch03 path; byte count derived).
-2. `dns-udp` — DNS query over UDP, 40 B (derived, unchecked).
+2. `dns-udp` — DNS query over UDP, 40 B (derived).
 3. `pure-ack` — TCP ACK with no data (padding, rule 5).
 4. `full-frame` — 1460 B over TCP: the 1500 B Ethernet maximum payload, frame 1518 B.
 5. `gre-tunnel` — the `http-get` packet wrapped in GRE + outer IPv4 (rule 8).

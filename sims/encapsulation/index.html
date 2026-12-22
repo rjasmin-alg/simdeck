@@ -262,6 +262,8 @@
   function bold(s) { return h('b', null, s); }
   /** The name key of a unit: the outer IPv4 packet of a tunnel has its own. */
   function unitKey(pdu) { return pdu.length && pdu[0].kind === 'oip' ? 'outer' : L.unitOf(pdu); }
+  /** The size of the outermost unit itself: padding still behind a packet does not belong to it. */
+  function unitBytes(pdu) { return L.units(pdu)[0].bytes; }
   function unitTerm(pdu) { return span(rich('unitT_' + unitKey(pdu))); }
   function protoKey(p, layer) {
     if (layer === 'transport') return p.proto === 'udp' ? 'k_udp' : 'k_tcp';
@@ -312,8 +314,7 @@
     if (s.action === 'strip') {
       var prev = c.prev.pdu, front = 0;
       while (front < prev.length && prev[front].layer === s.layer) front++;
-      var back = prev.length;
-      while (back > front && prev[back - 1].layer === s.layer) back--;
+      var back = front + s.pdu.length;
       return { lead: front, blocks: prev.map(function (b, i) { return { b: b, gone: i < front || i >= back }; }) };
     }
     var blocks = s.pdu.map(function (b) { return { b: b, fresh: (s.action === 'add' || s.action === 'create') && b.layer === s.layer }; });
@@ -367,7 +368,7 @@
     if (!s.pdu.length) kids.push(h('div', { class: 'en-unit en-muted' }, t('nothingYet')));
     else {
       var name = t('u_' + unitKey(s.pdu));
-      kids.push(h('div', { class: 'en-unit' }, p.showSizes ? [name, ' · ', h('span', { class: 'sd-mono' }, oct(L.total(s.pdu)))] : name));
+      kids.push(h('div', { class: 'en-unit' }, p.showSizes ? [name, ' · ', h('span', { class: 'sd-mono' }, oct(unitBytes(s.pdu)))] : name));
     }
     if (s.phase === 'wire' && p.showSizes) kids.push(h('div', { class: 'en-wire-note' }, t('onWire', { b: L.onWire(s.pdu) })));
     return h('div', { class: 'en-mid' }, kids);
@@ -429,7 +430,7 @@
         if (p.payload > 0) return rich('capStart', { b: bold(oct(p.payload)), proto: t(p.proto === 'udp' ? 'protoGen_udp' : 'protoGen_tcp') });
         return p.proto === 'udp' ? rich('capStartEmptyUdp') : rich('capStartEmpty', { proto: protoName });
       }
-      if (s.action === 'create') return p.payload > 0 ? rich('capCreate', { b: bold(oct(p.payload)) }) : rich('capCreateEmpty');
+      if (s.action === 'create') return p.payload > 0 ? rich('capCreate', { b: bold(oct(p.payload)) }) : rich(p.proto === 'udp' ? 'capCreateEmptyUdp' : 'capCreateEmpty');
       if (s.action === 'add') {
         var vars = { unit: unitTerm(s.pdu), b: bold(oct(total)) };
         if (s.layer === 'transport') return rich(p.payload > 0 ? 'capTransport' : 'capTransportEmpty', Object.assign(vars, { hdr: hdr, h: oct(sizeOf(p, 'transport')) }));
@@ -442,16 +443,15 @@
       }
       if (s.action === 'wire') return rich('capWire', { w: bold(oct(L.onWire(s.pdu))), b: oct(total) });
       if (s.action === 'strip') {
-        var up = { unit: unitTerm(s.pdu), ba: bold(octA(total)), next: t(p.tunnel ? 'next_tunnel' : 'next_network') };
-        if (s.layer === 'link') {
-          var gone = c.prev.pdu.filter(function (b) { return b.kind === 'pad'; })[0];
-          return gone ? rich('capStripLinkPad', Object.assign(up, { pad: oct(gone.bytes) })) : rich('capStripLink', up);
-        }
+        var gone = c.prev.pdu.filter(function (b) { return b.kind === 'pad'; })[0];
+        var up = { unit: unitTerm(s.pdu), ba: bold(octA(unitBytes(s.pdu))), next: t(p.tunnel ? 'next_tunnel' : 'next_network') };
+        if (gone) up.pad = oct(gone.bytes);
+        if (s.layer === 'link') return rich(gone ? 'capStripLinkPad' : 'capStripLink', up);
         if (s.layer === 'tunnel') return rich('capStripTunnel', up);
-        if (s.layer === 'network') return rich('capStripNetwork', Object.assign(up, { hdr: span(rich('hdrT_ip')) }));
+        if (s.layer === 'network') return rich(gone ? 'capStripNetworkPad' : 'capStripNetwork', Object.assign(up, { hdr: span(rich('hdrT_ip')) }));
         return p.payload > 0 ? rich('capStripTransport', { hdr: hdr, b: bold(oct(p.payload)) }) : rich('capStripTransportEmpty', { hdr: hdr });
       }
-      return p.payload > 0 ? rich('capDeliver', { b: bold(oct(p.payload)) }) : rich('capDeliverEmpty');
+      return p.payload > 0 ? rich('capDeliver', { b: bold(oct(p.payload)) }) : rich(p.proto === 'udp' ? 'capDeliverEmptyUdp' : 'capDeliverEmpty');
     }
   });
 })();

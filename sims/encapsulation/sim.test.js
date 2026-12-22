@@ -132,7 +132,7 @@ test('rule 7: going up, each layer strips only its own outermost blocks, in reve
       const before = at(over, n - 1).pdu, s = at(over, n);
       assert.ok(s.removed.length > 0);
       assert.equal(s.phase, 'up');
-      for (const k of s.removed) assert.equal(before.find((b) => b.kind === k).layer, a.layer, 'removes only its own');
+      for (const k of s.removed.filter((x) => x !== 'pad')) assert.equal(before.find((b) => b.kind === k).layer, a.layer, 'removes only its own');
       // the rest is the inside, unchanged
       const front = before.findIndex((b) => b.layer !== a.layer);
       assert.deepEqual(s.pdu, before.slice(front, front + s.pdu.length));
@@ -142,10 +142,13 @@ test('rule 7: going up, each layer strips only its own outermost blocks, in reve
     assert.equal(end.pdu[0].bytes, p.payload);
     assert.equal(end.phase, 'done');
   }
-  // the receiving link layer takes header, padding and FCS in one step
+  // the receiving link layer cannot tell padding from data (RFC 894): it takes header and FCS, IP drops the padding
   const pa = PRESETS['pure-ack'];
-  assert.deepEqual(at(pa, 6).removed, ['eth', 'pad', 'fcs']);
-  assert.deepEqual(kinds(at(pa, 6)), ['ip', 'tcp', 'data']);
+  assert.deepEqual(at(pa, 6).removed, ['eth', 'fcs']);
+  assert.deepEqual(kinds(at(pa, 6)), ['ip', 'tcp', 'data', 'pad']);
+  assert.equal(logic.units(at(pa, 6).pdu)[0].bytes, 40, 'the packet itself is still 40 B');
+  assert.deepEqual(at(pa, 7).removed, ['ip', 'pad']);
+  assert.deepEqual(kinds(at(pa, 7)), ['tcp', 'data']);
   // decapsulate never takes a block that is not on the outside
   const odd = [{ kind: 'ip', layer: 'network', bytes: 20 }, { kind: 'eth', layer: 'link', bytes: 14 }, { kind: 'data', layer: 'application', bytes: 10 }];
   assert.deepEqual(logic.decapsulate(odd, 'link').removed, []);
