@@ -89,3 +89,21 @@ test('t.n picks the plural form by its count, not by a formatted or different va
     assert.deepEqual(got.out, ['1 234 dva', '26 381 jedan', '7 dva', '5 pet', '26\u202f381 jedan']);
   } finally { await b.close(); }
 });
+
+test('t.parts puts a node into every placeholder that names it', { skip }, async () => {
+  const b = await chromium.launch();
+  try {
+    const p = await b.newPage();
+    await p.addScriptTag({ path: join(ROOT, 'kit', 'kit.js') });
+    const got = await p.evaluate(() => {
+      const t = window.Simdeck.useStrings({ hr: { k: '{a} i {b} i {a}' }, en: { k: '{a} and {b} and {a}' } });
+      const bold = (x) => Object.assign(document.createElement('b'), { textContent: x });
+      const same = bold('C');
+      const d = document.createElement('div'), e = document.createElement('div');
+      d.append(...t.parts('k', { a: bold('A'), b: 'B' }));
+      e.append(...t.parts('k', { a: same, b: same }));
+      return [d.textContent, e.textContent];
+    });
+    assert.deepEqual(got, ['A i B i A', 'C i C i C']);
+  } finally { await b.close(); }
+});

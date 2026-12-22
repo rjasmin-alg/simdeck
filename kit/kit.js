@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
 
-  var VERSION = '0.8.2';
+  var VERSION = '0.8.3';
   var hasDom = typeof document !== 'undefined';
 
   // ── pure core ──
@@ -298,7 +298,11 @@
     var out = [];
     String(src).split(/(\{\w+\})/).forEach(function (bit) {
       var m = /^\{(\w+)\}$/.exec(bit);
-      if (m && vars && vars[m[1]] != null) out.push(vars[m[1]] instanceof Node ? vars[m[1]] : String(vars[m[1]]));
+      if (m && vars && vars[m[1]] != null) {
+        var v = vars[m[1]];
+        // a node can stand in one place only: the second use of the same node gets a copy
+        out.push(!(v instanceof Node) ? String(v) : out.indexOf(v) < 0 ? v : v.cloneNode(true));
+      }
       else if (bit) {
         var hold = document.createElement('span');
         hold.innerHTML = expandTerms(escapeText(bit), i18n.lang, i18n.glossary, 'html', missingTerm);
