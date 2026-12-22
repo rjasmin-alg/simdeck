@@ -130,6 +130,8 @@
         'izračunati iz broja zahtjeva u obradi i [[throughput]], bez mjerenja ijednog zahtjeva.</p>' +
         '<p>Svaki zauzima jedno mjesto (radnu nit, agenta) cijelo svoje vrijeme, pa je kapacitet mjesta / W. ' +
         'Stacionarno stanje postoji samo kad je λ ispod kapaciteta. Iznad njega L raste bez granice, prosjeci ne postoje i zakon nema stacionarnu vrijednost koju bi dao.</p>' +
+        '<p>Pojednostavljenje: dok je λ ispod kapaciteta, crta L(t) pokazuje kao da mjesta uvijek ima, pa zna prijeći ' +
+        'njihov broj, a čekanje na slobodno mjesto nije uračunato. Blizu kapaciteta stvarni su W i L veći.</p>' +
         '<p>Zablude: „vrijedi samo za jednostavne redove” (ne ovisi o raspodjelama); „više istodobnih znači brže” ' +
         '(uz isti λ više unutra znači da svaki ostaje dulje); „kratak nalet ga ruši” (govori o dugoročnim prosjecima).</p>'
     },
@@ -252,6 +254,8 @@
         'number in flight and the [[throughput]], without timing a single request.</p>' +
         '<p>Each one holds a place (a worker thread, an agent) for its whole time, so the capacity is places / W. ' +
         'A steady state exists only while λ is below capacity. Above it L grows without bound, the averages do not exist and the law has no steady value to give.</p>' +
+        '<p>A simplification: while λ is below capacity, the L(t) line is drawn as if a place were always free, so it can ' +
+        'pass the number of places, and the wait for a free one is left out. Near capacity the real W and L are higher.</p>' +
         '<p>Misconceptions: "it only works for simple queues" (it does not depend on the distributions); "more concurrency ' +
         'means faster requests" (at the same λ, more inside means each stays longer); "a short burst breaks it" (it is ' +
         'about long-run averages).</p>'

@@ -70,7 +70,9 @@ Changing `system` by hand loads that system's switch-to defaults for λ, W, L, p
 not stable), 2000 W or 2000 service times (from the queue, stable or not), at most 40 000 arrivals (then T ends
 at the next arrival).
 
-- Stable, by hand: nobody waits (each stays its own time). The trace starts in steady state: Poisson(λW) items
+- Stable, by hand: nobody waits (each stays its own time), so L(t) can pass `places`; the explanation says so. With
+  6 agents, λ 12 /h and W 25 min the trace reaches 11, while a real queue for 6 places (M/M/6) has a mean wait of
+  14.7 min and 7.9 in the system instead of 5. The trace starts in steady state: Poisson(λW) items
   inside, each with an exponential remaining stay.
 - Not stable, by hand: `places` servers, first come first served; the arrivals that find every place taken wait,
   so the number in the system grows. Starts empty.

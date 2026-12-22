@@ -27,7 +27,7 @@ numbers: `SPEC.md`.
   the demand under it ("λ × W = 5 ≥ 4 agents"); the set quantities keep their values. From the queue W and L both
   say "not stable".
 - **The time series is a seeded simulation** (`trace`, pure, seed 2 in the page), not decoration: stable by hand,
-  nobody waits (M/M/∞, steady-state start); not stable, `places` servers first come first served (grows); from the
+  nobody waits (M/M/∞, steady-state start; a simplification the explanation states, SPEC.md "Trace"); not stable, `places` servers first come first served (grows); from the
   queue, M/M/1 with a stationary start. The running time-average settles on λ × W. Seed 2 was picked from seeds 1–7
   as one whose finite-window means sit close to λW for the presets (the long-run tests use other seeds and long
   horizons). The three numbers on the page never come from the simulation.
