@@ -36,7 +36,7 @@ test('tie-break: per option, not per level — one client gets options from seve
 });
 
 test('tie-break: levels have distinct ranks in the documented order; the kit view picks the same winner', () => {
-  assert.deepEqual(logic.LEVELS.map((l) => l.id), ['server', 'serverClass', 'scope', 'scopeClass', 'reservation']);
+  assert.deepEqual(logic.LEVELS.map((l) => l.id), ['server', 'scope', 'serverClass', 'scopeClass', 'reservation']);
   const ranks = logic.LEVELS.map((l) => l.rank);
   assert.deepEqual(ranks, ranks.slice().sort((a, b) => a - b));
   assert.equal(new Set(ranks).size, ranks.length);
@@ -135,6 +135,17 @@ test('rule 4: a class option applies only to a client that presents the class, a
   assert.deepEqual(logic.effectiveOf(cfg, phone).find((e) => e.code === '042'),
     { code: '042', value: '10.0.0.123', level: 'scopeClass', overridden: [{ level: 'scope', value: '10.0.0.200' }] });
   assert.equal(logic.effectiveOf(cfg, lap).find((e) => e.code === '042').level, 'scope');
+});
+
+test('rule 4: a server class option beats the plain scope option; a scope class option beats both', () => {
+  const cfg = logic.config(P({ scope006: true }));
+  cfg.server.classOptions.push({ class: 'VoIP-Phone', code: '006', value: '10.0.0.77' });
+  const of = (name) => logic.effectiveOf(cfg, logic.CLIENTS[name]).find((e) => e.code === '006');
+  assert.deepEqual([of('phone').level, of('phone').value], ['serverClass', '10.0.0.77']);
+  assert.deepEqual(of('phone').overridden.map((o) => o.level), ['scope', 'server']);
+  assert.equal(of('laptop').level, 'scope', 'the class does not apply to a client that does not present it');
+  cfg.scope.classOptions.push({ class: 'VoIP-Phone', code: '006', value: '10.0.0.88' });
+  assert.equal(of('phone').level, 'scopeClass');
 });
 
 test('rule 4: a user class counts like a vendor class', () => {

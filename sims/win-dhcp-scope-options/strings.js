@@ -138,8 +138,8 @@
         'poslužitelju i <em lang="en">scope</em>-u postoje još i opcije za klasu proizvođača (opcija 60) ili korisničku ' +
         'klasu (opcija 77) koju klijent šalje. Trajanje zakupa (opcija 51) svojstvo je <em lang="en">scope</em>-a.</p>' +
         '<p><b>Za svaku opciju posebno pobjeđuje najspecifičnija razina koja je postavlja:</b> rezervacija nadjačava ' +
-        '<em lang="en">scope</em>, <em lang="en">scope</em> nadjačava poslužitelj, a klasna opcija nadjačava običnu opciju ' +
-        'svoje razine. Opcija koju ne postavlja nijedna razina ne šalje se. To nije pravilo prvog pogotka (prvi redak koji ' +
+        '<em lang="en">scope</em>, <em lang="en">scope</em> nadjačava poslužitelj, a klasna opcija nadjačava i ' +
+        'obične opcije poslužitelja i obične opcije <em lang="en">scope</em>-a. Opcija koju ne postavlja nijedna razina ne šalje se. To nije pravilo prvog pogotka (prvi redak koji ' +
         'odgovara odlučuje) ni „zadnja postavljena pobjeđuje”: redoslijed upisivanja ne znači ništa.</p>' +
         '<p>Adresa: klijent s rezervacijom uvijek dobiva rezerviranu adresu, a ostali slobodnu adresu iz raspona koja nije ' +
         'isključena, rezervirana ni zauzeta. Simulator uzima najnižu takvu.</p>' +
@@ -255,8 +255,8 @@
       capClassNo: 'Option {opt} is set only for class {cls}, and the {name} does not send that class.',
       capResHas: 'The printer has a reservation: always {ip}.',
       capResOther: 'Option {opt} on the reservation is only for the printer.',
-      capStale1: 'The {name} still has the old value — {list} — until it renews its lease: at T1 = {t1} (half the {lease} lease) or by hand, with Renew the lease.',
-      capStale: 'The {name} still has the old values — {list} — until it renews its lease: at T1 = {t1} (half the {lease} lease) or by hand, with Renew the lease.',
+      capStale1: 'The {name} still has the old value — {list} — until it renews its lease: at T1 = {t1} (half of the lease of {lease}) or by hand, with Renew the lease.',
+      capStale: 'The {name} still has the old values — {list} — until it renews its lease: at T1 = {t1} (half of the lease of {lease}) or by hand, with Renew the lease.',
       staleItem: '{what}: {old} → {now}',
       staleAddr: 'address',
       capKeep: 'When it renews, the {name} keeps {ip}, which is still valid; a new client would now get {free}.',
@@ -269,7 +269,7 @@
         'class (option 60) or a user class (option 77) that the client sends. The lease time (option 51) is a property ' +
         'of the scope.</p>' +
         '<p><b>For each option separately, the most specific level that sets it wins:</b> the reservation overrides the ' +
-        'scope, the scope overrides the server, and a class option overrides the plain option of its level. An option set ' +
+        'scope, the scope overrides the server, and a class option overrides the plain options of both the server and the scope. An option set ' +
         'at no level is not sent. This is not first match (the first row that matches decides) and not “the last one set ' +
         'wins”: the order in which options were entered means nothing.</p>' +
         '<p>Address: a client with a reservation always gets the reserved address; any other gets a free address from the ' +

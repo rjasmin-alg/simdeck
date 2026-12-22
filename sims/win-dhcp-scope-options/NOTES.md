@@ -23,7 +23,7 @@ Task `docs/tasks/w2/win-dhcp-scope-options.md` (thread t-0109, 2026-10-04). Expl
 - **Addresses.** The laptop leases before the phone (`.31`, `.32`), so `leases` means something and the phone does
   not get the laptop's address. "Next free" shows what a new client would get, so removing the exclusion visibly
   changes the pool while the laptop keeps `.31`.
-- **Levels.** Five levels: server, server class, scope, scope class, reservation. Reservation-level class options are
+- **Levels.** Five levels: server, scope, server class, scope class, reservation. Reservation-level class options are
   left out (the state has none; the table would grow a sixth row). A user class is handled like a vendor class (tested)
   though no preset uses one.
 - **Option 051** is shown as a scope option holding the scope's lease (8 days); the option names are translated
@@ -33,7 +33,7 @@ Task `docs/tasks/w2/win-dhcp-scope-options.md` (thread t-0109, 2026-10-04). Expl
 - **"Changed"** marks the effective values that changed with the last param change (not a focus change, and not the
   renders while the page loads).
 - **Server class level.** The task lists server, scope, class and reservation options; the model adds a server-class
-  level (rank 2) beside the scope class (rank 4) so the ladder is complete. No preset sets one.
+  level (rank 3, above the plain scope option) beside the scope class (rank 4) so the ladder is complete. No preset sets one.
 - **State shape.** `effective[].overridden` is `[{ level, value }]`, not the task's `[level]`, so the page can strike
   through the beaten value too.
 - **Leased / next free** show what the clients hold now (since their last renewal), not the result of the next
@@ -55,14 +55,15 @@ Task `docs/tasks/w2/win-dhcp-scope-options.md` (thread t-0109, 2026-10-04). Expl
 - `uvod-u-linux` ch18 "Tko dijeli adrese" → "Što se uz adresu još dijeli", "Koliko dodjela traje", "Tri mehanizma".
 - `uvod-u-racunalne-mreze` ch14 "Primjer 2" (options 1, 3, 6 together); `sims/dhcp-dora` for the lease and T1
   arithmetic and the Croatian "zakup".
-- Microsoft documentation, cited from memory without access in this session (all *(check)* below).
+- Microsoft, option priority "reservation > scope policy > server policy > scope-level > server-level" (stated for
+  policies; the sim's class levels follow it, as `win-dhcp-policies` does):
+  https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn425039(v=ws.11)
+- Microsoft, default lease of eight days: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc783573(v=ws.10)
+- Other Microsoft behaviour: cited from memory (all *(check)* below).
 
 ## Unchecked *(check)*
 
-- Windows Server default lease 8 days (Microsoft, "DHCP Server").
-- Precedence server < scope < reservation, per option (Microsoft, "DHCP options precedence" / "Configure DHCP
-  options").
-- A class-based option (vendor/user class) beats the plain option of the same level.
+- Per-class options set outside a policy follow the priority documented for policies (Sources).
 - Windows hands out the lowest free address (the model's choice; the real order is not documented here).
 - A reservation inside an exclusion range (not modelled; the presets avoid it).
 - On renewal, an address that has since been excluded is refused and the client gets a new one; a still-valid one is

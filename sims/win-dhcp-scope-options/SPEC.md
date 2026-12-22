@@ -15,7 +15,7 @@ confirmed against the vendor's documentation in this session (no network access 
 | DHCP server | `DHCP1` | task |
 | Scope | `10.0.10.0/24`, range `10.0.10.10`–`10.0.10.250` | task |
 | Exclusion range (toggle `exclusion`, default on) | `10.0.10.10`–`10.0.10.30` | task |
-| Lease (option 051) | 8 days = 691 200 s, a scope property | Microsoft "DHCP Server": default 8 days *(check)* |
+| Lease (option 051) | 8 days = 691 200 s, a scope property | Microsoft "DHCP Server": default 8 days, https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc783573(v=ws.10) |
 | T1 | half the lease: 4 days = 345 600 s | RFC 2131 §4.4.5 (T1 = 0.5 × lease); UL ch18 "Koliko dodjela traje"; same arithmetic as `dhcp-dora` |
 | Server options | 006 `10.0.0.10`, 015 `corp.example` | task |
 | Scope options | 003 `10.0.10.1`; 006 `10.0.10.53` when `scope006` is on (default off); 051 the lease | task |
@@ -41,18 +41,18 @@ The options shown are 003 Router, 006 DNS Servers, 015 DNS Domain Name, 042 NTP 
 2. **Reservations and exclusions.** A reservation must lie in the scope's subnet (`inSubnet`, tested). Exclusions take
    addresses out of the pool, typically for static servers and gateways. Whether a reservation may sit inside an
    exclusion range is not modelled *(check)*; the reservation `10.0.10.40` is outside `10.0.10.10–30`.
-3. **Option precedence, per option.** Levels from least to most specific: server (rank 1) → server class (2) → scope
+3. **Option precedence, per option.** Levels from least to most specific: server (rank 1) → scope (2) → server class
    (3) → scope class (4) → reservation (5). For each option code separately, the most specific level that sets it
-   **and applies to the client** wins; the levels it beat are listed as overridden (Microsoft, "DHCP options
-   precedence" *(check)*). Reservation options apply only to the client of that reservation.
+   **and applies to the client** wins; the levels it beat are listed as overridden (Microsoft, stated for
+   policies: reservation > scope policy > server policy > scope > server, https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn425039(v=ws.11)). Reservation options apply only to the client of that reservation.
    - Expected: defaults, laptop: 003 `10.0.10.1` from scope; 006 `10.0.0.10` and 015 `corp.example` from server; 042
      not sent; 051 8 days from scope.
    - Tie-break: two levels never share a rank; one option is set at most once per level and class (the state is
      keyed by code). Different options can come from different levels for the same client (per option, not per
      level).
-4. **Class options.** Within one level, an option set for a vendor or user class that the client presents (option 60
-   / 77) beats the plain option of that level; a class option for a class the client does not present does not apply
-   *(check)*. Ranks 2 and 4 encode it. Reservation-level class options are not modelled.
+4. **Class options.** An option set for a vendor or user class that the client presents (option 60
+   / 77) beats the plain options of the server and of the scope; a class option for a class the client does not present does not apply.
+   Ranks 3 and 4 encode it. Reservation-level class options are not modelled.
 5. **Not sent.** An option set at no level that applies to the client is not sent (the table's implicit row).
 6. **Changes reach a client at renewal.** The client keeps the configuration of its last lease. A changed option
    reaches it only when it renews: at T1 (4 days with the 8-day lease) or by hand (Renew). Until then the page shows

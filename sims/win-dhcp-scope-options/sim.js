@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Model for win-dhcp-scope-options: one DHCP server, one scope, one reservation; which address a client gets
-   (exclusions, reservations, the lowest free address) and, per option, which level's value it gets (server, server
-   class, scope, scope class, reservation: the most specific level that sets it wins). An explorer: initial(params)
+   (exclusions, reservations, the lowest free address) and, per option, which level's value it gets (server, scope,
+   server class, scope class, reservation: the most specific level that sets it wins). An explorer: initial(params)
    is the whole model, no steps. Rules and expected numbers: SPEC.md.
    Pure: no DOM, no Math.random, no Date, no timers. State is plain JSON. The page loads this as a classic script
    (window.SimLogic); node tests require() it. */
@@ -13,14 +13,14 @@
   var RANGE = [10, 250];                 // last octets, inclusive
   var EXCLUSION = [10, 30];
   var DAY = 86400;
-  var LEASE = 8 * DAY;                   // Windows Server default (SPEC §1, check)
+  var LEASE = 8 * DAY;                   // Windows Server default (SPEC §1)
   var CODES = ['003', '006', '015', '042', '051'];
 
-  /** Levels from least to most specific (SPEC rule 3); a class level beats the plain level below it (rule 4). */
+  /** Levels from least to most specific (SPEC rule 3); a class level beats both plain levels (rule 4). */
   var LEVELS = [
     { id: 'server', rank: 1 },
-    { id: 'serverClass', rank: 2 },
-    { id: 'scope', rank: 3 },
+    { id: 'scope', rank: 2 },
+    { id: 'serverClass', rank: 3 },
     { id: 'scopeClass', rank: 4 },
     { id: 'reservation', rank: 5 }
   ];
