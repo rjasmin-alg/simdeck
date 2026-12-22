@@ -42,8 +42,7 @@
       legendShort: 'kratki dipol',
 
       wireTitle: 'Struja duž žice',
-      feedLabel: 'napajanje: {p}',
-      feedZero: 'napajanje: 0',
+      feedLabel: 'napajanje',
       endZero: 'I = 0',
       crestLabel: 'trbuh',
       scaleHalf: 'λ/2',
@@ -114,7 +113,7 @@
         'kraće (debljina žice, krajevi), da mu reaktancija bude nula; to ovaj model tanke žice ne prikazuje.</p>' +
         '<p><b>Dulje.</b> Na λ napajanje je u čvoru: otpor na napajanju vrlo je velik, iako antena dobro zrači (199 Ω prema trbuhu); polovine ' +
         'i dalje nose struju u istom smjeru, pa se polja zbrajaju okomito na žicu i snop se suzuje (3,8 dBi). Preko λ dio struje teče obrnuto. ' +
-        'Do oko 1,4 λ to samo dodaje male bočne latice uz sve uži snop okomito na žicu (najveća usmjerenost, 5,2 dBi, oko 1,27 λ); na 3λ/2 obrnuti dio okomito na žicu poništava dio polja ' +
+        'Do oko 1,3 λ to dodaje manje bočne latice uz sve uži snop okomito na žicu (najveća usmjerenost, 5,2 dBi, oko 1,27 λ). Dalje bočne latice brzo rastu i kod 1,44 λ dostignu snop; na 3λ/2 obrnuti dio okomito na žicu poništava dio polja ' +
         'i najjače latice nagnu se prema žici.</p>' +
         '<p>Izvori: Balanis, <em>Antenna Theory</em>, pogl. 4 (4.5–4.6); Kraus, <em>Antennas</em>, pogl. o tankim linearnim antenama.</p>'
     },
@@ -153,8 +152,7 @@
       legendShort: 'short dipole',
 
       wireTitle: 'Current along the wire',
-      feedLabel: 'feed: {p}',
-      feedZero: 'feed: 0',
+      feedLabel: 'feed',
       endZero: 'I = 0',
       crestLabel: 'crest',
       scaleHalf: 'λ/2',
@@ -225,7 +223,8 @@
         'per cent shorter (the wire\'s thickness, the ends) to make its reactance zero; this thin-wire model does not show that.</p>' +
         '<p><b>Longer.</b> At λ the feed is at a zero: the feed resistance is very high although the antenna radiates well (199 Ω against ' +
         'the crest); the halves still carry current the same way, so their fields add broadside and the beam narrows (3.8 dBi). Beyond λ ' +
-        'part of the current flows the other way. Up to about 1.4 λ that only adds small side lobes beside a still narrowing broadside beam (the highest directivity, 5.2 dBi, is near 1.27 λ); ' +
+        'part of the current flows the other way. Up to about 1.3 λ that adds smaller side lobes beside a still narrowing broadside beam (the highest directivity, 5.2 dBi, is near 1.27 λ). ' +
+        'Beyond that the side lobes grow fast and match the beam at 1.44 λ; ' +
         'at 3λ/2 the reversed segment cancels part of the broadside field and the strongest lobes slant towards the wire.</p>' +
         '<p>Sources: Balanis, <em>Antenna Theory</em>, ch. 4 (4.5–4.6); Kraus, <em>Antennas</em>, the chapter on thin linear antennas.</p>'
     }

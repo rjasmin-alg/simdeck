@@ -230,6 +230,11 @@ test('rule 6: directivity, main lobe and beamwidth match the scipy check (Balani
   near(S({ len: 1.27 }).d, 3.296, 1e-3);
   near(S({ len: 1.25 }).sideDb, -10.326, 0.01);
   near(S({ len: 1.5 }).broadDb, -2.916, 0.01);
+  // the explanation: smaller side lobes up to about 1.3 λ, then they grow fast and match the beam at 1.44 λ
+  // (numbers from a separate numeric integration of the pattern)
+  for (const [len, side, dbi] of [[1.27, -9.08, 5.18], [1.3, -7.31, 5.12], [1.35, -4.58, 4.73], [1.4, -2.01, 3.85], [1.44, -0.03, 2.76]]) {
+    near(S({ len }).sideDb, side, 0.01, `${len} side lobe`); near(S({ len }).dbi, dbi, 0.005, `${len} dBi`);
+  }
   assert.equal(S({ len: 0.5 }).broadDb, 0);
 });
 
