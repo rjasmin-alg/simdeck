@@ -60,7 +60,7 @@
       explain:
         '<p>Umjesto mosnog ispravljača, punovalno ispravljanje može se postići i s dvije diode te transformatorom sa srednjim odcjepom. Za razumijevanje rada treba zasebno razmotriti pozitivnu i negativnu poluperiodu.</p>' +
         '<p>Ako je na gornjem namotu pozitivna poluperioda u odnosu na srednji odcjep, na anodi diode D1, tada samo ta dioda provodi i propušta poluperiodu na izlaz označen s +. Na anodi diode D2 je u tom trenutku negativna poluperioda i ta dioda ostaje zaporna. U sljedećoj poluperiodi D1 je zaporna, a D2 provodi.</p>' +
-        '<p>Na izlazu se tako pojavljuju obje poluperiode, ali uvijek u pozitivnom smjeru prema srednjem odcjepu: U<sub>a</sub> = |U<sub>1</sub>|. Srednji odcjep je minus pol izlaznog napona. Pomoć za pamćenje, kao kod mosnog ispravljača: obje katode spojene su zajedno na plus pol.</p>' +
+        '<p>Na izlazu se tako pojavljuju obje poluperiode, ali uvijek u pozitivnom smjeru prema srednjem odcjepu: U<sub>a</sub> = |U<sub>1</sub>|. Srednji odcjep je minus pol izlaznog napona. Diode su ovdje idealne; na stvarnoj silicijskoj diodi pada oko 0,7 V, pa je izlaz za toliko niži. Pomoć za pamćenje, kao kod mosnog ispravljača: obje katode spojene su zajedno na plus pol.</p>' +
         '<p>Svaka polovica sekundara radi samo pola vremena. Poluvalni ispravljač s jednom diodom propustio bi samo jednu poluperiodu; ovdje izlaz ima dvije poluperiode po periodi, pa ga je lakše izgladiti.</p>'
     },
     en: {
@@ -111,7 +111,7 @@
       explain:
         '<p>Instead of a bridge rectifier, full-wave rectification can also be done with two diodes and a transformer with a centre tap. To see how it works, look at the positive and the negative half-period separately.</p>' +
         '<p>When the top winding carries a positive half-wave against the centre tap, at the anode of diode D1, only that diode conducts and passes the half-wave on to the output marked +. At that moment the anode of D2 sees a negative half-wave, and that diode stays blocked. In the next half-period D1 blocks and D2 conducts.</p>' +
-        '<p>So both half-waves appear at the output, but always in the positive direction against the centre tap: U<sub>a</sub> = |U<sub>1</sub>|. The centre tap is the minus pole of the output voltage. The same memory aid as for the bridge rectifier: both cathodes are joined at the plus pole.</p>' +
+        '<p>So both half-waves appear at the output, but always in the positive direction against the centre tap: U<sub>a</sub> = |U<sub>1</sub>|. The centre tap is the minus pole of the output voltage. The diodes here are ideal; a real silicon diode drops about 0.7 V, so the output is lower by that much. The same memory aid as for the bridge rectifier: both cathodes are joined at the plus pole.</p>' +
         '<p>Each half of the secondary works only half the time. A half-wave rectifier with one diode would pass only one half-period; here the output has two half-waves per period, which makes it easier to smooth.</p>'
     }
   };
