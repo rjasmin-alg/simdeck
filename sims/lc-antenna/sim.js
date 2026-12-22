@@ -5,7 +5,7 @@
    Six shapes, after the original's six figures 925–930 (coordinates from their .tex sources, in their units: the loop
    is 2 wide and 2 high, its top wire at y = 0, its bottom wire at y = −2, y up):
      0  closed circuit: coil of 5 turns, plates 0.3 apart, the field only between them          (925)
-     1  plates pulled apart to 1.4, coil of 4 turns; the field still between the plates          (926)
+     1  plates pulled apart to 1.4, coil of 4 turns; the field still mostly between the plates   (926)
      2  plates opened to a V (each 45° from the axis), coil of 3 turns; the field bulges out       (927)
      3  plates in one line (opened to 180°), coil of 2 turns; the field arcs far out             (928)
      4  coil unwound to a straight wire with small end plates; the field loops round the wire   (929)
@@ -37,8 +37,9 @@
   ];
   var RIGHT_X = 2;          // the loop's right side, where the capacitor sits
   var PLATE_HALF = 0.4;     // half the plates' width (parallel) and the end plates' reach
-  // Where the field is, per shape: shut in between the plates, bulging out of the gap, out in the space round the wire.
-  var FIELD = ['inside', 'inside', 'bulge', 'bulge', 'space', 'space'];
+  // Where the field is, per shape: shut in between the plates, mostly between them (the gap is wider than the plates,
+  // so a real field already spreads at the edges; the figure draws only the straight lines), bulging out of the gap, out in the space round the wire.
+  var FIELD = ['inside', 'mostly', 'bulge', 'bulge', 'space', 'space'];
   // What each step makes smaller, against the step before (step 0 has nothing before it). L: fewer turns or a smaller
   // loop (4 → 5 keeps the same straight wire, only split); C: plates further apart, opened wider, smaller or gone.
   var L_DOWN = [false, true, true, true, true, false];

@@ -63,8 +63,8 @@ test('the coil loses turns and the loop narrows until only a straight wire is le
   for (let n = 1; n <= logic.steps; n++) assert.ok(at({}, n).turns <= at({}, n - 1).turns, `n = ${n}`);
 });
 
-test('the field moves out: between the plates, out of the capacitor, round the whole wire', () => {
-  assert.deepEqual(range().map((n) => at({}, n).field), ['inside', 'inside', 'bulge', 'bulge', 'space', 'space']);
+test('the field moves out: between the plates, mostly there once the gap is wider than the plates, out of the capacitor, round the whole wire', () => {
+  assert.deepEqual(range().map((n) => at({}, n).field), ['inside', 'mostly', 'bulge', 'bulge', 'space', 'space']);
 });
 
 test('every step makes L or C smaller, so f0 = 1 / (2π √(LC)) rises at every step', () => {

@@ -205,9 +205,11 @@
       var om = outer.length > 2 ? outer[Math.floor(outer.length / 2)] : [(o0[0] + o1[0]) / 2, (o0[1] + o1[1]) / 2];
       svg.append(text(X(om[0]) + 0.6 * rem, Y(om[1]) + 0.4 * rem, t('nameE'), 'la-c2'));
       if (g.feed) {
-        var fx = X(g.feed[0][0]), fy = (Y(g.feed[0][1]) + Y(g.feed[1][1])) / 2, lx = X(BOX[0]) + 0.2 * rem;
-        svg.append(s('line', { class: 'la-lead', x1: fx - 0.5 * rem, y1: fy, x2: lx + 0.2 * rem, y2: fy }));
-        svg.append(text(lx, fy - 0.5 * rem, t('feed'), null));
+        var fx = X(g.feed[0][0]), fy = (Y(g.feed[0][1]) + Y(g.feed[1][1])) / 2;
+        // the label is right of the outermost field line, under the E, so only the leader crosses the field
+        var lx = X(Math.max.apply(null, [].concat.apply([], g.field).map(function (p) { return p[0]; }))) + 0.9 * rem;
+        svg.append(s('line', { class: 'la-lead', x1: fx + 0.5 * rem, y1: fy, x2: lx - 0.2 * rem, y2: fy + 1.6 * rem }));
+        t('feed').split(' ').forEach(function (w, i) { svg.append(text(lx, fy + (2.1 + 1.2 * i) * rem, w, null)); });
       }
     }
     box.replaceChildren(svg);
@@ -230,7 +232,7 @@
   function readout(st) {
     var row = function (dt, dd) { return [h('dt', null, dt), h('dd', null, dd)]; };
     var f0 = st.n === 0 ? t('f0Start') : st.lDown ? t('f0Both') : t('f0C');
-    var field = { inside: 'fieldInside', bulge: 'fieldBulge', space: 'fieldSpace' }[st.field];
+    var field = { inside: 'fieldInside', mostly: 'fieldMostly', bulge: 'fieldBulge', space: 'fieldSpace' }[st.field];
     return h('dl', { class: 'la-read' }, h('h2', null, t('readTitle')),
       row(t('rowCoil'), st.coil ? t.n('turns', st.turns) : t('coilNone')),
       row(t('rowCap'), t('cap' + st.n)),
