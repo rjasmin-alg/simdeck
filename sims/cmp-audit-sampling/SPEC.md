@@ -66,6 +66,7 @@ exact chance and the formula.
 4. **Conclusion** of a sample with x exceptions: 0 → *no exceptions*: the control is taken to operate (no finding);
    1 → *one exception*: extend the sample or report a finding; 2 or more → *finding*: the control did not operate,
    when n ≤ 60 (the largest usual sample of rule 6: these sizes expect no exceptions; tie-break: 60 is still small).
+   The limit of 60 is this page's own choice, not a value from a standard.
    For n > 60, 2 or more → *rate*: the page gives the sample's exception rate x ÷ n (tenths of a percent, halves up)
    and says that the finding depends on the tolerable rate, which it does not set.
    The verdict against the truth: *caught* when x ≥ 1, else *missed* when k > 0, else *right*.
