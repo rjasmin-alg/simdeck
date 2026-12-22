@@ -40,7 +40,7 @@ and expected numbers: `SPEC.md`. The messages are drawn with kit view **K1, mess
   band first. The page shows the removed line struck through for that step.
 - **Reinstall** gives the next of four host keys and never wraps (a reinstall must not bring back an old identity); N is
   refused after the last. Only the first (`a8FjBS…`) is the book's; the other three are made up.
-- **"Reinstaliraj"** stays on the button (the captions say "ponovno instaliran"): "Ponovno instaliraj" wraps in the
+- **"Reinstaliraj"** stays on the button, and "reinstaliran:" on the chart's note, which was cut off at the edge (the captions say "ponovno instaliran"): "Ponovno instaliraj" wraps in the
   half-width button and pushes the panel past one screen.
 - **Captions follow the case**, from flags in the events: a forget that removed a line makes the next question
   "again"; a forget of an unchanged key says so; a password-only attempt with no key pair is not "refusing its key";
@@ -60,7 +60,8 @@ and expected numbers: `SPEC.md`. The messages are drawn with kit view **K1, mess
   `host-key-changed` 7 (task 6) because the run ends with the session open (the book's transcript after
   `ssh-keygen -R`: yes → `Permanently added` → `demosrv1.lab.local`), with the user's key installed as in the book.
   `first-connection` 5, `key-login` 5, `password-off` 6 as the task says.
-- `host-key-changed` starts with the server already reinstalled (the step-0 caption says so); N reinstalls again.
+- `host-key-changed` starts with the server already reinstalled (the step-0 caption says so); N reinstalls again. The home
+  directories survive a reinstall (captions), which is why the user's key still works afterwards.
 - `password-off` starts with password already off (Primjer 2 step 5 only: the two checks from the client).
 - Added a "The client offers" choice (key then password / password only) so the student can reproduce rule 7 without
   the preset; and D (forget), which the task's rule 4 needs as an action.
@@ -72,18 +73,22 @@ and expected numbers: `SPEC.md`. The messages are drawn with kit view **K1, mess
   (RFC 4251 architecture, first connection transcript after the stored key is removed, *otisak ključa*, the key pair
   `SHA256:ACblrD…`, `authorized_keys`, `publickey` REQUIRED vs password SHOULD, the two fingerprints that must not be
   confused) and Primjer 2 (the order of hardening, the two attempts, the `Permission denied` transcript).
-- RFC 4251 §1, §4.1; RFC 4252 §5.1, §5.2, §7, §8: from memory, no network in this session.
+- RFC 4251 §1, §4.1; RFC 4252 §5.1, §5.2, §7, §8 (https://www.rfc-editor.org/rfc/rfc4251.txt,
+  https://www.rfc-editor.org/rfc/rfc4252.txt).
 - OpenSSH client messages: `strings` of the local `/usr/bin/ssh`.
 - Numbers checked with a scratch script over all five presets (and `answer=no`) before the page was written.
 
+## Checked
+
+- The tie-breaks when `known_hosts` has several lines for one host: a match wins, else the last differing line is the
+  offending one (https://raw.githubusercontent.com/openssh/openssh-portable/master/hostfile.c). The model can only reach
+  one line per host, so this shows only in the unit tests.
+- The default client prints "Host key for … has changed and you have requested strict checking." on a changed key, after
+  the warning block (https://raw.githubusercontent.com/openssh/openssh-portable/master/sshconnect.c).
+
 ## Unchecked *(check)*
 
-- The tie-breaks when `known_hosts` has several lines for one host (a match wins; else the last differing line is the
-  offending one), from memory of OpenSSH's hostfile check (the reviewer remembered the same). The model can only reach
-  one line per host, so this shows only in the unit tests.
-- That the default client (StrictHostKeyChecking `ask`) prints "Host key for … has changed and you have requested strict
-  checking." on a changed key (the string is in the binary; the order of the lines is from memory).
-- RFC section numbers above.
+- The Croatian terms marked below.
 
 ## Term pairs (added to `kit/glossary.js` with `"src": "simdeck"`; the page now marks them `[[term]]`)
 

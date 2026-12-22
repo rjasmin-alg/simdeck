@@ -303,8 +303,8 @@
     if (s.prompt) cliBody.push(h('p', null, h('span', { class: 'sk-bubble' + (s.prompt && c.prev && !c.prev.prompt ? anim(c) : '') },
       t(s.prompt.kind === 'host' ? 'waitsHost' : 'waitsPassword'))));
     var lanes = [
-      { id: 'C', mark: 'K', c: 1, shape: 'square', name: t('laneClient'), tags: data(L.CLIENT, 'sk-mono sk-sm'), body: h('div', { class: 'sk-card' }, cliBody) },
-      { id: 'S', mark: 'P', c: 6, name: t('laneServer'), tags: data(L.SERVER + ' · ' + L.HOST, 'sk-mono sk-sm'),
+      { id: 'C', mark: t('markC'), c: 1, shape: 'square', name: t('laneClient'), tags: data(L.CLIENT, 'sk-mono sk-sm'), body: h('div', { class: 'sk-card' }, cliBody) },
+      { id: 'S', mark: t('markS'), c: 6, name: t('laneServer'), tags: data(L.SERVER + ' · ' + L.HOST, 'sk-mono sk-sm'),
         body: h('div', { class: 'sk-card' }, h('p', { class: 'sk-muted' }, t('srvRole'))) }
     ];
     return Simdeck.sequence({

@@ -39,7 +39,7 @@ Client `democli1`, user `student`; server `demosrv1` at `192.168.122.57`, answer
    the old line; the next connection is "unknown" and asks.
    **Tie-break:** a line with the same key wins over a line with a different one (known, the first same line);
    with several differing lines the last one is the offending line (OpenSSH's hostfile check keeps overwriting the
-   found entry and stops only on a match). *(from memory of the source; check)* The model reaches one line per host,
+   found entry and stops only on a match). (https://raw.githubusercontent.com/openssh/openssh-portable/master/hostfile.c) The model reaches one line per host,
    so this shows only in the unit tests.
    A forget that removed a line makes the next "unknown" a repeated question (`ev.again`), not a first connection;
    `ev.changed` says whether the removed line held another key than the server has now.
@@ -73,7 +73,8 @@ One step = one phase of one action. A connection:
 Steps per connection: known host + key 3; known + password 4; unknown + key 4; unknown + password 5; changed 2;
 unknown + `no` 3; denied 3.
 
-Other actions, one step each: `reinstall` (new host key), `pwset` (toggle `PasswordAuthentication`), `forget` (remove
+Other actions, one step each: `reinstall` (new host key; the home directories, so `authorized_keys` too, are kept, and
+the captions say so), `pwset` (toggle `PasswordAuthentication`), `forget` (remove
 every `known_hosts` line for the host), `key` (two steps when there is no key pair yet: `keygen`, then `install`;
 `install` of a key already in `authorized_keys` adds nothing; `install` is **refused** while `PasswordAuthentication`
 is `no` and `authorized_keys` is empty, because copying the public half needs a login and the only one left would be
