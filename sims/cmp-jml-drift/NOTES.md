@@ -47,6 +47,9 @@ New explorer (task `docs/tasks/w3/cmp-jml-drift.md`, catalogue `cmp-jml-drift` Â
 - **No answer keys:** nothing from `dr-lecture-estate/instructor/`; the only estate input is the student handbook's
   leaver rule.
 
+- **Phone:** team names above the matrix stand upright and the column of right names is wide enough for the longest one
+  (8.8rem), so no name is cut; the gap between the people's columns is 1 px there.
+
 ## Deviations from the task
 
 - The task's "Model and presets" section was empty; `SPEC.md` fills it.
