@@ -215,7 +215,7 @@
   }
   function plain(text) { return h('span', { class: 'ac-num', translate: 'no' }, String(text)); }
   function pow(b, k) { return Math.pow(b, k); }
-  function named(b, k) { return k === 0 || (b === 10 && k <= 3); }
+  function named(b, k) { return k === 0 || (b === 10 && k <= 9); }
   function units(b, k, n) { return named(b, k) ? t.n('u' + k, n) : t.n('uGen', n, { v: pow(b, k) }); }
   function colName(b, k) { return named(b, k) ? t('col' + k) : t('colGen', { v: pow(b, k) }); }
   function headName(b, k) { return named(b, k) ? t('head' + k) : t('headGen', { v: pow(b, k) }); }
@@ -264,7 +264,7 @@
   function placeLabels(b, W, aud) {
     var out = [], titles = [];
     for (var k = 0; k < W; k++) {
-      if (b === 10 && k <= 8) { out.push(t('place' + k)); titles.push(k <= 3 ? t('placeName' + k) : t('placeName', { v: pow(b, k) })); }
+      if (b === 10 && k <= 8) { out.push(t('place' + k)); titles.push(k <= 5 ? t('placeName' + k) : t('placeName', { v: pow(b, k) })); }
       else { out.push(h('span', { translate: 'no' }, String(b), h('sup', null, String(k)))); titles.push(t('placeName', { v: pow(b, k) })); }
     }
     return { labels: out, titles: titles };

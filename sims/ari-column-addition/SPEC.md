@@ -12,8 +12,9 @@ a small script before coding (NOTES.md, Checks) and is asserted in `sim.test.js`
   **aligned on the right** (ones under ones), the `+` sign left of the last number, a rule under it, the result row
   under the rule. Above the numbers the **carry row** (small digits above the column they go into), above that the
   **place row**: in base 10 the school letters J, D, S, T (jedinice, desetice, stotice, tisućice; English O, T, H, Th)
-  and beyond the thousands DT, ST, M, DM, SM (TTh, HTh, M, TM, HM) *(check)*; in any other base the place value as a
-  power of the base, bᵏ (2³, 16²…), with its decimal value in the tooltip. Captions call such a place "×64".
+  and beyond the thousands DT, ST, M, DM, SM (TTh, HTh, M, TM, HM) *(check: M, DM, SM)*; in any other base the place value as a
+  power of the base, bᵏ (2³, 16²…), with its decimal value in the tooltip. Captions call such a place
+  "Stupac 64" ("64s column") and base-10 places by name (desettisućice).
   In a base other than 10 each number has its decimal value written at the right (teacher and adult views).
 - **Current column:** a highlighted band (highlighter colour **and** a thick ink outline) over the column being added,
   carry cell included. A digit written in this step has the kit's changed mark.

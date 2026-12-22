@@ -48,9 +48,11 @@ pilot of kit view **K5, paper columns**. Rules and expected numbers: `SPEC.md`.
   a mistake would give the right answer (no carries, equal lengths) the card says so. A fourth, the equal-additions
   question, belongs to subtraction.
 - **Place row:** in base 10 the school letters J, D, S, T *(check: J, D are confirmed by a grade-3 worksheet heading
-  "zbroj brojeva J i D veći je od 9"; S, T and beyond, DT, ST, M, DM, SM, are inferred)*; English O, T, H, Th, then
+  "zbroj brojeva J i D veći je od 9"; M, DM, SM are inferred)*; DT and ST are in a grade 4 manual,
+  "1 ST = 10 DT = 100 T" (https://www.profil-klett.hr/sites/default/files/metodicki-kutak/super_matematika_4_prir_2021_-_low.pdf); English O, T, H, Th, then
   TTh, HTh, M, TM, HM *(check)*. In other bases the place value as a power, b with k as a superscript, the decimal
-  value in its tooltip; captions name such places "×64".
+  value in its tooltip; captions name such places "Stupac 64", "64s column" (until 2026-12-22 "×64", a sign the series does not
+  teach); in base 10 every place has its name, to the milijarde of a last carry.
 - **Numbers in captions** are worked as quantities: a column sum is written in decimal (`A + F + 1 = 10 + 15 + 1 =
   26`), the written digit as a digit of the base (`A (10)`), results with the base as a subscript.
 - **Presets:** six, keys 1–6 (SPEC.md). `sim.json` `entries` lists `four-numbers` (carry 3) and `base-2`.
