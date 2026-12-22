@@ -65,8 +65,8 @@
       wAlt: 'visina {raw}: Q = 1, N = {n}; {n2} × 25 − 1000 = {ft} ft',
       wAltGillham: 'visina {raw}: Q = 0, kod u koracima od 100 ft (ne dekodira se ovdje)',
       wCpr: 'F = {f} ({fmt}); lat_cpr = {lat} / 2¹⁷ = {latf}; lon_cpr = {lon} / 2¹⁷ = {lonf}',
-      wPiOk: 'PI: ostatak dijeljenja = {rem} → greška nije otkrivena',
-      wPiBad: 'PI: ostatak dijeljenja = {rem} ≠ 0 → greška',
+      wPiOk: 'PI: ostatak dijeljenja = {rem} → pogreška nije otkrivena',
+      wPiBad: 'PI: ostatak dijeljenja = {rem} ≠ 0 → pogreška',
       wJ: 'j = ⌊59 · {le} − 60 · {lo} + ½⌋ = {j}',
       wLats: 'lat_e = 6 · ({je} + {le}) = {late}°;  lat_o = 360/59 · ({jo} + {lo}) = {lato}°',
       wNlOk: 'NL({late}) = {a}, NL({lato}) = {b}: isti pojas zona',
@@ -91,7 +91,7 @@
       capTcOther: 'Bitovi 33–37 su kod vrste (type code) {v}: ta vrsta poruke je izvan opsega ove simulacije.',
       capCallsign: 'Šest po šest bitova daje znakove {list}: let {cs}. Pozivni znak je drugo polje od adrese {icao}.',
       capCallsignErr: 'Šest po šest bitova daje znakove {list}: let {cs}. Izgleda jednako uvjerljivo kao pravi.',
-      capPiOk: 'Bitovi 89–112 su [[parity]]: dijeljenje svih 112 bitova generatorom CRC-24 ostavlja ostatak 0. Greška nije otkrivena.',
+      capPiOk: 'Bitovi 89–112 su [[parity]]: dijeljenje svih 112 bitova generatorom CRC-24 ostavlja ostatak 0. Pogreška nije otkrivena.',
       capPiBad: 'Bitovi 89–112 su [[parity]]: dijeljenje svih 112 bitova generatorom CRC-24 ostavlja {rem}, a ne 0. Neki bit je pogrešan.',
       capAccept: 'Okvir je prihvaćen: zrakoplov {icao} je let {cs}. Ovo može pročitati svatko: ADS-B nije ni šifriran ni autentificiran.',
       capReject: 'Okvir je odbačen jer ostatak nije 0. Bez pariteta bi se povjerovalo da je to let {cs}.',
@@ -101,7 +101,7 @@
       capAltGillham: 'Bitovi 41–52 su visina, {raw}. Q = 0: stari kod u koracima od 100 ft, ovdje se ne dekodira.',
       capTcAlt: 'Opet kod vrste {v} i visina {ft} ft.',
       capCpr: 'Bit 54, F = {f}: {fmt} okvir. Bitovi 55–71 i 72–88 su CPR širina {lat} i dužina {lon}: dijelovi zone, {latf} i {lonf}, a ne stupnjevi.',
-      capPiPair: 'Paritet: ostatak {rem}. Greška nije otkrivena ({fmt} okvir).',
+      capPiPair: 'Paritet: ostatak {rem}. Pogreška nije otkrivena ({fmt} okvir).',
       capPiPairBad: 'Paritet: ostatak {rem}, a ne 0. Okvir je pogrešan ({fmt}).',
       capJ: 'Jedan okvir kaže gdje je zrakoplov unutar zone, ali ne u kojoj zoni. Parni dijele širinu na 60 zona, neparni na 59; zajedno daju indeks zone j = {j}.',
       capLats: 'Širina iz svakog okvira: parni {late}°, neparni {lato}°. Zrakoplov se između dva okvira malo pomaknuo.',
@@ -111,7 +111,7 @@
       capResult: 'Položaj: {lat}, {lon}, na {ft} ft. Dva okvira za jednu točku: CPR štedi bitove, pa svaki okvir nosi samo dio odgovora.',
       capResultBad: 'Nema položaja iz ovog para.',
 
-      explain: '<p>Zrakoplov sam, bez upita, oko dvaput u sekundi šalje ADS-B poruke na 1090 MHz. Svaki [[=frame]] (okvir) ima ' +
+      explain: '<p>Zrakoplov u letu sam, bez upita, šalje ADS-B poruke na 1090 MHz: položaj i brzinu po dvaput u sekundi, a identifikaciju otprilike svakih 5 sekundi. Svaki [[=frame]] (okvir) ima ' +
         '112 bitova u istim poljima: <span translate="no">DF</span> (5), <span translate="no">CA</span> (3), adresa zrakoplova (24), ' +
         'poruka <span translate="no">ME</span> (56) i [[parity]] <span translate="no">PI</span> (24). Adresa je vezana uz ' +
         'transponder zrakoplova; pozivni znak leta je drugo polje, u poruci identifikacije.</p>' +
@@ -120,9 +120,9 @@
         '<em lang="en">compact position reporting</em> (kompaktno kodiranje položaja, CPR): samo 17 bitova za širinu i 17 za ' +
         'dužinu, kao dio jedne zone. Parni okviri dijele širinu na 60 zona, neparni na 59; tek par okvira (ili poznati ' +
         'približni položaj) kaže u kojoj je zoni zrakoplov.</p>' +
-        '<p>Paritet je CRC-24 preko cijelog okvira, kao FCS na kraju Ethernet okvira: ostatak 0 znači da greška nije ' +
+        '<p>Paritet je CRC-24 preko cijelog okvira, kao FCS na kraju Ethernet okvira: ostatak 0 znači da pogreška nije ' +
         'otkrivena. ADS-B nije ni šifriran ni autentificiran: svatko ga može primiti i pročitati.</p>' +
-        '<p class="ad-credit">Primjeri okvira i postupak: J. Sun, <em>The 1090 Megahertz Riddle</em>, 2. izd., CC BY 4.0. ' +
+        '<p class="ad-credit">Primjeri okvira i postupak: J. Sun, <em>The 1090 Megahertz Riddle</em>, 2. izd., CC BY-NC-SA 4.0. ' +
         'Okvir s promijenjenim bitom je izveden.</p>'
     },
     en: {
@@ -230,7 +230,7 @@
       capResult: 'Position: {lat}, {lon}, at {ft} ft. Two frames for one point: CPR saves bits, so each frame carries only part of the answer.',
       capResultBad: 'No position from this pair.',
 
-      explain: '<p>An aircraft sends ADS-B messages on 1090 MHz by itself, without being asked, about twice a second. Every ' +
+      explain: '<p>An aircraft in flight sends ADS-B messages on 1090 MHz by itself, without being asked: position and velocity about twice a second each, identification about once every 5 seconds. Every ' +
         '[[=frame]] has 112 bits in the same fields: <span translate="no">DF</span> (5), <span translate="no">CA</span> (3), the ' +
         'aircraft address (24), the <span translate="no">ME</span> message (56) and the [[parity]] <span translate="no">PI</span> ' +
         '(24). The address belongs to the aircraft\'s transponder; the flight\'s callsign is a different field, in the ' +
@@ -242,7 +242,7 @@
         'aircraft is in.</p>' +
         '<p>The parity is a CRC-24 over the whole frame, like the FCS at the end of an Ethernet frame: remainder 0 means no ' +
         'error detected. ADS-B is neither encrypted nor authenticated: anyone can receive and read it.</p>' +
-        '<p class="ad-credit">Example frames and procedure: J. Sun, <em>The 1090 Megahertz Riddle</em>, 2nd ed., CC BY 4.0. ' +
+        '<p class="ad-credit">Example frames and procedure: J. Sun, <em>The 1090 Megahertz Riddle</em>, 2nd ed., CC BY-NC-SA 4.0. ' +
         'The frame with the flipped bit is derived.</p>'
     }
   };

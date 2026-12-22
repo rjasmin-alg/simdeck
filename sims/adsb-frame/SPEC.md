@@ -21,7 +21,7 @@ Positions of bits are 1-based over the whole frame (bit 1 = first bit on the air
 
 ## Rules (with sources)
 
-Sources: J. Sun, *The 1090 Megahertz Riddle*, 2nd ed., TU Delft OPEN (licence CC BY 4.0 *(check)*), chapters
+Sources: J. Sun, *The 1090 Megahertz Riddle*, 2nd ed., TU Delft OPEN (licence CC BY-NC-SA 4.0), chapters
 "ADS-B basics", "Aircraft identification", "Airborne position" (cited below as **[Sun]**); ICAO Annex 10 Vol. IV
 and RTCA DO-260B for the formats *(check: not read here, cited through [Sun])*.
 

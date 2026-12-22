@@ -77,14 +77,20 @@ A new native stepper, one field (or one CPR sub-step) per step.
 
 ## Unchecked *(check)*
 
-- The book's licence (CC BY 4.0, as the task says) and its URL.
 - ICAO Annex 10 Vol. IV and RTCA DO-260B for the formats: not read; every rule is cited through the book.
-- "Received within 10 s" for a global-decoding pair.
-- The odd-newer result (lat 52.26578°, lon 3.93891°) is derived with the same rules; the book's worked example is
-  the even-newer case.
 - The NL closed formula's fixed points (NL(0) = 59, NL(±87) = 2, NL = 1 above 87°) and the table boundary at
   10.4704713°.
-- The derived bit-error frame and its remainder 0x2B705A (computed, not from the book).
+
+Settled (audit 2026-12-22):
+
+- The book's licence is CC BY-NC-SA 4.0, not CC BY 4.0 as the task says (https://mode-s.org/1090mhz/: "under
+  CC BY-NC-SA-4.0 license"). Whether the example frames may stay under it is the owner's decision.
+- How often messages go out (airborne: position 2 Hz, velocity 2 Hz, identification 0.2 Hz):
+  https://mode-s.org/1090mhz/content/ads-b/1-basics.html, table of transmission rates.
+- "Two position messages that are received within 10 seconds":
+  https://mode-s.org/1090mhz/content/ads-b/3-airborne-position.html.
+- The odd-newer result (52.26578°, 3.93891°) and the bit-error remainder 0x2B705A, both derived here, recomputed
+  independently.
 
 ## Term pairs
 
