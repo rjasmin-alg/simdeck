@@ -115,12 +115,12 @@
       lockedSplit: 'DC02 broji {a}, ali DC01 kao *PDC emulator* (emulator PDC-a) broji {b} — prag je {th} i račun je zaključan.',
       lockedStale: 'Mobitel i dalje šalje staru lozinku svakih {r} minuta: u t = {t} min {k} neuspjeh zaključava račun.',
       lockedPlain: 'Brojač na {dc} doseže prag {th}: račun je zaključan.',
-      lockSpread: 'lockoutTime = {t} min hitno se replicira na sve DC-ove, a PDC bilježi događaj 4740 s imenom računala s kojeg je pokušaj došao.',
-      lockSpreadMail: 'lockoutTime = {t} min hitno se replicira na sve DC-ove, a PDC bilježi događaj 4740 s imenom računala s kojeg je pokušaj došao: to je poslužitelj pošte, ne mobitel.',
+      lockSpread: 'lockoutTime = {t} min hitno se replicira na DC-ove iste lokacije (*site*), a PDC bilježi događaj 4740 s imenom računala s kojeg je pokušaj došao.',
+      lockSpreadMail: 'lockoutTime = {t} min hitno se replicira na DC-ove iste lokacije (*site*), a PDC bilježi događaj 4740 s imenom računala s kojeg je pokušaj došao: to je poslužitelj pošte, ne mobitel.',
       okDone: 'Prijava uspijeva i brojač na {dc} vraća se na 0.',
       okPdc: '{dc} javlja uspjeh i PDC-u, pa i DC01 vraća brojač na 0.',
       okZero: 'Prijava uspijeva; brojač na {dc} već je 0.',
-      refused: 'Račun je zaključan od t = {s} min, pa {dc} odbija prijavu, a pokušaj se ne broji i ne prosljeđuje.',
+      refused: 'Račun je zaključan od t = {s} min, pa {dc} odbija prijavu, a pokušaj se ne broji.',
       refusedRight: 'Iako je lozinka ispravna, račun je zaključan od t = {s} min, pa {dc} odbija prijavu.',
       unlockAt: 'Otključava se sam u t = {u} min.',
       unlockAdmin: 'Otključati ga može samo administrator.',
@@ -143,7 +143,7 @@
         '<p><b>Brojač po DC-u.</b> Svaki kontroler domene vodi svoj brojač neuspjelih prijava za račun i taj se brojač ne ' +
         'replicira. DC koji odbije lozinku prvo prosljeđuje pokušaj DC-u s ulogom <i lang="en">PDC emulator</i> (emulator ' +
         'PDC-a), jer on prvi dobiva nove lozinke. Ako je i on odbije, broji je. Zato PDC broji neuspjehe sa svih DC-ova, a ' +
-        'zaključavanje se, čim jedan brojač dosegne prag, hitno replicira na sve DC-ove. Zbroj po jednom DC-u zavarava.</p>' +
+        'zaključavanje se, čim jedan brojač dosegne prag, hitno replicira na DC-ove iste lokacije (<i lang="en">site</i>), a na ostale redovnom replikacijom. Zbroj po jednom DC-u zavarava.</p>' +
         '<p><b>Zastarjela lozinka.</b> Nakon promjene lozinke uređaj koji pamti staru (sinkronizacija pošte, mapirani ' +
         'disk, zakazani zadatak) sam ponavlja prijavu i svaki njegov pokušaj je neuspjeh. Račun ne zaključava korisnica ' +
         'nego zaboravljeni uređaj, a otključavanje ne pomaže dok se uređaj ne pronađe.</p>' +
@@ -250,12 +250,12 @@
       lockedSplit: 'DC02 counts {a}, but DC01 as PDC emulator counts {b} — the threshold is {th} and the account is locked.',
       lockedStale: 'The phone keeps sending the old password every {r} minutes: at t = {t} min the {k} failure locks the account.',
       lockedPlain: 'The count on {dc} reaches the threshold {th}: the account is locked.',
-      lockSpread: 'lockoutTime = {t} min replicates urgently to every DC, and the PDC logs event 4740 with the name of the computer the attempt came from.',
-      lockSpreadMail: 'lockoutTime = {t} min replicates urgently to every DC, and the PDC logs event 4740 with the name of the computer the attempt came from: the mail server, not the phone.',
+      lockSpread: 'lockoutTime = {t} min replicates urgently to the DCs in the same site, and the PDC logs event 4740 with the name of the computer the attempt came from.',
+      lockSpreadMail: 'lockoutTime = {t} min replicates urgently to the DCs in the same site, and the PDC logs event 4740 with the name of the computer the attempt came from: the mail server, not the phone.',
       okDone: 'The logon succeeds and the count on {dc} goes back to 0.',
       okPdc: '{dc} tells the PDC about the success too, so DC01 also goes back to 0.',
       okZero: 'The logon succeeds; the count on {dc} is already 0.',
-      refused: 'The account has been locked since t = {s} min, so {dc} refuses it, and the attempt is neither counted nor chained.',
+      refused: 'The account has been locked since t = {s} min, so {dc} refuses it, and the attempt is not counted.',
       refusedRight: 'The password is right, but the account has been locked since t = {s} min, so {dc} refuses it.',
       unlockAt: 'It unlocks by itself at t = {u} min.',
       unlockAdmin: 'Only an administrator can unlock it.',
@@ -278,7 +278,7 @@
         '<p><b>A count per DC.</b> Each domain controller keeps its own bad-password count for the account, and that count ' +
         'does not replicate. A DC that rejects a password first chains the attempt to the <i>PDC emulator</i>, because it ' +
         'gets new passwords first. If it rejects it too, it counts it. So the PDC counts the failures from every DC, and ' +
-        'as soon as one count reaches the threshold the lockout replicates urgently to every DC. Summing per DC misleads.</p>' +
+        'as soon as one count reaches the threshold the lockout replicates urgently to the DCs in the same site, and to the others by normal replication. Summing per DC misleads.</p>' +
         '<p><b>Stale credentials.</b> After a password change, a device that remembers the old one (mail sync, a mapped ' +
         'drive, a scheduled task) logs on again by itself, and every attempt is a failure. It is the forgotten device, not ' +
         'the user, that locks the account, and unlocking does not help until the device is found.</p>' +
