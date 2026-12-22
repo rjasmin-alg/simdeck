@@ -134,7 +134,7 @@
         'ne mora stajati u svakoj podmreži: usmjernik na granici radi kao <em lang="en">relay agent</em> (posrednik).</p>' +
         '<p>Posrednik preuzme <em lang="en">broadcast</em> na svom sučelju, u polje <code translate="no">giaddr</code> upiše adresu ' +
         'tog sučelja (samo ako je polje 0), poveća <code translate="no">hops</code> i pošalje poruku poslužitelju kao ' +
-        '<em lang="en">unicast</em> na port 67. Poslužitelj po <code translate="no">giaddr</code> bira blok adresa: ' +
+        '<em lang="en">unicast</em> na port 67. Poslužitelj po <code translate="no">giaddr</code> bira blok adresa (<em lang="en">scope</em>, opseg): ' +
         '192.168.1.113 je u 192.168.1.112/28, pa nudi adresu Podružnice, ne svoje Uprave. Odgovor šalje natrag na ' +
         '<code translate="no">giaddr</code>, a posrednik ga preda na segment klijenta, na port 68.</p>' +
         '<p>Odgovor ide kao <em lang="en">broadcast</em> jer je klijent postavio zastavicu BROADCAST, kao na slici u knjizi; bez nje ' +
@@ -276,7 +276,7 @@
         'subnet: the router at the boundary acts as a relay agent.</p>' +
         '<p>The relay takes the broadcast on its interface, writes that interface\'s address into <code translate="no">giaddr</code> ' +
         '(only if the field is 0), increments <code translate="no">hops</code> and sends the message to the server as unicast, ' +
-        'port 67. The server picks the address block by <code translate="no">giaddr</code>: 192.168.1.113 is in 192.168.1.112/28, ' +
+        'port 67. The server picks the address block (scope) by <code translate="no">giaddr</code>: 192.168.1.113 is in 192.168.1.112/28, ' +
         'so it offers a branch address, not one from its own Management subnet. It sends the answer back to ' +
         '<code translate="no">giaddr</code>, and the relay delivers it on the client\'s segment, to port 68.</p>' +
         '<p>The answer is a broadcast because the client set the BROADCAST flag, as the book draws it; without the flag the ' +

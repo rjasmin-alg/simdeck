@@ -76,7 +76,7 @@ address; .20 and .100 as first free addresses; the client MAC.
 | broadcast | *broadcast* (URM keeps the English word) |
 | unicast | *unicast* |
 | subnet boundary | granica podmreže (URM figure) |
-| address block (scope) | blok adresa (URM ch14) |
+| address block (scope) | blok adresa (URM ch14), with *scope*, opseg at the explanation's first mention, as the Windows DHCP sims say |
 | default gateway | (zadani) pristupnik |
 | subnet mask | maska (podmreže) |
 | offer | ponuda |
