@@ -330,6 +330,10 @@
         draw();
       });
       ro.observe(el);
+      // a card, a table or a lane can change height (a font that arrives late) and move the others while the whole
+      // drawing keeps its size, so each part is watched too
+      Array.prototype.forEach.call(el.querySelectorAll('.sd-topo-node > *'), function (c) { ro.observe(c); });
+      Object.keys(lanes).forEach(function (id) { ro.observe(lanes[id]); });
     } else {
       requestAnimationFrame(draw);
     }
