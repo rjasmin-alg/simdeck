@@ -58,8 +58,8 @@ Class: explorer (0 steps). Task file: `docs/tasks/w3/sql-injection.md`.
    SQLite 3, see Numbers).
 3. **`admin'--` comments out the password check.** `name='admin'--' AND pass='12345'`: everything after `--` is a
    comment, 1 row (admin) returns, login as admin without its password (derived; OWASP *SQL Injection*: `--` tells
-   "most database servers" to treat the rest as a comment; some dialects want a space after `--` *(check per
-   dialect)*).
+   "most database servers" to treat the rest as a comment; MySQL wants whitespace after `--`,
+   https://dev.mysql.com/doc/refman/8.4/en/ansi-diff-comments.html).
 4. **A parameterized query never changes shape.** In `param` the token list is the same for every input (all code),
    and the value is compared as a whole: `' OR '1'='1` in both fields matches no row, login refused (OWASP *Query
    Parameterization Cheat Sheet*).

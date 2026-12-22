@@ -131,7 +131,9 @@
 [data-sim="sql-injection"] .qi-t.qi-quote { font-weight: 700; font-size: 1.35em; line-height: 1; vertical-align: -0.12em; color: var(--c4); padding: 0 0.12em; }
 [data-sim="sql-injection"] .qi-t.qi-quote.qi-data { outline: 0.2rem solid var(--danger); outline-offset: -1px; }
 [data-sim="sql-injection"] .qi-t.qi-comment { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 0.12em; font-style: italic; outline: 0; }
-[data-sim="sql-injection"] .qi-t.qi-comment.qi-data { color: var(--ink); text-decoration: none; font-style: normal; font-weight: 700; outline: 0.2rem solid var(--danger); }
+[data-sim="sql-injection"] .qi-t.qi-comment.qi-data { font-weight: 400; outline: 0; }
+/* only the mark that opens the comment acts as code; input after it is skipped like the rest */
+[data-sim="sql-injection"] .qi-t.qi-comment.qi-data.qi-open { color: var(--ink); text-decoration: none; font-style: normal; font-weight: 700; outline: 0.2rem solid var(--danger); }
 [data-sim="sql-injection"] .qi-t.qi-param { font-weight: 700; outline: 0.2rem dashed var(--ink); outline-offset: -1px; padding: 0.05em 0.3em; }
 [data-sim="sql-injection"] .qi-t.qi-chg { box-shadow: 0 -0.35rem 0 0 var(--hl); }
 [data-sim="sql-injection"] .qi-tag { display: flex; align-items: baseline; gap: 0.4rem; font-weight: 700; line-height: 1.25; }
@@ -349,6 +351,7 @@
     ui.sql.replaceChildren.apply(ui.sql, s.tokens.map(function (tok, i) {
       if (tok.role === 'space') return tok.text;
       var cls = 'qi-t qi-' + tok.role + (tok.origin === 'data' ? ' qi-data' : '') + (CODE[tok.role] ? ' qi-code-t' : '') +
+        (tok.role === 'comment' && !(i && s.tokens[i - 1].role === 'comment') ? ' qi-open' : '') +
         (i >= range[0] && i < range[1] ? ' qi-chg' : '');
       return h('span', { class: cls, title: tok.role === 'comment' ? t('tagIgnored') : null }, tok.text);
     }));
