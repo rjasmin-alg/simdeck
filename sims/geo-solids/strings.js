@@ -224,7 +224,7 @@
 
     en: {
       stage: 'A solid',
-      audLabel: 'For whom',
+      audLabel: 'For',
       audGroup: 'View for',
       audTeacher: 'Teacher',
       audAdult: 'Adult',
