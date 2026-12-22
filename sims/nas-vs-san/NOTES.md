@@ -61,11 +61,11 @@ Rules and numbers: `SPEC.md`.
 ## Sources
 
 - RFC 7530, NFS version 4: §1.4 overview of the server namespace; §9 file locking and share reservations; §10.2
-  delegations. *(check section numbers)*
-- [MS-SMB2], Server Message Block Protocol Versions 2 and 3: §1.3 overview; §3.3.5.9 CREATE with lease contexts.
-  *(check section numbers)*
-- RFC 7143, iSCSI: its overview of SCSI commands carried over TCP (initiator, target, LUN); §2.1–2.2 are only
-  definitions, so the section is *(check)*. Fibre Channel (FCP) carries the
+  delegations. (https://www.rfc-editor.org/rfc/rfc7530)
+- [MS-SMB2], Server Message Block Protocol Versions 2 and 3: §1.3 overview; §3.3.5.9 CREATE, lease contexts in
+  §3.3.5.9.8 and §3.3.5.9.11. (https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/)
+- RFC 7143, iSCSI: its overview of SCSI commands carried over TCP (initiator, target, LUN), §4.1 "SCSI Concepts" and
+  §4.2 "iSCSI Concepts and Functional Overview" (https://www.rfc-editor.org/rfc/rfc7143). Fibre Channel (FCP) carries the
   same SCSI block commands. *(check)*
 - T10 SPC-4 (SCSI Primary Commands 4): §5.12 reservations (type Write Exclusive), §6.15 PERSISTENT RESERVE OUT, status
   RESERVATION CONFLICT. *(check section numbers)*
