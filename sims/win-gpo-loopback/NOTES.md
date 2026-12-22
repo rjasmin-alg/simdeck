@@ -30,6 +30,9 @@ Thread t-0458, 2026-11-15. Task `docs/tasks/w3/win-gpo-loopback.md`.
 - **`computersCanRead`** (Kiosk Lockdown applies to the computer) is a model parameter only, default on, tested for
   rule 2; the page has the task's two params. The explanation states rule 2 in words.
 
+- **The default row stays unmarked** when every setting has a winner (merge, last step). The kit's mark for an unused
+  default row is "skip", and "dropped" is this page's word for a GPO that loopback threw away.
+
 ## Deviations from the task
 
 1. **`replace` has 3 steps, not 2.** The task defines a step as "add one GPO's user settings to the list (or drop it
@@ -44,17 +47,17 @@ Thread t-0458, 2026-11-15. Task `docs/tasks/w3/win-gpo-loopback.md`.
 
 ## Sources
 
-- Microsoft Learn, "Loopback processing of Group Policy" *(check title)*: merge vs replace; in merge the computer's
+- Microsoft Learn, "Loopback processing of Group Policy"
+  <https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/loopback-processing-of-group-policy>: merge vs replace; in merge the computer's
   GPO list is appended to the user's and wins conflicts; users need Read and Apply on the computer-path GPOs.
 - Administrative Templates policy reference, "Configure user Group Policy loopback processing mode", Computer
-  Configuration › Administrative Templates › System › Group Policy *(check path)*.
-- [MS-GPOL] Group Policy: Core Protocol §3.2.5.1 *(check section)*: GPO list order (via `win-gpo-precedence`).
+  Configuration › Administrative Templates › System › Group Policy (path confirmed by the same article).
+- [MS-GPOL] Group Policy: Core Protocol §3.2.5.1: GPO list order (via `win-gpo-precedence`).
 - Names: `quillmoor.example` from `~/projects/dr-lecture-estate/student/` (as in `win-gpo-precedence`); OUs, users,
   GPOs and values from the task.
 
 ## Unchecked *(check)*
 
-- The documentation titles and the policy path above (no network in this thread).
 - Rule 2 detail: the loopback mode follows the normal precedence when several computer-path GPOs set it (tested on a
   model scene; standard Administrative Templates behaviour, not checked against a source).
 - Tie-break: a GPO linked to both the user's and the computer's OU is listed in both lists and, in merge, processed

@@ -287,7 +287,7 @@
     var ev = s.event, rows = ev ? ev.rows : [], over = ev ? ev.over : [];
     var implicitWins = done && defaults(s).length > 0;
     var at = !ev ? -1 : done ? (implicitWins ? s.list.length : s.list.length - 1) : rows[rows.length - 1];
-    return Simdeck.ruleTable({
+    var table = Simdeck.ruleTable({
       dir: c.dir,
       mode: 'specific',
       title: t.parts('tableTitle', { user: data(s.user), pc: data(s.computer) }),
@@ -328,6 +328,11 @@
       words: { hit: t('markStands'), beaten: t('markOver'), win: t('markWin'), skip: t('markSkip') },
       stickyMark: true
     });
+    // The kit marks an unused default row "skip", which here reads "dropped": the word for a GPO that loopback threw
+    // away. No GPO is behind that row, so it stays unmarked.
+    var imp = done && !implicitWins ? table.querySelector('.sd-rt-implicit') : null;
+    if (imp) { imp.dataset.mark = 'pending'; imp.querySelector('.sd-rt-mark').textContent = ''; }
+    return table;
   }
 
   function resultValue(k, r) {
