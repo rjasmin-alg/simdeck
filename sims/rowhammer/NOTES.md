@@ -35,8 +35,8 @@ commit on the branch is the original copied as-is (sha256 `a34a91d5ec7a…`); th
 ## Deviations from the original
 
 1. **Flips are 1 → 0 only:** disturbance drains charge, so only charged cells lose their bit. The original flipped
-   both ways at random. *(check)* Real chips also have anti-cells (charged = 0), which flip 0 → 1; the explanation
-   keeps the model simple and does not mention them.
+   both ways at random. Real chips also have anti-cells (charged = 0), which flip 0 → 1 (Kim et al.: 49.9 %, 92.8 % and
+   97.1 % of the errors were 1 → 0 for makers A, B and C); the explanation says so, the model keeps 1 → 0 only.
 2. **Deterministic:** no `Math.random`; which cells flip depends on their position-derived threshold.
 3. **Mitigations are now controls,** not only a text card; PARA and DDR5 refresh management stay in the explanation.
 4. **Concepts, not tools (COMMON.md §1), and no how-to:** dropped the CVE number in the subtitle, the "CVE timeline"
@@ -61,10 +61,12 @@ grayscale screenshots.
 ## Sources
 
 - The original page (model, layout, numbers, the four explanation cards).
-- Kim et al., "Flipping Bits in Memory Without Accessing Them" (ISCA 2014): disturbance errors, the 64 ms window,
+- Kim et al., "Flipping Bits in Memory Without Accessing Them" (ISCA 2014), https://people.inf.ethz.ch/omutlu/pub/dram-row-hammer_isca14.pdf: disturbance errors, the 64 ms window,
   double-sided activation. *(check)* Thresholds of tens of thousands of activations per window are the order of
   magnitude reported for recent DDR4; the page does not claim a specific chip.
-- SECDED: corrects one, detects two errors per word (standard Hamming plus parity).
+- SECDED: corrects one, detects two errors per word (standard Hamming plus parity). Kim et al.: SECDED "can correct only a
+  single-bit error within a 64-bit word"; the page's word of 8 cells is a simplification and the explanation says so.
+- DDR5 refresh window 32 ms: https://arxiv.org/pdf/2407.16038, Table I.
 
 ## Term pairs (missing from kit/glossary.js; written out in strings.js)
 

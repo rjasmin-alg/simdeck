@@ -80,7 +80,7 @@
         '<h3>DRAM ćelija</h3>' +
         '<p>Svaki bit je naboj u kondenzatoru od dvadesetak fF, kojem se pristupa kroz jedan tranzistor. Ćelije su poredane u retke; ' +
         'čitanje retka je <em lang="en">activation</em> (aktivacija): <code>ACT</code> otvori redak u međuspremnik retka, <code>PRE</code> ga zatvori. ' +
-        'Naboj s vremenom curi, pa kontroler svaki redak osvježi barem jednom u 64 ms (<em lang="en">refresh</em>, osvježavanje).</p>' +
+        'Naboj s vremenom curi, pa kontroler svaki redak osvježi barem jednom u 64 ms, u DDR5 32 ms (<em lang="en">refresh</em>, osvježavanje).</p>' +
         '<h3>Smetnja</h3>' +
         '<p>Na gustim čipovima (ispod tridesetak nm) ćelije susjednih redaka toliko su blizu da svaka aktivacija retka malo isprazni ' +
         'ćelije u retcima do njega: kapacitivna sprega među ćelijama i naboj koji kroz podlogu prelazi u susjede. Jedna aktivacija ne čini ništa. ' +
@@ -89,7 +89,7 @@
         '<em lang="en">aggressor row</em> (agresorski redak) mijenja podatke u <em lang="en">victim row</em> (redak žrtva), ' +
         'a da u njega nitko nije pisao. Aktivirani redak sam se pritom osvježava, pa njemu smetnja ne škodi.</p>' +
         '<p>Ćelije nisu jednake: najslabija se preokrene na pragu koji zadaješ, jače tek na višestrukom. U modelu je prag svake ćelije ' +
-        'između jednog i četiri puta pragom najslabije, a mijenjaju se samo nabijene ćelije (1 → 0).</p>' +
+        'između jednog i četiri puta pragom najslabije, a mijenjaju se samo nabijene ćelije (1 → 0). U stvarnim čipovima dio ćelija pamti 1 kao praznu ćeliju, pa ima i preokreta 0 → 1.</p>' +
         '<h3>Jednostrano i dvostrano</h3>' +
         '<p>Jednostrano se aktivira jedan redak, a smetnju dobivaju oba susjeda. Dvostrano se aktiviraju dva retka s istim retkom između njih: ' +
         'žrtva dobiva smetnju s obje strane, dvostruko više uz isti broj aktivacija po retku, pa se preokreti javljaju mnogo ranije.</p>' +
@@ -101,7 +101,7 @@
         '<b>TRR</b> (<em lang="en">target row refresh</em>, ciljano osvježavanje retka): kontroler ili čip broji aktivacije i osvježi susjede retka ' +
         'koji se često aktivira; brojača je malo, pa to nije potpuna zaštita, a čip s nižim pragom ostaje ranjiv. ' +
         '<b>ECC</b> (<em lang="en">error-correcting code</em>, kod za ispravljanje pogrešaka): SECDED ispravlja jedan preokret u riječi i otkriva dva; ' +
-        'tri ili više mogu proći neopaženo. <b>PARA</b>: uz svaku aktivaciju susjedi se osvježe s malom vjerojatnošću. ' +
+        'tri ili više mogu proći neopaženo. Riječ ovdje ima 8 ćelija, a u stvarnoj memoriji 64 bita podataka. <b>PARA</b>: uz svaku aktivaciju susjedi se osvježe s malom vjerojatnošću. ' +
         'DDR5 dodaje <em lang="en">refresh management</em> (upravljanje osvježavanjem): kontroler na zahtjev čipa daje dodatna osvježavanja.</p>' +
         '<p>Brojke su ilustrativne: pravi pragovi ovise o čipu i godini proizvodnje.</p>'
     },
@@ -178,7 +178,7 @@
         '<h3>The DRAM cell</h3>' +
         '<p>Each bit is charge in a capacitor of about twenty fF, reached through one transistor. Cells sit in rows; reading a row is an ' +
         '<em>activation</em>: <code>ACT</code> opens the row into the row buffer, <code>PRE</code> closes it. Charge leaks over time, so the ' +
-        'controller refreshes every row at least once in 64 ms.</p>' +
+        'controller refreshes every row at least once in 64 ms, 32 ms in DDR5.</p>' +
         '<h3>Disturbance</h3>' +
         '<p>On dense chips (below about thirty nm) the cells of neighbouring rows are so close that every activation of a row drains the cells ' +
         'in the rows next to it a little: capacitive coupling between cells and charge that crosses into the neighbours through the substrate. ' +
@@ -186,7 +186,7 @@
         'the sense amplifier\'s threshold, and it reads as 0: a <em>bit flip</em>. This is <em>Rowhammer</em>: the <em>aggressor row</em> changes ' +
         'data in a <em>victim row</em> that nobody wrote to. The activated row refreshes itself, so the disturbance does it no harm.</p>' +
         '<p>Cells are not equal: the weakest flips at the threshold you set, stronger ones only at a multiple of it. In the model each cell\'s ' +
-        'threshold is between one and four times the weakest one\'s, and only charged cells change (1 → 0).</p>' +
+        'threshold is between one and four times the weakest one\'s, and only charged cells change (1 → 0). In real chips some cells store a 1 as an empty cell, so there are 0 → 1 flips too.</p>' +
         '<h3>Single-sided and double-sided</h3>' +
         '<p>Single-sided activates one row, and both neighbours take the disturbance. Double-sided activates the two rows on either side of ' +
         'one row: the victim takes disturbance from both sides, twice as much for the same activations per row, so flips come much sooner.</p>' +
@@ -198,6 +198,7 @@
         '<b>TRR</b> (<em>target row refresh</em>): the controller or the chip counts activations and refreshes the neighbours of a row that is ' +
         'activated often; it has few counters, so it is not a complete fix, and a chip with a lower threshold stays vulnerable. ' +
         '<b>ECC</b> (<em>error-correcting code</em>): SECDED corrects one flip in a word and detects two; three or more can pass unnoticed. ' +
+        'A word here has 8 cells; in real memory it has 64 data bits. ' +
         '<b>PARA</b>: with every activation the neighbours are refreshed with a small probability. DDR5 adds <em>refresh management</em>: ' +
         'the controller gives extra refreshes when the chip asks for them.</p>' +
         '<p>The numbers are illustrative: real thresholds depend on the chip and its year of manufacture.</p>'
