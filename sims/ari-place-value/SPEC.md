@@ -113,7 +113,7 @@ in `strings.js`, three registers (`…T`, `…A`, `…C`).
 
 jedinice, desetice, stotice, tisućice (ones, tens, hundreds, thousands); mjesna vrijednost (place value); znamenka
 (digit); baza (base); pregrupirati (regroup); rastaviti (break up) *(check)*; tablica mjesnih vrijednosti
-(place-value chart) *(check)*.
+(place-value chart).
 
 ## Out of scope
 

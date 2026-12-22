@@ -61,8 +61,9 @@ New explorer (task `docs/tasks/w3/ari-place-value.md`, catalogue §4.16, wave 3)
 
 - Croatian school words and layout: jedinice, desetice, stotice, tisućice and the letters J, D, S, T as in
   `ari-column-addition` (from a grade-3 worksheet heading found there). "Tablica mjesnih vrijednosti" for the
-  place-value chart and "rastaviti" for breaking a block up *(check)*: not confirmed in a textbook; the textbooks and
-  the national curriculum (NN 7/2019) were not read in this session.
+  place-value chart is the curriculum's (NN 7/2019, MAT OŠ A.3.1: "Koristi se tablicom mjesnih vrijednosti",
+  https://narodne-novine.nn.hr/clanci/sluzbeni/2019_01_7_146.html).
+  "Rastaviti" for breaking a block up *(check)*: the curriculum uses "rastavljati" only for a number.
 - The arithmetic (positional notation, b^k, regrouping) is standard; every number was computed by a small Python script
   before the model was written (presets, the four bases of 347, 33, 307, 13, 8, 255, 9999, places per base) and is
   asserted in `sim.test.js`.
@@ -102,7 +103,7 @@ some `c` keys merge with the default counts and fall back to the digits of `n`, 
 | en | hr |
 |---|---|
 | place value | mjesna vrijednost |
-| place-value chart | tablica mjesnih vrijednosti *(check)* |
+| place-value chart | tablica mjesnih vrijednosti |
 | digit | znamenka |
 | base | baza |
 | regroup, trade | pregrupirati, zamijeniti |

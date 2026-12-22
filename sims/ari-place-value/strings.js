@@ -11,8 +11,8 @@
       stage: 'Mjesna vrijednost',
 
       // audience switch (header), the same words as the other ari- pages
-      audLabel: 'Prikaz',
-      audGroup: 'Za koga je prikaz',
+      audLabel: 'Za koga',
+      audGroup: 'Prikaz za',
       audTeacher: 'Učitelj',
       audAdult: 'Odrasli',
       audChild: 'Dijete',
@@ -185,8 +185,8 @@
     en: {
       stage: 'Place value',
 
-      audLabel: 'View',
-      audGroup: 'Who the view is for',
+      audLabel: 'For',
+      audGroup: 'View for',
       audTeacher: 'Teacher',
       audAdult: 'Adult',
       audChild: 'Child',
