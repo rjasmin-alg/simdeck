@@ -89,13 +89,19 @@ step. Rules and expected numbers: `SPEC.md`.
 
 ## Unchecked *(check)*
 
-- Every Microsoft title and setting name above (cited from memory by the task, no network here).
-- Default of "download update files only when approved" (on); the detection frequency default (22 h, minus 0–20 %);
-  replica roll-up being an option and its default (the model has it on); that an autonomous server does not roll up.
-- That an upstream with "download only when approved" fetches files for a downstream's own approval (rule 5).
-- Report timing: the task's rule (status at the next contact) is kept; real clients send the install result within
-  minutes, so HQ would see PC-HQ1's install sooner than Thu 10:00.
+- The default of the replica roll-up option (the model has it on); that an autonomous server does not roll up.
+- The step title "products and classifications".
 - Whether roll-up also covers autonomous servers in later WSUS versions (the model: replica only).
+
+Settled in the audit (2026-12-22):
+
+- Deferred downloads by default, replica against autonomous, the upstream fetching files at a downstream's request (the
+  downstream then takes them at a later sync), 22 h minus a random offset: "Plan your WSUS deployment",
+  <https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/plan/plan-your-wsus-deployment>.
+- The offset is 0–20 %: <https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/deploy/4-configure-group-policy-settings-for-automatic-updates>.
+- A client sends its install result soon after the install: MS-WUSP 3.2.4,
+  <https://msdn.microsoft.com/en-us/library/cc252004.aspx>. The task's rule (status at the next contact) is kept and
+  named on the page as a simplification, with the immediate downstream download.
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
 

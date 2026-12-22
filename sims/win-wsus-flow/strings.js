@@ -101,7 +101,7 @@
       capReport: 'pri sljedećem skeniranju {pc} javlja poslužitelju {srv}: {kb} instaliran.',
       capReportReplica: ' WSUS-HQ to vidi tek kad ga replika prenese pri sljedećoj sinkronizaciji.',
       capReportAuto: ' WSUS-BR je samostalan: stanje njegovih klijenata ne prenosi se u središnjicu.',
-      capEndNotSynced: ' Proizvod nije odabran na nadređenom poslužitelju, pa zakrpa ne postoji ni za podružnicu ni za klijente — i nitko ne javlja da nedostaje.',
+      capEndNotSynced: ' Proizvod nije odabran na WSUS-HQ, pa zakrpa ne postoji ni za podružnicu ni za klijente i nitko ne javlja da nedostaje.',
       capEndWaiting: ' Više se ništa ne događa: PC-BR1 čeka dok administrator podružnice ne odobri {kb} na WSUS-BR (gumb „Odobri u podružnici”).',
       capEndDone: ' Kraj: oba klijenta su instalirala {kb} i javila stanje.',
       logSyncHqNew: 'WSUS-HQ: sinkronizacija, metapodaci',
@@ -141,7 +141,9 @@
         'stanje pri sljedećem kontaktu. Događaji u isto vrijeme idu redom: sinkronizacija, odobrenje, preuzimanje na ' +
         'poslužitelj, skeniranje, preuzimanje na klijent, instalacija, izvještaj.</p>' +
         '<p>Model: oba klijenta su u grupi All Computers i zakrpa se odnosi na oba; poslužitelj preuzima datoteke za ' +
-        '30 min, klijent za 30 min (preko WAN-a 1 h); PC-HQ1 skenira svakih 20 h, PC-BR1 svakih 18 h. Korak je događaj koji ' +
+        '30 min, klijent za 30 min (preko WAN-a 1 h); PC-HQ1 skenira svakih 20 h, PC-BR1 svakih 18 h. Dvije su stvari pojednostavljene: ' +
+        'pravi klijent rezultat instalacije šalje ubrzo nakon nje, a ne tek pri sljedećem skeniranju; a podređeni poslužitelj datoteke koje ' +
+        'nadređeni tek mora dohvatiti preuzima pri jednoj od sljedećih sinkronizacija, a ne odmah. Korak je događaj koji ' +
         'nešto mijenja: sinkronizacija ili skeniranje bez ičeg novog prolazi bez koraka, a sat ide dalje.</p>'
     },
     en: {
@@ -276,7 +278,9 @@
         'its status at its next contact. Events at the same time run in order: sync, approval, server download, scan, ' +
         'client download, install, report.</p>' +
         '<p>Model: both clients are in All Computers and the update applies to both; a server downloads the files in ' +
-        '30 min, a client in 30 min (1 h over the WAN); PC-HQ1 scans every 20 h, PC-BR1 every 18 h. A step is an event that ' +
+        '30 min, a client in 30 min (1 h over the WAN); PC-HQ1 scans every 20 h, PC-BR1 every 18 h. Two things are simplified: ' +
+        'a real client sends its install result shortly after the install, not only at its next scan; and a downstream server takes files that its ' +
+        'upstream still has to fetch at a later sync, not at once. A step is an event that ' +
         'changes something: a sync or a scan that finds nothing new passes without a step, and the clock moves on.</p>'
     }
   };

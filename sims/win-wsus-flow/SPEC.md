@@ -50,21 +50,20 @@ The run ends when nothing that changes anything is left before a week's horizon 
 1. **Upstream sync.** WSUS-HQ syncs from Microsoft Update daily at 03:00, and only for the products (and
    classifications) it is set to sync: KB-A's product (`Windows Server`) not selected → KB-A is skipped and never
    reaches any metadata. (Microsoft, "Configure WSUS", step "products and classifications" *(check)*.)
-2. **Content on approval.** With "Download update files to this server only when updates are approved" (the default
-   *(check)*), a server's content download starts when the update is approved, not at sync. Model: 30 min.
-   (Microsoft, "Configure WSUS" / "Plan your WSUS deployment", update storage *(check)*.)
+2. **Content on approval.** With "Download update files to this server only when updates are approved" (the default:
+   "By default, deferred downloads are enabled when you store updates locally"), a server's content download starts when the update is approved, not at sync. Model: 30 min.
+   (Microsoft, "Plan your WSUS deployment", update storage; URLs in NOTES.md.)
 3. **Downstream sync.** WSUS-BR syncs from WSUS-HQ (not from Microsoft Update) daily at 04:00 and gets only what HQ
-   has. (Microsoft, "Plan your WSUS deployment", WSUS server hierarchies *(check)*.)
+   has. (Microsoft, "Plan your WSUS deployment", WSUS server hierarchies.)
 4. **Replica vs autonomous.** A replica takes approvals, groups and settings from the upstream at each sync; its own
    admin cannot approve (its console offers no approving; the page shows the attempt failing). An autonomous server takes metadata from the upstream; approvals
-   are made locally by the branch admin. (Microsoft, "Plan your WSUS deployment", "replica mode" and "autonomous mode"
-   *(check)*.)
+   are made locally by the branch admin. (Microsoft, "Plan your WSUS deployment", "replica mode" and "autonomous mode".)
 5. **Downstream content.** WSUS-BR downloads the files from WSUS-HQ after the update is approved *for it* (replica: by
    HQ's approval, arriving at the sync); HQ must have them or fetch them from Microsoft Update first (HQ's own 30 min,
-   then BR's 30 min). *(check)*
+   then BR's 30 min). Model simplification, said on the page: "the downstream server's request forces a download on the
+   upstream server. The downstream server then downloads the update on a subsequent synchronization."
 6. **Client scan.** A client scans the WSUS its Group Policy names ("Specify intranet Microsoft update service
-   location") about every 22 h minus a random 0–20 % ("Automatic Updates detection frequency", default 22 h
-   *(check)*). The model fixes each client's random part: PC-HQ1 every 20 h from Wed 14:00, PC-BR1 every 18 h from Wed
+   location") about every 22 h minus a random 0–20 % ("Automatic Updates detection frequency", default 22 h). The model fixes each client's random part: PC-HQ1 every 20 h from Wed 14:00, PC-BR1 every 18 h from Wed
    17:00 (both within 17.6–22 h). It detects only an update approved for its group **and** applicable (here: both
    clients in All Computers, KB-A applies to both). Not known to the server → "nothing missing"; known, not approved →
    "not approved".
@@ -72,7 +71,7 @@ The run ends when nothing that changes anything is left before a week's horizon 
    its own site, 1 h over the WAN. It installs at the next 03:00 at or after the download (Automatic Updates,
    scheduled install, model setting), and reports its status at its next contact: the first scan after the install
    (a scan at the install's own time runs first, phase 4 before 6). Model simplification, as the task states it: a
-   real client sends its install result within minutes *(check)*.
+   real client sends its install result soon after it (MS-WUSP 3.2.4: "after a small random delay"); said on the page.
 8. **Roll-up.** A replica rolls its clients' status up to the upstream at its next sync (the reporting roll-up option,
    on in the model *(check)*). An autonomous server does not in the model *(check: later WSUS versions may roll up
    from autonomous servers too)*.
