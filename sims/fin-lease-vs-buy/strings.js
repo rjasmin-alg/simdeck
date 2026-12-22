@@ -82,7 +82,7 @@
       nLoanCoc: 'Kredit uz {loan} pomiče novac, ne vrijednost: diskontiran uz isti trošak kapitala ima istu NSV kao gotovina.',
       nLoanCheap: 'Kredit košta {loan}, a novac {coc}: otplata kroz vrijeme bolja je od gotovine, unatoč kamatama od {i}.',
       nRou: 'Kad je leasing u bilanci, njegov trošak u {y}. godini je {x} (amortizacija i kamata), a najamnine {r}: trošak je veći na početku, a manji kasnije, jer kamata pada.',
-      nRouDay: 'Prvi dan leasing unosi {l} na obje strane bilance: imovinu s pravom uporabe i obvezu po najmu.',
+      nRouDay: 'Prvi dan leasing unosi {l} na obje strane bilance: imovinu s pravom korištenja i obvezu po najmu.',
       nRent: 'Kao najam leasing ostaje izvan bilance, a trošak su najamnine: {r} godišnje.',
       illustrative: 'Iznosi su izmišljeni, ali uvjerljivi; bez poreza. Plaćanja na kraju svakog mjeseca.',
       explain: '<p><b>Isti poslužitelj, tri načina plaćanja.</b> Kupnja za gotovinu plaća sve prvi dan. ' +
@@ -92,7 +92,7 @@
         '<p><b>Novac, trošak i bilanca nisu isto.</b> Kupljeni poslužitelj je <i>imovina</i>: u trošak ide ' +
         '<i>amortizacijom</i> (engl. <i lang="en">depreciation</i>), a kredit je <i>obveza</i> u bilanci, kojoj se ' +
         'kamata dodaje kao trošak. Leasing se po međunarodnom standardu (MSFI 16) također knjiži u bilancu: ' +
-        '<i>imovina s pravom uporabe</i> (engl. <i lang="en">right-of-use asset</i>) i <i>obveza po najmu</i>; tada je ' +
+        '<i>imovina s pravom korištenja</i> (engl. <i lang="en">right-of-use asset</i>) i <i>obveza po najmu</i>; tada je ' +
         'trošak amortizacija i kamata, veći na početku. Knjižen kao najam, leasing je samo trošak najamnine, svake ' +
         'godine isti; MSFI 16 to dopušta samo za kratke najmove (do 12 mjeseci) i opremu male vrijednosti, a ' +
         'stariji i neki nacionalni standardi šire. U svakom slučaju plaćeni novac jednak je trošku i promjeni imovine umanjenoj za promjenu obveze.</p>' +

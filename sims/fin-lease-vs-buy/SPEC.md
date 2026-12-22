@@ -142,7 +142,7 @@ payments, payments in advance; the buy-out price differing from the market value
 
 leasing / lease; najam (najamnina) / rental; kupnja za gotovinu / buying for cash; kredit, anuitet / loan,
 instalment; kamata / interest; ostatak vrijednosti / residual value; otkup / buy-out; produljenje / extension;
-pravo uporabe (imovina s pravom uporabe) / right-of-use asset; obveza po najmu / lease liability; amortizacija /
+pravo korištenja (imovina s pravom korištenja) / right-of-use asset; obveza po najmu / lease liability; amortizacija /
 depreciation; bilanca / balance sheet; imovina / asset; obveza / liability; trošak kapitala / cost of capital; neto
 sadašnja vrijednost (NSV) / net present value (NPV); nominalno / nominal; diskontirano / discounted.
 

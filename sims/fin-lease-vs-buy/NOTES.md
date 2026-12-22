@@ -60,14 +60,16 @@ New explorer (task `docs/tasks/w3/fin-lease-vs-buy.md`, catalogue `fin-lease-vs-
   the catalogue and says in the explanation that setting the cost of capital equal to the loan rate gives the textbook
   comparison *(check with the owner which framing the course wants)*.
 - **Extension treated as reasonably certain from the start** (the extra year is in the IFRS 16 lease term from day
-  one). In practice an unplanned extension is a lease modification at that time *(check)*.
+  one): IFRS 16 ¶18(a) counts an extension the lessee is reasonably certain to exercise (hr text:
+  https://www.zakon.hr/cms.htm?id=60268). In practice an unplanned extension changes the lease later.
 - **Buy-out not in the lease liability** (treated as not reasonably certain at the start): the buy-out is a purchase at
-  the end of the term *(check)*.
+  the end of the term. IFRS 16 ¶27(d) puts the option price in the payments only when exercise is reasonably certain
+  (same source).
 - **Value after the term** continues the straight line (60 000 € → 12 000 € over three years → 0 € a year later in the
   "extend" preset). A real three-year-old server would likely keep some value *(illustrative)*.
-- Croatian terms below, especially "ostatak vrijednosti" for residual value, "imovina s pravom uporabe" and "obveza po
-  najmu" (as in the Croatian translation of IFRS 16, MSFI 16), "otkup" for buy-out *(check)*. The reviewer notes
-  "pravo korištenja" is common in practice for "pravo uporabe".
+- Croatian terms below, especially "ostatak vrijednosti" for residual value, "otkup" for buy-out *(check)*. Settled:
+  "imovina s pravom korištenja" and "obveza po najmu" are the terms of the Croatian text of IFRS 16 (MSFI 16),
+  https://www.zakon.hr/cms.htm?id=60268; it never writes "pravo uporabe".
 - **Cost of capital vs a cheap loan.** With the cost of capital read as what the firm's own money earns elsewhere, a
   loan below it beats cash (the default preset). Standard theory treats fairly priced debt as zero-NPV; the
   explanation says the result holds only if the money really earns that much elsewhere *(check the framing)*.
@@ -81,7 +83,7 @@ New explorer (task `docs/tasks/w3/fin-lease-vs-buy.md`, catalogue `fin-lease-vs-
 | residual value | ostatak vrijednosti *(check)* |
 | buy-out | otkup |
 | extension | produljenje |
-| right-of-use asset | imovina s pravom uporabe (pravo korištenja) |
+| right-of-use asset | imovina s pravom korištenja |
 | lease liability | obveza po najmu |
 | loan, instalment | kredit, anuitet (rata) |
 | interest | kamata |
