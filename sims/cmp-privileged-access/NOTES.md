@@ -12,6 +12,8 @@ New explorer (task `docs/tasks/w3/cmp-privileged-access.md`, catalogue `cmp-priv
   100), just in time hits the few that fall into a window (4 of 100). The mode switch decides which bar is outlined,
   which windows the week shows and which sentence the caption reads. The contrast is the stage, as the compliance
   notes ask.
+- **Both bars share one set of columns** (subgrid), so 100 % is equally long in both. The full blue row needs no label;
+  "rights all week" is in the row's accessible name.
 - **A week, not a year, on the stage.** One row per administrator, 168 hours, working hours shaded, windows filled,
   every theft marked ✕ (with rights) or ○ (without). The windows repeat every week (a simplification; SPEC rule 2),
   so a week shows the whole year's pattern, and the year appears as numbers: 8760 admin hours a person against 312.
@@ -63,10 +65,13 @@ New explorer (task `docs/tasks/w3/cmp-privileged-access.md`, catalogue `cmp-priv
   restricted and managed; paraphrased, not quoted), by number only. *(check: number and title against the 2022
   edition)*
 - NIS2, Directive (EU) 2022/2555, art. 21(2)(i): "human resources security, access control policies and asset
-  management", EUR-Lex. *(check: the point letter, and the official Croatian wording; the page says "politike
+  management", https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022L2555.
+  *(check: the official Croatian wording; the page says "politike
   kontrole pristupa")*
 - Just-in-time elevation, break-glass (emergency access) accounts with split, sealed credentials, an alert on use and
-  a review afterwards: common identity-governance practice; no standard number on the page.
+  a review afterwards: common identity-governance practice; no standard number on the page. Microsoft's guidance has the
+  safe, the alert on every use and the review:
+  https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access
 - DORA, Regulation (EU) 2022/2554, art. 9(4)(c) (access limited to what the function needs, for financial entities);
   not on the page. *(check)*
 - DR `student/handbook/it-wiki.md`, "Accounts": Domain Admins and the break-glass administrator account.
