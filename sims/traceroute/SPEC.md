@@ -54,8 +54,8 @@ answers (or stays silent); line k is printed.
    per probe.
 4. **UDP probes** (`tool: traceroute`): the probes are UDP datagrams, the destination answers with ICMP port
    unreachable (type 3, code 3). Destination port 33434 for the first probe, + 1 per probe, so round k uses
-   33434 + 3(k − 1) … + 2. (FreeBSD *traceroute(8)*: base port 33434; URM ch11 Primjer 6. *(check)*: the LBL source
-   adds the sequence number counted from 1, which would make the first port 33435.)
+   33434 + 3(k − 1) … + 2. (FreeBSD *traceroute(8)*: base port 33434; URM ch11 Primjer 6; Linux *traceroute(8)*: "The
+   "unlikely" port of the first probe is 33434", https://man7.org/linux/man-pages/man8/traceroute.8.html.)
 5. **Three probes per TTL,** start at TTL 1, + 1 per round, stop at the destination's reply or after the round with
    TTL = max hops. (Microsoft *tracert*: default 30 hops; FreeBSD *traceroute(8)*.)
    Steps = min(n + 1, maxHops), or maxHops when the destination filters.

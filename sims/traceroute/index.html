@@ -78,6 +78,10 @@
 [data-sim="traceroute"] .tr .sd-topo-sub { color: var(--ink); }
 [data-sim="traceroute"] .tr .sd-topo-badges { justify-content: center; min-height: 1.7rem; gap: 0.2rem; }
 [data-sim="traceroute"] .tr .sd-topo-badge { line-height: 1.45; }
+/* a probe's chip stands clear of its arrow: above it in the first row, below it in the row that runs back, beside the turn */
+[data-sim="traceroute"] .sd-topo-chip:has([data-side='n']) { translate: 0 -1.35rem; }
+[data-sim="traceroute"] .sd-topo-chip:has([data-side='s']) { translate: 0 1.35rem; }
+[data-sim="traceroute"] .sd-topo-chip:has([data-side='w']) { translate: calc(-50% - 2.1rem) 0; }
 [data-sim="traceroute"] .tr .tr-silent { border-style: solid; }
 /* Time Exceeded back: dashed (the view) in c2; the destination's answer dotted in ok, so the two differ in grayscale */
 [data-sim="traceroute"] .tr-te .sd-topo-path.sd-topo-dashed { stroke: var(--c2); }
@@ -225,7 +229,7 @@
     if (r) {
       var dropAt = !r.reply || r.at !== 'S';              // the probe dies (router) or is dropped (filter); else S takes it
       for (var j = 1; j <= r.hop; j++) {
-        packets.push({ from: chain[j - 1].id, to: chain[j].id, label: t('chipTtl', { ttl: r.links[j - 1] }), c: 1,
+        packets.push({ from: chain[j - 1].id, to: chain[j].id, label: h('span', { dataset: { side: j < PER_ROW ? 'n' : j === PER_ROW ? 'w' : 's' } }, t('chipTtl', { ttl: r.links[j - 1] })), c: 1,
           drop: j === r.hop && dropAt, at: 0.5 });
       }
       if (r.reply) for (var k = r.hop; k >= 1; k--) packets.push({ from: chain[k].id, to: chain[k - 1].id, chip: false, cast: 'broadcast' });

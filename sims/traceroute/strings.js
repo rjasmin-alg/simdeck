@@ -98,7 +98,8 @@
         '<p>Zato A šalje <em lang="en">probe</em> (sonde, probne pakete) s TTL-om 1, 2, 3 …, tri po krugu. Sonda s TTL-om k ' +
         'umire točno na k-tom <em lang="en">hop</em>-u (skoku), pa izvor poruke o isteku imenuje taj skok. Put se ne saznaje ' +
         'odjednom, nego iz niza namjerno izazvanih pogrešaka. Trag staje kad odgovori odredište ili nakon najvećeg broja skokova.</p>' +
-        '<p>Redak <code translate="no">* * *</code> znači samo da taj usmjernik o sebi ne javlja. Sonda je ondje odbačena kao i ' +
+        '<p>Redak <code translate="no">* * *</code> znači samo da odgovor nije stigao na vrijeme: usmjernik šuti ili ograničava takve poruke, ili se odgovor izgubio. ' +
+        'Ovdje usmjernik šuti. Sonda je ondje odbačena kao i ' +
         'svaka druga, ali promet s većim TTL-om prolazi: dokaz su redci poslije zvjezdica. Ni zvjezdice na kraju ne znače da put ' +
         'ne radi: vatrozid na odredištu može sonde odbacivati bez odgovora.</p>' +
         '<p>ICMP sonde (<code translate="no">tracert</code>) su echo zahtjevi, a odredište vraća echo odgovor (0/0). UDP sonde ' +
@@ -192,8 +193,9 @@
         '<p>So A sends probes with TTL 1, 2, 3 …, three per round. The probe with TTL k dies exactly at hop k, so the source of ' +
         'the Time Exceeded names that hop. The path is not learnt at once but from a series of errors caused on purpose. The ' +
         'trace stops when the destination answers or after the maximum number of hops.</p>' +
-        '<p>A line <code translate="no">* * *</code> only means that this router does not report itself. The probe was discarded ' +
-        'there like any other, but traffic with a larger TTL passes: the lines after the stars prove it. Nor do stars at the end ' +
+        '<p>A line <code translate="no">* * *</code> only means that no answer came in time: the router is silent or limits such ' +
+        'messages, or the answer was lost. Here the router is silent. The probe was discarded there ' +
+        'like any other, but traffic with a larger TTL passes: the lines after the stars prove it. Nor do stars at the end ' +
         'mean the path is down: a firewall at the destination can drop the probes without an answer.</p>' +
         '<p>ICMP probes (<code translate="no">tracert</code>) are echo requests, and the destination returns an echo reply (0/0). ' +
         'UDP probes (<code translate="no">traceroute</code>) go to high ports where nothing listens, so the destination returns ' +

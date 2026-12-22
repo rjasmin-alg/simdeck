@@ -87,13 +87,16 @@ New stepper (task `docs/tasks/w3/traceroute.md`, catalogue `net-traceroute`, §4
   run(5); run(11, silent=9); run(5, tool='traceroute'); run(5, filt=True, maxh=8)
   ```
 
+## Checked 2026-12-22
+
+- UDP base port: "The "unlikely" port of the first probe is 33434", https://man7.org/linux/man-pages/man8/traceroute.8.html
+  (the LBL source, not opened, may count from 33435).
+- The error's source address: RFC 1812 §4.3.2.4, https://www.rfc-editor.org/rfc/rfc1812.txt
+- `* * *` means no answer within the timeout (same man page), so the explanation names a lost or limited answer too.
+
 ## Unchecked *(check)*
 
-- UDP base port: the man page's base port 33434 is the first probe's port; the LBL source adds the sequence number
-  counted from 1, which would make it 33435.
 - Rounding of `tracert`'s whole milliseconds (half up here).
-- RFC 1812 §4.3.2.4 section number (the rule itself, an address of the interface the error leaves by, the reviewer
-  confirmed).
 - The `filtered` preset is derived, not checked against a real trace.
 - The delay values are made up to show rule 8 (hop 4 answers slowly: 54 ms, hop 5 50 ms).
 
