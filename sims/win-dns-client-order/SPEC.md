@@ -57,9 +57,9 @@ number of tries in the run (both lookups when `repeat` is on); at most 11 with t
    Resolution Order", KB 172218 *(check)*.)
 2. **The cache next**, for every candidate in order: a valid positive entry answers; a valid negative entry
    (NXDOMAIN) rules that name out, so no server is asked for it until it expires. An NXDOMAIN is kept for the negative
-   TTL from the SOA in the answer, capped at 900 s; the zones' SOA minimums here are larger, so 900 s
-   (`MaxNegativeCacheTtl`, default 900 s since Windows XP; checked in the itprotoday/TechNet material on negative
-   caching *(check for current Windows)*). Tie-break: an entry with 0 s left is expired (valid while `expiresAt > t`,
+   TTL from the SOA in the answer, capped at 5 s; the zones' SOA minimums here are larger, so 5 s
+   (`MaxNegativeCacheTtl` of the DNS client, "default value: 5 seconds", Microsoft KB 4550028, supported Windows
+   clients; it was 900 s in Windows XP and Server 2003). Tie-break: an entry with 0 s left is expired (valid while `expiresAt > t`,
    as in `dns-resolution`). **Deviation:** the task says a negative entry "ends the lookup"; here it ends DNS for that
    name and LLMNR/NetBIOS still run (NOTES.md).
 3. **Candidates.** A name ending with a dot is tried only as typed. A single-label name gets suffixes: if a suffix
@@ -84,7 +84,7 @@ number of tries in the run (both lookups when `repeat` is on); at most 11 with t
    may answer, and nothing checks that it is who it says. LLMNR and NetBIOS answers are not cached in the model
    *(check)*, and their waits are not counted in `t`.
 7. **Caching.** A positive DNS answer is cached for its TTL capped at `MaxCacheTtl` 86400 s (1 day; itprotoday,
-   *(check)*); an NXDOMAIN for 900 s (rule 2). A flush empties the cache and loads the hosts entries again *(check)*,
+   *(check)*); an NXDOMAIN for 5 s (rule 2). A flush empties the cache and loads the hosts entries again *(check)*,
    so a stale hosts line survives it.
 8. **Tie-break: two link-local answers** → the first received wins (model: segment list order).
 
@@ -94,8 +94,8 @@ number of tries in the run (both lookups when `repeat` is on); at most 11 with t
 |---|---|---|---|
 | `short-name` | defaults | 3 | hosts ✕, cache ✕, DNS `fs1.corp.example` @ 10.0.0.10 → `10.0.0.21` ✓; cached 1200 s |
 | `stale-hosts` | `hostsEntry`, `repeat`, `flush` | 2 | hosts ✓ `10.0.0.99`, DNS never asked; after the flush at 60 s the hosts line is loaded again: hosts ✓ `10.0.0.99` |
-| `llmnr-answer` | `typed` printer | 4 | hosts ✕, cache ✕, DNS `printer.corp.example` NXDOMAIN (cached 900 s), LLMNR ✓ the laptop `10.0.0.77` |
-| `public-alternate` | `preferredUp` off, `alternate` 203.0.113.53, `repeat` | 10 | 10.0.0.10 ⏱ (t = 1 s), 203.0.113.53 NXDOMAIN, negative entry until 901 s; LLMNR ✕, NetBIOS ✕; at 60 s (preferred up): hosts ✕, cache ⊘ (841 s left), LLMNR ✕, NetBIOS ✕: still not resolved. With `flush`: 9 steps, the repeat ends DNS ✓ `10.0.0.21` |
+| `llmnr-answer` | `typed` printer | 4 | hosts ✕, cache ✕, DNS `printer.corp.example` NXDOMAIN (cached 5 s), LLMNR ✓ the laptop `10.0.0.77` |
+| `public-alternate` | `preferredUp` off, `alternate` 203.0.113.53, `repeat` | 9 | 10.0.0.10 ⏱ (t = 1 s), 203.0.113.53 NXDOMAIN, negative entry until 6 s; LLMNR ✕, NetBIOS ✕: not resolved; at 60 s (preferred up): hosts ✕, cache ✕ (the negative entry has expired), DNS 10.0.0.10 ✓ `10.0.0.21`. The same with `flush` |
 | `search-list` | `searchList` example.com | 5 | only `fs1.example.com` is tried → NXDOMAIN; LLMNR ✕, NetBIOS ✕; `fs1.corp.example` is never asked |
 | `fqdn-dot` | `typed` fs1.corp.example. | 3 | hosts ✕, cache ✕, DNS `fs1.corp.example` ✓, no suffixes |
 

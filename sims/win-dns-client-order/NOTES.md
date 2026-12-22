@@ -35,8 +35,9 @@ Page-drawn (no kit view fits a vertical pipeline). Rules and expected numbers: `
 - **Captions** are built from the try: the task's two captions are used where they apply (the primary suffix at the
   first DNS query of a short name; "NXDOMAIN is an answer" when the preferred answers NXDOMAIN and an alternate is
   configured). The public resolver's NXDOMAIN for `corp.example` says why ("does not know the internal zone"). A
-  lookup that ends without an answer says why: the search list displaced the real name, a negative entry still
-  stands (with its seconds left), or plainly "not resolved".
+  lookup that ends without an answer says why: the search list displaced the real name, or plainly "not
+  resolved" (a negative entry that still stands has its own sentence; the page's repeat at 60 s never meets one). In a
+  repeat whose negative entry has expired by itself the cache step says so.
 - **Toggles share rows** two by two in the panel, with the kit's on/off word hidden (the switch shows it and carries
   it for screen readers; same as `lnx-thin-overcommit` and `rf-bandplan`), so the panel fits at 1920×1080. Labels
   are short ("10.0.0.10 up", "Hosts line", "Repeat +60 s", "Flush first"): the reviewer's longer labels pushed the panel
@@ -55,9 +56,9 @@ Page-drawn (no kit view fits a vertical pipeline). Rules and expected numbers: `
 
 - **Negative entries end DNS, not the lookup.** The task's rule 2 says a negative entry "ends the lookup until it
   expires". Here it rules that name out for DNS (no server is asked), and LLMNR/NetBIOS still run for a short name.
-  Reason: the fallbacks are what makes repeated LLMNR answers for the same mistyped name possible, and "fs1 still
-  fails until the cache is flushed" holds either way. `public-alternate` is therefore 10 steps, not 8.
-- **Step counts:** short-name 3 (task 4), stale-hosts 2, llmnr-answer 4 (task 6), public-alternate 10 (task 8),
+  Reason: the fallbacks are what makes repeated LLMNR answers for the same mistyped name possible. The page's repeat
+  comes at 60 s, after the entry has expired, so only the tests (a repeat at 3 s) reach this rule.
+- **Step counts:** short-name 3 (task 4), stale-hosts 2, llmnr-answer 4 (task 6), public-alternate 9 (task 8),
   search-list 5, fqdn-dot 3. With one try per step the task's own outcomes give these numbers; the task's were marked
   "derived, unchecked". `stale-hosts` reaches 2 by repeating with a flush (rule 7: the hosts line comes back).
 - **`typed` has five options**: the task's four plus `fs1.corp.example.`, which its `fqdn-dot` preset needs.
@@ -84,8 +85,12 @@ Page-drawn (no kit view fits a vertical pipeline). Rules and expected numbers: `
   opened)*: hosts before DNS, then NetBIOS.
 - Microsoft, "DNS Devolution" (TechNet) and Policy CSP ADMX_DnsClient: a suffix search list disables devolution and
   is used instead; `AppendToMultiLabelName` appends suffixes to a multi-label name after the original query fails.
-- MaxNegativeCacheTtl 900 s (Windows XP and later; 300 s on Windows 2000) and MaxCacheTtl 1 day: itprotoday,
-  "Controlling Positive and Negative Caching", and the TechNet negative-caching pages *(check for current Windows)*.
+- MaxNegativeCacheTtl 5 s: Microsoft KB 4550028, "Supported versions of Windows Client", `Dnscache\Parameters`: "Value
+  Data: 0 (default value: 5 seconds; set to 0 to disable caching)" (https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/firewall-profile-not-switch-to-domain,
+  read 2026-12-22): 5 s is the default, 0 the setting the article suggests. No second independent Microsoft page was
+  found, only a Q&A answer with the same text. Older: 900 s (Windows XP, Server 2003), 300 s (Windows 2000). The
+  release that brought 5 s is not known.
+- MaxCacheTtl 1 day: itprotoday, "Controlling Positive and Negative Caching" *(check for current Windows)*.
 - RFC 4795 (LLMNR) §3: by default LLMNR only for single-label names; 224.0.0.252 / FF02::1:3, UDP 5355.
   RFC 1001, RFC 1002 (NetBIOS over TCP/IP). RFC 2308 (negative caching).
 - UL ch19 (`uvod-u-linux`), "Vlastiti poslužitelj imena" (negativno predmemoriranje) and "Uvod" (`search lab.local`
@@ -103,7 +108,7 @@ Page-drawn (no kit view fits a vertical pipeline). Rules and expected numbers: `
 - The record TTL 1200 s (Windows registers its A record with 20 min).
 - After a timeout, the client may lower the failed server's priority for a while (model: every name starts at the
   preferred server).
-- MaxCacheTtl 86400 and MaxNegativeCacheTtl 900 on current Windows.
+- MaxCacheTtl 86400 on current Windows.
 
 ## Term pairs (not in `kit/glossary.js`)
 

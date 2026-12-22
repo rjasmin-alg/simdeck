@@ -342,7 +342,7 @@
       var fresh = !before.some(function (b) { return b.name === r.name && b.from === r.from && b.expiresAt === r.expiresAt && b.ip === r.ip; });
       return h('tr', { dataset: { neg: r.ip ? 'no' : 'yes' }, class: fresh ? 'dc-ch' : null },
         h('td', null, data(r.name)),
-        h('td', null, r.ip ? data(r.ip) : t('cNeg')),
+        h('td', null, r.ip ? data(r.ip) : [h('span', { 'aria-hidden': 'true' }, MARK.neg + ' '), t('cNeg')]),
         h('td', null, r.expiresAt === null ? t('cForever') : secs(r.expiresAt - s.t)),
         h('td', null, data(r.from === 'hosts' ? 'hosts' : 'DNS')));
     });
@@ -410,6 +410,13 @@
     return out;
   }
 
+  /** In the repeat: a name an earlier lookup got NXDOMAIN for, whose negative entry has expired by itself (no flush). */
+  function negGone(s) {
+    if (s.flushed) return null;
+    var old = s.tries.filter(function (x) { return x.lookup < s.lookup && x.stage === 'dns' && x.result === 'nx' && x.t + L.NEG_TTL <= s.t; })[0];
+    return old ? old.fqdn : null;
+  }
+
   function capStep(c) {
     var s = c.state, lt = s.last, p = c.params, out = [];
     var name = data(bare(s));
@@ -430,8 +437,8 @@
       else if (lt.result === 'neg') {
         var cd = s.candidates.filter(function (x) { return x.result === 'neg'; })[0];
         out.push(rich('capCacheNeg', { name: data(cd.fqdn), left: secs(cacheLeft(s, cd.fqdn)) }));
-        if (s.lookup > 1 && !p.preferredUp) out.push(rich('capNegBack'));
-      } else out.push(rich('capCacheNo', { name: data(s.candidates.map(function (x) { return x.fqdn; }).join(', ')) }));
+      } else if (negGone(s)) out.push(rich('capNegGone', { name: data(negGone(s)), neg: secs(L.NEG_TTL) }));
+      else out.push(rich('capCacheNo', { name: data(s.candidates.map(function (x) { return x.fqdn; }).join(', ')) }));
     } else if (lt.stage === 'dns') {
       out = out.concat(capDns(c));
     } else if (lt.stage === 'llmnr') {

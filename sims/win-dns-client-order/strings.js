@@ -122,7 +122,7 @@
       capCacheNo: 'U predmemoriji nema zapisa za {name}.',
       capCacheOk: 'Predmemorija ima {name} → {ip} (još {left}): odgovor stiže, a da se DNS ni ne pita.',
       capCacheNeg: 'Predmemorija ima negativni zapis za {name}: „ne postoji”, još {left}. Dok ne istekne, za to ime ne pita se nijedan DNS poslužitelj.',
-      capNegBack: 'Ni preferirani, iako opet radi.',
+      capNegGone: 'Negativni zapis za {name} trajao je samo {neg} i istekao je, pa klijent opet pita DNS.',
       capSuffix: 'Kratko ime {short} dobiva sufiks: klijent pita DNS za {fqdn} — *primary DNS suffix* (primarni DNS sufiks) dodaje se sam.',
       capList: 'Kratko ime {short} dobiva sufiks s popisa: klijent pita DNS samo za {fqdn}. Popis zamjenjuje primarni sufiks, pa se za {skipped} uopće ne pita.',
       capDot: 'Ime završava točkom: to je potpuno ime i pita se točno kako je upisano, bez sufiksa.',
@@ -153,7 +153,7 @@
         'točkom na kraju pita se točno kako je upisano.</p>' +
         '<p>Svako ime ide najprije preferiranom poslužitelju (<em lang="en">preferred</em>). Zamjenski poslužitelj (<em lang="en">alternate</em>) pita se samo ' +
         'ako preferirani ne odgovori u 1 s; ako ne odgovori nitko, klijent odustaje nakon 10 s. NXDOMAIN („ne postoji”) je ' +
-        'odgovor: zamjenski se tada ne pita, a odgovor se pamti do 900 s — [[negative caching]]. Pozitivan odgovor pamti se ' +
+        'odgovor: zamjenski se tada ne pita, a odgovor se pamti najviše 5 s (stariji Windowsi pamtili su ga 900 s) — [[negative caching]]. Pozitivan odgovor pamti se ' +
         'onoliko koliko kaže njegov TTL, najviše dan. Pražnjenje predmemorije briše oba, ali reci iz datoteke hosts odmah ' +
         'se vraćaju.</p>' +
         '<p>LLMNR (višeodredišno slanje, 224.0.0.252 i FF02::1:3, UDP 5355) i NetBIOS (razašiljanje) pitaju sve na segmentu, i to ' +
@@ -269,7 +269,7 @@
       capCacheNo: 'The cache has no entry for {name}.',
       capCacheOk: 'The cache has {name} → {ip} ({left} left): the answer comes without asking DNS.',
       capCacheNeg: 'The cache holds a negative entry for {name}: "does not exist", {left} left. Until it expires, no DNS server is asked for that name.',
-      capNegBack: 'Not even the preferred one, although it is back.',
+      capNegGone: 'The negative entry for {name} lasted only {neg} and has expired, so the client asks DNS again.',
       capSuffix: 'The short name {short} gets a suffix: the client asks DNS for {fqdn}; the primary DNS suffix is appended automatically.',
       capList: 'The short name {short} gets the suffix from the list: the client asks only for {fqdn}. The list replaces the primary suffix, so {skipped} is never asked.',
       capDot: 'The name ends with a dot: it is fully qualified and asked exactly as typed, with no suffix.',
@@ -301,7 +301,7 @@
         'A name with a final dot is asked exactly as typed.</p>' +
         '<p>Every name goes to the preferred server first. The alternate server is asked only if the preferred does not ' +
         'answer within 1 s; if nobody answers, the client gives up after 10 s. NXDOMAIN ("does not exist") is an answer: ' +
-        'the alternate is not asked, and the answer is kept for up to 900 s ([[negative caching]]). A positive answer is kept ' +
+        'the alternate is not asked, and the answer is kept for 5 s at most (older Windows kept it for 900 s): [[negative caching]]. A positive answer is kept ' +
         'as long as its TTL says, a day at most. Flushing the cache clears both, but the hosts file lines come straight ' +
         'back.</p>' +
         '<p>LLMNR (multicast, 224.0.0.252 and FF02::1:3, UDP 5355) and NetBIOS (broadcast) ask everyone on the segment, ' +

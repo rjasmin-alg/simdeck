@@ -52,10 +52,10 @@ test('rule 2 tie-break: a cache entry with 0 s left is expired', () => {
   assert.equal(logic.valid({ expiresAt: 61 }, 60), true);
   assert.equal(logic.valid({ expiresAt: 60 }, 60), false);
   assert.equal(logic.valid({ expiresAt: null }, 1e9), true, 'hosts rows never expire');
-  // the repeat at 60 s against a negative entry with exactly 0 s left: DNS is asked again
-  const zero = runWith(PRESETS['public-alternate'], (sc) => { sc.lookups[1].at = 901; });
+  // the repeat against a negative entry (NXDOMAIN at 1 s, kept 5 s) with exactly 0 s left: DNS is asked again
+  const zero = runWith(PRESETS['public-alternate'], (sc) => { sc.lookups[1].at = 6; });
   assert.deepEqual(last(zero).answer, { ip: '10.0.0.21', stage: 'dns' });
-  const one = runWith(PRESETS['public-alternate'], (sc) => { sc.lookups[1].at = 900; });
+  const one = runWith(PRESETS['public-alternate'], (sc) => { sc.lookups[1].at = 5; });
   assert.equal(last(one).answer, null);
   assert.equal(last(one).stages.cache, 'neg');
 });
@@ -91,12 +91,27 @@ test('rule 2: the cache is checked before DNS; a positive entry answers', () => 
   assert.equal(s.cache.find((r) => r.name === 'fs1.corp.example').expiresAt - s.t, 1140, 'TTL 1200 s, 60 s later');
 });
 
-test('rule 2: a negative entry rules the name out for DNS for 900 s; the fallbacks still run', () => {
-  const s = end(PRESETS['public-alternate']);
+test('rule 2: a negative entry is gone after 5 s: the repeat at 60 s asks DNS again and gets the address', () => {
+  const p = PRESETS['public-alternate'];
+  const first = at(p, 6);
+  assert.equal(first.cache.find((r) => r.name === 'fs1.corp.example').expiresAt, 6, 'NXDOMAIN at 1 s, kept 5 s');
+  assert.equal(first.answer, null);
+  const repeat = at(p, 7);
+  assert.equal(repeat.t, 60);
+  assert.deepEqual(repeat.cache, [], 'the negative entry has expired by itself, without a flush');
+  assert.equal(repeat.flushed, false);
+  const s = end(p);
+  assert.deepEqual(trail(s).slice(6), ['hosts:no', 'cache:no', 'dns@10.0.0.10:ok']);
+  assert.deepEqual(s.answer, { ip: '10.0.0.21', stage: 'dns' });
+});
+
+test('rule 2: a negative entry rules the name out for DNS for 5 s; the fallbacks still run', () => {
+  // the repeat 3 s after the start, while the entry of the NXDOMAIN at 1 s still stands
+  const s = last(runWith(PRESETS['public-alternate'], (sc) => { sc.lookups[1].at = 3; }));
   const row = s.cache.find((r) => r.name === 'fs1.corp.example');
   assert.equal(row.ip, null);
   assert.equal(row.expiresAt, 1 + logic.NEG_TTL);
-  assert.equal(row.expiresAt - s.t, 841);
+  assert.equal(row.expiresAt - s.t, 3);
   assert.equal(s.stages.cache, 'neg');
   assert.equal(s.stages.dns, 'skip', 'no server asked in the repeat');
   assert.equal(s.queries.length, 0);
@@ -111,14 +126,15 @@ test('rule 2: a negative entry rules the name out for DNS for 900 s; the fallbac
 
 test('rule 2: a negative entry for one candidate leaves the others to DNS', () => {
   // lookup 1 caches fs1.example.com as negative (NXDOMAIN), fs1.corp.example as positive; lookup 2 answers from cache
-  const run = runWith({ repeat: true }, (sc) => { sc.settings.searchList = ['example.com', 'corp.example']; });
+  const run = runWith({ repeat: true }, (sc) => { sc.settings.searchList = ['example.com', 'corp.example']; sc.lookups[1].at = 3; });
   const s = last(run);
   assert.deepEqual(s.candidates.map((c) => c.result), ['neg', 'cache']);
   assert.deepEqual(s.answer, { ip: '10.0.0.21', stage: 'cache' });
   // negative for the first, nothing for the second: DNS asks the second only
   const run2 = runWith({ repeat: true }, (sc) => {
     sc.settings.searchList = ['example.com', 'corp.example'];
-    sc.ttl = 30; // the positive entry is gone by 60 s
+    sc.lookups[1].at = 3;
+    sc.ttl = 2; // the positive entry is gone by 3 s, the negative one is not
   });
   const s2 = last(run2);
   assert.deepEqual(trail(s2).slice(4), ['hosts:no', 'cache:neg', 'dns@10.0.0.10:ok']);
@@ -210,7 +226,7 @@ test('rule 6: LLMNR, then NetBIOS, only after DNS failed and only for a name wit
 
 test('rule 6: any host on the link may answer; link-local answers are not cached', () => {
   const s = end({ typed: 'printer', repeat: true });
-  assert.deepEqual(trail(s), ['hosts:no', 'cache:no', 'dns@10.0.0.10:nx', 'llmnr:ok', 'hosts:no', 'cache:neg', 'llmnr:ok']);
+  assert.deepEqual(trail(s), ['hosts:no', 'cache:no', 'dns@10.0.0.10:nx', 'llmnr:ok', 'hosts:no', 'cache:no', 'dns@10.0.0.10:nx', 'llmnr:ok']);
   assert.deepEqual(s.cache.map((r) => r.name), ['printer.corp.example']);
 });
 
@@ -221,8 +237,8 @@ test('rule 7: positive answers cached for the TTL, capped at 1 day; a flush relo
   const s = end(PRESETS['stale-hosts']);
   assert.equal(s.flushed, true);
   assert.deepEqual(s.cache, [{ name: 'fs1', ip: '10.0.0.99', expiresAt: null, from: 'hosts' }]);
-  // flush clears the negative entry: the repeat asks DNS again
-  const f = end(Object.assign({}, PRESETS['public-alternate'], { flush: true }));
+  // flush clears a negative entry that still stands (the repeat at 3 s): DNS is asked again
+  const f = last(runWith(Object.assign({}, PRESETS['public-alternate'], { flush: true }), (sc) => { sc.lookups[1].at = 3; }));
   assert.deepEqual(trail(f).slice(6), ['hosts:no', 'cache:no', 'dns@10.0.0.10:ok']);
   assert.equal(f.cache[0].expiresAt - f.t, 1200);
   // flush is ignored without the repeat
@@ -266,7 +282,7 @@ test('rule 6: a link host answers only by the protocols it speaks; LLMNR runs wi
 });
 
 test('the numbers of SPEC.md', () => {
-  assert.equal(logic.NEG_TTL, 900);
+  assert.equal(logic.NEG_TTL, 5);
   assert.equal(logic.MAX_CACHE_TTL, 86400);
   assert.equal(logic.GIVE_UP, 10);
   assert.equal(logic.RECORD_TTL, 1200);
@@ -280,7 +296,7 @@ test('presets: steps and outcomes', () => {
     'short-name': [3, [{ ip: '10.0.0.21', stage: 'dns' }]],
     'stale-hosts': [2, [{ ip: '10.0.0.99', stage: 'hosts' }, { ip: '10.0.0.99', stage: 'hosts' }]],
     'llmnr-answer': [4, [{ ip: '10.0.0.77', stage: 'llmnr' }]],
-    'public-alternate': [10, [null, null]],
+    'public-alternate': [9, [null, { ip: '10.0.0.21', stage: 'dns' }]],
     'search-list': [5, [null]],
     'fqdn-dot': [3, [{ ip: '10.0.0.21', stage: 'dns' }]]
   };

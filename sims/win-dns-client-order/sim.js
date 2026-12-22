@@ -29,8 +29,8 @@
   /** Rule 7: TTL of the A records here (a registered host record, 20 min) and the client's caps. */
   var RECORD_TTL = 1200;
   var MAX_CACHE_TTL = 86400;
-  /** Rule 2: how long an NXDOMAIN is kept (MaxNegativeCacheTtl). */
-  var NEG_TTL = 900;
+  /** Rule 2: how long an NXDOMAIN is kept (the client's MaxNegativeCacheTtl: 5 s; older Windows 900 s). */
+  var NEG_TTL = 5;
   /** Rule 5: preferred asked at 0 s, the alternate at 1 s; nobody answered → the client gives up at 10 s. */
   var FIRST_WAIT = 1;
   var GIVE_UP = 10;
