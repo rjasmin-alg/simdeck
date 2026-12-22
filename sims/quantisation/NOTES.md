@@ -86,7 +86,7 @@ None.
 
 ## Checks
 
-- `node --test sims/quantisation/sim.test.js`: 16 tests; each rule broken once (boundary rounding down, no top
+- `node --test sims/quantisation/sim.test.js`: 17 tests; each rule broken once (boundary rounding down, no top
   clamp, inexact quarter points, levels at kΔ, the original's away-from-zero rule, no hold, the limit flag off, the
   last sample dropped) makes at least one fail.
 - `npm run gate -- quantisation`: pass (manifest, tests, build, browser 46/46, tokens, scope), no exceptions.
