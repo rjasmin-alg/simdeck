@@ -75,7 +75,7 @@ command buttons replace the token after the current step and drop the rest ("que
    3. else authenticated → `250 2.1.5 Ok`, relay `auth` (never reached here: AUTH is out of scope);
    4. else `relayPolicy = defer` → `454 4.7.1 <addr>: Relay access denied` (UL ch20 transcript), relay `defer`;
       `relayPolicy = reject` → `554 5.7.1 <addr>: Relay access denied`, relay `reject`. RFC 5321 §3.6.2 recommends
-      550 for a policy refusal; 554 5.7.1 is what a server with the "reject" rule commonly answers *(check)*.
+      550 for a policy refusal; 554 5.7.1 is what a server with the "reject" rule commonly answers.
    A refused recipient is not added to `rcpts`; an accepted one is added once (a repeated address gets 250 again,
    the list keeps one copy).
 8. **4xx vs 5xx:** the reply's first digit is its class: 2 done, 3 send more, 4 temporary (the sending server keeps
@@ -89,7 +89,8 @@ command buttons replace the token after the current step and drop the rest ("que
 Edge cases the page's buttons do not offer but the model answers (robustness):
 - inside DATA, any token but `dot` is a line of the letter (`data-line`, no reply) (RFC 5321 §4.1.1.4: everything up
   to the lone dot is data);
-- `dot` outside DATA is a command line `.` → `502 5.5.2 Error: command not recognized`.
+- `dot` outside DATA is a command line `.` → `500 5.5.2 Error: command not recognized` (RFC 5321 §4.2.4:
+  500 for a command not recognized, 502 for one recognized but not implemented).
 
 ## Presets (task "Presets", step counts)
 

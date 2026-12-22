@@ -16,7 +16,7 @@ transcript, the reply-code reading and the envelope with the letter are page pan
   "next › …" line and the caption says "press →". A button that makes no sense now keeps focus, is `aria-disabled`,
   and the caption says why: after QUIT (closed), inside DATA (only the letter with its dot), the letter outside DATA
   (only after 354), or at 20 steps. The model still answers those cases (robustness, tested): inside DATA a command
-  is a line of the letter, a lone dot outside DATA gets 502 5.5.2.
+  is a line of the letter, a lone dot outside DATA gets 500 5.5.2.
 - **HELO is an eighth button** beside the task's seven-entry menu (EHLO … QUIT): the concept line names HELO, and its
   one-line 250 next to EHLO's eleven lines shows what EHLO adds. Costs one button, no new rule beyond RFC 5321
   §4.1.1.1.
@@ -74,17 +74,17 @@ transcript, the reply-code reading and the envelope with the letter are page pan
 - URM `book/chapters/14-aplikacijski-sloj.md` "E-pošta: slanje naspram dohvata" (MAIL FROM, RCPT TO, DATA, a reply
   after each).
 - RFC 5321 §3.1, §3.3, §3.6.2, §4.1.1.1, §4.1.1.4, §4.1.1.10, §4.1.4, §4.2.1, §4.3.2, §4.5.4.1; RFC 3463 (enhanced
-  codes X.0.0, X.1.0, X.1.5, X.5.1, X.5.2, X.7.1); RFC 2034 §3 (no enhanced code in the greeting): from memory, no
-  network in this session.
+  codes X.0.0, X.1.0, X.1.5, X.5.1, X.5.2, X.7.1); RFC 2034 §3, §4 (no enhanced code in the greeting): read at
+  https://www.rfc-editor.org/rfc/rfc5321.txt, rfc3463.txt and rfc2034.txt.
 - The server's relay documentation and its `postconf(5)` entry, as cited in UL ch20 (not named on the page).
 
-## Unchecked *(check)*
+## Checked
 
-- RFC section numbers above are from memory.
 - `554 5.7.1 … Relay access denied` for the "reject" policy: what a common server answers with its reject rule (its
-  default relay reject code is 554); RFC 5321 recommends 550. The explanation mentions 550.
+  default relay reject code is 554, https://www.postfix.org/postconf.5.html); RFC 5321 recommends 550. The explanation mentions 550.
 - The exact error texts of 503 (`Error: need MAIL command`, `need RCPT command`, `nested MAIL command`, `send
-  HELO/EHLO first`) and 502 (`Error: command not recognized`) follow one common server's wording; the task says
+  HELO/EHLO first`) and 500 (`Error: command not recognized`) follow one common server's wording
+  (https://raw.githubusercontent.com/vdukhovni/postfix/master/postfix/src/smtpd/smtpd.c); the task says
   reply texts vary and the codes are what matters.
 - `354 End data with <CR><LF>.<CR><LF>` and `250 2.0.0 Ok: queued as …` likewise; the queue id is invented.
 
@@ -126,7 +126,7 @@ poruke), `relay` (prosljeđivanje). **Missing, written out by hand in both table
 - Fresh review (a separate agent, playbook §7.4): read the model against SPEC.md, the RFCs and UL ch20, drove every
   preset × step × language, the params, the buttons and `?cmds=` headlessly, and ran its own 20 mutations. Fixed from
   it: the reply card's "what happens next" line after 221 (said "go on"; now "the server closes the connection") and
-  after 503/502 (said "gives up"; now "the session stays open, send the right command"); the letter card saying "no
+  after 503/500 (said "gives up"; now "the session stays open, send the right command"); the letter card saying "no
   letter sent yet" after a second MAIL (now the previous letter, dimmed, with its queue id); no test for HELO resetting
   the transaction (added; mutation now killed, 35/35); SPEC rule 5 now says the sequence order and texts are this sim's
   choice (the book's server answers DATA after only refused recipients with 554) and the data-no-rcpt caption mentions

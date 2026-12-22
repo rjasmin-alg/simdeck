@@ -216,7 +216,7 @@ test('edge: inside DATA a command is a line of the letter; a dot outside DATA is
   assert.equal(s.log[5].reply, null);
   assert.equal(s.session.closed, false);
   assert.equal(s.log[6].event, 'queued');
-  assert.equal(reply(last({ script: 'ehlo dot' }), 2)[0], '502 5.5.2 Error: command not recognized');
+  assert.equal(reply(last({ script: 'ehlo dot' }), 2)[0], '500 5.5.2 Error: command not recognized');
 });
 
 // ── presets and steps ──

@@ -168,7 +168,7 @@
       case 'dot': {
         if (!se.inData) {
           r.client = ['.'];
-          reply('502', '5.5.2', 'Error: command not recognized');
+          reply('500', '5.5.2', 'Error: command not recognized');
           r.event = 'dot-outside';
           return r;
         }
