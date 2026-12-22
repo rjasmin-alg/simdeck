@@ -60,7 +60,7 @@ the table above. A static route's interface is the connected network that holds 
    TTL 1 and no route gets 3/0, not 11/0.
 7. **Routing works per direction:** B's reply is a new packet looked up on its own; a route to B says nothing about
    the way back (URM ch11 Primjer 3b).
-8. **No ICMP error about an ICMP error** (RFC 1812 §4.3.2.7 *(check)*): a dropped ICMP error is just dropped. **If
+8. **No ICMP error about an ICMP error** (RFC 1812 §4.3.2.7, https://www.rfc-editor.org/rfc/rfc1812.txt): a dropped ICMP error is just dropped. **If
    the router has no route to the source either, the error is not sent** (it could not be).
 9. **Duplicate prefix refused.** Two entries for the same network and prefix length are not allowed in this model;
    metric and administrative distance are out of scope. Of `r3Default` and `r3Back` (both 0.0.0.0/0 on R3) the one
@@ -74,7 +74,7 @@ packet addressed to it. B answers an echo request with an echo reply (rule 7: a 
 `icmp-messages` and `hop-rewrite`). **The ISP** is the edge of the scene: whatever reaches it leaves into the
 internet, which the scene does not draw. A public destination is "handed on"; the answer would need NAT at R3 (out of
 scope). A packet for a private address (A or B) that reaches the ISP is lost there: no route on the internet leads
-back to a private network (RFC 1918 §3 *(check)*); the ISP sends nothing.
+back to a private network (RFC 1918 §3, https://www.rfc-editor.org/rfc/rfc1918.txt); the ISP sends nothing.
 
 ## Step
 

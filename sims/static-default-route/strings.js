@@ -36,7 +36,7 @@
       // legend
       legReq: 'echo zahtjev',
       legReply: 'echo odgovor',
-      legIcmp: 'ICMP poruka o grešci',
+      legIcmp: 'ICMP poruka o pogrešci',
       legDrop: 'odbačen',
       legKinds: 'C izravno spojena · S statički · S* zadani put',
       legChanged: 'pogođeni zapis, TTL',
@@ -87,7 +87,7 @@
       aWait: 'još ništa',
       aReply: 'echo odgovor: ping uspijeva',
       aIcmp: 'ICMP {tc} od {src}',
-      aSilence: 'ništa: ni odgovor ni poruku o grešci',
+      aSilence: 'ništa: ni odgovor ni poruku o pogrešci',
       aLeft: 'zahtjev je otišao u internet',
       // captions
       capStart: 'A šalje *echo request* (echo zahtjev) za {dst}, TTL {ttl}. Ispod svakog usmjernika je njegova *routing table* (tablica usmjeravanja): zapis C usmjernik zna sam, S i S* je upisao administrator. Pritisni →.',
@@ -107,18 +107,18 @@
       capArriveEcho: 'B prima echo zahtjev.',
       capArriveReply: 'A prima echo odgovor s TTL-om {ttl}: ping uspijeva.',
       capArriveIcmpA: 'A prima ICMP {tc} od {src}: {what}.',
-      capArriveIcmpB: 'B prima ICMP {tc}; A ne vidi ništa, ni odgovor ni poruku o grešci.',
+      capArriveIcmpB: 'B prima ICMP {tc}; A ne vidi ništa, ni odgovor ni poruku o pogrešci.',
       capDropNoRoute: '{r} traži {dst}: nema zapisa ni *default route* (zadanog puta), pa {what} odbacuje.',
       capDropReplyTail: 'Zahtjev je do B stigao, ali A ne vidi ništa.',
       capDropTtl: '{r} ima put za {dst}, ali TTL pada s 1 na 0, pa {what} odbacuje.',
       capDropTtlLoop: 'Petlja nije vječna: TTL je paket zaustavio.',
-      capNoErrIcmp: 'O odbačenoj poruci o grešci nova se ne šalje.',
-      capNoErrRoute: '{r} nema puta ni do izvora {src}, pa poruku o grešci ne može ni poslati. A ne vidi ništa.',
+      capNoErrIcmp: 'O odbačenoj poruci o pogrešci nova se ne šalje.',
+      capNoErrRoute: '{r} nema puta ni do izvora {src}, pa poruku o pogrešci ne može ni poslati. A ne vidi ništa.',
       capOut: 'ISP preuzima paket za {dst} i nosi ga dalje u internet; ovdje scena završava. Odgovor bi trebao NAT na R3, a to je druga simulacija.',
       capOutLost: 'Paket za {dst} odlazi u internet, a ondje nijedan put ne vodi natrag do privatne mreže: izgubljen je. A ne vidi ništa.',
       wEcho: 'zahtjev',
       wReply: 'odgovor',
-      wIcmp: 'poruku o grešci',
+      wIcmp: 'poruku o pogrešci',
       explain: '<p>Usmjernik sam zna samo mreže na svojim sučeljima, <em lang="en">directly connected networks</em> ' +
         '(izravno spojene mreže, C). Za svaku drugu mrežu treba mu zapis. <em lang="en">Static route</em> (statički put, S) ' +
         'upiše administrator i mijenja se samo kad ga on promijeni.</p>' +
@@ -128,10 +128,10 @@
         'redoslijed. Zadani put dobiva paket tek kad se ništa specifičnije ne podudara. Bez ijednog zapisa i bez zadanog ' +
         'puta usmjernik paket odbacuje i izvoru šalje ICMP 3/0 (mreža nedostupna).</p>' +
         '<p><strong>Put mora postojati u oba smjera.</strong> Odgovor je novi paket koji usmjernici traže iznova; to što je ' +
-        'zahtjev stigao ne znači ništa za put natrag. Ako odgovor umre, poruka o grešci ide B-u, a A vidi samo tišinu.</p>' +
+        'zahtjev stigao ne znači ništa za put natrag. Ako odgovor umre, poruka o pogrešci ide B-u, a A vidi samo tišinu.</p>' +
         '<p><strong>Petlja.</strong> Kad R3-ov zadani put vodi natrag na R2, a R2-ov na R3, paket kruži. Ne zauvijek: svaki ' +
         'usmjernik smanjuje <em lang="en">TTL</em> (vrijeme života) za jedan, a onaj kojemu padne na nulu paket odbacuje i ' +
-        'izvoru šalje ICMP 11/0. O odbačenoj poruci o grešci nova se ne šalje, pa ni greška ne kruži dovijeka.</p>' +
+        'izvoru šalje ICMP 11/0. O odbačenoj poruci o pogrešci nova se ne šalje, pa ni pogreška ne kruži dovijeka.</p>' +
         '<p>Metrika, administrativna udaljenost i dinamičko usmjeravanje nisu dio ove simulacije: dva zapisa s istim ' +
         'prefiksom tablica ovdje ne prima.</p>'
     },

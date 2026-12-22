@@ -56,6 +56,11 @@
   font-size: 1rem;
 }
 [data-sim="static-default-route"] .sr .sd-topo { row-gap: 2rem; }
+/* the packet's chip stands clear of its arrow, on the outer side of travel, so the arrowhead or the ✕ stays visible */
+[data-sim="static-default-route"] .sd-topo-chip:has([data-side='n']) { translate: 0 -1.35rem; }
+[data-sim="static-default-route"] .sd-topo-chip:has([data-side='s']) { translate: 0 1.35rem; }
+[data-sim="static-default-route"] .sd-topo-chip:has([data-side='w']) { translate: calc(-50% - 0.8rem) 0; }
+[data-sim="static-default-route"] .sd-topo-chip:has([data-side='e']) { translate: calc(50% + 0.8rem) 0; }
 [data-sim="static-default-route"] .sr-bottom {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 2fr) minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1.5fr);
@@ -244,6 +249,12 @@
     return out;
   }
 
+  /** The chip's text, marked with the side of the arrow it stands on: the left of travel, as the arrow itself. */
+  function chipNode(p, from, to) {
+    var side = from === 'R2' && to === 'B' ? 'w' : from === 'B' ? 'e' : COL[to] > COL[from] ? 'n' : 's';
+    return h('span', { dataset: { side: side } }, chipOf(p));
+  }
+
   function renderTopo(c) {
     var s = c.state;
     function node(id, kind, row, lines, extra) {
@@ -264,12 +275,12 @@
     var packets = [], p = s.packet;
     var on = function (a, z) { links.forEach(function (l) { if ((l.a === a && l.b === z) || (l.b === a && l.a === z)) l.active = true; }); };
     if (p && (s.ev === 'send' || s.ev === 'forward')) {
-      packets.push({ from: s.node, to: s.to, label: chipOf(p), c: KIND_C[p.kind] || null, cast: p.kind === 'icmp' ? 'broadcast' : null });
+      packets.push({ from: s.node, to: s.to, label: chipNode(p, s.node, s.to), at: 0.5, c: KIND_C[p.kind] || null, cast: p.kind === 'icmp' ? 'broadcast' : null });
       on(s.node, s.to);
     } else if (p && (s.ev === 'drop' || s.ev === 'out')) {
       // the packet as it arrived (a drop for TTL shows the 1 it came with), crossed out where it died
       var arrived = Object.assign({}, p, { ttl: s.ev === 'drop' ? s.ttlIn : p.ttl });
-      packets.push({ from: s.from, to: s.node, label: chipOf(arrived), c: KIND_C[p.kind] || null, cast: p.kind === 'icmp' ? 'broadcast' : null,
+      packets.push({ from: s.from, to: s.node, label: chipNode(arrived, s.from, s.node), at: 0.5, c: KIND_C[p.kind] || null, cast: p.kind === 'icmp' ? 'broadcast' : null,
         drop: s.ev === 'drop' || s.lost, move: false });
     }
     return Simdeck.topology({ cols: 9, rows: ['auto', 'auto'], dir: c.dir, nodes: nodes, links: links, packets: packets,

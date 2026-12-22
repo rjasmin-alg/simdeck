@@ -77,11 +77,14 @@ with them.
 - `sims/icmp-messages/` (order inside a router, ICMP source rule, page pattern), `sims/routing-table/` (lookup,
   column names).
 
+### Checked 2026-12-22
+
+- RFC 1812 §4.3.2.7 (no ICMP error about an ICMP error) and §5.2.1.2 (order of the checks): https://www.rfc-editor.org/rfc/rfc1812.txt
+- RFC 1918 §3: packets with private addresses "should not be forwarded across such links": https://www.rfc-editor.org/rfc/rfc1918.txt.
+  That the ISP drops them silently is the model's choice.
+
 ### Unchecked *(check)*
 
-- RFC 1812 §4.3.2.7 as the source for "no ICMP error about an ICMP error" (the task marks it; RFC 1122 §3.2.2 says
-  the same).
-- What the ISP does with a packet for a private address (lost, silently).
 - Gi0/2 on R2 and the R2–R3 / R3–ISP addresses are derived, not from the book.
 
 ## Term pairs
@@ -121,7 +124,7 @@ written out as *English* (Croatian) in the Croatian strings, following the URM b
   the entry that carries the error (why `loop` needs r2Static); SPEC's step arithmetic, marks and free-play maximum
   (130); rule 9 moved to Deviations; tests for blockedBy's same-router check, `seen`/`done` only at the end, the
   error's lookup, `ttlIn`/`from`/`at`/`icmp`/`sent`; the refusal caption first at step 0; drops marked ✕ in the path
-  box; "falls" in English. The §5.2.1.2 citation is marked *(check)*. Left as is: "ping" as a word (the concept is
+  box; "falls" in English. The §5.2.1.2 citation is confirmed (see Checked). Left as is: "ping" as a word (the concept is
   the echo exchange; icmp-messages, hop-rewrite and arp-local-remote use it), A's "šalje" badge on steps 0 and 1.
 - Every box checked for clipping at every step of every preset in both languages at 1920×1080.
 - `npm run gate -- static-default-route`: pass; screenshots at 1920×1080 (light, dark, grayscale) and 375×812 in hr
