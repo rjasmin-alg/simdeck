@@ -445,7 +445,7 @@
   function topKind(s) {
     var col = [h('div', { class: 'gt-say' }, sayKind(s))];
     if (audience !== 'child') {
-      var q = s.flat ? t('q_flat') : t('q_' + s.stepId);
+      var q = s.flat ? t('q_flat') : t('q_' + s.stepId + (s.stepId === 'right' ? '_' + s.kind.names : ''));
       col.push(h('div', { class: 'gt-sub gt-q' }, q));
     }
     var side = [];
@@ -478,8 +478,8 @@
     function putHl(text) { if (out.length) out.push(' '); out.push(h('span', { class: 'sd-hl' }, text)); }
     var ex = s.exists, id = s.stepId;
     if (s.mode === 'build') {
-      var suf = id === 'meet' || id === 'join' ? '_' + ex : id === 'kind' ? (ex === 'yes' ? '_yes' : '_no') : '';
-      if (A === 'child') { put(id === 'kind' && ex === 'yes' ? t('cc_both') : t('cc_' + id + (id === 'kind' ? '_no' : suf))); return out; }
+      var suf = id === 'meet' || id === 'join' ? '_' + ex : id === 'kind' ? (ex === 'yes' ? '_yes_' + s.kind.names : '_no') : '';
+      if (A === 'child') { put(id === 'kind' && ex === 'yes' ? t('cc_both_' + s.kind.names) : t('cc_' + id + (id === 'kind' ? '_no' : suf))); return out; }
       if (s.mistake) putHl(t('m_' + s.mistake));
       var oth = s.long ? others(s.long) : ['', ''];
       put(t('cb_' + id + suf, { L: s.long || '', s1: oth[0], s2: oth[1] }));
@@ -496,16 +496,16 @@
     if (A === 'child') {
       if (id === 'sides') put(t('cc_sides_' + k.sides));
       else if (id === 'right') put(k.right ? t('cc_right_yes', { v: k.right }) : t('cc_right_no'));
-      else if (id === 'both') put(t('cc_both'));
+      else if (id === 'both') put(t('cc_both_' + k.names));
       else put(t('cc_' + id));
       return out;
     }
     if (s.mistake) putHl(t('m_' + s.mistake));
-    if (id === 'sides') { put(t('ck_sides_' + k.sides)); if (s.nearEq) put(t('ck_noEqui')); }
+    if (id === 'sides') { put(t('ck_sides_' + k.sides)); if (s.sameRead) put(t('ck_same_' + s.sameRead)); if (s.nearEq) put(t('ck_noEqui')); }
     else if (id === 'right') put(rightText(k));
     else if (id === 'measure') put(t(['a', 'b', 'c'].some(function (j) { return !s.len[j].exact; }) ? 'ck_measure' : 'ck_measure_exact'));
     else {
-      put(t('ck_' + id));
+      put(t('ck_' + id + (id === 'both' ? '_' + k.names : '')));
       if (id === 'name' && !s.anticlockwise) put(t('ck_clockwise'));
     }
     if (A === 'adult') put(t(id === 'draw' || id === 'both' ? 'why_kind' : 'why_k_' + id));

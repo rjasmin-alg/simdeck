@@ -133,6 +133,14 @@
     }
   };
 
+  /** Rule 13: unequal sides whose lengths round to the same millimetre: 2 (a pair) or 3 (all of them); else null. */
+  function readSame(s2, len) {
+    var pairs = [['a', 'b'], ['b', 'c'], ['c', 'a']];
+    var same = pairs.filter(function (q) { return len[q[0]].cm === len[q[1]].cm && len[q[0]].mm === len[q[1]].mm; });
+    if (!same.some(function (q) { return s2[q[0]] !== s2[q[1]]; })) return null;
+    return same.length === 3 ? 3 : 2;
+  }
+
   /** The kind of a triangle from its squared sides: what steps 3–5 (kind) and step 6 (build) show. */
   function kindOf(s) {
     var right = tri.rightAt(s), big = tri.biggest(s);
@@ -140,7 +148,8 @@
     var longest = Math.max(s.a, s.b, s.c);
     return {
       sides: tri.bySides(s), equal: tri.equal(s),
-      right: right, biggest: big, angle: tri.angleAt(s, at),
+      right: right, biggest: big, names: right ? 2 : 1, // one name by the sides, and "right-angled" only with a right angle
+      angle: tri.angleAt(s, at),
       // another angle is as big (equilateral, or isosceles with the two equal sides the longest)
       bigTie: ['a', 'b', 'c'].filter(function (k) { return s[k] === longest; }).length > 1,
       // the set square: its right-angle corner in `at`, one leg along the side to `along`, the other towards `toward`
@@ -218,6 +227,8 @@
       var k = flat ? null : kindOf(s2);
       var len = { a: length(s2.a), b: length(s2.b), c: length(s2.c) };
       var onGrid = false, nearEq = false;
+      // rule 13: how many lengths read the same in whole millimetres although the sides are not all equal: null, 2 or 3
+      var sameRead = k ? readSame(s2, len) : null;
       if (k && k.right) {
         // the right angle's arms run along the grid lines (one arm has a zero part; the other is then too)
         var P = { A: A, B: B, C: C }, d = G.sub(P[k.square.along], P[k.right]);
@@ -238,7 +249,7 @@
         s2: s2, len: len,
         names: n >= 1 && !flat, measure: n >= 2 && !flat,
         bySides: n >= 3 && !flat, byAngle: n >= 4 && !flat, both: n >= 5 && !flat,
-        kind: k, onGrid: onGrid, nearEq: nearEq,
+        kind: k, onGrid: onGrid, nearEq: nearEq, sameRead: sameRead,
         mistake: mistake
       };
     },

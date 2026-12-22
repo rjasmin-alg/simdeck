@@ -214,7 +214,7 @@ test('rule 10: the named mistakes of build', () => {
 });
 
 test('build: the kind at step 6 is the kind of the whole sides', () => {
-  assert.deepEqual(end('build').kind, { sides: 'scalene', equal: [], right: null, biggest: 'C', angle: 'acute', bigTie: false,
+  assert.deepEqual(end('build').kind, { sides: 'scalene', equal: [], right: null, biggest: 'C', names: 1, angle: 'acute', bigTie: false,
     square: { at: 'C', along: 'A', toward: 'B' } });
   assert.equal(end('equi').kind.sides, 'equilateral');
   assert.deepEqual(end('iso').kind.equal, ['a', 'b']);
@@ -314,6 +314,37 @@ test('rule 9: params are made valid; a drag lands on the nearest corner', () => 
   assert.equal(logic.view(P({}), 99).n, 6);
   assert.equal(logic.view(P({ mode: 'kind' }), 99).n, 5);
   assert.equal(logic.view(P({}), -2).n, 0);
+});
+
+test('rule 13: lengths equal only after rounding are flagged, equal sides are not', () => {
+  const k = (ax, ay, bx, by, cx, cy) => at({ mode: 'kind', ax, ay, bx, by, cx, cy }, 3);
+  const one = k(5, 12, 4, 8, 17, 7); // √170 and √169
+  assert.deepEqual([one.kind.sides, one.sameRead], ['scalene', 2]);
+  assert.equal(k(8, 2, 14, 5, 5, 8).sameRead, null); // 45, 45: really equal
+  assert.equal(k(5, 2, 15, 2, 9, 8).sameRead, null);
+  assert.equal(k(2, 2, 6, 4, 10, 6).sameRead, null); // no triangle
+});
+
+test('rule 14: two names exactly when there is a right angle, for every kind by sides', () => {
+  const tris = { // every combination that exists: an equilateral triangle is never right-angled
+    'equilateral no': { a: 6, b: 6, c: 6 }, 'isosceles no': { a: 6, b: 6, c: 4 }, 'scalene no': { a: 5, b: 4, c: 6 },
+    'scalene yes': { a: 5, b: 3, c: 4 }
+  };
+  for (const [id, p] of Object.entries(tris)) {
+    const k = at(p, 6).kind;
+    assert.equal(k.sides + (k.right ? ' yes' : ' no'), id);
+    assert.equal(k.names, k.right ? 2 : 1, id);
+  }
+  const iso = logic.view(params('right-iso'), 5).kind;
+  assert.deepEqual([iso.sides, iso.names], ['isosceles', 2]);
+  assert.equal(logic.view(params('near-eq'), 5).kind.names, 1);
+  const strings = require('./strings.js');
+  for (const l of ['hr', 'en']) {
+    for (const key of ['cb_kind_yes_', 'ck_both_']) {
+      assert.match(strings[l][key + 2], /dva imena|two names/);
+      assert.doesNotMatch(strings[l][key + 1], /dva imena|two names/);
+    }
+  }
 });
 
 test('the presets are the SPEC\'s', () => {

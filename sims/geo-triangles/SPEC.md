@@ -108,6 +108,11 @@ geo-compass) and C lands wherever the circles meet.
     √3 / 4 of a whole number, which cannot both hold), so the kind mode never shows one; the caption says to construct
     it (mode build).
 
+13. **Lengths that only read the same** (`sameRead`, kind, step 3): sides that are not equal but round to the same
+    millimetre, 2 or all 3 of them (√170 and √169 both read 13 cm); the caption says they are equal only when rounded.
+14. **One name or two** (`kind.names`): a triangle with a right angle has two names (by its sides, and right-angled);
+    any other has one here, by its sides. The question, the caption and the child's sentence follow this number.
+
 ## Presets (keys 1–8)
 
 | id | mode | what | expected |
