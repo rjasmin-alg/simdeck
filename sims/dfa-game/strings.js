@@ -108,7 +108,7 @@
       note_presenterOnly: 'To može samo presenter.',
       note_needState: 'Za ovu akciju treba barem jedno stanje.',
       note_exported: 'Stanje igre je u polju za izvoz; kopiraj ga.',
-      note_validated: 'Automat je provjeren na testnim riječima.',
+      note_validated: 'Automat je uspoređen sa zadatkom, za riječi svih duljina.',
       note_layout: 'Stanja su raspoređena u krug.',
       note_badJson: 'Neispravan JSON: stanje nije uvezeno.',
       note_joinedPresenter: 'Ti si presenter u sobi {room}. Postavi zadatak u grupi Nova igra i pokreni igru.',
@@ -158,8 +158,10 @@
         'se očekuje, potezi se primijene redom kojim su predani; dva prijelaza iz istog stanja za isti simbol ostave ' +
         'onaj kasniji, jer DFA za svako stanje i simbol ima najviše jedan prijelaz. Prijelaz koji nedostaje odbija ' +
         'riječ.</p>' +
-        '<p>Nakon runde automat se provjeri na testnim riječima (sve riječi do četiri znaka i susjedi ciljne riječi). ' +
-        'Prva riječ na kojoj se automat i zadatak ne slažu je [[counterexample]]: tu treba popraviti automat.</p>' +
+        '<p>Nakon runde automat se uspoređuje s točnim automatom za isti zadatak: oba čitaju iste riječi, a prate se ' +
+        'parovi stanja u kojima se nađu. Takvih je parova konačno mnogo, pa provjera vrijedi za riječi svih duljina: ' +
+        'automat koji prolazi doista prihvaća zadani jezik. Ako se negdje ne slažu, najkraća takva riječ je ' +
+        '[[counterexample]]: tu treba popraviti automat. Testne riječi u popisu samo su primjeri.</p>' +
         '<p>Kartice istog preglednika dijele igru. Na jednom računalu postavi jednog igrača i upisuj poteze koje ' +
         'razred predloži.</p>'
     },
@@ -263,7 +265,7 @@
       note_presenterOnly: 'Only the presenter can do that.',
       note_needState: 'This action needs at least one state.',
       note_exported: 'The game state is in the export field; copy it.',
-      note_validated: 'The automaton was checked on the test words.',
+      note_validated: 'The automaton was compared with the task, for words of every length.',
       note_layout: 'The states are laid out in a ring.',
       note_badJson: 'Invalid JSON: the state was not imported.',
       note_joinedPresenter: 'You are the presenter in room {room}. Set the task under New game and start the game.',
@@ -312,9 +314,11 @@
         '<i>accepting state</i>, or a removal. Once as many players have moved as expected, the moves are applied in ' +
         'the order they came in; two transitions from the same state on the same symbol leave the later one, because a ' +
         'DFA has at most one transition per state and symbol. A missing transition rejects the word.</p>' +
-        '<p>After the round the automaton is checked on test words (every word up to four symbols, and the target\'s ' +
-        'neighbours). The first word where the automaton and the task disagree is the [[counterexample]]: that is ' +
-        'where the automaton needs fixing.</p>' +
+        '<p>After the round the automaton is compared with a correct automaton for the same task: both read the same ' +
+        'words, and the check follows the pairs of states they reach. There are finitely many such pairs, so the check ' +
+        'holds for words of every length: an automaton that passes really accepts the given language. If they disagree ' +
+        'somewhere, the shortest such word is the [[counterexample]]: that is where the automaton needs fixing. The test ' +
+        'words in the list are only examples.</p>' +
         '<p>Tabs of the same browser share the game. On a single computer, set one player and enter the moves the ' +
         'class proposes.</p>'
     }

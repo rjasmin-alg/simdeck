@@ -52,21 +52,28 @@ test('tie-break: two players toggling the same state in one round cancel out', (
   assert.deepEqual(g.dfa.accept, []);
 });
 
-test('tie-break: the counterexample is the first failing word in test order, the empty word first', () => {
+test('tie-break: the counterexample is the shortest failing word, the first in alphabet order among equals', () => {
   const g = started();
   const v = logic.validate(g);
   assert.equal(v.pass, false);
-  // no start state: everything rejects; '' is expected to reject too, 'ab' is the first expected accept
+  // no start state: everything rejects; '' is expected to reject too, 'ab' is the shortest expected accept
   assert.equal(v.rows[0].input, '');
   assert.equal(v.counter.input, 'ab');
   assert.deepEqual(v.counter.reason, { code: 'noStart' });
-  // several failing words: the counterexample is the first of them, not the last
+  // several failing words: the shortest, although the list has a longer one before it
   const broken = JSON.parse(JSON.stringify(abDfa()));
   broken.dfa.accept.push('d');
   const w = logic.validate(broken);
   const failing = w.rows.filter((r) => !r.ok).map((r) => r.input);
   assert.ok(failing.length > 1);
-  assert.equal(w.counter.input, failing[0]);
+  assert.equal(w.counter.input, 'b');
+  assert.ok(failing.includes('b') && failing[0] !== 'b');
+  // two of the same length: a before b, and the empty word before both
+  const all = JSON.parse(JSON.stringify(abDfa()));
+  all.dfa = { ...logic.emptyDfa(), states: ['q'], alphabet: ['a', 'b'], start: 'q', accept: ['q'], delta: { q: { a: 'q', b: 'q' } }, positions: { q: { x: 100, y: 100 } } };
+  assert.equal(logic.validate(all).counter.input, '');
+  all.dfa.states.push('s'); all.dfa.start = 's'; all.dfa.delta.s = { a: 'q', b: 'q' };
+  assert.equal(logic.validate(all).counter.input, 'a');
 });
 
 test('tie-break: a failing move is skipped and the rest of the round still applies', () => {
@@ -188,6 +195,80 @@ test('a correct automaton passes validation; breaking one transition gives a cou
   assert.equal(v.counter.input, 'aba');
   assert.equal(v.counter.expected, false);
   assert.equal(v.counter.actual, true, 'ab·a now stays in the accepting q2');
+});
+
+// A game with a finished automaton: delta { state: 'a>q1 b>q0' }.
+function built(settings, delta, start, accept) {
+  const g = started(settings);
+  for (const [from, row] of Object.entries(delta)) {
+    logic.applyAction(g, 'x', { type: 'ADD_STATE', state: from });
+    for (const part of row.split(' ').filter(Boolean)) {
+      logic.applyAction(g, 'x', { type: 'ADD_TRANSITION', from, symbol: part[0], to: part.slice(2) });
+    }
+  }
+  if (start) logic.applyAction(g, 'x', { type: 'SET_START', state: start });
+  accept.forEach((state) => logic.applyAction(g, 'x', { type: 'TOGGLE_ACCEPT', state }));
+  return g;
+}
+const EVEN = { taskType: 'evenSymbol', target: 'a', alphabet: 'a,b' };
+const BANANA = { q0: 'b>q1', q1: 'a>q2', q2: 'n>q3', q3: 'a>q4', q4: 'n>q5', q5: 'a>q6', q6: '' };
+
+test('the verdict covers words of every length: two wrong automata that get every listed word right fail', () => {
+  // even number of a, but nothing leaves q2: right on every word up to length 2
+  const even = logic.validate(built(EVEN, { q0: 'a>q1 b>q0', q1: 'a>q2 b>q1', q2: '' }, 'q0', ['q0', 'q2']));
+  assert.ok(even.rows.every((r) => r.ok));
+  assert.equal(even.pass, false);
+  assert.deepEqual(even.counter, { input: 'aab', expected: true, actual: false, reason: { code: 'missing', from: 'q2', sym: 'b' } });
+  // exactly banana over four letters, but d alone is accepted too: d is cut from the list of 240 words
+  const ban = logic.validate(built({ target: 'banana', alphabet: 'a,b,n,d' }, { ...BANANA, q0: 'b>q1 d>q6' }, 'q0', ['q6']));
+  assert.ok(ban.rows.every((r) => r.ok));
+  assert.equal(ban.pass, false);
+  assert.deepEqual([ban.counter.input, ban.counter.expected, ban.counter.actual], ['d', false, true]);
+});
+
+test('a correct automaton passes in any shape: minimal, with duplicate, unreachable and dead states', () => {
+  assert.equal(logic.validate(built(EVEN, { q0: 'a>q1 b>q0', q1: 'a>q0 b>q1' }, 'q0', ['q0'])).pass, true);
+  // q2 duplicates q0; u is unreachable and accepting; z is an unreachable island
+  assert.equal(logic.validate(built(EVEN, { q0: 'a>q1 b>q2', q1: 'a>q2 b>q1', q2: 'a>q1 b>q0', u: 'a>u b>q1', z: '' }, 'q0', ['q0', 'q2', 'u'])).pass, true);
+  // a missing transition rejects, so it equals an explicit dead state
+  const ban = { target: 'banana', alphabet: 'a,b,n,d' };
+  assert.equal(logic.validate(built(ban, BANANA, 'q0', ['q6'])).pass, true);
+  assert.equal(logic.validate(built(ban, { ...BANANA, q0: 'b>q1 d>x', x: 'a>x b>x n>x d>x' }, 'q0', ['q6'])).pass, true);
+  // the same automaton without a start state rejects everything
+  const none = logic.validate(built(ban, BANANA, null, ['q6']));
+  assert.deepEqual([none.pass, none.counter.input, none.counter.reason.code], [false, 'banana', 'noStart']);
+});
+
+test('the reference and the comparison agree with the oracle on every word up to length 7, over random automata', () => {
+  let x = 7;
+  const rnd = (n) => { x = (x * 1664525 + 1013904223) >>> 0; return Math.floor(x / 2 ** 32 * n); };
+  const words = [''];
+  for (let i = 0; words[i].length < 7; i++) words.push(words[i] + 'a', words[i] + 'b'); // shortest first, a before b
+  const tasks = [EVEN, ...['exact', 'ends', 'contains'].flatMap((taskType) => ['a', 'ab', 'aba', 'aabaa', 'abab'].map((target) => ({ taskType, target, alphabet: 'a,b' })))];
+  let equal = 0, differ = 0;
+  for (const task of tasks) {
+    const ref = logic.reference(started(task), ['a', 'b']);
+    for (const w of words) assert.equal(ref.accept[[...w].reduce((s, c) => ref.next[s][c], ref.start)], logic.oracle(started(task), w), `${task.taskType} ${task.target}: ${w}`);
+    for (let k = 0; k < 60; k++) {
+      // random automata, and copies of the reference with one change (or none)
+      const g = started(task), n = k < 20 ? 1 + rnd(4) : ref.next.length;
+      const d = g.dfa;
+      d.states = Array.from({ length: n }, (_, i) => 'q' + i);
+      d.start = 'q0';
+      d.states.forEach((q, i) => {
+        d.delta[q] = {};
+        for (const c of 'ab') if (k >= 20) d.delta[q][c] = 'q' + ref.next[i][c]; else if (rnd(6)) d.delta[q][c] = 'q' + rnd(n);
+        if (k < 20 ? rnd(2) : ref.accept[i]) d.accept.push(q);
+      });
+      if (k > 20) { const q = 'q' + rnd(n), c = 'ab'[rnd(2)]; if (rnd(3)) d.delta[q][c] = 'q' + rnd(n); else delete d.delta[q][c]; }
+      const brute = words.find((w) => logic.run(d, w).ok !== logic.oracle(g, w));
+      const got = logic.difference(g);
+      if (brute !== undefined) { assert.equal(got, brute); differ++; }
+      else if (got === null) equal++;
+      else { assert.ok(got.length > 7); assert.notEqual(logic.run(d, got).ok, logic.oracle(g, got)); }
+    }
+  }
+  assert.ok(equal >= tasks.length && differ > 300, `${equal} equal, ${differ} different`);
 });
 
 test('test words: only over the alphabet, at most 240, enumeration up to min(4, max(2, |target|))', () => {

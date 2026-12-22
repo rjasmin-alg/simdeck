@@ -11,13 +11,20 @@ there is no source commit to cite (sha256 of the copy starts `af0a657e30cc`).
   No steps, no presets, no kit params; the transport is the kit's reset button, as on `student-picker`.
 - **The model** (`sim.js`, DOM-free, `window.SimLogic`) keeps the original's rules: the four task types and their
   oracle; `runDfa` (no start state, a symbol outside the automaton's alphabet, or a missing transition rejects);
-  the test words (target and neighbours, the fixed banana words, every word up to `min(4, max(2, |target|))`, only over
-  the game alphabet, at most 240); one move per player per round; a round closes at `max(expected, joined)` moves;
-  moves applied in submission order; the counterexample is the first failing test word; new states on the original's
+  the list of test words (target and neighbours, the fixed banana words, every word up to `min(4, max(2, |target|))`,
+  only over the game alphabet, at most 240); one move per player per round; a round closes at `max(expected, joined)` moves;
+  moves applied in submission order; new states on the original's
   ellipse; auto layout; the 900 × 640 drawing space.
+- **The verdict is a proof, not a test** (audit, 2026-12-22). The original passed an automaton that got every listed test
+  word right, so wrong automata passed: "even number of a" was tested only to length 2, and with four letters the list
+  is cut at 240 words. Now `difference` walks the pairs (class state, state of a reference DFA built from the task)
+  breadth-first over the game's alphabet. If no pair has one accepting and the other not, the languages are equal; else
+  the word that leads to the first such pair is the shortest counterexample. A missing start state or transition, or a
+  symbol outside the automaton's alphabet, is a state that rejects for good, as in `run`. The listed words stay as
+  examples; a counterexample that is not among them is shown as the first row.
 - **Tie-breaks** (each has a test): clashing moves in one round, the later submission wins (two transitions on the same
   state and symbol leave the second; two toggles cancel); a move that fails is logged and skipped, the rest of the round
-  applies; the counterexample is the first failing word in test order; test words keep their first occurrence.
+  applies; the counterexample is the shortest word, the first in alphabet order among equals; test words keep their first occurrence.
 - **Log as events**: the model returns `{ key, vars }` events instead of Croatian log lines; the page stamps the time
   and words them, so each tab reads the shared log in its own language.
 - **Sync stays tab-to-tab** in one browser over a broadcast channel, with the original's messages (`STATE`,
@@ -77,7 +84,7 @@ None.
   console errors, no page or panel scroll at 1920×1080, no sideways scroll at 375×812. Screenshots in light, dark,
   grayscale and phone were reviewed (thread library, `game/`).
 - Every model rule was broken once and a test failed each time (30 mutations: submission order, the round threshold
-  and its `max`, one move per player, not started, presenter not listed, first counterexample, failing move skipped,
+  and its `max`, one move per player, not started, presenter not listed, first counterexample (since replaced, see "The verdict is a proof"), failing move skipped,
   test dedupe, the 240 cap, the enumeration length, the ends and even oracles, missing transition, alphabet check,
   one-character symbols, empty state, toggle, removal of incoming transitions and of the start mark, target symbols
   joining the alphabet, the even-task target, the player cap, players kept on restart, alphabet kept on clear, the drag

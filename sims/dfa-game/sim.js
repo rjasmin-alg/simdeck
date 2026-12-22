@@ -2,7 +2,7 @@
    Model for the DFA classroom game: a presenter sets a task (a language over an alphabet), players each submit one
    move per round (add a state, a symbol or a transition, set the start state, toggle an accepting state, remove a
    state or a transition), and when every expected player has moved the round's moves are applied in submission order
-   and the automaton is checked against the task on a set of test words. A tool (lecturer-only,
+   and the automaton is compared with a DFA of the task; test words are listed beside the verdict. A tool (lecturer-only,
    docs/site-structure.md §2.1): no steps; the page keeps the game and redraws it after every message.
    Adopted from single-page-labs/dfa-classroom-game.html (emptyDfa, describeTask, oracle, runDfa, allStrings,
    generateTests, validateDfa, ensureState, applyAction, receiveAction, finishRoundIfReady, startGame, autoLayout,
@@ -66,7 +66,7 @@
     if (game.taskType === 'exact') return input === t;
     if (game.taskType === 'ends') return input.endsWith(t);
     if (game.taskType === 'contains') return input.includes(t);
-    if (game.taskType === 'evenSymbol') return input.split('').filter(function (c) { return c === t; }).length % 2 === 0;
+    if (game.taskType === 'evenSymbol') return Array.from(input).filter(function (c) { return c === t; }).length % 2 === 0;
     return false;
   }
 
@@ -89,7 +89,7 @@
     return { ok: ok, path: path, reason: { code: ok ? 'accept' : 'reject' } };
   }
 
-  /** Every word over the alphabet up to maxLen, shortest first after the empty word, depth-first within (the
+  /** Every word over the alphabet up to maxLen, the empty word first, then depth-first (the
       original's order: '', a, aa, aaa, …, ab, …). */
   function allStrings(alphabet, maxLen) {
     var out = [''];
@@ -114,18 +114,85 @@
     return seen.filter(function (s) { return Array.from(s).every(function (ch) { return has(a, ch); }); }).slice(0, MAX_TESTS);
   }
 
-  /** Check the automaton on every test word. The counterexample is the first word, in test order, where the
-      automaton and the task disagree. */
+  /** The task's language as a total DFA over the given alphabet: { start: 0, accept: [bool], next: [{ symbol: state }] }.
+      evenSymbol: the parity. The others: how much of the target the word's end matches (0 … n, Knuth–Morris–Pratt); for
+      contains, n is kept; for exact, a word that leaves the target falls into the dead state n + 1. */
+  function reference(game, alphabet) {
+    var accept = [], next = [];
+    if (game.taskType === 'evenSymbol') {
+      [0, 1].forEach(function (s) {
+        accept.push(s === 0);
+        next.push({});
+        alphabet.forEach(function (ch) { next[s][ch] = ch === game.target ? 1 - s : s; });
+      });
+      return { start: 0, accept: accept, next: next };
+    }
+    var t = Array.from(game.target), n = t.length, exact = game.taskType === 'exact';
+    var back = 0; // where the target without its first symbol leads: a mismatch in state s goes on from there
+    function row(s) {
+      accept.push(s === n);
+      next.push({});
+      alphabet.forEach(function (ch) {
+        if (s < n && ch === t[s]) next[s][ch] = s + 1;
+        else if (exact) next[s][ch] = n + 1;
+        else if (s === n && game.taskType === 'contains') next[s][ch] = n;
+        else next[s][ch] = s === 0 ? 0 : next[back][ch];
+      });
+      if (!exact && s > 0 && s < n) back = has(alphabet, t[s]) ? next[back][t[s]] : 0;
+    }
+    for (var s = 0; s <= n; s++) row(s);
+    if (exact) {
+      accept.push(false);
+      next.push({});
+      alphabet.forEach(function (ch) { next[n + 1][ch] = n + 1; });
+    }
+    return { start: 0, accept: accept, next: next };
+  }
+
+  /** Compare the class's automaton with the reference: breadth-first over the pairs of states that the same word leads
+      to (class state, or null once it has rejected for good; reference state). There are finitely many pairs, so this
+      covers words of every length. Returns null when the two languages are equal, else the shortest word on which they
+      differ (the first in alphabet order among the shortest). */
+  function difference(game) {
+    var alphabet = (game.alphabet.length ? game.alphabet : ['a', 'b']).filter(function (ch) { return Array.from(ch).length === 1; });
+    var dfa = game.dfa, ref = reference(game, alphabet);
+    var pairs = [{ q: dfa.start && has(dfa.states, dfa.start) ? dfa.start : null, s: ref.start, from: -1, ch: '' }];
+    var seen = Object.create(null);
+    function key(p) { return p.s + (p.q === null ? '' : ' ' + p.q); }
+    function follow(i) {
+      var p = pairs[i];
+      alphabet.forEach(function (ch) {
+        var row = p.q !== null && has(dfa.alphabet, ch) && dfa.delta[p.q];
+        var to = row && Object.prototype.hasOwnProperty.call(row, ch) && row[ch] ? row[ch] : null;
+        var next = { q: to, s: ref.next[p.s][ch], from: i, ch: ch };
+        if (!seen[key(next)]) { seen[key(next)] = true; pairs.push(next); }
+      });
+    }
+    seen[key(pairs[0])] = true;
+    for (var i = 0; i < pairs.length; i++) {
+      if ((pairs[i].q !== null && has(dfa.accept, pairs[i].q)) !== ref.accept[pairs[i].s]) {
+        var word = '';
+        for (var k = i; k > 0; k = pairs[k].from) word = pairs[k].ch + word;
+        return word;
+      }
+      follow(i);
+    }
+    return null;
+  }
+
+  /** Check the automaton. The verdict comes from the comparison with the reference (difference), so a pass is a proof
+      and the counterexample is the shortest one; rows are the test words, examples for the class to read. */
   function validate(game) {
     var rows = [];
-    var counter = null;
     tests(game).forEach(function (input) {
       var expected = oracle(game, input);
       var r = run(game.dfa, input);
       var ok = expected === r.ok;
       rows.push({ input: input, expected: expected, actual: r.ok, ok: ok, reason: r.reason });
-      if (!ok && !counter) counter = { input: input, expected: expected, actual: r.ok, reason: r.reason };
     });
+    var word = difference(game);
+    var last = word === null ? null : run(game.dfa, word);
+    var counter = word === null ? null : { input: word, expected: oracle(game, word), actual: last.ok, reason: last.reason };
     return { pass: counter === null, counter: counter, rows: rows };
   }
 
@@ -390,7 +457,7 @@
     defaults: {},
     initial: function () { return {}; },
     empty: empty, emptyDfa: emptyDfa, parseAlphabet: parseAlphabet, describe: describe,
-    oracle: oracle, run: run, allStrings: allStrings, tests: tests, validate: validate,
+    oracle: oracle, run: run, allStrings: allStrings, tests: tests, reference: reference, difference: difference, validate: validate,
     applyAction: applyAction, required: required, join: join, submit: submit, start: start,
     layout: layout, move: move, clear: clear, check: check, edges: edges, sanitize: sanitize, record: record
   };

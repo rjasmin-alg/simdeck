@@ -632,10 +632,14 @@
     }) : [h('span', { class: 'sd-hint' }, t('noPlayers'))]);
 
     // The tests shown are the stored validation's, or a fresh check that is not stored (the original stored it, so
-    // the status card said FAIL before anyone pressed Validate).
+    // the status card said FAIL before anyone pressed Validate). A counterexample that is not among them comes first.
     var rows = (v || L.validate(game)).rows;
     var counterInput = v && !v.pass ? v.counter.input : null;
-    var shown = rows.slice(0, 80);
+    var shown = rows.slice(0, 80), more = rows.length - shown.length;
+    if (counterInput !== null && !shown.some(function (r) { return r.input === counterInput; })) {
+      if (rows.some(function (r) { return r.input === counterInput; })) more--;
+      shown.unshift(Object.assign({ ok: false }, v.counter));
+    }
     var yn = function (b) { return t(b ? 'yes' : 'no'); };
     var reasonText = function (r) { return t('reason_' + r.code, { sym: r.sym || '', from: r.from || '' }); };
     var table = h('table', { class: 'dg-tests' },
@@ -647,7 +651,7 @@
           h('td', { class: r.ok ? 'is-ok' : 'is-bad' }, (r.ok ? '✓ ' : '✗ ') + yn(r.actual)));
       })));
     ui.tests.replaceChildren(table);
-    if (rows.length > shown.length) ui.tests.append(h('p', { class: 'sd-hint' }, t.n('moreTests', rows.length - shown.length)));
+    if (more > 0) ui.tests.append(h('p', { class: 'sd-hint' }, t.n('moreTests', more)));
 
     ui.log.replaceChildren(h('ul', { class: 'dg-log' }, game.log.map(function (l) {
       return h('li', null, h('time', { translate: 'no' }, l.at), eventParts(l.key, l.vars));
