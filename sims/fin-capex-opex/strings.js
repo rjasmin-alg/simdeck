@@ -49,7 +49,7 @@
       cursorDay: 'dan kupnje',
       cursorMonth: '{m}. mj.',
       yearN: '{n}. god.',
-      eur: '{n} €',
+      eur: '{n}\u00a0€',
       buyCap: '{when}: za kupnju je prvog dana plaćeno {price}; od toga je {exp} otišlo u trošak kao amortizacija, a {book} je još u bilanci.',
       buyCapDay: '{when}: za kupnju je plaćeno {price} i sve je to u bilanci kao imovina; u trošak još nije otišlo ništa.',
       buyExp: '{when}: kupnja je ispod praga od {thr}, pa je cijelih {price} prvog dana otišlo u trošak i u bilanci nema ničega.',

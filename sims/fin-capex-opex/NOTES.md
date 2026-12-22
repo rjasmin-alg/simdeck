@@ -116,8 +116,10 @@ the shared ledger model). Rules and expected numbers: `SPEC.md`.
 From catalogue §4.12, "Where Croatian practice commonly differs" (not verified, not on the page):
 
 - `fin-capex-opex`, `fin-depreciation`: firms often book depreciation at the maximum rates the profit-tax rules allow,
-  so computer equipment is commonly written off over two years, shorter than its useful life; low-value items
-  (sitni inventar) are often expensed when put into use.
+  so computer equipment is commonly written off over two years, shorter than its useful life
+  (the tax rate for computers is 50 %, so two years: Zakon o porezu na dobit čl. 12 st. 5 t. 4,
+  https://www.zakon.hr/z/99/zakon-o-porezu-na-dobit, read 2026-12-22); low-value items (sitni inventar)
+  are often expensed when put into use.
 
 ## Shared requests
 
