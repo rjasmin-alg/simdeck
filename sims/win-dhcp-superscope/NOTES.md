@@ -20,7 +20,7 @@ K1 (message sequence chart, `kit/sequence.js`), the scene above it is drawn in t
   RFC 2131 §4.3.2 says to stay silent otherwise), and the step would grow a second exchange. Owner may want a preset.
 - **One K1 row per message.** The model records each hop (client → R1, R1 → DHCP1, and back); the page draws each
   message as one arrow through R1 (a tip at R1) with the fields of the R1–DHCP1 hop (`giaddr`, `yiaddr`, option 50,
-  option 003), plus the client's ARP for its gateway. Eight hop rows plus ARP did not fit under the scene at
+  option 003), written on the R1–DHCP1 half (the client does not send `giaddr`), plus the client's ARP for its gateway. Eight hop rows plus ARP did not fit under the scene at
   1920×1080 (the relayed DISCOVER with `giaddr` was dropped by `fit`); five rows do. The dhcp-relay sim shows the
   hops one by one.
 - **The ARP row** makes rule 4 visible: answered by R1 (✓) or ✕ at R1 with "nobody answers".
@@ -35,7 +35,8 @@ K1 (message sequence chart, `kit/sequence.js`), the scene above it is drawn in t
 - **Term rule for *superscope*:** first mention "*superscope* (nadopseg)", then *superscope* alone in italics (COMMON
   §4). For *scope* the captions use the Croatian "opseg" after the first mention, as the task's own Croatian caption
   does and as `win-dhcp-scope-options` does; the panel's preset hints are plain text, so they write "superscope-a".
-- Broadcast is said in the caption, not drawn (no dashed arrows), as one arrow covers both hops.
+- Broadcast is said in the caption, not drawn (no dashed arrows), as one arrow covers both hops and K1 has
+  one line style per arrow.
 
 ## Review
 
@@ -62,12 +63,15 @@ SPEC; the ARP wording; the wide caption's test of the gateway's /24.
   `192.168.1.113`; "posrednik"); ch09 for subnets.
 - `sims/win-dhcp-scope-options/sim.js` @ 5a1c902 (address helpers, lowest free address, exclusions), copied and
   generalised from one /24 to any address; `sims/dhcp-relay` for the relay's words.
-- Microsoft documentation, cited from memory without access in this session (all *(check)* below).
+- Microsoft on superscopes (several logical subnets on one physical segment, behind a relay, when the first pool runs
+  out): https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-r2-and-2008/dd759168(v=ws.11) and
+  https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc757614(v=ws.10)
+- Microsoft on the scope picked by `giaddr`; another subnet's scope "does not apply" (rule 2):
+  https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn425039(v=ws.11)
+- Other Microsoft behaviour: cited from memory (all *(check)* below).
 
 ## Unchecked *(check)*
 
-- Microsoft, "Superscopes" / "Using superscopes", "Add-DhcpServerv4Superscope": titles and the rules taken from them.
-- Without a superscope a scope for another subnet is never used for a segment whose `giaddr` is in the first (rule 2).
 - With a superscope, which member the server offers from first: the model takes member order; the scope of `giaddr`
   first is as plausible (same result in every preset) (rule 3).
 - The lowest free address of a scope (shared with `win-dhcp-scope-options`).

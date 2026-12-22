@@ -89,6 +89,7 @@
 [data-sim="win-dhcp-superscope"] .ss-if[data-primary] { border-width: 0.18rem; border-color: var(--ink); }
 [data-sim="win-dhcp-superscope"] .ss-if[data-missing] { border-style: dashed; color: var(--muted); font-style: italic; }
 [data-sim="win-dhcp-superscope"] .ss-if b { font-weight: 700; }
+[data-sim="win-dhcp-superscope"] .ss-hop { font-family: var(--mono); font-style: normal; }
 [data-sim="win-dhcp-superscope"] .ss-giaddr { display: inline-block; margin-top: 0.35rem; padding: 0 0.4rem; border: 0.18rem solid var(--ink); border-radius: 1rem; font-weight: 700; }
 
 /* DHCP1: scopes with their address cells; the superscope as a dashed frame round its members */
@@ -131,7 +132,7 @@
   [data-sim="win-dhcp-superscope"] .ss-clients { grid-template-columns: minmax(0, 1fr); }
   [data-sim="win-dhcp-superscope"] .ss-cells { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   [data-sim="win-dhcp-superscope"] .ss .sd-seq { --sd-seq-row: 3.4rem; }
-  [data-sim="win-dhcp-superscope"] .ss .sd-seq-fields { display: none; }
+  [data-sim="win-dhcp-superscope"] .ss .sd-seq-fields, [data-sim="win-dhcp-superscope"] .ss-hop { display: none; }
 }
 </style>
 </head>
@@ -299,7 +300,8 @@
     var s = c.state;
     var cl = s.cur !== null ? s.clients[s.cur] : null;
     // One row per message: the client's message and the relay's copy (or the server's reply and the relay's copy) are
-    // one arrow with a tip at R1; the fields are those of the hop between R1 and DHCP1 (giaddr, yiaddr).
+    // one arrow with a tip at R1; the fields are those of the hop between R1 and DHCP1 (giaddr, yiaddr), so they stand on
+    // that half of the arrow: the client does not send giaddr, the relay writes it.
     var msgs = s.msgs.filter(function (m) { return !(m.from === 'R' && m.to === 'C') && !(m.from === 'C' && m.to === 'R' && m.type !== 'ARP'); });
     var rows = msgs.map(function (m) {
       if (m.type === 'ADMIN') {
@@ -316,7 +318,7 @@
       }
       var up = m.from === 'R';                                   // client → R1 → DHCP1
       var row = { from: up ? 'C' : 'S', to: up ? ['R', 'S'] : ['R', 'C'], label: 'DHCP' + m.type, c: up ? 3 : 4 };
-      if (up) row.fields = 'giaddr ' + m.giaddr + (m.ask ? ' · 50: ' + m.ask : '');
+      if (up) row.re = { S: data('giaddr ' + m.giaddr + (m.ask ? ' · 50: ' + m.ask : ''), 'ss-hop') };
       else row.fields = 'yiaddr ' + m.yiaddr + (m.type === 'ACK' ? ' · 003 ' + cl.gw : '');
       if (m.type === 'OFFER') row.changed = true;
       return row;
@@ -385,7 +387,7 @@
     var out2 = rich('capServed', { name: data(cl.name), giaddr: data(giaddr(s)), subnet: data(sc.subnet), ip: B(cl.ip) });
     out2.push(' ');
     // in the /23, an address outside the gateway's own /24 is what a /24 could not have held
-    if (s.wide && !L.inSubnet(cl.ip, L.iface(cl.gw + '/24').subnet)) return out2.concat(t.parts('capWide', { ip: data(cl.ip + '/' + cl.prefix), gw: data(cl.gw), subnet: data(sc.subnet) }));
+    if (s.wide && !L.inSubnet(cl.ip, L.iface(cl.gw + '/24').subnet)) return out2.concat(rich('capWide', { ip: data(cl.ip + '/' + cl.prefix), gw: data(cl.gw), subnet: data(sc.subnet) }));
     return out2.concat(t.parts('capGwPrimary', { gw: data(cl.gw) }));
   }
 
