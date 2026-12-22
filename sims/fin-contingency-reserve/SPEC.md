@@ -112,7 +112,7 @@ with 100 trials and by under 200 € with 10 000.
 ## Legend
 
 within the base (solid), reserve (hatched), over the budget (dotted), base (dashed line), budget at the level (solid
-line), cumulative share (S-curve), most likely (solid tick), average (dashed tick), changed (highlighter).
+line), cumulative share (S-curve), chosen confidence (dotted line across), most likely (solid tick), average (dashed tick), changed (highlighter).
 
 ## Terms (hr / en)
 
