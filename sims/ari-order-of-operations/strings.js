@@ -42,7 +42,7 @@
       mistakeHint: 'Bez obzira na vrstu računske operacije.',
 
       pBrackets: 'Zagrada mijenja rezultat',
-      pBracketsHint: '543 − (423 + 28) = 92, primjer iz kurikula',
+      pBracketsHint: '543 − (423 + 28) = 92, primjer iz kurikuluma',
       pNoBrackets: 'Bez zagrade',
       pNoBracketsHint: '543 − 423 + 28 = 148: slijeva nadesno',
       pTimesFirst: 'Množenje prije zbrajanja',
@@ -50,7 +50,7 @@
       pSameRank: 'Dijeljenje pa množenje',
       pSameRankHint: '24 : 4 · 2 = 12: ravnopravne slijeva nadesno',
       pTwoBrackets: 'Dvije zagrade',
-      pTwoBracketsHint: '(36 + 14) : (12 − 7) = 10: prvo lijeva zagrada',
+      pTwoBracketsHint: '(36 + 14) : (12 − 7) = 10: krećemo od lijeve zagrade',
       pEverything: 'Sve zajedno',
       pEverythingHint: '100 − (12 + 8) · 4 + 30 : 5 = 26',
 
@@ -66,12 +66,12 @@
       chipsMany: 'Za više od {n} broja zagrade upiši u polje.',
       chipSame: 'Isti redoslijed kao bez zagrada',
       treeTitle: 'Stablo računa',
-      treeHint: 'što je niže, računa se kasnije',
+      treeHint: 'svaka operacija čeka brojeve iznad sebe',
       nodeWait: '{s}, čeka',
       nodeDone: '{s}, izračunato: {v}',
       rulesTitle: 'Redoslijed',
       rBr: 'Zagrade',
-      rBrSub: 'prvo ono u zagradi; od više njih prvo lijeva',
+      rBrSub: 'prvo ono u zagradi; ako ih je više, možeš krenuti od lijeve',
       rMul: 'Množenje i dijeljenje',
       rAdd: 'Zbrajanje i oduzimanje',
       rLtr: 'Ravnopravne: slijeva nadesno',
@@ -93,7 +93,7 @@
       cStartC: 'Što prvo?',
       cSameOrder: 'Ove zagrade ništa ne mijenjaju: i bez njih redoslijed je isti.',
       cInBr: 'Prvo zagrada: {e}.',
-      cLeftBr: 'Od zagrada koje čekaju prva je lijeva.',
+      cLeftBr: 'Zagrada je više: svejedno je od koje krećemo, ovdje od lijeve.',
       whyBrA: 'Zagrada kaže da je ono u njoj jedan broj: treba ga znati prije nego što se s njim računa dalje.',
       cSkip: 'Prvo {e}: množenje i dijeljenje dolaze prije zbrajanja i oduzimanja, iako {s} stoji lijevo.',
       cMulFirst: 'Prvo {e}: množenje i dijeljenje dolaze prije zbrajanja i oduzimanja.',
@@ -129,9 +129,9 @@
         'su ravnopravni, kao i zbrajanje i oduzimanje; ravnopravne se računaju slijeva nadesno.</p>' +
         '<p>Dogovor nije slučajan. Umnožak je jedan broj: 6 + 4 · 3 znači 6 i još četiri trojke, 6 + 3 + 3 + 3 + 3 = 18. ' +
         'Zagrada kaže da je ono u njoj jedan broj. A ravnopravne idu redom kojim su napisane: 543 − 423 + 28 znači oduzmi ' +
-        '423, pa dodaj 28, i daje 148. Tko prvo zbroji 423 + 28, oduzeo bi i 28: to je drugi zadatak, 543 − (423 + 28) = 92.</p>' +
-        '<p><b>Stablo računa</b> pokazuje redoslijed: svaka računska operacija stoji ispod svojega znaka i spojena je s ' +
-        'dvama brojevima s kojima računa. Što je niže, računa se kasnije; na dnu je vrijednost izraza. Pomakni zagrade i ' +
+        '423, pa dodaj 28, i daje 148. Tko bi prvo zbrojio 423 + 28, oduzeo bi i 28: to je drugi zadatak, 543 − (423 + 28) = 92.</p>' +
+        '<p><b>Stablo računa</b> pokazuje što na što čeka: svaka računska operacija stoji ispod svojega znaka i spojena je s ' +
+        'dvama brojevima s kojima računa. Svaka operacija čeka brojeve iznad sebe; na dnu je vrijednost izraza. Pomakni zagrade i ' +
         'stablo se promijeni, a s njim i rezultat.</p>' +
         '<p>Tipična pogreška je računati strogo slijeva nadesno bez obzira na vrstu računske operacije: 6 + 4 · 3 tada ' +
         'daje 30.</p>'
@@ -177,7 +177,7 @@
       pSameRank: 'Division, then multiplication',
       pSameRankHint: '24 : 4 · 2 = 12: equal rank, left to right',
       pTwoBrackets: 'Two brackets',
-      pTwoBracketsHint: '(36 + 14) : (12 − 7) = 10: the left bracket first',
+      pTwoBracketsHint: '(36 + 14) : (12 − 7) = 10: starting with the left bracket',
       pEverything: 'All together',
       pEverythingHint: '100 − (12 + 8) · 4 + 30 : 5 = 26',
 
@@ -191,12 +191,12 @@
       chipsMany: 'With more than {n} numbers, type the brackets in the field.',
       chipSame: 'The same order as without brackets',
       treeTitle: 'Expression tree',
-      treeHint: 'the lower, the later',
+      treeHint: 'each operation waits for the numbers above it',
       nodeWait: '{s}, waiting',
       nodeDone: '{s}, worked out: {v}',
       rulesTitle: 'Order',
       rBr: 'Brackets',
-      rBrSub: 'what is inside first; of several, the left one',
+      rBrSub: 'what is inside first; if there are several, you can start with the left one',
       rMul: 'Multiplication and division',
       rAdd: 'Addition and subtraction',
       rLtr: 'Equal rank: left to right',
@@ -216,7 +216,7 @@
       cStartC: 'What first?',
       cSameOrder: 'These brackets change nothing: without them the order is the same.',
       cInBr: 'The bracket first: {e}.',
-      cLeftBr: 'Of the brackets waiting, the left one goes first.',
+      cLeftBr: 'There are several brackets: any may go first, here the left one.',
       whyBrA: 'A bracket says that what is inside is one number: it must be known before the working goes on with it.',
       cSkip: '{e} first: multiplication and division come before addition and subtraction, even though {s} stands to the left.',
       cMulFirst: '{e} first: multiplication and division come before addition and subtraction.',
@@ -254,8 +254,8 @@
         '6 + 3 + 3 + 3 + 3 = 18. A bracket says that what is inside is one number. And equal rank goes in the order it is ' +
         'written: 543 − 423 + 28 means take 423 away, then add 28, and gives 148. Adding 423 + 28 first would take the 28 ' +
         'away as well: that is another task, 543 − (423 + 28) = 92.</p>' +
-        '<p>The <b>expression tree</b> shows the order: each operation stands under its sign and is joined to the two ' +
-        'numbers it works on. The lower it is, the later it is done; at the bottom is the value of the expression. Move the ' +
+        '<p>The <b>expression tree</b> shows what waits for what: each operation stands under its sign and is joined to the two ' +
+        'numbers it works on. Each operation waits for the numbers above it; at the bottom is the value of the expression. Move the ' +
         'brackets and the tree changes, and with it the result.</p>' +
         '<p>The typical mistake is working strictly from left to right whatever the kind of operation: 6 + 4 · 3 then ' +
         'gives 30.</p>'

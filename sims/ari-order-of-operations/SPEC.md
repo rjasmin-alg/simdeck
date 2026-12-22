@@ -104,7 +104,8 @@ Bracket choices for 543, 423, 28 (rule 7): none 148 (same order), (543 − 423) 
   operation; at a pick step the part to work out is underlined in the last line and its brackets marked to go; at a do
   step the new value is the changed part.
 - **The tree** (left, large): the expression's tokens in a row across the top, each number in a box; under each sign
-  its operation node, lower the later it can be done (a node's row is one more than its deeper operand's), with lines
+  its operation node, below the numbers it waits for (a node's row is one more than its deeper operand's; a lower row
+  is not always done later: `everything` does 20 · 4 in row 2 before 30 : 5 in row 1), with lines
   up to its two operands. A node waiting is a circle with its sign; the picked one is highlighted with its operands
   outlined; a done one becomes a box with its value (the sign small beside it) and its operands turn hollow and dashed
   (used up). The root is the bottom node, the result.
