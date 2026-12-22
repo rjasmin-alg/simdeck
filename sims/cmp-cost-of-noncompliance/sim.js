@@ -82,12 +82,16 @@
     };
   }
 
+  /** The turnover (M€) up to which a firm with fewer than 50 staff is a small enterprise (Recommendation 2003/361/EC,
+      annex, art. 2(2)), so NIS2 reaches it only by exception (art. 2(1)-(2)). The page does not ask for the staff. */
+  var SMALL_TURN = 10;
+
   /** Rule 10: the caption: the ceiling sentence, the verdict sentence, at most one note. */
   function captionKey(s) {
     var d = s.ceiling.decides, v = s.cost.verdict, notes = [];
-    if (v !== 'worth') notes.push(s.p.law === 'gdpr' ? 'nDutyGdpr' : 'nDutyNis2');
+    if (v !== 'worth') notes.push(s.p.law === 'gdpr' ? 'nDutyGdpr' : s.p.turn <= SMALL_TURN ? 'nDutyNis2Small' : 'nDutyNis2');
     else if (s.overTurnover) notes.push('nOverTurnover');
-    else if (s.cost.fineDominates) notes.push('nFine');
+    else if (s.cost.fineDominates) notes.push(s.p.law === 'gdpr' ? 'nFineGdpr' : 'nFine');
     return {
       ceiling: d === 'fixed' ? 'capFixed' : d === 'pct' ? 'capPct' : 'capEqual',
       verdict: v === 'worth' ? 'capWorth' : v === 'even' ? 'capEven' : 'capNot',

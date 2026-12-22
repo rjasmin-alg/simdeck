@@ -217,7 +217,7 @@ test('rule 10: caption keys and the order of the notes', () => {
   assert.deepEqual(logic.captionKey(S('large-pct')), { ceiling: 'capPct', verdict: 'capWorth', notes: [] });
   assert.deepEqual(logic.captionKey(S('crossover')), { ceiling: 'capEqual', verdict: 'capWorth', notes: [] });
   // duty beats "more than a year's turnover" and "fine dominates"
-  assert.deepEqual(logic.captionKey(S('tiny-firm')), { ceiling: 'capFixed', verdict: 'capNot', notes: ['nDutyNis2'] });
+  assert.deepEqual(logic.captionKey(S('tiny-firm')), { ceiling: 'capFixed', verdict: 'capNot', notes: ['nDutyNis2Small'] });
   assert.deepEqual(logic.captionKey(S('break-even')), { ceiling: 'capFixed', verdict: 'capEven', notes: ['nDutyGdpr'] });
   // over turnover beats fine dominates when the verdict is worth
   const s = S('tiny-firm', { spend: 0 });
@@ -274,6 +274,22 @@ test('compute is deterministic and does not mutate its input', () => {
   assert.equal(kit.stepsOf(logic, p), 0, 'explorer: no steps');
 });
 
+test('rule 10: a small firm gets the NIS2 exception, GDPR names the basis of its ceiling', () => {
+  const small = (law, turn) => logic.captionKey(S('tiny-firm', { law, turn })).notes;
+  for (const law of ['ess', 'imp']) {
+    assert.deepEqual(small(law, 2), ['nDutyNis2Small'], law);
+    assert.deepEqual(small(law, 10), ['nDutyNis2Small'], `${law}: 10 M€ is still small`);
+    assert.deepEqual(small(law, 50), ['nDutyNis2'], law);
+  }
+  assert.deepEqual(small('gdpr', 2), ['nDutyGdpr'], 'GDPR has no size exception');
+  const g = logic.compute(Object.assign({}, FINE_HEAVY, { law: 'gdpr' }));
+  assert.deepEqual(logic.captionKey(g).notes, ['nFineGdpr']);
+  for (const lang of ['hr', 'en']) {
+    assert.match(strings[lang].who_gdpr, /10\smil\.|€10M/, lang);
+    assert.match(strings[lang].explain, /83\. st\. 5\.|83\(5\)/, lang);
+  }
+});
+
 test('both languages: same keys, plural forms and placeholders; every [[term]] in the glossary', () => {
   assert.deepEqual(kit.checkStrings(strings, { glossary: kit.glossaryIndex(glossary) }), []);
 });
@@ -284,8 +300,8 @@ test('every preset, caption, regime and note has its words; the page uses the mo
   assert.equal(meta.class, 'explorer');
   assert.equal(meta.steps, undefined);
   assert.match(html, /presets:\s*L\.presets\.map/);
-  const keys = ['capFixed', 'capPct', 'capEqual', 'capWorth', 'capEven', 'capNot', 'nDutyNis2', 'nDutyGdpr',
-    'nOverTurnover', 'nFine', 'vWorth', 'vEven', 'vNot'];
+  const keys = ['capFixed', 'capPct', 'capEqual', 'capWorth', 'capEven', 'capNot', 'nDutyNis2', 'nDutyNis2Small', 'nDutyGdpr',
+    'nOverTurnover', 'nFine', 'nFineGdpr', 'vWorth', 'vEven', 'vNot'];
   for (const lang of ['hr', 'en']) {
     for (const k of keys) assert.ok(strings[lang][k], `${lang} ${k}`);
     for (const id of F.LAW_IDS) {

@@ -63,24 +63,37 @@ and expected numbers: `SPEC.md`.
 - Numbers: the ceilings are the legal values; everything else is illustrative. Checked by the Python script in
   `SPEC.md` (exact fractions, an independent re-implementation) and by the preset test.
 
+## Checked in the texts (2026-12-22)
+
+- GDPR art. 5(1)(f), 24, 32, 33, 83(4)–(5), hr and en: http://publications.europa.eu/resource/celex/32016R0679 (the
+  EUR-Lex text). NIS2 art. 2(1)–(2), 20(1)–(2), 21, 32(5)(b), 34(1), (4), (5), hr and en:
+  http://publications.europa.eu/resource/celex/32022L2555. The Croatian terms on the page are those of the hr versions.
+- **Which GDPR ceiling.** Art. 83(4)(a) covers "the obligations of the controller and the processor pursuant to Articles
+  8, 11, 25 to 39 and 42 and 43", so art. 32 and 33 alone carry 10 M€ / 2 %; art. 83(5)(a) covers "the basic principles
+  for processing … Articles 5, 6, 7 and 9", so 20 M€ / 4 %. The page keeps the higher ceiling, names both bases and says
+  that art. 32 or 33 alone has the lower one. (Until 2026-12-22 it used the higher ceiling for art. 32/33 and called
+  art. 83(4) "lesser infringements".) With the lower ceiling both GDPR presets would change their verdict.
+- **Small firms.** NIS2 art. 2(1) starts at medium-sized enterprises; art. 2(2) lists the types covered whatever their
+  size (e.g. trust service providers). A small enterprise has fewer than 50 persons and a turnover and/or balance sheet
+  total of at most 10 M€: http://publications.europa.eu/resource/celex/32003H0361, annex, art. 2(2) (en). So the note for a
+  turnover of at most 10 M€ says the coverage is an exception, and the 10 M€ preset says "50 or more staff".
+
 ## Unchecked *(check)*
 
-- Article numbers and paraphrases above were written from the texts as known to the builder, without the EUR-Lex pages
-  open in this session: GDPR 83(4)/(5), 24, 32; NIS2 20(1)–(2), 21, 32(5)(b), 34(1)/(4)/(5). *(check)*
-- The official Croatian wording: "upravna novčana kazna", "ukupni godišnji promet na svjetskoj razini", "upravljačko
-  tijelo", "ključni / važni subjekt", "voditelj obrade", "nadzorno tijelo". *(check against the hr versions on EUR-Lex)*
 - The illustrative quarter (an incident with the measures in place ends in a fine a quarter as often), the likelihoods,
   incident costs and prices.
 
 ## For the owner
 
-- **National NIS2 fine amounts** (Zakon o kibernetičkoj sigurnosti, NN 14/2024, prekršajne odredbe): a secondary
-  source (a training flyer) says art. 101 sets up to 10 000 000 € or 2 % of turnover for the entity and up to 3 000 €
-  for a member of the management body *(check: art. 101 in Narodne novine; whether "the higher of" applies; the
-  important-entity amounts)*. Kept off the page; the page uses the directive's minimum ceilings and says national law
-  sets its own amounts. If confirmed, they could be added as a fourth/fifth regime or a line in "who answers".
-- **Fines on public bodies**: whether the Zakon o provedbi Opće uredbe o zaštiti podataka (NN 42/2018) excludes
-  administrative fines on public authorities *(check: the article)*. Not on the page.
+- **National NIS2 fine amounts** (Zakon o kibernetičkoj sigurnosti, NN 14/2024, read 2026-12-22 at
+  https://narodne-novine.nn.hr/clanci/sluzbeni/2024_02_14_254.html): art. 101, essential entity: 10 000–10 000 000 € or
+  0.5–2 % of worldwide turnover, "ovisno o tome koji je iznos veći", and 1 000–6 000 € for the persons responsible for
+  managing the measures (art. 101(2)); art. 102, important entity: 5 000–7 000 000 € or 0.2–1.4 %, the higher, and
+  500–3 000 € for those persons (art. 102(2)). (An earlier note here gave up to 3 000 € under art. 101, from a training
+  flyer: that is the important-entity amount.) The maxima are the directive's. Kept off the page; they could be added as a fourth/fifth regime or a line in "who answers".
+- **Fines on public bodies**: the Zakon o provedbi Opće uredbe o zaštiti podataka (NN 42/2018), art. 47, excludes them:
+  "tijelu javne vlasti ne može se izreći upravna novčana kazna"
+  (https://narodne-novine.nn.hr/clanci/sluzbeni/2018_05_42_805.html, read 2026-12-22). Not on the page.
 
 ## Term pairs
 

@@ -11,7 +11,8 @@
 (function (root) {
   'use strict';
 
-  /** Rule 1: the regimes: fixed sum F (€) and share of turnover r (per mille). GDPR art. 83(5); NIS2 art. 34(4), (5). */
+  /** Rule 1: the regimes: fixed sum F (€) and share of turnover r (per mille). GDPR art. 83(5), the higher
+      ceiling (art. 32 or 33 alone: art. 83(4), 10 M€ / 2 %); NIS2 art. 34(4), (5). */
   var LAWS = {
     gdpr: { fixed: 20000000, rate: 40 },
     ess: { fixed: 10000000, rate: 20 },

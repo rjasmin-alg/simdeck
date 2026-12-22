@@ -33,6 +33,11 @@ a fine, fine share, effect) are drop-downs on the stage beside the costs they dr
    | `ess` | NIS2, essential entity | 10 000 000 € | 2 % | Directive (EU) 2022/2555, art. 34(4) |
    | `imp` | NIS2, important entity | 7 000 000 € | 1.4 % | Directive (EU) 2022/2555, art. 34(5) |
 
+   GDPR's higher tier covers the basic principles, among them integrity and confidentiality (art. 5(1)(f), appropriate
+   security), data subjects' rights and transfers. Infringing art. 32 (security of processing) or art. 33 (breach
+   notification) alone falls under art. 83(4)(a): 10 000 000 € or 2 %. The page keeps the higher ceiling, on the footing
+   that missing measures also infringe the principle, and says so (who answers, `nFineGdpr`, the explanation).
+
    r is held in per mille (40, 20, 14) so all arithmetic is in whole numbers. GDPR art. 83(5): "up to 20 000 000 EUR,
    or in the case of an undertaking, up to 4 % of the total worldwide annual turnover of the preceding financial year,
    whichever is higher". NIS2 art. 34(4)/(5): Member States ensure a *maximum of at least* 10 000 000 EUR or 2 % (7 000 000
@@ -55,7 +60,7 @@ a fine, fine share, effect) are drop-downs on the stage beside the costs they dr
    - total `e0` = inc0 + fin0 (the parts are rounded, the total is their sum, so the bar adds up).
 5. **With the measures.** They prevent eff % of incidents (eff ∈ {25, 50, 75}), so the likelihood is
    p × (100 − eff) / 100; and with the measures in place and documented an incident that still happens ends in a fine a
-   quarter as often (q / 4: the fine sanctions mainly the missing measures, GDPR art. 32, NIS2 art. 21, and late
+   quarter as often (q / 4: the fine sanctions mainly the missing measures, GDPR art. 5(1)(f) and 32, NIS2 art. 21, and late
    reporting, GDPR art. 33, NIS2 art. 23, not the incident itself; the quarter is illustrative and fixed). They cost `spend` € a year.
    - incidents part `inc1` = hup(p × (100 − eff) × I, 10 000)
    - fines part `fin1` = hup(p × (100 − eff) × q × fine, 4 000 000)
@@ -75,8 +80,11 @@ a fine, fine share, effect) are drop-downs on the stage beside the costs they dr
 10. **Caption.** Sentence 1 by what decides (`capFixed`, `capPct`, `capEqual`): F, r × T, the ceiling and its share of
     the turnover. Sentence 2 by the verdict (`capWorth`, `capEven`, `capNot`): e0, the measures' price, e1 + spend and
     the net. Then at most one note, in this order: the measures are a legal duty (verdict `even` or `not`;
-    `nDutyNis2` for ess/imp, `nDutyGdpr` for gdpr); the ceiling is more than a year's turnover (C > T × 10⁶,
-    `nOverTurnover`); the fine dominates (rule 7, `nFine`).
+    `nDutyNis2` for ess/imp, `nDutyNis2Small` when the turnover is at most 10 M€, `nDutyGdpr` for gdpr); the ceiling is more than a year's turnover (C > T × 10⁶,
+    `nOverTurnover`); the fine dominates (rule 7, `nFine`, for gdpr `nFineGdpr`).
+    `nDutyNis2Small`: NIS2 art. 2(1) starts at medium-sized enterprises; one with fewer than 50 staff and at most 10 M€
+    turnover is small or micro (Recommendation 2003/361/EC, annex, art. 2) and is covered only by the exceptions of
+    art. 2(2), e.g. trust service providers.
 11. **Who answers** (on the stage, by regime, not part of the arithmetic): NIS2: the management body approves the
     measures, oversees them and can be held liable (art. 20(1)), takes training (art. 20(2)); for an essential entity a
     person at chief-executive level can be temporarily barred from managerial functions when earlier enforcement has failed (art. 32(5)(b)). GDPR: the
@@ -91,7 +99,7 @@ Common to all unless stated: eff 50. Five presets (the task asks 3–6).
 | 1 | `small-fixed` | 10 | imp | 20 | 250 000 | 40 | 25 | 100 000 | 140 000 | 7 000 000 (fixed) | 70 % | 1 750 000 | 50 000 | 140 000 | 190 000 | 25 000 | 17 500 | 142 500 | +47 500 (worth) | fine dominates |
 | 2 | `large-pct` | 2500 | gdpr | 10 | 2 500 000 | 20 | 10 | 250 000 | 100 000 000 | 100 000 000 (pct) | 4 % | 10 000 000 | 250 000 | 200 000 | 450 000 | 125 000 | 25 000 | 400 000 | +50 000 (worth) | – |
 | 3 | `crossover` | 500 | ess | 10 | 1 000 000 | 20 | 10 | 50 000 | 10 000 000 | 10 000 000 (equal) | 2 % | 1 000 000 | 100 000 | 20 000 | 120 000 | 50 000 | 2 500 | 102 500 | +17 500 (worth) | – |
-| 4 | `tiny-firm` | 2 | imp | 5 | 100 000 | 20 | 10 | 50 000 | 28 000 | 7 000 000 (fixed) | 350 % | 700 000 | 5 000 | 7 000 | 12 000 | 2 500 | 875 | 53 375 | −41 375 (not) | duty (NIS2) |
+| 4 | `tiny-firm` | 2 | imp | 5 | 100 000 | 20 | 10 | 50 000 | 28 000 | 7 000 000 (fixed) | 350 % | 700 000 | 5 000 | 7 000 | 12 000 | 2 500 | 875 | 53 375 | −41 375 (not) | duty (NIS2, small firm) |
 | 5 | `break-even` | 50 | gdpr | 10 | 250 000 | 20 | 25 | 100 000 | 2 000 000 | 20 000 000 (fixed) | 40 % | 5 000 000 | 25 000 | 100 000 | 125 000 | 12 500 | 12 500 | 125 000 | 0 (even) | duty (GDPR) |
 
 A further checked case, not a preset (it was one until the panel had to fit one screen): `fine-heavy`, turn 100, ess,
@@ -112,7 +120,8 @@ Tie-breaks covered by presets and tests: equal ceiling parts (`crossover`), net 
 
 - Which entities are essential or important (`cmp-nis2-scope`); the incident clocks (`cmp-incident-clocks`).
 - The rare bad year behind the average (`fin-ale-risk` simulates it).
-- GDPR's lower tier (art. 83(4): 10 000 000 € or 2 %) is named in the explanation only.
+- Choosing GDPR's lower tier (art. 83(4): 10 000 000 € or 2 %): it is named on the page (rule 1) but not a regime to
+  calculate with.
 - National fine amounts of the Zakon o kibernetičkoj sigurnosti (NN 14/2024) and fines for public bodies: not on the
   page (`NOTES.md`, For the owner).
 - Fines on members of the management body personally; damages claims (GDPR art. 82); periodic penalty payments.
@@ -163,7 +172,8 @@ Output (checked 2026-11-09):
 
 ## Sources
 
-- Regulation (EU) 2016/679 (GDPR / Opća uredba o zaštiti podataka), art. 83(1), (2), (4), (5); art. 24, 32; EUR-Lex.
-- Directive (EU) 2022/2555 (NIS2), art. 20(1)–(2), 21, 32(5)(b), 34(1), (4), (5); EUR-Lex.
+- Regulation (EU) 2016/679 (GDPR / Opća uredba o zaštiti podataka), art. 83(1), (2), (4), (5); art. 5(1)(f), 24, 32, 33; EUR-Lex.
+- Commission Recommendation 2003/361/EC, annex, art. 2 (enterprise sizes); EUR-Lex.
+- Directive (EU) 2022/2555 (NIS2), art. 2(1)–(2), 20(1)–(2), 21, 32(5)(b), 34(1), (4), (5); EUR-Lex.
 - Zakon o kibernetičkoj sigurnosti, NN 14/2024 (implements NIS2; catalogue §4.13, confirmed by the owner 2026-11-08).
 - Expected loss = loss × frequency and the verdict rule: `sims/fin-ale-risk/SPEC.md` rules 1a–2 (FIPS PUB 65).
