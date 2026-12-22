@@ -8,7 +8,7 @@ Task: `docs/tasks/w3/win-dhcp-authorization.md` (catalogue `win-dhcp-authorizati
 **One concept:** an unauthorized Windows server stays silent; rogue servers that aren't Windows don't.
 
 Sources, short names used below: **MS-AUTH** = Microsoft, "Authorize a DHCP server in Active Directory" / "DHCP Server
-Authorization" (titles cited from memory, *check*); **MS-EV** = Microsoft, DHCP Server events 1046 and 1047 (*check*);
+Authorization" (titles cited from memory, *check*); **MS-EV** = Microsoft, DHCP Server events 1045 and 1046 (https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-server-events);
 **RFC** = RFC 2131; **DORA** = `sims/dhcp-dora/SPEC.md` (the model this one builds on). "Derived" means the task chose
 the value for the story, not a source.
 
@@ -34,7 +34,7 @@ Time `t` is in minutes from DHCP1's and DHCP2's service start (0:00). Messages t
 ```
 { t, ad: { authorized: [ip…] },
   servers: [{ id, kind: windowsDomain|windowsWorkgroup|other, ip, started, serving, auth: yes|no|found|none|null,
-              lastCheck, event: 1046|1047|null, scope, offer }],
+              lastCheck, event: 1045|1046|null, scope, offer }],
   client: { state: OFF|SELECTING|REQUESTING|BOUND|INIT, lease: { addr, gw, server } | null, offers: [id…], chosen },
   msgs: [rows], pending, done: { start: {id: bool}, client, auth, unauth }, lastAction, last }
 ```
@@ -65,15 +65,15 @@ run 8–11).
 
 ## Rules
 
-1. **A domain-member Windows DHCP server asks AD before it serves**, at service start and then every 60 min *(check)*.
+1. **A domain-member Windows DHCP server asks AD before it serves**, at service start and then every 60 min (MS-DHCPE Appendix A, notes 51 and 52).
    It looks for its own address in the authorized list. Listed: it serves (answers DISCOVER, REQUEST and DHCPINFORM).
-   Not listed: it does not answer clients and logs event **1046** *(check)* (MS-AUTH, MS-EV). The question and the
+   Not listed: it does not answer clients and logs event **1046** (MS-AUTH, MS-EV). The question and the
    answer are a step each (dotted arrows, "AD lookup").
-2. **Authorizing needs Enterprise Admins rights** (or rights delegated on `NetServices`) *(check)* (MS-AUTH). Not
+2. **Authorizing needs Enterprise Admins rights** (or rights delegated on `NetServices`) (MS-AUTH). Not
    modelled: the admin buttons always succeed; the caption of the action says who may do it.
-3. **A workgroup Windows DHCP server** cannot ask AD. At start and every 60 min *(check)* it broadcasts DHCPINFORM
+3. **A workgroup Windows DHCP server** cannot ask AD. At start and every 60 min it broadcasts DHCPINFORM
    on its segment (RFC §3.4). Servers that serve answer with DHCPACK; a domain server's answer names its domain. If any
-   answer names a domain, it stops serving and logs event **1047** *(check)*; if none does, it serves (MS-AUTH, "rogue
+   answer names a domain, it stops serving and logs event **1045** (MS-EV); if none does, it serves (MS-AUTH, "rogue
    detection" *(check)*). A server that doesn't serve answers nothing, so a silent DHCP2 does not count.
 4. **Authorizing and unauthorizing take effect at the server's next check, not at once** *(check)* (MS-AUTH). The AD
    list changes at the action; the server keeps its state until its next periodic check.
@@ -110,7 +110,7 @@ DHCP1 is always in the AD list at the start. "Authorize DHCP2" does nothing when
 |---|---|---|---|---|
 | 1 | `unauthorized-silent` | defaults | 8 | 1–2 DHCP1 asks, listed, serves; 3–4 DHCP2 asks, not listed, silent, 1046; 5 DISCOVER at 0:30 (DHCP2 "silent"); 6 only DHCP1 offers 10.0.10.100; 7 REQUEST; 8 ACK: client 10.0.10.100 from DHCP1 |
 | 2 | `authorize` | `authAt: 4` | 11 | 5 admin adds DHCP2 at 0:10 (DHCP2 still ✕, silent); 6–9 DORA at 0:30, DHCP1 only; 10–11 DHCP2's check at 1:00: listed, serves; caption: overlapping scopes |
-| 3 | `workgroup-detects` | `wg1: true` | 10 | 5 WG1 broadcasts DHCPINFORM at 0:00; 6 DHCP1 answers (`corp.example`), DHCP2 silent: WG1 stops, 1047; 7–10 DORA, DHCP1 only, WG1 "silent" |
+| 3 | `workgroup-detects` | `wg1: true` | 10 | 5 WG1 broadcasts DHCPINFORM at 0:00; 6 DHCP1 answers (`corp.example`), DHCP2 silent: WG1 stops, 1045; 7–10 DORA, DHCP1 only, WG1 "silent" |
 | 4 | `rogue-non-windows` | `rogue: true` | 8 | 6 ROGUE offers 192.168.88.23 first, DHCP1's 10.0.10.100 late, ignored; 7 REQUEST names ROGUE, DHCP1 frees its offer; 8 ACK: client 192.168.88.23, gateway 192.168.88.1, not the company network; DHCP1 authorized and serving all along |
 | 5 | `unauthorize` | `unauthAt: 4` | 11 | 5 admin removes DHCP1 at 0:10; 6–9 DORA at 0:30: DHCP1 still offers and binds the client; 10–11 DHCP1's check at 1:00: not listed, silent, 1046 |
 

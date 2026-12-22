@@ -99,14 +99,14 @@ test('rule 1: periodic checks every 60 min; a check that changes nothing is fold
   assert.ok(s.msgs.every((r) => !(r.from === 'DHCP1' && r.t === 60)), 'no row for DHCP1\'s routine check');
 });
 
-test('rule 3: WG1 broadcasts DHCPINFORM; an answer naming a domain stops it with event 1047', () => {
+test('rule 3: WG1 broadcasts DHCPINFORM; an answer naming a domain stops it with event 1045', () => {
   const p = { wg1: true };
   assert.equal(rows(p, 5)[0].type, 'INFORM');
   assert.deepEqual(rows(p, 5)[0].to, ['DHCP1', 'DHCP2']);
   const r6 = rows(p, 6);
-  assert.deepEqual(r6.map((x) => x.kind === 'msg' ? x.from + ':' + x.f.domain : x.what), ['DHCP1:corp.example', 'stops1047']);
+  assert.deepEqual(r6.map((x) => x.kind === 'msg' ? x.from + ':' + x.f.domain : x.what), ['DHCP1:corp.example', 'stops1045']);
   const w = srv(at(p, 6), 'WG1');
-  assert.deepEqual([w.serving, w.auth, w.event], [false, 'found', 1047]);
+  assert.deepEqual([w.serving, w.auth, w.event], [false, 'found', 1045]);
   assert.equal(rows(p, 7)[0].re.WG1, 'stopped');
 });
 
@@ -184,7 +184,7 @@ test('rule 5: ROGUE answers DHCPINFORM without a domain; that alone does not sto
   assert.equal(srv(at(p, n), 'WG1').serving, true);
   // with DHCP1 serving, ROGUE's answer comes first and DHCP1's stops WG1
   const r2 = rows({ wg1: true, rogue: true }, 6);
-  assert.deepEqual(r2.map((x) => x.kind === 'note' ? x.what : x.re.WG1), ['noDomain', 'domain', 'stops1047']);
+  assert.deepEqual(r2.map((x) => x.kind === 'note' ? x.what : x.re.WG1), ['noDomain', 'domain', 'stops1045']);
 });
 
 test('rule 6: REQUEST names the chosen server; the others free their offers; ACK binds the client', () => {

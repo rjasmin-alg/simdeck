@@ -81,7 +81,7 @@
   function endCheck(s, n, x) {
     var v = verdict(s, x), was = x.serving;
     x.auth = v.auth; x.serving = v.serving; x.lastCheck = s.t;
-    x.event = v.serving ? null : x.kind === 'windowsDomain' ? 1046 : 1047;
+    x.event = v.serving ? null : x.kind === 'windowsDomain' ? 1046 : 1045;
     return { was: was };
   }
 
@@ -103,8 +103,8 @@
       names.push(oid);
     });
     var r = endCheck(s, n, x);
-    // the server's decision, as a note on its lane: it stops (1047) or it serves (nobody named a domain)
-    row(s, n, { kind: 'note', lane: id, what: x.serving ? (names.length ? 'servesNoDomain' : 'servesNoAnswer') : 'stops1047' });
+    // the server's decision, as a note on its lane: it stops (1045) or it serves (nobody named a domain)
+    row(s, n, { kind: 'note', lane: id, what: x.serving ? (names.length ? 'servesNoDomain' : 'servesNoAnswer') : 'stops1045' });
     s.last = { did: 'informReplies', id: id, from: names, found: x.auth === 'found', was: r.was };
   }
 

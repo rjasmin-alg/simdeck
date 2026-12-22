@@ -55,20 +55,23 @@ New stepper (task `docs/tasks/w3/win-dhcp-authorization.md`, catalogue `win-dhcp
   memory, no URL)*: domain members check AD at start and periodically, workgroup servers detect domain servers with
   DHCPINFORM, Enterprise Admins rights, the list under `CN=NetServices,CN=Services` in the Configuration partition.
 - Microsoft, `Add-DhcpServerInDC` (PowerShell) — builder's source only, not on the page.
-- Microsoft, DHCP Server events 1046 and 1047 *(check)*.
+- Microsoft, DHCP Server events: https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-server-events (1046: a domain member that is not authorized;
+  1045: a workgroup server that met a domain's server and stopped. 1047, used here before, is the opposite: authorized
+  after an upgrade, and serving).
+- MS-DHCPE Appendix A, notes 51 and 52: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpe/73d899d4-6978-4328-a151-5d20f3ef8271
+  (the check runs every hour by default, whatever the server's authorization state). The older https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-r2-and-2008/dd145306(v=ws.10)
+  says 10 minutes for an unauthorized server; the protocol document is newer and names the current versions.
+- Microsoft, DHCP authorization troubleshooting (Enterprise Admins, `NetServices`):
+  https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/troubleshooting-guide-dhcp-authorization-failures
 - RFC 2131 §3.4 (DHCPINFORM, answered with DHCPACK), §3.1 and §4.3.2 via `sims/dhcp-dora/SPEC.md` (first offer,
   REQUEST with the server identifier).
 - Addresses 10.0.10.0/24 and `corp.example` as in `sims/win-dhcp-scope-options`.
 
 Unchecked *(check)*:
-- the re-check interval of 60 minutes, for domain members and for the workgroup server's DHCPINFORM;
-- event 1046 (domain member not authorized) and 1047 (workgroup server found a domain server): the numbers and which is
-  which;
 - that authorizing and unauthorizing act at the next periodic check and not sooner (some versions may refresh on the
   admin's action or on a service restart);
 - that a workgroup server that stopped resumes when no domain server answers a later DHCPINFORM;
-- that a DHCP server that isn't Windows (a small router) answers DHCPINFORM at all;
-- Enterprise Admins as the right needed to authorize; `CN=NetServices,CN=Services,CN=Configuration` as the place.
+- that a DHCP server that isn't Windows (a small router) answers DHCPINFORM at all.
 
 ## Term pairs (missing from `kit/glossary.js`; written out in both tables)
 
@@ -123,9 +126,9 @@ Fixed from the review:
   ROGUE's own scope, no check time before the first check): all 13 caught now. The equivalent mutants it listed change
   nothing observable.
 
-Doubtful facts it raised (kept, marked *check*): event 1047 for the workgroup server (about even odds; it may be another
-number in 1042–1055); whether an unauthorized server also waits 60 min before asking again (older documents suggest
-shorter retries); whether unauthorizing from the server's own console signals the service at once; whether workgroup
+Doubtful facts it raised: event 1047 for the workgroup server (since corrected to 1045, see Sources); whether an
+unauthorized server also waits 60 min before asking again (older documents suggest
+shorter retries; since settled, see Sources); whether unauthorizing from the server's own console signals the service at once; whether workgroup
 rogue detection by DHCPINFORM still works unchanged in current Windows Server. It was confident about Enterprise Admins
 and `CN=NetServices,CN=Services,CN=Configuration`, and fairly confident about 1046.
 

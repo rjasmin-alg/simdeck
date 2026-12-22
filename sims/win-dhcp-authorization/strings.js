@@ -65,7 +65,7 @@
       reNoDomain: 'bez domene',
       noteAuth: '+ {srv} (admin)',
       noteUnauth: '− {srv} (admin)',
-      noteStops: 'staje · 1047',
+      noteStops: 'staje · 1045',
       noteServes: 'služi',
       noteServesNone: 'nitko ne odgovara: služi',
       noteNoOffer: 'nema ponude',
@@ -153,7 +153,7 @@
         '<p>Promjena popisa ne djeluje odmah: poslužitelj je saznaje pri sljedećoj provjeri. Uklonjeni poslužitelj ' +
         'zato još služi do svoje provjere, a tek ovlašteni još šuti.</p>' +
         '<p>Windows poslužitelj u radnoj grupi ne može pitati AD. Umjesto toga šalje DHCPINFORM na svoj segment; ako ' +
-        'odgovori poslužitelj koji navodi domenu, prestaje služiti (događaj 1047).</p>' +
+        'odgovori poslužitelj koji navodi domenu, prestaje služiti (događaj 1045).</p>' +
         '<p>DHCP poslužitelj koji nije Windows (drugi softver ili mali usmjernik) ne zna ništa o AD-u i odgovara na ' +
         'svaki DHCPDISCOVER. Klijent uzima prvu ponudu, pa dobiva adresu i [[gateway]] tuđe mreže. Ovlaštenje samo ' +
         'drži Windows poslužitelje pristojnima; od lažnih poslužitelja štiti <em lang="en">DHCP snooping</em> na ' +
@@ -215,7 +215,7 @@
       reNoDomain: 'no domain',
       noteAuth: '+ {srv} (admin)',
       noteUnauth: '− {srv} (admin)',
-      noteStops: 'stops · 1047',
+      noteStops: 'stops · 1045',
       noteServes: 'serves',
       noteServesNone: 'nobody answers: serves',
       noteNoOffer: 'no offer',
@@ -299,7 +299,7 @@
         '<p>A change to the list doesn\'t act at once: the server finds out at its next check. A server just removed ' +
         'keeps serving until its check, and one just authorized stays silent until then.</p>' +
         '<p>A Windows server in a workgroup cannot ask AD. Instead it sends DHCPINFORM on its segment; if a server that ' +
-        'names a domain answers, it stops serving (event 1047).</p>' +
+        'names a domain answers, it stops serving (event 1045).</p>' +
         '<p>A DHCP server that isn\'t Windows (other software or a small router) knows nothing about AD and answers ' +
         'every DHCPDISCOVER. The client takes the first offer, so it gets an address and a [[gateway]] from another ' +
         'network. Authorization only keeps Windows servers polite; the defence against rogue servers is DHCP snooping on ' +

@@ -139,7 +139,7 @@
   var CLIENT = { OFF: 'clOff', SELECTING: 'clSelecting', REQUESTING: 'clRequesting', BOUND: 'clBound', INIT: 'clInit' };
   var RE = { serves: 'reServes', silent1046: 'reSilent1046', silent: 'reSilent', stopped: 'reStopped', takes: 'reTakes',
     late: 'reLate', frees: 'reFrees', bound: 'reBound', wrongNet: 'reWrongNet', domain: 'reDomain', noDomain: 'reNoDomain' };
-  var NOTE = { stops1047: 'noteStops', servesNoDomain: 'noteServes', servesNoAnswer: 'noteServesNone', noOffer: 'noteNoOffer' };
+  var NOTE = { stops1045: 'noteStops', servesNoDomain: 'noteServes', servesNoAnswer: 'noteServesNone', noOffer: 'noteNoOffer' };
 
   /** Data (names, addresses, times, event numbers, message names) is not language: the word check skips translate="no". */
   function data(text, cls) { return h('span', { translate: 'no', class: cls === undefined ? 'au-mono' : cls || null }, String(text)); }
@@ -239,7 +239,7 @@
     var ch = r.n === c.n, time = hm(r.t);
     if (r.kind === 'note') {
       var text = r.what === 'auth' ? t.parts('noteAuth', { srv: data(r.who, '') }) : r.what === 'unauth' ? t.parts('noteUnauth', { srv: data(r.who, '') }) : t(NOTE[r.what]);
-      return { kind: 'note', lane: r.lane, text: text, k: r.what === 'stops1047' || r.what === 'noOffer' ? 'fill' : 'solid',
+      return { kind: 'note', lane: r.lane, text: text, k: r.what === 'stops1045' || r.what === 'noOffer' ? 'fill' : 'solid',
         time: time, cause: r.lane === 'AD' ? t('causeAdmin') : null, changed: ch };
     }
     var re = {};
@@ -314,7 +314,7 @@
       case 'informReplies':
         var dom = r.from.filter(function (id) { return id !== 'ROGUE'; });
         var silent = s.servers.filter(function (y) { return y.kind === 'windowsDomain' && !y.serving; }).map(function (y) { return y.id; });
-        if (r.found) addList('capFound', dom, { domain: q(L.DOMAIN), ev: q(1047) });
+        if (r.found) addList('capFound', dom, { domain: q(L.DOMAIN), ev: q(1045) });
         if (r.from.indexOf('ROGUE') >= 0) add('capRogueNoDomain');
         if (silent.length) addList('capSilentNoCount', silent);
         if (!r.found) add('capNone');
