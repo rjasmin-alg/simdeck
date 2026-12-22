@@ -291,6 +291,16 @@ test('presets match SPEC.md: their params, in order', () => {
   for (const x of logic.presets) assert.deepEqual(x.params, P(want[x.id]), x.id);
 });
 
+test('rule 11: above 120° between two lines the state is steep, even within the WLL; 120° itself is not', () => {
+  const s = (o) => logic.initial(P(o));
+  assert.equal(s({ lines: 'two', angle: 120 }).steep, false);
+  const just = s({ lines: 'two', angle: 125 });
+  assert.equal(just.steep, true);
+  assert.deepEqual(just.lines.map((l) => l.state), ['ok', 'ok'], 'within the number, and steep all the same');
+  assert.equal(s({ lines: 'one', angle: 160 }).steep, false, 'one line has no angle');
+  assert.deepEqual(logic.presets.filter((x) => logic.initial(x.params).steep).map((x) => x.id), ['wide']);
+});
+
 // ── generic checks every sim keeps ──
 
 /** A spread of params: every choice, and every preset. */

@@ -36,7 +36,7 @@
       preset_worn: 'Istrošena omča',
       hint_worn: 'Oznaka i dalje kaže 100 kg',
       preset_wide: 'Široko, 150°',
-      hint_wide: 'Otvori kut do 160°',
+      hint_wide: 'U granici, ali kut je prevelik',
 
       formula: 'WLL = prekidna sila ÷ 5 (ovdje)   T = W ÷ (2·cos(θ/2))   T·(1 + √(1 + 2d/δ))',
       view: 'Sa strane: cijev rešetke, užad i reflektor',
@@ -53,6 +53,8 @@
       pieceBreaks: 'puca na {v} kg',
       weakest: 'najslabija',
       state_ok: 'u granici',
+      state_steep: 'kut prevelik',
+      steepBadge: 'kut {a}°: iznad 120° se ne vješa',
       state_over: 'iznad WLL-a',
       state_unrated: 'bez WLL-a',
       state_breaks: 'puca',
@@ -98,6 +100,8 @@
       capAngleStraight: 'Na miru, ravno, svako nosi točno pola reflektora od {w} kg.',
       capAngle120: 'Na miru, pod 120° svako uže nosi cijeli reflektor.',
       capAngleMore: 'Na miru, pod kutom {a}° svako uže nosi više od cijelog reflektora od {w} kg.',
+      capSteep: 'Iznad 120° se ne vješa, ni kad je broj još u granici: sila naglo raste.',
+      capSteepOver: 'Iznad 120° se ne vješa: sila naglo raste.',
       capUnrated: 'Kuka nema oznaku: nitko ne može reći koliko drži, pa joj u vješanju nije mjesto (ovdje visi da se vidi što bi bilo). Vuče {f} kg, a puca na nepoznatom teretu (ovdje {b} kg).',
 
       explain: '<p><b>Radno opterećenje i prekidna sila.</b> Svaki komad opreme za vješanje (stega, čelična omča, ' +
@@ -111,7 +115,8 @@
         'lakši reflektor istegne uže manje, pa je i njegov omjer veći.</p>' +
         '<p><b>Dva užeta pod kutom.</b> Kad dva užeta drže jedan teret, svako nosi pola samo dok vise ravno. Kad se ' +
         'razmaknu, svako mora vući i u stranu, pa nosi T = W ÷ (2·cos(θ/2)): više od pola, sve više što je kut veći, ' +
-        'pod 120° cijeli teret svako, a pod 160° skoro tri puta toliko.</p>' +
+        'pod 120° cijeli teret svako, a pod 160° skoro tri puta toliko. Zato se iznad 120° ne vješa, ni kad je broj još ' +
+        'u granici: dalje i malo veći kut naglo povećava silu.</p>' +
         '<p><b>Najslabija karika.</b> Uže je jako koliko i njegov najslabiji komad. Manji škopac s oznakom 25 kg ' +
         'ograničava cijelo uže na 25 kg, koliko god jaka bila omča. Istrošena omča i dalje nosi oznaku 100 kg, ali puca ' +
         'mnogo ranije; kuka bez oznake ne kaže ništa, pa joj u vješanju nije mjesto.</p>' +
@@ -154,7 +159,7 @@
       preset_worn: 'Worn sling',
       hint_worn: 'The label still says 100 kg',
       preset_wide: 'Wide, 150°',
-      hint_wide: 'Open the angle to 160°',
+      hint_wide: 'Within the limit, but too wide',
 
       formula: 'WLL = breaking ÷ 5 (here)   T = W ÷ (2·cos(θ/2))   T·(1 + √(1 + 2d/δ))',
       view: 'From the side: the grid pipe, the lines and the lamp',
@@ -171,6 +176,8 @@
       pieceBreaks: 'breaks at {v} kg',
       weakest: 'weakest',
       state_ok: 'within',
+      state_steep: 'angle too wide',
+      steepBadge: '{a}°: nothing is hung above 120°',
       state_over: 'over the WLL',
       state_unrated: 'no WLL',
       state_breaks: 'breaks',
@@ -216,6 +223,8 @@
       capAngleStraight: 'At rest, hanging straight, each carries exactly half of the {w} kg lamp.',
       capAngle120: 'At rest, at 120° each line carries the whole lamp.',
       capAngleMore: 'At rest, at {a}° each line carries more than the whole {w} kg lamp.',
+      capSteep: 'Nothing is hung above 120°, even while the number is within the limit: the pull rises steeply.',
+      capSteepOver: 'Nothing is hung above 120°: the pull rises steeply.',
       capUnrated: 'The hook has no rating: nobody can say what it holds, so it has no place in hanging (here it hangs to show what would happen). It pulls {f} kg and breaks at an unknown load (here {b} kg).',
 
       explain: '<p><b>Working load limit and breaking strength.</b> Every piece of hanging hardware (a clamp, a steel ' +
@@ -230,7 +239,8 @@
         'a lighter lamp stretches the line less, so its factor is larger.</p>' +
         '<p><b>Two lines at an angle.</b> When two lines hold one load, each carries half only while they hang straight. ' +
         'Spread apart, each has to pull sideways too, so it carries T = W ÷ (2·cos(θ/2)): more than half, more as the ' +
-        'angle opens, the whole load each at 120°, and almost three times it at 160°.</p>' +
+        'angle opens, the whole load each at 120°, and almost three times it at 160°. That is why nothing is hung above 120°, ' +
+        'even while the number is within the limit: from there on a slightly wider angle adds a lot of pull.</p>' +
         '<p><b>The weakest link.</b> A line is as strong as its weakest piece. A smaller shackle marked 25 kg limits the ' +
         'whole line to 25 kg, however strong the sling. A worn sling still carries its 100 kg marking but breaks much ' +
         'earlier; a hook with no rating says nothing, so it has no place in hanging.</p>' +

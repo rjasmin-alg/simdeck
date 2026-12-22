@@ -70,8 +70,10 @@ colleague who trains crews:
 - The safety factor 5 and the idea that hardware types use different factors (wire rope slings, chain, textiles,
   shackles; EN 13414-1, EN 818, EN 13889) and that overhead rigging over people uses higher ones: from memory, none
   quoted or named on the page.
-- Sling-angle tables (the 120° rule) in lifting guidance (HSE L113 for LOLER): from memory; the formula itself is
-  statics.
+- The 120° limit between two sling legs, checked 2026-12-22 in the NSW Government dogging and rigging guide:
+  https://nsw.gov.au/employment/dogging-and-rigging/guide/part-1-general-rigging-principles/sling-selection-and-working-load-limit/selection-and-use-slings
+  ("No sling should be used if the included angle exceeds 120 degrees"). Until then the page showed 150° in green as
+  "within"; above 120° it now shows a warning (SPEC.md rule 11). The formula itself is statics.
 - The fall factor and shock-load guidance from rope access and fall arrest: from memory.
 - Directive 2009/104/EC (lifting equipment, loads not over people), 89/391/EEC and the Zakon o zaštiti na radu: not
   named on the page.

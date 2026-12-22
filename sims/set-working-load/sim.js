@@ -92,7 +92,10 @@
     });
   }
 
-  /** The whole state from the params (SPEC.md rules 6–10). */
+  /** Rule 11: no lifting sling is used with more than 120° between its legs, whatever the pull. */
+  var MAX_ANGLE = 120;
+
+  /** The whole state from the params (SPEC.md rules 6–11). */
   function derive(params) {
     var p = clean(params);
     var m = LAMPS[p.lamp].m, w = rg.weight(m);
@@ -139,6 +142,7 @@
       stopIn: rg.catchDistance(drop, stretch),
       tPeak: tPeak,
       lines: lines,
+      steep: n > 1 && angle > MAX_ANGLE,
       falls: lines.some(function (l) { return l.state === 'breaks'; })
     };
   }

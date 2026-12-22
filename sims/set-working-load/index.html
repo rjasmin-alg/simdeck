@@ -73,7 +73,9 @@
 [data-sim="set-working-load"] .wl-small { color: var(--muted); font-size: var(--fs-sm); }
 [data-sim="set-working-load"] .wl-verdict { padding: 0.1rem 0.7rem; border: 0.2rem solid var(--ok); border-radius: var(--radius); font-size: 1.2rem; font-weight: 700; }
 [data-sim="set-working-load"] .wl-verdict[data-state='over'],
+[data-sim="set-working-load"] .wl-verdict[data-state='steep'],
 [data-sim="set-working-load"] .wl-verdict[data-state='unrated'] { border-color: var(--warn); border-style: dashed; }
+[data-sim="set-working-load"] .wl-verdict[data-state='steep']::before { content: '▲ '; }
 [data-sim="set-working-load"] .wl-verdict[data-state='breaks'] { border-style: dashed; border-color: var(--danger); background: var(--danger); color: var(--bg); }
 [data-sim="set-working-load"] .wl-stagebox { flex: 1 1 auto; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; }
 [data-sim="set-working-load"] .wl-fig { position: relative; width: min(100cqw, 100cqh * 600 / 560); aspect-ratio: 600 / 560; }
@@ -118,9 +120,11 @@
 [data-sim="set-working-load"] .wl-chip { padding: 0 0.5rem; border: 2px solid var(--ok); border-radius: var(--radius-sm); font-weight: 700; }
 [data-sim="set-working-load"] .wl-chip[data-state='ok']::before { content: '✓ '; }
 [data-sim="set-working-load"] .wl-chip[data-state='over']::before,
+[data-sim="set-working-load"] .wl-chip[data-state='steep']::before,
 [data-sim="set-working-load"] .wl-chip[data-state='unrated']::before { content: '▲ '; }
 [data-sim="set-working-load"] .wl-chip[data-state='breaks']::before { content: '✕ '; }
 [data-sim="set-working-load"] .wl-chip[data-state='over'],
+[data-sim="set-working-load"] .wl-chip[data-state='steep'],
 [data-sim="set-working-load"] .wl-chip[data-state='unrated'] { border-color: var(--warn); border-style: dashed; }
 [data-sim="set-working-load"] .wl-chip[data-state='breaks'] { border-color: var(--danger); background: var(--danger); color: var(--bg); }
 
@@ -331,7 +335,7 @@
       if (s.falls && l.state !== 'breaks') return;   // what the other line takes after one breaks is not modelled
       kids.push(tag(Math.max(60, Math.min(VW - 60, mx)), my, (s.n > 1 ? l.id + ' · ' : '') + t('kg', { v: kgf(l.force) }), null, l.state));
     });
-    if (s.params.drop > 0 && !s.falls) kids.push(tag(CX - 112, geo.hookY - s.params.drop * CM / 2 + 26, t('dropMark', { d: s.params.drop }), 'wl-plain'));
+    if (s.params.drop > 0 && !s.falls) kids.push(tag(s.steep ? CX - 92 : CX - 112, s.steep ? geo.hookY + 62 : geo.hookY - s.params.drop * CM / 2 + 26, t('dropMark', { d: s.params.drop }), 'wl-plain'));
     kids.push(tag(CX, FLOOR + 20, t('zone'), 'wl-zonetag'));
     kids.push(tag(CX + 200, FLOOR - 130, t('around'), 'wl-plain'));
     return h('div', { class: 'wl-stagebox' }, h('div', { class: 'wl-fig' }, kids));
@@ -342,6 +346,7 @@
   function lineCard(s, l, scaleKg) {
     var pct = function (n) { return Math.min(100, 100 * (n / G) / scaleKg) + '%'; };
     var over = l.state !== 'ok';
+    var chip = s.steep && l.state === 'ok' ? 'steep' : l.state;   // rule 11: no green chip above 120°
     var kids = [h('div', { class: 'wl-fill sd-fill' + (over ? ' sd-hatch' : ''), dataset: { c: over ? '5' : '1' }, style: { width: pct(l.force) } })];
     if (l.wll !== null) {
       kids.push(h('div', { class: 'wl-wll', style: { left: pct(l.wll) } }));
@@ -365,7 +370,7 @@
       h('div', { class: 'wl-row' },
         h('span', { class: 'wl-name' }, t('lineName', { id: l.id })),
         h('span', { class: 'wl-num wl-big' }, t('kgN', { kg: kgf(l.force), n: num(l.force, 0) })),
-        h('span', { class: 'wl-chip', dataset: { state: l.state } }, t('state_' + l.state))),
+        h('span', { class: 'wl-chip', dataset: { state: chip } }, t('state_' + chip))),
       h('div', { class: 'wl-row wl-small' }, h('span', null, share), h('span', null, margin)),
       h('div', { class: 'wl-bar', role: 'img', 'aria-label': t('kgN', { kg: kgf(l.force), n: num(l.force, 0) }) + ', ' + share }, kids),
       h('ul', { class: 'wl-chain' }, chain));
@@ -416,6 +421,7 @@
       if (p.drop > 0) out.push(drop());
       else if (s.n > 1) out.push(angleNote(s));
     }
+    if (s.steep) out.push(t(A.state === 'ok' && !s.falls ? 'capSteep' : 'capSteepOver'));
     return out.join(' ');
   }
 
@@ -455,7 +461,8 @@
           h('div', { class: 'wl-side' },
             h('div', { class: 'wl-sidehead' },
               h('span', { class: 'wl-small' }, t('view')),
-              h('span', { class: 'wl-verdict', dataset: { state: worst } }, t('state_' + worst))),
+              s.steep ? h('span', { class: 'wl-verdict', dataset: { state: 'steep' } }, t('steepBadge', { a: s.angle })) : null,
+              s.steep && worst === 'ok' ? null : h('span', { class: 'wl-verdict', dataset: { state: worst } }, t('state_' + worst))),
             stageFigure(s)),
           h('div', { class: 'wl-right' },
             s.lines.map(function (l) { return lineCard(s, l, scaleKg); }),
