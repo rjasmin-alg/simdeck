@@ -60,7 +60,7 @@
     // A public-CA style chain root → intermediate → leaf (invented names and dates, SPEC.md).
     pubroot: cert('example-root.crt', PUB_ROOT, PUB_ROOT, '2016-01-01', '2041-01-01'),
     pubint: cert('example-issuing-1.crt', PUB_INT, PUB_ROOT, '2024-03-01', '2029-03-01'),
-    web: cert('www.example.com.crt', 'CN=www.example.com', PUB_INT, '2026-06-01', '2027-06-01'),
+    web: cert('www.example.com.crt', 'CN=www.example.com', PUB_INT, '2026-06-01', '2026-12-17'), // 200 days, the most a public CA may give since 2026-03-15
     // DR estate scan 2026-11-01: the wildcard (public CA, 397-day) and p4-commit's self-signed certificate.
     wild: cert('wildcard.crt', 'CN=*.quillmoor.example', PUB_INT, '2025-10-18', '2026-11-19'),
     p4: cert('p4-commit.crt', 'CN=p4-commit', 'CN=p4-commit', '2024-12-01', '2026-12-01')
@@ -305,7 +305,7 @@
 
   /**
    * The timer's runs up to endH: { t, catchUp }. A trigger while the machine is off is missed; at boot a missed trigger
-   * runs once at once (catch-up, the timer's "persistent" setting, UL ch21). The first run (day 0) issues the certificate.
+   * runs once, after the same delay (catch-up, the timer's "persistent" setting, UL ch21; SPEC.md, Schedule). The first run (day 0) issues the certificate.
    */
   function acmeRuns(env, endH) {
     var out = [], missed = false;
@@ -314,7 +314,7 @@
         var t = day * 24 + ACME.RUN_H[i] + ACME.DELAY_H;
         if (t > endH) continue;
         if (env.machineOff && t >= ACME.OFF_FROM_H && t < ACME.BOOT_H) { missed = true; continue; }
-        if (env.machineOff && missed && t >= ACME.BOOT_H) { out.push({ t: ACME.BOOT_H, catchUp: true }); missed = false; }
+        if (env.machineOff && missed && t >= ACME.BOOT_H) { out.push({ t: ACME.BOOT_H + ACME.DELAY_H, catchUp: true }); missed = false; }
         out.push({ t: t, catchUp: false });
       }
     }
@@ -528,9 +528,12 @@
     return out; // none: the client does not ask (rule 2)
   }
 
-  /** Status → verdict. An unknown status is accepted (soft-fail) unless the client is set to hard-fail. */
+  /** Status → verdict. An unknown status is accepted (soft-fail) unless the client is set to hard-fail. A stapled
+      "revoked" has its own exit status, 91, and no alert is named (SPEC.md, rule 7). */
   function revVerdict(status, check, hardFail) {
-    if (status === 'revoked') return { verdict: 'revoked', accepted: false, exit: 60, reason: 'revoked', alert: 'certificate_revoked', fix: 'server' };
+    var stapled = check === 'stapled';
+    if (status === 'revoked') return { verdict: 'revoked', accepted: false, exit: stapled ? 91 : 60, reason: 'revoked',
+      alert: stapled ? null : 'certificate_revoked', fix: 'server' };
     if (status === 'unknown') {
       if (!hardFail) return { verdict: 'unknown-soft-fail', accepted: true, exit: 0, reason: null, alert: null, fix: null };
       return { verdict: 'unknown-hard-fail', accepted: false, exit: 60, reason: check === 'crl' ? 'crl-unavailable' : 'status-unknown',

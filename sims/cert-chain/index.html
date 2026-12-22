@@ -187,6 +187,7 @@
 }
 [data-sim="cert-chain"] .cc-result[data-exit='0'] { border-color: var(--ok); }
 [data-sim="cert-chain"] .cc-result[data-exit='60'],
+[data-sim="cert-chain"] .cc-result[data-exit='91'],
 [data-sim="cert-chain"] .cc-result[data-exit='7'] { border-color: var(--danger); border-style: double; border-width: 0.35rem; }
 [data-sim="cert-chain"] .cc-result.sd-changed { background: var(--hl); color: var(--on-hl); }
 [data-sim="cert-chain"] .cc-result.sd-changed .cc-meta { color: var(--on-hl); }
@@ -252,6 +253,8 @@
 [data-sim="cert-chain"] .sd-presets { grid-template-columns: 1fr 1fr; }
 /* seven on the chain page (five and the two ways in): tighter lines keep the panel on one screen */
 [data-sim="cert-chain"] .sd-preset { line-height: 1.15; }
+[data-sim="cert-chain"] .sd-ctl { gap: 0.1rem; }
+[data-sim="cert-chain"] .sd-hint { line-height: 1.25; }
 /* ── Revocation (story 'revoke', task pki-revocation): server | the CA (its record, its lists, its OCSP responder) |
    client, then the checks and the verdict. Revoked = a crossed seal badge AND the subject struck through; the list or
    response the client acted on is outlined; the verdict box: solid ok / dashed warn (soft-fail) / double danger. ── */
@@ -283,7 +286,7 @@
 [data-sim="cert-chain"] .rv-q[data-bad] { color: var(--danger); font-weight: 700; }
 [data-sim="cert-chain"] .rv-box.sd-changed .rv-q[data-bad] { color: var(--on-hl); }
 [data-sim="cert-chain"] .rv-status { font-family: var(--mono); }
-[data-sim="cert-chain"] .rv-staple { border-style: dashed; border-width: 0.2rem; border-color: var(--c3); }
+[data-sim="cert-chain"] .rv-staple { border-style: dashed; }
 [data-sim="cert-chain"] .rv-staple-head { display: flex; align-items: center; gap: 0.3rem; }
 [data-sim="cert-chain"] .rv-mode { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.45rem; }
 [data-sim="cert-chain"] .rv-result[data-verdict='unknown-soft-fail'] { border-color: var(--warn); border-style: dashed; border-width: 0.25rem; }
@@ -295,8 +298,10 @@
 [data-sim="cert-chain"] .sd-swatch[data-shape="rv-crl"] { border-left: 0.3rem solid var(--accent); border-radius: 0; background: repeating-linear-gradient(180deg, var(--bg) 0 0.18em, var(--ink) 0.18em 0.28em); }
 [data-sim="cert-chain"] .sd-swatch[data-shape="rv-ocsp"] { border: 0; border-radius: 0; background: none; position: relative; }
 [data-sim="cert-chain"] .sd-swatch[data-shape="rv-ocsp"]::after { content: '⇄'; position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; line-height: 1; }
-[data-sim="cert-chain"] .sd-swatch[data-shape="rv-staple"] { border: 0.15rem dashed var(--c3); background: var(--bg); }
+[data-sim="cert-chain"] .sd-swatch[data-shape="rv-staple"] { border: 0.15rem dashed var(--accent); background: var(--bg); }
 [data-sim="cert-chain"] .sd-swatch[data-shape="rv-verdict"] { width: 1.6em; border: 0; background: linear-gradient(90deg, var(--ok) 0 33%, var(--warn) 33% 66%, var(--danger) 66%); }
+/* a note stands on the ACME client's lane, the first one: it starts at the lifeline and runs to the right */
+[data-sim="cert-chain"] .ac .sd-seq-note { transform: translateX(-1.2rem); }
 /* legend swatches for the timeline */
 [data-sim="cert-chain"] .sd-swatch[data-shape="ac-run"] { width: 0.3rem; height: 0.6rem; border: 0; border-radius: 0; background: var(--muted); }
 [data-sim="cert-chain"] .sd-swatch[data-shape="ac-fail"] { width: 0.3rem; border: 0; border-radius: 0; background: var(--danger); }
@@ -488,8 +493,14 @@
         hosts.length === 1 ? data(hosts[0], 'cc-host')
           : [h('b', null, t.n('endpointsShare', hosts.length)), data(hosts.join(' · '), 'cc-hosts')],
         h('span', { class: 'cc-port' + (changedPort ? ' sd-changed' : ''), dataset: cn.listening443 ? {} : { closed: '' } },
-          cn.listening443 ? '✓' : '✗', cn.listening443 ? t('portOpen') : t('portClosed'))),
+          cn.listening443 ? '✓' : '✗', cn.listening443 ? portText(hosts) : t('portClosed'))),
       h('div', { class: 'cc-chain' }, chain));
+  }
+
+  /** 'port 443 open' from the endpoints' own ports; when they differ, no number. */
+  function portText(hosts) {
+    var ports = hosts.map(function (x) { return x.split(':')[1] || '443'; });
+    return ports.every(function (x) { return x === ports[0]; }) ? t('portOpen', { p: ports[0] }) : t('portsOpen');
   }
 
   /** What the client found in its store: hit anchors, and a dashed "?" for an issuer nobody has. */
@@ -636,8 +647,8 @@
   var TL_DAYS = A.END_H / 24 - 1; // the axis runs from day 0 to day 155
   var TOKEN = 'tok-7Hq';
   function hhmm(t) { var x = t % 24; return (x < 10 ? '0' : '') + x + ':00'; }
-  /** 'day 60, 15:00' as one node (t.parts takes nodes, not arrays). */
-  function at(x) { return h('span', null, t.parts('acAt', { d: data(String(Math.floor(x / 24))), h: data(hhmm(x)) })); }
+  /** 'day 60, 15:00' as one node (t.parts takes nodes, not arrays); after: the form after "from" and "to" (Croatian). */
+  function at(x, after) { return h('span', null, t.parts(after ? 'acAtAfter' : 'acAt', { d: data(String(Math.floor(x / 24))), h: data(hhmm(x)) })); }
   function dur(hours) {
     var d = Math.floor(hours / 24), hr = hours % 24;
     return hr ? t('acDur', { d: d, h: hr }) : t('acDurD', { d: d });
@@ -703,15 +714,15 @@
       { id: 'CA', mark: 'CA', c: 3, name: t('laneCa'), body: lane(t('bodyCa')) }
     ];
     var rows = [];
-    function note(text, k) { rows.push({ kind: 'note', lane: 'W', text: text, k: k || null, changed: true }); }
+    function note(text, k) { rows.push({ kind: 'note', lane: 'A', text: text, k: k || null, changed: true }); }
     if (a.kind === 'issue') note(t('noteIssue'), 'solid');
     else if (a.kind === 'noop') note(t('noteNoop', { dur: dur(a.run.leftH) }));
     else if (a.kind === 'tie') note(t('noteTie'));
-    else if (a.kind === 'off') rows.push({ kind: 'note', lane: 'W', text: t('noteOff'), k: 'fill', changed: true, down: ['A', 'W'] });
+    else if (a.kind === 'off') rows.push({ kind: 'note', lane: 'A', text: t('noteOff'), k: 'fill', changed: true, down: ['A', 'W'] });
     else if (a.kind === 'check' && !a.exchange) note(t('noteCheckOk', { dur: dur(a.run.leftH) }));
     else if (a.exchange) {
-      if (a.kind === 'check') rows.push({ kind: 'note', lane: 'W', text: t('noteCheckFail'), k: 'fill', changed: true });
-      if (a.run.catchUp) rows.push({ kind: 'note', lane: 'W', text: t('noteBoot'), k: 'solid', changed: a.kind === 'challenge' });
+      if (a.kind === 'check') rows.push({ kind: 'note', lane: 'A', text: t('noteCheckFail'), k: 'fill', changed: true });
+      if (a.run.catchUp) rows.push({ kind: 'note', lane: 'A', text: t('noteBoot'), k: 'solid', changed: a.kind === 'challenge' });
       var fresh = a.exchange.fresh;
       a.exchange.rows.forEach(function (m, i) {
         var r = { from: m.from, to: m.to, changed: a.kind === 'cert' ? i >= fresh : true };
@@ -724,7 +735,7 @@
         } else if (m.msg === 'ready') { r.label = 'ready'; r.c = 1; }
         else if (m.msg === 'fetch80') {
           r.label = 'GET :80'; r.fields = '/.well-known/acme-challenge/' + TOKEN; r.c = 3; r.place = 'mid';
-          if (!m.ok) { r.drop = true; r.re = { W: h('span', null, t('reClosed')) }; delete r.fields; }
+          if (!m.ok) { r.lost = ['W']; r.re = { W: h('span', null, t('reClosed')) }; delete r.fields; }
         } else if (m.msg === 'queryTxt') { r.label = 'TXT?'; r.fields = '_acme-challenge.' + A.NAME; r.c = 3; }
         else if (m.msg === 'proof') { r.label = http ? '200 OK' : 'TXT'; r.fields = TOKEN + '.Kx9w'; r.c = http ? 2 : 5; }
         else if (m.msg === 'noTxt') { r.label = h('span', null, t('lblNoRecord')); r.c = 5; }
@@ -774,7 +785,7 @@
       h('h3', null, t('acServed')),
       h('p', { class: 'cc-subject', translate: 'no' }, 'CN=' + A.NAME),
       h('p', { class: 'ac-small' }, t('issuer') + ': ', data(short(L.CERTS.pubint.subject))),
-      h('p', null, t.parts('acValidity', { from: at(cc.notBeforeH), to: at(cc.notAfterH) })),
+      h('p', null, t.parts('acValidity', { from: at(cc.notBeforeH, true), to: at(cc.notAfterH, true) })),
       h('p', { class: 'cc-clockline', dataset: { state: left < 0 ? 'expired' : 'ok' } }, clockIcon(),
         left >= 0 ? t('acLeft', { dur: dur(left) }) : t('acExpiredFor', { dur: dur(-left) })));
   }
@@ -816,7 +827,7 @@
     if (a.kind === 'retry') return t.parts('acCapRetry', { at: when });
     if (a.kind === 'last') return t.parts('acCapLast', { at: when, n: a.failures });
     var r = a.client.result;
-    if (r.exit === 0 && a.served > 0) return t.parts('acCapCheckOk', { at: when, to: at(a.certs[a.served].notAfterH), exit: b(0) });
+    if (r.exit === 0 && a.served > 0) return t.parts('acCapCheckOk', { at: when, to: at(a.certs[a.served].notAfterH, true), exit: b(0) });
     if (r.reason === 'expired' && r.fix === 'server') return t.parts('acCapCheckFail', { at: when, exit: b(r.exit) });
     return t.parts('acCapCheckOther', { at: when, exit: b(r.exit) });
   }
@@ -893,7 +904,7 @@
       h('div', { class: 'cc-exit' }, h('span', { class: 'cc-meta' }, t('exitStatus')), h('b', { translate: 'no' }, String(r.exit))),
       h('div', { class: 'rv-verdict' }, word),
       r.accepted ? h('div', { class: 'cc-meta' }, t('okPage'))
-        : [h('div', { class: 'cc-msg', translate: 'no' }, MSG[r.reason]), h('div', { class: 'cc-meta' }, t('alert') + ': ', data(r.alert))],
+        : [h('div', { class: 'cc-msg', translate: 'no' }, MSG[r.reason]), h('div', { class: 'cc-meta' }, r.alert ? [t('alert') + ': ', data(r.alert)] : t('rvAborts'))],
       r.accepted && rv.revoked ? h('div', { class: 'rv-truth' }, sealIcon(), t('rvTruthRevoked')) : null,
       r.fix ? h('div', { class: 'cc-fix' }, t('rvFixRevoked')) : null);
   }
@@ -993,7 +1004,7 @@
     params: [
       { key: 'story', type: 'choice', label: t('state'), visible: function () { return false; },
         options: [['book', t('presetBook')], ['intermediate', t('presetIntermediate')], ['clocks', t('presetClocks')], ['one', t('presetBuild')], ['acme', t('presetAcme')], ['revoke', t('presetRevoke')]] },
-      { key: 'https443Open', type: 'toggle', label: t('https443Open'), visible: notEstate },
+      { key: 'https443Open', type: 'toggle', label: t('https443Open'), hint: t('hintStart'), visible: notEstate },
       { key: 'serverCert', type: 'select', label: t('serverCert'), visible: notEstate,
         options: [['self', t('certSelf')], ['lab', t('certLab')], ['expired', t('certExpired')], ['public', t('certPublic')]],
         disabled: function (p) { return p.story === 'intermediate' ? t('offStoryPublic') : p.story === 'book' ? t('offBookCert') : false; } },

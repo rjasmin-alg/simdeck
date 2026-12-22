@@ -27,10 +27,9 @@ Class: stepper. Model: `sim.js` (pure). Tests: `sim.test.js`. Words: `strings.js
 - **[5280]** RFC 5280 §3.2 (obtain and validate), §4.1.2.5 (validity: "from notBefore through notAfter,
   inclusive"), §4.1.2.6 (subject), §6.1 and §6.1.1 (path validation; the trust anchor is an input, trusted because it
   arrived out of band), as quoted in [UL21]'s footnotes.
-- **[8446]** RFC 8446 / RFC 9846 §4.4.2 (Certificate message: the sender's certificate first, each following one
+- **[8446]** RFC 8446 §4.4.2 / RFC 9846 §4.5.1 (Certificate message: the sender's certificate first, each following one
   certifying the one before), §6.2 (`unknown_ca`, `certificate_expired`, `bad_certificate`). The `unknown_ca` and
-  `certificate_expired` texts are quoted in [UL21]'s footnotes *(check: 9846's section numbers taken from the book's
-  citation)*.
+  `certificate_expired` texts are quoted in [UL21]'s footnotes (read at https://www.rfc-editor.org/rfc/rfc9846.txt).
 - **[DR-scan]** `dr-lecture-estate/student/certs/tls-scan-2026-11-01.txt` (student material): `CN=*.quillmoor.example`,
   public CA (OV, 397-day), notAfter 2026-11-19, "expires in 17 d", on five endpoints (hq-fw01, cloud-web01,
   git-cloud, rq-colo01:8082, tracklist01:443); `p4-commit:1666`, `CN=p4-commit`, self-signed, notAfter 2026-12-01,
@@ -201,11 +200,12 @@ Clock range at the book's date: −400 → 2025-08-01 (`www1.crt` not yet valid:
 
 - **Whole days.** Real certificates carry a time of day (`www1-istekao.crt`: `Jun 1 00:00:00 2025 GMT`); the model
   counts days with an inclusive window.
-- **Names are not matched** (SAN / RFC 9525 out of scope). The package certificate's subjects are shown as
+- **Names are not matched** (SAN / RFC 9525 out of scope; the explanation says the client checks them too). The package certificate's subjects are shown as
   `CN=localhost` and `CN=localhost CA` *(check: the book shows the file name `localhost.crt` and the client's message,
   not the subjects)*, and their dates as the day the book's machine made them (2026-09-05 … 2027-09-05) *(check)*.
 - The public chain (`Example Root CA`, `Example Issuing CA 1`, `www.example.com`, their dates) is invented
-  (documentation names); the wildcard's issuer in the estate is "public CA (OV, 397-day)" [DR-scan], drawn as the same
+  (documentation names); the leaf lasts 200 days (2026-06-01 … 2026-12-17), the most a public CA may give for one issued
+  since 2026-03-15 (https://cabforum.org/working-groups/server/baseline-requirements/requirements/ §6.3.2); the wildcard's issuer in the estate is "public CA (OV, 397-day)" [DR-scan], drawn as the same
   invented intermediate and root. The wildcard's `notBefore` (2025-10-18) is notAfter − 397 days (with the inclusive window that is 398 calendar days;
   invented anyway); p4-commit's
   `notBefore` (2024-12-01) is invented.
@@ -229,16 +229,20 @@ kit view K1, and at the end the host's own check (`validate()`) of the certifica
   when **less than a third** of the lifetime is left (client ≥ 4.0.0; older docs: 30 days); "renew may run as often as
   you like, it usually does nothing".
 - **[8555]** RFC 8555 §7.4 (order, finalize, certificate), §8.3 (HTTP-01: the CA fetches the key authorization over
-  HTTP on port 80), §8.4 (DNS-01: a TXT record at `_acme-challenge.<name>`) *(check: section numbers from the task and
-  memory, not re-read)*.
-- CA documentation "Challenge Types" (as cited in UL21): 90-day certificates; wildcard names only with DNS-01 *(check)*.
+  HTTP on port 80), §8.4 (DNS-01: a TXT record at `_acme-challenge.<name>`)
+  (https://www.rfc-editor.org/rfc/rfc8555.txt).
+- CA documentation "Challenge Types" (as cited in UL21): 90-day certificates; wildcard names only with DNS-01
+  (https://letsencrypt.org/docs/challenge-types/). Lifetimes are getting shorter
+  (https://letsencrypt.org/2025/12/02/from-90-to-45), so the page says "in this example".
 
 ### Model (`sim.js`, ACME block; pure, hours since day 0 00:00)
 
 - **Schedule** (rule 6): runs at 00:00 and 12:00 every day plus the timer's delay, **fixed at 3 h** (the task: a fixed
   offset, not randomness), so 03:00 and 15:00. The first run (day 0, 03:00) issues the first certificate (how is out of
   scope). With `machineOff` the machine is off from day 59 00:00 to day 62 08:00: the triggers in between are missed,
-  and **one** catch-up run starts at boot (rule 6, `Persistent`); scheduled runs continue after it.
+  and **one** catch-up run starts after boot with the same 3 h delay, day 62 11:00 (rule 6, `Persistent`: "such
+  triggering is nonetheless subject to the delay",
+  https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html); scheduled runs continue after it.
 - **Rule 1** (`acmeDue`): renew when `3 · (notAfter − t) < notAfter − notBefore`: less than a third left, in integers.
   **Tie-break: exactly a third left is "not yet".** A certificate issued at day 0 03:00 has notAfter day 90 03:00; at
   day 60 03:00 exactly 720 h of 2160 are left → the run is a no-op (`tie`); the 15:00 run renews. The next renewal is
@@ -261,7 +265,7 @@ kit view K1, and at the end the host's own check (`validate()`) of the certifica
 ### Steps (one per event; `acmeFrames`)
 
 issue (step 0) → day 30 03:00 no-op → [machineOff: day 59 00:00 off] → [the tie run, if it ran] → the first due run
-(challenge, valid or invalid; at boot it is the catch-up) → valid: **cert** (finalize, new certificate) → **check** on
+(challenge, valid or invalid; after a boot it is the catch-up) → valid: **cert** (finalize, new certificate) → **check** on
 day 91; invalid: **retry** (the next run, and the client's check that day: still exit 0) → **last** run at or before
 notAfter (the count of failures) → **check** on day 91.
 
@@ -272,15 +276,14 @@ notAfter (the count of failures) → **check** on day 91.
 | `acme-healthy` | HTTP-01, port 80 open | **5** | tie d60 03:00; renewed d60 15:00 (29 d 12 h left); new notAfter **d150 15:00**; day 91 exit **0** |
 | `acme-port80-closed` | HTTP-01, port 80 closed | **6** | fails from d60 15:00; d61 03:00 fails again, client exit 0; d90 03:00 (0 h left) **60** failures; d91 03:00 62, client exit **60** expired, fix server |
 | `acme-dns01` | DNS-01, port 80 closed, TXT writable | **5** | as healthy, via a TXT record |
-| `acme-machine-off` | HTTP-01, off d59 00:00 – d62 08:00 | **5** | the d60 runs are missed (no tie step); catch-up at boot **d62 08:00** (27 d 19 h left) renews; notAfter **d152 08:00**; day 91 exit 0 |
+| `acme-machine-off` | HTTP-01, off d59 00:00 – d62 08:00 | **5** | the d60 runs are missed (no tie step); catch-up **d62 11:00**, 3 h after boot (27 d 16 h left), renews; notAfter **d152 11:00**; day 91 03:00 61 d 8 h left, exit 0 |
 
 Every combination of the four settings gives 5 or 6 steps. The task's step lists: healthy 5 and port80-closed 6
 as given; the "issue" item is step 0 and the tie run is the extra step (NOTES.md, Deviations).
 
 ### Simplifications
 
-- The timer's random delay is a fixed 3 h; the catch-up run starts at boot with no delay *(check whether the random
-  delay also applies to the catch-up run)*.
+- The timer's random delay is a fixed 3 h, for the catch-up run too.
 - One certificate name (`www.example.com`), the host's invented public chain; account keys, orders and authorizations
   in detail, rate limits, revocation and the web server's reload after renewal are out of scope (the caption and the
   explanation say the reload is assumed).
@@ -298,10 +301,13 @@ connects with different checks. The chain stories and the ACME story are unchang
 
 - **[5280-rev]** RFC 5280 §3.3 (revocation: a certificate may be revoked before its validity period ends; CRLs) and §5
   (CRL: a signed list of revoked serial numbers, `thisUpdate`, `nextUpdate`; a CRL may be issued before `nextUpdate`)
-  *(check: from the RFC as remembered, not re-read for this task)*.
-- **[6960]** RFC 6960 (OCSP: a query about one certificate, a signed answer `good` / `revoked` / `unknown`) *(check)*.
-- **[6066]** RFC 6066 §8, Certificate Status Request (OCSP stapling: the server sends the status in the handshake)
-  *(check)*. RFC 8446 §6.2 for the alerts `certificate_revoked`, `certificate_unknown` *(check)*.
+  (https://www.rfc-editor.org/rfc/rfc5280.txt).
+- **[6960]** RFC 6960 (OCSP: a query about one certificate, a signed answer `good` / `revoked` / `unknown`;
+  https://www.rfc-editor.org/rfc/rfc6960.txt §2.2). Some public CAs have switched OCSP off
+  (https://letsencrypt.org/2024/12/05/ending-ocsp/); the explanation says so.
+- **[6066]** RFC 6066 §8, Certificate Status Request (OCSP stapling: the server sends the status in the handshake;
+  a client MUST abort the handshake if the response is not satisfactory, https://www.rfc-editor.org/rfc/rfc6066.txt). RFC 8446
+  §6.2 for the alerts `certificate_revoked`, `certificate_unknown` (https://www.rfc-editor.org/rfc/rfc8446.txt).
 - `napredna-linux-administracija/meta/toc.md` T50 „PKI u kući — vlastito tijelo, izdavanje, opoziv, obnavljanje po
   mjerilu": the course term *opoziv*; chapters not written, so nothing else is taken from it. The story uses UL ch21's
   own lab CA and `www1.crt` (host certificates), which is exactly T50's "own authority".
@@ -334,7 +340,10 @@ Rules, with their sources:
 6. **Stapled** [6066 §8]: the server sends the CA-signed response in the handshake; the client contacts nobody, so
    `responderReachable` changes nothing and the status is never unknown.
 7. **Verdict**: `revoked` → reject, exit 60, message "certificate revoked", alert `certificate_revoked`, fix on the
-   server (a new key and certificate). Unknown + hard-fail → exit 60, "unable to get certificate CRL" (CRL) or
+   server (a new key and certificate). With a **stapled** "revoked" the client aborts the handshake, exit **91** (invalid
+   certificate status: https://curl.se/libcurl/c/libcurl-errors.html, and the revoked case returns it in
+   https://raw.githubusercontent.com/curl/curl/master/lib/vtls/openssl.c); no alert is named, because which one a client
+   sends is not settled. Unknown + hard-fail → exit 60, "unable to get certificate CRL" (CRL) or
    "certificate status unknown" (OCSP, a generic wording, not a quoted client message), no fix side. *(check: real
    clients may use other exit statuses and messages for these.)*
 
@@ -370,7 +379,7 @@ within 20.
 | `stale-crl` | revoked, CRL, not fresh | held list 2026-10-15 … 10-22 with 0FA2 only | **valid**, exit 0 (a miss) |
 | `ocsp-good` | not revoked, OCSP, reachable | `good` | **valid**, exit 0 |
 | `ocsp-blocked` | revoked, OCSP, unreachable | no answer → `unknown` | **unknown-soft-fail**, exit 0 |
-| `stapled` | revoked, stapled, unreachable | stapled `revoked` | **revoked**, exit 60 |
+| `stapled` | revoked, stapled, unreachable | stapled `revoked` | **revoked**, exit 91, no alert named |
 
 Clock: `stale-crl` at +1 (2026-10-22) still uses the held list; at +2 it fetches the latest and rejects; at +6
 (2026-10-27) even the latest list is out of date → unknown, soft-fail.

@@ -51,7 +51,7 @@ test('tie-break: within one certificate, issuer and signature before the date', 
 
 test('tie-break: the lowest failing link is reported, not a higher one', () => {
   // leaf expired AND intermediate expired: the leaf's date is checked first.
-  const now = D('2029-06-01'); // after both web (2027-06-01) and pubint (2029-03-01)
+  const now = D('2029-06-01'); // after both web (2026-12-17) and pubint (2029-03-01)
   const r = v({ sends: ['web', 'pubint'], now });
   assert.equal(r.result.certId, 'web');
   assert.equal(r.result.reason, 'expired');
@@ -136,10 +136,15 @@ test('rule 6: a wrong client clock alone causes the failure, and the fix is then
   assert.deepEqual([r.result.reason, r.result.fix], ['expired', 'client']);
   const real = v({ sends: ['www1old'], store: ['labca'], now: logic.BOOK_DAY, trueDay: logic.BOOK_DAY });
   assert.deepEqual([real.result.reason, real.result.fix], ['expired', 'server']);
-  // a clock set back can hide an expiry: www.example.com expired on 2027-06-01, the client's clock says 2027-01-01
-  const hidden = v({ sends: ['web', 'pubint'], now: D('2027-01-01'), trueDay: D('2027-08-01') });
+  // a clock set back can hide an expiry: www.example.com expired on 2026-12-17, the client's clock says 2026-12-01
+  const hidden = v({ sends: ['web', 'pubint'], now: D('2026-12-01'), trueDay: D('2027-08-01') });
   assert.equal(hidden.result.exit, 0);
   assert.equal(v({ sends: ['web', 'pubint'], now: D('2027-08-01') }).result.reason, 'expired');
+});
+
+test('the public leaf lasts 200 days at most, as public CAs may issue since 2026-03-15', () => {
+  assert.ok(C.web.notBefore >= D('2026-03-15'));
+  assert.equal(C.web.notAfter - C.web.notBefore + 1, 200);
 });
 
 test('rule 7: no connection is exit 7, no alert, before any certificate is seen', () => {
@@ -383,9 +388,9 @@ test('acme tie-break: on the timeline day 60 03:00 is the tie (exactly 30 d left
   assert.equal(firstRun(tl, 'renewed').day, 60);
 });
 
-test('acme tie-break: a missed run is caught up once at boot, however many were missed; none run while off', () => {
+test('acme tie-break: a missed run is caught up once after boot, with the timer delay, however many were missed; none run while off', () => {
   const runs = logic.acmeRuns(env({ machineOff: true }), AC.END_H);
-  assert.deepEqual(runs.filter((r) => r.catchUp).map((r) => r.t), [AC.BOOT_H]);
+  assert.deepEqual(runs.filter((r) => r.catchUp).map((r) => r.t), [AC.BOOT_H + AC.DELAY_H]);
   assert.equal(runs.filter((r) => r.t >= AC.OFF_FROM_H && r.t < AC.BOOT_H).length, 0);
   // no catch-up when nothing was missed (machine on), and the scheduled runs keep going after boot
   assert.equal(logic.acmeRuns(env(), AC.END_H).filter((r) => r.catchUp).length, 0);
@@ -492,14 +497,16 @@ test('acme-dns01: port 80 closed, DNS-01 renews on day 60 — 5 steps', () => {
   assert.equal(a[5].client.result.exit, 0);
 });
 
-test('acme-machine-off: off on days 59–62, the missed run caught up at boot on day 62 08:00 and renewed — 5 steps', () => {
+test('acme-machine-off: off on days 59–62, the missed run caught up on day 62 11:00, 3 h after boot, and renewed — 5 steps', () => {
   const p = presetParams('acme-machine-off');
   assert.equal(steps(p), 5);
   assert.deepEqual(acmeKinds(p), ['issue', 'noop', 'off', 'challenge', 'cert', 'check']);
   const a = acmeAll(p);
   assert.equal(a[2].t, H(59, 0));
-  assert.deepEqual([a[3].run.t, a[3].run.catchUp, a[3].run.action], [H(62, 8), true, 'renewed']);
-  assert.equal(a[4].certs[1].notAfterH, H(152, 8));
+  assert.deepEqual([a[3].run.t, a[3].run.catchUp, a[3].run.action], [H(62, 11), true, 'renewed']);
+  assert.equal(a[3].run.leftH, H(27, 16));
+  assert.equal(a[4].certs[1].notAfterH, H(152, 11));
+  assert.equal(a[5].run.leftH, H(61, 8));
   assert.equal(a[5].client.result.exit, 0);
   assert.deepEqual([a[3].offFrom, a[3].bootAt], [AC.OFF_FROM_H, AC.BOOT_H]);
 });
@@ -644,7 +651,7 @@ test('revocation rule 5: a stapled response decides without the responder; block
     for (const hardFail of [true, false]) {
       const r = run({ revocationCheck: 'stapled', revokeServerCert: true, responderReachable, hardFail });
       assert.equal(r.lookup.source, 'staple');
-      assert.deepEqual([r.result.verdict, r.result.exit, r.result.alert, r.result.fix], ['revoked', 60, 'certificate_revoked', 'server']);
+      assert.deepEqual([r.result.verdict, r.result.exit, r.result.alert, r.result.fix], ['revoked', 91, null, 'server']);
       assert.equal(run({ revocationCheck: 'stapled', revokeServerCert: false, responderReachable, hardFail }).result.verdict, 'valid');
     }
   const s = end(RP({ revocationCheck: 'stapled', revokeServerCert: true }));
@@ -674,7 +681,7 @@ test('revocation presets: the six outcomes, 6 steps each', () => {
     'stale-crl': ['crl-cached', 'good', 'valid', 0],
     'ocsp-good': ['ocsp', 'good', 'valid', 0],
     'ocsp-blocked': ['ocsp', 'unknown', 'unknown-soft-fail', 0],
-    stapled: ['staple', 'revoked', 'revoked', 60]
+    stapled: ['staple', 'revoked', 'revoked', 91]
   };
   for (const [id, w] of Object.entries(want)) {
     const p = presetParams(id);

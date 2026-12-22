@@ -184,8 +184,9 @@ Preset task `docs/tasks/w3/acme-renewal.md` (wave 3, catalogue `inet-acme-renewa
   task's "issue" is step 0, and the tie run (day 60 03:00) is a step of its own. port80-closed: tie, fail (d60 15:00),
   retry with the client still at exit 0 (d61), last run at notAfter with 60 failures (d90 03:00), expired (d91). The
   task's "nobody reads the log" is the failure count in the client's box and the captions.
-- **machine-off** is 5 steps as the task says (issue, d30, off, catch-up at boot d62 08:00, new certificate, check d91);
-  the renewal lands on day 62 and the new notAfter is **day 152 08:00**, not 150.
+- **machine-off** is 5 steps as the task says (issue, d30, off, catch-up d62 11:00, new certificate, check d91); the
+  machine boots on day 62 at 08:00 and the catch-up run gets the timer's delay too, so the new notAfter is
+  **day 152 11:00**, not 150.
 - **No "random delay" control**: the delay is the fixed 3 h the task asks for; nothing to set.
 - **Wildcard needs DNS-01**: in the model (`challengeAllowed`) and tests, and in the explanation; no preset (the page has
   one name).
@@ -194,7 +195,8 @@ Preset task `docs/tasks/w3/acme-renewal.md` (wave 3, catalogue `inet-acme-renewa
 
 As in SPEC.md, "ACME renewal": UL ch21 "TLS i certifikati" (the HTTP-01 paragraph, the timer unit, "program zna
 obnoviti certifikat, a paket odlučuje kada ga se pita", the one-third rule and its footnote [40]); RFC 8555 §7.4, §8.3,
-§8.4 *(check: not re-read)*; CA documentation "Challenge Types" (90 days, wildcard and DNS-01) *(check)*.
+§8.4 (https://www.rfc-editor.org/rfc/rfc8555.txt); CA documentation "Challenge Types" (wildcard and DNS-01,
+https://letsencrypt.org/docs/challenge-types/) and lifetimes (https://letsencrypt.org/2025/12/02/from-90-to-45).
 `napredna-linux-administracija/meta/toc.md` T50 has no written chapter yet; nothing taken from it.
 
 ### Checks
@@ -273,18 +275,17 @@ Rules and numbers: `SPEC.md`, "Revocation: CRL vs OCSP".
 
 - **Added a `hardFail` toggle** (not in the task's params), shown for CRL and OCSP: without it the task's verdict
   `unknown-hard-fail` cannot occur. No preset uses it.
-- **Task captions**: both are used as given, the stapled one after "Klijent odbija vezu (izlazni status 60,
-  upozorenje certificate_revoked)." and the unchecked one with "(izlazni status 0)" appended.
+- **Task captions**: both are used as given, the stapled one after "Klijent prekida rukovanje (izlazni status 91)." (no
+  alert named) and the unchecked one with "(izlazni status 0)" appended.
 - **Steps** "host chain steps + 2": the host chain here is 4 checks (the lab chain), so 6 steps per preset.
-- **Exit status 60 and the messages** for a revoked certificate and a hard-fail are the host's convention; real
+- **Exit status 60 and the messages** for a revoked certificate (91 when the status was stapled) and a hard-fail are the host's convention; real
   clients may differ (SPEC.md, rule 7, *(check)*).
 - Task topic/tags/level (`security` / `tls` / `advanced`) cannot be set on a preset entry; the host is `internet`,
   `tls`, `intro`. Reported.
 
 ### Sources
 
-As in SPEC.md, "Revocation": RFC 5280 §3.3 and §5, RFC 6960, RFC 6066 §8, RFC 8446 §6.2 *(check: not re-read for this
-task)*; NLA `meta/toc.md` T50 (term *opoziv*; chapters not written yet). Dates and serial numbers invented.
+As in SPEC.md, "Revocation": RFC 5280 §3.3 and §5, RFC 6960, RFC 6066 §8, RFC 8446 §6.2 (read, URLs there); NLA `meta/toc.md` T50 (term *opoziv*; chapters not written yet). Dates and serial numbers invented.
 
 ### Checks
 

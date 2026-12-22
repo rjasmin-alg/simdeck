@@ -23,6 +23,7 @@
       certPublic: 'od javnog CA-a, preko posrednika',
       sendIntermediate: '… i posrednika',
       anchorInStore: 'Lab. tijelo u spremištu',
+      hintStart: 'Prekidači daju početno stanje slijeda.',
       clockOffsetDays: 'Klijentov sat odstupa',
       days: ['{n} dan', '{n} dana', '{n} dana'],
       advanceDay: 'Sat klijenta +1 dan',
@@ -56,7 +57,8 @@
       sends: 'šalje',
       store: 'Spremište povjerenja',
       storeNote: 'drži klijent, dodaje se mimo veze',
-      portOpen: 'port 443 otvoren',
+      portOpen: 'port {p} otvoren',
+      portsOpen: 'port otvoren',
       portClosed: 'port 443 zatvoren',
       roleLeaf: 'krajnji',
       roleIntermediate: 'posrednički',
@@ -168,6 +170,7 @@
 
       acDay: 'dan {d}',
       acAt: 'dan {d}, {h}',
+      acAtAfter: 'dana {d}, {h}',
       acDur: '{d} d {h} h',
       acDurD: '{d} d',
       acNow: 'sada',
@@ -176,7 +179,7 @@
       acAgent: 'Klijent ACME',
       acAgentWhere: 'na poslužitelju {host}',
       acTimer: '[[timer]]: 00:00 i 12:00, + 3 h odgode (inače nasumično do 12 h).',
-      acCatchUp: 'Propušteni termin: pri pokretanju stroja.',
+      acCatchUp: 'Propušteni: nakon pokretanja, uz istu odgodu.',
       acRule: 'Obnavlja kad ostane manje od trećine: manje od 30 d od 90',
       acRun: 'Ovo pokretanje',
       acLeft: 'ostalo {dur}',
@@ -217,7 +220,7 @@
       noteNoop: 'Ostalo {dur} od 90 d: ništa za napraviti.',
       noteTie: 'Ostalo točno 30 d: trećina nije manje od trećine.',
       noteOff: 'Stroj ugašen do dana 62: pokretanja se propuštaju.',
-      noteBoot: 'Pokretanje stroja: propušteni termin nadoknađuje se odmah.',
+      noteBoot: 'Stroj radi od 08:00: propušteni termin nadoknađuje se nakon 3 h odgode.',
       noteCheckOk: 'Ostalo {dur}: ništa za napraviti.',
       noteCheckFail: 'Certifikat je istekao; izazov opet pada.',
 
@@ -225,7 +228,7 @@
       acCapNoop: '{at}: mjerač pokreće klijenta; od 90 dana ostalo je 60, više od trećine, pa klijent ne radi ništa. Zato ga se smije pokretati koliko god često.',
       acCapTie: '{at}: ostalo je točno 30 od 90 dana, točno trećina. Pravilo kaže manje od trećine, pa: još ne. Sljedeće pokretanje je za 12 sati.',
       acCapOff: '{at}: stroj je ugašen do dana 62. Pokretanja u tim danima propadaju, a dan 60, kad ostane trećina, prođe bez ikoga.',
-      acCapBoot: '{at}: stroj se pokreće. Mjerač je propustio termine dok je bio ugašen i pokreće klijenta odmah (nadoknada).',
+      acCapBoot: '{at}: stroj radi od 08:00. Mjerač je propustio termine dok je bio ugašen, pa klijenta pokreće naknadno, uz istu odgodu od 3 h (nadoknada).',
       acCapHttpOk: 'Ostalo je manje od trećine ({dur}). Klijent traži novi certifikat; tijelo daje oznaku, klijent postavlja datoteku na web-poslužitelj, a tijelo je izvana dohvaća na portu 80. Dokaz odgovara: valid.',
       acCapHttpFail: '{at}: do isteka je ostalo manje od trećine životnog vijeka. Klijent ACME pokreće izazov HTTP-01, ali port 80 je zatvoren i tijelo ne može dohvatiti datoteku. Stari certifikat ostaje do dana 90.',
       acCapDnsOk: 'Ostalo je manje od trećine ({dur}). Klijent objavljuje zapis TXT na _acme-challenge, a tijelo ga traži u DNS-u. Na poslužitelju nitko nije morao slušati: port 80 smije ostati zatvoren.',
@@ -292,6 +295,7 @@
       rvVerdictSoft: 'prihvaćeno bez statusa (meki neuspjeh)',
       rvVerdictRevoked: 'odbijeno: opozvan',
       rvVerdictHard: 'odbijeno: status nepoznat',
+      rvAborts: 'klijent prekida rukovanje',
       rvTruthRevoked: 'a certifikat je opozvan',
       rvFixRevoked: 'popravak: na poslužitelju, novi ključ i certifikat',
       chkRevNone: 'Opoziv: klijent ne pita',
@@ -327,7 +331,7 @@
       rvCapSoftRevoked: 'Certifikat je opozvan: tko blokira poslužitelj za opoziv, tako skriva opoziv.',
       rvCapHard: 'Status je nepoznat, a klijent je postavljen da tada odbija (izlazni status {exit}, upozorenje {alert}). Sigurnije, ali svaki ispad poslužitelja za opoziv ruši i veze.',
       rvCapRevoked: 'Klijent odbija vezu: {msg} (izlazni status {exit}, upozorenje {alert}). Popravak je na poslužitelju: novi ključ i novi certifikat.',
-      rvCapStapled: 'Klijent odbija vezu (izlazni status {exit}, upozorenje {alert}). OCSP odgovor je priložen u rukovanju: blokiranje poslužitelja za opoziv više ne pomaže napadaču.',
+      rvCapStapled: 'Klijent prekida rukovanje (izlazni status {exit}). OCSP odgovor je priložen u rukovanju: blokiranje poslužitelja za opoziv više ne pomaže napadaču.',
 
       explainRev: '<p><em lang="en">Revocation</em> (opoziv): tijelo proglašava certifikat nevažećim prije njegova notAfter, npr. ' +
         'kad je ključ procurio. Sam certifikat se ne mijenja i datumi mu i dalje vrijede; opoziv i istek su dvije različite stvari. ' +
@@ -339,7 +343,7 @@
         'odgovor <span translate="no">good</span>, <span translate="no">revoked</span> ili <span translate="no">unknown</span>. Kad odgovora ' +
         'nema, većina klijenata vezu ipak prihvaća, <em lang="en">soft-fail</em> (meki neuspjeh), pa napadač koji blokira poslužitelj za ' +
         'opoziv skriva opoziv. Odbijanje (<em lang="en">hard-fail</em>) je sigurnije, ali svaki ispad tog poslužitelja ruši veze. ' +
-        'OCSP zato nije samo bolji CRL.</p>' +
+        'OCSP zato nije samo bolji CRL. Neka javna tijela OCSP su već ugasila i opoziv objavljuju samo popisom.</p>' +
         '<p><em lang="en">OCSP stapling</em> (prilaganje statusa): poslužitelj sam pribavi potpisan odgovor i priloži ga u rukovanju, ' +
         'pa klijent nikoga ne mora pitati, a blokiranje poslužitelja za opoziv ništa ne mijenja. Lažni poslužitelj može prilog ' +
         'izostaviti; to zatvara tek certifikat koji prilog zahtijeva (<em lang="en">Must-Staple</em>).</p>',
@@ -349,7 +353,7 @@
         'datoteku na <span translate="no">/.well-known/acme-challenge/</span>, a tijelo je izvana dohvaća, i to samo na <b>portu 80</b>. ' +
         '<b>Izazov DNS-01:</b> klijent objavljuje zapis TXT na <span translate="no">_acme-challenge.</span> imena; na poslužitelju ' +
         'nitko ne mora slušati, a imena sa zvjezdicom mogu se dokazati samo tako.</p>' +
-        '<p>Certifikat vrijedi 90 dana, pa obnavljanje mora biti automatsko. Ne obnavlja tijelo nego klijent na vašem stroju, a ' +
+        '<p>Certifikat u ovom primjeru vrijedi 90 dana (rokovi se skraćuju), pa obnavljanje mora biti automatsko. Ne obnavlja tijelo nego klijent na vašem stroju, a ' +
         'kada ga se pita odlučuje paket: [[timer]] koji je uključen pri instalaciji, dvaput dnevno, s odgodom i nadoknadom ' +
         'propuštenog termina. Klijent obnavlja tek kad ostane <b>manje od trećine</b> životnog vijeka (starije upute: 30 dana), ' +
         'pa ga se smije pokretati koliko god često.</p>' +
@@ -358,7 +362,8 @@
         'web-poslužitelj mora ponovno učitati, inače i dalje šalje stari certifikat.</p>',
       explain: '<p>[[certificate]] je potpisana tvrdnja da javni ključ pripada subjektu. Poslužitelj šalje svoj certifikat i, ' +
         'ako ga nije potpisao korijen, posredničke certifikate (<em lang="en">intermediate</em>); klijent od svakoga traži ' +
-        'izdavatelja, provjerava potpis i datum, i ide prema gore. Tako nastaje [[certificate chain]].</p>' +
+        'izdavatelja, provjerava potpis i datum, i ide prema gore. Tako nastaje [[certificate chain]]. ' +
+        'Klijent uz to provjerava i da ime u certifikatu odgovara imenu na koje se spaja; to se ovdje ne prikazuje.</p>' +
         '<p>Klijent drži svoj [[trust store]] i lanac mora završiti u njemu: [[trust anchor]] vrijedi zato što je do klijenta stigao mimo veze, ' +
         'a ne zato što je potpisan. [[self-signed certificate]] jamči samo sam za sebe. Spremište obično drži samo korijene, ' +
         'pa posrednički certifikat mora poslati poslužitelj.</p>' +
@@ -379,6 +384,7 @@
       certPublic: 'by a public CA, via an intermediate',
       sendIntermediate: '… and the intermediate',
       anchorInStore: 'Lab CA in the store',
+      hintStart: 'The switches set the sequence\'s starting state.',
       clockOffsetDays: 'Client clock off by',
       days: ['{n} day', '{n} days'],
       advanceDay: 'Client clock +1 day',
@@ -409,7 +415,8 @@
       sends: 'sends',
       store: 'Trust store',
       storeNote: 'held by the client, added out of band',
-      portOpen: 'port 443 open',
+      portOpen: 'port {p} open',
+      portsOpen: 'port open',
       portClosed: 'port 443 closed',
       roleLeaf: 'leaf',
       roleIntermediate: 'intermediate',
@@ -519,6 +526,7 @@
 
       acDay: 'day {d}',
       acAt: 'day {d}, {h}',
+      acAtAfter: 'day {d}, {h}',
       acDur: '{d} d {h} h',
       acDurD: '{d} d',
       acNow: 'now',
@@ -527,7 +535,7 @@
       acAgent: 'ACME client',
       acAgentWhere: 'on the server {host}',
       acTimer: '[[timer]]: 00:00 and 12:00, + 3 h delay (otherwise random, up to 12 h).',
-      acCatchUp: 'A missed run: when the machine boots.',
+      acCatchUp: 'A missed run: after the machine boots, with the same delay.',
       acRule: 'Renews when less than a third is left: under 30 d of 90',
       acRun: 'This run',
       acLeft: '{dur} left',
@@ -568,7 +576,7 @@
       noteNoop: '{dur} of 90 d left: nothing to do.',
       noteTie: 'Exactly 30 d left: a third is not less than a third.',
       noteOff: 'Machine off until day 62: runs are missed.',
-      noteBoot: 'The machine boots: the missed run is caught up at once.',
+      noteBoot: 'Machine up since 08:00: the missed run is caught up after the 3 h delay.',
       noteCheckOk: '{dur} left: nothing to do.',
       noteCheckFail: 'The certificate has expired; the challenge fails again.',
 
@@ -576,7 +584,7 @@
       acCapNoop: '{at}: the timer starts the client; 60 of 90 days are left, more than a third, so the client does nothing. That is why it may run as often as you like.',
       acCapTie: '{at}: exactly 30 of 90 days are left, exactly one third. The rule says less than a third, so: not yet. The next run is in 12 hours.',
       acCapOff: '{at}: the machine is off until day 62. The runs on those days are missed, and day 60, when a third is left, passes with nobody there.',
-      acCapBoot: '{at}: the machine boots. The timer missed its runs while it was off and starts the client at once (catch-up).',
+      acCapBoot: '{at}: the machine has been up since 08:00. The timer missed its runs while it was off, so it starts the client now, after the same 3 h delay (catch-up).',
       acCapHttpOk: 'Less than a third is left ({dur}). The client asks for a new certificate; the CA gives a token, the client puts the file on the web server, and the CA fetches it from outside on port 80. The proof matches: valid.',
       acCapHttpFail: '{at}: less than one third of the lifetime is left. The ACME client starts the HTTP-01 challenge, but port 80 is closed and the CA cannot fetch the file. The old certificate stays until day 90.',
       acCapDnsOk: 'Less than a third is left ({dur}). The client publishes a TXT record at _acme-challenge, and the CA looks it up in DNS. Nothing on the server had to listen: port 80 may stay closed.',
@@ -641,6 +649,7 @@
       rvVerdictSoft: 'accepted without a status (soft-fail)',
       rvVerdictRevoked: 'rejected: revoked',
       rvVerdictHard: 'rejected: status unknown',
+      rvAborts: 'the client aborts the handshake',
       rvTruthRevoked: 'yet the certificate is revoked',
       rvFixRevoked: 'fix: on the server, a new key and certificate',
       chkRevNone: 'Revocation: the client does not ask',
@@ -676,7 +685,7 @@
       rvCapSoftRevoked: 'The certificate is revoked: whoever blocks the responder hides the revocation this way.',
       rvCapHard: 'The status is unknown, and the client is set to reject then (exit status {exit}, alert {alert}). Safer, but every outage of the responder breaks connections too.',
       rvCapRevoked: 'The client rejects the connection: {msg} (exit status {exit}, alert {alert}). The fix is on the server: a new key and a new certificate.',
-      rvCapStapled: 'The client rejects the connection (exit status {exit}, alert {alert}). The OCSP response is stapled into the handshake: blocking the responder no longer helps the attacker.',
+      rvCapStapled: 'The client aborts the handshake (exit status {exit}). The OCSP response is stapled into the handshake: blocking the responder no longer helps the attacker.',
 
       explainRev: '<p><em>Revocation</em>: the CA declares a certificate invalid before its notAfter, for instance when its key ' +
         'leaked. The certificate itself does not change and its dates still hold; revocation and expiry are two different things. ' +
@@ -688,7 +697,7 @@
         '<span translate="no">good</span>, <span translate="no">revoked</span> or <span translate="no">unknown</span>. When no answer comes, ' +
         'most clients accept the connection anyway (<em>soft-fail</em>), so an attacker who blocks the responder hides the revocation. ' +
         'Rejecting instead (<em>hard-fail</em>) is safer, but every outage of the responder breaks connections. So OCSP is not simply ' +
-        'a better CRL.</p>' +
+        'a better CRL. Some public CAs have already switched OCSP off and publish revocations only as a list.</p>' +
         '<p><em>OCSP stapling</em>: the server fetches the signed answer itself and attaches it to the handshake, so the client need ' +
         'not ask anyone, and blocking the responder changes nothing. A fake server can leave the staple out; only a certificate ' +
         'that demands a staple (<em>Must-Staple</em>) closes that.</p>',
@@ -698,7 +707,7 @@
         'token, the client puts a file at <span translate="no">/.well-known/acme-challenge/</span>, and the CA fetches it from outside, ' +
         'on <b>port 80</b> only. <b>DNS-01 challenge:</b> the client publishes a TXT record at the name\'s ' +
         '<span translate="no">_acme-challenge.</span>; nothing on the server needs to listen, and wildcard names can only be proved this way.</p>' +
-        '<p>The certificate lasts 90 days, so renewal must be automatic. The CA does not renew it: a client on your machine does, and ' +
+        '<p>The certificate in this example lasts 90 days (lifetimes are getting shorter), so renewal must be automatic. The CA does not renew it: a client on your machine does, and ' +
         'the package decides when it is asked: a [[timer]] enabled on install, twice a day, with a delay and a catch-up of a ' +
         'missed run. The client renews only when <b>less than a third</b> of the lifetime is left (older docs: 30 days), so it may ' +
         'run as often as you like.</p>' +
@@ -707,7 +716,8 @@
         'reload the renewed file, or it keeps sending the old certificate.</p>',
       explain: '<p>A [[certificate]] is a signed statement that a public key belongs to a subject. The server sends its ' +
         'certificate and, unless a root signed it, the intermediates; for each one the client finds the issuer, checks ' +
-        'the signature and the date, and moves up. That is the [[certificate chain]].</p>' +
+        'the signature and the date, and moves up. That is the [[certificate chain]]. The client also checks ' +
+        'that the name in the certificate matches the name it connects to; that is not shown here.</p>' +
         '<p>The chain must end in the client\'s [[trust store]]: a [[trust anchor]] counts because it reached the client ' +
         'outside the connection, not because it is signed. A [[self-signed certificate]] vouches only for itself. The ' +
         'store usually holds only roots, so the server must send the intermediate.</p>' +
