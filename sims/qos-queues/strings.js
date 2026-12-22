@@ -129,7 +129,8 @@
         'bez ičega: [[starvation]] (primjer 3). Zato se prioritetni red u praksi ograničava.</p>' +
         '<p><strong><i lang="en">Weighted fair queuing</i> (težinsko pravedno raspoređivanje):</strong> redovi se ' +
         'poslužuju naizmjence, svaki do svoje težine w. Red koji ima posla dobiva barem w / Σw kapaciteta, a ono ' +
-        'što jedan red ne iskoristi, dobivaju ostali. Nitko ne gladuje.</p>' +
+        'što jedan red ne iskoristi, dobivaju ostali. Nitko ne gladuje. Ovdje su svi ' +
+        'paketi jednako veliki, pa je dovoljno brojiti pakete; uz različite veličine dijele se bajtovi.</p>' +
         '<p><strong>Veći red nije besplatan.</strong> Kad je ponuda trajno veća od C, duži red ne smanjuje gubitke, ' +
         'samo produžuje čekanje (primjer 5).</p>' +
         '<p>Model: paketi jednake veličine, vrijeme u taktovima, statistika za taktove 100–299. Razred se čita iz ' +
@@ -247,7 +248,8 @@
         'then video, then bulk). Voice waits only when voice alone fills the link, and the lower queues can get nothing at all: [[starvation]] ' +
         '(preset 3). That is why a priority queue is limited in practice.</p>' +
         '<p><strong>Weighted fair queuing:</strong> the queues take turns, each up to its weight w. A busy queue gets ' +
-        'at least w / Σw of the capacity, and what one queue leaves unused goes to the others. Nobody starves.</p>' +
+        'at least w / Σw of the capacity, and what one queue leaves unused goes to the others. Nobody starves. Here all ' +
+        'packets have the same size, so counting packets is enough; with mixed sizes the bytes are shared out.</p>' +
         '<p><strong>A bigger queue is not free.</strong> When the offered load stays above C, a longer queue does not ' +
         'cut the losses; it only adds waiting (preset 5).</p>' +
         '<p>Model: packets of equal size, time in ticks, statistics over ticks 100–299. The class is read from the ' +

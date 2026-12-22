@@ -65,7 +65,7 @@
 [data-sim="qos-queues"] .qq-mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
 /* sources */
-[data-sim="qos-queues"] .qq-src { display: grid; grid-template-columns: auto auto; column-gap: 0.45rem; align-items: center; padding: 0.15rem 0; }
+[data-sim="qos-queues"] .qq-src { display: grid; grid-template-columns: auto auto; column-gap: 0.45rem; align-items: center; justify-content: start; justify-items: start; padding: 0.15rem 0; }
 [data-sim="qos-queues"] .qq-src .qq-pk { --pk: 1.3rem; grid-row: span 2; }
 [data-sim="qos-queues"] .qq-src b { line-height: 1.1; white-space: nowrap; }
 [data-sim="qos-queues"] .qq-src .qq-sm { line-height: 1.1; white-space: nowrap; }
@@ -131,6 +131,7 @@
 [data-sim="qos-queues"] .qq-bar-drop { fill: var(--sw); fill-opacity: 0.55; stroke: var(--bg); stroke-width: 2; }
 [data-sim="qos-queues"] .qq-dot { fill: var(--bg); opacity: 0.75; }
 [data-sim="qos-queues"] .qq-plot .qq-halo { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+[data-sim="qos-queues"] .qq-plate { fill: var(--bg); }
 [data-sim="qos-queues"] .qq-hatch-line { stroke: var(--ink); stroke-width: 2.5; opacity: 0.45; }
 [data-sim="qos-queues"] .qq-warm { fill: var(--muted); opacity: 0.12; }
 [data-sim="qos-queues"] .qq-mark { fill: var(--sw); stroke: var(--ink); stroke-width: 1.5; }
@@ -377,10 +378,16 @@
     svg.append(s('text', { class: 'qq-t qq-halo', x: pad.l + cw, y: Y(p.C) - 0.3 * fs, 'text-anchor': 'end' }, t('capLine', { c: p.C })));
     svg.append(s('text', { class: 'qq-t', x: pad.l - 0.35 * rem, y: pad.t - 0.6 * fs }, t('axisY')));
     if (X(L.FROM) - X(0) > t('warmup').length * 0.5 * fs + 8) svg.append(s('text', { class: 'qq-halo', x: X(L.FROM / 2), y: pad.t + 1.1 * fs, 'text-anchor': 'middle' }, t('warmup')));
-    svg.append(s('text', { class: 'qq-t qq-halo', x: X(L.FROM) + 0.4 * rem, y: Y(0) - 0.35 * fs }, t('up')));
-    svg.append(s('text', { class: 'qq-t qq-halo', x: X(L.FROM) + 0.4 * rem, y: Y(0) + 1.05 * fs }, t('down')));
+    var words = [[t('up'), Y(0) - 0.45 * fs], [t('down'), Y(0) + 1.15 * fs]].map(function (w) {
+      return svg.appendChild(s('text', { class: 'qq-t', x: X(L.FROM) + 0.6 * rem, y: w[1] }, w[0]));
+    });
     svg.append(s('text', { x: pad.l + cw / 2, y: pad.t + ch + 1.2 * fs, 'text-anchor': 'middle' }, t('axisX')));
     box.replaceChildren(svg);
+    // a solid plate under the two words, or their arrows are lost in the bars
+    words.forEach(function (el) {
+      var bb = el.getBBox();
+      svg.insertBefore(s('rect', { class: 'qq-plate', x: bb.x - 5, y: bb.y, width: bb.width + 10, height: bb.height, rx: 3 }), el);
+    });
   }
 
   // ── the table, with "changed" marks on the cells a param move changed ──

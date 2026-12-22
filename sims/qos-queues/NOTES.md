@@ -68,6 +68,10 @@ Task `docs/tasks/w3/qos-queues.md` (catalogue `net-qos-queues`, §4.1). Rules an
 
 ## Unchecked *(check)*
 
+Checked 2026-12-22: RFC 4594 figure 3 gives EF for telephony, AF41–43 for multimedia conferencing and DF for standard
+traffic (the page uses AF41 for "video"), https://www.rfc-editor.org/rfc/rfc4594; RFC 3246 §2.10 requires a means to
+limit what an EF priority queue can take from the rest, https://www.rfc-editor.org/rfc/rfc3246.
+
 Nothing below could be opened from here; each is a standard statement, but not checked against the text:
 
 - Cisco "Congestion Management Overview": FIFO as the default single queue; PQ serving the highest non-empty queue
@@ -75,7 +79,6 @@ Nothing below could be opened from here; each is a standard statement, but not c
   practice", worded generically).
 - Shreedhar & Varghese 1995 and `tc-drr(8)`: DRR gives each backlogged flow its quantum share; for equal-size
   packets this equals WRR with the same weights.
-- RFC 4594 table 3: EF for telephony, AF41 for multimedia conferencing (the page uses AF41 for "video").
 - Term pairs marked *(check)* below.
 
 ## Term pairs (missing from kit/glossary.js; written out in strings.js)
