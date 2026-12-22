@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Model for the Stratis topology lab: block devices reach the host over a local bus or a network transport (iSCSI,
    Fibre Channel, NVMe/TCP), several paths to one LUN become one device through multipath, and Stratis builds a
-   pool from the final block devices, with optional encryption per member, a cache tier, a thin pool inside, and a
+   pool from the final block devices, with an optional cache tier, one optional encryption layer, a thin pool inside, and a
    thinly provisioned XFS filesystem with an optional snapshot. An explorer: no steps; the page draws
    initial(params).
    Adopted from single-page-labs/stratis-topology-lab.html (kindInfo, the eligibility and online rules, poolUsed,
@@ -185,7 +185,7 @@
     if (!pool.ok) pool.error = { code: 'duplicate', device: dup[0].index, paths: dup[0].paths.length };
 
     // Filesystem: the original's createFS checks, overprovisioning first, then physical space.
-    var fs = null, snap = null;
+    var fs = null, snap = null, snapError = null;
     if (pool.ok) {
       var used = Math.max(0, Math.min(p.used, p.logical));
       fs = { name: names.fs, logical: p.logical, used: used, mount: '/srv/' + names.fs, ok: true };
@@ -193,7 +193,11 @@
       else if (META_GIB + used > capacity) fs.error = { code: 'noSpace', used: used, free: capacity - META_GIB };
       if (fs.error) fs.ok = false;
     }
-    if (fs && fs.ok && p.snapshot) {
+    // With overprovisioning off a snapshot counts with its full logical size, like any filesystem (stratisd's
+    // snapshot_filesystem runs check_overprov with the origin's size).
+    if (fs && fs.ok && p.snapshot && noOver && 2 * fs.logical > capacity) {
+      snapError = { code: 'noOver', name: names.fs + '-snap', logical: 2 * fs.logical, capacity: capacity };
+    } else if (fs && fs.ok && p.snapshot) {
       // A snapshot shares every block with its origin when it is taken. Data rewritten in the origin afterwards
       // goes to new blocks, and the snapshot keeps the old ones: that is the only new physical use. Rewrites are
       // limited to the origin's data and to the pool's free space.
@@ -219,6 +223,8 @@
     var memberPaths = devices.map(function (d) { return d.hostPath; }).join(' ');
     if (p.encryption === 'keyring') cmds.push({ cmd: 'stratis key set --capture-key ' + names.pool + '-key' });
     cmds.push({ cmd: poolCreate(names.pool, p.encryption, noOver, memberPaths), failed: !pool.ok });
+    // Not refused by the tool: a lecturer must not type it. The page words the note with the second name of the LUN.
+    if (!pool.ok) { cmds[cmds.length - 1].dup = dup[0].blocks[1]; cmds[cmds.length - 1].kind = dup[0].kind; }
     if (pool.ok && cacheDev) cmds.push({ cmd: 'stratis pool init-cache ' + names.pool + ' ' + cacheDev.hostPath });
     if (fs) {
       cmds.push({ cmd: 'stratis filesystem create --size ' + fs.logical + 'GiB ' + names.pool + ' ' + fs.name, failed: !fs.ok });
@@ -229,6 +235,8 @@
       cmds.push({ cmd: 'mount /dev/stratis/' + names.pool + '/' + snap.name + ' ' + snap.mount });
     }
 
+    if (snapError) cmds.push({ cmd: 'stratis filesystem snapshot ' + names.pool + ' ' + fs.name + ' ' + snapError.name, failed: true });
+
     var activePaths = devices.reduce(function (a, d) { return a + d.upPaths; }, 0);
     return {
       devices: devices,
@@ -236,6 +244,7 @@
       pool: pool,
       fs: fs,
       snap: snap,
+      snapError: snapError,
       commands: cmds,
       raw: raw,
       capacity: pool.ok ? capacity : 0,

@@ -24,7 +24,7 @@
       presetNvmetcp: 'NVMe/TCP',
       presetNvmetcpHint: 'NVMe imenski prostor preko TCP/IP mreže, dvije putanje kontrolera',
       presetEncrypted: 'Šifrirano',
-      presetEncryptedHint: 'Svaki član bazena u LUKS2, ključ s mrežnog poslužitelja ključeva',
+      presetEncryptedHint: 'Cijeli bazen u jednom sloju LUKS2, ključ s mrežnog poslužitelja ključeva',
       presetCache: 'Priručna razina',
       presetCacheHint: 'Dva HDD-a za podatke, NVMe kao priručna razina',
       presetSnapshot: 'Snimka',
@@ -45,7 +45,7 @@
       kindMixed: 'Mješovito: SSD, iSCSI, FC, NVMe/TCP',
       devices: 'Podatkovni uređaji',
       devSize: 'Veličina uređaja',
-      paths: 'Putanje po LUN-u',
+      paths: 'Putanje po uređaju',
       multipath: 'Spoji putanje',
       down: 'Neispravne putanje',
       encryption: 'Šifriranje bazena',
@@ -60,9 +60,9 @@
       snapshot: 'Snimka',
       written: 'Prepisano poslije',
       // legend
-      legendDevice: 'jedan uređaj kroz slojeve (boja i broj)',
-      legendDown: 'neispravno ili nije stvoreno (iscrtkano, ✕)',
-      legendPool: 'bazen i njegova unutrašnjost',
+      legendDevice: 'uređaj (boja i broj)',
+      legendDown: 'ne radi ili nije stvoreno (✕)',
+      legendPool: 'bazen',
       legendFs: 'datotečni sustav i snimka',
       // counters
       kpiRaw: 'sirovi kapacitet koji domaćin vidi',
@@ -79,7 +79,6 @@
       layerPath: 'Mreža / fabric',
       layerBlock: 'Blokovni uređaji jezgre',
       layerMpath: 'Višestruke putanje',
-      layerCrypt: 'Šifriranje (Stratis)',
       layerPool: 'Bazen (Stratis)',
       layerInternal: 'Unutar bazena',
       layerFs: 'Datotečni sustavi',
@@ -99,11 +98,12 @@
       pathDown: '✕ ne radi',
       blockSub: '{kind} · {size}',
       blockPathOf: 'putanja {i} do LUN-a {lun}',
+      blockPathOfNvme: 'putanja {i} do NSID-a {lun}',
       blockDuplicate: '✕ isti LUN {lun} još jednom',
+      blockDuplicateNvme: '✕ isti NSID {lun} još jednom',
       blockCache: 'priručna razina · {size}',
       mpathSub: 'radi {up}/{n} putanja',
       mpathDownSub: '✕ nijedna putanja ne radi',
-      cryptNode: 'LUKS2 · član {i}',
       poolSub: '{size} podataka · {enc}',
       poolFailed: '✕ nije stvoren',
       poolDown: '✕ izgubio člana',
@@ -133,6 +133,8 @@
       cmdTitle: 'Približan slijed naredbi',
       cmdNote: '# Nastavni prijevod: adrese, imena uređaja i ključeva su primjeri.',
       cmdFailed: '# ne uspijeva',
+      cmdDup: '# ne raditi: {device} je isti LUN',
+      cmdDupNvme: '# ne raditi: {device} je isti imenski prostor',
       nPaths: ['{n} putanja', '{n} putanje', '{n} putanja'],
       noteIscsi: '# iSCSI: prijava na cilj, {paths} → {device}',
       noteFc: '# FC: zoniranje i maskiranje LUN-a na fabricu, ponovno skeniranje HBA-ova, {paths} → {device}',
@@ -142,11 +144,14 @@
       ruleLocal: 'Lokalni disk već je blokovni uređaj: Stratis ga uzima takav kakav jest.',
       ruleLayered: '{kind} je blokovni uređaj koji je već složio drugi sloj; Stratis vidi samo konačni blokovni uređaj.',
       ruleRemote: '{protocol} je samo prijenos: jezgra od LUN-a napravi blokovni uređaj, a tek njega uzima Stratis.',
+      ruleRemoteNvme: '{protocol} je samo prijenos: jezgra od NVMe imenskog prostora napravi blokovni uređaj, a tek njega uzima Stratis.',
       ruleMixed: 'Stratisu nije važno kako je uređaj stigao: lokalni i mrežni uređaji dijele isti bazen.',
       mpathOn: 'Višestruke putanje spajaju {paths} jednog LUN-a u {device}.',
+      mpathOnNvme: 'Višestruke putanje spajaju {paths} jednog imenskog prostora u {device}.',
       mpathOne: 'Jedna putanja: ako ona padne, uređaj nestaje.',
       poolOk: 'Bazen {pool}: {cap} na podatkovnoj razini.',
-      poolDup: 'Bazen se ne stvara: {device} ima {paths} bez spajanja, pa se isti LUN vidi kao više blokovnih uređaja. Uključite višestruke putanje.',
+      poolDup: 'Bazen ovdje ne stvaramo: {device} ima {paths} bez spajanja, pa se isti LUN vidi kao više blokovnih uređaja. Uključite višestruke putanje.',
+      poolDupNvme: 'Bazen ovdje ne stvaramo: {device} ima {paths} bez spajanja, pa se isti imenski prostor vidi kao više blokovnih uređaja. Uključite višestruke putanje.',
       pathsDownOk: 'Ne radi {down} od {n} putanja: višestruke putanje drže {device} na mreži.',
       pathsDownLost: 'Nijedna putanja do {device} ne radi: bazen {pool} gubi člana i datotečni sustav je nedostupan.',
       fsOk: 'Datotečni sustav {fs}: obećava {logical}, zapisano {used}.',
@@ -154,12 +159,13 @@
       fsNoSpace: 'Datotečni sustav se ne stvara: {used} podataka ne stane u {free} slobodnog fizičkog prostora.',
       overYes: 'Obećano je {ratio} kapaciteta bazena: tanko dodjeljivanje. Bazen mora narasti prije nego što narastu podaci.',
       overNo: 'Bazen pokriva sve što datotečni sustav obećava.',
-      cacheOn: 'Priručna razina od {size} ubrzava čitanje i pisanje, ali ne dodaje kapacitet.',
-      encOn: 'Svaki član bazena šifriran je s LUKS2 ispod bazena; ključ dolazi iz: {source}.',
+      cacheOn: 'Priručna razina od {size} ubrzava čitanje često korištenih podataka, ali ne dodaje kapacitet; upis i dalje čeka podatkovnu razinu.',
+      encOn: 'Cijeli bazen šifriran je jednim slojem LUKS2 iznad svojih uređaja; ključ dolazi iz: {source}.',
       encSrcKeyring: 'skup ključeva jezgre',
       encSrcTang: 'mrežni poslužitelj ključeva',
       encSrcTpm2: 'čip TPM2 u stroju',
       snapOn: 'Snimka {snap} dijeli {shared} s izvorom {fs}; {own} prepisanih u izvoru nakon snimke čuva se samo za snimku.',
+      snapNoOver: 'Snimka se ne stvara: prekomjerno obećavanje je isključeno, a izvor i snimka zajedno obećavaju {logical}, više od {cap} u bazenu.',
       snapCapped: 'Prepisano je ograničeno na podatke izvora i slobodan prostor bazena ({requested} → {written}).',
       // the explanation
       explain:
@@ -183,11 +189,12 @@
         '<i lang="en">thin provisioning</i> (tanko dodjeljivanje). Logička veličina zato smije biti veća od bazena, osim ako je ' +
         'prekomjerno obećavanje (<i lang="en">overprovisioning</i>) isključeno.</p>' +
         '<p><i lang="en">Snapshot</i> (snimka) je novi datotečni sustav koji u trenutku stvaranja dijeli sve blokove s izvorom. ' +
-        'Novi fizički prostor troši tek ono što se u izvoru nakon toga prepiše.</p>' +
+        'Novi fizički prostor troši tek ono što se nakon toga upiše u izvor ili u snimku.</p>' +
         '<h3>Šifriranje i priručna razina</h3>' +
-        '<p>Šifrirani bazen stavlja svakog člana u LUKS2; ključ je u skupu ključeva jezgre ili ga Clevis dobiva s mrežnog ' +
+        '<p>Šifrirani bazen ima jedan sloj LUKS2 za cijeli bazen, iznad podatkovnih uređaja i priručne razine; bazeni ' +
+        'stvoreni prije Stratisa 3.8 šifriraju svaki uređaj zasebno. Ključ je u skupu ključeva jezgre ili ga Clevis dobiva s mrežnog ' +
         'poslužitelja ključeva (Tang) ili iz čipa TPM2. <i lang="en">Cache tier</i> (priručna razina) na brzom uređaju ubrzava ' +
-        'pristup podatkovnoj razini, ali ne dodaje kapacitet.</p>' +
+        'čitanje često korištenih podataka, ali ne dodaje kapacitet.</p>' +
         '<h3>Za predavanje</h3>' +
         '<p>Krenite od primjera <i>Lokalni</i>, pa prijeđite na <i>Mješovito</i>: bazen je isti. U primjeru <i>FC SAN</i> povucite ' +
         'neispravne putanje do kraja, pa usporedite s primjerom <i>Nespojeno</i>. Na kraju povećajte zapisane podatke ' +
@@ -208,7 +215,7 @@
       presetNvmetcp: 'NVMe/TCP',
       presetNvmetcpHint: 'An NVMe namespace over a TCP/IP network, two controller paths',
       presetEncrypted: 'Encrypted',
-      presetEncryptedHint: 'Every pool member in LUKS2, the key from a network key server',
+      presetEncryptedHint: 'The whole pool in one LUKS2 layer, the key from a network key server',
       presetCache: 'Cache tier',
       presetCacheHint: 'Two HDDs for data, an NVMe as the cache tier',
       presetSnapshot: 'Snapshot',
@@ -229,7 +236,7 @@
       kindMixed: 'Mixed: SSD, iSCSI, FC, NVMe/TCP',
       devices: 'Data devices',
       devSize: 'Device size',
-      paths: 'Paths per LUN',
+      paths: 'Paths per device',
       multipath: 'Multipath',
       down: 'Failed paths',
       encryption: 'Pool encryption',
@@ -244,9 +251,9 @@
       snapshot: 'Snapshot',
       written: 'Rewritten after',
       // legend
-      legendDevice: 'one device through the layers (colour and number)',
-      legendDown: 'failed or not created (dashed, ✕)',
-      legendPool: 'the pool and its insides',
+      legendDevice: 'device (colour and number)',
+      legendDown: 'failed or not created (✕)',
+      legendPool: 'pool',
       legendFs: 'filesystem and snapshot',
       // counters
       kpiRaw: 'raw capacity the host sees',
@@ -263,7 +270,6 @@
       layerPath: 'Network / fabric',
       layerBlock: 'Kernel block devices',
       layerMpath: 'Multipath',
-      layerCrypt: 'Encryption (Stratis)',
       layerPool: 'Pool (Stratis)',
       layerInternal: 'Inside the pool',
       layerFs: 'Filesystems',
@@ -283,11 +289,12 @@
       pathDown: '✕ down',
       blockSub: '{kind} · {size}',
       blockPathOf: 'path {i} to LUN {lun}',
+      blockPathOfNvme: 'path {i} to NSID {lun}',
       blockDuplicate: '✕ LUN {lun} again',
+      blockDuplicateNvme: '✕ NSID {lun} again',
       blockCache: 'cache tier · {size}',
       mpathSub: '{up}/{n} paths up',
       mpathDownSub: '✕ no path up',
-      cryptNode: 'LUKS2 · member {i}',
       poolSub: '{size} data · {enc}',
       poolFailed: '✕ not created',
       poolDown: '✕ lost a member',
@@ -317,6 +324,8 @@
       cmdTitle: 'Approximate command sequence',
       cmdNote: '# A teaching translation: addresses, device and key names are examples.',
       cmdFailed: '# fails',
+      cmdDup: '# do not: {device} is the same LUN',
+      cmdDupNvme: '# do not: {device} is the same namespace',
       nPaths: ['{n} path', '{n} paths'],
       noteIscsi: '# iSCSI: log in to the target, {paths} → {device}',
       noteFc: '# FC: zoning and LUN masking on the fabric, rescan the HBAs, {paths} → {device}',
@@ -326,11 +335,14 @@
       ruleLocal: 'A local disk is already a block device: Stratis takes it as it is.',
       ruleLayered: '{kind} is a block device another layer already built; Stratis only sees the final block device.',
       ruleRemote: '{protocol} is only a transport: the kernel turns the LUN into a block device, and Stratis takes that.',
+      ruleRemoteNvme: '{protocol} is only a transport: the kernel turns the NVMe namespace into a block device, and Stratis takes that.',
       ruleMixed: 'Stratis does not care how a device arrived: local and network devices share one pool.',
       mpathOn: 'Multipath joins {paths} of one LUN into {device}.',
+      mpathOnNvme: 'Multipath joins {paths} of one namespace into {device}.',
       mpathOne: 'One path: if it fails, the device is gone.',
       poolOk: 'Pool {pool}: {cap} on the data tier.',
-      poolDup: 'No pool: {device} has {paths} without multipath, so the same LUN shows up as several block devices. Turn on multipath.',
+      poolDup: 'We do not create the pool here: {device} has {paths} without multipath, so the same LUN shows up as several block devices. Turn on multipath.',
+      poolDupNvme: 'We do not create the pool here: {device} has {paths} without multipath, so the same namespace shows up as several block devices. Turn on multipath.',
       pathsDownOk: '{down} of {n} paths down: multipath keeps {device} online.',
       pathsDownLost: 'No path to {device} is up: pool {pool} loses a member and its filesystem is unavailable.',
       fsOk: 'Filesystem {fs}: promises {logical}, {used} written.',
@@ -338,12 +350,13 @@
       fsNoSpace: 'No filesystem: {used} of data does not fit in {free} of free physical space.',
       overYes: 'It promises {ratio} the pool\'s capacity: thin provisioning. The pool must grow before the data does.',
       overNo: 'The pool covers everything the filesystem promises.',
-      cacheOn: 'The {size} cache tier speeds up reads and writes but adds no capacity.',
-      encOn: 'Every pool member is encrypted with LUKS2 below the pool; the key comes from the {source}.',
+      cacheOn: 'The {size} cache tier speeds up reads of often used data but adds no capacity; a write still waits for the data tier.',
+      encOn: 'The whole pool is encrypted by one LUKS2 layer above its devices; the key comes from the {source}.',
       encSrcKeyring: 'kernel keyring',
       encSrcTang: 'network key server',
       encSrcTpm2: 'TPM2 chip in the machine',
       snapOn: 'Snapshot {snap} shares {shared} with its origin {fs}; {own} rewritten in the origin since then is kept for the snapshot only.',
+      snapNoOver: 'No snapshot: overprovisioning is off, and the origin and the snapshot together promise {logical}, more than the pool\'s {cap}.',
       snapCapped: 'Rewrites are limited to the origin\'s data and the pool\'s free space ({requested} → {written}).',
       // the explanation
       explain:
@@ -366,10 +379,11 @@
         'the XFS filesystems get blocks only when data is written: thin provisioning. The logical size may therefore ' +
         'exceed the pool, unless overprovisioning is turned off.</p>' +
         '<p>A snapshot is a new filesystem that shares every block with its origin when it is made. Only what is ' +
-        'rewritten in the origin afterwards takes new physical space.</p>' +
+        'written to the origin or to the snapshot afterwards takes new physical space.</p>' +
         '<h3>Encryption and the cache tier</h3>' +
-        '<p>An encrypted pool puts every member in LUKS2; the key is in the kernel keyring, or Clevis gets it from a ' +
-        'network key server (Tang) or a TPM2 chip. A cache tier on a fast device speeds up access to the data tier but ' +
+        '<p>An encrypted pool has one LUKS2 layer for the whole pool, above the data devices and the cache tier; pools made ' +
+        'before Stratis 3.8 encrypt each device separately. The key is in the kernel keyring, or Clevis gets it from a ' +
+        'network key server (Tang) or a TPM2 chip. A cache tier on a fast device speeds up reads of often used data but ' +
         'adds no capacity.</p>' +
         '<h3>In the lecture</h3>' +
         '<p>Start with <i>Local</i>, then go to <i>Mixed</i>: the pool is the same. In <i>FC SAN</i> drag ' +

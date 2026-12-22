@@ -24,13 +24,15 @@ Adopted from `single-page-labs/stratis-topology-lab.html` (task `docs/tasks/w1/s
   a pool member), `poolUsed` = 1 GiB metadata + data (capped at the pool), the overprovisioning check before the
   physical check in `createFS`, data written capped at the logical size, logical commitments that do not count
   snapshots, the eight presets with their numbers and names, the GiB/TiB format, and the layer order
-  (source → network/fabric → kernel block devices → multipath → encryption → pool → inside the pool → filesystems →
+  (source → network/fabric → kernel block devices → multipath → pool → inside the pool → filesystems →
   mount points).
 - **Presets**: the original's eight (keys 1–8) plus `nompath` (key 9: one iSCSI LUN over two paths without
   multipath, so the pool is not created). That was a manual step in the original (untick "Aggregate paths") and is
   its main warning. No `sim.json` `entries` yet.
 - **Failures are shown, not alerted:** a pool that cannot be created is a dashed "✕ not created" node with its
-  `stratis pool create` struck through and "# fails" next to it, and the caption gives the reason. The same goes
+  `stratis pool create` struck through, and the caption gives the reason. For paths without multipath the note says
+  "do not", not "fails": stratisd refuses only devices udev marks as multipath members
+  (https://raw.githubusercontent.com/stratis-storage/stratisd/master/src/engine/strat_engine/udev.rs). The same goes
   for a filesystem refused by overprovisioning or by physical space.
 - **Colour follows the device:** each data device keeps its series colour (`--c1`…`--c4`) from source to multipath,
   so a LUN can be followed through the layers. The cache device is `--c5`, pool `--c6`, filesystems `--c7`, mounts
@@ -64,7 +66,18 @@ Adopted from `single-page-labs/stratis-topology-lab.html` (task `docs/tasks/w1/s
   afterwards is kept for the snapshot alone (new physical use), limited to the origin's data and the pool's free
   space. The snapshot preset shows 220 GiB written, 80 rewritten: 140 shared, 80 owned, 301 GiB used.
 - **`stratis filesystem create --size <logical>GiB`** instead of the original's comment "optional teaching size
-  limit". *(check)* the option name against the installed stratis-cli (it exists from stratis-cli 3.0, from memory).
+  limit". The option is in stratis(8) (https://github.com/stratis-storage/stratis-cli, docs/stratis.txt).
+- **Encryption is one layer for the whole pool,** inside it, above the data and cache tiers: metadata V2, new pools
+  since Stratis 3.8 (https://stratis-storage.github.io/StratisSoftwareDesign.pdf §10.5.2: "stratisd encrypts devices at
+  the pool level. The encryption layer sits above the cache layer or cap device"). The original drew LUKS2 per member
+  (V1); the explanation names both.
+- **The cache speeds up reads, not writes:** Stratis builds dm-cache as `writethrough` (devicemapper-rs
+  `src/cachedev.rs`), and then "a write to a cached block will not complete until it has hit both the origin and cache
+  devices" (https://docs.kernel.org/admin-guide/device-mapper/cache.html).
+- **A snapshot counts when overprovisioning is off:** stratisd checks it with the origin's full size
+  (`snapshot_filesystem`, `check_overprov` in
+  https://raw.githubusercontent.com/stratis-storage/stratisd/master/src/engine/strat_engine/pool/v2.rs). The "logically
+  promised" counter still shows the filesystem only.
 - **Showing internals and mounts** is always on (the original's two toggles), for panel space.
 - **Fonts:** the original asked for Inter or the system sans (nothing loaded from the network); now the kit's
   Atkinson Hyperlegible and the system monospace. No network loads existed.

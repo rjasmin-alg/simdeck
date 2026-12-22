@@ -71,6 +71,7 @@ test('multipath: several paths without it make the same LUN twice, and no pool',
   assert.equal(s.fs, null);
   assert.equal(s.capacity, 0);
   assert.ok(s.commands.find((c) => c.cmd && c.cmd.startsWith('stratis pool create')).failed);
+  assert.equal(s.commands.find((c) => c.failed).dup, '/dev/sdc', 'the note names the LUN\'s other device');
   // One path is never a duplicate, with or without multipath.
   assert.equal(at({ kind: 'iscsi', paths: 1, multipath: false }).pool.ok, true);
   // Local devices have no paths.
@@ -136,6 +137,22 @@ test('snapshot: shares the origin\'s data; only rewrites after it take new space
   assert.equal(tight.snap.own, 39);
   assert.equal(tight.used, 100);
   assert.equal(at({ snapshot: false, written: 80 }).snap, null);
+});
+
+test('snapshot with overprovisioning off: the origin and the snapshot must both fit logically', () => {
+  const over = { kind: 'local-ssd', devices: 1, devSize: 1000, used: 220, snapshot: true, written: 80, overprov: false };
+  const s = at({ ...over, logical: 600 });
+  assert.equal(s.fs.ok, true);
+  assert.equal(s.snap, null);
+  assert.deepEqual(s.snapError, { code: 'noOver', name: 'home-snap', logical: 1200, capacity: 1000 });
+  const cmd = s.commands[s.commands.length - 1];
+  assert.equal(cmd.cmd, 'stratis filesystem snapshot pool_snap home home-snap');
+  assert.equal(cmd.failed, true);
+  assert.equal(s.used, logic.META_GIB + 220, 'no rewritten blocks without a snapshot');
+  // Equal is allowed, and with overprovisioning on nothing changes.
+  assert.equal(at({ ...over, logical: 500 }).snap.own, 80);
+  assert.equal(at({ ...over, logical: 600, overprov: true }).snap.own, 80);
+  assert.equal(preset('snapshot').snapError, null);
 });
 
 test('encryption: the keyring needs a key first; the command names the binding', () => {
