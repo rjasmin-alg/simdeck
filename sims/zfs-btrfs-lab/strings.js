@@ -5,7 +5,7 @@
    single-page-labs/zfs-btrfs-topology-lab.html; Croatian written for simdeck, with the terms of the UL book.
    Pool, vdev, dataset and device names, vdev types, profiles, ZFS states, units and the commands are data, not
    words: the page shows them with translate="no". Terms missing from kit/glossary.js (vdev, pool, dataset,
-   snapshot, subvolume, chunk, profile, metadata, record, allocation class, copy-on-write) are written out here:
+   snapshot, subvolume, chunk, profile, metadata, record, support vdev, copy-on-write) are written out here:
    NOTES.md "Term pairs". */
 (function (root) {
   'use strict';
@@ -120,7 +120,8 @@
       placeZ: 'Raspored zapisa: bazen ih piše naizmjence po podatkovnim vdevovima',
       record: 'zapis {i}',
       rowOk: 'čitljivo',
-      rowDegraded: 'čitljivo, bez zalihe',
+      rowDegraded: 'čitljivo, manja zalihost',
+      rowNoSpare: 'čitljivo, bez zalihosti',
       rowLost: 'izgubljeno',
       // Btrfs layers
       topoB: 'Btrfs: uređaji → datotečni sustav → profili → podvolumeni → snimke',
@@ -142,6 +143,7 @@
       bOnline: 'ispravno',
       bDegraded: 'degradirano',
       bUnavailable: 'nedostupno',
+      bDataLost: 'dio podataka izgubljen',
       bWarning: 'upozorenje',
       bNone: 'nema ga',
       // commands
@@ -149,6 +151,7 @@
       cmdNote: '# Nastavni prijevod modela: imena bazena, uređaja i veličine su primjeri.',
       cmdFailed: '# ne uspijeva',
       noteFail: '# {device} otkazuje; brojače grešaka pokazuje:',
+      noteFailZ: '# {device} otkazuje',
       // comparison
       cmpZ: 'ZFS: najprije vdevovi',
       cmpB: 'Btrfs: najprije profili',
@@ -162,16 +165,19 @@
       capCompare: 'Isti diskovi, dva modela. ZFS: {zh}, {zu} upotrebljivo. Btrfs: {bh}, {bu} upotrebljivo.',
       capZRule: 'Zalihost se bira po vdevu; bazen ima {n} i zapise piše naizmjence po njima: {usable} upotrebljivo od {raw} sirovog.',
       capZMix: 'Vdevovi nisu jednaki (zrcalo od 2 diska i {type} od {w}): zapisi idu na oba, pa su brzina i otpornost nejednake.',
-      capZAux: 'Special, SLOG, L2ARC i rezerva su klase dodjele: ne dodaju podatkovni kapacitet.',
-      capZDegraded: 'Otkazalo je {n}, ali svaki podatkovni vdev još ima dovoljno zalihe: bazen radi degradirano. Zamijenite disk prije sljedećeg otkaza.',
+      capZAux: 'Special, SLOG, L2ARC i rezerva su pomoćni vdevovi: ne dodaju podatkovni kapacitet.',
+      capZForce: 'Vdevovi podnose različit broj otkaza, pa ih zpool spaja tek uz {f}.',
+      capZDegraded: 'Otkazalo je {n}, ali nijedan podatkovni vdev nije izgubio više nego što podnosi: bazen radi degradirano. Zamijenite disk prije sljedećeg otkaza.',
       capZFaulted: 'Vdev {v} ({type}) izgubio je {off}, a podnosi {faults}: cijeli bazen je izgubljen, iako su ostali vdevovi ispravni.',
       capBTooFew: 'Nema datotečnog sustava: podaci {data} i metapodaci {meta} trebaju barem {need} uređaja, a ima ih {have}.',
       capBRule: 'Jedan datotečni sustav na {n} uređaja: komadi podataka su {data}, komadi metapodataka {meta}; oko {usable} upotrebljivo od {raw} sirovog.',
       capBDup: 'dup drži obje kopije na istom uređaju: preživi loš blok, ne izgubljeni uređaj.',
       capBDegraded: 'Otkazalo je {n}, ali oba profila još imaju kopiju ili paritet: sustav radi degradirano.',
-      capBLost: 'Otkazalo je {n}, a slabiji profil podnosi {tol}: datotečni sustav je nedostupan.',
+      capBLost: 'Otkazalo je {n}, a profil podataka podnosi {tol}: dio podataka je izgubljen, a sustav se više ne može montirati za pisanje.',
       capBLostMeta: 'Otkazalo je {n}, a profil metapodataka podnosi samo {tol}: bez metapodataka se sustav ne može montirati.',
-      capBRaid56: 'RAID5/6 u Btrfs-u ovdje je tema upozorenja: dobar za objašnjenje paritetnih komada, ali prije produkcije provjerite njegovo trenutno stanje.',
+      capBRaid56: 'RAID5/6 u Btrfs-u ovdje je tema upozorenja: dobar za objašnjenje paritetnih komada, ali dokumentacija Btrfs-a kaže da se ne koristi u produkciji.',
+      capBKernel: '{p} na tako malo uređaja traži jezgru 5.15 ili noviju.',
+      capBAdvice: '{p} na tako malo uređaja radi, ali se ne preporučuje.',
       // the explanation
       explain:
         '<h3>Dva načina za istu zalihost</h3>' +
@@ -191,8 +197,9 @@
         'metapodaci imaju svoj profil, pa metapodaci mogu imati više kopija od podataka. Promjena profila je ' +
         'premještanje komada (<i>balance</i>) unutar istog sustava. <i>Subvolume</i> (podvolumen) je korijen imenskog ' +
         'prostora, ne [[block device]]; snimka je također podvolumen koji dijeli blokove s izvorom.</p>' +
-        '<p>RAID5/6 u Btrfs-u ovdje je tema upozorenja: dobra za objašnjenje paritetnih komada, ali njegovo stanje treba ' +
-        'provjeriti prije produkcije.</p>' +
+        '<p>RAID5/6 u Btrfs-u ovdje je tema upozorenja: dobra za objašnjenje paritetnih komada, ali dokumentacija kaže ' +
+        'da se ne koristi u produkciji. Najmanji broj uređaja za svaki profil je onaj koji Btrfs dopušta: raid0 na jednom ' +
+        'i raid10 na dva uređaja traže jezgru 5.15 ili noviju, a raid5 na dva i raid6 na tri se ne preporučuju.</p>' +
         '<h3>Na predavanju</h3>' +
         '<p>Počnite s <i>Dva zrcala</i> i povucite otkaze na 2: u istom zrcalu bazen je izgubljen, a s uključenim ' +
         '„Raspodijeli otkaze” radi degradirano. Zatim <i>RAIDZ2</i> s dva otkaza, pa <i>Loša mješavina</i>. ' +
@@ -309,7 +316,8 @@
       placeZ: 'Record placement: the pool writes them to the data vdevs in turn',
       record: 'record {i}',
       rowOk: 'readable',
-      rowDegraded: 'readable, no redundancy left',
+      rowDegraded: 'readable, reduced redundancy',
+      rowNoSpare: 'readable, no redundancy left',
       rowLost: 'lost',
       // Btrfs layers
       topoB: 'Btrfs: devices → filesystem → profiles → subvolumes → snapshots',
@@ -331,6 +339,7 @@
       bOnline: 'online',
       bDegraded: 'degraded',
       bUnavailable: 'unavailable',
+      bDataLost: 'some data lost',
       bWarning: 'warning',
       bNone: 'none',
       // commands
@@ -338,6 +347,7 @@
       cmdNote: '# A teaching translation of the model: pool and device names and sizes are examples.',
       cmdFailed: '# fails',
       noteFail: '# {device} fails; the error counters show it:',
+      noteFailZ: '# {device} fails',
       // comparison
       cmpZ: 'ZFS: vdevs first',
       cmpB: 'Btrfs: profiles first',
@@ -351,16 +361,19 @@
       capCompare: 'The same disks, two models. ZFS: {zh}, {zu} usable. Btrfs: {bh}, {bu} usable.',
       capZRule: 'Redundancy is chosen per vdev, and the pool writes records in turn to its {n}: {usable} usable of {raw} raw.',
       capZMix: 'The vdevs differ (a 2-disk mirror and {type} of {w}): records land on both, so speed and failure tolerance are uneven.',
-      capZAux: 'Special, SLOG, L2ARC and spare are allocation classes: they add no data capacity.',
-      capZDegraded: '{n} failed, but every data vdev still has enough redundancy: the pool runs degraded. Replace the disk before the next failure.',
+      capZAux: 'Special, SLOG, L2ARC and spare are support vdevs: they add no data capacity.',
+      capZForce: 'The vdevs survive different numbers of failures, so zpool joins them only with {f}.',
+      capZDegraded: '{n} failed, but no data vdev lost more than it survives: the pool runs degraded. Replace the disk before the next failure.',
       capZFaulted: 'Vdev {v} ({type}) lost {off} and survives {faults}: the whole pool is lost, even though the other vdevs are fine.',
       capBTooFew: 'No filesystem: data {data} and metadata {meta} need at least {need} devices, and there are {have}.',
       capBRule: 'One filesystem on {n} devices: data chunks are {data}, metadata chunks {meta}; about {usable} usable of {raw} raw.',
       capBDup: 'dup keeps both copies on the same device: it survives a bad block, not a lost device.',
       capBDegraded: '{n} failed, but both profiles still have a copy or parity: the filesystem runs degraded.',
-      capBLost: '{n} failed, and the weaker profile survives {tol}: the filesystem is unavailable.',
+      capBLost: '{n} failed, and the data profile survives {tol}: some data is lost, and the filesystem can no longer be mounted for writing.',
       capBLostMeta: '{n} failed, and the metadata profile survives only {tol}: without metadata the filesystem cannot be mounted.',
-      capBRaid56: 'Btrfs RAID5/6 is a warning topic here: good for explaining parity chunks, but check its current status before production use.',
+      capBRaid56: 'Btrfs RAID5/6 is a warning topic here: good for explaining parity chunks, but the Btrfs documentation says not to use it in production.',
+      capBKernel: '{p} on so few devices needs kernel 5.15 or newer.',
+      capBAdvice: '{p} on so few devices works but is not recommended.',
       // the explanation
       explain:
         '<h3>Two ways to the same redundancy</h3>' +
@@ -380,8 +393,9 @@
         'metadata can have more copies than data. Changing a profile relocates chunks (a balance) inside the same ' +
         'filesystem. A subvolume is a namespace root, not a [[block device]]; a snapshot is also a subvolume that ' +
         'shares blocks with its origin.</p>' +
-        '<p>Btrfs RAID5/6 is a warning topic here: good for explaining parity chunks, but check its status before ' +
-        'production use.</p>' +
+        '<p>Btrfs RAID5/6 is a warning topic here: good for explaining parity chunks, but the documentation says not ' +
+        'to use it in production. The fewest devices for each profile is what Btrfs allows: raid0 on one device and raid10 ' +
+        'on two need kernel 5.15 or newer, and raid5 on two and raid6 on three are not recommended.</p>' +
         '<h3>In the lecture</h3>' +
         '<p>Start with <i>Two mirrors</i> and drag the failures to 2: in the same mirror the pool is lost, and with ' +
         '“Spread failures” on it runs degraded. Then <i>RAIDZ2</i> with two failures, then <i>Bad mix</i>. ' +

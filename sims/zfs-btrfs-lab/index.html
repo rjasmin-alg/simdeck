@@ -90,7 +90,7 @@
 [data-sim="zfs-btrfs-lab"] .zb-node.zb-down > small { color: var(--danger); font-weight: 700; }
 [data-sim="zfs-btrfs-lab"] .zb-node.zb-degr { border-color: var(--warn); }
 [data-sim="zfs-btrfs-lab"] .zb-node.zb-degr > small { color: var(--warn); font-weight: 700; }
-/* allocation classes that are not data: dotted border */
+/* support vdevs, not data: dotted border */
 [data-sim="zfs-btrfs-lab"] .zb-node.zb-aux { border-style: dotted; border-left-style: solid; }
 [data-sim="zfs-btrfs-lab"] .zb-disks { display: flex; flex-wrap: wrap; gap: 0.15rem; margin: 0.1rem 0 0.15rem; }
 [data-sim="zfs-btrfs-lab"] .zb-disk {
@@ -234,7 +234,7 @@
   var isZ = function (p) { return p.mode === 'zfs'; };
   var isB = function (p) { return p.mode === 'btrfs'; };
   var roleKey = { data: 'roleData', special: 'roleSpecial', log: 'roleLog', cache: 'roleCache', spare: 'roleSpare' };
-  var bHealthKey = { online: 'bOnline', degraded: 'bDegraded', unavailable: 'bUnavailable', warning: 'bWarning', none: 'bNone' };
+  var bHealthKey = { online: 'bOnline', degraded: 'bDegraded', dataLost: 'bDataLost', unavailable: 'bUnavailable', warning: 'bWarning', none: 'bNone' };
   var labels = {
     mirror: 'presetMirror', raidz2: 'presetRaidz2', special: 'presetSpecial', draid: 'presetDraid', badmix: 'presetBadmix',
     raid1: 'presetRaid1', mixed: 'presetMixed', raid56: 'presetRaid56', compare: 'presetCompare'
@@ -279,7 +279,7 @@
     if (!nodes.length) return null;
     return h('div', { class: 'zb-layer' }, h('div', { class: 'zb-layer-label' }, label), h('div', { class: 'zb-nodes' }, nodes));
   }
-  function stateCls(s) { return s === 'FAULTED' || s === 'unavailable' ? 'zb-down' : s === 'DEGRADED' || s === 'degraded' || s === 'warning' ? 'zb-degr' : null; }
+  function stateCls(s) { return s === 'FAULTED' || s === 'unavailable' ? 'zb-down' : s === 'DEGRADED' || s === 'degraded' || s === 'dataLost' || s === 'warning' ? 'zb-degr' : null; }
   function disk(name, failed) { return h('span', { class: 'zb-disk' + (failed ? ' zb-x' : ''), translate: 'no' }, (failed ? '✕ ' : '') + short(name)); }
   /** Data vdevs take series colours 1–3 (the mixed mirror too); special, log, cache and spare 4–6 and 8. */
   var auxC = { special: 4, log: 5, cache: 6, spare: 8 };
@@ -317,7 +317,12 @@
   var recKey = { ONLINE: 'rowOk', DEGRADED: 'rowDegraded', FAULTED: 'rowLost', ok: 'rowOk', degraded: 'rowDegraded', lost: 'rowLost' };
   var recCls = { ONLINE: '', DEGRADED: 'zb-degraded', FAULTED: 'zb-lost', ok: '', degraded: 'zb-degraded', lost: 'zb-lost' };
   var recMark = { ONLINE: '✓ ', DEGRADED: '! ', FAULTED: '✕ ', ok: '✓ ', degraded: '! ', lost: '✕ ' };
-  function stateTd(s) { return h('td', { class: 'zb-state ' + recCls[s] }, recMark[s] + t(recKey[s])); }
+  /** A degraded row says whether any redundancy is left (r.left more failures survived). */
+  function stateTd(r) {
+    var key = recKey[r.state];
+    if (key === 'rowDegraded' && !r.left) key = 'rowNoSpare';
+    return h('td', { class: 'zb-state ' + recCls[r.state] }, recMark[r.state] + t(key));
+  }
 
   function zPlacement(z) {
     var data = z.vdevs.filter(function (v) { return v.role === 'data'; });
@@ -338,7 +343,7 @@
           tds.push(h('td', { class: k && !i ? 'zb-gap' : null }, c ? cell(c.role, c.role === 'parity' ? 'P' : c.role === 'copy' ? 'C' : 'D', c.failed) : cell(null)));
         });
       });
-      tds.push(stateTd(r.state));
+      tds.push(stateTd(r));
       return h('tr', null, tds);
     });
     return h('div', { class: 'zb-place-wrap' }, h('table', { class: 'zb-place' }, h('thead', null, h('tr', null, head1), h('tr', null, head2)), h('tbody', null, rows)));
@@ -373,7 +378,7 @@
         var mine = c.cells.filter(function (x) { return x.device === d.index; });
         tds.push(h('td', null, mine.length ? cell(mine[0].role, mine.map(function (x) { return x.label; }).join('+'), d.failed) : cell(null)));
       });
-      tds.push(stateTd(c.state));
+      tds.push(stateTd(c));
       return h('tr', null, tds);
     });
     return h('div', { class: 'zb-place-wrap' }, h('table', { class: 'zb-place' }, h('thead', null, h('tr', null, head)), h('tbody', null, rows)));
@@ -383,7 +388,7 @@
   function commands(list) {
     var lines = [h('span', { class: 'zb-note' }, t('cmdNote')), '\n'];
     list.forEach(function (c) {
-      if (c.note) lines.push(h('span', { class: 'zb-note' }, t('noteFail', { device: c.device })), '\n');
+      if (c.note) lines.push(h('span', { class: 'zb-note' }, t(c.note === 'failZ' ? 'noteFailZ' : 'noteFail', { device: c.device })), '\n');
       else if (c.failed) lines.push(h('span', { class: 'zb-fail' }, c.cmd), '  ', h('span', { class: 'zb-fail-note' }, t('cmdFailed')), '\n');
       else lines.push(c.cmd, '\n');
     });
@@ -403,7 +408,7 @@
   }
 
   function kpi(v, label, cls) { return h('div', { class: 'zb-kpi' + (cls ? ' ' + cls : '') }, data('b', v), h('span', null, label)); }
-  function hcls(s) { return s === 'FAULTED' || s === 'unavailable' ? 'zb-bad' : s === 'DEGRADED' || s === 'degraded' || s === 'warning' ? 'zb-warn' : null; }
+  function hcls(s) { return s === 'FAULTED' || s === 'unavailable' || s === 'dataLost' ? 'zb-bad' : s === 'DEGRADED' || s === 'degraded' || s === 'warning' ? 'zb-warn' : null; }
 
   Simdeck.mount({
     defaults: L.defaults,
@@ -458,6 +463,7 @@
         add(t.parts('capZRule', { n: bold(t.n('nVdevs', z.dataVdevs)), usable: bold(gib(z.usable)), raw: gib(z.raw) }));
         if (z.mixed) add(t.parts('capZMix', { type: data('span', z.vdevs[1].type), w: t.n('nDisks', z.vdevs[1].disks.length) }));
         if (z.vdevs.some(function (v) { return v.role !== 'data'; })) add(t.parts('capZAux'));
+        if (z.forced) add(t.parts('capZForce', { f: data('span', '-f') }));
         if (z.health === 'DEGRADED') add(t.parts('capZDegraded', { n: bold(t.n('nDisks', z.failed)) }));
         if (z.health === 'FAULTED') {
           var bad = z.vdevs.filter(function (v) { return v.role === 'data' && !v.cap.ok; })[0];
@@ -475,9 +481,13 @@
       if (fs.data === 'dup' || fs.meta === 'dup') add(t.parts('capBDup'));
       if (b.health === 'degraded') add(t.parts('capBDegraded', { n: bold(t.n('nDevices', b.failed)) }));
       if (b.health === 'unavailable') {
-        var weak = L.tolerates(fs.meta) < L.tolerates(fs.data) ? 'capBLostMeta' : 'capBLost';
-        add(t.parts(weak, { n: bold(t.n('nDevices', b.failed)), tol: t.n('nDevices', b.tol) }));
+        add(t.parts('capBLostMeta', { n: bold(t.n('nDevices', b.failed)), tol: t.n('nDevices', L.tolerates(fs.meta)) }));
       }
+      if (b.health === 'dataLost') add(t.parts('capBLost', { n: bold(t.n('nDevices', b.failed)), tol: t.n('nDevices', L.tolerates(fs.data)) }));
+      [['kernel', 'capBKernel'], ['advice', 'capBAdvice']].forEach(function (x) {
+        var pr = [fs.data, fs.meta].filter(function (q, i, a) { return a.indexOf(q) === i && L.thinProfile(q, b.devices.length) === x[0]; });
+        if (pr.length) add(t.parts(x[1], { p: data('span', pr.join(', ')) }));
+      });
       if (b.health === 'warning' || (b.health !== 'online' && /raid[56]/.test(fs.data + fs.meta))) add(t.parts('capBRaid56'));
       return out;
     }

@@ -9,7 +9,7 @@ Adopted from `single-page-labs/zfs-btrfs-topology-lab.html` (task `docs/tasks/w1
 - **Class `explorer`** (catalogue: "import as `expl`"), on the pattern of `sims/stratis-lab` and `sims/lvm-topology`.
   The original was a free-form sandbox (add disks, build vdevs one by one, create datasets, toggle disks, snapshot,
   clone, destroy). In the kit an explorer draws `initial(params)`, so both stacks are now a function of the params:
-  the data vdev type, its width and count, disk size, a mixed-in 2-disk mirror, the four allocation classes, an
+  the data vdev type, its width and count, disk size, a mixed-in 2-disk mirror, the four support vdevs, an
   encrypted dataset, a snapshot, the number of failed disks and whether they are spread over the vdevs; for Btrfs the
   device count and size, both profiles, failed devices and a snapshot. A `mode` param (ZFS / Btrfs / Compare)
   replaces the original's mode tabs.
@@ -19,9 +19,9 @@ Adopted from `single-page-labs/zfs-btrfs-topology-lab.html` (task `docs/tasks/w1
   Stratis lab's concept, not this one (one concept per sim). Data disks are SCSI names, special/log/cache NVMe.
 - **Model kept** from the original: `zVdevCapacity` (mirror = smallest disk, RAIDZ/dRAID = (n − parity) × smallest,
   tolerance n − 1 / parity / 0, log/cache/spare no capacity), `zPoolStats` (FAULTED as soon as one top-level data
-  vdev is, else DEGRADED, only data vdevs count), the minimum widths (RAIDZ parity + 2, dRAID 6), `profileMinDevices`,
+  vdev is, else DEGRADED, only data vdevs count), the minimum widths (RAIDZ parity + 2, dRAID 6),
   `bProfileEfficiency`, `bProfileTolerates` (dup survives no lost device), `bStats` (unavailable > degraded > the
-  RAID5/6 warning > online, tolerance = the weaker profile), the record placement (round-robin over the data vdevs,
+  RAID5/6 warning > online; changed below), the record placement (round-robin over the data vdevs,
   parity rotating one disk per record), the chunk placement (`bChunkBlocks`, every fourth chunk metadata), the
   preset names and numbers, the snapshot sizes (8 % of a dataset, 5 % of a subvolume) and the command order.
 - **Presets** (nine keys): five of the original's six ZFS presets (mirror, RAIDZ2, special + SLOG, dRAID, bad mix),
@@ -32,8 +32,8 @@ Adopted from `single-page-labs/zfs-btrfs-topology-lab.html` (task `docs/tasks/w1
 - **Placement is a grid, one column per disk**, instead of the original's list of blocks per record: it shows at
   once that records rotate over the vdevs and which disk each piece is on. Six rows instead of twelve, for space.
   Each row gets a state: ZFS records take their vdev's state; a Btrfs chunk is lost when more of its devices failed
-  than its profile survives (derived from `bProfileTolerates`, so a lost chunk always means an unavailable
-  filesystem). D/C/P letters, hatching for parity and a dashed ✕ for failed carry the meaning in grayscale.
+  than its profile survives (derived from `bProfileTolerates`, so a lost metadata chunk means an unavailable
+  filesystem and a lost data chunk lost data). D/C/P letters, hatching for parity and a dashed ✕ for failed carry the meaning in grayscale.
 - **Failures** are a count instead of per-disk buttons: ZFS fails data disks vdev by vdev (or, with *Spread
   failures*, the first disk of every vdev first), Btrfs the first devices first. Failures hit only data vdevs, as in
   the original's health model.
@@ -44,6 +44,21 @@ Adopted from `single-page-labs/zfs-btrfs-topology-lab.html` (task `docs/tasks/w1
 - Data disks are capped at 24 (vdev count limited by width), so the placement grid fits at 1920×1080.
 
 ## Deviations from the original (and why)
+
+- **Fact fixes, 2026-12-22 audit:**
+  - The comparison preset gives Btrfs the same four 1000 GiB disks as ZFS (it had two of 2000 GiB).
+  - A degraded row says "no redundancy left" only when the failures equal the tolerance, else "reduced redundancy".
+  - Fewest devices per profile are the documented ones: raid0 1, raid10 2, raid5 2, raid6 3
+    (<https://btrfs.readthedocs.io/en/latest/mkfs.btrfs.html>, table and notes 2, 3, 5; `devs_min` in the kernel's
+    `fs/btrfs/volumes.c`, raid0 2 → 1 and raid10 4 → 2 between v5.14 and v5.15). The caption names the kernel or the advice.
+  - `zpool add` prints `-f` where zpool would refuse: `check_replication` in
+    <https://github.com/openzfs/zfs/blob/master/cmd/zpool/zpool_vdev.c>.
+  - A failed ZFS disk is a note, not `zpool offline` (an administrator's command,
+    <https://github.com/openzfs/zfs/blob/master/man/man8/zpool-offline.8>).
+  - Btrfs with only data chunks lost is "some data lost", not "unavailable": the kernel refuses a writable mount only
+    (<https://github.com/torvalds/linux/blob/master/fs/btrfs/disk-io.c>, "writable mount is not allowed").
+  - Special, SLOG, L2ARC and spare are "support vdevs"; zpoolconcepts(7) uses "allocation class" for special and dedup.
+  - RAID5/6: "should not be used in production" (mkfs.btrfs).
 
 - Sandbox actions dropped (add/delete disks, per-disk online/offline, destroy dataset, clone, Btrfs device
   add/remove, balance convert, scrub, Export state, the event log): an explorer has no action history; the URL keeps
@@ -78,7 +93,7 @@ Adopted from `single-page-labs/zfs-btrfs-topology-lab.html` (task `docs/tasks/w1
 | profile (Btrfs) | profil |
 | metadata | metapodaci |
 | record (ZFS) | zapis |
-| allocation class | klasa dodjele |
+| support vdev | pomoćni vdev |
 | copy-on-write | kopiranje pri pisanju |
 
 ## Shared requests
@@ -93,7 +108,7 @@ Adopted from `single-page-labs/zfs-btrfs-topology-lab.html` (task `docs/tasks/w1
 ## Checks not done here
 
 - Real projector and a lecturer with a clicker (an explorer: `R` and 1–9 work).
-- Extremes: four data vdevs with every allocation class on make the layers and the commands scroll inside their
+- Extremes: four data vdevs with every support vdev on make the layers and the commands scroll inside their
   columns; every preset fits without it.
 - The explanation, opened, scrolls inside the panel (the gate checks it closed).
 - Freezing the original in `single-page-labs` is outside simdeck (coordinator).

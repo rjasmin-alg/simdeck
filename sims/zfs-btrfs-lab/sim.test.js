@@ -48,6 +48,23 @@ test('Btrfs health: unavailable beats degraded, and degraded beats the RAID5/6 w
   assert.equal(preset('raid56').b.health, 'warning');
   assert.equal(at({ mode: 'btrfs', bDevices: 5, bData: 'raid5', bMeta: 'raid1', bFailed: 1 }).b.health, 'degraded');
   assert.equal(at({ mode: 'btrfs', bDevices: 5, bData: 'raid5', bMeta: 'raid1', bFailed: 2 }).b.health, 'unavailable');
+  // Only the data profile lost chunks: part of the data is gone, the metadata still readable.
+  assert.equal(at({ bDevices: 3, bData: 'single', bMeta: 'raid1', bFailed: 1 }).b.health, 'dataLost');
+  assert.equal(at({ bDevices: 3, bData: 'raid1', bMeta: 'raid1', bFailed: 2 }).b.health, 'unavailable');
+});
+
+test('the fewest devices per profile are the documented ones, with kernel and advice notes', () => {
+  assert.deepEqual(['raid0', 'raid1', 'raid1c3', 'raid1c4', 'raid10', 'raid5', 'raid6'].map(logic.profileMin), [1, 2, 3, 4, 2, 2, 3]);
+  const u = (data, n) => { const b = at({ bDevices: n, bSize: 1000, bData: data, bMeta: 'dup' }).b; return [b.fs.ok, b.usable]; };
+  assert.deepEqual(u('raid5', 2), [true, 1000]);
+  assert.deepEqual(u('raid6', 3), [true, 1000]);
+  assert.deepEqual(u('raid6', 2), [false, 0]);
+  assert.deepEqual(u('raid10', 2), [true, 1000]);
+  assert.deepEqual(u('raid0', 1), [true, 1000]);
+  assert.deepEqual([logic.thinProfile('raid0', 1), logic.thinProfile('raid10', 2), logic.thinProfile('raid10', 4)], ['kernel', 'kernel', null]);
+  assert.deepEqual([logic.thinProfile('raid5', 2), logic.thinProfile('raid6', 3), logic.thinProfile('raid6', 4)], ['advice', 'advice', null]);
+  // raid10 on three devices: one mirrored pair per chunk, never both copies on one device.
+  for (const c of at({ bDevices: 3, bData: 'raid10', bMeta: 'raid10' }).b.chunks) assert.equal(new Set(c.cells.map((x) => x.device)).size, 2);
 });
 
 test('Btrfs: the first devices fail first, clamped to the devices there are', () => {
@@ -148,20 +165,46 @@ test('datasets and snapshots: the original\'s names and numbers; a snapshot hold
   assert.ok(e.commands.some((c) => c.cmd.includes('-o encryption=on') && c.cmd.endsWith('tank/research')));
 });
 
-test('ZFS commands: create with the first vdev, add the others with their class, offline the failed disks', () => {
+test('ZFS commands: create with the first vdev, add the others with their class, a note per failed disk', () => {
   const z = preset('special').z;
   assert.deepEqual(z.commands.map((c) => c.cmd), [
     'zpool create tank raidz2 sdb sdc sdd sde sdf sdg',
-    'zpool add tank special mirror nvme0n1 nvme1n1',
+    'zpool add -f tank special mirror nvme0n1 nvme1n1',
     'zpool add tank log mirror nvme2n1 nvme3n1',
     'zfs create -o compression=lz4 -o quota=1000G tank/smallfiles',
     'zpool status tank'
   ]);
-  const m = at({ zFailed: 1 }).z.commands.map((c) => c.cmd);
+  const m = at({ zFailed: 1 }).z.commands.map((c) => c.cmd || c.note + ' ' + c.device);
   assert.equal(m[0], 'zpool create tank mirror sdb sdc');
   assert.equal(m[1], 'zpool add tank mirror sdd sde');
   assert.ok(m.includes('zfs create -V 300G -o compression=zstd tank/vmstore'));
-  assert.ok(m.includes('zpool offline tank sdb'));
+  // A failure is an event, not the administrator's `zpool offline`.
+  assert.ok(m.includes('failZ sdb'));
+  assert.ok(!m.some((c) => c.includes('offline')));
+});
+
+test('zpool add needs -f only where the new vdev survives a different number of failures', () => {
+  const adds = (over) => at(over).z.commands.map((c) => c.cmd || '').filter((c) => c.startsWith('zpool add'));
+  const f = (over) => adds(over).map((c) => c.includes(' -f '));
+  assert.deepEqual(f({ zType: 'raidz2', zWidth: 6, zVdevs: 1, zMix: true }), [true], 'mirror 1, raidz2 2');
+  assert.deepEqual(f({ zType: 'raidz1', zWidth: 5, zVdevs: 1, zMix: true }), [false], 'mirror 1, raidz1 1');
+  assert.deepEqual(f({ zType: 'mirror', zWidth: 3, zVdevs: 1, zMix: true }), [true], '2-way and 3-way mirrors');
+  assert.deepEqual(f({ zSpecial: true, zLog: true, zCache: true, zSpare: true }), [false, false, false, false, false]);
+  assert.deepEqual(f({ zType: 'single', zVdevs: 2, zSpecial: true }), [false, true], 'a pool without redundancy');
+  assert.deepEqual(f({ zType: 'raidz2', zWidth: 6, zVdevs: 2, zMix: true, zSpecial: true }), [true, false, false],
+    'a pool that is already mixed is not checked again');
+  assert.equal(preset('badmix').z.forced, true);
+  assert.equal(preset('mirror').z.forced, false);
+});
+
+test('a degraded record says how many more failures it survives', () => {
+  const left = (n) => at({ zType: 'raidz2', zWidth: 6, zVdevs: 1, zFailed: n }).z.records[0];
+  assert.deepEqual([left(1).state, left(1).left], ['DEGRADED', 1], 'raidz2, one failure: a parity is left');
+  assert.deepEqual([left(2).state, left(2).left], ['DEGRADED', 0], 'raidz2, two failures: none left');
+  const b = (n) => at({ bDevices: 3, bData: 'raid1c3', bMeta: 'raid1c3', bFailed: n }).b.chunks[1];
+  assert.deepEqual([b(1).left, b(2).left], [1, 0]);
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  assert.match(html, /key === 'rowDegraded' && !r\.left\) key = 'rowNoSpare'/);
 });
 
 // ── Btrfs rules ──
@@ -228,7 +271,10 @@ test('preset numbers are the original\'s', () => {
     const s = preset(id).b;
     assert.deepEqual([s.raw, s.usable, s.used, s.fs.name, s.health], [raw, usable, used, name, health], id);
   }
-  assert.equal(preset('compare').mode, 'compare');
+  const c = preset('compare');
+  assert.equal(c.mode, 'compare');
+  assert.deepEqual(c.b.devices.map((d) => d.size), c.z.disks.map((d) => d.size), 'the same disks on both sides');
+  assert.deepEqual([c.z.usable, c.b.usable], [2000, 2000]);
 });
 
 // ── generic checks every sim keeps ──

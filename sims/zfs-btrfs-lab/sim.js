@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Model for the ZFS & Btrfs topology lab: where each puts its redundancy. ZFS groups disks into vdevs, each with its
    own redundancy (mirror, RAIDZ, dRAID), and the pool stripes over its top-level data vdevs; special, log, cache and
-   spare vdevs are allocation classes, not data capacity. Btrfs makes one filesystem from all its devices and chooses
+   spare vdevs are support vdevs, not data capacity. Btrfs makes one filesystem from all its devices and chooses
    a profile per chunk type (data, metadata). Failed disks show which records or chunks stay readable.
    An explorer: no steps; the page draws initial(params).
    Adopted from single-page-labs/zfs-btrfs-topology-lab.html (zVdevCapacity, zPoolStats, bProfileEfficiency,
@@ -23,7 +23,7 @@
   var MAX_BDEV = 6;
   /** Rows in the placement view: records (ZFS) or chunks (Btrfs). The original drew 12. */
   var ROWS = 6;
-  /** The original's sizes for the extra allocation classes (its "Special + SLOG" preset), in GiB. */
+  /** The original's sizes for the support vdevs (its "Special + SLOG" preset), in GiB. */
   var SPECIAL_GIB = 400, LOG_GIB = 100, CACHE_GIB = 400;
 
   // ── ZFS rules (the original's) ──
@@ -64,6 +64,19 @@
     return { raw: raw, usable: usable, faults: faults, offline: off, ok: off <= faults };
   }
   function vdevState(c) { return !c.ok ? 'FAULTED' : c.offline ? 'DEGRADED' : 'ONLINE'; }
+
+  /** Would `zpool add` refuse this vdev without -f? The rule of zpool's check_replication (cmd/zpool/zpool_vdev.c):
+      log, cache and spare are not checked; a special vdev passes if a redundant pool's vdevs survive no more failures
+      than it does; otherwise mirror against RAIDZ or dRAID must survive the same number, and equal types must match. */
+  function repConflict(have, add) {
+    if (add.role !== 'data' && add.role !== 'special') return false;
+    var fam = function (v) { return v.type === 'mirror' || v.type === 'single' ? v.type : 'parity'; };
+    var a = have.cap.faults, b = add.cap.faults;
+    if (add.role === 'special' && a > 0 && b >= a) return false;
+    if (fam(have) === 'single' && fam(add) === 'single') return false;
+    if (fam(have) === 'single' || fam(add) === 'single') return true;
+    return a !== b;
+  }
 
   /** Pool and dataset names follow the original's presets, so a preset shows the names its commands used. */
   function zNames(p) {
@@ -155,7 +168,7 @@
         var role = v.type === 'mirror' ? 'copy' : v.type === 'single' ? 'data' : ((k + r) % n) < pr ? 'parity' : 'data';
         return { disk: d, role: role, failed: disks[d].failed };
       });
-      records.push({ index: r, vdev: v.index, cells: cells, state: v.state });
+      records.push({ index: r, vdev: v.index, cells: cells, state: v.state, left: Math.max(0, v.cap.faults - v.cap.offline) });
     }
 
     // Commands, in the original's order: create with the first vdev, add the others, then datasets.
@@ -164,9 +177,12 @@
       var ds = v.disks.map(function (d) { return short(disks[d].name); }).join(' ');
       return v.type === 'single' ? ds : v.type + ' ' + ds;
     }
+    // A pool that already mixes redundancy is not checked again, so only the first conflict needs -f.
+    var forced = null;
     vdevs.forEach(function (v, k) {
+      if (k && forced === null && repConflict(vdevs[0], v)) forced = v.index;
       if (k === 0) cmds.push({ cmd: 'zpool create ' + names.pool + ' ' + list(v) });
-      else cmds.push({ cmd: 'zpool add ' + names.pool + ' ' + (v.role === 'data' ? '' : v.role + ' ') + list(v) });
+      else cmds.push({ cmd: 'zpool add ' + (forced === v.index ? '-f ' : '') + names.pool + ' ' + (v.role === 'data' ? '' : v.role + ' ') + list(v) });
     });
     datasets.forEach(function (d) {
       var o = d.type === 'zvol' ? '-V ' + d.quota + 'G ' : '';
@@ -176,7 +192,7 @@
       cmds.push({ cmd: 'zfs create ' + o + ' ' + names.pool + '/' + d.name });
     });
     snaps.forEach(function (s) { cmds.push({ cmd: 'zfs snapshot ' + names.pool + '/' + s.dataset + '@' + s.name }); });
-    disks.forEach(function (d) { if (d.failed) cmds.push({ cmd: 'zpool offline ' + names.pool + ' ' + short(d.name) }); });
+    disks.forEach(function (d) { if (d.failed) cmds.push({ note: 'failZ', device: short(d.name) }); });
     cmds.push({ cmd: 'zpool status ' + names.pool });
 
     return {
@@ -194,14 +210,23 @@
       free: Math.max(0, usable - used),
       health: health,
       dataVdevs: data.length,
-      mixed: !!p.zMix
+      mixed: !!p.zMix,
+      forced: forced !== null
     };
   }
 
   // ── Btrfs rules (the original's) ──
 
+  /** Fewest devices per profile: the Min/max devices table of mkfs.btrfs(8), devs_min in the kernel's volumes.c. */
   function profileMin(pr) {
-    return { single: 1, dup: 1, raid0: 2, raid1: 2, raid1c3: 3, raid1c4: 4, raid10: 4, raid5: 3, raid6: 4 }[pr] || 1;
+    return { single: 1, dup: 1, raid0: 1, raid1: 2, raid1c3: 3, raid1c4: 4, raid10: 2, raid5: 2, raid6: 3 }[pr] || 1;
+  }
+  /** Allowed, with a catch: 'kernel' = raid0 on one device or raid10 on fewer than four needs Linux 5.15; 'advice' =
+      raid5 on two or raid6 on three is not recommended (mkfs.btrfs(8), notes 5, 2 and 3). */
+  function thinProfile(pr, n) {
+    if ((pr === 'raid0' && n < 2) || (pr === 'raid10' && n < 4)) return 'kernel';
+    if ((pr === 'raid5' && n < 3) || (pr === 'raid6' && n < 4)) return 'advice';
+    return null;
   }
   /** The original's bProfileEfficiency: the share of raw space that holds data. */
   function efficiency(pr, n) {
@@ -210,8 +235,8 @@
       case 'dup': case 'raid1': case 'raid10': return 0.5;
       case 'raid1c3': return 1 / 3;
       case 'raid1c4': return 0.25;
-      case 'raid5': return n >= 3 ? (n - 1) / n : 0;
-      case 'raid6': return n >= 4 ? (n - 2) / n : 0;
+      case 'raid5': return n >= 2 ? (n - 1) / n : 0;
+      case 'raid6': return n >= 3 ? (n - 2) / n : 0;
       default: return 1;
     }
   }
@@ -243,7 +268,7 @@
       var copies = pr === 'raid1' ? 2 : pr === 'raid1c3' ? 3 : 4;
       for (var c = 0; c < Math.min(copies, n); c++) put(r + c, 'copy', 'C' + (c + 1));
     } else if (pr === 'raid10') {
-      for (var s = 0; s < Math.min(n, 4); s += 2) { put(r + s, 'copy', 'S' + (s / 2 + 1)); put(r + s + 1, 'copy', 'S' + (s / 2 + 1)); }
+      for (var s = 0; s + 1 < Math.min(n, 4); s += 2) { put(r + s, 'copy', 'S' + (s / 2 + 1)); put(r + s + 1, 'copy', 'S' + (s / 2 + 1)); }
     } else if (parityProfile(pr)) {
       var pp = pr === 'raid5' ? 1 : 2;
       for (var k = 0; k < n; k++) put(k, ((k + r) % n) < pp ? 'parity' : 'data', ((k + r) % n) < pp ? 'P' : 'D');
@@ -272,8 +297,9 @@
       if (p.bSnap) snaps.push({ subvol: subvols[0].name, name: subvols[0].name + '_snap1', used: Math.max(1, Math.round(subvols[0].used * 0.05)) });
       usable = Math.floor(raw * efficiency(p.bData, n));
       used = subvols.reduce(function (a, s) { return a + s.used; }, 0) + snaps.reduce(function (a, s) { return a + s.used; }, 0);
-      // The original's bStats: unavailable beats degraded, and degraded beats the RAID5/6 warning.
-      health = nFail > tol ? 'unavailable' : nFail > 0 ? 'degraded'
+      // Lost metadata: no mount (unavailable). Only data chunks lost: the kernel refuses a writable mount (disk-io.c),
+      // but the rest stays readable (dataLost). Then degraded, which beats the original's RAID5/6 warning.
+      health = nFail > tolerates(p.bMeta) ? 'unavailable' : nFail > tol ? 'dataLost' : nFail > 0 ? 'degraded'
         : parityProfile(p.bData) || parityProfile(p.bMeta) ? 'warning' : 'online';
       // Every fourth chunk is metadata (the original's placement view), the others data.
       for (var r = 0; r < ROWS; r++) {
@@ -283,7 +309,8 @@
         var hit = {};
         cells.forEach(function (c) { c.failed = devices[c.device].failed; if (c.failed) hit[c.device] = true; });
         var f = Object.keys(hit).length;
-        chunks.push({ index: r, meta: meta, profile: pr, cells: cells, state: !f ? 'ok' : f <= tolerates(pr) ? 'degraded' : 'lost' });
+        var left = tolerates(pr) - f;
+        chunks.push({ index: r, meta: meta, profile: pr, cells: cells, state: !f ? 'ok' : left >= 0 ? 'degraded' : 'lost', left: Math.max(0, left) });
       }
     }
 
@@ -324,7 +351,8 @@
     bDevices: 2, bSize: 2000, bData: 'raid1', bMeta: 'raid1', bFailed: 0, bSnap: false
   };
 
-  /** Five of the original's six ZFS presets, three of its six Btrfs presets and its comparison, with its numbers.
+  /** Five of the original's six ZFS presets, three of its six Btrfs presets and its comparison, with its numbers
+      (in the comparison Btrfs gets the same four disks as ZFS).
       The defaults are the original's ZFS mirror and Btrfs RAID1 presets. The page adds the labels. */
   var presets = [
     { id: 'mirror', params: { mode: 'zfs' } },
@@ -335,7 +363,7 @@
     { id: 'raid1', params: { mode: 'btrfs' } },
     { id: 'mixed', params: { mode: 'btrfs', bDevices: 3, bSize: 1000, bData: 'single', bMeta: 'raid1' } },
     { id: 'raid56', params: { mode: 'btrfs', bDevices: 5, bSize: 2000, bData: 'raid5', bMeta: 'raid1' } },
-    { id: 'compare', params: { mode: 'compare' } }
+    { id: 'compare', params: { mode: 'compare', bDevices: 4, bSize: 1000 } }
   ];
 
   /** Everything the page shows, from the params: both sides, whatever the mode. */
@@ -359,6 +387,7 @@
     maxWidth: maxWidth,
     widthOf: widthOf,
     maxVdevs: maxVdevs,
+    thinProfile: thinProfile,
     profileMin: profileMin,
     efficiency: efficiency,
     tolerates: tolerates,
