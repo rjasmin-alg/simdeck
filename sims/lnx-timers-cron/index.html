@@ -11,7 +11,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cron i mjerači vremena: propušteni termini · simdeck</title>
-<meta name="description" content="Redak u crontabu i mjerač vremena rade isti posao dok je stroj ugašen: cron propušteno zaboravlja, a Persistent= ga nadoknađuje jednom.">
+<meta name="description" content="Redak u crontab-u i mjerač vremena rade isti posao dok je stroj ugašen: cron propušteno zaboravlja, a Persistent= ga nadoknađuje jednom.">
 <link rel="stylesheet" href="../../kit/kit.css">
 <script src="../../kit/kit.js"></script>
 <script src="../../kit/glossary.js"></script>
@@ -31,7 +31,7 @@
     "en": "Missed runs, Persistent= and randomized delay"
   },
   "summary": {
-    "hr": "Redak u crontabu i mjerač vremena rade isti posao dok je stroj ugašen: cron propušteno zaboravlja, a Persistent= ga nadoknađuje jednom.",
+    "hr": "Redak u crontab-u i mjerač vremena rade isti posao dok je stroj ugašen: cron propušteno zaboravlja, a Persistent= ga nadoknađuje jednom.",
     "en": "A crontab line and a timer do the same job while the machine is off: cron forgets the missed time, Persistent= makes it up once."
   },
   "tags": [
@@ -150,7 +150,7 @@
   border: 0.18rem solid var(--ink);
   border-top: 0;
 }
-[data-sim="lnx-timers-cron"] .tc-br-lab { position: absolute; top: 0.45rem; left: 0; white-space: nowrap; font-size: var(--fs-sm); font-family: var(--mono); }
+[data-sim="lnx-timers-cron"] .tc-br-lab { position: absolute; z-index: 4; /* over the now line */ top: 0.5rem; left: 0; background: var(--panel); line-height: 1.2; white-space: nowrap; font-size: var(--fs-sm); font-family: var(--mono); }
 [data-sim="lnx-timers-cron"] .tc-nowline { position: absolute; top: -0.3rem; bottom: -0.2rem; width: 0; border-left: 0.25rem solid var(--accent); margin-left: -0.125rem; }
 [data-sim="lnx-timers-cron"] .tc-nowline::before { content: '▼'; position: absolute; top: -0.55rem; left: -0.62rem; font-size: 1rem; line-height: 1; color: var(--accent); }
 
@@ -204,7 +204,7 @@
 [data-sim="lnx-timers-cron"] .sd-swatch[data-shape='tc-off'] { border-radius: 0; background-image: repeating-linear-gradient(45deg, var(--ink) 0 0.1em, transparent 0.1em 0.35em); }
 [data-sim="lnx-timers-cron"] .sd-swatch[data-shape='tc-tick'] { border: 0; background: transparent; }
 [data-sim="lnx-timers-cron"] .sd-swatch[data-shape='tc-tick']::after { content: ''; left: 50%; right: auto; width: 0.2rem; margin-left: -0.1rem; background: var(--ink); }
-[data-sim="lnx-timers-cron"] .sd-swatch[data-shape='tc-run'] { border-radius: 50%; background: var(--c1); }
+[data-sim="lnx-timers-cron"] .sd-swatch[data-shape='tc-run'] { border-radius: 50%; background: linear-gradient(90deg, var(--c2) 50%, var(--c1) 50%); }  /* cron's and the timer's colour */
 [data-sim="lnx-timers-cron"] .sd-swatch[data-shape='tc-miss'] { border-radius: 50%; border-style: dashed; }
 [data-sim="lnx-timers-cron"] .sd-swatch[data-shape='tc-miss']::after { content: '×'; color: var(--danger); font-size: 1em; }
 [data-sim="lnx-timers-cron"] .sd-swatch[data-shape='tc-catch'] { background: var(--c1); border-width: 0.18rem; }

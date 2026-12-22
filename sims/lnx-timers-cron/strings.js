@@ -64,7 +64,7 @@
       lanePower: 'stroj',
       powerOn: 'upaljen',
       powerOff: 'ugašen',
-      cronTitle: 'Redak u crontabu',
+      cronTitle: 'Redak u crontab-u',
       fMin: 'minuta',
       fHour: 'sat',
       fDom: 'dan u mjesecu',
