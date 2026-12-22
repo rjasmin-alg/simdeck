@@ -100,7 +100,8 @@ steps finish those writes. Nothing else is issued after a cut: the host lost pow
    lowest dirty LBA. A journal writes its commit record after its data is acknowledged; under write-back that ack
    means nothing for order, so the commit (LBA 100) can reach the disk first. **Flush + FUA** forces the order: a flush
    waits until every earlier write is on disk, and the commit goes as a FUA write, acknowledged only from disk
-   (kernel documentation, "Explicit volatile write back cache control": REQ_PREFLUSH and REQ_FUA) *(check)*.
+   (kernel documentation, "Explicit volatile write back cache control": REQ_PREFLUSH and REQ_FUA;
+   https://docs.kernel.org/block/writeback_cache_control.html).
 7. **Tie-breaks.** (a) A write to an LBA that is dirty in cache and not being written replaces it (one destage); the
    older write is "replaced" (`supersededBy`), neither lost nor on disk. A block the disk is already writing is not
    replaced: the new write gets its own slot. Only write-back merges; write-through queues each write and acknowledges
