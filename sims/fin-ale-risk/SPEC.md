@@ -15,7 +15,8 @@ verdict (worth it, break-even, not worth it on average). Middle: the simulated y
 and with the choices (solid: the treatments' fixed yearly cost; hatched: the losses kept), the two expected lines
 (dashed: ALE untreated; solid: expected cost with the choices), and the worst year of each marked (one tag when both
 columns have the same worst year and amount, none for a column whose worst year is 0; when the two lines are within
-1/12 of the axis the ALE's tag moves to the left end); beside it a table
+1/12 of the axis the ALE's tag moves to the left end, and under its line when the solid line is the higher one; when the
+two worst years are within 1/10 of the axis the lower one's tag hangs beside its column); beside it a table
 untreated vs with the choices (expected per year, average simulated year, worst year, years with a loss). Bottom: the
 result, what the choices save or cost on average and what they do to the worst year.
 
@@ -99,7 +100,8 @@ frequency, year count, treatment or risk not in its list takes the default (`nor
 Main sentence: `capEmpty` (no risk in the register), `capNoLoss` (nothing treated and no loss in any simulated year),
 `capNone` (nothing treated: ALE, the average and the worst simulated year, the worst as a multiple of the ALE), `capSave`, `capEven` or `capCost` (the treatments' yearly cost,
 the ALE before and the loss kept, the saving or extra cost on average, the worst year before and after). Then the
-notes that apply, in this order: `nNotWorth` (a control that is not worth it on average, break-even included),
+notes that apply, in this order: `nNotWorth` (a control that is not worth it on average, net < 0), `nEven` (a
+control that removes exactly its cost),
 `nInsure` (insurance that costs more than it removes, net < 0, i.e. load above 100 %: it buys a smaller worst year),
 `nBelowDed` (a transferred loss at or below the deductible: no cover), `nQuiet` (at least half the untreated years had
 no loss, but not all: the average is made of a few heavy years).
