@@ -69,9 +69,10 @@ shared ledger model). Rules and expected numbers: `SPEC.md`.
 
 ## Unchecked *(check)*
 
-- The IAS 1 and Conceptual Framework paragraph numbers above, and the note "from 2027, IAS 8": IFRS 18 replaces IAS 1
-  for periods from 1 January 2027 and the accrual-basis requirement moves to IAS 8 (renamed *Basis of Preparation of
-  Financial Statements*), per the reviewer and the author's reading; the Croatian text says "od 2027. MRS 8".
+- The IAS 1 and Conceptual Framework paragraph numbers above. (Settled: the note "from 2027, IAS 8". IFRS 18 replaces
+  IAS 1 for periods from 1 January 2027, https://www.zakon.hr/c/podzakonski-propis/1720907/medunarodni-standard-financijskog-izvjestavanja-18,
+  and the accrual basis moves to IAS 8, renamed *Basis of Preparation of Financial Statements*,
+  https://www.ifrs.org/issued-standards/list-of-standards/ias-8-basis-of-preparation-of-financial-statements/.)
 - The Croatian terms below, in particular *obračunato* for "accrued" on the stage (vs *obračunati troškovi* /
   *odgođeno plaćanje troškova*), *novčano načelo* for "cash basis" and *poslovna godina* for "fiscal year".
 - That billing colocation quarterly in arrears, with the invoice arriving in the month after the quarter, is the

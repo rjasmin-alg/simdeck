@@ -12,7 +12,7 @@
       monthsLong: 'siječanj|veljača|ožujak|travanj|svibanj|lipanj|srpanj|kolovoz|rujan|listopad|studeni|prosinac',
       monthsLoc: 'siječnju|veljači|ožujku|travnju|svibnju|lipnju|srpnju|kolovozu|rujnu|listopadu|studenom|prosincu',
       nMonths: ['{n} mjesec', '{n} mjeseca', '{n} mjeseci'],
-      eur: '{n} €',
+      eur: '{n}\u00a0€',
       // params
       pSupport: 'Godišnja podrška (plaćena unaprijed)',
       pColo: 'Kolokacija (račun tromjesečno unatrag)',
