@@ -88,10 +88,10 @@ test('rule 1: SRV query for _ldap._tcp.dc._msdcs.<domain>, DC01 answers, then an
   assert.equal(at(P(), 4).client.dc, 'DC01');
 });
 
-test('rule 1: a public resolver answers NXDOMAIN and the join fails', () => {
+test('rule 1: a public DNS server answers NXDOMAIN and the join fails', () => {
   const p = P({ dnsServer: 'public' });
   const s = end(p);
-  assert.equal(s.log[0].server, '198.51.100.53');
+  assert.equal(s.log[0].server, '203.0.113.53');
   assert.equal(s.log[1].rcode, 'NXDOMAIN');
   assert.equal(s.log[1].target, null);
   assert.equal(s.log[2].reason, 'noDc');

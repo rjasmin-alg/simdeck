@@ -15,7 +15,7 @@
   var NETBIOS = 'QUILLMOOR';
   var DC = { name: 'DC01', fqdn: 'DC01.' + DOMAIN, ip: '10.10.0.10' };
   var CLIENT = { name: 'PC07', ip: '10.10.20.57' };
-  var PUBLIC_DNS = '198.51.100.53';
+  var PUBLIC_DNS = '203.0.113.53';
   var DNS_IP = { dc01: DC.ip, public: PUBLIC_DNS };
   var USER = 'ana';
   var ADMIN = 'admin';

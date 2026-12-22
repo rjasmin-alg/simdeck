@@ -13,12 +13,12 @@ and expected numbers: `SPEC.md`.
   ten-cell quota meter and `n / 10`) or, for the revert, the administrator. For the revert a day timeline 0–90
   sits under the strip: the snapshot and the changes above the axis (dashed until they happen), the revert under
   it, a thick bar along the axis for the days that have passed. Below, K1.
-- **Lanes.** Join: PC07, DNS (on DC01, or the public resolver), DC01, as the task names them. The revert never
+- **Lanes.** Join: PC07, DNS (on DC01, or the public DNS server), DC01, as the task names them. The revert never
   uses DNS, so its chart has two lanes (PC07, DC01) and wider arrows. The task's "admin card" is the strip's fourth
   box, not a lane: the administrator acts from the client (the reset is a message PC07 → DC01).
 - **Arrow styles** (the task's three): DNS dotted, LDAP and SAMR solid, Netlogon K1's `lock` (double line and
   padlock: it runs over the secure channel). The user's logon is a plain arrow labelled "logon", not Netlogon:
-  an interactive domain logon is mainly Kerberos, and the page only shows that it needs the channel (rule 4). A refused message has K1's ✕ at DC01 (`lost`), coloured `--danger`
+  an interactive domain logon is mainly Kerberos, and the page only shows that it needs the same machine password (rule 4). A refused message has K1's ✕ at DC01 (`lost`), coloured `--danger`
   by the page; the ✕ shape carries it in grayscale.
 - **One step = one message or one event.** A request and its answer are two steps where the answer is the point
   (SRV, LDAP ping); where the DC's verdict is the point (create, set password, secure channel, logon, change,
@@ -28,7 +28,7 @@ and expected numbers: `SPEC.md`.
   changed outline; at a channel step the matched one on the object gets a thick border and ✓, a non-match is struck
   through in `--danger`. An empty slot is a dashed `—`.
 - **Names and numbers** are the task's (`PC07` 10.10.20.57, `DC01` 10.10.0.10, `quillmoor.example`). Added:
-  NetBIOS `QUILLMOOR`, the public resolver 198.51.100.53 (TEST-NET-2), the joining user `QUILLMOOR\ana` (the name
+  NetBIOS `QUILLMOOR`, the public DNS server 203.0.113.53 (TEST-NET-3, the same as in `win-dns-srv-records`), the joining user `QUILLMOOR\ana` (the name
   `win-kerberos` uses), the administrator `QUILLMOOR\admin`, the DN `CN=PC07,CN=Computers,DC=quillmoor,DC=example`.
 - **The snapshot is taken right after the join (day 0)**, so the restored secret has no previous password; that
   keeps rule 6 ("the client's current") free of the question whether the client also tries its own previous one.
@@ -86,7 +86,7 @@ and expected numbers: `SPEC.md`.
 | snapshot | snimka | task *(check)*; the glossary has "snapshot file" — datoteka snimka |
 | SRV record | SRV zapis | task |
 | LSA secret | tajna LSA | simdeck *(check)* |
-| public resolver | javni razrješivač | simdeck *(check)* |
+| public DNS (server) | javni DNS (poslužitelj) | as in `win-dns-srv-records` |
 | trust relationship | odnos povjerenja | simdeck *(check)* |
 
 `virtual machine` (virtualni stroj) is used from the glossary, as `[[virtual machine]]` in the explanation.

@@ -18,7 +18,7 @@
       restartTag: 'treba ponovno pokretanje',
       dnsLine: 'DNS poslužitelj',
       dnsOnDc: 'na DC01',
-      dnsPublic: 'javni razrješivač',
+      dnsPublic: 'javni DNS',
       lsa: 'tajna LSA',
       cur: 'trenutna',
       prev: 'prethodna',
@@ -68,7 +68,7 @@
       scRevert: 'snimka i vraćanje',
       pDns: 'DNS poslužitelj klijenta',
       optDc01: 'DNS na DC01',
-      optPublic: 'javni razrješivač',
+      optPublic: 'javni DNS',
       pJoins: 'Računala koja je ana već učlanila',
       pAge: 'Snimka se vraća na dan',
       offJoin: 'Samo za učlanjenje',
@@ -82,7 +82,7 @@
       presetRevert35: 'Vraćanje nakon 35 dana',
       presetRevert35Hint: 'Jedna promjena: p0 je prethodna, kanal radi',
       presetWrongDns: 'Pogrešan DNS',
-      presetWrongDnsHint: 'Javni razrješivač ne zna SRV zapis domene',
+      presetWrongDnsHint: 'Javni DNS poslužitelj ne zna SRV zapis domene',
       presetQuota: 'Kvota',
       presetQuotaHint: 'Jedanaesto računalo običnog korisnika: odbijeno',
 
@@ -96,12 +96,12 @@
 
       // captions
       capStart_join: '{c} je u radnoj grupi, a DNS poslužitelj mu je {dns}. Korisnički račun {u} učlanjuje ga u domenu {d}: *domain join* (učlanjenje u domenu).',
-      capStartPublicTail: ' To je javni razrješivač, ne DNS domene.',
+      capStartPublicTail: ' To je javni DNS poslužitelj, ne DNS domene.',
       capStartQuotaTail: [' Račun {u} dosad je učlanio {n} računalo.', ' Račun {u} dosad je učlanio {n} računala.', ' Račun {u} dosad je učlanio {n} računala.'],
       capStart_revert: '{c} je član domene od dana 0: *machine password* (lozinka računala) {p} s obje strane, *secure channel* (sigurni kanal) radi. Na dan {a} njegov se virtualni stroj vraća na *snapshot* (snimka) s dana 0.',
       capSrvQuery: '{n}. {c} pita svoj DNS poslužitelj {dns} za SRV zapis {q}: koje je računalo DC domene?',
       capSrvAnswer: '{n}. DNS na DC01 odgovara: {target}, priključak 389 ({ip}). {c} sad zna kojem se DC-u obratiti.',
-      capNx: '{n}. NXDOMAIN: javni razrješivač nema zone domene {d}, pa nema ni SRV zapisa.',
+      capNx: '{n}. NXDOMAIN: javni DNS poslužitelj nema zone domene {d}, pa nema ni SRV zapisa.',
       capFail: '{n}. Učlanjenje ne uspijeva: kontroler domene nije pronađen, ništa nije stvoreno. Računalo koje se učlanjuje mora koristiti DNS domene.',
       capPing: '{n}. LDAP ping (CLDAP, UDP 389) prema DC01: radi li i je li DC domene {d}?',
       capPong: '{n}. DC01 odgovara svojim imenom i domenom {d} ({nb}).',
@@ -109,7 +109,7 @@
       capQuota: '{n}. Odbijeno: {u} je običan korisnički račun i već je stvorio {max} računa računala, a {attr} (zadano {max}) više ne dopušta. Ništa nije stvoreno; administrator može unaprijed stvoriti objekt ili dati pravo stvaranja.',
       capSetPwd: '{n}. {c} postavlja na objekt slučajnu lozinku {p}, *machine password* (lozinka računala), i sprema je kao tajnu LSA. Učlanjenje je gotovo: treba ponovno pokretanje.',
       capRestart: '{n}. {c} se ponovno pokreće, sada kao član domene {d}.',
-      capChannelJoin: '{n}. Netlogon gradi *secure channel* (sigurni kanal) s DC01, prijavljuje se lozinkom {p}: odgovara trenutnoj na objektu. Preko kanala sad rade prijava u domenu i GPO-i.',
+      capChannelJoin: '{n}. Netlogon gradi *secure channel* (sigurni kanal) s DC01, prijavljuje se lozinkom {p}: odgovara trenutnoj na objektu. S istom lozinkom sad rade i prijava u domenu i GPO-i.',
       capSnapshot: '{n}. Dan 0: snimka virtualnog stroja. U njoj je i tajna LSA: trenutna {p}, prethodne nema.',
       capChange: '{n}. Dan {day}: lozinka je stara 30 dana, pa je {c} sam mijenja preko sigurnog kanala: {from} → {to}. DC sprema {to} kao trenutnu, {from} kao prethodnu.',
       capRevert: '{n}. Dan {day}: snimka je vraćena. {c} je opet na {p}, kao na dan 0, a vraćanje ne dira AD: DC zna {known}.',
@@ -117,8 +117,8 @@
       capChannelPrev: '{n}. Netlogon se prijavljuje lozinkom {p}: to je prethodna lozinka na DC-u, koju DC još prihvaća. Sigurni kanal radi.',
       capChannelBroken: '{n}. Vraćanje snimke vratilo je {c} na lozinku {p}, a DC zna samo {cur} i {prev}: *secure channel* (sigurni kanal) ne prolazi.',
       capChannelRepaired: '{n}. Netlogon se prijavljuje lozinkom {p}: odgovara trenutnoj. Sigurni kanal opet radi.',
-      capLogonOk: '{n}. {u} se prijavljuje u domenu preko sigurnog kanala: uspijeva.',
-      capLogonRefused: '{n}. {u} se pokušava prijaviti i dobiva *The trust relationship between this workstation and the primary domain failed* (odnos povjerenja s domenom nije uspio). Bez sigurnog kanala nema prijave u domenu.',
+      capLogonOk: '{n}. {u} se prijavljuje u domenu: lozinka računala odgovara, pa prijava uspijeva.',
+      capLogonRefused: '{n}. {u} se pokušava prijaviti i dobiva *The trust relationship between this workstation and the primary domain failed* (odnos povjerenja s domenom nije uspio). Dok lozinka računala ne odgovara, nema prijave u domenu.',
       capChangeAfter: '{n}. Po svom zapisu {c} ima lozinku staru {age} dana (vraćenu s dana 0), pa je odmah mijenja: {from} → {to}. Obje su strane opet usklađene.',
       capReset: '{n}. Administrator ({adm}) na {c} resetira lozinku računala svojim vjerodajnicama, ne preko kanala: nova lozinka {p} s obje strane. Objekt, SID i članstva u grupama ostaju; brisanje računa i ponovno učlanjenje dali bi novi SID.',
       capEndQuiet: ' Od snimke nije bilo promjene lozinke, pa se ništa ne vidi.',
@@ -126,14 +126,14 @@
       explain:
         '<p><b>Pronaći DC.</b> Pri učlanjenju u domenu (<i lang="en">domain join</i>) računalo pita svoj DNS poslužitelj za SRV zapis ' +
         '<code>_ldap._tcp.dc._msdcs.&lt;domena&gt;</code> i dobiva imena kontrolera domene; zatim jednom od njih šalje ' +
-        'LDAP ping (CLDAP, UDP 389). Javni razrješivač te zapise nema, pa računalo u domeni mora koristiti DNS domene.</p>' +
+        'LDAP ping (CLDAP, UDP 389). Javni DNS poslužitelj te zapise nema, pa računalo u domeni mora koristiti DNS domene.</p>' +
         '<p><b>Račun računala</b> (<i lang="en">computer account</i>). U AD-u nastaje objekt računala (zadano u <code>CN=Computers</code>), ili se koristi ' +
         'objekt koji je administrator unaprijed stvorio. Običan korisnik smije stvoriti najviše 10 takvih objekata ' +
         '(<code>ms-DS-MachineAccountQuota</code>).</p>' +
         '<p><b>Lozinka računala i sigurni kanal.</b> Klijent postavlja slučajnu lozinku, <i lang="en">machine password</i> ' +
         '(lozinka računala), na svoj objekt i čuva je kao tajnu LSA. Nakon ponovnog pokretanja Netlogon njome gradi ' +
-        '<i lang="en">secure channel</i> (sigurni kanal) s DC-om; prijava u domenu i GPO-i ' +
-        'idu preko njega. Klijent sam mijenja lozinku svakih 30 dana; obje strane čuvaju trenutnu i prethodnu, a ' +
+        '<i lang="en">secure channel</i> (sigurni kanal) s DC-om; o istoj lozinki ovise i ' +
+        'prijava u domenu i GPO-i. Klijent sam mijenja lozinku svakih 30 dana; obje strane čuvaju trenutnu i prethodnu, a ' +
         'kanal prolazi dok klijentova lozinka odgovara jednoj od njih na DC-u.</p>' +
         '<p><b>Snimka</b> (<i lang="en">snapshot</i>). Vraćanje snimke [[virtual machine]] vraća i staru tajnu LSA, a AD ostaje gdje je bio. Nakon ' +
         'jedne promjene klijent još ima prethodnu lozinku; nakon dvije DC je više ne zna i kanal je prekinut. ' +
@@ -152,7 +152,7 @@
       restartTag: 'restart required',
       dnsLine: 'DNS server',
       dnsOnDc: 'on DC01',
-      dnsPublic: 'public resolver',
+      dnsPublic: 'public DNS',
       lsa: 'LSA secret',
       cur: 'current',
       prev: 'previous',
@@ -199,7 +199,7 @@
       scRevert: 'snapshot and revert',
       pDns: "Client's DNS server",
       optDc01: 'DNS on DC01',
-      optPublic: 'public resolver',
+      optPublic: 'public DNS',
       pJoins: 'Computers ana has already joined',
       pAge: 'Revert the snapshot on day',
       offJoin: 'Join only',
@@ -212,7 +212,7 @@
       presetRevert35: 'Revert after 35 days',
       presetRevert35Hint: 'One change: p0 is the previous one, the channel works',
       presetWrongDns: 'Wrong DNS',
-      presetWrongDnsHint: "A public resolver does not know the domain's SRV record",
+      presetWrongDnsHint: "A public DNS server does not know the domain's SRV record",
       presetQuota: 'Quota',
       presetQuotaHint: "An ordinary user's eleventh computer: refused",
 
@@ -224,12 +224,12 @@
       legChanged: 'this step',
 
       capStart_join: '{c} is in a workgroup and its DNS server is {dns}. The user account {u} joins it to the domain {d}.',
-      capStartPublicTail: " That is a public resolver, not the domain's DNS.",
+      capStartPublicTail: " That is a public DNS server, not the domain's DNS.",
       capStartQuotaTail: [' {u} has joined {n} computer so far.', ' {u} has joined {n} computers so far.'],
       capStart_revert: '{c} has been a domain member since day 0: the machine password {p} on both sides, the secure channel works. On day {a} its virtual machine is reverted to a snapshot from day 0.',
       capSrvQuery: '{n}. {c} asks its DNS server {dns} for the SRV record {q}: which host is a DC of the domain?',
       capSrvAnswer: '{n}. The DNS on DC01 answers: {target}, port 389 ({ip}). {c} now knows which DC to talk to.',
-      capNx: '{n}. NXDOMAIN: the public resolver does not hold the zones of {d}, so there is no SRV record.',
+      capNx: '{n}. NXDOMAIN: the public DNS server does not hold the zones of {d}, so there is no SRV record.',
       capFail: "{n}. The join fails: no domain controller could be contacted, nothing was created. A joining computer must use the domain's DNS.",
       capPing: '{n}. An LDAP ping (CLDAP, UDP 389) to DC01: is it up, and is it a DC of {d}?',
       capPong: '{n}. DC01 answers with its name and the domain {d} ({nb}).',
@@ -237,7 +237,7 @@
       capQuota: '{n}. Refused: {u} is an ordinary user and has already created {max} computer accounts, and {attr} (default {max}) allows no more. Nothing was created; an admin can pre-create the object or grant the right to create it.',
       capSetPwd: '{n}. {c} sets a random machine password {p} on the object and stores it as an LSA secret. The join is done: restart required.',
       capRestart: '{n}. {c} restarts, now as a member of {d}.',
-      capChannelJoin: '{n}. Netlogon builds the secure channel with DC01, authenticating with {p}: it matches the current one on the object. Domain logon and GPOs now work over the channel.',
+      capChannelJoin: '{n}. Netlogon builds the secure channel with DC01, authenticating with {p}: it matches the current one on the object. The same password now makes domain logon and GPOs work.',
       capSnapshot: '{n}. Day 0: a snapshot of the virtual machine. It holds the LSA secret too: current {p}, no previous.',
       capChange: '{n}. Day {day}: the password is 30 days old, so {c} changes it itself, over the secure channel: {from} → {to}. The DC keeps {to} as current, {from} as previous.',
       capRevert: '{n}. Day {day}: the snapshot is reverted. {c} is back on {p}, as on day 0, and the revert does not touch AD: the DC knows {known}.',
@@ -245,8 +245,8 @@
       capChannelPrev: "{n}. Netlogon authenticates with {p}: that is the DC's previous password, which it still accepts. The secure channel works.",
       capChannelBroken: '{n}. Reverting the snapshot put {c} back on password {p}; the DC knows only {cur} and {prev}: the secure channel fails.',
       capChannelRepaired: '{n}. Netlogon authenticates with {p}: it matches the current one. The secure channel works again.',
-      capLogonOk: '{n}. {u} logs on to the domain over the secure channel: it works.',
-      capLogonRefused: '{n}. {u} tries to log on and gets "The trust relationship between this workstation and the primary domain failed". No domain logon without the secure channel.',
+      capLogonOk: '{n}. {u} logs on to the domain: the machine password matches, so it works.',
+      capLogonRefused: '{n}. {u} tries to log on and gets "The trust relationship between this workstation and the primary domain failed". No domain logon while the machine password does not match.',
       capChangeAfter: '{n}. By its own record {c} has a password {age} days old (restored from day 0), so it changes it at once: {from} → {to}. Both sides are in step again.',
       capReset: '{n}. An administrator ({adm}) resets the machine password on {c} with their own credentials, not over the channel: a new {p} on both sides. The object, its SID and its group memberships stay; deleting the account and joining again would give a new SID.',
       capEndQuiet: ' No password change since the snapshot, so nothing shows.',
@@ -254,13 +254,13 @@
       explain:
         '<p><b>Finding a DC.</b> A joining computer asks its DNS server for the SRV record ' +
         '<code>_ldap._tcp.dc._msdcs.&lt;domain&gt;</code> and gets the names of the domain controllers; then it sends ' +
-        "one of them an LDAP ping (CLDAP, UDP 389). A public resolver has no such records, so a domain member must use the domain's DNS.</p>" +
+        "one of them an LDAP ping (CLDAP, UDP 389). A public DNS server has no such records, so a domain member must use the domain's DNS.</p>" +
         '<p><b>The computer account.</b> A computer object is created in AD (by default in <code>CN=Computers</code>), or ' +
         'an object an administrator pre-created is used. An ordinary user may create at most 10 of them ' +
         '(<code>ms-DS-MachineAccountQuota</code>).</p>' +
         '<p><b>Machine password and secure channel.</b> The client sets a random password on its object and keeps it as ' +
-        'an LSA secret. After the restart Netlogon uses it to build a secure channel with a DC; domain logon and GPOs go ' +
-        'over it. The client changes the password itself every 30 days; both sides keep the current and the previous ' +
+        'an LSA secret. After the restart Netlogon uses it to build a secure channel with a DC; domain logon and ' +
+        'GPOs depend on the same password. The client changes the password itself every 30 days; both sides keep the current and the previous ' +
         "one, and the channel works while the client's password matches one of them on the DC.</p>" +
         '<p><b>Snapshots.</b> Reverting a [[virtual machine]] snapshot brings back the old LSA secret too, while AD stays ' +
         'where it was. After one change the client still has the previous password; after two the DC no longer knows ' +

@@ -13,8 +13,8 @@ and (for the revert) a day timeline.
 
 | Party | Data |
 |---|---|
-| Client | `PC07`, 10.10.20.57, DNS client pointing at 10.10.0.10 (DC01) or at a public resolver 198.51.100.53 |
-| DNS | the DNS server on DC01 (10.10.0.10), or the public resolver |
+| Client | `PC07`, 10.10.20.57, DNS client pointing at 10.10.0.10 (DC01) or at a public DNS server 203.0.113.53 |
+| DNS | the DNS server on DC01 (10.10.0.10), or the public DNS server |
 | DC | `DC01`, 10.10.0.10, domain `quillmoor.example` (NetBIOS `QUILLMOOR`) |
 | Joining user | `QUILLMOOR\ana`, an ordinary user (no delegated right to create computer objects) |
 | Administrator | `QUILLMOOR\admin` (the repair) |
@@ -37,7 +37,7 @@ A param that does not apply to the scenario is disabled, with the reason as its 
 ## Rules
 
 1. **Locating a DC.** The client asks its DNS server for the SRV record `_ldap._tcp.dc._msdcs.quillmoor.example`.
-   DC01's DNS answers `DC01.quillmoor.example:389` (10.10.0.10). The public resolver has no such zone and answers
+   DC01's DNS answers `DC01.quillmoor.example:389` (10.10.0.10). The public DNS server has no such zone and answers
    NXDOMAIN; the join then fails ("no domain controller could be contacted") and nothing is created. After the SRV
    answer the client sends an LDAP ping (CLDAP, UDP 389) to DC01, which answers with its name and the domain.
    *Sources: [MS-ADTS] §6.3 "Publishing and locating a domain controller"; Microsoft Learn "How domain controllers are
@@ -51,7 +51,8 @@ A param that does not apply to the scenario is disabled, with the reason as its 
    client `{ cur p0, prev — }`, object `{ cur p0, prev — }`, `lastSet` = day 0. The join ends with "restart
    required".
 4. **Secure channel.** After the restart Netlogon builds a secure channel with DC01, authenticating with the machine
-   password (rule 6). GPOs and domain logon work only over it.
+   password (rule 6). GPOs and domain logon depend on the same machine
+   password; they do not run inside the channel (an interactive logon is mainly Kerberos).
 5. **Password change.** The client changes the machine password when its own copy is 30 days old or older
    (Domain member: Maximum machine account password age, default 30 days). The change is client-initiated and goes
    over the secure channel. Both sides then keep the new one as `cur` and the old `cur` as `prev`.
@@ -83,14 +84,14 @@ A param that does not apply to the scenario is disabled, with the reason as its 
   never matches it.
 - **T4. The revert restores the client only.** The object's `{cur, prev}` and the label counter keep going.
 - **T5. A failed locate or quota stops everything.** No object, no password, no channel, the user's count unchanged.
-- **T6. DNS is checked before the quota.** With the public resolver and `joinsByUser` 10 the join fails at DNS.
+- **T6. DNS is checked before the quota.** With the public DNS server and `joinsByUser` 10 the join fails at DNS.
 
 ## Steps (one message or one event each)
 
 **join** (`dnsServer` dc01, `joinsByUser` < 10): 1 SRV query, 2 SRV answer, 3 LDAP ping, 4 ping reply, 5 create
 `CN=PC07` (✓), 6 set `p0` (✓, restart required), 7 restart, 8 secure channel with `p0` (✓) — **8**.
 
-**wrong DNS** (`public`): 1 SRV query to the resolver, 2 NXDOMAIN, 3 join fails — **3**.
+**wrong DNS** (`public`): 1 SRV query to the public DNS server, 2 NXDOMAIN, 3 join fails — **3**.
 
 **quota** (`joinsByUser` 10): 1–4 as join, 5 create refused, quota 10/10 — **5** (task: 4, see NOTES).
 
