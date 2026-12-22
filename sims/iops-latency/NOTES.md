@@ -10,6 +10,9 @@ against queue depth), so the page draws its own SVG at 1:1, like `utilisation-la
 - **Lanes P = 1 / 1 / 8 / 32** (HDD random, HDD sequential, SATA SSD, NVMe SSD). The task says "1 for a spinning disk,
   several for flash" and gives no number; 8 and 32 are the values its preset numbers imply (SATA 74,455 IOPS at QD 32 =
   8 / 0.10745 ms; NVMe 393,288 at QD 32 and at QD 128 = 32 / 0.08137 ms). *(check)* against data sheets.
+- **No request reordering (NCQ)** in the model, and the page says so: a real disk reorders queued requests to cut seek and
+  rotational latency, and a SATA device takes at most 32 at once (tags 0–31). Intel and Seagate, *Serial ATA Native
+  Command Queuing*, 2003: https://www.seagate.com/docs/pdf/whitepaper/D2c_tech_paper_intc-stx_sata_ncq.pdf
 - **Rule 3 is compared exactly**: access time is kept in integer µs and the cap test is (min(QD, P) − 1) × bs ≥
   bandwidth × access (no float division). **Equal counts as capped**, so sequential HDD (access 0) is
   bandwidth-bound at every QD, QD 1 included: the honest label for a streaming disk.

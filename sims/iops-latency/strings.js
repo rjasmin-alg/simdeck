@@ -19,7 +19,7 @@
       device: 'Uređaj',
       bs: 'Veličina bloka',
       qd: 'Dubina reda (QD)',
-      qdHint: 'Koliko je zahtjeva istodobno poslano uređaju. Može i klikom ili povlačenjem po grafu.',
+      qdHint: 'Koliko je zahtjeva poslano, a još nedovršeno. SATA uređaj ih drži najviše 32; ostali čekaju u računalu. Može i klikom ili povlačenjem po grafu.',
       'dev-hdd-random': 'HDD nasumično',
       'dev-hdd-seq': 'HDD slijedno',
       'dev-sata': 'SATA SSD',
@@ -74,7 +74,7 @@
       chBs: 'Blok {a} → {b}: IOPS {i0} → {i1}, propusnost {m0} → {m1}.',
       chDevice: '{a} → {b}: IOPS {i0} → {i1}, propusnost {m0} → {m1}, kašnjenje {l0} → {l1}.',
       bArm1: 'Jedna ruka, jedan zahtjev: svaki traje {svc} ({acc} traženje i okretaj, {xfer} prijenos {bs}), pa disk radi {iops} IOPS = {mbps}.',
-      bArmQueue: 'Na vrtećem disku veća dubina reda ne donosi više IOPS: ruka je jedna, pa zahtjevi samo dulje čekaju — {iops} IOPS uz {lat}.',
+      bArmQueue: 'U ovom modelu dublji red vrtećem disku ne donosi više IOPS: ruka je jedna, pa zahtjevi samo dulje čekaju — {iops} IOPS uz {lat}.',
       bLatency: 'Zauzet je tek dio traka ({busy} od {p}): svaki zahtjev traje samo svoje posluživanje, {lat}. Dublji red dao bi više IOPS uz isto kašnjenje.',
       bLanesFull: 'Zauzete su sve trake ({p}), a nijedan zahtjev ne čeka: {iops} IOPS uz kašnjenje jednako posluživanju, {lat}. Svaki zahtjev više samo bi čekao.',
       bLanesQueue: 'Zauzete su sve trake ({p}): IOPS ostaje {iops}, a čekanje u redu ({w}) diže kašnjenje s {svc} na {lat}.',
@@ -92,7 +92,8 @@
         '0,33 ms, a SATA SSD uz QD 1 0,11 ms. Kod <em lang="en">sequential access</em> (slijedni pristup) nema traženja, pa ' +
         'disk daje punih 200 MB/s; <em lang="en">random access</em> (nasumični pristup) plaća 8 ms po zahtjevu.</p>' +
         '<p>Model je igračka (zatvorena petlja, konstante uređaja ilustrativne): bez priručne memorije, sustava datoteka i ' +
-        'repa kašnjenja.</p>'
+        'repa kašnjenja, i bez preslagivanja zahtjeva u redu (<em lang="en">Native Command Queuing</em>, NCQ). Stvarni ' +
+        'vrteći disk zahtjeve preslaže da ruka i ploča manje čekaju, pa uz dublji red ipak dobije nešto više IOPS.</p>'
     },
     en: {
       stage: 'Request queue, device and three measures against queue depth',
@@ -106,7 +107,7 @@
       device: 'Device',
       bs: 'Block size',
       qd: 'Queue depth (QD)',
-      qdHint: 'How many requests are sent to the device at once. You can also click or drag on a chart.',
+      qdHint: 'How many requests are sent and not yet finished. A SATA device holds at most 32; the rest wait in the host. You can also click or drag on a chart.',
       'dev-hdd-random': 'HDD random',
       'dev-hdd-seq': 'HDD sequential',
       'dev-sata': 'SATA SSD',
@@ -161,7 +162,7 @@
       chBs: 'Block {a} → {b}: IOPS {i0} → {i1}, throughput {m0} → {m1}.',
       chDevice: '{a} → {b}: IOPS {i0} → {i1}, throughput {m0} → {m1}, latency {l0} → {l1}.',
       bArm1: 'One arm, one request: each takes {svc} ({acc} seek and rotation, {xfer} to move {bs}), so the disk does {iops} IOPS = {mbps}.',
-      bArmQueue: 'On a spinning disk a deeper queue brings no more IOPS: there is one arm, so requests only wait longer — {iops} IOPS at {lat}.',
+      bArmQueue: 'In this model a deeper queue brings a spinning disk no more IOPS: there is one arm, so requests only wait longer — {iops} IOPS at {lat}.',
       bLatency: 'Only part of the device is busy ({busy} of {p} lanes): each request takes just its service time, {lat}. A deeper queue would add IOPS at the same latency.',
       bLanesFull: 'All lanes are busy ({p}) and no request waits: {iops} IOPS at a latency equal to the service time, {lat}. Any extra request would only wait.',
       bLanesQueue: 'All lanes are busy ({p}): IOPS stay at {iops}, and waiting in the queue ({w}) lifts latency from {svc} to {lat}.',
@@ -179,7 +180,8 @@
         'of 0.33 ms, a SATA SSD at QD 1 0.11 ms. Sequential access has no seek, so the disk gives its full 200 MB/s; random access pays 8 ms per ' +
         'request.</p>' +
         '<p>The model is a toy (a closed loop, device constants illustrative): no cache, no filesystem, no tail ' +
-        'latency.</p>'
+        'latency, and no reordering of queued requests (Native Command Queuing, NCQ). A real spinning disk reorders them so ' +
+        'that the arm and the platter wait less, and does gain some IOPS from a deeper queue.</p>'
     }
   };
 
