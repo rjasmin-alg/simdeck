@@ -42,7 +42,7 @@
       'preset_all-down-fail': 'Sve, fail',
       'preset_all-down-fail_hint': 'sva četiri puta padaju: greške odmah, datotečni sustav samo za čitanje',
       'preset_no-multipath': 'Samo sdb',
-      'preset_no-multipath_hint': 'datotečni sustav na sdb: greške odmah, iako tri zdrava puta postoje',
+      'preset_no-multipath_hint': 'datotečni sustav na sdb: greške, iako tri zdrava puta postoje',
 
       // legend
       legActive: 'aktivan put',
@@ -126,8 +126,8 @@
       capStandby: ['Put {devs} je u pričuvi ({enabled}).', 'Putovi {devs} su u pričuvi ({enabled}).', 'Putovi {devs} su u pričuvi ({enabled}).'],
       capStillFailed: ['Put {devs} je i dalje {failed}.', 'Putovi {devs} su i dalje {failed}.', 'Putovi {devs} su i dalje {failed}.'],
       capPlainOk: 'Sav U/I ide na {dev}; {others} nitko ne koristi, iako su to putovi do istog LUN-a.',
-      capPlainErrors: 'Put diska {dev} je prekinut: zahtjevi ({n}) odmah vraćaju grešku, iako postoje zdravi putovi do istog LUN-a, jer ih bez multipatha ništa ne ponavlja na drugom putu.',
-      capPlainErrorsAll: 'Put diska {dev} je prekinut: zahtjevi ({n}) odmah vraćaju grešku.',
+      capPlainErrors: 'Put diska {dev} je prekinut: zahtjevi ({n}) vraćaju grešku, iako postoje zdravi putovi do istog LUN-a, jer ih bez multipatha ništa ne ponavlja na drugom putu.',
+      capPlainErrorsAll: 'Put diska {dev} je prekinut: zahtjevi ({n}) vraćaju grešku.',
       groupCtrl: 'grupa kontrolera {ctrl}',
       groupCtrlAcc: 'grupu kontrolera {ctrl}',
       groupN: 'grupa {g} ({devs})',
@@ -138,7 +138,8 @@
         'mreže s preklopnicima i dva kontrolera diskovnog polja. Na računalu je <i>initiator</i> (inicijator), ' +
         'a na polju <i>target</i> (cilj); svaka kombinacija između njih je jedan <i>path</i> (put). Jezgra svaki put vidi kao zaseban disk: ' +
         '<code>sda</code>, <code>sdb</code>, <code>sdc</code> i <code>sdd</code> su jedan isti LUN, s istim WWID-om. ' +
-        'Datotečni sustav izravno na <code>sdb</code> pada čim padne taj jedan put.</p>' +
+        'Datotečni sustav izravno na <code>sdb</code> pada kad padne taj jedan put. Na stvarnom iSCSI-ju greška dolazi ' +
+        'tek nakon čekanja na novu sjednicu (zadano 120 s); to čekanje ovdje nije prikazano.</p>' +
         '<p>Device-mapper multipath spaja ih u jedan uređaj, <code>/dev/mapper/mpatha</code>, i slaže ih u ' +
         '<i>path group</i> (grupa putova). <i>I/O request</i> (U/I zahtjev) ide samo kroz aktivnu grupu; unutar nje ga birač ' +
         'puta (<code>round-robin 0</code>) šalje redom na sljedeći ispravan put. Zadani birač u distribucijama je ' +
@@ -147,9 +148,10 @@
         'jednu, a <b>group_by_prio</b> grupira po prioritetu. Uz ALUA su putovi do kontrolera koji posjeduje LUN optimizirani ' +
         '(prio 50), a ostali nisu (prio 10): multipath tada nije raspodjela opterećenja, nego uglavnom <i>failover</i> ' +
         '(preuzimanje).</p>' +
-        '<p>Zahtjev koji padne na mrtvom putu multipath označi kao <code>failed</code> i ponovi na drugom putu; datotečni sustav ' +
+        '<p>Kad zahtjev padne na mrtvom putu, multipath taj put označi kao <code>failed</code>, a zahtjev ponovi na drugom putu; datotečni sustav ' +
         'greške ne vidi. Kad aktivna grupa ostane bez putova, aktivna postaje sljedeća po prioritetu. Put koji nije nosio U/I, ' +
-        'a i put koji se vratio, primijeti tek provjera putova, svakih 5 s (<code>polling_interval</code>). ' +
+        'a i put koji se vratio, primijeti tek provjera putova, zadano svakih 5 s (<code>polling_interval</code>; za zdrave ' +
+        'putove razmak postupno naraste do 20 s). ' +
         'Povratak na bolju grupu je <i>failback</i> (povratak na prvotni put): <code>failback immediate</code> vraća U/I ' +
         'čim se ta grupa vrati, a <code>manual</code> ga ostavlja gdje jest.</p>' +
         '<p>Kad nijedan put ne radi, odlučuje <code>no_path_retry</code>: <b>queue</b> drži zahtjeve dok se put ne vrati ' +
@@ -193,7 +195,7 @@
       'preset_all-down-fail': 'All, fail',
       'preset_all-down-fail_hint': 'all four paths fail: errors at once, the filesystem goes read-only',
       'preset_no-multipath': 'sdb only',
-      'preset_no-multipath_hint': 'the filesystem on sdb: errors at once although three healthy paths exist',
+      'preset_no-multipath_hint': 'the filesystem on sdb: errors although three healthy paths exist',
 
       // legend
       legActive: 'active path',
@@ -277,8 +279,8 @@
       capStandby: ['Path {devs} stands by ({enabled}).', 'Paths {devs} stand by ({enabled}).'],
       capStillFailed: ['Path {devs} is still {failed}.', 'Paths {devs} are still {failed}.'],
       capPlainOk: 'All I/O goes to {dev}; nobody uses {others}, although they are paths to the same LUN.',
-      capPlainErrors: 'The path to disk {dev} is down: the requests ({n}) return errors at once, although healthy paths to the same LUN exist, because without multipath nothing resends them on another path.',
-      capPlainErrorsAll: 'The path to disk {dev} is down: the requests ({n}) return errors at once.',
+      capPlainErrors: 'The path to disk {dev} is down: the requests ({n}) return errors, although healthy paths to the same LUN exist, because without multipath nothing resends them on another path.',
+      capPlainErrorsAll: 'The path to disk {dev} is down: the requests ({n}) return errors.',
       groupCtrl: 'controller {ctrl}\'s group',
       groupCtrlAcc: 'controller {ctrl}\'s group',
       groupN: 'group {g} ({devs})',
@@ -288,8 +290,9 @@
         '<p>Network storage often reaches a host from more than one side: two host ports, two fabrics with switches and two ' +
         'controllers in the storage array. Each combination is one path, from the initiator on the host to the target on ' +
         'the array. The kernel sees every path as a disk of its own: <code>sda</code>, <code>sdb</code>, <code>sdc</code> and ' +
-        '<code>sdd</code> are one and the same LUN, with the same WWID. A filesystem put directly on <code>sdb</code> fails as ' +
-        'soon as that one path does.</p>' +
+        '<code>sdd</code> are one and the same LUN, with the same WWID. A filesystem put directly on <code>sdb</code> fails ' +
+        'when that one path does. On real iSCSI the error comes only after a wait for a new session (120 s by default); that ' +
+        'wait is not shown here.</p>' +
         '<p>Device-mapper multipath joins them into one device, <code>/dev/mapper/mpatha</code>, and sorts them into path ' +
         'groups. An I/O request goes only through the active group; inside it the path selector (<code>round-robin 0</code>) ' +
         'sends it to the next working path in turn. The distribution default selector is <code>service-time 0</code>; with ' +
@@ -298,10 +301,10 @@
         'in one, and <b>group_by_prio</b> groups them by priority. With ALUA the paths to the controller that owns the LUN are ' +
         'optimized (prio 50) and the others are not (prio 10): multipath is then not load balancing but mostly ' +
         'failover.</p>' +
-        '<p>A request that fails on a dead path is marked <code>failed</code> by multipath and resent on another path; the ' +
+        '<p>When a request fails on a dead path, multipath marks the path <code>failed</code> and resends the request on another path; the ' +
         'filesystem sees no error. When the active group has no path left, the next one by priority becomes active. A path ' +
-        'that carried no I/O, and a path that has come back, is noticed only by the path checker, every 5 s ' +
-        '(<code>polling_interval</code>). <code>failback immediate</code> returns I/O to the better group as soon as it is ' +
+        'that carried no I/O, and a path that has come back, is noticed only by the path checker, by default every 5 s ' +
+        '(<code>polling_interval</code>; for healthy paths the interval grows to 20 s). <code>failback immediate</code> returns I/O to the better group as soon as it is ' +
         'back (failback), <code>manual</code> leaves it where it is.</p>' +
         '<p>When no path works, <code>no_path_retry</code> decides: <b>queue</b> holds the requests until a path returns ' +
         '(nothing is lost, but applications hang, perhaps for hours), <b>fail</b> returns an error at once, and a number N ' +

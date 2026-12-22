@@ -61,13 +61,14 @@ up. One tick, in this order:
 failed before any I/O touched it, no I/O would ever fail on a path, and the brief's own `multibus-rr` number (1
 retried I/O) could not happen. Here the fault comes at the start of the interval and the checker runs at its end: an
 I/O finds a dead active path first (dm-multipath fails the path on the I/O error without waiting for the checker,
-*check*), and a path that comes back is used only after the checker has reinstated it (up to one interval later).
+`fail_path()` in the kernel's `drivers/md/dm-mpath.c`), and a path that comes back is used only after the checker has reinstated it (up to one interval later).
 
 ## Rules
 
 1. **Without multipath** (`useMultipath` off) the one LUN is four disks (`sda`…`sdd`, same size, same WWID), the
    filesystem is on `sdb`, and every I/O goes to `sdb`. If `sdb`'s path is down, each I/O is an error returned to the
-   filesystem at once, although three healthy paths to the same LUN exist. No checker and no map: a disk's state is
+   filesystem, although three healthy paths to the same LUN exist. (Simplified, and said on the page: on real iSCSI the
+   error comes after `node.session.timeo.replacement_timeout`, 120 s by default, open-iscsi `etc/iscsid.conf`.) No checker and no map: a disk's state is
    its link. Source: RHEL 9 "Configuring device mapper multipath", overview *(check)*.
 2. **`path_grouping_policy`** builds the groups; the map lists them by priority, highest first, then by list order of
    their first path. Group prio for this order is the average of its paths' prios.
@@ -84,17 +85,17 @@ I/O finds a dead active path first (dm-multipath fails the path on the I/O error
    apart; the rule is stated for a layout where it would matter.
    The distribution default is `service-time 0`, which picks the path with the least outstanding I/O relative to
    its throughput; with one request at a time and equal paths it rotates like round-robin, so the page names
-   round-robin and says so in the explanation. Sources: multipath.conf(5) `path_selector`; RHEL 9 (default
-   `service-time 0`) *(check)*.
+   round-robin and says so in the explanation. Sources: multipath.conf(5) `path_selector`; `service-time 0` is the
+   default there.
 4. **Retry on another path.** A request sent to a path whose link is down fails at the SCSI level; the path is
    marked `failed` (by I/O, before the checker) and the request is resent on the next usable path (rules 3, 5).
    The filesystem sees no error. A request counts once in `retried` however many paths it tried. Source:
-   multipath.conf(5), dm-multipath *(check)*.
+   multipath.conf(5); `fail_path()` in the kernel's `drivers/md/dm-mpath.c`.
 5. **Group switch.** When the active group has no usable path, the best other group becomes active: one with a usable
    path, the highest priority, then the most usable paths, then the map's order. Priority here is the live one,
    as `multipath -ll` shows it: the average prio of the group's usable paths, 0 when it has none. Source:
    multipath.conf(5); the "most usable paths" tie-break is libmultipath's group choice, never reached by the presets
-   *(check)*. Prios are integers, rounded down (multibus with `sdb` down: (50 + 10 + 10) / 3 = 23). The live prio
+   (`libmultipath/switchgroup.c`). Prios are integers, rounded down (multibus with `sdb` down: (50 + 10 + 10) / 3 = 23). The live prio
    matters only for groups with mixed prios, which this layout does not make; a test pins it on a built state.
    **All groups dead:** when a request finds no usable path in any group, the active group is cleared (`null`, like
    dm-mpath's `current_pg`); the listing then shows every group `enabled`. When a path is reinstated, the best group

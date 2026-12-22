@@ -20,10 +20,11 @@ Rules and expected numbers: `SPEC.md`.
   (the same paths as switch A, which is cabled to h0) | `ctrl-A` | `all`. `failAt` is hidden (every preset uses
   interval 2, interval 1 shows the healthy state) to fit one screen; `ticks` is hidden like `cycles` in lnx-logrotate.
 - **Group order and prio.** Groups are sorted by the average prio of their paths, then list order. The `prio=` in the
-  listing is the live value (average of usable paths, 0 when none), as `multipath -ll` prints it *(check)*. With
+  listing is the live value (average of usable paths, 0 when none), as `multipath -ll` prints it
+  (`path_group_prio_update` in `libmultipath/switchgroup.c`, https://github.com/opensvc/multipath-tools). With
   multibus the single group shows `prio=30` (50, 50, 10, 10), `prio=23` with `sdb` down.
-- **Best group** (switch and failback): highest live prio, then most usable paths, then map order (libmultipath's
-  group choice, from memory, *check*). The middle tie-break is never reached by the presets but is tested.
+- **Best group** (switch and failback): highest live prio, then most usable paths, then map order (`select_path_group`
+  in libmultipath's `switchgroup.c`). The middle tie-break is never reached by the presets but is tested.
 - **failback immediate with failover grouping**: `[sda]` and `[sdb]` tie at 50, so when `sda` returns I/O goes back to
   `[sda]` (first in the map). Tested.
 - **Read-only filesystem**: the first error that reaches the filesystem makes it read-only, and it stays so (recovery
@@ -48,7 +49,8 @@ Rules and expected numbers: `SPEC.md`.
 - **`downFor` slider** goes up to one interval past the end of the demo (`ticks − failAt + 1`): its top is "does not
   return in this demo", so every slider position means something (reviewer). The model still takes 1–10.
 - **After an outage of every path** the active group is cleared and the best group takes over when a path is
-  reinstated, even with `failback manual` (dm-mpath clears `current_pg`; reviewer finding, *check*).
+  reinstated, even with `failback manual` (`choose_pgpath` in the kernel's
+  `drivers/md/dm-mpath.c` clears `current_pg`).
 - **Panel fit**: preset labels are short ("ALUA, A fails", "multibus, sdb", "All, queue", "All, fail";
   en "sdb only", hr "Samo sdb"), with the detail in their hints; grouping, failback and no_path_retry are hidden when multipath is off.
 
@@ -72,21 +74,27 @@ Rules and expected numbers: `SPEC.md`.
 - `/home/rjasmin/projects/napredna-linux-administracija/meta/toc.md`, T25 "Mrežno spremište — iSCSI, NVMe-oF, NFS u
   pogonu" (no chapter yet).
 - multipath.conf(5): `path_grouping_policy`, `path_selector`, `failback`, `no_path_retry`, `polling_interval`;
-  multipath(8) `-ll` output format. From memory: the man pages are not installed on this machine *(check)*.
+  multipath(8) `-ll` output format. multipath.conf(5) read in
+  https://github.com/opensvc/multipath-tools (`multipath/multipath.conf.5.in`): `polling_interval` 5, for working paths
+  growing to `max_polling_interval` (4 × that); `no_path_retry` N = "Number of retries until disable I/O queueing";
+  `service-time 0` the default selector. The `-ll` output format is from memory *(check)*.
+- Without multipath an iSCSI error comes only after `node.session.timeo.replacement_timeout`, 120 s by default
+  (https://raw.githubusercontent.com/open-iscsi/open-iscsi/master/etc/iscsid.conf); the model leaves the wait out and the
+  explanation says so.
 - Red Hat Enterprise Linux 9, "Configuring device mapper multipath": overview (one LUN seen as several SCSI devices),
-  default `service-time 0`, ALUA with `group_by_prio` *(check)*.
+  ALUA with `group_by_prio` *(check)*.
 - SPC-4 ALUA states (active/optimized vs active/non-optimized) *(check)*; RFC 7143 for initiator/target.
-- libmultipath group choice (priority, then enabled paths, then order), from memory *(check)*.
+- libmultipath group choice (priority, then enabled paths, then order): `libmultipath/switchgroup.c`, link above.
 - Related lab `/home/rjasmin/projects/single-page-labs/stratis-topology-lab.html` (its multipath device view): read for
   the "duplicate path risk" idea; nothing copied.
 
 ## Unchecked *(check)*
 
-Nothing here was run on a real host (no multipath tools, iSCSI target or FC on nuc). To check on a lab host: the I/O
-error marks the path failed before the checker; `prio=` in `-ll` is the average of the usable paths and 0 for a group
-with none; status `enabled` for a group whose paths all failed; `failed faulty running` as the line for a path whose
-iSCSI session is down (it may read `failed faulty offline` or `transport-offline` instead); `no_path_retry 3` queues for
-three checker intervals; ext4/XFS go read-only on the first error.
+Nothing here was run on a real host (no multipath tools, iSCSI target or FC on nuc). Read in the source
+instead (links above): the I/O error marks the path failed before the checker; `prio=` is the average of the usable
+paths and 0 for a group with none; status `enabled` for a group whose paths all failed; `no_path_retry 3` queues for
+three checker intervals. Still to check on a lab host: `failed faulty running` as the line for a path whose
+iSCSI session is down (it may read `failed faulty offline` or `transport-offline` instead); ext4/XFS go read-only on the first error.
 
 ## Term pairs
 
