@@ -76,7 +76,7 @@
 [data-sim="win-wsus-client-cycle"] .cc-day { position: absolute; top: 0; font-size: var(--fs-sm); color: var(--muted); padding-left: 0.3rem; white-space: nowrap; }
 [data-sim="win-wsus-client-cycle"] .cc-day b { color: var(--ink); }
 [data-sim="win-wsus-client-cycle"] .cc-wsus { height: 2.6rem; }
-[data-sim="win-wsus-client-cycle"] .cc-mtrack { height: 6.6rem; }
+[data-sim="win-wsus-client-cycle"] .cc-mtrack { height: 8.5rem; }
 [data-sim="win-wsus-client-cycle"] .cc-grid { position: absolute; top: 0; bottom: 0; width: 0; border-left: 0.12rem dotted var(--line); }
 [data-sim="win-wsus-client-cycle"] .cc-grid[data-day] { border-left: var(--line-w) solid var(--muted); }
 /* bands: active hours (hatched strip on top), machine off (grey, ⏻) */
@@ -96,8 +96,9 @@
 }
 [data-sim="win-wsus-client-cycle"] .cc-mk[data-k="scan"] { top: 1.8rem; }
 [data-sim="win-wsus-client-cycle"] .cc-mk.cc-quiet { width: 1.1rem; height: 1.1rem; margin-top: 0.35rem; font-size: 1rem; }
-[data-sim="win-wsus-client-cycle"] .cc-mk[data-k="install"], [data-sim="win-wsus-client-cycle"] .cc-mk[data-k="missed"] { top: 4.6rem; transform: translateX(-100%); }
-[data-sim="win-wsus-client-cycle"] .cc-mk[data-k="restart"] { top: 4.6rem; transform: none; font-weight: 700; }
+/* every mark is centred on its time; install and restart can share a minute, so each has its own lane */
+[data-sim="win-wsus-client-cycle"] .cc-mk[data-k="install"], [data-sim="win-wsus-client-cycle"] .cc-mk[data-k="missed"] { top: 4.6rem; }
+[data-sim="win-wsus-client-cycle"] .cc-mk[data-k="restart"] { top: 6.6rem; font-weight: 700; }
 [data-sim="win-wsus-client-cycle"] .cc-mk[data-k="missed"] { color: var(--ink); }
 [data-sim="win-wsus-client-cycle"] .cc-wsus .cc-mk { top: 0.4rem; font-weight: 700; }
 [data-sim="win-wsus-client-cycle"] .cc-mk.sd-changed { background: var(--hl); color: var(--on-hl); border-radius: 0.2rem; }
@@ -570,7 +571,8 @@
       var log = renderLog(c);
       c.stage.replaceChildren(h('div', { class: 'cc' }, renderClock(c), renderTimeline(c),
         renderCard(c, macOf(c.state, 'DESK-1')), renderCard(c, macOf(c.state, 'LAP-1')), log));
-      fitLog(log);
+      // the kit writes the caption after render, and a long one makes the stage shorter: trim once both are laid out
+      requestAnimationFrame(function () { fitLog(log); });
     },
 
     caption: caption

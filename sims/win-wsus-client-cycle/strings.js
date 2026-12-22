@@ -145,7 +145,10 @@
         'Ugašeno računalo ne radi ništa; propuštena instalacija pokreće se nakon paljenja.</p>' +
         '<p>Nakon instalacije potreban je <em lang="en">restart</em> (ponovno pokretanje). <em lang="en">Active hours</em> (aktivni sati) ne sprečavaju ' +
         'instalaciju, nego samo odgađaju ponovno pokretanje do njihova kraja. <em lang="en">Deadline</em> (rok) zadan pri odobravanju ' +
-        'na WSUS-u nadjačava i korisnika i aktivne sate.</p>'
+        'na WSUS-u nadjačava i korisnika i aktivne sate.</p>' +
+        '<p><b>Pojednostavljeno.</b> Propuštena instalacija ovdje kreće pet minuta nakon paljenja; bez posebne postavke kreće nakon ' +
+        'jedne. Računalo se ovdje ponovno pokreće odmah; pravi klijent prije toga upozori korisnika i pričeka, nakon zakazane ' +
+        'instalacije 15 minuta. Zakazani sat Microsoft opisuje kao stariju postavku koja ne vrijedi za Windows 11.</p>'
     },
     en: {
       stage: 'A week of two clients: scan, download, install, restart',
@@ -279,7 +282,10 @@
         'missed install runs after start-up.</p>' +
         '<p>After the install a <em lang="en">restart</em> is needed. <em lang="en">Active hours</em> do not prevent the install; they only defer the ' +
         'restart until they end. A <em lang="en">deadline</em> set with the approval on WSUS overrides both the user and active ' +
-        'hours.</p>'
+        'hours.</p>' +
+        '<p><b>Simplified.</b> A missed install starts five minutes after start-up here; without a policy it starts after one. The computer ' +
+        'restarts at once here; a real client first warns the user and waits, 15 minutes after a scheduled install. Microsoft describes ' +
+        'the scheduled time as a legacy setting that does not apply to Windows 11.</p>'
     }
   };
 

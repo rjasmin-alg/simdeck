@@ -10,7 +10,8 @@ of client time for two machines with different Automatic Updates settings.
 A timeline Mon 00:00 → Sat 00:00 (120 h) with a row for WSUS (approval ✓ Mon 10:00, deadline ⏰ Thu 12:00 when set)
 and one row per machine: **DESK-1** (always on) and **LAP-1** (off 18:00–08:00 when `laptopOffAtNight`). Each machine
 row has a band track (active hours hatched, machine off grey with ⏻) and an event track: scan ◆, download ▬,
-install ■, restart ↻. The current 6-hour window is outlined; the part after it is dimmed. Under the timeline: a card
+install ■, restart ↻, each centred on its time; install and restart have a lane each. The current 6-hour window is
+outlined; the part after it is dimmed. Under the timeline: a card
 per machine (its state chip idle / detected / downloading / ready to install / restart pending / done, the four
 stages found → downloaded → installed → restarted with their times, its settings, and what it waits for), and the
 list of what happened in this window.
@@ -40,35 +41,37 @@ phase DESK-1 before LAP-1. 20 steps (5 days × 4 windows), fixed.
 
 1. **Scan interval.** A client scans every *detection frequency* (default 22 h) minus a random 0–20 %, i.e. every
    17.6–22 h (Microsoft, "Configure Group Policy settings for Automatic Updates", "Automatic Updates detection
-   frequency" *(check)*). The model fixes each machine's random part: DESK-1 −10 % (22 h → 19 h 48 min), LAP-1 −15 %
+   frequency"). The model fixes each machine's random part: DESK-1 −10 % (22 h → 19 h 48 min), LAP-1 −15 %
    (22 h → 18 h 42 min). Scans fall at anchor + k·interval: DESK-1's anchor is Mon 14:00, LAP-1's Mon 15:00, so with
    22 h their first scans are Mon 14:00 and 15:00, and with 4 h (3 h 36 min, 3 h 24 min) Mon 03:12 and 01:24. After
    each scan the next is due one interval later.
 2. **Off means nothing happens.** A machine that is off does not scan, download or install. A scan that falls due
    while it is off runs 5 min after the next start-up (model setting *(check)*); the interval counts from that scan.
    A download pauses while the machine is off and continues after start-up (60 min of download time, model).
-3. **Automatic Updates options** (Microsoft, "Configure Automatic Updates" *(check)*):
+3. **Automatic Updates options** (Microsoft, "Configure Automatic Updates"):
    - AU 2, notify for download and auto install (older wording: "notify for download and install"): the scan finds
      the update and shows a notice; nothing is downloaded until the user acts, and the install follows the download.
    - AU 3, auto download and notify for install: downloads at once (60 min), then shows a notice and waits for the
      user.
    - AU 4, auto download and schedule the install: downloads at once, installs at the scheduled time, every day at
-     03:00 (the policy's default *(check)*).
+     03:00 (the policy's default).
    - The user (param `userClicks`, off by default and in every preset) answers a notice an hour after it appears, at
      the first minute inside active hours while the machine is on: AU 2 → download, then install at once; AU 3 →
      install at once. Model, not from a source.
 4. **Missed scheduled install.** AU 4, the update downloaded, the machine off at 03:00: the install is missed and runs
    5 min after the next start-up (Microsoft, "Reschedule Automatic Updates scheduled installations", wait 1–60 min;
-   the model uses 5 min *(check: not configured is said to be 1 min)*).
+   not configured is 1 min; the model uses 5 min and the page says so).
 5. **Active hours.** After an install the restart is pending. It is not done automatically inside active hours
    (default 08:00–17:00; the other choice 06:00–23:00; a range is at most 18 h wide (Microsoft, "Manage device
-   restarts after updates" *(check)*)); it happens at the first minute outside them while the machine is on. Active
+   restarts after updates")); it happens at the first minute outside them while the machine is on. Active
    hours do not stop an install, only the restart. A machine that shuts down with a restart pending completes the
    update as it shuts down (LAP-1 at 18:00 with active hours 06–23) *(check)*.
-6. **Deadline.** A WSUS approval deadline (Microsoft, "Approve and deploy WSUS updates" *(check)*) is known to the
+6. **Deadline.** A WSUS approval deadline (Microsoft, "Plan your WSUS deployment": "The deadline causes client
+   computers to install the update at a specific time"; that its restart ignores active hours *(check)*) is known to the
    client once it has found the update. From the deadline on, a machine that is on downloads (if needed), installs
-   and restarts at once, inside active hours too; a real client shows a restart notice first *(check)*; the model
-   restarts in the same minute. A machine that is off at the deadline does it at start-up.
+   and restarts at once, inside active hours too; a real client shows a restart notice first; the model
+   restarts in the same minute, also after a scheduled install (15 min by default), and the page says so. A machine
+   that is off at the deadline does it at start-up.
 7. **Tie-break: approval and scan.** Events in a window run in time order, so a scan earlier in the window than the
    approval finds nothing and one later finds the update. At the same minute the approval (phase 2) runs first, so the
    scan sees it.

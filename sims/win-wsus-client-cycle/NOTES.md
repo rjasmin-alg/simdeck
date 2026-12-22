@@ -51,25 +51,22 @@ text stays at 1:1). Rules and expected numbers: `SPEC.md`.
 ## Sources
 
 - Task file, model and presets (derived, unchecked).
-- Microsoft Learn titles from the task, not opened from here (no network): "Configure Group Policy settings for
+- Opened in the audit (2026-12-22): <https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/deploy/4-configure-group-policy-settings-for-automatic-updates>
+  (options, 03:00 default, missed install one minute after start-up, 15 min before a scheduled restart, 0–20 %),
+  <https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/plan/plan-your-wsus-deployment> (22 h, deadlines),
+  <https://learn.microsoft.com/en-us/windows/deployment/update/waas-restart> (active hours 8 AM–5 PM, at most 18 h; the scheduled time is a
+  legacy policy that does not apply to Windows 11).
+- Microsoft Learn titles from the task: "Configure Group Policy settings for
   Automatic Updates" (Configure Automatic Updates options 2–5 and 7, Automatic Updates detection frequency,
   scheduled install day and time, Reschedule Automatic Updates scheduled installations); "Manage device restarts
   after updates" (active hours, maximum range); "Approve and deploy WSUS updates" (deadlines).
 
 ## Unchecked *(check)*
 
-- Detection frequency 22 h default and the random 0–20 % cut.
-- AU option numbers and meanings (2 notify download, 3 auto download notify install, 4 auto download scheduled
-  install); scheduled install default every day 03:00.
-- Missed install: "Reschedule Automatic Updates scheduled installations" wait range 1–60 min; not configured is
-  said to be 1 min; the model uses 5 min (task: 08:05).
 - A scan missed while off runs soon after start-up (model: 5 min).
-- Active hours default 08:00–17:00 and the maximum width 18 h.
-- Deadline: install and restart at the deadline, inside active hours, after a notice (model: no delay).
+- That the restart after a WSUS approval deadline ignores active hours (Microsoft says it of compliance deadlines).
 - A pending restart completes at shut-down ("Update and shut down"; not sleep or closing the lid, which the model
   does not have).
-- AU 2's name: current Group Policy says "Notify for download and auto install"; older docs "notify for download and
-  install" (the review).
 
 ## Checks
 
