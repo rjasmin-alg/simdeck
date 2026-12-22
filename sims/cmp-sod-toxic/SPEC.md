@@ -148,14 +148,14 @@ checks the minimum (coverage first, then the overlap) by enumeration; the preset
 
 ## Sources
 
-- ISO/IEC 27001:2022, Annex A 5.3 (segregation of duties), by number only. *(check: number and title against the
-  2022 edition)*
+- ISO/IEC 27001:2022, Annex A 5.3 (segregation of duties), by number only. Checked against a secondary
+  list, https://opensecurityarchitecture.org/frameworks/iso-27001-2022.
 - Compensating controls and the conflict matrix ("SoD ruleset"): common audit and identity-governance practice, no
   standard number on the page.
 - NIS2, Directive (EU) 2022/2555, art. 21(2)(i), access control policies, EUR-Lex (the broader measure segregation
-  belongs to). *(check: the point letter and the official Croatian wording)*
+  belongs to). Checked, http://publications.europa.eu/resource/celex/32022L2555.
 - DORA, Regulation (EU) 2022/2554, art. 9(4)(c), for financial entities: policies that limit access to what the job
-  needs; mentioned in NOTES only. *(check)*
+  needs; mentioned in NOTES only. Checked, http://publications.europa.eu/resource/celex/32022R2554.
 
 ## Terms (hr / en)
 

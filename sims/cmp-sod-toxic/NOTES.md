@@ -59,14 +59,15 @@ roles × rights model). Rules and expected numbers: `SPEC.md`.
 ## Sources
 
 - ISO/IEC 27001:2022, Annex A 5.3, segregation of duties ("conflicting duties and conflicting areas of responsibility
-  shall be segregated"; paraphrased, not quoted), by number only. *(check: number and title against the 2022 edition)*
+  shall be segregated"; paraphrased, not quoted), by number only. Number and title
+  checked 2026-12-22 against a secondary list, https://opensecurityarchitecture.org/frameworks/iso-27001-2022.
 - NIS2, Directive (EU) 2022/2555, art. 21(2)(i): "human resources security, access control policies and asset
-  management", EUR-Lex. *(check: the point letter, and the official Croatian wording; the page says "politike
-  kontrole pristupa")*
+  management", EUR-Lex. point (i) and the Croatian wording („politike kontrole pristupa”) checked
+  2026-12-22, http://publications.europa.eu/resource/celex/32022L2555.
 - Conflict matrices (SoD rulesets), compensating controls and risk acceptance: common audit and identity-governance
   practice; no standard number on the page.
 - DORA, Regulation (EU) 2022/2554, art. 9(4)(c) (access limited to what the function needs) applies to financial
-  entities; not on the page. *(check)*
+  entities; not on the page. Checked 2026-12-22, http://publications.europa.eu/resource/celex/32022R2554.
 - Team sizes, departments, names and who may hold which duty are illustrative (the page says so once). The minimum
   per team size is checked by the brute-force Python script in `SPEC.md`.
 
