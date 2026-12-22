@@ -104,6 +104,7 @@
       here: 'Ovdje:',
       changesIn: 'Mijenja se u prijenosu:',
       changesNever: 'Ne mijenja se u prijenosu: od A do B ostaje isto.',
+      changesDst: 'Od A do B ostaje ista. NAT je mijenja samo na povratnom putu: javnu adresu vraća u privatnu.',
       sit_hop: 'na svakom skoku',
       sit_fragment: 'kad se paket cijepa',
       sit_nat: 'kroz NAT',
@@ -151,7 +152,7 @@
       cap_df: 'DF = 1: paket se ne smije cijepati, a ne stane u MTU {mtu}. R1 ga odbacuje i javlja pošiljatelju; u zaglavlju se ništa ne mijenja.',
       cap_nat: 'Kroz NAT izvorišna adresa {a} postaje {b}; uz nju se, kao na svakom skoku, mijenjaju TTL i kontrolni zbroj. Odredišna adresa ostaje ista.',
 
-      explain: '<p>IPv4 [[header]] ima dvanaest stalnih polja u pet redaka od 32 bita: 160 bita, 20 okteta. ' +
+      explain: '<p>IPv4 [[header]] ima dvanaest stalnih polja u pet redaka od 32 bita: 160 bitova, 20 okteta. ' +
         '<em lang="en">Internet Header Length</em> (duljina zaglavlja, IHL) broji 32-bitne riječi, pa je zaglavlje dugo ' +
         'IHL × 4 okteta; IHL veći od 5 znači da iza stalnih polja slijede opcije. <em lang="en">Total length</em> (ukupna ' +
         'duljina) broji cijeli paket u oktetima, pa su podaci ukupna duljina − IHL × 4.</p>' +
@@ -262,6 +263,7 @@
       here: 'Here:',
       changesIn: 'Changes in transit:',
       changesNever: 'Does not change in transit: the same from A to B.',
+      changesDst: 'The same from A to B. NAT changes it only on the way back: the public address becomes the private one again.',
       sit_hop: 'at every hop',
       sit_fragment: 'when the packet is fragmented',
       sit_nat: 'through NAT',

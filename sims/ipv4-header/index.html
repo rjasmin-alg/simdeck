@@ -371,7 +371,7 @@
     else here = [data(valueOf(k, pk)), ' — ', t('val_' + k, vars)];
     var sits = s.situations.length
       ? [t('changesIn'), ' ', s.situations.map(function (v) { return t('sit_' + v); }).join(', ')]
-      : [t('changesNever')];
+      : [t(k === 'dst' ? 'changesDst' : 'changesNever')];
     var mis = { ihl: 'mis_ihl', ttl: 'mis_ttl', src: 'mis_src' }[k];
     var g = GROUP_OF[k];
     return h('div', { class: 'ih-box ih-card', dataset: { c: GROUP_C[g] } },

@@ -52,9 +52,9 @@ names none, and a bit/field strip is not one of K1–K4. Rules and expected numb
   4 (IHL 7, 500 → 472, tested); figure `assets/diagrams/ch08-ipv4-zaglavlje.svg`.
 - URM `book/chapters/11-usmjeravanje.md`: Primjer 1 (TTL 64 → 63), "NAT" and its Šire o temi (the NAT fixes the
   checksums); `sims/hop-rewrite/` SPEC "The packet".
-- RFC 791 §3.1, §3.2; RFC 1071 (checksum, its §3 example sum 0xddf2 is a test); RFC 1812 §5.3.1, §5.2.2 *(check: §5.2.2 may be header
-  validation rather than the recompute; RFC 791 §3.1 says the checksum is recomputed wherever the header is
-  processed)*; RFC 2474 §3; RFC 3168 §5; RFC 1191 §3; RFC 3022 §4.1 (confirmed by the reviewer); RFC 5737
+- RFC 791 §3.1, §3.2; RFC 1071 (checksum, its §3 example sum 0xddf2 is a test); RFC 1812 §5.3.1; §5.2.2 is header
+  validation, not the recompute (https://www.rfc-editor.org/rfc/rfc1812.txt §4.2.2.5: "a router MUST verify the IP
+  checksum"); the recompute is RFC 791 §3.1 (https://www.rfc-editor.org/rfc/rfc791.txt); RFC 2474 §3; RFC 3168 §5; RFC 1191 §3; RFC 3022 §4.1 (confirmed by the reviewer); RFC 5737
   (203.0.113.0/24); IANA Protocol Numbers (1, 6, 17).
 - Copied from `sims/hop-rewrite/sim.js @ 266f5d7`: `sum16`, `checksumOf` (marked in `sim.js`). `models/` has no
   shared IP model yet.

@@ -51,9 +51,9 @@ All: version 4, IHL 5 (in `role` the `ihl` param), DSCP 0, ECN 0, MF 0, offset 0
 5. **Type of service** is shown as DSCP (6 bits) + ECN (2 bits) (RFC 2474 §3, RFC 3168 §5); the field's name stays
    "vrsta usluge" / "type of service".
 6. **Every hop:** TTL − 1 and the header checksum recomputed; nothing else in the header changes; source and
-   destination never change on a plain router (RFC 1812 §5.3.1 TTL; RFC 1812 §5.2.2 for the checksum *(check: the
-   reviewer recalls §5.2.2 as header validation, not the recompute)*; RFC 791 §3.1 "recomputed at each point that
-   the internet header is processed"; URM ch11 Primjer 1, 64 → 63).
+   destination never change on a plain router (RFC 1812 §5.3.1 TTL; RFC 791 §3.1 for the checksum, "recomputed and
+   verified at each point that the internet header is processed", https://www.rfc-editor.org/rfc/rfc791.txt; RFC 1812
+   §5.2.2 is the validation on arrival, §4.2.2.5, https://www.rfc-editor.org/rfc/rfc1812.txt; URM ch11 Primjer 1, 64 → 63).
 7. **Fragmenting** (R1, MTU 500 on segment 2): data per fragment = ⌊(MTU − IHL × 4) / 8⌋ × 8; identification copied
    to every fragment; each fragment its own header with its own total length; MF = 1 on all but the last (the last
    keeps the original's MF); offset = original offset + data offset / 8; TTL − 1 (R1 is a hop, rule 6); checksum
@@ -92,7 +92,8 @@ Read preset: header 5 × 4 = 20 octets, data 1240 − 20 = 1220 octets.
 Changed fields per view: role none; hop TTL, checksum; fragment total length, flags, fragment offset, TTL, checksum
 (identification stays); fragment with DF none (dropped); nat TTL, checksum, source.
 Situations: TTL and checksum hop, fragment, NAT; total length, flags, fragment offset: fragment; source: NAT; every
-other field: none.
+other field: none. The destination's card adds that NAT rewrites it on the way back (RFC 3022 §4.1: "destination IP
+address for inbound packets").
 
 ## Presets
 
