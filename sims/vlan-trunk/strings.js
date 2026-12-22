@@ -27,7 +27,7 @@
 
       presetTrunk: 'Trunk',
       presetAccess: 'Kabel kao pristupni',
-      presetAccessHint: 'Primjer 5 (b): kabel je pogreškom pristupni, u VLAN-u 10. Što bude s VLAN-om 20?',
+      presetAccessHint: 'Poglavlje 7, Primjer 5 (b): kabel je pogreškom pristupni, u VLAN-u 10. Što bude s VLAN-om 20?',
       presetBcast: 'Broadcast',
       presetNative: 'Nativni VLAN',
       presetMismatch: 'Različiti nativni VLAN',
@@ -145,7 +145,7 @@
 
       presetTrunk: 'Trunk',
       presetAccess: 'Cable as access',
-      presetAccessHint: 'Example 5 (b): the cable is set as access in VLAN 10 by mistake. What happens to VLAN 20?',
+      presetAccessHint: 'Chapter 7, Example 5 (b): the cable is set as access in VLAN 10 by mistake. What happens to VLAN 20?',
       presetBcast: 'Broadcast',
       presetNative: 'Native VLAN',
       presetMismatch: 'Native VLAN mismatch',

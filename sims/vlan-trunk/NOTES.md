@@ -81,6 +81,11 @@ New stepper (task `docs/tasks/w3/vlan-trunk.md`, catalogue `net-vlan-trunk`, §4
 - Screenshots reviewed: 1920×1080 light, dark, grayscale in hr and en; 375×812; plus every preset at its key step
   (trunk 3, access-link 2, broadcast 4, native-mismatch 4 and 5, not-allowed 3) and the flood edge case.
 
+Rule 9, "some block such a port": confirmed for per-VLAN spanning tree, where "both VLANs are blocked on the port where
+this BPDU is received"
+(https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/24063-pvid-inconsistency-24063.html).
+The explanation names no variant.
+
 ## Unchecked *(check)*
 
 - Rule 9's vendor behaviour: the neighbour discovery protocol's native VLAN mismatch warning (Cisco CDP) is from
@@ -88,8 +93,6 @@ New stepper (task `docs/tasks/w3/vlan-trunk.md`, catalogue `net-vlan-trunk`, §4
 - Rule 10: a tagged frame arriving on an access port is dropped by default on common switches (vendor behaviour
   varies; many accept a frame tagged with the access VLAN or a priority tag). It cannot occur in the scene; only
   `ingress` tests it.
-- Rule 9: some spanning tree variants block a port with a native VLAN mismatch; the explanation says "some block
-  such a port" without naming one.
 - `native-mismatch` is derived from rules 3 and 4, not from a book example.
 
 ## Term pairs (missing from kit/glossary.js; written out in strings.js)
