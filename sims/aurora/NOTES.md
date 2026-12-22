@@ -91,6 +91,9 @@ and OK/DF7TR/P can be heard here".
   end, and moving `t` or clicking the spectrogram while playing seeks. `P` plays and pauses (Space is the kit's).
   Nothing plays by itself. The original's stop button is the position slider at 0 or a click at the spectrogram's
   start.
+- **Scatter, not refraction** (audit, 2026-12): E-region echoes are backscatter
+  (https://angeo.copernicus.org/articles/21/761/2003/angeo-21-761-2003.pdf), some from 80–100 km
+  (https://angeo.copernicus.org/articles/19/205/2001/angeo-19-205-2001.pdf), which fits "down to about 90 km".
 - **Presets** (keys 1–3): GM4YXI via the aurora (0 s), own signal (21.9 s), last over (29.5 s).
 - **Colour**: via the aurora `--c1`, solid line, round markers; own signal `--c4`, dashed line, square markers; both
   named in the spectrum's title row and the transcript; cursor `--c3` with a triangle; the spectrogram ramps `--bg` →
