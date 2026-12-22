@@ -63,6 +63,12 @@ rsync 3.2.7 (protocol 31) on nuc, 2026-11-03, local trees shaped like the book's
 - The "what would happen" view of `wrong-destination` is the dry-run drawing itself (struck rows, dashed arrows, the
   stamp), not a separate panel.
 
+## The panel and a run's own flags
+
+The panel shows the params, and a scenario may set other flags in a later run (`book-slash` turns the slash round,
+`delete-propagates` adds `--delete`). The kit draws a control from the params only, so the panel cannot follow the
+step; the slash, `--delete` and destination settings say they are the first run's (`firstRun`).
+
 ## Unchecked *(check)*
 
 - What `~/proba` holds on the book's server at the time of ch15 (ch05 removed and the listing shows it again); drawn
