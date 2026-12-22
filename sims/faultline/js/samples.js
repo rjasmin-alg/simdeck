@@ -106,11 +106,14 @@ function sizeTwo() {
 
 // ---------------------------------------------------------------------------
 // 4. AWS us-east-1, 20 October 2025. A race condition in DynamoDB's internal
-//    DNS automation degraded IAM, STS and CloudFormation *globally*, because
-//    those control planes are homed in us-east-1. The workload in eu-west-1 was
-//    healthy in every sense the customer could see and still could not serve.
+//    DNS automation left an empty record for the regional endpoint, and whatever
+//    needed that database could not connect. checkout runs in eu-west-1, in two
+//    healthy zones, and keeps its sessions in us-east-1: it stops all the same.
 //
-//    Cut set: naming, and change. Both size 1. Neither is in eu-west-1.
+//    The control planes homed in us-east-1 are deliberately not dependencies
+//    here: a running service needs a data plane, and those are in every region.
+//
+//    Drawn cuts: that database, or a whole region of its own (SPEC.md).
 function usEast1() {
   return {
     version: 1,
@@ -127,21 +130,18 @@ function usEast1() {
       comp('svc', 'checkout', 'service', 'euw1'),
       comp('app1', 'app-1', 'replica', 'euw1a'),
       comp('app2', 'app-2', 'replica', 'euw1b'),
-      // Drawn where they actually live, which is the entire lesson.
-      comp('iam', 'IAM / STS', 'authority', 'use1', { authorityKind: 'identity' }),
-      comp('r53', t('s.usEast1.r53'), 'authority', 'use1', { authorityKind: 'naming' }),
+      // Drawn where it actually lives, which is the entire lesson.
       comp('ddb', t('s.usEast1.ddb'), 'plane', 'use1'),
     ],
     deps: [
       dep('svc', 'app1', 'any'), dep('svc', 'app2', 'any'),
-      dep('svc', 'iam', 'all'), dep('svc', 'r53', 'all'), dep('svc', 'ddb', 'all'),
-      dep('app1', 'iam', 'all'), dep('app2', 'iam', 'all'),
+      dep('svc', 'ddb', 'all'),
     ],
     events: [
       {
         id: 'ddb-dns',
         name: t('s.usEast1.event'),
-        hits: ['use1'],
+        hits: ['ddb'],
         note: t('s.usEast1.note'),
       },
     ],
@@ -150,7 +150,7 @@ function usEast1() {
 
 // ---------------------------------------------------------------------------
 // 5. Azure Front Door, 29 October 2025. A configuration change to the global
-//    edge fabric broke Entra ID token issuance in every region simultaneously.
+//    edge fabric reached every region simultaneously, and Entra ID with it.
 //    Nine days after us-east-1, and again not a hardware failure: a config push.
 //
 //    Both marquee outages of 2025 were the `change` authority.

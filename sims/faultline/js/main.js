@@ -55,10 +55,16 @@ function failedComponents() {
 // simdeck: the document the engine sees. With a walk, the feed event is in it only once the feed is drawn.
 const shownDoc = () => (walk ? withFeed(doc, walk, feedDrawn) : doc);
 
-// simdeck: the feed outline on the canvas (dashed, "not drawn"), while a walk has it drawn.
+// simdeck: what is down without having failed itself: the evaluator's answer for every component, less the failed ones.
+function cutOffComponents(down) {
+  const ev = evaluator(current.graph, down);
+  return new Set(current.doc.components.filter((c) => !down.has(c.id) && !ev.isUp(c.id)).map((c) => c.id));
+}
+
+// simdeck: the feed outline on the canvas (dotted), while a walk has it drawn.
 function paintOpts(down) {
   const hits = walk && feedHits(doc, walk, feedDrawn);
-  return { down, lit: litComponents, feeds: hits ? [{ hits, label: t(`${walk.strings}.feed`) }] : [] };
+  return { down, cutOff: cutOffComponents(down), lit: litComponents, feeds: hits ? [{ hits, label: t(`${walk.strings}.feed`) }] : [] };
 }
 
 function render() {
@@ -129,10 +135,10 @@ function renderEvents() {
     for (const e of list) {
       const on = failedEvents.has(e.id);
       html.push(
-        `<button class="ev${on ? ' on' : ''}" type="button" data-ev="${esc(e.id)}"` +
-        (e.note ? ` title="${esc(e.note)}"` : '') + '>' +
+        `<button class="ev${on ? ' on' : ''}" type="button" data-ev="${esc(e.id)}">` +
         `<span class="ev-kind">${e.hits.size}</span>` +
-        `<span>${esc(evName(e))}</span></button>`,
+        `<span>${esc(evName(e))}</span></button>` +
+        (e.note ? `<p class="ev-note">${esc(e.note)}</p>` : ''),
       );
     }
   }

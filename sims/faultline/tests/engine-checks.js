@@ -164,11 +164,14 @@ check('THESIS: the six authorities are each a single point of failure', () => {
 });
 
 check('modelling an authority yourself replaces it rather than adding to it', () => {
-  // usEast1 draws IAM/STS and Route 53 explicitly, in the region they live in.
-  const doc = sample('usEast1');
+  // frontDoor draws its identity provider; a naming authority is drawn here on top of it.
+  const base = sample('frontDoor');
+  const doc = { ...base, components: [...base.components,
+    { id: 'dns', name: 'own DNS', role: 'authority', domain: 'global', authorityKind: 'naming' }] };
   const { added } = attachAuthorities(doc);
   assert(!added.includes('auth:identity'), 'identity was drawn and should not have been re-added');
   assert(!added.includes('auth:naming'), 'naming was drawn and should not have been re-added');
+  assert(attachAuthorities(base).added.includes('auth:naming'), 'without that drawing naming should be added');
   assert(added.includes('auth:change'), 'change was not drawn and should have been added');
   return `added ${added.length}: ${added.map((a) => a.split(':')[1]).join(', ')}`;
 });
@@ -286,22 +289,23 @@ check('min_size == size means one replica loss is fatal; k-of-n means it is not'
 
 // --- the cloud lesson -----------------------------------------------------
 
-check('a multi-region workload still dies with its single-region control plane', () => {
+check('a service in one region still dies with the database it uses in another', () => {
   const s = first('usEast1');
   const names = s.drawnCuts.filter((c) => c.size === 1).map((c) => c.events[0].name);
-  for (const want of ['IAM / STS', 'Route 53 control plane']) {
-    assert(names.some((n) => n === want), `${want} should be a single point of failure`);
-  }
+  assert(names.includes('DynamoDB DNS automation race (us-east-1)'), 'the regional database should be a single point of failure');
+  // a control plane homed in us-east-1 is not something a running service needs
+  assert(!sample('usEast1').components.some((c) => c.role === 'authority'), 'no control plane should be a dependency here');
   // and the replicas in eu-west-1, drawn across two zones, are not the problem
   assert(!s.drawnCuts.some((c) => c.size === 1 && c.events[0].name.startsWith('app-')),
     'the replicas should not be single points of failure');
-  return `single-region control planes that kill it: ${names.filter((n) => n.includes('/') || n.includes('53')).join(', ')}`;
+  return `size-1 cuts: ${names.join(', ')}`;
 });
 
 check('a global config push defeats every region at once', () => {
   const s = first('frontDoor');
   const one = s.drawnCuts.filter((c) => c.size === 1).map((c) => c.events[0].name);
-  assert(one.includes('Front Door'), 'the shared edge fabric should be a single point of failure');
+  assert(one.includes('Front Door configuration rollout'), 'the config push should be a single point of failure');
+  assert(!one.includes('Front Door'), 'the push and the edge it takes out are one failure, told by the event');
   assert(!s.drawnCuts.some((c) => c.size === 1 && c.events[0].name.startsWith('vm-')),
     'individual VMs should not be single points of failure');
   return `kills every region: ${one.join(', ')}`;
@@ -345,6 +349,9 @@ check('events that hit exactly the same things are told once', () => {
   const deduped = dedupeUniverse(raw);
   assert(deduped.length === 1, 'a rack holding one host is the same failure twice');
   assert(deduped[0].kind === 'component', 'the more specific story should survive');
+  // An event somebody wrote down beats the component it hits: it says what happened.
+  const told = dedupeUniverse(eventUniverse({ ...doc, events: [{ id: 'push', name: 'config push', hits: ['h'], note: 'n' }] }));
+  assert(told.length === 1 && told[0].kind === 'correlated' && told[0].note === 'n', 'the authored event was dropped');
   return `${raw.length} -> ${deduped.length}`;
 });
 

@@ -74,10 +74,12 @@ export function eventUniverse(doc, { domainEvents = true, componentEvents = true
 // Two events are redundant for search purposes when they hit exactly the same
 // set. A rack containing one host and that host are the same failure told twice;
 // keeping both only pads the cut list. The survivor is the one with the more
-// specific story — a component before a correlated event before a whole domain.
+// specific story: an authored event first, because somebody wrote down what
+// happened and when (a config push that takes out one edge is not "the edge
+// fails"), then a component, then a whole domain.
 export function dedupeUniverse(universe) {
   const bySignature = new Map();
-  const rank = { component: 0, correlated: 1, domain: 2 };
+  const rank = { correlated: 0, component: 1, domain: 2 };
   for (const e of universe) {
     const sig = [...e.hits].sort().join(' ');
     const prev = bySignature.get(sig);

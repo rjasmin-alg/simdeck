@@ -12,7 +12,8 @@ import { has, t } from './i18n.js';
 // simdeck copy: the words the canvas paints come from strings.js. A role or domain kind the table does not know is
 // shown as it is written in the document (it is data), and the authorities nobody drew are named in the page's
 // language by their kind, since the engine names them in English. A component that is down gets a ✕ before its
-// name, so colour is not the only sign (the original only recoloured it).
+// name, so colour is not the only sign (the original only recoloured it). One that did not fail itself but cannot work
+// because of what it depends on gets a ⊘ and keeps the plain background (the legend under the canvas says both).
 const word = (prefix, v) => (v && has(`${prefix}.${v}`) ? t(`${prefix}.${v}`) : v || '');
 const compName = (c) => (c.implicit && c.authorityKind ? t(`auth.${c.authorityKind}`) : c.name || c.id);
 const domName = (d) => (d.implicit ? t('cv.notDrawnDomain') : d.name || d.id);
@@ -41,10 +42,11 @@ export const CANVAS_CSS = `
   .dom-kind { font-size: 10px; fill: var(--ink-soft); }
   .comp { rx: 7; stroke-width: 1.4; stroke: currentColor; fill: var(--paper); }
   .comp-name { font-size: 12px; font-weight: 550; fill: var(--ink); }
-  .comp-role { font-size: 9.5px; fill: var(--ink-soft); text-transform: uppercase;
-               letter-spacing: .04em; }
+  .comp-role { font-size: 9.5px; fill: var(--ink-soft); text-transform: uppercase; }
   .down .comp { fill: var(--down-fill); stroke: var(--down); }
   .down .comp-name, .down .comp-role { fill: var(--down); }
+  .cut-off .comp { stroke: var(--down); stroke-width: 2; }
+  .cut-off .comp-name, .cut-off .comp-role { fill: var(--down); }
   .down .dom { color: var(--down); fill-opacity: .1; }
   .implicit .comp { stroke-dasharray: 5 3; }
   .swatch { rx: 2.5; }
@@ -166,16 +168,16 @@ export function paintDomain(domain, box, { down = false } = {}) {
     `</g>`;
 }
 
-export function paintComponent(comp, box, { down = false, lit = false } = {}) {
+export function paintComponent(comp, box, { down = false, cutOff = false, lit = false } = {}) {
   const colour = ROLE_COLOUR[comp.role] || ROLE_COLOUR.witness;
-  const cls = ['component', down ? 'down' : '', comp.implicit ? 'implicit' : '', lit ? 'cut-lit' : '']
+  const cls = ['component', down ? 'down' : cutOff ? 'cut-off' : '', comp.implicit ? 'implicit' : '', lit ? 'cut-lit' : '']
     .filter(Boolean).join(' ');
   return `<g class="${cls}" data-kind="component" data-id="${esc(comp.id)}" style="color:${esc(colour)}">` +
     `<rect class="comp" x="${r1(box.x)}" y="${r1(box.y)}" width="${r1(box.w)}" height="${r1(box.h)}"/>` +
     (lit ? `<rect class="cut-lit-ring" x="${r1(box.x - 3)}" y="${r1(box.y - 3)}" width="${r1(box.w + 6)}" height="${r1(box.h + 6)}"/>` : '') +
-    `<rect class="swatch" x="${r1(box.x + 8)}" y="${r1(box.y + 13)}" width="4" height="14" fill="${esc(colour)}"/>` +
-    `<text class="comp-name" x="${r1(box.x + 18)}" y="${r1(box.y + 18)}">${down ? '✕ ' : ''}${esc(compName(comp))}</text>` +
-    `<text class="comp-role" x="${r1(box.x + 18)}" y="${r1(box.y + 31)}">${esc(word('role', comp.role))}${comp.implicit ? ` · ${esc(t('cv.notDrawn'))}` : ''}</text>` +
+    `<rect class="swatch" x="${r1(box.x + 6)}" y="${r1(box.y + 13)}" width="4" height="14" fill="${esc(colour)}"/>` +
+    `<text class="comp-name" x="${r1(box.x + 15)}" y="${r1(box.y + 18)}">${down ? '✕ ' : cutOff ? '⊘ ' : ''}${esc(compName(comp))}</text>` +
+    `<text class="comp-role" x="${r1(box.x + 15)}" y="${r1(box.y + 31)}">${esc(word('role', comp.role))}${comp.implicit ? ` · ${esc(t('cv.notDrawn'))}` : ''}</text>` +
     `</g>`;
 }
 
@@ -194,8 +196,9 @@ export function paintFeed(feed, boxes) {
     `</g>`;
 }
 
-// The whole canvas as one string. `down` is a Set of component ids.
-export function paintAll(doc, { down = new Set(), lit = new Set(), feeds = [] } = {}) {
+// The whole canvas as one string. `down` is a Set of component ids that failed themselves, `cutOff` of those that are
+// down only because of what they depend on.
+export function paintAll(doc, { down = new Set(), cutOff = new Set(), lit = new Set(), feeds = [] } = {}) {
   const { boxes, width, height, idx } = layoutDoc(doc);
   const parts = [];
 
@@ -213,7 +216,7 @@ export function paintAll(doc, { down = new Set(), lit = new Set(), feeds = [] } 
   for (const c of doc.components || []) {
     const box = boxes.get(c.id);
     if (!box) continue;
-    parts.push(paintComponent(c, box, { down: down.has(c.id), lit: lit.has(c.id) }));
+    parts.push(paintComponent(c, box, { down: down.has(c.id), cutOff: cutOff.has(c.id), lit: lit.has(c.id) }));
   }
   for (const f of feeds) parts.push(paintFeed(f, boxes));
 

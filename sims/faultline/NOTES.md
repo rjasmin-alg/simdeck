@@ -55,19 +55,21 @@ with `query: "sample=<key>"`; preset ids are kebab-case as the manifest requires
 - **Croatian (task step 5)** in the same page, chosen as the kit chooses (`?lang=`, else `localStorage`
   `simdeck.lang`, else `<html lang>`, which is `hr`). The **EN / HR** button stores the choice and reloads with
   `?lang=` and the current `?sample=` (the page keeps no other state worth carrying).
-- **The engine is untouched** (`js/engine/`, its "pure, no imports from js/" rule enforced by the app's wiring check).
+- **One rule of the engine is changed** (audit 2026-12): `dedupeUniverse` keeps an authored event over the component it
+  hits, or `front-door`'s configuration rollout never showed. Checked against the old engine: same cuts by what they
+  hit in every sample, same event ids in `threeZone`, `onePdu` and `sizeTwo`. Otherwise it is as imported (`js/engine/`, its "pure, no imports from js/" rule enforced by the app's wiring check).
   It still names a lost domain "<name> lost" and the six authorities in English; the view rebuilds those two from the
   event id (`evName` in `main.js`; `compName`/`domName` in `render.js`). The English table repeats the engine's
   authority names and questions word for word (a test holds that), so the English page reads as the original.
 - **Samples are built in the page's language** (`t()` in `js/samples.js`): same ids, gates and hits, so the same
   analysis in both languages (a test compares them). Names that are data stay as written: `us-east-1`, `use1-az1`,
-  `osd-1`, `etcd-1`, `payments-api`, `checkout`, `IAM / STS`, `Entra ID`, `Front Door`, `West Europe`, and
+  `osd-1`, `etcd-1`, `payments-api`, `checkout`, `Entra ID`, `Front Door`, `West Europe`, and
   Ceph's `size=2, min_size=2` (Ceph is NLA T26).
 - **Cut order across languages.** The engine's last tie-break among equal cuts is the event name, which differs
   between languages, so two equal cuts may swap places between hr and en. The set of cuts, the counts and the
   headline are the same (tested).
 - **Vendor names in two samples** (COMMON.md §1, "concepts, not tools"). `usEast1` and `frontDoor` are the 2025 AWS
-  and Azure outages, and the task names both. Their lesson (a control plane or edge homed in one place defeats
+  and Azure outages, and the task names both. Their lesson (a database or edge homed in one place defeats
   geographic redundancy) is general, but the app's own doctrine (`PEDAGOGY.md` §6) is that scenarios are real and
   dated, and a real, dated outage cannot be told without its provider. So the names stay, in both languages, in the
   sample labels, component names and event notes. **Owner to decide** whether to keep them or make these two samples
@@ -77,7 +79,7 @@ with `query: "sample=<key>"`; preset ids are kebab-case as the manifest requires
   palette (`THEMES.dark` in `render.js`, which the original defined but never used). The chrome's few literal colours
   are now tokens on `:root`, redefined for dark.
 - **Colour is not the only sign of "down":** a component that is down gets a ✕ before its name (the original only
-  recoloured it). Cut sizes already carry a number, roles a word, authorities a dashed outline and "not drawn".
+  recoloured it), and one that is down only because of what it needs gets a ⊘ (legend under the canvas). Cut sizes already carry a number, roles a word, authorities a dashed outline and "not drawn".
 - **Phone (375 px):** one column: toolbar (wraps), canvas, the answer, the events, the status bar. No sideways scroll.
 
 ## Exceptions (`#simdeck-exceptions`)
@@ -105,7 +107,7 @@ and the rails scroll inside), so it is not declared (COMMON.md §12). `theme`, `
   `kit/glossary.js` (UL); *grozd* (cluster) as cephsim (NLA book, T26).
 - Not from the books, my choice *(check)*: rezni skup / minimalni rezni skup (cut set; the reliability literature
   also says *skup presjeka*), jedinstvena točka kvara (single point of failure), korelirani događaj / kvar
-  (correlated event / failure), autoritet (authority), upravljačka ravnina (control plane), zalihost (redundancy, in
+  (correlated event / failure), autoritet (authority), zalihost (redundancy, in
   the aliases), razdjelnica napajanja (power strip, PDU), globalni rub (global edge), pogođeno (hit, the blast radius
   count), the six authorities (Članstvo, Identitet, Imenovanje, Promjena, Vrijeme, Operater).
 
@@ -119,7 +121,6 @@ and the rails scroll inside), so it is not declared (COMMON.md §12). `theme`, `
 | failure domain | domena kvara |
 | correlated failure | korelirani kvar |
 | blast radius | doseg kvara |
-| control plane | upravljačka ravnina |
 | redundancy | zalihost |
 | quorum | kvorum |
 
@@ -135,8 +136,7 @@ None.
   events are.
 - `tests/checks.html` (the in-browser run of the app's checks) needs http (ES modules) and was not opened here; the
   same checks pass in node.
-- Long names: "AUTHORITY · NOT DRAWN" (and the Croatian "AUTORITET · NENACRTAN") and "Route 53 control plane" reach the
-  right edge of their 138 px boxes, as in the original. A real projector *(check)*; the canvas text is small
+- Every label ends inside its 138 px box (tested, both languages, whole and broken). A real projector *(check)*; the canvas text is small
   (declared `text-size`; the original's `REVIEW.md` finding 6, the canvas scales to width only).
 - `threeZone` lists 17 drawn cuts, so the reveal sits low in the right rail at 1920×1080 (the original's `REVIEW.md`
   finding 7, planned for its phase 4).
@@ -332,6 +332,15 @@ richer gate authoring goes with dependency editing, `probe.js` goes with the rev
       the deploy and the repo all moved up to 0b* — the site is live at `materijali.online/faultline`
       behind the same basic auth as `/urm`, `/topologija` and `/ceph`, so what is published is the
       spike, and every later phase redeploys over it.
+
+## Audit fixes (2026-12-22)
+
+- `us-east-1`: IAM/STS and the Route 53 control plane are gone; the service depends on its database in us-east-1 only
+  (sources and cuts in `SPEC.md`). It had 7 drawn and 4 not drawn cuts; now 4 and 6.
+- `front-door`: the configuration event shows. Its source: https://azure.status.microsoft/en-us/status/history/
+  (tracking id YKYN-BWZ).
+- The right rail is headed "Minimal cut sets" (it lists cuts of every size); event notes are text under the event; the
+  feed outline is no longer labelled "not drawn" while it is drawn.
 
 ## Time
 

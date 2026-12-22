@@ -117,7 +117,12 @@ check('down components carry the class that colours them', () => {
   const doc = expanded('onePdu');
   const { markup } = paintAll(doc, { down: new Set(['osd1', 'osd2']) });
   assert((markup.match(/class="component down"/g) || []).length === 2, 'wrong number marked down');
-  return '2 of 3 replicas marked down';
+  // Down because of others: its own class and mark, never the failed one's.
+  const both = paintAll(doc, { down: new Set(['osd1', 'osd2']), cutOff: new Set(['svc']) }).markup;
+  assert((both.match(/class="component down"/g) || []).length === 2, 'the service was counted as failed');
+  assert((both.match(/class="component cut-off"/g) || []).length === 1, 'the service is not marked as down');
+  assert((both.match(/✕ /g) || []).length === 2 && (both.match(/⊘ /g) || []).length === 1, 'the marks are wrong');
+  return '2 of 3 replicas marked failed, the service marked down';
 });
 
 check('CANVAS_CSS carries no editor-only rules', () => {

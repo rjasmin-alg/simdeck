@@ -209,7 +209,7 @@ test('in English the samples read as the original: the names the app\'s checks l
     return [...d.domains.map((x) => x.name), ...d.components.map((x) => x.name), ...d.events.map((x) => x.name)];
   };
   assert.ok(names('onePdu').includes('PDU A trips'));
-  assert.ok(names('usEast1').includes('Route 53 control plane'));
+  assert.ok(names('usEast1').includes('session store'));
   assert.ok(names('onePdu').includes('Server room'));
   M.i18n.useLang('hr');
   assert.ok(!names('onePdu').includes('Server room'));
@@ -382,9 +382,9 @@ test('the feed outline: one dotted frame around Rack 1 and Rack 2 (not Rack 3), 
   const { boxes } = layoutDoc(a.doc);
   const plain = paintAll(a.doc).markup;
   assert.doesNotMatch(plain, /class="feed/);
-  const svg = paintAll(a.doc, { feeds: [{ hits: ['r1', 'r2'], label: 'PDU A · not drawn' }] }).markup;
+  const svg = paintAll(a.doc, { feeds: [{ hits: ['r1', 'r2'], label: 'PDU A' }] }).markup;
   assert.equal((svg.match(/<rect class="feed"/g) || []).length, 1);
-  assert.match(svg, />PDU A · not drawn<\/text>/);
+  assert.match(svg, />PDU A<\/text>/);
   const [x, y, w, h] = ['x', 'y', 'width', 'height'].map((k) => Number(new RegExp(`<rect class="feed" [^>]*\\b${k}="([\\d.]+)"`).exec(svg)[1]));
   const inside = (b) => b.x >= x && b.y >= y && b.x + b.w <= x + w && b.y + b.h <= y + h;
   assert.ok(inside(boxes.get('r1')) && inside(boxes.get('r2')));
@@ -392,6 +392,53 @@ test('the feed outline: one dotted frame around Rack 1 and Rack 2 (not Rack 3), 
   assert.equal(paintFeed({ hits: ['nope'], label: 'x' }, boxes), '');
   assert.match(M.render.CANVAS_CSS, /\.feed \{[^}]*stroke-dasharray/);
   for (const th of Object.values(M.render.THEMES)) assert.ok(th['--feed'], 'every theme defines --feed');
+});
+
+// ── the two cloud samples (SPEC.md `us-east-1`, `front-door`: cuts worked out by hand there) ──
+
+/** A sample's cuts to `size`, as [size, event ids, radius], plus how many combinations were searched. */
+function cutsOf(key, size) {
+  const { M } = loadApp({ search: '?lang=en' });
+  const doc = M.samples.makeSample(key);
+  M.compile.invalidate();
+  const a = M.compile.analyse({ ...doc, settings: { ...doc.settings, maxCutSize: size } });
+  const s = a.services[0];
+  const list = (cs) => plain(cs.map((c) => [c.size, c.events.map((e) => e.id).sort().join('+'), c.blastRadius]));
+  return { M, a, drawn: list(s.drawnCuts), hidden: list(s.implicitCuts).map((c) => c[1]).sort(), searched: s.searched };
+}
+const auths = (...kinds) => kinds.map((k) => `ev:comp:auth:${k}`);
+
+test('us-east-1: checkout in eu-west-1 falls with the database in us-east-1; no control plane is a dependency', () => {
+  for (const size of [2, 3]) {
+    const { drawn, hidden, searched } = cutsOf('usEast1', size);
+    assert.deepEqual(drawn, [
+      [1, 'ev:evt:ddb-dns', 1], [1, 'ev:dom:euw1', 3], [1, 'ev:dom:aws', 4], [2, 'ev:comp:app1+ev:comp:app2', 2],
+    ]);
+    assert.deepEqual(hidden, auths('change', 'identity', 'membership', 'naming', 'operator', 'time'));
+    assert.equal(searched, 12);
+  }
+  const { M, a } = cutsOf('usEast1', 2);
+  const ev = M['engine/graph'].evaluator(a.graph, new Set(['ddb']));
+  assert.equal(ev.isUp('svc'), false);
+  assert.ok(ev.isUp('app1') && ev.isUp('app2'), 'the replicas in the healthy region stay up');
+});
+
+test('front-door: the configuration rollout is on the page as its own event, with its note, in place of the edge it takes out', () => {
+  const { a, drawn, hidden, searched } = cutsOf('frontDoor', 3);
+  assert.deepEqual(drawn.slice().sort(), [
+    [1, 'ev:comp:entra', 1], [1, 'ev:evt:afd-config', 1], [1, 'ev:dom:global', 3], [2, 'ev:comp:vm3+ev:dom:weu', 3],
+    [3, 'ev:comp:vm1+ev:comp:vm2+ev:comp:vm3', 3],
+  ].sort());
+  assert.deepEqual(hidden, auths('change', 'membership', 'naming', 'operator', 'time'));
+  assert.equal(searched, 20);
+  assert.equal(cutsOf('frontDoor', 2).drawn.length, 4);
+  const push = a.universe.find((e) => e.id === 'ev:evt:afd-config');
+  assert.equal(push.note, strings.en['s.frontDoor.note']);
+  assert.ok(!a.universe.some((e) => e.id === 'ev:comp:afd'));
+});
+
+test('the feed is not labelled "not drawn" while it is drawn', () => {
+  for (const l of ['hr', 'en']) assert.doesNotMatch(strings[l]['walk.onePdu.feed'], /nacrt|drawn/i);
 });
 
 // ── import markers ──
@@ -420,6 +467,16 @@ test('the app\'s own checks pass: node tests/run.mjs (47)', () => {
 
 // ── in a browser ──
 
+/** Every canvas label ends inside its box. */
+async function labelsFit(page, where) {
+  const out = await page.evaluate(() => [...document.querySelectorAll('#canvas g.component')].flatMap((g) => {
+    const box = g.querySelector('rect.comp').getBBox();
+    return [...g.querySelectorAll('text')].filter((t) => t.getBBox().x + t.getBBox().width > box.x + box.width - 1)
+      .map((t) => `${t.textContent} (+${Math.round(t.getBBox().x + t.getBBox().width - box.x - box.width)})`);
+  }));
+  assert.deepEqual(out, [], `${where}: labels past their boxes`);
+}
+
 test('every sample opens in Chromium from file:// in hr and en; events and cuts break; no error or missing string', async () => {
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
@@ -441,8 +498,17 @@ test('every sample opens in Chromium from file:// in hr and en; events and cuts 
         await page.click('#cutset-panel [data-cut]');
         await page.waitForFunction(() => document.querySelector('#verdict').className === 'down');
         assert.ok((await page.evaluate(() => document.querySelector('#canvas').textContent)).includes('✕ '), `${lang} ${key}: no ✕ on what is down`);
+        // The service is down too: marked ✕ when the cut hits it, ⊘ when only what it needs is down; the legend has both.
+        assert.match(await page.textContent('#canvas [data-id="svc"]'), /^[✕⊘] /, `${lang} ${key}: the service looks healthy`);
+        assert.equal(await page.textContent('#canvas-legend'), `${strings[lang]['cv.legendFailed']} ${strings[lang]['cv.legendCutOff']}`);
+        await labelsFit(page, `${lang} ${key} broken`);
         await page.click('#reset');
         await page.waitForFunction(() => document.querySelector('#verdict').className === 'up');
+        await labelsFit(page, `${lang} ${key}`);
+        // An event's note is text on the page.
+        const notes = { onePdu: 0, usEast1: 1, frontDoor: 1 }[key] || 0; // onePdu opens with its feed not drawn
+        assert.equal(await page.locator('#event-list .ev-note').count(), notes, `${lang} ${key}: notes`);
+        if (notes) assert.equal(await page.textContent('#event-list .ev-note'), strings[lang][`s.${key}.note`]);
         // Every event on the rail toggles on and off.
         const n = await page.locator('#event-list [data-ev]').count();
         assert.ok(n > 2, `${lang} ${key}: ${n} events`);
@@ -458,7 +524,7 @@ test('every sample opens in Chromium from file:// in hr and en; events and cuts 
         assert.doesNotMatch(text, /\b(ui|ev|cut|hl|st|scope1|scopeN|role|kind|cv|auth|authq|s)\.[a-zA-Z]+\b(?!\.)/, `${lang} ${key}: a raw key on the page`);
         if (lang === 'hr') {
           // The words the original wrote in English, and the engine still does, are gone from the Croatian page.
-          for (const w of [' lost', 'Membership', 'Not drawn', 'not drawn', 'Single points', ' hit', 'searched', 'Server room']) {
+          for (const w of [' lost', 'Membership', 'Not drawn', 'not drawn', 'Single points', 'Minimal cut', ' hit', 'searched', 'Server room']) {
             assert.ok(!text.includes(w), `${key}: "${w}" on the Croatian page`);
           }
         }
@@ -556,6 +622,7 @@ test('the one-pdu walk in Chromium, hr and en: keys and buttons, the feed toggle
       assert.equal(s.verdict, 'down');
       assert.equal(s.count, fill('walk.count', { live: 1, of: 3, need: 2 }));
       assert.equal(s.countClass, 'down');
+      assert.equal((s.canvas.match(/⊘ /g) || []).length, 1, 'the service is marked down, not failed');
       assert.equal(s.nextOff, 'true');
       assert.equal((s.canvas.match(/✕ /g) || []).length, 2, 'two replicas marked down');
       assert.equal(s.fits, true, `${lang} step 3: page scrolls at 1920x1080`);

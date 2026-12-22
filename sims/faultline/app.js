@@ -185,11 +185,14 @@ function sizeTwo() {
 
 // ---------------------------------------------------------------------------
 // 4. AWS us-east-1, 20 October 2025. A race condition in DynamoDB's internal
-//    DNS automation degraded IAM, STS and CloudFormation *globally*, because
-//    those control planes are homed in us-east-1. The workload in eu-west-1 was
-//    healthy in every sense the customer could see and still could not serve.
+//    DNS automation left an empty record for the regional endpoint, and whatever
+//    needed that database could not connect. checkout runs in eu-west-1, in two
+//    healthy zones, and keeps its sessions in us-east-1: it stops all the same.
 //
-//    Cut set: naming, and change. Both size 1. Neither is in eu-west-1.
+//    The control planes homed in us-east-1 are deliberately not dependencies
+//    here: a running service needs a data plane, and those are in every region.
+//
+//    Drawn cuts: that database, or a whole region of its own (SPEC.md).
 function usEast1() {
   return {
     version: 1,
@@ -206,21 +209,18 @@ function usEast1() {
       comp('svc', 'checkout', 'service', 'euw1'),
       comp('app1', 'app-1', 'replica', 'euw1a'),
       comp('app2', 'app-2', 'replica', 'euw1b'),
-      // Drawn where they actually live, which is the entire lesson.
-      comp('iam', 'IAM / STS', 'authority', 'use1', { authorityKind: 'identity' }),
-      comp('r53', t('s.usEast1.r53'), 'authority', 'use1', { authorityKind: 'naming' }),
+      // Drawn where it actually lives, which is the entire lesson.
       comp('ddb', t('s.usEast1.ddb'), 'plane', 'use1'),
     ],
     deps: [
       dep('svc', 'app1', 'any'), dep('svc', 'app2', 'any'),
-      dep('svc', 'iam', 'all'), dep('svc', 'r53', 'all'), dep('svc', 'ddb', 'all'),
-      dep('app1', 'iam', 'all'), dep('app2', 'iam', 'all'),
+      dep('svc', 'ddb', 'all'),
     ],
     events: [
       {
         id: 'ddb-dns',
         name: t('s.usEast1.event'),
-        hits: ['use1'],
+        hits: ['ddb'],
         note: t('s.usEast1.note'),
       },
     ],
@@ -229,7 +229,7 @@ function usEast1() {
 
 // ---------------------------------------------------------------------------
 // 5. Azure Front Door, 29 October 2025. A configuration change to the global
-//    edge fabric broke Entra ID token issuance in every region simultaneously.
+//    edge fabric reached every region simultaneously, and Entra ID with it.
 //    Nine days after us-east-1, and again not a hardware failure: a config push.
 //
 //    Both marquee outages of 2025 were the `change` authority.
@@ -885,10 +885,12 @@ function eventUniverse(doc, { domainEvents = true, componentEvents = true } = {}
 // Two events are redundant for search purposes when they hit exactly the same
 // set. A rack containing one host and that host are the same failure told twice;
 // keeping both only pads the cut list. The survivor is the one with the more
-// specific story — a component before a correlated event before a whole domain.
+// specific story: an authored event first, because somebody wrote down what
+// happened and when (a config push that takes out one edge is not "the edge
+// fails"), then a component, then a whole domain.
 function dedupeUniverse(universe) {
   const bySignature = new Map();
-  const rank = { component: 0, correlated: 1, domain: 2 };
+  const rank = { correlated: 0, component: 1, domain: 2 };
   for (const e of universe) {
     const sig = [...e.hits].sort().join(' ');
     const prev = bySignature.get(sig);
@@ -1011,7 +1013,8 @@ const { has, t } = __mods["i18n"];
 // simdeck copy: the words the canvas paints come from strings.js. A role or domain kind the table does not know is
 // shown as it is written in the document (it is data), and the authorities nobody drew are named in the page's
 // language by their kind, since the engine names them in English. A component that is down gets a ✕ before its
-// name, so colour is not the only sign (the original only recoloured it).
+// name, so colour is not the only sign (the original only recoloured it). One that did not fail itself but cannot work
+// because of what it depends on gets a ⊘ and keeps the plain background (the legend under the canvas says both).
 const word = (prefix, v) => (v && has(`${prefix}.${v}`) ? t(`${prefix}.${v}`) : v || '');
 const compName = (c) => (c.implicit && c.authorityKind ? t(`auth.${c.authorityKind}`) : c.name || c.id);
 const domName = (d) => (d.implicit ? t('cv.notDrawnDomain') : d.name || d.id);
@@ -1040,10 +1043,11 @@ const CANVAS_CSS = `
   .dom-kind { font-size: 10px; fill: var(--ink-soft); }
   .comp { rx: 7; stroke-width: 1.4; stroke: currentColor; fill: var(--paper); }
   .comp-name { font-size: 12px; font-weight: 550; fill: var(--ink); }
-  .comp-role { font-size: 9.5px; fill: var(--ink-soft); text-transform: uppercase;
-               letter-spacing: .04em; }
+  .comp-role { font-size: 9.5px; fill: var(--ink-soft); text-transform: uppercase; }
   .down .comp { fill: var(--down-fill); stroke: var(--down); }
   .down .comp-name, .down .comp-role { fill: var(--down); }
+  .cut-off .comp { stroke: var(--down); stroke-width: 2; }
+  .cut-off .comp-name, .cut-off .comp-role { fill: var(--down); }
   .down .dom { color: var(--down); fill-opacity: .1; }
   .implicit .comp { stroke-dasharray: 5 3; }
   .swatch { rx: 2.5; }
@@ -1165,16 +1169,16 @@ function paintDomain(domain, box, { down = false } = {}) {
     `</g>`;
 }
 
-function paintComponent(comp, box, { down = false, lit = false } = {}) {
+function paintComponent(comp, box, { down = false, cutOff = false, lit = false } = {}) {
   const colour = ROLE_COLOUR[comp.role] || ROLE_COLOUR.witness;
-  const cls = ['component', down ? 'down' : '', comp.implicit ? 'implicit' : '', lit ? 'cut-lit' : '']
+  const cls = ['component', down ? 'down' : cutOff ? 'cut-off' : '', comp.implicit ? 'implicit' : '', lit ? 'cut-lit' : '']
     .filter(Boolean).join(' ');
   return `<g class="${cls}" data-kind="component" data-id="${esc(comp.id)}" style="color:${esc(colour)}">` +
     `<rect class="comp" x="${r1(box.x)}" y="${r1(box.y)}" width="${r1(box.w)}" height="${r1(box.h)}"/>` +
     (lit ? `<rect class="cut-lit-ring" x="${r1(box.x - 3)}" y="${r1(box.y - 3)}" width="${r1(box.w + 6)}" height="${r1(box.h + 6)}"/>` : '') +
-    `<rect class="swatch" x="${r1(box.x + 8)}" y="${r1(box.y + 13)}" width="4" height="14" fill="${esc(colour)}"/>` +
-    `<text class="comp-name" x="${r1(box.x + 18)}" y="${r1(box.y + 18)}">${down ? '✕ ' : ''}${esc(compName(comp))}</text>` +
-    `<text class="comp-role" x="${r1(box.x + 18)}" y="${r1(box.y + 31)}">${esc(word('role', comp.role))}${comp.implicit ? ` · ${esc(t('cv.notDrawn'))}` : ''}</text>` +
+    `<rect class="swatch" x="${r1(box.x + 6)}" y="${r1(box.y + 13)}" width="4" height="14" fill="${esc(colour)}"/>` +
+    `<text class="comp-name" x="${r1(box.x + 15)}" y="${r1(box.y + 18)}">${down ? '✕ ' : cutOff ? '⊘ ' : ''}${esc(compName(comp))}</text>` +
+    `<text class="comp-role" x="${r1(box.x + 15)}" y="${r1(box.y + 31)}">${esc(word('role', comp.role))}${comp.implicit ? ` · ${esc(t('cv.notDrawn'))}` : ''}</text>` +
     `</g>`;
 }
 
@@ -1193,8 +1197,9 @@ function paintFeed(feed, boxes) {
     `</g>`;
 }
 
-// The whole canvas as one string. `down` is a Set of component ids.
-function paintAll(doc, { down = new Set(), lit = new Set(), feeds = [] } = {}) {
+// The whole canvas as one string. `down` is a Set of component ids that failed themselves, `cutOff` of those that are
+// down only because of what they depend on.
+function paintAll(doc, { down = new Set(), cutOff = new Set(), lit = new Set(), feeds = [] } = {}) {
   const { boxes, width, height, idx } = layoutDoc(doc);
   const parts = [];
 
@@ -1212,7 +1217,7 @@ function paintAll(doc, { down = new Set(), lit = new Set(), feeds = [] } = {}) {
   for (const c of doc.components || []) {
     const box = boxes.get(c.id);
     if (!box) continue;
-    parts.push(paintComponent(c, box, { down: down.has(c.id), lit: lit.has(c.id) }));
+    parts.push(paintComponent(c, box, { down: down.has(c.id), cutOff: cutOff.has(c.id), lit: lit.has(c.id) }));
   }
   for (const f of feeds) parts.push(paintFeed(f, boxes));
 
@@ -1394,10 +1399,16 @@ function failedComponents() {
 // simdeck: the document the engine sees. With a walk, the feed event is in it only once the feed is drawn.
 const shownDoc = () => (walk ? withFeed(doc, walk, feedDrawn) : doc);
 
-// simdeck: the feed outline on the canvas (dashed, "not drawn"), while a walk has it drawn.
+// simdeck: what is down without having failed itself: the evaluator's answer for every component, less the failed ones.
+function cutOffComponents(down) {
+  const ev = evaluator(current.graph, down);
+  return new Set(current.doc.components.filter((c) => !down.has(c.id) && !ev.isUp(c.id)).map((c) => c.id));
+}
+
+// simdeck: the feed outline on the canvas (dotted), while a walk has it drawn.
 function paintOpts(down) {
   const hits = walk && feedHits(doc, walk, feedDrawn);
-  return { down, lit: litComponents, feeds: hits ? [{ hits, label: t(`${walk.strings}.feed`) }] : [] };
+  return { down, cutOff: cutOffComponents(down), lit: litComponents, feeds: hits ? [{ hits, label: t(`${walk.strings}.feed`) }] : [] };
 }
 
 function render() {
@@ -1468,10 +1479,10 @@ function renderEvents() {
     for (const e of list) {
       const on = failedEvents.has(e.id);
       html.push(
-        `<button class="ev${on ? ' on' : ''}" type="button" data-ev="${esc(e.id)}"` +
-        (e.note ? ` title="${esc(e.note)}"` : '') + '>' +
+        `<button class="ev${on ? ' on' : ''}" type="button" data-ev="${esc(e.id)}">` +
         `<span class="ev-kind">${e.hits.size}</span>` +
-        `<span>${esc(evName(e))}</span></button>`,
+        `<span>${esc(evName(e))}</span></button>` +
+        (e.note ? `<p class="ev-note">${esc(e.note)}</p>` : ''),
       );
     }
   }
