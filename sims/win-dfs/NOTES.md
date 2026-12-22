@@ -57,7 +57,7 @@ kit view K1 (`kit/sequence.js`), as `dns-resolution` is.
   pending filter). Page fixes from the review: `SMB` and the bin title come from `strings.js`; "the namespace server
   does not check targets" now says "in the model"; the unsourced "an administrator can restore it" is gone; equal
   save times get their own caption (no "the later one wins"); Croatian "svake minute" / "svake 2 min" / "svakih 15
-  min" as plural forms, "klijentovu sjedištu", "više ravnopravnih članova (*multi-master*)", and the failback label
+  min" as plural forms, "klijentovoj lokaciji", "više ravnopravnih članova (*multi-master*)", and the failback label
   "Vraćanje na bliže odredište" (no English term in a control label). The window note's count can include a change
   that is then dropped as superseded (equal save times only, not reachable from the page's options); left as is.
 - **Stickiness needs the target to answer** (model choice, SPEC rule 4): a down active target is tried in list
@@ -118,8 +118,8 @@ Read on 2026-11-15 on Microsoft Learn (through a fetch agent; quotes in SPEC.md)
 | namespace (DFS) | imenski prostor |
 | referral | uputa (as in `dns-resolution`) |
 | folder target | odredište mape *(check)* |
-| site | sjedište *(check)* |
-| site link cost | trošak veze između sjedišta *(check)* |
+| site | lokacija (*site*) |
+| site link cost | trošak veze između lokacija *(check)* |
 | failover | prebacivanje na rezervu *(check)* |
 | client failback | vraćanje *(check)* |
 | DFS Replication | replikacija |

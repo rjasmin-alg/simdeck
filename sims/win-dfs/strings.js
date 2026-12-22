@@ -9,7 +9,7 @@
 
   var strings = {
     hr: {
-      stage: 'DFS: dva sjedišta, imenski prostor i replikacija',
+      stage: 'DFS: dvije lokacije, imenski prostor i replikacija',
 
       // lanes
       laneAna: 'Ana',
@@ -17,8 +17,8 @@
       roleClient: 'klijent',
       roleNs: 'poslužitelj imenskog prostora',
       roleFs: 'datotečni poslužitelj',
-      siteZG: 'sjedište Zagreb',
-      siteST: 'sjedište Split',
+      siteZG: 'lokacija Zagreb',
+      siteST: 'lokacija Split',
       up: 'radi',
       down: 'ne radi',
 
@@ -50,7 +50,7 @@
       cacheEmpty: 'prazno: još nije pitao',
       cacheLeft: 'još {left} od {ttl}',
       cacheExpired: 'isteklo u {t}',
-      ownSite: 'vlastito sjedište',
+      ownSite: 'vlastita lokacija',
       connected: 'spojen',
 
       // files box
@@ -74,7 +74,7 @@
       fsStUp: 'FS-ST radi na početku',
       fsStUpHint: 'Isključeno: FS-ST ne radi u 9:00, a vraća se u 9:10.',
       failback: 'Vraćanje na bliže odredište',
-      failbackHint: 'Kad uputa istekne, klijent se vraća na odredište u vlastitom sjedištu.',
+      failbackHint: 'Kad uputa istekne, klijent se vraća na odredište na vlastitoj lokaciji.',
       linkUpLabel: 'WAN veza',
       delay: 'Markovo spremanje',
       delay2: '+2 min',
@@ -84,8 +84,8 @@
       every15: 'svakih 15 min',
 
       // presets
-      presetReferral: 'Uputa u oba sjedišta',
-      presetReferralHint: 'Svaki klijent dobiva prvo poslužitelj iz svojeg sjedišta.',
+      presetReferral: 'Upute, obje lokacije',
+      presetReferralHint: 'Svaki klijent dobiva prvo poslužitelj iz svoje lokacije.',
       presetFailover: 'FS-ST ne radi',
       presetFailoverHint: 'Klijent u Splitu prelazi na FS-ZG preko WAN-a i tamo ostaje.',
       presetConflict: 'Sukob: oboje mijenjaju',
@@ -97,7 +97,7 @@
       legendReferral: 'uputa',
       legendSmb: 'veza na dijeljeni resurs',
       legendRepl: 'replikacija',
-      legendOwn: 'odredište u vlastitom sjedištu',
+      legendOwn: 'odredište na vlastitoj lokaciji',
       legendCard: 'inačica datoteke',
       legendLoser: 'izgubila u sukobu',
       legendChanged: 'promijenjeno u ovom koraku',
@@ -105,15 +105,15 @@
       // captions: part 1
       capStart1: 'Mapa {path} pripada imenskom prostoru (*namespace*): to nije poslužitelj, nego ime iza kojeg su dva odredišta mape (*folder target*), {a} i {b}. Pritisni → .',
       capStart1Down: '{fs} ne radi.',
-      capRefReq: 'Korak {n}: {user} otvara {path}. Klijent pita poslužitelja imenskog prostora u svojem sjedištu, {ns}, za uputu (*referral*).',
+      capRefReq: 'Korak {n}: {user} otvara {path}. Klijent pita poslužitelja imenskog prostora na svojoj lokaciji, {ns}, za uputu (*referral*).',
       capRefReqAgain: 'Korak {n}: u {time} {user} opet otvara mapu. Uputa je istekla u {exp}, pa klijent ponovno pita {ns}.',
-      capReferral: 'Korak {n}: {ns} vraća uputu: prvo {first} iz vlastitog sjedišta, zatim {second} (trošak veze između sjedišta 100). Klijent je čuva {ttl} i za to vrijeme ne pita ponovno.',
+      capReferral: 'Korak {n}: {ns} vraća uputu: prvo {first} iz vlastite lokacije, zatim {second} (trošak veze između lokacija 100). Klijent je čuva {ttl} i za to vrijeme ne pita ponovno.',
       capReferralDown: 'Na popisu je i {fs}, iako ne radi: u modelu poslužitelj imenskog prostora ne izostavlja odredište koje ne radi.',
       capConnect: 'Korak {n}: klijent se spaja izravno na prvo odredište, {fs} ({share}). Poslužitelj imenskog prostora više ne sudjeluje.',
       capConnectFail: 'Korak {n}: {fs} ne odgovara. Klijent ne traži novu uputu, nego uzima sljedeće odredište s popisa.',
-      capConnectNext: 'Korak {n}: prebacivanje na rezervu (*failover*): {fs} u drugom sjedištu odgovara. Datoteke sada idu preko WAN veze.',
+      capConnectNext: 'Korak {n}: prebacivanje na rezervu (*failover*): {fs} na drugoj lokaciji odgovara. Datoteke sada idu preko WAN veze.',
       capConnectStick: 'Korak {n}: nova uputa stavlja {first} na prvo mjesto, ali klijent ostaje na {fs}: ono je i dalje na popisu, a vraćanje (*failback*) je isključeno. Promet i dalje ide preko WAN-a.',
-      capConnectBack: 'Korak {n}: vraćanje (*failback*) je uključeno: s novom uputom klijent se vraća na {fs} u svojem sjedištu.',
+      capConnectBack: 'Korak {n}: vraćanje (*failback*) je uključeno: s novom uputom klijent se vraća na {fs} na svojoj lokaciji.',
       capConnectCached: 'Korak {n}: uputa vrijedi još {left}, pa klijent ne pita ponovno i koristi {fs}.',
       capConnectNone: 'Korak {n}: nijedno odredište s popisa ne odgovara.',
       capUp: 'Korak {n}: u {time} {fs} opet radi. Klijent to ne provjerava: spojen je na {cur}, a uputa vrijedi još {left}.',
@@ -147,7 +147,7 @@
         'stoje dva odredišta mape (<i lang="en">folder target</i>), <code translate="no">\\\\FS-ZG\\projekti</code> i <code translate="no">\\\\FS-ST\\projekti</code>. ' +
         'Klijent pita poslužitelja imenskog prostora za uputu (<i lang="en">referral</i>), popis odredišta, pa se spaja izravno na odredište. ' +
         'DFS nije jedan poslužitelj koji drži podatke.</p>' +
-        '<p><b>Poredak.</b> Prema najmanjem trošku: prvo odredišta u klijentovu sjedištu, zatim druga sjedišta po trošku veze. ' +
+        '<p><b>Poredak.</b> Prema najmanjem trošku: prvo odredišta na klijentovoj lokaciji, zatim druge lokacije po trošku veze. ' +
         'Odredišta s jednakim troškom dolaze nasumičnim redom; model ih slaže po imenu. Uputa za mapu vrijedi 1800 s, za korijen imenskog prostora 300 s.</p>' +
         '<p><b>Prebacivanje na rezervu (<i lang="en">failover</i>).</b> Ako prvo odredište ne odgovara, klijent uzima sljedeće s popisa. Kad se bliže odredište vrati, klijent ' +
         '<em>ne</em> prelazi natrag: ni kad uputa istekne, ako je trenutačno odredište i dalje na popisu. Natrag ide samo s uključenim vraćanjem ' +
