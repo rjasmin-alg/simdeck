@@ -298,6 +298,8 @@ kbd, .sd-kbd {
   text-transform: uppercase;
 }
 .sd-ctl { display: flex; flex-direction: column; gap: 0.3rem; }
+/* `visible: …` sets hidden; display above would beat it, and a setting that does nothing would stay on the page */
+.sd-ctl[hidden], .sd-group[hidden], .sd-btn[hidden], .sd-preset[hidden], .sd-legend[hidden], .sd-legend li[hidden] { display: none; }
 .sd-ctl-label { display: flex; justify-content: space-between; gap: 0.5rem; font-weight: 700; }
 .sd-ctl-label output { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); }
 .sd-hint { color: var(--muted); font-size: var(--fs-sm); }
