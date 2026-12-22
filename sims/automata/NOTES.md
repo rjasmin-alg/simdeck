@@ -42,7 +42,8 @@ from here on.
 
 ## Colour and shape
 
-Current state: highlighter fill and a thick outline (NFA: every active state). Accepting state: a double circle.
+Current state: highlighter fill and a thick outline (NFA: every active state). Accepting state: a double circle,
+in the legend too.
 Dead / REJECT: dashed circle. Transition just taken: thick `--c1` line, bigger arrow head, and its label highlighted
 and outlined. Read tape cells are dashed and muted, the head cell has a thick border and ▼. Result: ✓ / ✗ / … with
 the word, the rejection box dashed. Checked in the grayscale screenshots.

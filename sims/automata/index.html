@@ -124,6 +124,9 @@
   [data-sim="automata"] .au-draw { width: 46rem; }
   [data-sim="automata"] .au-bottom { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* legend swatch: accepting = the stage's double circle (dashed is the dead state) */
+[data-sim="automata"] .sd-swatch[data-shape='au-acc'] { border-radius: 50%; background: var(--bg); border: 0.3rem double var(--ink); }
 </style>
 </head>
 <body>
@@ -417,7 +420,7 @@
 
     legend: [
       { shape: 'hl', label: t('legendNow') },
-      { shape: 'hollow', label: t('legendAccept') },
+      { shape: 'au-acc', label: t('legendAccept') },
       { c: 1, label: t('legendEdge') }
     ],
 
