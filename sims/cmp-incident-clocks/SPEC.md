@@ -71,7 +71,9 @@ work and office hours, holidays and daylight saving left out.
    whatever the attack's time: the same awareness gives the same clocks.
 5. **Deadlines.** early warning = awareness + 24 h; incident notification = awareness + 72 h; GDPR = awareness + 72 h;
    all in plain hours, through nights and weekends. Final report = one calendar month (rule 1) after the hour the
-   notification was **filed**, so a late notification moves it.
+   notification was **filed**, so a late notification moves it. Beside it `dueHr`, the Croatian limit for the same report:
+   30 days after the day of filing (NN 135/2024, art. 70(1)), shown as a date without an hour. Filed in March, it is
+   always the day before the directive's month: tuesday 1 Apr, found-late, friday and slow-triage 7 Apr, on-call 5 Apr.
 6. **Which clocks run.** The three NIS2 clocks when the incident is significant; the GDPR clock when personal data is
    affected; none when neither.
 7. **One queue.** Reports are prepared one after another in clock order (early warning, notification, GDPR); each
@@ -104,7 +106,7 @@ work and office hours, holidays and daylight saving left out.
     end time; detection in the attack's own hour is `cDetectAtOnce` alone); awareness + which clocks start (both,
     NIS2, GDPR, none); +24 h (early warning in time or missed; not significant: GDPR's due date, or no clock); +72 h (a
     lead with the time, then a late early warning's filing, then the notification and GDPR results, or no clock);
-    final report (its date, and that a late notification moves it; none when not significant); summary (all met, or
+    final report (its date, the Croatian date, and that a late notification moves it; none when not significant); summary (all met, or
     met of total and which were missed, why office hours fail, and how long the attack ran unseen when that is ≥ 24 h,
     **tie-break:** exactly 24 h included).
 
@@ -198,22 +200,26 @@ content of each report; filing outside the work queue (two people in parallel).
 
 - NIS2: Directive (EU) 2022/2555, art. 23(1) and (4)(a), (b), (d) (EUR-Lex; Croatian terms from the official Croatian
   version: rano upozorenje, obavijest o incidentu, završno izvješće, značajan incident, "bez nepotrebne odgode, a u
-  svakom slučaju u roku od 24 sata od saznanja"). *(check: the Croatian wording was confirmed through a secondary
-  Croatian source quoting the directive, not read on EUR-Lex directly)*
+  svakom slučaju u roku od 24 sata od saznanja"). Read 2026-12-22 in both languages:
+  http://publications.europa.eu/resource/celex/32022L2555 (hr: "u roku od 24 sata od kad su saznali za značajan
+  incident"; "privremeno izvješće" for the intermediate report).
 - Croatian law: Zakon o kibernetičkoj sigurnosti (NN 14/2024) and a government regulation under it transpose art. 23;
   the competent authorities categorise entities and notify them; the GDPR supervisory authority is AZOP; financial
   entities follow DORA, supervised by the Hrvatska narodna banka and HANFA (owner confirmed 2026-11-08; named in the
-  explanation only, no article cited). The article number and any national difference: open, not stated by the owner
-  (NOTES.md "For the owner").
+  explanation only, no article cited). Zakon, art. 37 (report to the competent CSIRT;
+  https://narodne-novine.nn.hr/clanci/sluzbeni/2024_02_14_254.html); Uredba o kibernetičkoj sigurnosti, NN 135/2024, arts
+  65–70: 24 h (66), 72 h (67, "početna obavijest"), "privremeno izvješće" on request (69), final report 30 days from the
+  day the notification was submitted (70(1)), not one month (https://narodne-novine.nn.hr/clanci/sluzbeni/2024_11_135_2217.html).
 - GDPR: Regulation (EU) 2016/679, art. 33(1) (72 hours "after having become aware", "where feasible", reasons for the
   delay), art. 33(2) and art. 34 (out of scope) (EUR-Lex; Croatian: "bez nepotrebnog odgađanja i, ako je izvedivo,
   najkasnije 72 sata nakon saznanja").
 - EDPB, Guidelines 9/2022 on personal data breach notification under GDPR (version 2.0, 28 March 2023), section on
   when the controller becomes "aware": a reasonable degree of certainty that a security incident has led to personal
-  data being compromised, after a short initial investigation that should begin as soon as possible. *(check: section
-  and paragraph numbers not checked against the PDF)*
+  data being compromised, after a short initial investigation that should begin as soon as possible. Paras 31 and
+  34–35: https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202209_personal_data_breach_notification_v2.0_en.pdf
 - Months and hours: the model counts one calendar month to the same day number (last day of a shorter month), the
-  usual reading in EU law (Regulation (EEC, Euratom) No 1182/71, art. 3). Whether 1182/71's extension of a period
-  ending on a Saturday, Sunday or holiday applies to the final report under the Croatian law: open, not stated by the
-  owner; the page ignores it.
+  usual reading in EU law (Regulation (EEC, Euratom) No 1182/71, art. 3). Art. 3(1) does not count the hour of the event, and
+  3(4) moves a period not in hours that ends on a Saturday, Sunday or holiday to the next working day
+  (http://publications.europa.eu/resource/celex/31971R1182); the page computes neither and says so in the explanation.
+  Whether the Croatian 30 days move in the same way: open, not found in the regulation.
 - Seed: `rpo-rto` preset "found on Monday" (an outage found late); no answer from the DR instructor material is used.

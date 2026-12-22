@@ -148,6 +148,10 @@
   padding: 0 0.25rem; background: color-mix(in srgb, var(--bc) 22%, var(--bg));
 }
 [data-sim="cmp-incident-clocks"] .ic-due[data-on="1"] { color: var(--on-series); background: var(--bc); }
+[data-sim="cmp-incident-clocks"] .ic-dueout {
+  position: absolute; top: 0.35rem; height: 1.45rem; transform: translateX(-100%); padding: 0 0.4rem;
+  display: flex; align-items: center; white-space: nowrap; font-weight: 700; line-height: 1; background: var(--bg); z-index: 2;
+}
 [data-sim="cmp-incident-clocks"] .ic-latebar {
   position: absolute; top: 0.35rem; height: 1.45rem;
   border: 0.13rem solid var(--ink); border-left: 0;
@@ -203,7 +207,7 @@
   [data-sim="cmp-incident-clocks"] .ic-dlab { font-size: 0.875rem; }
   [data-sim="cmp-incident-clocks"] :is(.ic-dlab, .ic-lbl) i { display: none; }
   [data-sim="cmp-incident-clocks"] .ic { font-size: var(--fs-sm); }
-  [data-sim="cmp-incident-clocks"] .ic-due { display: none; }
+  [data-sim="cmp-incident-clocks"] :is(.ic-due, .ic-dueout) { display: none; }
   [data-sim="cmp-incident-clocks"] .ic-tabwrap { overflow-x: auto; max-width: 100%; }
 }
 </style>
@@ -340,6 +344,9 @@
     return row('ghost', t('laneGhost'), t('laneGhostSub'), s, kids, x);
   }
 
+  /** A bar narrower than this share of the axis cannot hold its deadline label: the label goes before the bar, where the
+      track is empty (such a narrow bar only comes on a long axis, well after the attack). */
+  var NARROW = 0.17;
   var LANE = { ew: 'Ew', notif: 'Notif', gdpr: 'Gdpr' };
   function clockRow(s, c, x) {
     var ax = s.axis, kids = [], k = LANE[c.id];
@@ -350,7 +357,8 @@
       var x0 = L.xOf(ax, c.start), x1 = L.xOf(ax, c.due), xn = L.xOf(ax, Math.min(s.now, c.due));
       kids.push(h('div', { class: 'ic-bar', style: { left: pct(x0), width: pct(x1 - x0), '--bc': bc } },
         h('span', { class: 'ic-fill', style: { width: pct(x1 > x0 ? (xn - x0) / (x1 - x0) : 0) } }),
-        h('span', { class: 'ic-due', dataset: { on: s.now >= c.due ? '1' : '' } }, t('mDue', { time: time(c.due) }))));
+        x1 - x0 < NARROW ? null : h('span', { class: 'ic-due', dataset: { on: s.now >= c.due ? '1' : '' } }, t('mDue', { time: time(c.due) }))));
+      if (x1 - x0 < NARROW) kids.push(h('span', { class: 'ic-dueout', style: { left: pct(x0) } }, t('mDue', { time: time(c.due) })));
       if (c.status === 'late' || c.status === 'overdue') {
         var xl = L.xOf(ax, Math.min(s.now, c.filed));
         kids.push(h('span', { class: 'ic-latebar', style: { left: pct(x1), width: pct(Math.max(0, xl - x1)) } }));
@@ -398,7 +406,7 @@
     switch (c.status) {
       case 'off': return ['off', t('resOff')];
       case 'hidden': return ['wait', t('resWait')];
-      case 'set': return ['set', ['ok', 'late'].indexOf(L.clock(s, 'notif').status) >= 0 ? t('resFinal') : t('resFinalWait')];
+      case 'set': return ['set', ['ok', 'late'].indexOf(L.clock(s, 'notif').status) >= 0 ? t('resFinal', { hr: date(c.dueHr) }) : t('resFinalWait')];
       case 'ok': return ['ok', t('resOk', { h: c.spare })];
       case 'late': return ['late', t(c.id === 'gdpr' ? 'resLateGdpr' : 'resLate', { h: c.late })];
       case 'overdue': return ['overdue', t('resOverdue')];
@@ -459,7 +467,7 @@
     });
     if (ewWork) v.ewWork = b(time(ewWork.from));
     v.due72 = b(time(s.aware + 72));
-    if (fin.running) { v.finalFrom = b(time(fin.start)); v.finalDue = b(time(fin.due)); }
+    if (fin.running) { v.finalFrom = b(time(fin.start)); v.finalDue = b(time(fin.due)); v.finalDueHr = b(date(fin.dueHr)); }
     var out = [];
     L.captionKeys(s).forEach(function (k, i) {
       if (i) out.push(' ');

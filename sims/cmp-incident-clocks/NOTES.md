@@ -58,33 +58,38 @@ New stepper (task `docs/tasks/w3/cmp-incident-clocks.md`, catalogue `cmp-inciden
 
 ## Sources
 
-- NIS2, Directive (EU) 2022/2555, art. 23(1), (4)(a), (b), (d) (EUR-Lex). *(check: the Croatian wording — rano
-  upozorenje, obavijest o incidentu, završno izvješće, "u roku od 24 sata od saznanja" — was confirmed through a
-  Croatian secondary source quoting the directive, not read on EUR-Lex directly)*
+- NIS2, Directive (EU) 2022/2555, art. 23(1), (4)(a), (b), (d) (EUR-Lex). Croatian wording read
+  2026-12-22: http://publications.europa.eu/resource/celex/32022L2555.
 - GDPR, Regulation (EU) 2016/679, art. 33(1); Croatian "bez nepotrebnog odgađanja i, ako je izvedivo, najkasnije 72 sata
   nakon saznanja".
 - EDPB Guidelines 9/2022 on personal data breach notification (v2.0, 28 March 2023), on when a controller is "aware".
-  *(check: paragraph numbers)*
-- Regulation (EEC, Euratom) No 1182/71, art. 3 (periods in hours and months). *(check, see below)*
+  Paras 31, 34–35:
+  https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202209_personal_data_breach_notification_v2.0_en.pdf
+- Regulation (EEC, Euratom) No 1182/71, art. 3 (periods in hours and months). Read 2026-12-22:
+  http://publications.europa.eu/resource/celex/31971R1182.
 - Illustrative (the page says so once): office hours 8–16, the hours of work per report (1, 3, 3), the firm.
 
 ## For the owner
 
 From catalogue §4.13, "Where Croatian and EU practice matters" (not on the page):
 
-- The name and number of the government regulation under the Zakon o kibernetičkoj sigurnosti *(open: not stated by the owner)*; which
-  article of the law sets the 24 h / 72 h / one month reporting and whether it differs from art. 23 *(open: not stated by the owner)*.
-- Which body receives incident reports for which sector (the national CSIRT or the competent authority) *(open: not stated by the owner)*.
-  The page still says "the competent CSIRT or competent authority".
-- The DORA reporting timings for financial entities and the split between the Hrvatska narodna banka and HANFA
-  *(open: not stated by the owner)*. The page says only that DORA has its own timings. No DORA preset was built (optional in the catalogue).
+- The split between the Hrvatska narodna banka and HANFA for financial entities *(open: not stated by the owner)*. The
+  DORA timings are in Delegated Regulation (EU) 2025/301, art. 5: 4 h from classification and at most 24 h from
+  awareness, 72 h from the initial notification, one month (http://publications.europa.eu/resource/celex/32025R0301). The page says only that DORA has its own timings. No DORA preset was built (optional in the catalogue).
 - Whether a final report whose month ends on a Saturday, Sunday or public holiday moves to the next working day
-  (Regulation 1182/71 art. 3(4) for EU acts; the Croatian law may say otherwise) *(open: not stated by the owner)*. The page ignores it; none
+  under the Croatian regulation *(open: not found in it; Regulation 1182/71 art. 3(4) says so for EU acts)*. The page
+  does not compute it and says so in the explanation; none
   of the presets' final dates falls on a weekend, but about a quarter of all param combinations do (384 of 1436
   significant ones, the reviewer's count).
 
 ## Settled
 
+- The government regulation is the Uredba o kibernetičkoj sigurnosti, NN 135/2024: arts 66 (24 h), 67 (72 h) and 70(1)
+  (final report **30 days** from the day the notification was submitted, where the directive says one month); reports go
+  to the competent CSIRT (Zakon, art. 37; Uredba, art. 65), which Annex III of the Zakon lists by sector (audit,
+  2026-12-22; https://narodne-novine.nn.hr/clanci/sluzbeni/2024_11_135_2217.html,
+  https://narodne-novine.nn.hr/clanci/sluzbeni/2024_02_14_254.html). On the page: the Croatian date beside the
+  directive's in the table and the caption, and the explanation.
 - NIS2 is implemented by the Zakon o kibernetičkoj sigurnosti (NN 14/2024) and a government regulation under it:
   owner confirmed 2026-11-08. On the page: the explanation's NIS2 paragraph names both, without an article.
 - The competent authorities categorise entities (ključni i važni subjekti) and notify them; entities do not decide for

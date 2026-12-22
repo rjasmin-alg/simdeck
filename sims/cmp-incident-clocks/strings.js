@@ -58,7 +58,7 @@
       resRunning: 'teče…',
       resWait: '–',
       resOff: '– ne teče',
-      resFinal: 'mjesec dana od predane obavijesti',
+      resFinal: 'u Hrvatskoj 30 dana: {hr}',
       resFinalWait: 'kreće kad se preda obavijest',
       foot: 'Pojednostavljeno, nije pravni savjet. Tvrtka, sati rada na prijavama i radno vrijeme su izmišljeni; ' +
         'praznici i ljetno računanje vremena izostavljeni.',
@@ -148,8 +148,8 @@
       cDay3GdprMissed: 'Prijava povrede osobnih podataka nadzornom tijelu još nije predana, a 72 sata su prošla.',
       cDay3None: '72 sata nakon saznanja. Nijedan rok ne teče.',
       cFinal: 'Završno izvješće: najkasnije mjesec dana nakon predane obavijesti o incidentu ({finalFrom}), dakle ' +
-        'do {finalDue}.',
-      cFinalShift: 'Mjesec se broji od stvarne predaje obavijesti, pa zakašnjela obavijest pomiče i ovaj rok.',
+        'do {finalDue}. U Hrvatskoj do {finalDueHr}, jer je rok 30 dana.',
+      cFinalShift: 'I mjesec i 30 dana broje se od stvarne predaje obavijesti, pa zakašnjela obavijest pomiče i ovaj rok.',
       cFinalNone: 'Završnog izvješća nema: incident nije značajan, pa rokovi NIS2 nisu ni krenuli.',
       cReportOk: 'Svi rokovi su ispunjeni: {met} od {total}.',
       cReportMissed: 'Ispunjeno {met} od {total}; propušteno: {missed}.',
@@ -164,12 +164,13 @@
         'incident ili povreda osobnih podataka, to je <b>saznanje</b> (<i>awareness</i>), i tek tada kreću rokovi. ' +
         'Koliko je napad trajao prije otkrivanja na rokove ne utječe (pokušaj „Otkriveno u ponedjeljak“).</p>' +
         '<p><b>NIS2</b> (Direktiva (EU) 2022/2555, čl. 23. st. 4.; u Hrvatskoj Zakon o kibernetičkoj sigurnosti, ' +
-        'NN 14/2024, i uredba Vlade donesena na temelju njega): za ' +
+        'NN 14/2024, čl. 37., i Uredba o kibernetičkoj sigurnosti, NN 135/2024, čl. 65.–70.): za ' +
         '<b>značajan incident</b> (<i>significant incident</i>) bez nepotrebne odgode, a najkasnije 24 sata od ' +
         'saznanja, <b>rano upozorenje</b> (<i>early warning</i>); najkasnije 72 sata od saznanja ' +
         '<b>obavijest o incidentu</b> (<i>incident notification</i>) s početnom procjenom; najkasnije mjesec dana ' +
-        'nakon obavijesti <b>završno izvješće</b> (<i>final report</i>). Prijave idu nadležnom CSIRT-u ili nadležnom ' +
-        'tijelu. Po tom zakonu nadležna tijela razvrstavaju subjekte u ključne i važne i o tome ih obavješćuju; ' +
+        'nakon obavijesti <b>završno izvješće</b> (<i>final report</i>). U Hrvatskoj je rok za završno izvješće 30 dana od ' +
+        'dostave obavijesti (Uredba o kibernetičkoj sigurnosti, NN 135/2024, čl. 70. st. 1.). Prijave idu nadležnom CSIRT-u ' +
+        '(direktiva dopušta i nadležno tijelo). Po tom zakonu nadležna tijela razvrstavaju subjekte u ključne i važne i o tome ih obavješćuju; ' +
         'subjekt to ne odlučuje sam.</p>' +
         '<p><b>GDPR</b> (Opća uredba o zaštiti podataka, čl. 33. st. 1.): voditelj obrade <b>povredu osobnih ' +
         'podataka</b> prijavljuje nadzornom tijelu, u Hrvatskoj Agenciji za zaštitu osobnih podataka (AZOP), bez ' +
@@ -182,7 +183,9 @@
         'prijavu zatvara tu rupu. Jedan incident može pokrenuti oba skupa rokova, prema dva različita tijela.</p>' +
         '<p><b>Pojednostavljeno.</b> Kraj trijaže uzima se kao saznanje; smjernice Europskog odbora za zaštitu ' +
         'podataka (9/2022) traže da kratka početna istraga počne odmah, pa se trijaža koja se otegne može smatrati ' +
-        'nepotrebnom odgodom. Sati rada po prijavi su izmišljeni. Izostavljeni su međuizvješće na zahtjev, izvješće o ' +
+        'nepotrebnom odgodom. Sati rada po prijavi su izmišljeni. Uredba 1182/71 ne ubraja sat saznanja, a rok ' +
+        'u mjesecima istječe krajem zadnjeg dana, ili idućeg radnog dana ako taj padne na vikend ili praznik; stranica to ne ' +
+        'računa. Izostavljeni su privremeno izvješće na zahtjev, izvješće o ' +
         'napretku za incident koji još traje, obavještavanje ljudi o povredi (čl. 34.) i posebna pravila za ' +
         'financijski sektor: DORA (Uredba (EU) 2022/2554) ima vlastite rokove prijave IKT incidenata, a financijske subjekte ' +
         'nadziru Hrvatska narodna banka i HANFA. Nije pravni savjet.</p>',
@@ -236,7 +239,7 @@
       resRunning: 'running…',
       resWait: '–',
       resOff: '– not running',
-      resFinal: 'one month after the notification was filed',
+      resFinal: 'in Croatia 30 days: {hr}',
       resFinalWait: 'starts when the notification is filed',
       foot: 'Simplified, not legal advice. The firm, the hours each report takes and the office hours are made up; ' +
         'public holidays and daylight saving are left out.',
@@ -321,8 +324,8 @@
         '72 hours are over.',
       cDay3None: '72 hours after awareness. No clock is running.',
       cFinal: 'Final report: no later than one month after the incident notification was filed ({finalFrom}), so by ' +
-        '{finalDue}.',
-      cFinalShift: 'The month counts from when the notification was actually filed, so a late notification moves this ' +
+        '{finalDue}. In Croatia by {finalDueHr}, because the limit is 30 days.',
+      cFinalShift: 'Both the month and the 30 days count from when the notification was actually filed, so a late notification moves this ' +
         'deadline too.',
       cFinalNone: 'No final report: the incident is not significant, so the NIS2 clocks never started.',
       cReportOk: 'Every deadline met: {met} of {total}.',
@@ -338,11 +341,12 @@
         'breach has occurred, that is <b>awareness</b>, and only then do the clocks start. How long the attack ran ' +
         'before detection does not change them (try “Found on Monday”).</p>' +
         '<p><b>NIS2</b> (Directive (EU) 2022/2555, art. 23(4); in Croatia the Zakon o kibernetičkoj sigurnosti, ' +
-        'NN 14/2024, and a government regulation under it): for a ' +
+        'NN 14/2024, art. 37, and the Uredba o kibernetičkoj sigurnosti, NN 135/2024, arts 65–70): for a ' +
         '<b>significant incident</b>, without undue delay and in any event within 24 hours of becoming aware, an ' +
         '<b>early warning</b>; within 72 hours of becoming aware, an <b>incident notification</b> with an initial ' +
-        'assessment; no later than one month after the notification, a <b>final report</b>. Reports go to the ' +
-        'competent CSIRT or competent authority. Under that law the competent authorities categorise entities as ' +
+        'assessment; no later than one month after the notification, a <b>final report</b>. In Croatia the final ' +
+        'report is due within 30 days of submitting the notification (Uredba o kibernetičkoj sigurnosti, NN 135/2024, ' +
+        'art. 70(1)). Reports go to the competent CSIRT (the directive also allows the competent authority). Under that law the competent authorities categorise entities as ' +
         'essential or important (ključni i važni subjekti) and notify them; an entity does not decide this itself.</p>' +
         '<p><b>GDPR</b> (Regulation (EU) 2016/679, art. 33(1)): the controller notifies a <b>personal-data breach</b> ' +
         'to the supervisory authority, in Croatia the Agencija za zaštitu osobnih podataka (AZOP), without undue delay and, where feasible, not later than 72 hours after becoming ' +
@@ -355,7 +359,9 @@
         'two different bodies.</p>' +
         '<p><b>Simplified.</b> The end of the triage is taken as awareness; the European Data Protection Board’s ' +
         'guidelines (9/2022) expect the short initial investigation to begin at once, so a triage that drags on can ' +
-        'itself count as undue delay. The hours each report takes are made up. Left out: the intermediate report on ' +
+        'itself count as undue delay. The hours each report takes are made up. Regulation 1182/71 does not count the hour of ' +
+        'awareness, and a period in months ends at the close of its last day, or of the next working day if that is a ' +
+        'weekend or holiday; the page does not compute this. Left out: the intermediate report on ' +
         'request, the progress report for an incident still ongoing, telling people about a breach (art. 34) and the ' +
         'financial sector’s own rules: DORA (Regulation (EU) 2022/2554) has its own ICT incident reporting timings, ' +
         'and in Croatia financial entities are supervised by the Hrvatska narodna banka and HANFA. Not legal advice.</p>',

@@ -151,6 +151,23 @@ test('rule 5: the final report is due one calendar month after the notification 
   assert.equal(fin.inTime, null);
 });
 
+test('rule 5: the Croatian limit is 30 days from the notification; the date in every preset with a final report', () => {
+  const day = (h) => { const m = clocks.moment(h, W0); return m.d + '.' + m.m + '.'; };
+  const got = {};
+  for (const x of logic.presets) {
+    const f = logic.clock(atPreset(x.id, 6), 'final');
+    got[x.id] = f.running ? [day(f.due), day(f.dueHr)] : null;
+    if (f.running) assert.equal(f.dueHr - f.start, 30 * 24, x.id);
+  }
+  assert.deepEqual(got, { tuesday: ['2.4.', '1.4.'], 'found-late': ['8.4.', '7.4.'], friday: ['8.4.', '7.4.'],
+    'on-call': ['6.4.', '5.4.'], 'slow-triage': ['8.4.', '7.4.'], 'data-only': null });
+  for (const lang of ['hr', 'en']) {
+    assert.match(strings[lang].cFinal, /\{finalDue\}.*\{finalDueHr\}.*30 da/);
+    assert.match(strings[lang].resFinal, /30 da.*\{hr\}/);
+    assert.match(strings[lang].explain, /NN 135\/2024, (čl\. 70\. st\. 1\.|art\. 70\(1\))/);
+  }
+});
+
 test('rule 5: a late notification moves the final report\'s deadline with it', () => {
   const late = clocks.timeline(inc({ attack: H(0, 22), detectAfter: 9, triage: 3, reporting: 'oncall', prep: { ew: 1, notif: 100, gdpr: 1 } }));
   const no = byId(late, 'notif');
@@ -158,6 +175,7 @@ test('rule 5: a late notification moves the final report\'s deadline with it', (
   const m = clocks.moment(byId(late, 'final').start, W0), d = clocks.moment(byId(late, 'final').due, W0);
   assert.equal(byId(late, 'final').start, no.filed);
   assert.deepEqual([d.m, d.d, d.hour], [m.m + 1, m.d, m.hour]);
+  assert.equal(byId(late, 'final').dueHr, no.filed + 30 * 24);
 });
 
 test('rule 6: which clocks run: NIS2 for a significant incident, GDPR when personal data is affected', () => {

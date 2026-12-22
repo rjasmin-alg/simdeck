@@ -13,11 +13,12 @@
 (function (root) {
   'use strict';
 
-  /** The clocks, in reporting order (rule 7). `hours` from awareness, or `months` from another clock's filing. */
+  /** The clocks, in reporting order (rule 7). `hours` from awareness, or `months` from another clock's filing;
+      `days` is the Croatian limit for the same report (NN 135/2024, art. 70(1)), shown beside the directive's. */
   var CLOCKS = [
     { id: 'ew', regime: 'nis2', hours: 24 },
     { id: 'notif', regime: 'nis2', hours: 72 },
-    { id: 'final', regime: 'nis2', months: 1, after: 'notif' },
+    { id: 'final', regime: 'nis2', months: 1, days: 30, after: 'notif' },
     { id: 'gdpr', regime: 'gdpr', hours: 72 }
   ];
   /** Office hours: weekdays, from 08:00 to 16:00 (the hour slots 8…15). Illustrative. */
@@ -130,6 +131,7 @@
         var dd = addMonths(m.y, m.m, m.d, c.months);
         out.start = from;
         out.due = (dayNumber(dd.y, dd.m, dd.d) - inc.week0) * 24 + m.hour;
+        out.dueHr = from + c.days * 24;                                   // a day, not an hour: the page shows the date
       }
       byId[c.id] = out;
       clocks.push(out);
