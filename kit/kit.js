@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
 
-  var VERSION = '0.8.1';
+  var VERSION = '0.8.2';
   var hasDom = typeof document !== 'undefined';
 
   // ── pure core ──
@@ -417,7 +417,7 @@
     try { return JSON.parse(el.textContent); } catch (e) { console.error('[simdeck] #' + id + ' is not valid JSON', e); return null; }
   }
   function keyLabel(k) {
-    return { ArrowRight: '→', ArrowLeft: '←', PageDown: 'PgDn', PageUp: 'PgUp', ' ': 'Space', Home: 'Home', End: 'End', Escape: 'Esc' }[k] || k;
+    return { ArrowRight: '→', ArrowLeft: '←', PageDown: 'PgDn', PageUp: 'PgUp', ' ': 'Space', Home: 'Home', End: 'End', Escape: 'Esc' }[k] || (/^[a-z]$/.test(k) ? k.toUpperCase() : k);
   }
 
   // ── mount ──

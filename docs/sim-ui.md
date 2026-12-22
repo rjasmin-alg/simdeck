@@ -1,7 +1,7 @@
 # simdeck: sim UI, control kit and template
 
 How every native simdeck simulator looks and behaves, the API of the shared kit, and how to start a new sim from
-the template. Kit version **0.8.1** (0.2.0 adds the languages, §9; 0.3.0 the topology view K2, §10; 0.4.0 the
+the template. Kit version **0.8.2** (0.2.0 adds the languages, §9; 0.3.0 the topology view K2, §10; 0.4.0 the
 sequence chart view K1, §11; 0.5.0 the rule table view K4, §12; 0.6.0 the block grid view K3, §13; 0.7.0 the paper
 columns view K5, §14; changes in `kit/CHANGELOG.md`), not frozen: it becomes `kit-v1` after the first real sim (playbook §10.8).
 
