@@ -202,7 +202,7 @@ test('by extension: uniq -c counts adjacent runs only, so sort comes before it; 
   const l = lanes({ task: 'by-extension', nameWithSpace: true });
   assert.deepEqual(l.bash.terminal, ['      2 csv', '      1 mp4', '      1 pdf', '      1 pptx', '      1 txt', '      1 zip']);
   const g = lastStage(l, 'ps').out;
-  assert.deepEqual(g.map((o) => [o.props.Name, o.props.Count]), [['.zip', 1], ['.txt', 1], ['.pdf', 1], ['.mp4', 1], ['.pptx', 1], ['.csv', 2]]);
+  assert.deepEqual(g.map((o) => [o.props.Name, o.props.Count]), [['.csv', 2], ['.mp4', 1], ['.pdf', 1], ['.pptx', 1], ['.txt', 1], ['.zip', 1]], 'sorted by group name');
   assert.equal(l.bash.correct, true);
   assert.equal(l.ps.correct, true);
 });

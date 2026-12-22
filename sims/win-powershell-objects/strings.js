@@ -110,7 +110,9 @@
         '<code>Sort-Object Length</code> uspoređuje brojeve. <code>1MB</code> je broj 1048576.</p>' +
         '<p>Tekst nastaje tek na kraju: PowerShell sam dodaje <code>Out-Default</code>, koji objekte oblikuje u tablicu. ' +
         '<code>Format-Table</code> to radi ranije, kao <i lang="en">formatting</i> (oblikovanje ispisa): pretvara objekte ' +
-        'u zapise za oblikovanje, pa naredba iza njega više ne vidi izvorna svojstva. Zato oblikovanje ide posljednje.</p>' +
+        'u zapise za oblikovanje, pa naredba iza njega više ne vidi izvorna svojstva. Zato oblikovanje ide posljednje. ' +
+        'Ovdje je zapisa malo, pa im poredak ostaje isti; u mapi s više datoteka <code>Sort-Object</code> ih može ' +
+        'ispremiješati i umjesto tablice dobiješ grešku.</p>' +
         '<p>Odluka ove stranice: jednake veličine poredane su po imenu na obje strane. U bashu ih razlikuje ostatak retka ' +
         '(datum je isti, ostaje ime), a u PowerShellu <code>Sort-Object</code> ovdje zadržava redoslijed kojim su objekti ' +
         'stigli, a stigli su po imenu. Da je to zajamčeno, treba <code>-Stable</code> ili <code>Sort-Object Length, Name</code>.</p>' +
@@ -225,7 +227,8 @@
         '<p>Text appears only at the end: PowerShell adds <code>Out-Default</code> by itself, which formats the objects ' +
         'as a table. <code>Format-Table</code> does that earlier, as <i>formatting</i>: it turns the objects into ' +
         'formatting records, so a command after it no longer sees the original properties. That is why formatting ' +
-        'goes last.</p>' +
+        'goes last. Here there are few records, so their order stays the same; in a folder with more files ' +
+        '<code>Sort-Object</code> can shuffle them, and you get an error instead of the table.</p>' +
         '<p>A decision of this page: equal sizes are ordered by name on both sides. In bash the rest of the line tells ' +
         'them apart (the date is the same, so the name decides); in PowerShell <code>Sort-Object</code> here keeps the ' +
         'order the objects arrived in, and they arrived by name. To guarantee it, use <code>-Stable</code> or ' +

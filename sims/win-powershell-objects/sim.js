@@ -234,8 +234,8 @@
     };
   }
 
-  /** Group-Object Extension: reads every object first (rule 7); one GroupInfo per value, in order of first
-      appearance, with its Count and the group's objects. */
+  /** Group-Object Extension: reads every object first (rule 7); one GroupInfo per value, sorted by the
+      group's name, with its Count and the group's objects. */
   function groupObjects(input, prop) {
     var groups = [];
     var at = {};
@@ -246,6 +246,10 @@
       g.props.Count++;
       g.props.Group.push(o.props.Name);
       g.members.push(o.src);
+    });
+    groups.sort(function (a, b) {
+      var x = a.props.Name.toLowerCase(), y = b.props.Name.toLowerCase();
+      return x < y ? -1 : x > y ? 1 : 0;
     });
     return { out: groups };
   }

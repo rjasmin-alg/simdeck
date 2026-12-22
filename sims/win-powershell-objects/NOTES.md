@@ -54,7 +54,8 @@ sequence, topology, rule table, block grid), so the page draws its own stage in 
 
 ## Sources
 
-Cited from memory or the course book; no network access to Microsoft's documentation in this session.
+The Microsoft pages were read and the pipelines run in the audit of 2026-12-22; the rest is cited from memory or the
+course book.
 
 - `uvod-u-linux/book/chapters/06-cjevovodi-obrada-teksta.md`: definition *cjevovod* (the pipe joins standard output to
   standard input); „Obrada teksta" (`sort` compares by keys or the whole line, in the locale's collating sequence;
@@ -63,8 +64,13 @@ Cited from memory or the course book; no network access to Microsoft's documenta
 - POSIX awk (default field splitting; strnum comparison), sort(1) (`-k`, `-n`, last-resort comparison), uniq(1)
   *(check: cited as the book cites them)*.
 - Microsoft Learn: "about_Pipelines" (objects, one at a time, in one process), "about_Numeric_Literals" (KB/MB/GB
-  multipliers) *(check title)*, "Where-Object", "Sort-Object" (`-Stable` exists in 7; default stability *(check)*),
-  "Group-Object" (group order *(check)*), "Using Format commands to change output view" *(check)*.
+  multipliers), "Where-Object", "Sort-Object" (not stable by default; `-Stable` since 6.2), "Group-Object" ("The output
+  is sorted in ascending order by the group names."), "Using Format commands to change output view":
+  - <https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pipelines>
+  - <https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_numeric_literals>
+  - <https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/sort-object>
+  - <https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/group-object>
+  - <https://learn.microsoft.com/en-us/powershell/scripting/samples/using-format-commands-to-change-output-view>
 
 ## Checks
 
@@ -73,9 +79,11 @@ Cited from memory or the course book; no network access to Microsoft's documenta
   `C` and `C.UTF-8`, `ls -l | sort -k5` comes out in size order by accident (the right-aligning blanks count and
   shorter numbers have more of them); `sort -k5 -n` is right in all. The page's explanation says so. *(check: hr_HR.UTF-8
   is not installed here; expected to behave as en_US.UTF-8.)*
-- **PowerShell not run** (no PowerShell here). *(check on the lab VM:)* `Get-ChildItem | Format-Table | Sort-Object
-  Length` prints the table unsorted without an error; `Format-Table` emits the five record types; `Group-Object` lists
-  groups in order of first appearance; the default view's columns, `Mode` string and date format.
+- **PowerShell 7.4.2** (container, 2026-12-22, the page's six files): `Get-ChildItem | Format-Table | Sort-Object
+  Length` prints the table unsorted without an error; with 20 and with 40 objects it prints an out-lineoutput error
+  ("not valid or not in the correct sequence") instead. `Format-Table` emits the five record types, 10 records;
+  `Group-Object` sorts the groups by name. *(check on the lab VM: Windows PowerShell 5.1, and the default view's
+  columns, `Mode` string and date format.)*
 - **Mutations:** 26 rule-breaks in `sim.js` (awk splitting, numeric vs text compare of `$5`, `$9` vs last field, field
   shift not flagged, sort key with blanks, `-n` ignored, both tie-breaks, `1MB` = 10⁶, `-gt` as `-ge`, missing
   property passing, Format-Table keeping properties, no-property not flagged, Sort-Object streaming, PowerShell stages
@@ -138,5 +146,5 @@ languages (no console errors, no logic bugs in the captions or the page), and ra
   redak [[pipeline]], …") and the term rule order ("*cmdlet* (naredba PowerShella)").
 - **Tests** for its two surviving mutants that mattered: awk's `$5 > 1048576` is strict on a 1048576 line, and
   `awk -F.` prints `$NF` (`a.tar.gz` → `gz`, `README` → `README`).
-- **SPEC simplifications:** `Group-Object`'s order (5.1: first appearance; 7 may sort *(check)*) and its `Group` column
+- **SPEC simplifications:** `Group-Object`'s order (since the audit: sorted by group name) and its `Group` column
   (PowerShell 7 shows full paths).

@@ -44,7 +44,7 @@ seventh *(check: assumes 4 KiB blocks and no sparse files; the number plays no p
    (no field 5) never passes `$5 > 1048576`.
 4. **Filtering in PowerShell reads a property:** `Where-Object Length -gt 1MB` compares the number `Length`; spaces in
    names do not matter (about_Pipelines, Where-Object). `1MB` = 1 048 576; KB, MB, GB are powers of 1024
-   (about_Numeric_Literals *(check title)*). `-gt` is strict. An object without the property does not pass.
+   (about_Numeric_Literals). `-gt` is strict. An object without the property does not pass.
 5. **Sorting a number:** `sort -k5` compares from field 5 to the end of the line as text, so `1048577` sorts before
    `980` (1 < 9); `sort -k5 -n` compares field 5 as a number. Equal keys fall back to the whole line (sort's last-resort
    comparison). `Sort-Object Length` compares the number property (sort(1), Sort-Object). **Locale:** the model is
@@ -54,16 +54,17 @@ seventh *(check: assumes 4 KiB blocks and no sparse files; the number plays no p
 6. **Formatting comes last:** `Format-Table` emits formatting records (FormatStartData, GroupStartData, one
    FormatEntryData per object, GroupEndData, FormatEndData) that carry the table's text, not the objects'
    properties; a command after it finds no `Length` or `Name` (Microsoft "Using Format commands to change output
-   view" *(check)*). `Sort-Object Length` after it finds no key on any record and keeps the order, so the table
-   prints unsorted *(check: exact behaviour; no error assumed)*.
+   view"). `Sort-Object Length` after it finds no key on any record. With this few records the order stays, so the
+   table prints unsorted (run in PowerShell 7.4.2 with the page's files). With 20 objects the sort shuffled the
+   records and an out-lineoutput error was printed instead; the explanation says so.
 7. **`sort`, `Sort-Object` and `Group-Object` read all input before their first output;** the other stages stream
-   (UL ch06 Šire o temi for `sort`; about_Pipelines "one at a time" *(check wording)*). Model: `collects: true` on
+   (UL ch06 Šire o temi for `sort`; about_Pipelines "one at a time"). Model: `collects: true` on
    exactly those three; shown as a badge, not as timing.
 
 **Tie-break** (decision, stated on the page): equal sizes sort by name in both lanes. bash: the rest of the line
 (same time, so the name) decides, whatever the input order. PowerShell: `Sort-Object` keeps the arrival order of equal keys
 here, and the objects arrive in name order. That is not guaranteed: `-Stable` (PowerShell 7) or `Sort-Object Length,
-Name` would guarantee it; with this few objects .NET's sort behaves stably *(check)*. The page says "here" and names
+Name` would guarantee it; with this few objects the order did stay (run in PowerShell 7.4.2). The page says "here" and names
 `-Stable`. Both listings are in name order.
 
 ## Stepping
@@ -89,7 +90,7 @@ or `no-property`. At the terminal each lane is checked against the answer comput
 | `space-in-name` | + nameWithSpace | bash prints `godišnji` (field 9 of 10), PowerShell `godišnji izvještaj.pdf`; bash wrong at awk (`field-shift`) |
 | `sort-text` | task by-size | bash: total, 1048577, 3145728, 4096 raspored, 4096 tablica, 7340032, 980 (wrong at sort, `text-order`, pair 1048577 / 980); PowerShell: 980, 4096 raspored, 4096 tablica, 1048577, 3145728, 7340032 |
 | `format-early` | by-size, formatEarly, numeric | bash with `-n` is right; PowerShell's table stays in name order, wrong at Sort-Object (`no-property`, 10 records) |
-| `by-extension` | task by-extension | bash `2 csv, 1 mp4, 1 pptx, 1 txt, 1 zip`; PowerShell groups `.zip .txt .mp4 .pptx .csv` (first appearance, as Windows PowerShell 5.1; PowerShell 7 may sort the groups *(check)*; the check compares counts only, and no caption states the order) with counts 1 1 1 1 2; both right |
+| `by-extension` | task by-extension | bash `2 csv, 1 mp4, 1 pptx, 1 txt, 1 zip`; PowerShell groups `.csv .mp4 .pptx .txt .zip` (sorted by group name, Microsoft "Group-Object"; the check compares counts only, and no caption states the order) with counts 2 1 1 1 1; both right |
 
 ## Simplifications
 
