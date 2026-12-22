@@ -79,14 +79,16 @@ stolen, exposed: [ids], toReset: [ids], reset: [ids], before, log: [], last }`
    *(check)*. Branch PCs are in `BRK-PCs`, which the Allowed group holds together with `BRK-Staff`.
 7. **The RODC signs its own TGTs** with `krbtgt_8123`: a local logon gets a TGT signed with `krbtgt_8123`, a forwarded
    one a TGT from DC01 signed with the domain's `krbtgt` (`tgt`: `rodc` / `domain`). Writable DCs know `krbtgt_8123`
-   (its account is in the domain). **A stolen RODC exposes only `rodc.cached` and `krbtgt_8123`**, never the domain's
+   (its account is in the domain). **A stolen RODC exposes only `rodc.cached`, `krbtgt_8123` and the
+   password of its own account `RODC01$`** (cc730883; both go with the account), never the domain's
    `krbtgt`, nor accounts it never cached.
 8. **Response to theft** (Microsoft Learn, "Securing Accounts After an RODC Is Stolen"; the task's "RODC removal and
    reinstallation"): read the revealed list (`msDS-RevealedList`) at DC01 (`toReset` := `rodc.cached`); delete
    RODC01's computer account, which removes `krbtgt_8123`, so TGTs signed with it are refused *(check)*; reset the
    passwords of the cached user accounts, then of the cached computer accounts (the delete dialog's two check boxes,
    "Reset all passwords for user accounts that were cached on this Read-only Domain Controller" and the same for
-   computer accounts *(check)*). Exactly `toReset` is reset (`pwdVer` + 1); every other account keeps its version. Deleting the account sets `rodc.krbtgt` to null and keeps
+   computer accounts). A computer whose password was reset must be joined to the domain again (cc835486).
+   Exactly `toReset` is reset (`pwdVer` + 1); every other account keeps its version. Deleting the account sets `rodc.krbtgt` to null and keeps
    the revealed list. A logon that fails gets no TGT.
 
 One step is one event: a logon at `BR-PC01` (the PC and then the user), a WAN cut (a cut while the WAN is already down

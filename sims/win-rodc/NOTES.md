@@ -79,6 +79,10 @@ domain's accounts at DC01, what RODC01 holds) and a log of the steps. Rules and 
   RODC account removes its `krbtgt_<n>` account; that an uncached computer account stops the PC's secure channel
   with the WAN down (rule 6, as the task marks it); the RODC's TGTs being signed with `krbtgt_<n>` and forwarded to a
   writable DC when presented elsewhere.
+- Audit: a computer whose password was reset must be joined to the domain again
+  (https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc835486(v=ws.10));
+  the RODC also holds its own computer account's password
+  (https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc730883(v=ws.10)).
 - Checked numbers: an independent Python hand model, `win-rodc-check.py` in the thread's library folder, gives every
   preset's per-step results and the `stolen` exposure (6 users, 8 computers; marko, tbrennan, krbtgt untouched; with
   the Allowed group empty, nothing).

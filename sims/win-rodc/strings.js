@@ -140,13 +140,13 @@
 
       cut: 'WAN (IPsec tunel) je prekinut: RODC01 je sam. Drži {n}.',
       cutAlready: 'WAN je već prekinut.',
-      steal: 'RODC01 je ukraden. Tko ima njegov disk, ima svaku lozinku koju je spremio: {u} i {c}, uz njegov ključ krbtgt_8123. Nema ključa krbtgt domene ni lozinki korisnika marko i tbrennan: one nikad nisu napustile DC01.',
-      stealNone: 'RODC01 je ukraden, ali nije spremio nijednu lozinku: otkriven je samo njegov ključ krbtgt_8123.',
+      steal: 'RODC01 je ukraden. Tko ima njegov disk, ima svaku lozinku koju je spremio: {u} i {c}, uz njegov ključ krbtgt_8123 i lozinku njegova računa. Nema ključa krbtgt domene ni lozinki korisnika marko i tbrennan: one nikad nisu napustile DC01.',
+      stealNone: 'RODC01 je ukraden, ali nije spremio nijednu lozinku: otkriveni su samo njegov ključ krbtgt_8123 i lozinka njegova računa.',
       list: 'Odgovor počinje na DC01 popisom *revealed list* (otkrivene lozinke, msDS-RevealedList) za RODC01: točno {n} čije je lozinke držao.',
       del: 'Na DC01 se briše račun računala RODC01, a s njim i njegov ključ krbtgt_8123: DC-ovi više ne prihvaćaju nijednu ulaznicu potpisanu njime. U istom dijalogu dva potvrdna okvira biraju reset lozinki spremljenih korisnika i računala: to su sljedeća dva koraka.',
       resetU: 'Resetiraju se lozinke korisnika koji su bili spremljeni na RODC01: {u}. Ukradene kopije više ne vrijede.',
       resetNone: 'Na RODC01 nije bila spremljena nijedna lozinka: nema se što resetirati.',
-      resetC: 'Zatim i računala: {c}.',
+      resetC: 'Zatim i računala: {c}. Svako od tih računala nakon toga treba ponovno pridružiti domeni.',
       stolenEnd: 'Ukradeni RODC otkriva {u} i {c} — resetiraju se samo one. marko, tbrennan i krbtgt domene ostaju kakvi jesu.',
 
       explain: '<p><em lang="en">Read-only domain controller</em> (kontroler domene samo za čitanje, RODC) u podružnici ima kopiju imenika, ali ' +
@@ -154,8 +154,8 @@
         '<p>Nakon uspješne proslijeđene prijave DC s pisanjem provjerava <em lang="en">password replication policy</em> (pravilo ' +
         'replikacije lozinki): ako je račun dopušten, šalje njegovu lozinku RODC-u i ona ostaje spremljena. Zabrana pobjeđuje dopuštenje; ' +
         'Domain Admins i krbtgt su zabranjeni, a dopuštena grupa je zadano prazna. Spremaju se i lozinke računala.</p>' +
-        '<p>Kad WAN padne, prijavljuju se samo spremljeni računi. Ukradeni RODC otkriva samo spremljene lozinke i svoj ključ ' +
-        'krbtgt_N, ne ključ krbtgt domene. Odgovor: obrisati račun RODC-a i resetirati točno račune s njegova popisa ' +
+        '<p>Kad WAN padne, prijavljuju se samo spremljeni računi. Ukradeni RODC otkriva samo spremljene lozinke te svoj ključ ' +
+        'krbtgt_N i lozinku svojeg računa, ne ključ krbtgt domene. Odgovor: obrisati račun RODC-a i resetirati točno račune s njegova popisa ' +
         '<em lang="en">revealed list</em>.</p>'
     },
     en: {
@@ -290,13 +290,13 @@
 
       cut: 'The WAN (IPsec tunnel) goes down: RODC01 is on its own. It holds {n}.',
       cutAlready: 'The WAN is already down.',
-      steal: 'RODC01 is stolen. Whoever has its disk has every password it cached: {u} and {c}, plus its key krbtgt_8123. Not the domain\'s krbtgt, nor marko\'s or tbrennan\'s passwords: those never left DC01.',
-      stealNone: 'RODC01 is stolen, but it cached no password: only its own key krbtgt_8123 is exposed.',
+      steal: 'RODC01 is stolen. Whoever has its disk has every password it cached: {u} and {c}, plus its key krbtgt_8123 and its own account\'s password. Not the domain\'s krbtgt, nor marko\'s or tbrennan\'s passwords: those never left DC01.',
+      stealNone: 'RODC01 is stolen, but it cached no password: only its own key krbtgt_8123 and its own account\'s password are exposed.',
       list: 'The response starts at DC01 from RODC01\'s revealed list (msDS-RevealedList): exactly {n} whose passwords it held.',
       del: 'At DC01, RODC01\'s computer account is deleted, and its key account krbtgt_8123 with it: DCs refuse every ticket signed with it. In the same dialog, two check boxes choose to reset the passwords of the cached users and computers: the next two steps.',
       resetU: 'The passwords of the user accounts cached on RODC01 are reset: {u}. The stolen copies are worthless.',
       resetNone: 'No password was cached on RODC01: nothing to reset.',
-      resetC: 'Then the computers: {c}.',
+      resetC: 'Then the computers: {c}. Each of those computers must then be joined to the domain again.',
       stolenEnd: 'The stolen RODC exposes {u} and {c} — only those are reset. marko, tbrennan and the domain\'s krbtgt stay as they are.',
 
       explain: '<p>A read-only domain controller (RODC) at a branch holds a copy of the directory, but without passwords. A logon ' +
@@ -304,8 +304,8 @@
         '<p>After a forwarded logon succeeds, the writable DC checks the password replication policy: if the account is allowed, ' +
         'it sends its password to the RODC, which keeps it cached. Deny wins over allow; Domain Admins and krbtgt are denied, and ' +
         'the Allowed group is empty by default. Computer passwords are cached too.</p>' +
-        '<p>When the WAN is down, only cached accounts log on. A stolen RODC exposes only the cached passwords and its own key ' +
-        'krbtgt_N, not the domain\'s krbtgt. The response: delete the RODC\'s account and reset exactly the accounts on its ' +
+        '<p>When the WAN is down, only cached accounts log on. A stolen RODC exposes only the cached passwords, its own key ' +
+        'krbtgt_N and its own account\'s password, not the domain\'s krbtgt. The response: delete the RODC\'s account and reset exactly the accounts on its ' +
         'revealed list.</p>'
     }
   };
