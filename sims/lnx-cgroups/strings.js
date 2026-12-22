@@ -52,7 +52,7 @@
       opt_1G: '1G',
       opt_2G: '2G',
       opt_max: 'max',
-      oomGroup: 'memory.oom.group',
+      oomGroup: 'memory.oom.group (sve grupe)',
 
       pContention: 'Težine',
       pContentionHint: 'A i B žele po dvije jezgre od dvije; težine 100 i 300.',
@@ -92,7 +92,7 @@
         'procesi; svaki [[process]] pripada točno jednoj. <em lang="en">Container</em> (kontejner) dobiva svoju grupu, a ' +
         'sustav za kontejnere upisuje u nju granice: granica od 1,5 procesora postaje <code translate="no">cpu.max 150000 ' +
         '100000</code>, granica od 512 MB <code translate="no">memory.max</code>, a stari udio procesora (zadano 1024) ' +
-        '<code translate="no">cpu.weight</code> 100. Istu datoteku piše i <code translate="no">systemd-run -p MemoryMax=</code>.</p>' +
+        '<code translate="no">cpu.weight</code> 100 (starije izvedbe upisuju 39). Istu datoteku piše i <code translate="no">systemd-run -p MemoryMax=</code>.</p>' +
         '<p><b>Procesor.</b> <code translate="no">cpu.weight</code> (1–10000, zadano 100) vrijedi samo pod opterećenjem: ' +
         '[[scheduler]] dijeli procesor razmjerno težinama grupa koje ga traže. Težina nije granica: udio koji grupa ne ' +
         'troši dobivaju ostale (stranica to računa idealizirano, punjenjem dok ima procesora). ' +
@@ -152,7 +152,7 @@
       opt_1G: '1G',
       opt_2G: '2G',
       opt_max: 'max',
-      oomGroup: 'memory.oom.group',
+      oomGroup: 'memory.oom.group (all groups)',
 
       pContention: 'Weights',
       pContentionHint: 'A and B each want two cores of two; weights 100 and 300.',
@@ -191,7 +191,7 @@
         'set how much CPU and memory its processes get; every [[process]] belongs to exactly one. A container gets a group ' +
         'of its own, and the container engine writes its limits there: a limit of 1.5 CPUs becomes ' +
         '<code translate="no">cpu.max 150000 100000</code>, a 512 MB limit <code translate="no">memory.max</code>, and the ' +
-        'old CPU-share setting (default 1024) <code translate="no">cpu.weight</code> 100. ' +
+        'old CPU-share setting (default 1024) <code translate="no">cpu.weight</code> 100 (older versions write 39). ' +
         '<code translate="no">systemd-run -p MemoryMax=</code> writes the same file.</p>' +
         '<p><b>CPU.</b> <code translate="no">cpu.weight</code> (1–10000, default 100) matters only under contention: the ' +
         '[[scheduler]] splits the CPU in proportion to the weights of the groups that want it. A weight is not a limit: a ' +

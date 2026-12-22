@@ -25,7 +25,7 @@ numbers: `SPEC.md`.
   selected group's six controls (`visible`), and that group's box gets a thicker frame. Presets set it to their group.
 - **Panel fit at 1920×1080** (it was 380 px too tall): presets in two columns with short labels (the long names are in
   the hints and in `sim.json` entries), tighter sliders and gaps, the three choices on one line with their label, the
-  `oomGroup` toggle labelled just `memory.oom.group`.
+  `oomGroup` toggle labelled `memory.oom.group` (all groups): it stands among the settings of one group.
 - **Captions** speak about the group and half (CPU or memory) whose param changed last (`nextFocus`, as in
   `lnx-systemd-ordering`); a preset speaks for its own. Both task captions are used: `cContention` gives the ratio as
   a number ("3 puta" / "3 times") so it holds for any weights; `cOom` also names the victim.
@@ -54,14 +54,14 @@ numbers: `SPEC.md`.
 
 See `SPEC.md` (Sources). Read locally: systemd.resource-control(5), cgroups(7) (systemd 255, Ubuntu 24.04). From
 memory, not re-read here (no kernel source on this machine): the cgroup-v2 document, `mm/oom_kill.c`, the shares →
-weight conversion. *(check all three.)*
+weight conversion (since read, below). *(check the first two.)*
 
 - *(check)* **Rule 6 tie-break.** The task says the kernel picks "the first found in the scan". As I remember
   `oom_evaluate_task`, a task is skipped only when its points are *lower* than the chosen one's, so on equal points the
   later-scanned task wins. The model keeps the task's "lower PID dies" as its total order; ties in pages are rare in
   practice. Flagged for the owner.
-- *(check)* **Shares → weight.** The runtimes changed the conversion in 2025 (quadratic in log2, 1024 → 100); the
-  older linear one gives 1024 → 39. The explanation says 1024 → 100.
+- **Shares → weight.** The runtimes changed the conversion in 2025 (quadratic in log2, 1024 → 100; runc 1.3.2, crun
+  1.23); the older linear one gives 1024 → 39. The explanation gives both. https://www.kubernetes.io/blog/2026/01/30/new-cgroup-v1-to-v2-cpu-conversion-formula/
 - *(check: idealised)* **Water-filling** is the long-run average of the fair scheduler, not an instant split.
 
 ## Term pairs

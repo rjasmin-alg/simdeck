@@ -92,7 +92,7 @@
 
   /** Rule 7: the old cgroup v1 CPU shares (2–262144, default 1024) as cpu.weight (1–10000): the conversion the
       container runtimes use since 2025, a quadratic in log2(shares) that maps 2 → 1, 1024 → 100, 262144 → 10000.
-      (The earlier linear one, 1 + (shares − 2) · 9999 / 262142, gave 1024 → 39.) *(check, SPEC.md rule 7)* */
+      (The earlier linear one, 1 + (shares − 2) · 9999 / 262142, gave 1024 → 39; SPEC.md [CONV].) */
   function sharesToWeight(shares) {
     if (!shares) return 100;
     var s = Math.min(262144, Math.max(2, shares));   // the v1 range

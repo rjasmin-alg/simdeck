@@ -28,7 +28,8 @@ Model: `sim.js` (pure). Tests: `sim.test.js`. Words: `strings.js`.
   `--cpu-shares` (default 1024). Builder sources only; the page says "the container engine".
 - **[CONV]** The v1 shares → v2 weight conversion of the OCI runtimes (opencontainers/cgroups, runc 1.3, crun 1.23,
   2025): `weight = ceil(10^((l² + 125·l)/612 − 7/34))`, `l = log2(shares)`, mapping 2 → 1, 1024 → 100, 262144 → 10000.
-  The earlier linear one, `1 + (shares − 2)·9999/262142`, gave 1024 → 39. *(check: from memory, not re-read.)*
+  The earlier linear one, `1 + (shares − 2)·9999/262142`, gave 1024 → 39. The new one is in runc from 1.3.2 and crun from 1.23:
+  https://www.kubernetes.io/blog/2026/01/30/new-cgroup-v1-to-v2-cpu-conversion-formula/
 - **[UL]** `uvod-u-linux` ch12 (odlagalište memorije, meko/tvrdo ograničenje), ch08 (proces, opterećenje sustava).
 - **[NLA]** `napredna-linux-administracija/meta/toc.md`, T11 (cgroups as part of what a container is).
 
