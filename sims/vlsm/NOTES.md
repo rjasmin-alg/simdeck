@@ -40,6 +40,9 @@ is canonical from here on.
     (cursor model, as in the book and the original). **A block that does not fit is left out and the cursor stays**, so
     a later, smaller block may still fit (the original only reported the total overflow). Holes are never back-filled:
     that is the book's point about order.
+- **Result captions:** "the space is full" is said only when nothing is free; with free addresses left it says that no
+  free block is large enough. When every unit needs the same block, one mask costs what VLSM costs and the caption says
+  so. The host count includes the subnet's default gateway (said in the explanation).
 - **The "what happened" box is the caption, the "why" box is the explanation**, and the `<details>` text version is
   gone: the table is real HTML with every number, and the caption is the kit's live region.
 - **Unit names** are strings (hr from the book, en written here: Sales, Production, Management, Branch office, Guests,

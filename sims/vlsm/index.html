@@ -320,11 +320,13 @@
           var x = { needed: h('b', null, addrs(s.needed)), vlsm: h('b', null, addrs(s.vlsmNeeded)), used: h('b', null, addrs(s.used)),
             reserve: h('b', null, addrs(s.reserve)), holes: h('b', null, addrs(s.holeTotal)) };
           if (scheme === 'fixed') {
-            if (!s.unplaced) return t.parts('captionSummaryFixedFits', x);
-            return t.parts('captionSummaryFixed', Object.assign(x, { count: h('b', null, t.n('noFitN', s.unplaced, { count: s.unplaced })) }));
+            // every unit needs the same block: VLSM's total equals the one-mask total, so there is no saving to name
+            var same = s.needed === s.vlsmNeeded;
+            if (!s.unplaced) return t.parts(same ? 'captionSummaryFixedFitsSame' : 'captionSummaryFixedFits', x);
+            return t.parts(same ? 'captionSummaryFixedSame' : 'captionSummaryFixed', Object.assign(x, { count: h('b', null, t.n('noFitN', s.unplaced, { count: s.unplaced })) }));
           }
           if (s.unplaced) {
-            var out = t.parts('captionSummaryNoFit', Object.assign(x, { count: h('b', null, t.n('noFitN', s.unplaced, { count: s.unplaced })) }));
+            var out = t.parts(s.reserve || s.holes.length ? 'captionSummaryNoBlock' : 'captionSummaryNoFit', Object.assign(x, { count: h('b', null, t.n('noFitN', s.unplaced, { count: s.unplaced })) }));
             return s.holes.length ? out.concat([' '], t.parts('captionHolesToo', x)) : out;
           }
           if (s.holes.length) return t.parts('captionSummaryHoles', Object.assign(x, { count: t.n('holeN', s.holes.length, { count: s.holes.length }) }));

@@ -73,15 +73,21 @@
       captionSummaryHoles: 'Zauzeto {used} od 256, ali usred sheme ima {count} s ukupno {holes}, a u komadu na ' +
         'kraju ostaje samo {reserve}.',
       captionSummaryNoFit: 'Prostor je pun: {count}. Treba veći prostor ili manji zahtjevi.',
+      captionSummaryNoBlock: 'Nema dovoljno velikog slobodnog bloka: {count}. Treba veći prostor ili manji zahtjevi.',
       captionHolesToo: 'Usred sheme ostaje {holes} u rupama, prekratkima za ijedan od tih blokova.',
       captionSummaryFixedFits: 'Ista maska za sve troši {needed} od 256 i sve stane, ali VLSM za iste zahtjeve troši ' +
         'samo {vlsm}.',
+      captionSummaryFixedFitsSame: 'Ista maska za sve troši {needed} od 256 i sve stane. VLSM ovdje ne štedi ništa: sve cjeline ' +
+        'trebaju jednako velik blok.',
       captionSummaryFixed: 'Ista maska za sve traži {needed}, a /24 ima 256: {count}. VLSM za iste zahtjeve ' +
         'troši samo {vlsm}.',
+      captionSummaryFixedSame: 'Ista maska za sve traži {needed}, a /24 ima 256: {count}. Ni VLSM ovdje ne pomaže: sve ' +
+        'cjeline trebaju jednako velik blok.',
       explain: '<p><em lang="en">VLSM</em> (<em lang="en">Variable Length Subnet Mask</em>, maska promjenjive duljine) ' +
         'dopušta da svaka podmreža u istom prostoru ima vlastitu duljinu prefiksa, prema vlastitoj potrebi, a ne prema ' +
         'potrebi najveće cjeline. Najmanji blok za n hostova je najveći prefiks za koji je 2<sup>32 − prefiks</sup> − 2 ≥ n ' +
-        '(mrežna i broadcast adresa ne dodjeljuju se uređaju).</p>' +
+        '(mrežna i broadcast adresa ne dodjeljuju se uređaju). Broj hostova uključuje i adresu zadanog pristupnika u toj ' +
+        'podmreži.</p>' +
         '<p>Svaki blok mora početi na višekratniku vlastite veličine, jer su mrežnoj adresi svi host bitovi nule. ' +
         '<strong>Zašto najveće prvo.</strong> Kad bi se blokovi dodjeljivali od najmanjeg, svaki bi veći blok morao ' +
         'čekati svoju rjeđu granicu poravnanja, pa bi isti ukupni prostor završio razbijen na rupe umjesto u jednom ' +
@@ -155,15 +161,20 @@
       captionSummaryHoles: '{used} of 256 used, but the middle of the plan has {count} with {holes} in all, and the ' +
         'piece at the end keeps only {reserve}.',
       captionSummaryNoFit: 'The space is full: {count}. It needs a bigger space or smaller needs.',
+      captionSummaryNoBlock: 'No free block is large enough: {count}. It needs a bigger space or smaller needs.',
       captionHolesToo: 'The middle of the plan keeps {holes} in holes too short for any of those blocks.',
       captionSummaryFixedFits: 'One mask for all uses {needed} of 256 and everything fits, but VLSM uses only {vlsm} ' +
         'for the same needs.',
+      captionSummaryFixedFitsSame: 'One mask for all uses {needed} of 256 and everything fits. VLSM saves nothing here: every unit ' +
+        'needs the same block size.',
       captionSummaryFixed: 'One mask for all needs {needed}, and a /24 has 256: {count}. VLSM uses only ' +
         '{vlsm} for the same needs.',
+      captionSummaryFixedSame: 'One mask for all needs {needed}, and a /24 has 256: {count}. VLSM does not help here: every ' +
+        'unit needs the same block size.',
       explain: '<p><em>VLSM</em> (<em>Variable Length Subnet Mask</em>) lets every subnet in the same space have its ' +
         'own prefix length, set by its own need rather than by the largest unit\'s. The smallest block for n hosts ' +
         'is the largest prefix with 2<sup>32 − prefix</sup> − 2 ≥ n (the network and broadcast addresses are not ' +
-        'assigned to hosts).</p>' +
+        'assigned to hosts). The host count includes the default gateway\'s address in that subnet.</p>' +
         '<p>Every block must start at a multiple of its own size, because a network address has every host bit ' +
         'zero. <strong>Why largest first.</strong> If blocks were allocated from the smallest, every bigger block ' +
         'would have to wait for its rarer alignment boundary, and the same total would end up broken into holes ' +

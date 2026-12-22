@@ -155,6 +155,18 @@ test('preset full: Sales and Production with 100 hosts each fill the /24; the ot
   assert.equal(s.reserve, 0);
 });
 
+test('smallest first can leave a unit out with addresses still free: the result must not say the space is full', () => {
+  const s = logic.plan(P({ scheme: 'smallest', h0: 100, h1: 60, h2: 60 }));
+  assert.deepEqual([s.unplaced, s.used, s.holeTotal, s.reserve], [1, 156, 36, 64]);
+  for (const lang of ['hr', 'en']) assert.ok(!/pun|full/.test(strings[lang].captionSummaryNoBlock), lang);
+});
+
+test('equal needs: one mask for all costs exactly what VLSM costs, whether they fit or not', () => {
+  const all = (n) => logic.plan(P({ scheme: 'fixed', h0: n, h1: n, h2: n, h3: n, h4: n, h5: n }));
+  assert.deepEqual([all(28).needed, all(28).vlsmNeeded, all(28).unplaced], [192, 192, 0]);
+  assert.deepEqual([all(100).needed, all(100).vlsmNeeded, all(100).unplaced], [768, 768, 4]);
+});
+
 // ── steps ──
 
 test('the steps follow the book\'s procedure: needs, sizes, order, six placements, result', () => {
