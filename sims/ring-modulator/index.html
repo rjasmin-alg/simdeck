@@ -46,6 +46,8 @@
 [data-sim="ring-modulator"] svg text.rm-big { font-size: var(--fs-md); font-weight: 700; }
 [data-sim="ring-modulator"] svg text[data-path="up"] { fill: var(--c1); }
 [data-sim="ring-modulator"] svg text[data-path="lo"] { fill: var(--c3); }
+[data-sim="ring-modulator"] .sd-swatch[data-shape="rm-blk"] { position: relative; border: 2px dashed var(--muted); background: transparent; }
+[data-sim="ring-modulator"] .sd-swatch[data-shape="rm-blk"]::after { content: '×'; position: absolute; inset: 0; display: grid; place-items: center; line-height: 1; font-weight: 700; color: var(--muted); }
 [data-sim="ring-modulator"] svg text.rm-off { fill: var(--muted); }
 /* the circuit */
 [data-sim="ring-modulator"] .rm-w { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -240,6 +242,7 @@
       var cx = P(4.45, 2), nx = -uy, ny = ux;
       if (nx * (mx - cx[0]) + ny * (my - cx[1]) < 0) { nx = -nx; ny = -ny; }
       var lx = mx + nx * (sz + 0.5 * rem) + Math.sign(nx) * 0.8 * rem, ly = my + ny * (sz + 0.5 * rem) + 0.35 * rem + (ny > 0 ? 0.4 * rem : -0.1 * rem);
+      if (id === 'd3') { var d3 = P(3.02, 2.74); lx = d3[0]; ly = d3[1]; }   // between the ring and T1's lower wire
       svg.append(s('text', { class: 'rm-halo rm-big' + (kase && !on ? ' rm-off' : ''), 'data-path': path, x: lx, y: ly, 'text-anchor': 'middle', translate: 'no' }, t(id)));
       if (kase && !on) {
         var xs = 0.35 * rem;
@@ -257,15 +260,21 @@
     text([9.3, 2], t('nameU3'), { class: 'rm-halo rm-big', dy: '0.35em', translate: 'no' });
     text([4.55, 5.0], t('nameU2'), { class: 'rm-halo rm-big', 'text-anchor': 'middle', dy: '1em', translate: 'no' });
 
-    // node voltages in this case, after figures 1123 and 1124 (only where they fit next to the wires)
+    // polarity: U1 counts from the upper terminal to the lower one, U3 = A2 − A1 from the lower to the upper
+    [[0.2, 1.45, '+'], [0.2, 2.75, '−'], [9.15, 1.45, '−'], [9.15, 2.75, '+']].forEach(function (m) {
+      text([m[0], m[1]], m[2], { class: 'rm-halo rm-big', 'text-anchor': 'middle', dy: '0.2em', translate: 'no' });
+    });
+
+    // node voltages in this case, against T2's centre tap (only where they fit next to the wires)
     if (kase && k >= 3.5 * rem) {
       var sg = st.s > 0 ? '+' : '−';
       var lN = t('plusHalf', { s: sg }), lS = t('minusHalf', { s: sg });
       text([3.6, 0.8], lN, { 'data-path': 'up', 'text-anchor': 'middle', translate: 'no' });
       text([3.6, 3.25], lS, { 'data-path': 'lo', 'text-anchor': 'middle', dy: '0.8em', translate: 'no' });
-      // A1 and A2 carry the voltage of the T1 end that reaches them
-      text([7.4, 0.8], st.nTo === 'a1' ? lN : lS, { 'data-path': st.nTo === 'a1' ? 'up' : 'lo', 'text-anchor': 'end', translate: 'no' });
-      text([7.05, 3.25], st.nTo === 'a2' ? lN : lS, { 'data-path': st.nTo === 'a2' ? 'up' : 'lo', 'text-anchor': 'end', dy: '0.8em', translate: 'no' });
+      // T2's ends: ±U1/2 against its tap, + at the end that T1's upper end reaches
+      var up = t('halfUp'), lo = t('halfLo');
+      text([7.4, 0.8], st.nTo === 'a1' ? up : lo, { 'data-path': st.nTo === 'a1' ? 'up' : 'lo', 'text-anchor': 'end', translate: 'no' });
+      text([7.05, 3.25], st.nTo === 'a2' ? up : lo, { 'data-path': st.nTo === 'a2' ? 'up' : 'lo', 'text-anchor': 'end', dy: '0.8em', translate: 'no' });
       text([2.3, 4.35], t('tap1', { s: sg }), { translate: 'no' });
       text([7.05, 4.35], t('tap2'), { 'text-anchor': 'end', translate: 'no' });
     }
@@ -337,6 +346,7 @@
     legend: [
       { c: 1, label: t('legendUpper') },
       { c: 3, shape: 'hollow', label: t('legendLower') },
+      { shape: 'rm-blk', label: t('legendBlocked') },
       { shape: 'hl', label: t('legendNow') }
     ],
 
@@ -362,6 +372,7 @@
       var parts = t.parts(st.kase === 1 ? 'caption1' : 'caption2', { n: b(String(st.n)), u3: b(volt(st.u3)) });
       var out = [parts];
       if (st.u1 === 0) out.push(t('captionNone'));
+      if (st.large) out.push(t.parts('captionLarge', { d: b(st.marginDb.toFixed(1).replace('.', t('dec'))) }));
       if (st.last) out.push(t('captionLast'));
       return out;
     }

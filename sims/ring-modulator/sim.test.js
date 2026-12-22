@@ -13,6 +13,10 @@ const P = (over) => Object.assign({}, logic.defaults, over);
 const at = (over, n) => kit.stateAt(logic, P(over), n);
 const close = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
 
+// the voltage across a diode, anode minus cathode (E is T2's lower end A2, W its upper end A1)
+const ENDS = { d1: ['n', 'a2'], d2: ['a2', 's'], d3: ['s', 'a1'], d4: ['a1', 'n'] };
+const drop = (v, d) => v[ENDS[d][0]] - v[ENDS[d][1]];
+
 // ── tie-breaks first ──
 
 test('tie-break: Û1 = 0 gives U3 = 0 (+0, not −0) in both cases, while the diodes still switch', () => {
@@ -114,7 +118,7 @@ test('case 2 (U2 < 0): D2 and D4 conduct, T1\'s upper end reaches T2\'s upper en
   assert.ok(close(c.u3, -0.4));
 });
 
-test('the node voltages are the original\'s formulas: U3 = A2 − A1, and each A node carries the T1 end that reaches it', () => {
+test('the node voltages: U3 = A2 − A1, and U2 drops across each conducting diode, from anode to cathode', () => {
   for (const s of [1, -1]) {
     for (const u of [-0.9, -0.3, 0, 0.25, 1]) {
       const c = logic.caseOf(s, u), v = c.v;
@@ -122,14 +126,45 @@ test('the node voltages are the original\'s formulas: U3 = A2 − A1, and each A
       assert.equal(v.tap2, 0, 'T2\'s centre tap is 0 V');
       assert.ok(close(v.n, s + u / 2) && close(v.s, s - u / 2), 'T1\'s halves carry U1 / 2 each');
       assert.ok(close(v.n - v.s, u), 'T1\'s secondary carries U1 (1:1)');
-      assert.ok(close(v[c.nTo], v.n), 'N reaches its A node');
-      assert.ok(close(v[c.nTo === 'a1' ? 'a2' : 'a1'], v.s), 'S reaches the other');
+      assert.ok(close(v[c.nTo], u / 2), 'the A node N reaches is at +U1 / 2');
+      assert.ok(close(v[c.nTo === 'a1' ? 'a2' : 'a1'], -u / 2), 'the other at −U1 / 2');
+      for (const d of c.on) assert.ok(close(drop(v, d), logic.U2), `${d} has U2 across it, forward`);
       assert.ok(close(v.a2 - v.a1, c.u3), 'U3 = A2 − A1');
     }
   }
-  // the original's two formulas at U1 = 0.5 V
-  assert.ok(close(logic.caseOf(1, 0.5).u3, (1 + 0.25) - (1 - 0.25)));
-  assert.ok(close(logic.caseOf(-1, 0.5).u3, (-1 - 0.25) - (-1 + 0.25)));
+  // the page's two formulas at U1 = 0.5 V
+  assert.ok(close(logic.caseOf(1, 0.5).u3, 0.25 - (-0.25)));
+  assert.ok(close(logic.caseOf(-1, 0.5).u3, -0.25 - 0.25));
+});
+
+test('a centre tap lies midway between its ends, on T1 and on T2, in every state', () => {
+  for (let u1 = 0; u1 <= 10; u1++) {
+    for (const r of [2, 3, 4, 5, 6]) {
+      for (let n = 1; n <= logic.steps; n++) {
+        const { v } = at({ u1: u1 / 10, r }, n);
+        assert.ok(close((v.n + v.s) / 2, v.tap1), `T1, u1 = ${u1 / 10}, r = ${r}, n = ${n}`);
+        assert.ok(close((v.a1 + v.a2) / 2, v.tap2), `T2, u1 = ${u1 / 10}, r = ${r}, n = ${n}`);
+      }
+    }
+  }
+});
+
+test('the blocking diodes are reverse biased while |U1| < U2, and just reach 0 V at |U1| = U2', () => {
+  for (const s of [1, -1]) {
+    for (const u of [-0.9, -0.4, 0, 0.4, 0.9]) {
+      const c = logic.caseOf(s, u);
+      for (const d of ['d1', 'd2', 'd3', 'd4']) if (!c.on.includes(d)) assert.ok(drop(c.v, d) < 0, `${d}, s = ${s}, u = ${u}`);
+    }
+    const c = logic.caseOf(s, 1);
+    assert.ok(close(Math.max(...['d1', 'd2', 'd3', 'd4'].filter((d) => !c.on.includes(d)).map((d) => drop(c.v, d))), 0));
+  }
+});
+
+test('tie-break: U1 is too large when its power is less than 10 dB below U2\'s: 0.4 V is not, 0.5 V is, no signal is not', () => {
+  assert.ok(close(logic.marginDb(Math.sqrt(0.2)), 10), 'the limit is Û1 = √0.2 V ≈ 0.447 V');
+  assert.deepEqual([0, 0.4, 0.5, 1].map((u1) => at({ u1 }, 3).large), [false, false, true, true]);
+  assert.equal(logic.marginDb(0), null);
+  assert.equal(at({}, 1).large, false, 'the start is inside the limit');
 });
 
 test('the conducting diodes are opposite each other, and each case uses the pair the other blocks', () => {

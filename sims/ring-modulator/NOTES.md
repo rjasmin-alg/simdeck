@@ -48,15 +48,19 @@ rectifier), without exam questions AF212–AF214.
   is one half period of U₂: odd steps case 1, even steps case 2. A clicker walks through the alternation while U₃ builds
   up on the plot, which is the point the original makes in its third plot. Space plays it; reduced motion needs nothing
   extra (no animation).
-- **Model as the original states it**: ideal diodes (no threshold), 1:1 transformers, U₂ a square wave of ±1 V. Node
-  voltages for U₂ = s · 1 V: N = s + U₁/2, S = s − U₁/2 (T1's upper and lower end), T2's centre tap 0 V; the T1 end that
-  reaches T2's lower end A2 gives U₃ = A2 − A1 = s · U₁. Both formulas of the original come out of this (tested).
+- **Model** (`SPEC.md`): diodes as ideal switches driven by U₂ alone, 1:1 transformers, U₂ a square wave of ±1 V. Node
+  voltages against T2's centre tap for U₂ = s · 1 V: N = s + U₁/2, S = s − U₁/2 (T1's ends, its tap at s), A2 = s · U₁/2,
+  A1 = −s · U₁/2 (T2's ends), so U₃ = A2 − A1 = s · U₁. The original's figures 1123 and 1124 put T2's ends at ±1 V ± U₁/2
+  with the tap at 0 V, which no centre-tapped winding can have; its U₃ is the same. Checked against a nodal solution with
+  exponential diodes and a 50 Ω oscillator source: at Û₁ = 0.4 V T2's ends agree within 2 mV and U₃ within 4 mV, with
+  the same sign in every step; at Û₁ = 1 V U₃ is 0.14 V too small, because a blocking diode starts to conduct.
 - **Time**: each step is read in the middle of its half period, t = n − ½ (so U₁ is never exactly at a zero crossing
   and the case is never ambiguous). U₁ = Û₁ · sin(π t / r) with r = f₂ / f₁. Default r = 6: one period of U₁ fills the
   12 half periods. The figures use f₂ = 10 · f₁ over 1¼ periods; that needs 25 half periods, over the 20-step limit.
 - **Sliders added**: Û₁ from 0 to 1 V in 0.1 V (the original fixes neither; its figures draw U₁ at 0.9 of U₂), and
-  f₂ / f₁ from 2 to 6. Û₁ stops at 1 V, as large as U₂, so the two-state model stays valid (|U₁| / 2 < U₂); the hint says
-  U₁ must stay well below U₂, as the 50ohm text does.
+  f₂ / f₁ from 2 to 6. Û₁ stops at 1 V, as large as U₂, where a blocking diode just reaches 0 V. From 0.5 V up the caption
+  says U₁ is too large: its power is then less than 10 dB below U₂'s (`SPEC.md`). The start uses 0.4 V, inside the limit.
+- **Polarity marks** at the terminals: U₁ + at the top, U₃ + at the bottom (U₃ = A2 − A1).
 - **Diode names D1–D4** (the original has none): D1 from N to E, D2 from E to S, D3 from S to W, D4 from W to N, named
   anode to cathode around the ring. Case 1 uses D1 and D3, case 2 D2 and D4, as in figures 1123 and 1124 ("upper right
   and lower left" / "upper left and lower right").
@@ -95,7 +99,7 @@ Not in `kit/glossary.js`; written out in both tables (Croatian from the applet, 
 | balanced mixer | balansni mješač |
 | mixer | mješač |
 | local oscillator | lokalni oscilator |
-| centre tap | srednji izvod |
+| centre tap | srednji odcjep |
 | mixing product | produkt miješanja |
 | switching state | sklopno stanje |
 | bridge rectifier | mosni ispravljač |
