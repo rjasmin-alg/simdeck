@@ -5,7 +5,7 @@ One concept: **an administrator runs with a filtered token until elevated.** Tas
 (catalogue §4.5.7). Builds on `win-access-token` (the token card: user SID, group SIDs, privileges; the access check
 against an ACL). New here: the linked pair of tokens, deny-only SIDs, integrity levels, elevation.
 
-Sources (titles cited from memory, no network in the session; every one *(check)*):
+Sources (URLs of the ones checked, and what stays open: `NOTES.md`):
 [UAC] Microsoft Learn, "How User Account Control works"; [UACS] "User Account Control settings and configuration"
 (Admin Approval Mode policies); [MIC] "Mandatory Integrity Control"; [DACL] Win32, "How DACLs Control Access to an
 Object"; [RT] Win32, `TOKEN_LINKED_TOKEN` and `TOKEN_ELEVATION_TYPE` (the filtered token is `TokenElevationTypeLimited`: deny-only
@@ -42,7 +42,7 @@ Objects carry no integrity label, so they count as Medium [MIC].
 2. **The filtered token** [UAC, RT, MIC]. Made from the full token: Administrators (and similar groups: Backup
    Operators, Power Users, Account/Server/Print Operators, Network Configuration Operators) become **deny-only**; the
    privileges are cut to `SeShutdownPrivilege`, `SeChangeNotifyPrivilege`, `SeUndockPrivilege`,
-   `SeIncreaseWorkingSetPrivilege`, `SeTimeZonePrivilege` *(check full list)*; integrity **Medium**. The full token
+   `SeIncreaseWorkingSetPrivilege`, `SeTimeZonePrivilege`; integrity **Medium**. The full token
    keeps everything and is **High**. A standard user's token has the same five privileges and is Medium. With UAC off
    an administrator's single token is High *(check)*.
 3. **The access check** (as in `win-access-token`, plus deny ACEs and deny-only SIDs) [DACL, MIC]:
@@ -64,7 +64,7 @@ Objects carry no integrity label, so they count as Medium [MIC].
 5. **Inheritance** [UAC]. A process gets its parent's token. Elevation never changes a running process: Explorer
    stays filtered after the console is elevated; a child of the elevated console is High, a child of Explorer Medium.
 6. **Built-in Administrator** [UACS]. The RID 500 account is not in Admin Approval Mode by default (policy "Admin
-   Approval Mode for the Built-in Administrator account" disabled): one full token, no prompt *(check)*.
+   Approval Mode for the Built-in Administrator account" disabled): one full token, no prompt.
 7. **Network logon** [REM]. A *local* administrator account logging on over the network gets the filtered token
    (`LocalAccountTokenFilterPolicy` = 0, the default); a *domain* administrator gets the full token; with the policy
    set to 1 a local account gets the full token too; the built-in Administrator (rule 6) gets the full token *(check)*. Model function and tests only; the page names it in
