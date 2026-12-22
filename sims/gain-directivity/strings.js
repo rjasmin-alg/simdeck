@@ -14,7 +14,7 @@
       vbw: 'Okomiti snop',
       fb: 'Stražnja latica',
       sll: 'Bočne latice',
-      eff: 'Učinkovitost η',
+      eff: 'Stupanj djelovanja η',
       cable: 'Kabel',
       ptx: 'Snaga odašiljača',
       scale: 'Mjerilo dijagrama',
@@ -104,7 +104,7 @@
       explain: '<p><b>Usmjerenost.</b> Antena ne stvara snagu: koliko joj se dovede (manje gubici), toliko ode kroz kuglu oko nje. ' +
         'Izotropni zračitelj tu snagu dijeli jednako na sve smjerove. Usmjerenost D kaže koliko je najjači smjer jači od tog prosjeka: ' +
         'D = 4π·U<sub>max</sub> / P<sub>izračeno</sub>. Stisnuti dijagram (uža latica) znači veći D, a ukupna snaga ostaje ista.</p>' +
-        '<p><b>Dobitak.</b> G = η·D: učinkovitost η je udio dovedene snage koji se izrači; ostatak grije žicu, zavojnicu ili tlo. ' +
+        '<p><b>Dobitak.</b> G = η·D: stupanj djelovanja η je udio dovedene snage koji se izrači; ostatak grije žicu, zavojnicu ili tlo. ' +
         'Kratka antena može imati usmjerenost 1,76 dBi, a dobitak −8 dBi.</p>' +
         '<p><b>dBi i dBd.</b> dBi se mjeri prema izotropnom zračitelju, dBd prema poluvalnom dipolu, koji je sam 2,15 dBi: ' +
         'dBd = dBi − 2,15. Ista antena u dBd izgleda 2,15 dB slabije.</p>' +
@@ -118,7 +118,7 @@
         '<p><b>Ovdje.</b> Dijagram se oblikuje rukom (širine, stražnja i bočne latice); kako ga struje u više elemenata stvaraju, ' +
         'pokazuju stranice o antenskim nizovima i Yagi anteni. Usmjerenost se računa integracijom oblika po kugli; dipol je stvarni ' +
         'poluvalni dipol tanke žice.</p>' +
-        '<p>Izvori: Balanis, <em>Antenna Theory</em>, pogl. 2 (usmjerenost, dobitak, učinkovitost) i 4.6 (poluvalni dipol); ' +
+        '<p>Izvori: Balanis, <em>Antenna Theory</em>, pogl. 2 (usmjerenost, dobitak, stupanj djelovanja) i 4.6 (poluvalni dipol); ' +
         'Kraus, <em>Antennas</em>, pogl. o usmjerenosti.</p>'
     },
     en: {

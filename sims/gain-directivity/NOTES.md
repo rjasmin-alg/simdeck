@@ -97,7 +97,8 @@ native explorer; nothing copied from outside simdeck, so `sim.json` has no `cred
 
 - Terms not settled (used as below, each *(check)*):
   - *(check)* **usmjerenost** (directivity; catalogue lists it as unsettled).
-  - *(check)* **učinkovitost (antene)** η (radiation efficiency).
+  - **stupanj djelovanja** η (radiation efficiency), as in `small-antenna`: 50ohm-contents-hr has it 93 times,
+    "učinkovitost" 4 times (kept as an alias).
   - *(check)* **gubitak u kabelu** (cable loss).
   - *(check)* **glavna / stražnja / bočne latice** (main / back / side lobes).
   - *(check)* **vodoravna / okomita ravnina**, **vodoravni / okomiti snop** (horizontal / vertical plane, beam).
@@ -115,7 +116,7 @@ native explorer; nothing copied from outside simdeck, so `sim.json` has no `cred
 | front-to-back ratio | omjer naprijed-natrag | 50ohm-contents-hr |
 | EIRP, ERP | EIRP, ERP | 50ohm-contents-hr |
 | directivity | usmjerenost | *(check)* |
-| radiation efficiency | učinkovitost antene | *(check)* |
+| radiation efficiency | stupanj djelovanja | 50ohm-contents-hr |
 | cable loss | gubitak u kabelu | *(check)* |
 | main / back / side lobe | glavna / stražnja / bočna latica | *(check)* |
 | radiated power | izračena snaga | *(check)* |
