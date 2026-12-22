@@ -108,8 +108,11 @@
 
 /* the network (K2) */
 [data-sim="lnx-policy-routing"] .pr-net { display: flex; flex-direction: column; min-height: 0; padding-bottom: 0.2rem; }
-[data-sim="lnx-policy-routing"] .pr-net .sd-topo-card { padding-top: 0.2rem; padding-bottom: 0.2rem; }
+[data-sim="lnx-policy-routing"] .pr-lan { margin: 0; text-align: center; font-size: var(--fs-sm); line-height: 1.3; }  /* under the bus */
+[data-sim="lnx-policy-routing"] .pr-net .sd-topo-card { padding-top: 0.2rem; padding-bottom: 0.2rem; padding-inline: 0.25rem; column-gap: 0.35rem; }
 [data-sim="lnx-policy-routing"] .pr-net .sd-topo-card[data-kind='cloud'] { padding: 0.3rem 0.4rem; }
+[data-sim="lnx-policy-routing"] .pr-net .sd-topo-mark { min-width: 2.3rem; height: 2.3rem; }  /* a whole address beside it */
+[data-sim="lnx-policy-routing"] .pr-net .sd-topo-badge { padding: 0 0.3rem; }
 
 /* the packet */
 [data-sim="lnx-policy-routing"] .pr-fields { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.05rem 0.5rem; align-items: baseline; }
@@ -381,16 +384,17 @@
     }
     var rtState = pk && s.phase !== 'forward' && s.phase !== 'direct' ? 'active' : null;
     var nodes = [
-      { id: 'pc20', kind: 'host', col: 0, row: 0, c: 2, mark: '20', lines: [{ text: 'pc20', kind: 'addr' }, { text: HOSTS.pc20, kind: 'sub' }], badges: badges.pc20 },
-      { id: 'pc30', kind: 'host', col: 1, row: 0, c: 3, mark: '30', lines: [{ text: 'pc30', kind: 'addr' }, { text: HOSTS.pc30, kind: 'sub' }], badges: badges.pc30 },
-      { id: 'rt1', kind: 'router', col: 2, row: 0, c: 1, mark: 'R', state: rtState,
+      { id: 'pc20', kind: 'host', col: 0, span: 2, row: 0, c: 2, mark: '20', lines: [{ text: 'pc20', kind: 'addr' }, { text: HOSTS.pc20, kind: 'sub' }], badges: badges.pc20 },
+      { id: 'pc30', kind: 'host', col: 2, span: 2, row: 0, c: 3, mark: '30', lines: [{ text: 'pc30', kind: 'addr' }, { text: HOSTS.pc30, kind: 'sub' }], badges: badges.pc30 },
+      { id: 'rt1', kind: 'router', col: 4, span: 2, row: 0, c: 1, mark: 'R', state: rtState,
         lines: [{ text: 'rt1', kind: 'addr' }, { text: 'eth2 .1', kind: 'sub' }], badges: badges.rt1 },
-      { id: 'ispA', kind: 'router', col: 4, row: 0, c: 4, mark: 'A', name: t('ispA'), lines: [{ text: L.IFACES.eth0.gw, kind: 'sub' }], badges: badges.ispA },
-      { id: 'ispB', kind: 'router', col: 4, row: 1, c: 6, mark: 'B', name: t('ispB'), lines: [{ text: L.IFACES.eth1.gw, kind: 'sub' }], badges: badges.ispB },
-      { id: 'inet', kind: 'cloud', col: 5, row: 0, name: t('internet'), lines: [{ text: L.SERVER, kind: 'sub' }], badges: badges.inet }
+      { id: 'ispA', kind: 'router', col: 8, span: 2, row: 0, c: 4, mark: 'A', name: t('ispA'), lines: [{ text: L.IFACES.eth0.gw, kind: 'sub' }], badges: badges.ispA },
+      { id: 'ispB', kind: 'router', col: 8, span: 2, row: 1, c: 6, mark: 'B', name: t('ispB'), lines: [{ text: L.IFACES.eth1.gw, kind: 'sub' }], badges: badges.ispB },
+      { id: 'inet', kind: 'cloud', col: 11, span: 2, row: 0, name: t('internet'), lines: [{ text: L.SERVER, kind: 'sub' }], badges: badges.inet }
     ];
     var topo = Simdeck.topology({
-      cols: 6, rows: ['auto', 'auto'], dir: c.dir, gap: '0.8cqw',
+      // half columns: a free one between the ISPs and the internet keeps both short links in sight
+      cols: 13, rows: ['auto', 'auto'], dir: c.dir, gap: '0.8cqw',
       nodes: nodes,
       links: [
         { id: 'lan', bus: ['pc20', 'pc30', 'rt1'], row: 1 },
@@ -402,7 +406,8 @@
       packets: packets
     });
     return h('section', { class: 'pr-box pr-net', dataset: s.phase === 'forward' ? { here: '' } : {} },
-      h('h3', null, t('lan'), data('192.168.10.0/24', 'pr-sub')), topo);
+      h('h3', null, t('net')), topo,
+      h('p', { class: 'pr-lan', style: { width: (6 / 13 * 100) + '%' } }, h('b', null, t('lan')), ' ', data('192.168.10.0/24', 'pr-sub')));
   }
 
   // ── the packet, the kernel's answer, the log ──

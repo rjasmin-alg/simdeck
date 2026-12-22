@@ -57,7 +57,7 @@ A command (`ip route add …`, `ip rule add …`) is one step. Step 0 is the con
 
 1. **Order.** Rules are evaluated in ascending priority; the default list is `0: from all lookup local`, `32766: from
    all lookup main`, `32767: from all lookup default`. Every packet first matches rule 0; the `local` table has a route
-   only for `rt1`'s own addresses, so a packet for anyone else finds none there and goes on (rule 4). (ip-rule(8);
+   only for `rt1`'s own addresses (and broadcast and 127.0.0.0/8, not drawn), so a packet for anyone else finds none there and goes on (rule 4). (ip-rule(8);
    kernel: `ip rule` prints exactly these three; `ip route get 192.168.10.1 … iif eth2` → `local … table local`.)
 2. **Selector.** A rule matches when every selector it has matches: `from` (the source address in the prefix), `to`
    (the destination in the prefix), `iif` (the incoming device; a packet `rt1` sends itself comes from `lo`). `from all`
@@ -88,7 +88,7 @@ A command (`ip route add …`, `ip rule add …`) is one step. Step 0 is the con
 8. **After the router (source filtering).** A packet that leaves through an ISP whose source is the **other** uplink's
    address is dropped by that ISP (BCP 38: an ISP accepts only sources it assigned; RFC 2827). LAN sources pass: `rt1`
    translates them on the way out (NAT, assumed and not drawn, out of scope). A LAN destination sent to an ISP is lost
-   there (the ISP does not route a private address back). *(check: the ISPs' filtering is modelled, not observed.)*
+   there (the ISP does not route a private address back). (RFC 2827 and RFC 1918 recommend both; modelled, not observed.)
 
 The `ip route get` answer (kernel format): `192.0.2.80 from 192.168.10.30 via 198.51.100.1 dev eth1 table 100` for a
 forwarded packet (`table main` is not printed), `… uid 0` for one `rt1` sends itself, `local 198.51.100.10 from 192.0.2.80

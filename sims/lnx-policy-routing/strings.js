@@ -56,6 +56,7 @@
       vIspA: 'ISP-A',
       vIspB: 'ISP-B',
       packetBox: 'Paket',
+      net: 'Mreža',
       noPacket: 'Još nije poslan nijedan paket.',
       fSrc: 'izvor',
       fDst: 'odredište',
@@ -88,7 +89,7 @@
       bForMe: 'za mene',
       // captions
       cStart: 'Prije svake rute čita se popis pravila, odozgo, po prioritetu. Pravilo koje odgovara bira tablicu; tek se u njoj traži ruta. Sljedeći korak šalje prvi paket.',
-      cRule0: 'Pravilo 0 (from all) odgovara svakom paketu: prvo se gleda tablica local, adrese samog rt1.',
+      cRule0: 'Pravilo 0 (from all) odgovara svakom paketu: prvo se gleda tablica local, s adresama samog rt1.',
       cRuleMatch: 'Pravilo {prio} ({sel}) odgovara, pa se ruta traži u tablici {table}.',
       cRuleMatchNotMain: 'Pravilo {prio} ({sel}) odgovara, pa se ruta traži u tablici {table}, a ne u main.',
       cRuleNo: 'Pravilo {prio} ne odgovara: {why}. Čita se sljedeće.',
@@ -97,7 +98,7 @@
       whyIif: 'paket nije ušao na {iif}',
       cBlackhole: 'Pravilo {prio} ({sel}) odgovara i kaže blackhole: paket se tiho odbacuje. Nijedna tablica se ne čita.',
       cUnreachable: 'Pravilo {prio} ({sel}) odgovara i kaže {action}: paket se odbacuje, a pošiljatelj dobiva poruku o pogrešci. Nijedna tablica se ne čita.',
-      cLocalMiss: 'Tablica local ima samo adrese samog rt1, a {dst} nije među njima: nema rute, pa se čita sljedeće pravilo.',
+      cLocalMiss: 'Tablica local ima adrese samog rt1 (i broadcast adrese), a {dst} nije među njima: nema rute, pa se čita sljedeće pravilo.',
       cLocalHit: '{dst} je adresa samog rt1: tablica local ima redak za nju, pa paket ostaje u rt1. Ostala pravila se ne čitaju.',
       cNoTable: 'Tablica {table} ne postoji: pravilo je odgovaralo, ali rute nema, pa se čita sljedeće pravilo, kao da pravila nema.',
       cTableMiss: 'U tablici {table} nijedan redak ne sadrži {dst}: nema rute, pa se čita sljedeće pravilo.',
@@ -125,13 +126,15 @@
         '<i lang="en">Policy routing</i> (usmjeravanje po pravilu) dodaje korak prije toga: popis pravila (ip rule) bira <b>u kojoj</b> ' +
         'tablici će se tražiti. Pravilo može gledati izvorišnu adresu (from), odredište (to) i ulazno sučelje (iif).</p>' +
         '<p>Pravila se čitaju po prioritetu, od manjeg broja prema većem; dva s istim brojem redom kojim su dodana. Zadana su tri: ' +
-        '0 → local (adrese samog usmjernika), 32766 → main, 32767 → default. Ako tablica pravila nema rutu za odredište, ili ne postoji, ' +
+        '0 → local (adrese samog usmjernika i broadcast adrese), 32766 → main, 32767 → default. Ako tablica pravila nema rutu za odredište, ili ne postoji, ' +
         'čita se sljedeće pravilo. Radnje blackhole, unreachable i prohibit završavaju odluku bez ijedne tablice. Pravilo dodano bez ' +
         'prioriteta dobiva broj za jedan manji od drugog pravila na popisu.</p>' +
         '<p>Zato ip route ne pokazuje „tablicu usmjeravanja”, nego samo tablicu main. Pravilo za izvor hvata sve s tog izvora, i promet ' +
         'unutar LAN-a: odgovor usmjernika s adrese prema ISP-B računalu na LAN-u završi kod ISP-B ako tablica 100 ima samo [[default route]]. ' +
         'I bez toga odgovor samog usmjernika prolazi pravila: bez pravila za njegovu adresu prema ISP-B odlazi kroz ISP-A, a ISP koji ' +
         'filtrira izvorišne adrese propušta samo one koje je sam dodijelio. Promet između dvaju računala istog LAN-a ne ide kroz usmjernik.</p>' +
+        '<p>Pretpostavlja se da stroga provjera povratnog puta (rp_filter=1) nije uključena; uz nju bi usmjernik bez pravila za svoju adresu prema ISP-B odbacio već i zahtjev ' +
+        'koji uđe kroz eth1.</p>' +
         '<p>Oznaku koju paketu daje filtar paketa (fwmark) pravilo također može gledati; to se ovdje ne prikazuje, kao ni više jednakih ' +
         'ruta, VRF i IPv6. Prevođenje adresa LAN-a na izlazu pretpostavlja se i ne crta.</p>'
     },
@@ -180,6 +183,7 @@
       vIspA: 'ISP-A',
       vIspB: 'ISP-B',
       packetBox: 'Packet',
+      net: 'Network',
       noPacket: 'No packet sent yet.',
       fSrc: 'source',
       fDst: 'destination',
@@ -210,7 +214,7 @@
       bNotHere: '✕ won\'t route private',
       bForMe: 'for me',
       cStart: 'Before any route, the rule list is read, top down, by priority. The rule that matches picks a table; only there is the route looked up. The next step sends the first packet.',
-      cRule0: 'Rule 0 (from all) matches every packet: the local table, rt1\'s own addresses, is looked at first.',
+      cRule0: 'Rule 0 (from all) matches every packet: the local table, with rt1\'s own addresses, is looked at first.',
       cRuleMatch: 'Rule {prio} ({sel}) matches, so the route is looked up in table {table}.',
       cRuleMatchNotMain: 'Rule {prio} ({sel}) matches, so the route is looked up in table {table}, not in main.',
       cRuleNo: 'Rule {prio} does not match: {why}. The next one is read.',
@@ -219,7 +223,7 @@
       whyIif: 'the packet did not come in on {iif}',
       cBlackhole: 'Rule {prio} ({sel}) matches and says blackhole: the packet is dropped silently. No table is read.',
       cUnreachable: 'Rule {prio} ({sel}) matches and says {action}: the packet is dropped and the sender gets an error message. No table is read.',
-      cLocalMiss: 'The local table holds only rt1\'s own addresses, and {dst} is not one of them: no route, so the next rule is read.',
+      cLocalMiss: 'The local table holds rt1\'s own addresses (and the broadcast ones), and {dst} is not one of them: no route, so the next rule is read.',
       cLocalHit: '{dst} is an address of rt1 itself: the local table has a row for it, so the packet stays in rt1. The other rules are not read.',
       cNoTable: 'Table {table} does not exist: the rule matched, but there is no route, so the next rule is read, as if the rule were not there.',
       cTableMiss: 'No row in table {table} contains {dst}: no route, so the next rule is read.',
@@ -247,13 +251,15 @@
         '<i>Policy routing</i> adds a step before that: a list of rules (ip rule) picks <b>which</b> table to look in. ' +
         'A rule can look at the source address (from), the destination (to) and the incoming interface (iif).</p>' +
         '<p>Rules are read by priority, the lower number first; two with the same number in the order they were added. There are three ' +
-        'by default: 0 → local (the router\'s own addresses), 32766 → main, 32767 → default. If a rule\'s table has no route for the ' +
+        'by default: 0 → local (the router\'s own and the broadcast addresses), 32766 → main, 32767 → default. If a rule\'s table has no route for the ' +
         'destination, or does not exist, the next rule is read. The actions blackhole, unreachable and prohibit end the decision without ' +
         'any table. A rule added without a priority gets one less than the second rule in the list.</p>' +
         '<p>That is why ip route does not show "the routing table", only the table main. A source rule catches everything from that source, ' +
         'traffic inside the LAN included: the router\'s reply from its ISP-B address to a LAN host ends up at ISP-B if table 100 holds only a [[default route]]. ' +
         'The router\'s own replies go through the rules too: without a rule for its ISP-B address they leave through ISP-A, and an ISP that ' +
         'filters source addresses passes only the ones it assigned. Traffic between two hosts of one LAN does not go through the router.</p>' +
+        '<p>Strict reverse path checking (rp_filter=1) is assumed to be off; with it, and without a rule for its ISP-B address, the router would drop the request itself ' +
+        'as it comes in on eth1.</p>' +
         '<p>A rule can also look at a mark the packet filter puts on a packet (fwmark); that is not shown here, nor multipath routes, VRFs ' +
         'or IPv6. Address translation of the LAN on the way out is assumed and not drawn.</p>'
     }

@@ -100,8 +100,10 @@ The network is kit view K2 (`kit/topology.js`), the rule list and the routing ta
   default removed); an identical rule at the same explicit priority refused with `File exists`, exit 2; `ip route get
   192.168.10.20 from 198.51.100.10` → `via 198.51.100.1 dev eth1 table 100` with the reply rule, `dev eth2 table 100` after
   the LAN route; with `rp_filter=1` the reply-path request fails (`Invalid cross-device link`) until the reply rule
-  exists, so `rp_filter` 0 or 2 is assumed (SPEC.md "Out of scope").
-- *(check)*: the ISPs' source filtering and their dropping a private destination are modelled, not observed; NAT for
+  exists, so `rp_filter` 0 or 2 is assumed (SPEC.md "Out of scope"; said in the page's explanation).
+- The ISPs' source filtering (https://www.rfc-editor.org/rfc/rfc2827.txt) and their dropping a private destination
+  (https://www.rfc-editor.org/rfc/rfc1918.txt: such packets "should not be forwarded across such links") are recommended
+  practice, modelled, not observed; NAT for
   the LAN is assumed.
 
 ## Concepts, not tools
@@ -115,7 +117,7 @@ kernel's answers and the `local`/`main`/`default` tables are what is taught. The
 From the glossary: *default route* (zadana ruta). Missing from `kit/glossary.js`, written out in both tables:
 
 - *policy routing* — **usmjeravanje po pravilu** (NLA toc T05)
-- *routing table* — **tablica usmjeravanja** (URM ch11; `lnx-routing-decision` uses UL's *usmjerivačka tablica*)
+- *routing table* — **tablica usmjeravanja** (URM ch11; the same in `lnx-routing-decision`)
 - *rule* — **pravilo**; *source address* — **izvorišna adresa** (URM ch11); *longest prefix match* — **najdulji
   prefiks** (URM ch11: *najdulji podudarajući prefiks*); *uplink* — **vanjska veza** *(check)*
 
