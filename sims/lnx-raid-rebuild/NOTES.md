@@ -58,15 +58,23 @@ view **K3: block grid** (`kit/blockgrid.js`). Rules and expected numbers: `SPEC.
   header says it in words.
 - **State words:** "degradirano" (task), where `lnx-mirror-not-backup` uses the book's "oslabjelo".
 
+## Checked against md(4) and the kernel source (2026-12-22)
+
+- `speed_limit_min` 1000 and `speed_limit_max` 200000 KiB/s (https://github.com/torvalds/linux/blob/v6.12/drivers/md/md.c), and slowing
+  down under other activity (https://man7.org/linux/man-pages/man4/md.4.html).
+- Bad block list: "the bulk of the recovery can complete and those few bad blocks will be recorded" (md(4)). mdadm
+  reserves it with 1.x metadata (https://man7.org/linux/man-pages/man8/mdadm.8.html), which this array has
+  (`super 1.2`), so the abort caption says whose behaviour it is: many controllers, and md without the list.
+- A failed RAID 5/6 is printed `broken` from v6.12 (`md_seq_show`; `raid5_error` sets MD_BROKEN), `active` before.
+  `lnx-mirror-not-backup` prints it the same way. Before about v5.19 md also did not mark a RAID 5 member failed beyond
+  the tolerance (v5.17 `raid5_error`), so `[4/2]` is the newer kernels' line.
+
 ## Unchecked *(check)*
 
-- md.rst: `speed_limit_min` 1000 and `speed_limit_max` 200000 KiB/s defaults, and throttling toward the minimum under
-  load. 50 MB/s "under load" is illustrative.
+- 50 MB/s "under load" is illustrative.
 - Datasheet rates 10¹⁴ / 10¹⁵ and that they are stated as maxima.
-- md(4) bad block list: md records the block and continues the recovery; without it, the member with the read error is
-  failed. Hardware controllers that abort: "many", not measured.
-- `/proc/mdstat` text for a failed RAID 5/6 (`active` with `[4/2]` is what the model prints) and the device numbers
-  after recovery (`sde[4]` stays 4 while taking slot 2).
+- Hardware controllers that abort on a URE: "many", not measured.
+- The device numbers after recovery (`sde[4]` stays 4 while taking slot 2).
 - *window of vulnerability* — razdoblje ranjivosti; *unrecoverable read error* — nepopravljiva greška čitanja (task: check).
 
 ## Term pairs (missing from `kit/glossary.js`)

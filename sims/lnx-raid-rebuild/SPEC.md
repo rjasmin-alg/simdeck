@@ -14,9 +14,11 @@ they are taken as given here and linked from the explanation).
   diskova" and "Šire o temi": RAID 4/5 keep working when one device fails; RAID 6 survives any two; `/proc/mdstat`
   layout (`resync … speed=201344K/sec`); citing md(4) and mdadm(8).
 - **md(4)**: RAID 5 degraded has no redundancy; RAID 6 survives two failed devices; recovery onto a spare; the bad block
-  list ("BAD BLOCK LIST") lets md record an unreadable block instead of failing the device *(check)*.
+  list ("BAD BLOCK LIST") lets md record an unreadable block instead of failing the device
+  (https://man7.org/linux/man-pages/man4/md.4.html); mdadm reserves the list with 1.x metadata (https://man7.org/linux/man-pages/man8/mdadm.8.html).
 - **Kernel `Documentation/admin-guide/md.rst`**: `/proc/sys/dev/raid/speed_limit_min` (default 1000 KiB/s) and
-  `speed_limit_max` (default 200000 KiB/s); a rebuild is throttled toward the minimum while other I/O runs *(check)*.
+  `speed_limit_max` (default 200000 KiB/s); a rebuild is throttled toward the minimum while other I/O runs
+  (https://man7.org/linux/man-pages/man4/md.4.html; defaults in https://github.com/torvalds/linux/blob/v6.12/drivers/md/md.c).
 - **md driver `status_resync`** (`drivers/md/md.c`): the bar `x = per_milli / 50` `=`, `>`, `20 − x` dots; per mille
   printed `%3u.%u`; `finish` = remaining blocks / speed in whole seconds, printed `rt / 60` `.` `(rt % 60) / 6` min. Same
   code as in `lnx-mirror-not-backup`, where it reproduces the book's line exactly.
@@ -68,7 +70,7 @@ seed 18).
 | # | Rule | Source |
 |---|---|---|
 | 1 | Rebuilding one disk reads all of every surviving disk: bits read = (n − 1) × size × 8. Each band reads its 10 % from every disk alive in that band (after a second failure in RAID 6, one disk fewer). | ossim-raid-cache §3.5; md(4) recovery |
-| 2 | Rebuild time = size / rebuild speed; each band advances the clock by a tenth. md keeps the speed between `speed_limit_min` 1000 KiB/s and `speed_limit_max` 200000 KiB/s; under load it is throttled toward the minimum (here 50 MB/s as "under load", 200 MB/s idle = 195312 K/sec ≤ 200000). | md.rst *(check)*; ch12 `speed=201344K/sec` |
+| 2 | Rebuild time = size / rebuild speed; each band advances the clock by a tenth. md keeps the speed between `speed_limit_min` 1000 KiB/s and `speed_limit_max` 200000 KiB/s; under load it is throttled toward the minimum (here 50 MB/s as "under load", 200 MB/s idle = 195312 K/sec ≤ 200000). | md(4), md.c; ch12 `speed=201344K/sec` |
 | 3 | P(≥ 1 URE) = 1 − (1 − 1/r)^bits ≈ 1 − e^(−bits/r), r from the datasheet (10¹⁴ desktop, 10¹⁵ enterprise). These are worst-case specifications, not measured rates: the page says so (card note, explanation). | datasheets *(check)* |
 | 4 | With no parity left (RAID 5 degraded, RAID 6 with two failed) a URE cannot be corrected. `onUre = abort`: the rebuild stops, the disk with the read error is marked failed, the array is failed. `onUre = badblock`: the band is marked bad on the new disk (`lost`), `lostStripes + 1`, the rebuild goes on. | md(4) bad block list *(check)*; controller behaviour *(check)* |
 | 5 | RAID 6 with one disk failed still has one parity: a URE is corrected (`fixed`) and the rebuild goes on. | ch12 "Šire o temi"; md(4) |
@@ -86,7 +88,8 @@ seed 18).
 - After the array fails, a further step changes nothing (`steps()` stops there).
 - `/proc/mdstat`: the slot being recovered shows `_` until the last band is written; the first failed disk stays listed
   with `(F)` (it was not removed); the spare shows `(S)` until recovery starts; the recovery line exists only while
-  rebuilding. A failed array is still printed `active` with its `[n/m]` *(check: md's exact text for a failed array)*.
+  rebuilding. A failed array is printed `broken` with its `[n/m]` (https://github.com/torvalds/linux/blob/v6.12/drivers/md/md.c,
+  `md_seq_show`; kernels before 6.12 print `active`).
 - All presets, steps and outcomes come from the model; nothing is scripted per step.
 
 ## Presets (expected numbers; derived, the task's "unchecked" values reproduced)

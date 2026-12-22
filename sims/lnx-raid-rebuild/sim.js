@@ -16,7 +16,7 @@
   /** Later failures, by hour since the first one (param `later`); they hit disks n − 1, then 0. */
   var LATER = { none: [], h15: [15], 'h18-32': [18, 32] };
   var LEVELS = [5, 6], SIZES = [4, 6, 12], SPEEDS = [200, 50], RATES = ['1e14', '1e15'], ON_URE = ['abort', 'badblock'];
-  /** md's /proc/sys/dev/raid limits in KiB/s (kernel admin-guide md.rst, check). */
+  /** md's /proc/sys/dev/raid limits in KiB/s (defaults in drivers/md/md.c). */
   var SPEED_LIMIT_MIN = 1000, SPEED_LIMIT_MAX = 200000;
 
   /** mulberry32, the same generator as Simdeck.rng. */
@@ -106,12 +106,12 @@
       var done = Math.round(s.progress * o.devKiB);
       rec = { done: done, total: o.devKiB, speedK: o.speedK };
     }
-    return { level: s.level, members: members, n: s.n, active: active, map: map, blocks: (s.n - o.parity) * o.devKiB, recovery: rec };
+    return { level: s.level, broken: arrayState(s) === 'failed', members: members, n: s.n, active: active, map: map, blocks: (s.n - o.parity) * o.devKiB, recovery: rec };
   }
-  /** The /proc/mdstat text (md's layout; the recovery bar as md's status_resync draws it). */
+  /** The /proc/mdstat text (md's layout; a failed array is `broken`, `active` before kernel 6.12; the recovery bar as md's status_resync draws it). */
   function mdstatLines(m) {
     var out = ['Personalities : [raid6] [raid5] [raid4]',
-      'md0 : active raid' + m.level + ' ' + m.members.map(function (x) {
+      'md0 : ' + (m.broken ? 'broken' : 'active') + ' raid' + m.level + ' ' + m.members.map(function (x) {
         return x.name + '[' + x.role + ']' + (x.F ? '(F)' : '') + (x.S ? '(S)' : '');
       }).join(' '),
       '      ' + m.blocks + ' blocks super 1.2 level ' + m.level + ', 512k chunk, algorithm 2 [' + m.n + '/' + m.active + '] [' + m.map + ']'];

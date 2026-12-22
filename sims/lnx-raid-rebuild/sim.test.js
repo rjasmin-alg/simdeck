@@ -164,6 +164,7 @@ test('rule 4: degraded RAID 5 cannot correct a URE: abort fails the array; badbl
   assert.equal(s.ev.cause, 'ure');
   assert.equal(s.ev.done, false);
   assert.equal(box(s), '[4/2] [U__U]', 'the disk with the read error is failed too');
+  assert.match(logic.mdstatLines(s.mdstat)[1], /^md0 : broken raid5 /, 'a failed array is broken, not active');
   const bb = end({ onUre: 'badblock' });
   assert.equal(logic.steps(P({ onUre: 'badblock' })), 11);
   assert.equal(bb.array, 'optimal');
@@ -213,6 +214,7 @@ test('rule 6: a second failure fails RAID 5; RAID 6 goes on with no parity; a th
   assert.equal(logic.steps(P(pfx)), 11);
   assert.deepEqual(s11.ev.fails, [{ disk: 'sda', hours: 32, nth: 3 }]);
   assert.equal(s11.array, 'failed');
+  assert.match(logic.mdstatLines(s11.mdstat)[1], /^md0 : broken raid6 /);
   // a URE after the second failure of RAID 6 loses a stripe (badblock)
   let lost = null;
   for (let seed = 1; seed <= 99 && !lost; seed++) {

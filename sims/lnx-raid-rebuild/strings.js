@@ -107,7 +107,7 @@
       capOdds: 'Kad disk otkaže, obnova pročita {bits} bita; izgledi za barem jednu *unrecoverable read error* (URE, nepopravljiva greška čitanja) iznose {p}.',
       capBand: 'Pojas {band} je obnovljen: pročitan {from} i upisan na {spare}. Sat: {h}.',
       capFixed: ['Na {d} se jedan sektor ne da pročitati. {lvl} ima još jedan paritet: obnova ga izračuna iz ostalih diskova i ide dalje.', 'Na {d} se {n} sektora ne daju pročitati. {lvl} ima još jedan paritet: obnova ih izračuna iz ostalih diskova i ide dalje.', 'Na {d} se {n} sektora ne da pročitati. {lvl} ima još jedan paritet: obnova ih izračuna iz ostalih diskova i ide dalje.'],
-      capAbort: 'Obnova je na {pct}, a na {d}, jednom od preostalih diskova, sektor se ne da pročitati. {why} nema čime ga nadomjestiti: obnova staje i polje je izgubljeno.',
+      capAbort: 'Obnova je na {pct}, a na {d}, jednom od preostalih diskova, sektor se ne da pročitati. {why} nema čime ga nadomjestiti: obnova staje i polje je izgubljeno. Tako rade mnogi kontroleri i md bez popisa loših blokova.',
       capLost: ['Na {d} se jedan sektor ne da pročitati. {why} nema čime ga nadomjestiti: na novom disku zapisan je loš blok i obnova ide dalje, a gubi se samo ta *stripe* (pruga).', 'Na {d} se {n} sektora ne daju pročitati. {why} nema čime ih nadomjestiti: postaju loši blokovi, gube se {n} pruge, a obnova ide dalje.', 'Na {d} se {n} sektora ne da pročitati. {why} nema čime ih nadomjestiti: postaju loši blokovi, gubi se {n} pruga, a obnova ide dalje.'],
       capFail2r5: 'Nakon {h} otkazuje i {d}. RAID 5 podnosi kvar jednog diska, a drugi tijekom obnove znači da podataka više nema dovoljno: polje je izgubljeno.',
       capFail2r6: 'Nakon {h} otkazuje i {d}. RAID 6 to podnosi, ali više nema nijednog pariteta: sljedeća URE gubi prugu, a sljedeći kvar cijelo polje.',
@@ -131,9 +131,10 @@
         'RAID 5 od 4 × 4 TB to je 62 %. Stopa je gornja granica, ne izmjerena vrijednost: stvarni diskovi su često bolji, ' +
         'ali obećanje je samo to.</p>' +
         '<p>RAID 5 preživi kvar diska, ali ne uvijek i obnovu: URE na preostalom disku nema čime nadomjestiti. Mnogi ' +
-        'kontroleri tada prekinu obnovu i polje je izgubljeno; md s popisom loših blokova zapiše loš blok i nastavi, pa se ' +
-        'gubi samo jedna pruga. RAID 6 ima drugi [[parity]] i takvu grešku ispravi; tek drugi kvar ga ostavlja bez ' +
-        'zalihosti. Razine RAID-a i paritet pokazuje simulator <a href="../raid-cache/index.html">„RAID i priručna memorija diska“</a>.</p>'
+        'kontroleri tada prekinu obnovu i polje je izgubljeno; md, koji uz metapodatke 1.x ima popis loših ' +
+        'blokova, zapiše loš blok i nastavi, pa se gubi samo jedna pruga. RAID 6 ima drugi [[parity]] i takvu grešku ispravi; tek drugi kvar ga ostavlja bez ' +
+        'zalihosti. Polje u kvaru jezgra 6.12 i novije u <code translate="no">/proc/mdstat</code> piše kao ' +
+        '<code translate="no">broken</code>, a starije i dalje kao <code translate="no">active</code>. Razine RAID-a i paritet pokazuje simulator <a href="../raid-cache/index.html">„RAID i priručna memorija diska“</a>.</p>'
     },
     en: {
       stage: 'The array state from /proc/mdstat, a grid of disks and bands with the spare disk; on the right the clock, the window of vulnerability and the odds of a read error',
@@ -228,7 +229,7 @@
       capOdds: 'When a disk fails, the rebuild reads {bits} bits; the odds of at least one unrecoverable read error (URE) on the way: {p}.',
       capBand: 'Band {band} is rebuilt: read {from} and written to {spare}. Clock: {h}.',
       capFixed: ['A sector on {d} cannot be read. {lvl} still has one parity: the rebuild computes it from the other disks and goes on.', '{n} sectors on {d} cannot be read. {lvl} still has one parity: the rebuild computes them from the other disks and goes on.'],
-      capAbort: 'The rebuild is at {pct} and a sector on {d}, one of the surviving disks, cannot be read. {why} has nothing left to rebuild it from: the rebuild stops and the array is lost.',
+      capAbort: 'The rebuild is at {pct} and a sector on {d}, one of the surviving disks, cannot be read. {why} has nothing left to rebuild it from: the rebuild stops and the array is lost. Many controllers do this, and so does md without a bad block list.',
       capLost: ['A sector on {d} cannot be read. {why} has nothing to rebuild it from: a bad block is written on the new disk and the rebuild goes on; only that stripe is lost.', '{n} sectors on {d} cannot be read. {why} has nothing to rebuild them from: they become bad blocks, {n} stripes are lost, and the rebuild goes on.'],
       capFail2r5: 'After {h}, {d} fails too. RAID 5 survives one failed disk; a second during the rebuild leaves too little data: the array is lost.',
       capFail2r6: 'After {h}, {d} fails too. RAID 6 survives that, but no parity is left: the next URE loses a stripe, the next failure the whole array.',
@@ -252,9 +253,11 @@
         'for a 4 × 4 TB RAID 5 that is 62%. The rate is an upper bound, not a measurement: real disks often do better, ' +
         'but that is all the promise says.</p>' +
         '<p>RAID 5 survives a failed disk, but not always the rebuild: a URE on a surviving disk has nothing to be ' +
-        'rebuilt from. Many controllers then stop the rebuild and the array is lost; md with a bad block list records ' +
-        'a bad block and goes on, so only one stripe is lost. RAID 6 has a second [[parity]] and corrects such an ' +
-        'error; only a second failure leaves it with no redundancy. RAID levels and parity are in the ' +
+        'rebuilt from. Many controllers then stop the rebuild and the array is lost; md, which keeps a bad block list ' +
+        'with 1.x metadata, records a bad block and goes on, so only one stripe is lost. RAID 6 has a second [[parity]] and corrects such an ' +
+        'error; only a second failure leaves it with no redundancy. Kernel 6.12 and newer print a failed array in ' +
+        '<code translate="no">/proc/mdstat</code> as <code translate="no">broken</code>, older ones still as ' +
+        '<code translate="no">active</code>. RAID levels and parity are in the ' +
         '<a href="../raid-cache/index.html">RAID and disk cache</a> simulator.</p>'
     }
   };
