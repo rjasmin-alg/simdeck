@@ -82,10 +82,14 @@ see Shared requests.
 
 - Peterson & Brown's burst guarantee is cited from textbooks; rules 5 and 6 are verified by exhaustive tests for
   CRC-4 on the default codeword, not from the paper.
+
+Settled (audit 2026-12-22):
+
 - CRC-8 here is x⁸ + x² + x + 1 (`100000111`, the task's choice); the page names it only "CRC-8".
-- Ethernet's FCS is CRC-32 and a frame failing it is silently dropped (the explanation says both; URM ch07 gives
-  only "4 okteta" and says "dropped" only of runts; the task cites URM for it). IEEE 802.3, no local copy.
-- The task calls 50ohm CC BY-SA; the repo's LICENSE and README say CC BY 4.0, which the credit uses.
+- Ethernet drops a frame whose CRC-32 is wrong: "The DUT shall detect and discard the frame with an invalid value in
+  the FCS field", citing IEEE 802.3-2012 subclause 3.4
+  (https://www.iol.unh.edu/sites/default/files/testsuites/ethernet/MAC/MAC_Test_Suite_v5.3.pdf).
+- 50ohm is CC BY 4.0, as the credit says (https://raw.githubusercontent.com/DARC-e-V/50ohm-contents-dl/main/README.md).
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
 

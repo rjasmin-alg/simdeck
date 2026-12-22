@@ -177,9 +177,11 @@ through the encoding. All four presets set `gen = hamming15`.
 
 ### Captions (examples)
 
-- hr, step 12 of `hamming-a`: "Ne prolaze provjere p1 i p2: sindrom je 0011 = 3. Pogreška je u bitu a na položaju 3;
-  ispravljamo ga."
-- en, the same: "Checks p1 and p2 fail: the syndrome is 0011 = 3. The error is in bit a at position 3; we flip it back."
+- hr, step 12 of `hamming-a`: "Ne prolaze provjere p1 i p2: sindrom je 0011 = 3. Pokazuje na bit a na
+  položaju 3; primatelj mijenja taj bit." (With two errors the syndrome points at a correct bit, so the caption never says
+  that the error is there.)
+- en, the same: "Checks p1 and p2 fail: the syndrome is 0011 = 3. It points at bit a at position 3; the receiver
+  flips that bit."
 
 ### Misconceptions addressed
 
