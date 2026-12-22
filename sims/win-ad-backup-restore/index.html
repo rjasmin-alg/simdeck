@@ -238,7 +238,8 @@
         cell(c, function (x) { return [x.dcs[id].hwm[other], x.dcs[id].knows[other]]; },
           [String(dc.hwm[other]) + ' (' + known + '…)', stale ? h('span', { class: 'br-bad' }, ' ≠ ' + s.dcs[other].inv + '…') : null])),
       h('tr', null, h('th', null, t('rowNetlogon')),
-        cell(c, function (x) { return x.dcs[id].netlogon; }, dc.netlogon === 'paused' ? h('span', { class: 'br-bad' }, t('paused')) : t('running'), true)),
+        cell(c, function (x) { return [x.dcs[id].netlogon, x.dcs[id].dsrm]; },
+          dc.dsrm ? t('dsrmNoService') : dc.netlogon === 'paused' ? h('span', { class: 'br-bad' }, t('paused')) : t('running'), true)),
       h('tr', null, h('th', null, t('rowOu')),
         cell(c, function (x) { return x.dcs[id].ou; }, [data('Brackenridge'), ' ', dc.ou.exists ? t('ouExists') : h('span', { class: 'br-bad' }, t('ouDeleted')),
           ' ', data('v' + group(dc.ou.ver))], true))));

@@ -13,7 +13,7 @@ version raise, and USN rollback with its detection.
 
 Two domain controllers of `quillmoor.example`: **qm-dc01** (`DC01`, the one that is backed up and restored) and
 **qm-dc02** (`DC02`, its partner), drawn with kit view **K2** (two cards, one link, the pull as a packet on it).
-Each card: host name, invocationID, USN, Netlogon state and the role of this step; its UTD (one row per invocationID
+Each card: host name, invocationID, USN, Netlogon state (in DSRM: that the DC serves no clients) and the role of this step; its UTD (one row per invocationID
 it knows, including its own and retired ones), its HWM for the partner and the partner invocationID that HWM belongs
 to; and the state of **`OU=Brackenridge`** (an OU with 99 objects in it: exists or deleted, version).
 Under qm-dc01 the **shelf**: the system-state backup (disk icon) or the VM snapshot (camera icon), with its day, USN
@@ -114,8 +114,9 @@ Active Directory objects"; "Performing a nonauthoritative restore of AD DS"; `wi
    the partner's entry, nothing is detected: the partner pulls only the changes above its HWM, the ones below it are
    never pulled (hatched), and the partner's copies of the lost changes are left out on the way back as the DC's own —
    **silent, permanent divergence with a green lamp**.
-9. **VM-Generation ID** (`vmGenId` on; Windows Server 2012 and later on a hypervisor that exposes it): at boot the DC
-   sees the changed generation ID and acts as after rule 4: new invocationID, retired entry, RID pool discarded.
+9. **VM-Generation ID** (`vmGenId` on; Windows Server 2012 and later on a hypervisor that exposes it): at boot, or
+   before its next write when a running DC is reverted, the DC sees the changed generation ID and acts as after rule
+   4: new invocationID, retired entry, RID pool discarded.
 10. **Recovery from a USN rollback**: forced demotion of the DC and metadata cleanup on a healthy DC (then promote it
     again), or a restore from a good system state backup taken before the rollback; not forcing replication (caption
     only, KB 875495).

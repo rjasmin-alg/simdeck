@@ -23,6 +23,9 @@ UTD entry for each row's invocationID as a bracket). Rules and expected numbers:
   Not Writable set. So with the task's numbers (revert, 600 then 400 writes) the reverted DC is caught at step 6 and
   the lamp turns red. The "green lamp while broken" lesson is the fifth preset, `silent-rollback` (1000 writes after
   the revert: past the partner's 5600, nothing is detected, divergence is permanent).
+- **Netlogon row in DSRM** says that the DC serves no clients, not what the service does: Microsoft says only that the
+  DC "had to remain offline" and "was not able to service client requests"
+  (https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd391916(v=ws.10)).
 - **Watermark reset** (rule 3): shown as "from 0" with the HWM row on qm-dc02 marking the stale invocationID (`≠`).
 - **Cell kinds.** filled = on qm-dc01 not yet pulled; filled ✓ = on both; hatched (`soft`) = on qm-dc01 only and
   covered by qm-dc02's UTD: never pulled; dashed ✓ (`ghost`) = on qm-dc02 only; grey struck (`dead`) = overwritten on
@@ -62,8 +65,9 @@ UTD entry for each row's invocationID as a bracket). Rules and expected numbers:
   reset by supported restores and partners adjusting their watermarks, the silent case (repadmin reports no errors;
   changes above the old UTD replicate, those below never do), recovery by forced demotion and metadata cleanup,
   Windows Server 2012 GenID → new invocationID.
-- Microsoft Learn, "Virtualized domain controller architecture" (VM-GenID safeguards; RID pool discarded) — from
-  memory, not re-read.
+- Microsoft Learn, "Virtualized domain controller architecture" (read 2026-12-22): a changed ID is noticed at boot or,
+  on a running DC, at its next update; the DC "resets the Invocation ID and discards the RID pool":
+  https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-architecture
 - Microsoft Learn (archived), "Ntdsutil: Active Directory", Authoritative restore (read 2026-11-04): "`verinc %d`: a
   numeric value that overrides the default value of 100,000. The version number … will be increased by this value
   times the number of days since backup." So 1 + 3 × 100,000 = 300,001.
@@ -90,7 +94,6 @@ UTD entry for each row's invocationID as a bracket). Rules and expected numbers:
 - The retired invocationID kept in the restored DC's UTD at the backup's USN.
 - Detection on the UTD entry (not the HWM), strictly greater; and that the reverted DC refuses inbound replication
   too once Dsa Not Writable is set.
-- VM-GenID discards the RID pool (caption only).
 - Croatian terms (task marks them *(check)*): nemjerodavna obnova, mjerodavna obnova, snimka, sigurnosna kopija stanja
   sustava, način obnove usluga imenika (DSRM); "vraćanje USN-a" for *USN rollback* is in the task but the page keeps
   the English term (it is the name of the event and the KB).
