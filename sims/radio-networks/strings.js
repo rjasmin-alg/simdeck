@@ -36,6 +36,9 @@
       legendFill: 'poziv u tijeku',
       legendHollow: 'slobodno, čeka ili ugašeno',
       legendNew: 'novo u ovom koraku',
+      legendSrc: 'izvor',
+      legendDst: 'odredište',
+      legendReached: 'paket je stigao',
 
       towerRepeater: 'Repetitor',
       towerFixed: 'Lokacija s fiksnim kanalima',
@@ -80,7 +83,7 @@
       capLoadStart: 'Slot 0: nitko ne govori. Pozivi stižu nasumično (uzorak {seed}), prosječno {load}. Pritisni → za sljedeći slot.',
       capSlot: 'Slot {n}:',
       capNone: 'Nema novih poziva.',
-      capEnded: 'Završava {ids}.',
+      capEnded: ['Završava {ids}.', 'Završavaju {ids}.', 'Završavaju {ids}.'],
       capGranted: '{id} ({team}) dobiva {ch}.',
       capBusy: '{id} ({team}) je blokiran: {ch} je zauzet',
       capNoChan: '{id} ({team}) je blokiran: tim nema svoj kanal ({ch} ne postoji)',
@@ -133,8 +136,8 @@
       presetMeshTtlHint: 'Paket umre prije odredišta',
 
       explain: '<p><b>Konvencionalna mreža.</b> Svaki tim ima svoj kanal, preko repetitora ili izravno (simplex). ' +
-        'Jednostavna je i predvidljiva, ali korištenje spektra je statično: ako je kanal tvog tima zauzet, čekaš, čak i ' +
-        'kad je neki drugi kanal prazan. Simplex ne treba infrastrukturu, ali ograničava domet; repetitor povećava domet, ' +
+        'Jednostavna je i predvidljiva, ali korištenje spektra je statično: ako je kanal tvog tima zauzet, poziv je ovdje blokiran i ' +
+        'propada, čak i kad je neki drugi kanal prazan. Simplex ne treba infrastrukturu, ali ograničava domet; repetitor povećava domet, ' +
         'a kanali i dalje ostaju fiksni.</p>' +
         '<p><b><i lang="en">Trunking</i> (dinamička dodjela kanala), npr. TETRA.</b> Korisnici biraju govornu grupu, a ne ' +
         'frekvenciju. Kontrolni kanal koordinira pristup, a prometni kanal troši samo poziv koji je u tijeku. Kad su svi ' +
@@ -148,7 +151,8 @@
         '<tr><td><i lang="en">Trunking</i></td><td>dinamički, zajednički kanali</td><td>lokacija i kontroler</td><td>učinkovito korištenje spektra</td><td>složena infrastruktura</td></tr>' +
         '<tr><td><i lang="en">Mesh</i></td><td>dijeljene lokalne veze, više skokova</td><td>mnogo releja</td><td>samopopravljanje, malo infrastrukture</td><td>mala propusnost, promjenjiva latencija</td></tr>' +
         '</tbody></table>' +
-        '<p>Jedan korak je jedan vremenski slot. Ponuđeni promet u erlangima (Erl) je prosječan broj istodobnih poziva; ' +
+        '<p>Jedan korak je jedan vremenski slot. Ponuđeni promet u erlangima (Erl) je prosječan broj poziva koji bi istodobno ' +
+        'trajali da kanala ima dovoljno za sve; ' +
         'poziv traje 3 do 7 slotova. Isti uzorak poziva daje iste pozive u obje mreže, pa promjena mreže na istom koraku ' +
         'uspoređuje isto opterećenje. U mesh mreži jedan korak je jedan skok; veći domet daje više izravnih susjeda.</p>'
     },
@@ -181,6 +185,9 @@
       legendFill: 'call in progress',
       legendHollow: 'free, waiting or off',
       legendNew: 'new in this step',
+      legendSrc: 'source',
+      legendDst: 'destination',
+      legendReached: 'packet arrived',
 
       towerRepeater: 'Repeater',
       towerFixed: 'Site with fixed channels',
@@ -225,7 +232,7 @@
       capLoadStart: 'Slot 0: nobody is talking. Calls arrive at random (pattern {seed}), {load} on average. Press → for the next slot.',
       capSlot: 'Slot {n}:',
       capNone: 'No new calls.',
-      capEnded: '{ids} ends.',
+      capEnded: ['{ids} ends.', '{ids} end.'],
       capGranted: '{id} ({team}) gets {ch}.',
       capBusy: '{id} ({team}) is blocked: {ch} is busy',
       capNoChan: '{id} ({team}) is blocked: the team has no channel of its own (there is no {ch})',
@@ -278,8 +285,8 @@
       presetMeshTtlHint: 'The packet dies before the destination',
 
       explain: '<p><b>Conventional network.</b> Each team has its own channel, through a repeater or directly (simplex). ' +
-        'It is simple and predictable, but its use of the spectrum is static: if your team\'s channel is busy, you wait, ' +
-        'even when another channel is empty. Simplex needs no infrastructure but limits the range; a repeater extends ' +
+        'It is simple and predictable, but its use of the spectrum is static: if your team\'s channel is busy, the call ' +
+        'is blocked and lost here, even when another channel is empty. Simplex needs no infrastructure but limits the range; a repeater extends ' +
         'the range, and the channels are still fixed.</p>' +
         '<p><b>Trunking, e.g. TETRA.</b> Users pick a talkgroup, not a frequency. A control channel coordinates access, ' +
         'and only a call in progress uses a traffic channel. When all are busy, new calls wait in a queue. Many groups ' +
@@ -293,7 +300,8 @@
         '<tr><td>Trunked</td><td>dynamic, shared channels</td><td>site and controller</td><td>efficient use of spectrum</td><td>complex infrastructure</td></tr>' +
         '<tr><td>Mesh</td><td>shared local links, many hops</td><td>many relays</td><td>self-healing, little infrastructure</td><td>low throughput, variable latency</td></tr>' +
         '</tbody></table>' +
-        '<p>One step is one time slot. Offered traffic in erlangs (Erl) is the average number of simultaneous calls; a call ' +
+        '<p>One step is one time slot. Offered traffic in erlangs (Erl) is the average number of calls that would be in ' +
+        'progress at once if there were enough channels for all; a call ' +
         'lasts 3 to 7 slots. The same call pattern gives the same calls in both networks, so switching the network at the ' +
         'same step compares the same load. In the mesh one step is one hop; a longer range gives more direct neighbours.</p>'
     }

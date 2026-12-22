@@ -34,6 +34,11 @@
 [data-sim="radio-networks"] .sd-ctl[hidden] { display: none; }
 /* Workaround: the kit ignores visible() on button params; render sets data-net on <html>, so the call-pattern button
    (key N) is hidden in the mesh, where it does nothing. */
+/* the legend names the teams for the channel networks, and the nodes' roles for the mesh */
+[data-sim="radio-networks"][data-net="mesh"] .sd-legend li:has([data-shape="rn-team"]) { display: none; }
+[data-sim="radio-networks"]:not([data-net="mesh"]) .sd-legend li:has([data-shape="rn-src"], [data-shape="rn-dst"], [data-shape="rn-reached"]) { display: none; }
+[data-sim="radio-networks"] .sd-swatch:is([data-shape="rn-src"], [data-shape="rn-dst"], [data-shape="rn-reached"]) { border-radius: 50%; }
+[data-sim="radio-networks"] .sd-swatch[data-shape="rn-reached"] { background: var(--panel); border: 0.2rem solid var(--ink); }
 [data-sim="radio-networks"][data-net="mesh"] .sd-group > button[aria-keyshortcuts="n"] { display: none; }
 
 [data-sim="radio-networks"] .rn {
@@ -441,7 +446,7 @@
     var idle = [];
     for (var i = 1; i <= p.channels; i++) if (!st.active.some(function (a) { return a.ch === i; })) idle.push(ch(i));
     var parts = [];
-    if (st.ended.length) parts.push(t.parts('capEnded', { ids: bold(listOf(st.ended)) }));
+    if (st.ended.length) parts.push(t.parts('capEnded', { n: st.ended.length, ids: bold(listOf(st.ended)) }));
     st.granted.filter(function (id) { return st.arrived.indexOf(id) < 0; }).forEach(function (id) {
       var a = byId[id];
       parts.push(t.parts('capFromQueue', { id: bold(id), team: teamName(a.team), ch: bold(ch(a.ch)), wait: t.n('slots', st.slot - c.prev.queue.filter(function (q) { return q.id === id; })[0].at) }));
@@ -528,7 +533,10 @@
       { id: 'mesh-ttl', label: t('presetMeshTtl'), hint: t('presetMeshTtlHint'), params: { net: 'mesh', ttl: 2 } }
     ],
 
-    legend: L.TEAMS.map(function (team, i) { return { c: i + 1, label: teamName(team) }; }).concat([
+    legend: L.TEAMS.map(function (team, i) { return { c: i + 1, shape: 'rn-team', label: teamName(team) }; }).concat([
+      { c: 1, shape: 'rn-src', label: t('legendSrc') },
+      { c: 3, shape: 'rn-dst', label: t('legendDst') },
+      { shape: 'rn-reached', label: t('legendReached') },
       { shape: 'hollow', label: t('legendHollow') },
       { shape: 'hl', label: t('legendNew') }
     ]),

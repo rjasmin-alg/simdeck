@@ -58,7 +58,8 @@ from here on.
 ## Sources
 
 - The original page (models, positions, wording). Erlang as the unit of offered traffic: standard teletraffic
-  definition (mean number of simultaneous calls).
+  definition, ITU-T E.600 (03/93) 5.6: "The traffic that would be carried by an infinitely large pool of resources"
+  (https://www.itu.int/rec/T-REC-E.600); the calls actually in progress are the traffic carried (5.5).
 
 ## Term pairs (missing from kit/glossary.js; written out in strings.js)
 
