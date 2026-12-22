@@ -1,4 +1,4 @@
-# win-wsus-cloned-id: Clients that never report
+# win-wsus-cloned-id: Clones missing from the console
 
 | | |
 |---|---|

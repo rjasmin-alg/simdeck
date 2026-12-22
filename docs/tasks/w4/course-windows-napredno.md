@@ -61,7 +61,7 @@ published).
 | `win-ipam-reconcile` | IPAM vs reality | 3 | 4.5.5 |
 | `win-ipam-utilisation` | Utilisation and thresholds | 3 | 4.5.5 |
 | `win-update-rings` | Update rings | 3 | 4.5.6 |
-| `win-wsus-cloned-id` | Clients that never report | 3 | 4.5.6 |
+| `win-wsus-cloned-id` | Clones missing from the console | 3 | 4.5.6 |
 | `win-wsus-delivery` | Delivering updates over a WAN | 3 | 4.5.6 |
 | `win-wsus-supersedence` | Superseded updates and cleanup | 3 | 4.5.6 |
 | `win-bitlocker-tpm` | BitLocker and the TPM | 3 | 4.5.7 |

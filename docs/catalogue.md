@@ -697,7 +697,7 @@ instead of repeating them.
 | `win-wsus-flow` | live | How an update reaches a client | Microsoft Update → upstream WSUS → downstream (replica or autonomous) → client; sync, approval, download | step an update through a two-site hierarchy | step | M | P1 | WIN1 |  |  |
 | `win-wsus-groups` | live | Computer groups and approvals | approve per group, deadlines; server-side vs client-side targeting by GPO | approve for test, then production | step | S | P2 | WIN1 | → §5.22 |  |
 | `win-wsus-client-cycle` | live | The client update cycle | detect, download, install, reboot; scan interval, deadlines, active hours | run days of client time with different settings | step | S | P2 | WIN1 |  |  |
-| `win-wsus-cloned-id` | live | Clients that never report | cloned images share one SusClientId, so many machines show as one | deploy clones, check reporting, fix the id | step | S | P2 | WIN2 |  |  |
+| `win-wsus-cloned-id` | live | Clones missing from the console | cloned images share one SusClientId, so many machines show as one | deploy clones, check reporting, fix the id | step | S | P2 | WIN2 |  |  |
 | `win-wsus-supersedence` | live | Superseded updates and cleanup | superseded updates pile up; declining and cleanup keep WSUS alive | run a year of releases with and without cleanup | step | S | P3 | WIN2 |  |  |
 | `win-wsus-delivery` | live | Delivering updates over a WAN | express vs full files, BITS, delivery optimization peers at a branch | update a branch over a slow link | expl | S | P3 | WIN2 |  |  |
 | `win-update-rings` | live in `win-wsus-groups` | Update rings | approval rings and deferrals; a bad patch stopped at ring 1 | release patches through rings | step | S | P2 | WIN2 | → §5.22 |  |
