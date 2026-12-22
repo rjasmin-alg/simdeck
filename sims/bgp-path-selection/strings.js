@@ -40,7 +40,7 @@
       failOB: 'O–B',
       failOA: 'O–A',
       pPrep: 'O produljuje AS put prema B',
-      prepVal: '{n}× više',
+      prepVal: 'još {n}×',
       pWatch: 'Promatraj',
       watchC: 'C (AS64499)',
       watchD: 'D (AS64500)',
@@ -109,7 +109,8 @@
         '<ol><li>najveća <i>local preference</i> (lokalna prednost, LP): postavlja je AS koji prima put, vlastitom ' +
         'politikom, i nikad je ne šalje susjednim AS-ovima;</li>' +
         '<li>zatim najkraći AS put (broji brojeve AS-ova, ASN-ove, ne usmjernike, a ne zna ništa o brzini ni opterećenju);</li>' +
-        '<li>ORIGIN i MED su ovdje jednaki za sve puteve;</li>' +
+        '<li>ORIGIN i MED su ovdje jednaki za sve puteve, a prednost eBGP-a pred iBGP-om i cijena puta do izlaza ne ' +
+        'dolaze u obzir jer je svaki AS jedan okvir;</li>' +
         '<li>na kraju niži <i>router ID</i> (identifikator usmjernika) susjeda koji je put najavio.</li></ol>' +
         '<p>Kad se AS-u promijeni najbolji put, u idućem krugu ga javlja svim susjedima; kad ostane bez puta, šalje ' +
         '<i>withdrawal</i> (povlačenje). Novi put od istog susjeda zamjenjuje stari. Kad nitko nema ništa novo za ' +
@@ -220,7 +221,8 @@
         '<ol><li>the highest <i>local preference</i> (LP): set by the AS that receives the path, by its own policy, and ' +
         'never sent to neighbouring ASes;</li>' +
         '<li>then the shortest AS path (it counts AS numbers, not routers, and knows nothing of speed or load);</li>' +
-        '<li>ORIGIN and MED are equal for every path here;</li>' +
+        '<li>ORIGIN and MED are equal for every path here, and eBGP over iBGP and the interior cost do not arise, ' +
+        'because each AS is one box;</li>' +
         '<li>last, the lower <i>router ID</i> of the neighbour that announced the path.</li></ol>' +
         '<p>When an AS\'s best path changes, it tells all its neighbours in the next round; when it has no path left, it ' +
         'sends a <i>withdrawal</i>. A new path from the same neighbour replaces the old one. When nobody has anything new ' +

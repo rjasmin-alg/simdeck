@@ -58,6 +58,10 @@
 [data-sim="bgp-path-selection"] .bgp-draw { min-width: 0; min-height: 0; display: flex; }
 [data-sim="bgp-path-selection"] .bgp-draw .sd-topo { flex: 1; height: 100%; align-content: stretch; }
 [data-sim="bgp-path-selection"] .sd-topo-chip { font-family: var(--mono); }
+/* a long AS path takes two lines on its link; the two directions of C–D stand above and below it */
+[data-sim="bgp-path-selection"] .sd-topo-chip span { display: block; line-height: 1.3; text-align: center; }
+[data-sim="bgp-path-selection"] .sd-topo-chip:has([data-side='n']) { translate: 0 -50%; }
+[data-sim="bgp-path-selection"] .sd-topo-chip:has([data-side='s']) { translate: 0 50%; }
 [data-sim="bgp-path-selection"] .bgp-side { display: flex; flex-direction: column; gap: 0.45rem; min-width: 0; min-height: 0; }
 [data-sim="bgp-path-selection"] .bgp-side h2 { margin: 0; font-size: var(--fs-sm); color: var(--muted); font-weight: 700; }
 [data-sim="bgp-path-selection"] .bgp-round { font-weight: 700; font-size: var(--fs-lg); }
@@ -180,6 +184,16 @@
   function pathText(path) { return '[' + path.join(' ') + ']'; }
   function asnName(scene, id) { return 'AS' + L.asOf(scene, id).asn; }
 
+  /** The path on a link: at most three ASNs per line, so a chip stays as wide as its place. */
+  function pathChip(m) {
+    var side = m.from === 'C' && m.to === 'D' ? 'n' : m.from === 'D' && m.to === 'C' ? 's' : 'mid';
+    var per = m.path.length > 3 ? Math.ceil(m.path.length / 2) : 3, lines = [];
+    for (var i = 0; i < m.path.length; i += per) lines.push(m.path.slice(i, i + per).join(' '));
+    lines[0] = '[' + lines[0];
+    lines[lines.length - 1] += ']';
+    return h('span', { dataset: { side: side } }, lines.map(function (x) { return h('span', null, x); }));
+  }
+
   // ── the drawing (kit view K2) ──
 
   function renderTopo(c, scene) {
@@ -208,7 +222,7 @@
     var packets = s.msgs.map(function (m) {
       return m.kind === 'withdraw'
         ? { from: m.from, to: m.to, label: t('chipWithdraw'), c: COLOUR[m.from], cast: 'broadcast' }
-        : { from: m.from, to: m.to, label: pathText(m.path), c: COLOUR[m.from], drop: m.result === 'loop' };
+        : { from: m.from, to: m.to, label: pathChip(m), c: COLOUR[m.from], drop: m.result === 'loop', at: 0.5 };
     });
     // phone order: top to bottom, left to right
     nodes.sort(function (x, y) { return POS[x.id][1] - POS[y.id][1] || POS[x.id][0] - POS[y.id][0]; });
