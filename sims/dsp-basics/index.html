@@ -130,7 +130,7 @@
   var sim = null;
 
   // Numbers in the page's language: a decimal comma in Croatian.
-  function num(x) { var s = String(x); return Simdeck.lang === 'hr' ? s.replace('.', ',') : s; }
+  function num(x) { var s = String(x).replace('-', '−'); return Simdeck.lang === 'hr' ? s.replace('.', ',') : s; }
   function trim(x, d) { return num(parseFloat(x.toFixed(d))); }
   function freq(f) { return f >= 1000 ? t('khz', { v: trim(f / 1000, 2) }) : t('hz', { v: trim(f, 0) }); }
   function volts(x) { return x < 0.1 ? t('mv', { v: trim(x * 1000, 0) }) : t('volt', { v: num(x.toFixed(2)) }); }

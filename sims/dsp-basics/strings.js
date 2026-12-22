@@ -19,7 +19,7 @@
       fm: 'Frekvencija NF signala',
       fmHint: 'Bočni pojasevi su toliko udaljeni od frekvencije oscilatora.',
       am: 'Amplituda NF signala',
-      amHint: 'Bez NF signala balansirani modulator na izlazu ne daje ništa.',
+      amHint: 'Bez NF signala balansni modulator na izlazu ne daje ništa.',
       pct: '{v} %',
       hz: '{v} Hz',
       khz: '{v} kHz',
@@ -69,7 +69,7 @@
         '<p>S četiri diode raspoređene u prsten može se izgraditi modulator koji na izlazu potiskuje <em lang="en">carrier</em> (nositelj): <em lang="en">balanced modulator</em> (balansni modulator). Prsten dioda upravlja se signalom oscilatora (ovdje pravokutni, 10 kHz). Ovisno o polaritetu oscilatora, vodi uvijek jedan od dva nasuprotna para dioda, pa se NF signal naizmjenično prenosi na izlaz s jednakim ili obrnutim polaritetom. Pojednostavljeno, NF signal se množi sa signalom oscilatora.</p>' +
         '<p>Udjeli oscilatora na izlazu se u idealnom slučaju međusobno poništavaju: to je <em lang="en">carrier suppression</em> (potiskivanje nositelja). Bez NF signala zato nema izlaznog signala; s NF signalom nastaju gornji i donji <em lang="en">sidebands</em> (bočni pojasevi) na f<sub>OSC</sub> ± f<sub>NF</sub>. Izlaz je <em lang="en">DSB</em> (dvobočnopojasni signal s potisnutim nositeljem).</p>' +
         '<p>Matematički: (U<sub>G</sub> + Û<sub>m</sub> cos ωt) cos Ωt − (U<sub>G</sub> − Û<sub>m</sub> cos ωt) cos Ωt = 2Û<sub>m</sub> cos ωt cos Ωt = Û<sub>m</sub> (cos (Ω + ω)t + cos (Ω − ω)t). Nositelj U<sub>G</sub> cos Ωt se poništava.</p>' +
-        '<p>Da bi se oscilator poništio, sklop mora biti simetričan, dakle izbalansiran. Već mala razlika između dviju grana ostavlja ostatak nositelja. Ovdje oscilator ulazi preko potenciometra: <em lang="en">carrier balance</em> (podešavanje nositelja) pomiče njegov klizač, a cilj je što veće potiskivanje nositelja uz zadržavanje oba bočna pojasa. Pravokutni oscilator daje i neparne harmonike, pa se isti par bočnih pojaseva ponavlja oko 30 kHz.</p>'
+        '<p>Da bi se oscilator poništio, sklop mora biti simetričan, dakle izbalansiran. Već mala razlika između dviju grana ostavlja ostatak nositelja. Ovdje oscilator ulazi preko potenciometra: <em lang="en">carrier balance</em> (podešavanje nositelja) pomiče njegov klizač, a cilj je što veće potiskivanje nositelja uz zadržavanje oba bočna pojasa. Pravokutni oscilator daje i neparne harmonike, pa se par bočnih pojaseva, s trećinom amplitude, ponavlja oko 30 kHz.</p>'
     },
     en: {
       stage: 'A balanced modulator circuit with a diode ring, its output voltage over time and its spectrum',
@@ -122,7 +122,7 @@
         '<p>Four diodes arranged in a ring make a modulator that suppresses the <em lang="en">carrier</em> at its output: a <em lang="en">balanced modulator</em>. The diode ring is driven by the oscillator (here a 10 kHz square wave). Depending on the oscillator\'s polarity, one of the two opposite pairs of diodes conducts, so the AF signal reaches the output alternately with the same and with reversed polarity. Put simply, the AF signal is multiplied by the oscillator signal.</p>' +
         '<p>Ideally the oscillator\'s shares at the output cancel each other: that is <em lang="en">carrier suppression</em>. Without an AF signal there is therefore no output; with one, an upper and a lower <em lang="en">sideband</em> appear at f<sub>OSC</sub> ± f<sub>AF</sub>. The output is a <em lang="en">DSB</em> signal (double sideband, suppressed carrier).</p>' +
         '<p>In formulas: (U<sub>G</sub> + Û<sub>m</sub> cos ωt) cos Ωt − (U<sub>G</sub> − Û<sub>m</sub> cos ωt) cos Ωt = 2Û<sub>m</sub> cos ωt cos Ωt = Û<sub>m</sub> (cos (Ω + ω)t + cos (Ω − ω)t). The carrier U<sub>G</sub> cos Ωt cancels.</p>' +
-        '<p>For the oscillator to cancel, the circuit has to be symmetrical, that is balanced. Even a small difference between the two branches leaves some carrier. Here the oscillator comes in through a potentiometer: <em lang="en">carrier balance</em> moves its wiper, and the aim is as much carrier suppression as possible while keeping both sidebands. A square-wave oscillator also has odd harmonics, so the same pair of sidebands repeats around 30 kHz.</p>'
+        '<p>For the oscillator to cancel, the circuit has to be symmetrical, that is balanced. Even a small difference between the two branches leaves some carrier. Here the oscillator comes in through a potentiometer: <em lang="en">carrier balance</em> moves its wiper, and the aim is as much carrier suppression as possible while keeping both sidebands. A square-wave oscillator also has odd harmonics, so the pair of sidebands repeats around 30 kHz at a third of the amplitude.</p>'
     }
   };
 
