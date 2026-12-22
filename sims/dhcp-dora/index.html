@@ -401,9 +401,10 @@
         h('span', { class: 'dh-seg', dataset: { st: 'REC' }, style: span(from, b.expires) })));
     });
     if (bound) {
+      // two label rows; expiry on the lower one, so that the T2 line does not run through its label
       [[t('mStart'), cl.leaseStart], ['T1', cl.t1], ['T2', cl.t2], [t('mExp'), cl.exp]].forEach(function (mk, i) {
         var edge = cl[['leaseStart', 't1', 't2', 'exp'][i]] / max;
-        axis.append(h('span', { class: 'dh-tick', dataset: { row: i % 2 ? '1' : '2', edge: edge > 0.93 ? 'end' : edge < 0.05 ? 'start' : '' }, style: { left: pos(mk[1]) } },
+        axis.append(h('span', { class: 'dh-tick', dataset: { row: i % 2 ? '2' : '1', edge: edge > 0.93 ? 'end' : edge < 0.05 ? 'start' : '' }, style: { left: pos(mk[1]) } },
           h('span', null, i === 1 || i === 2 ? data(mk[0], '') : mk[0], h('span', { class: 'dh-tt' }, ' ', data(fmt(mk[1], lease), '')))));
       });
     }

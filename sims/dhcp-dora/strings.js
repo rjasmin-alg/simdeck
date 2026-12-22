@@ -49,8 +49,8 @@
       presetWinHint: 'Zadano trajanje zakupa u Windows Serveru. Promjena DNS-a stiže do klijenta tek na T1, nakon 4 dana.',
 
       // legend
-      legUnicast: 'jednoodredišno',
-      legBroadcast: 'emitirano svima',
+      legUnicast: 'unicast (jednom primatelju)',
+      legBroadcast: 'broadcast (svima na segmentu)',
       legLost: '✕ izgubljeno',
       legUpDown: '▲ radi / ▼ ne radi',
       legChanged: 'promijenjeno u ovom koraku',
@@ -107,8 +107,8 @@
       fFrom: 'od',
       fTo: 'prema',
       fHow: 'kako',
-      fBcast: 'emitirano svima',
-      fUni: 'jednoodredišno',
+      fBcast: 'broadcast',
+      fUni: 'unicast',
       fFlag: 'zastavica B',
       o50: '50 tražena adresa',
       o51: '51 trajanje zakupa',
@@ -183,8 +183,9 @@
 
       explain: '<p>Klijent bez adrese ne može nikome pisati izravno, pa DHCPDISCOVER šalje kao ' +
         '<em lang="en">broadcast</em> (emitiranje), s 0.0.0.0:68 na 255.255.255.255:67. Svaki poslužitelj koji radi i ima slobodnu adresu iz svojeg ' +
-        'skupa (<em lang="en">pool</em>) odgovara ponudom, DHCPOFFER. Ponuda nije dodjela. Klijent uzima prvu i opet ' +
-        'emitira DHCPREQUEST s oznakom izabranog poslužitelja, pa ostali iz iste poruke saznaju da nisu izabrani. ' +
+        'skupa (<em lang="en">pool</em>) odgovara ponudom, DHCPOFFER. Ponuda nije dodjela. Klijent ovdje uzima prvu ' +
+        '(smije birati i po sadržaju ponude) i opet emitira DHCPREQUEST s oznakom izabranog poslužitelja, pa ostali iz iste ' +
+        'poruke saznaju da nisu izabrani. ' +
         'Izabrani zapisuje vezu adrese i MAC adrese i potvrđuje je porukom DHCPACK.</p>' +
         '<p>Adresa je posuđena na zadano vrijeme, <em lang="en">lease</em> (zakup). Na T1, pola zakupa, klijent ' +
         'izravno pita poslužitelja koji mu je adresu dao; na T2, sedam osmina zakupa, pita bilo kojeg, emitiranjem. ' +
@@ -364,7 +365,7 @@
 
       explain: '<p>A client without an address cannot send to anyone directly, so it broadcasts DHCPDISCOVER from ' +
         '0.0.0.0:68 to 255.255.255.255:67. Every server that is up and has a free address in its pool answers with an ' +
-        'offer, DHCPOFFER. An offer is not an assignment. The client takes the first one and broadcasts DHCPREQUEST ' +
+        'offer, DHCPOFFER. An offer is not an assignment. Here the client takes the first one (it may also choose by what the offers contain) and broadcasts DHCPREQUEST ' +
         'naming the chosen server, so the others learn from the same message that they were not chosen. The chosen ' +
         'server records the binding of address and MAC address and confirms it with DHCPACK.</p>' +
         '<p>The address is borrowed for a set time, the lease. At T1, half the lease, the client asks the server that ' +

@@ -72,11 +72,11 @@ Rules and expected numbers: `SPEC.md`.
 - URM `uvod-u-racunalne-mreze/book/chapters/14-aplikacijski-sloj.md`, "DHCP: DORA slijed…", and figure
   `ch14-dhcp-dora-broadcast.svg` (all four broadcast).
 - RFC 2131 §3.1, §4.1, §4.3.2, §4.4.1, §4.4.5, §4.4.6; RFC 2132 §3.3, 3.5, 3.8, 9.1, 9.2, 9.7; RFC 3927 (169.254/16).
-- Windows Server 8-day default lease: Microsoft's Windows Server DHCP documentation *(check the exact title)*.
+- Windows Server 8-day default lease: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc783573(v=ws.10)
 
 Unchecked *(check)*: silence of a server without the binding at REBINDING (RFC states it for INIT-REBOOT); the partner's
 hot-standby behaviour (a model of failover, not an RFC); DNS 192.168.180.1 / .53 and pools .101–.102, .151–.152 are
-derived; the 8-day default's documentation title.
+derived.
 
 **Coordinator note (from the task):** URM ch14 says all four DORA messages are broadcast; RFC 2131 §4.1 makes OFFER
 and ACK broadcast only with the BROADCAST flag. The sim follows the RFC with the flag on by default, so the default
@@ -89,7 +89,7 @@ picture matches the book; the field card and the explanation say what changes wi
 | lease | zakup (URM) / dodjela (UL) |
 | lease time | trajanje zakupa |
 | broadcast | *broadcast* (emitiranje) |
-| unicast | jednoodredišno |
+| unicast | *unicast* (jednom primatelju), as `dhcp-relay` |
 | renewing | obnavljanje |
 | rebinding | ponovno vezanje |
 | server identifier | oznaka poslužitelja |
