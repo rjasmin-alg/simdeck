@@ -202,13 +202,16 @@ notification itself (`cmp-incident-clocks`); more than one drifting host or a fa
 - GDPR, Regulation (EU) 2016/679 (EUR-Lex): art. 5(1)(c) data minimisation and (e) storage limitation; art. 32
   security of processing; art. 33(3)(a) the notification describes the categories and approximate number of data
   subjects and records concerned (why "which data was copied" matters). Croatian terms from the official Croatian
-  version: smanjenje količine podataka, ograničenje pohrane, ispitanik. *(check: the Croatian wording of art. 5(1)(c),
-  (e) was not read on EUR-Lex directly)*
+  version: smanjenje količine podataka, ograničenje pohrane, ispitanik. Read 2026-12-22: http://publications.europa.eu/resource/celex/32016R0679.
 - NIS2, Directive (EU) 2022/2555, art. 21 (cybersecurity risk-management measures, incident handling, art. 21(2)(b));
   the implementing regulation for some digital-infrastructure entities, Implementing Regulation (EU) 2024/2690, has a
-  section on logging *(check: section number and whether it names clock synchronisation and retention)*. Croatian
-  law: Zakon o kibernetičkoj sigurnosti (NN 14/2024), named only (owner confirmed 2026-11-08); which article or
-  regulation sets logging measures: open, not stated by the owner.
+  section on logging, Annex point 3.2 "Monitoring and logging"; 3.2.6 asks for synchronised time sources
+  (http://publications.europa.eu/resource/celex/32024R2690). Croatian
+  law: Zakon o kibernetičkoj sigurnosti (NN 14/2024), named only (owner confirmed 2026-11-08); the logging measure is in
+  the Uredba o kibernetičkoj sigurnosti (NN 135/2024), Annex II, measure 5.6: records of the critical network and
+  information systems kept for at least the last 90 days, less for some kinds when their volume limits storage and they
+  cannot be filtered or compressed; synchronised time on all systems; mandatory ("A") at all three levels of measures,
+  so for every ključni and važni subjekt, "where technically feasible" (https://narodne-novine.nn.hr/clanci/sluzbeni/2024_11_135_2217.html).
 - Address 203.0.113.45: RFC 5737 documentation range.
 - Seed sims: `lnx-log-path` (where a log record goes on one host), `win-ipam-audit` (correlating logs), `ntp-sync`
   (clock synchronisation); no answer from the DR instructor material is used.

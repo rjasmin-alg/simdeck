@@ -51,11 +51,10 @@ New stepper (task `docs/tasks/w3/cmp-log-evidence.md`, catalogue `cmp-log-eviden
 ## Sources
 
 - ISO/IEC 27001:2022, Annex A 8.15, 8.16, 8.17 (numbers only).
-- GDPR, Regulation (EU) 2016/679, art. 5(1)(c), (e), art. 32, art. 33(3)(a). *(check: the Croatian wording
-  "smanjenje količine podataka", "ograničenje pohrane" was not read on EUR-Lex directly)*
+- GDPR, Regulation (EU) 2016/679, art. 5(1)(c), (e), art. 32, art. 33(3)(a). The Croatian wording
+  "smanjenje količine podataka", "ograničenje pohrane" read 2026-12-22 at http://publications.europa.eu/resource/celex/32016R0679.
 - NIS2, Directive (EU) 2022/2555, art. 21(2)(b); Implementing Regulation (EU) 2024/2690 (logging for some
-  digital-infrastructure entities). *(check: the section number and what it says on clock synchronisation and
-  retention)*
+  digital-infrastructure entities). Annex point 3.2, clocks in 3.2.6: http://publications.europa.eu/resource/celex/32024R2690.
 - RFC 5737 (documentation addresses).
 - Illustrative (the page says so once): the firm, the accounts, the times, 4,812 files, the retention choices
   30/90/180/365 days, the found day.
@@ -64,8 +63,6 @@ New stepper (task `docs/tasks/w3/cmp-log-evidence.md`, catalogue `cmp-log-eviden
 
 From catalogue §4.13, "Where Croatian and EU practice matters", and this sim (not on the page):
 
-- The name and number of the government regulation under the Zakon o kibernetičkoj sigurnosti *(open: not stated by the owner)*; whether it
-  sets logging measures, a log retention period or clock synchronisation for ključni i važni subjekti *(open: not stated by the owner)*.
 - Any Croatian rule on how long logs that hold personal data may or must be kept (for example from AZOP guidance or
   sector rules) *(open: not stated by the owner)*. The page uses illustrative periods and says only that the period must be written down and
   justified.
@@ -74,6 +71,10 @@ From catalogue §4.13, "Where Croatian and EU practice matters", and this sim (n
 
 ## Settled
 
+- The government regulation is the Uredba o kibernetičkoj sigurnosti, NN 135/2024 (https://narodne-novine.nn.hr/clanci/sluzbeni/2024_11_135_2217.html).
+  Annex II, measure 5.6 sets logging, at least the last 90 days (with an exception for volume) and synchronised time, for
+  the critical systems of ključni i važni subjekti (audit, 2026-12-22). On the page: the explanation; the 30-day choice
+  stays as an example of too short a period.
 - NIS2 is implemented by the Zakon o kibernetičkoj sigurnosti (NN 14/2024) and a government regulation under it:
   owner confirmed 2026-11-08. The page already named the law once, without an article; unchanged (the catalogue line does not name this
   entry).

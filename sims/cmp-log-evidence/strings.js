@@ -188,8 +188,10 @@
         'pristup samo onima koji ga trebaju, uz bilježenje i tog pristupa (sigurnost obrade, čl. 32.).</p>' +
         '<p><b>Odakle pravila.</b> ISO/IEC 27001:2022 u Prilogu A ima kontrole za bilježenje (8.15), nadzor ' +
         '(8.16) i usklađivanje satova (8.17). NIS2 (Direktiva (EU) 2022/2555, čl. 21.) traži mjere za postupanje ' +
-        's incidentima, a u Hrvatskoj je provodi Zakon o kibernetičkoj sigurnosti. Koliko dugo čuvati zapise ' +
-        'ovdje je samo primjer.</p>' +
+        's incidentima, a u Hrvatskoj je provodi Zakon o kibernetičkoj sigurnosti. Razdoblja čuvanja ' +
+        'ovdje su samo primjeri. Uredba o kibernetičkoj sigurnosti (NN 135/2024, Prilog II, mjera 5.6) ključnim i važnim ' +
+        'subjektima za kritične sustave propisuje najmanje zadnjih 90 dana; pojedine vrste zapisa smiju se čuvati kraće ako ' +
+        'ih je previše za pohranu, a ne mogu se filtrirati ni sažeti. Traži i sinkronizirano vrijeme na svim sustavima.</p>' +
         '<p><b>Pojednostavljeno.</b> Kopija stiže u pohranu u istoj minuti; pohrana čuva vremensku oznaku ' +
         'poslužitelja; sat kasni samo na jednom poslužitelju. Tvrtka, računi i brojevi su izmišljeni. Nije pravni ' +
         'savjet. Povezano: put zapisa na Linuxu (<i>lnx-log-path</i>), usklađivanje satova (<i>ntp-sync</i>).</p>'
@@ -366,8 +368,11 @@
         'access only for those who need it, with that access logged too (security of processing, art. 32).</p>' +
         '<p><b>Where the rules come from.</b> ISO/IEC 27001:2022 has Annex A controls for logging (8.15), ' +
         'monitoring (8.16) and clock synchronisation (8.17). NIS2 (Directive (EU) 2022/2555, art. 21) requires ' +
-        'incident-handling measures; in Croatia the Zakon o kibernetičkoj sigurnosti implements it. How long to keep ' +
-        'records is only an example here.</p>' +
+        'incident-handling measures; in Croatia the Zakon o kibernetičkoj sigurnosti implements it. The retention ' +
+        'periods here are only examples. The Croatian cybersecurity regulation (NN 135/2024, Annex II, measure 5.6) sets at ' +
+        'least the last 90 days for the critical systems of essential and important entities; some kinds of records may be ' +
+        'kept for less when there are too many to store and they cannot be filtered or compressed. It also requires ' +
+        'synchronised time on all systems.</p>' +
         '<p><b>Simplified.</b> A copy reaches the store in the same minute; the store keeps the host\'s timestamp; ' +
         'only one host\'s clock drifts. The firm, accounts and numbers are made up. Not legal advice. Related: the ' +
         'path of a log record on Linux (<i>lnx-log-path</i>), clock synchronisation (<i>ntp-sync</i>).</p>'
