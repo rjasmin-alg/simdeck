@@ -33,18 +33,18 @@
       lblBw: 'Širina pojasa',
       noBw: 'nije navedena kao jedan broj',
       bwAxis: 'Širina pojasa svih načina rada, logaritamska skala',
-      pos1: 'modulacija nosioca', pos2: 'modulirajući signal', pos3: 'vrsta informacije',
+      pos1: 'modulacija nositelja', pos2: 'modulirajući signal', pos3: 'vrsta informacije',
 
       // ITU RR Appendix 1: first symbol
-      e1_N: 'nemodulirani nosilac', e1_A: 'AM, dva bočna pojasa', e1_H: 'AM, jedan bočni pojas, puni nosilac',
-      e1_R: 'AM, jedan bočni pojas, smanjeni nosilac', e1_J: 'AM, jedan bočni pojas, potisnuti nosilac',
+      e1_N: 'nemodulirani nositelj', e1_A: 'AM, dva bočna pojasa', e1_H: 'AM, jedan bočni pojas, puni nositelj',
+      e1_R: 'AM, jedan bočni pojas, smanjeni nositelj', e1_J: 'AM, jedan bočni pojas, potisnuti nositelj',
       e1_B: 'AM, neovisni bočni pojasi', e1_C: 'AM, ostatak bočnog pojasa', e1_F: 'frekvencijska modulacija',
       e1_G: 'fazna modulacija', e1_D: 'amplitudna i kutna modulacija', e1_P: 'niz nemoduliranih impulsa',
       e1_K: 'impulsi modulirani amplitudom', e1_L: 'impulsi modulirani širinom', e1_M: 'impulsi modulirani položajem',
-      e1_Q: 'impulsi s kutnom modulacijom nosioca', e1_V: 'kombinacija impulsnih modulacija', e1_W: 'kombinacija načina',
+      e1_Q: 'impulsi s kutnom modulacijom nositelja', e1_V: 'kombinacija impulsnih modulacija', e1_W: 'kombinacija načina',
       e1_X: 'ostalo',
       // second symbol
-      e2_0: 'bez modulirajućeg signala', e2_1: 'digitalni, bez podnosioca', e2_2: 'digitalni, s podnosiocem',
+      e2_0: 'bez modulirajućeg signala', e2_1: 'digitalni, bez podnositelja', e2_2: 'digitalni, s podnositeljem',
       e2_3: 'analogni, jedan kanal', e2_7: 'digitalni, više kanala', e2_8: 'analogni, više kanala',
       e2_9: 'analogni i digitalni zajedno', e2_X: 'ostalo',
       // third symbol
@@ -53,7 +53,7 @@
       e3_W: 'kombinacija', e3_X: 'ostalo',
 
       // table row labels
-      r_bands: 'Opsezi', r_gain: 'Prednost u S/N', r_pol: 'Polarizacija', r_index: 'Indeks modulacije',
+      r_bands: 'Pojasi', r_gain: 'Prednost u S/N', r_pol: 'Polarizacija', r_index: 'Indeks modulacije',
       r_eff: 'Učinkovitost', r_speed: 'Brzina', r_dev: 'Devijacija', r_spacing: 'Razmak kanala',
       r_offset: 'Pomak repetitora', r_related: 'Srodne klase', r_use: 'Primjena', r_time: 'Trajanje slike',
       r_res: 'Razlučivost', r_lpm: 'Linija u minuti', r_tones: 'Tonovi', r_mod: 'Modulacija', r_snr: 'Prag S/N',
@@ -69,16 +69,16 @@
 
       // ── analog: AM / SSB / CW / FM ──
       n_ssb: 'SSB', s_ssb: 'jedan bočni pojas (USB/LSB)',
-      d_ssb: 'Glavni način rada za KV DX veze. Nosilac i drugi bočni pojas su potisnuti, pa sva snaga ide u korisni signal. Iznad 10 MHz USB, ispod LSB.',
+      d_ssb: 'Glavni način rada za KV DX veze. Nositelj i drugi bočni pojas su potisnuti, pa sva snaga ide u korisni signal. Iznad 10 MHz USB, ispod LSB.',
       v_ssb_bands: '80/40/20/15/10 m', v_ssb_gain: '+9 dB u odnosu na AM', v_ssb_pol: 'horizontalna (DX)',
-      note_ssb: 'Zahtijeva sinkronu demodulaciju: prijamnik sam dodaje nosilac (BFO), a fino se ugađa clarifierom (RIT).',
+      note_ssb: 'Zahtijeva sinkronu demodulaciju: prijamnik sam dodaje nositelj (BFO), a fino se ugađa clarifierom (RIT).',
 
-      n_am: 'AM', s_am: 'dva bočna pojasa s nosiocem',
-      d_am: 'Nosilac i oba bočna pojasa. Poseban interes: AM frekvencije (3885, 7290 kHz) i ljubitelji stare opreme. Jednostavna demodulacija.',
-      v_am_index: 'm ≤ 1 (100 %)', v_am_eff: '≤ 33 % (nosilac nosi 2/3 snage)',
+      n_am: 'AM', s_am: 'dva bočna pojasa s nositeljem',
+      d_am: 'Nositelj i oba bočna pojasa. Poseban interes: AM frekvencije (u Regiji 2: 3885, 7290 kHz) i ljubitelji stare opreme. Jednostavna demodulacija.',
+      v_am_index: 'm ≤ 1 (100 %)', v_am_eff: '≤ 33 % (nositelj nosi 2/3 snage)',
 
       n_cw: 'CW', s_cw: 'Morseova abeceda',
-      d_cw: 'Najuža emisija, iznimno probojna. Nosilac se uključuje i isključuje (OOK); filtar 250–500 Hz. QRP DX do 5 W. Prednost na rubovima opsega.',
+      d_cw: 'Vrlo uska emisija, iznimno probojna. Nositelj se uključuje i isključuje (OOK); filtar 250–500 Hz. QRP DX do 5 W. Prednost na rubovima pojasa.',
       v_cw_gain: '~15 dB u odnosu na SSB', v_cw_speed: '5–50+ WPM (PARIS)',
       note_cw: 'QSK (puni break-in) za natjecanja; elektronički taster i paddle za ravnomjerne znakove.',
 
@@ -87,8 +87,8 @@
       v_fm_dev: '±2,5–5 kHz (NFM)', v_fm_spacing: '12,5 / 25 kHz', v_fm_offset: '−600 kHz (2 m), −7,6 MHz (70 cm, Regija 1)',
 
       n_isb: 'DSB / ISB', s_isb: 'neovisni bočni pojasi',
-      d_isb: 'ISB: dva neovisna kanala na istom nosiocu, po jedan u svakom bočnom pojasu. Profesionalne KV veze i linijski multipleks; kod amatera rijetko.',
-      v_isb_related: 'H3E (SSB, puni nosilac), R3E (SSB, smanjeni nosilac)', v_isb_use: 'H3E može demodulirati i obični AM prijamnik',
+      d_isb: 'ISB: dva neovisna kanala na istom nositelju, po jedan u svakom bočnom pojasu. Profesionalne KV veze i linijski multipleks; kod amatera rijetko.',
+      v_isb_related: 'H3E (SSB, puni nositelj), R3E (SSB, smanjeni nositelj)', v_isb_use: 'H3E može demodulirati i obični AM prijamnik',
 
       // ── analog: image and TV ──
       n_sstv: 'SSTV', s_sstv: 'televizija sporog skeniranja',
@@ -96,7 +96,7 @@
       v_sstv_time: '36–128 s', v_sstv_res: '320 × 240 / 160 × 120',
 
       n_atv: 'ATV', s_atv: 'brzo skeniranje, analogna televizija',
-      d_atv: 'Puni video (PAL/NTSC) na 70 cm i višim opsezima: AM s ostatkom bočnog pojasa (VSB) za sliku i FM za zvuk, ili sve u FM-u. Treba širok spektar.',
+      d_atv: 'Puni video (PAL/NTSC) na 70 cm i višim pojasima: AM s ostatkom bočnog pojasa (VSB) za sliku i FM za zvuk, ili sve u FM-u. Treba širok spektar.',
       v_atv_bands: '70 cm, 33 cm (Regija 2), 23 cm',
 
       n_fax: 'WEFAX / KV faks', s_fax: 'radiofaks',
@@ -105,19 +105,19 @@
 
       // ── digital: weak signal ──
       n_ft8: 'FT8', s_ft8: '8-GFSK, slotovi od 15 s',
-      d_ft8: 'Strukturirana poruka od 77 bita u slotovima od 15 s. Prag S/N −20 dB. Od 2017. prevladava u KV DX-u. FEC s LDPC kodom.',
-      v_ft8_mod: '8-GFSK', v_ft8_snr: '−20 dB (šum u 2,5 kHz)', v_ft8_slot: '15 s, od toga 12,6 s odašiljanja',
+      d_ft8: 'Strukturirana poruka od 77 bita u slotovima od 15 s. Prag S/N −21 dB. Od 2017. prevladava u KV DX-u. FEC s LDPC kodom.',
+      v_ft8_mod: '8-GFSK', v_ft8_snr: '−21 dB (šum u 2,5 kHz)', v_ft8_slot: '15 s, od toga 12,6 s odašiljanja',
       v_ft8_sync: 'sat točan na ±1 s (GPS ili mrežno vrijeme)', v_ft8_msg: '77 bita + 14-bitni CRC + LDPC',
       note_ft8: 'FT4: slotovi od 7,5 s za natjecanja. MSK144: meteorski odraz (meteor scatter).',
 
       n_jt65: 'JT65 / JT9', s_jt65: 'dugi ciklusi, vrlo slabi signali',
-      d_jt65: 'JT65: 65 tonova (FSK), ciklus od 1 min, prag −25 dB; standard za EME na VKV-u i UHF-u. JT9: uži, 16 Hz, uglavnom KV. Reed-Solomon FEC.',
-      v_jt65_jt65bw: '178 Hz (65 tonova × 2,69 Hz)', v_jt65_jt9bw: '16 Hz', v_jt65_snr: '−25 dB (JT65A)', v_jt65_cycle: '60 s',
-      v_jt65_fec: 'Reed-Solomon (63,12)',
+      d_jt65: 'JT65: 65 tonova (FSK), ciklus od 1 min, prag −25 dB; standard za EME na VKV-u i UHF-u. JT9: uži, 16 Hz, uglavnom KV. Svaki ima svoj FEC.',
+      v_jt65_jt65bw: '178 Hz (65 tonova, razmak 2,69 Hz)', v_jt65_jt9bw: '16 Hz', v_jt65_snr: '−25 dB (JT65A)', v_jt65_cycle: '60 s',
+      v_jt65_fec: 'JT65: Reed-Solomon (63,12); JT9: konvolucijski kod K = 32, r = 1/2',
 
       n_wspr: 'WSPR', s_wspr: 'svjetionik za mapiranje propagacije',
       d_wspr: '4-FSK svjetionik za mapiranje propagacije, ciklus od 2 min. Prijemi se skupljaju u javnoj bazi na internetu. QRP (200 mW).',
-      v_wspr_snr: '−28 dB', v_wspr_msg: 'pozivni znak + lokator (Maidenhead) + snaga u dBm', v_wspr_cycle: '2 min',
+      v_wspr_snr: '−31 dB', v_wspr_msg: 'pozivni znak + lokator (Maidenhead) + snaga u dBm', v_wspr_cycle: '2 min',
 
       // ── digital: HF text ──
       n_rtty: 'RTTY', s_rtty: 'radioteleprinter, FSK',
@@ -136,9 +136,9 @@
       d_js8: 'FT8 kao prijenosni sloj za slobodan tekst. Pohrani i proslijedi: poruke putuju preko drugih stanica. KV mreža za hitne slučajeve bez interneta.',
       v_js8_snr: '−24 dB', v_js8_funcs: 'prosljeđivanje, grupne i usmjerene poruke', v_js8_use: 'mreža pohrani-i-proslijedi',
 
-      n_thor: 'THOR / THROB', s_thor: 'inkrementalni MFSK',
-      d_thor: 'Podatak je razlika između uzastopnih tonova (IFK), pa signal podnosi pomak frekvencije i drift. Inačice THOR11, THOR22 i druge. Otporan na selektivni feding.',
-      v_thor_thor22bw: '500 Hz', v_thor_speed: '~22 WPM', v_thor_tones: '18 (inkrementalni FSK)',
+      n_thor: 'THOR / THROB', s_thor: 'MFSK, kod THOR-a inkrementalni',
+      d_thor: 'THOR: podatak je razlika između uzastopnih tonova (IFK), pa signal podnosi pomak frekvencije i drift. Inačice THOR11, THOR22 i druge. Otporan na selektivni feding. THROB: najviše dva od 9 tonova odjednom.',
+      v_thor_thor22bw: '524 Hz', v_thor_speed: '~78 WPM (THOR22)', v_thor_tones: '18 (inkrementalni FSK)',
 
       n_email: 'Radio e-pošta', s_email: 'KV/VKV, pohrani i proslijedi',
       d_email: 'E-pošta preko KV ili VKV veze do pristupne stanice spojene na internet; na KV-u PACTOR ili OFDM modem. Svjetska mreža pristupnih stanica; pomorstvo i hitni slučajevi.',
@@ -158,7 +158,7 @@
 
       n_c4fm: 'C4FM', s_c4fm: 'četverorazinski FM, FDMA',
       d_c4fm: '4FSK u FDMA kanalu. Sam prepoznaje je li signal digitalni ili analogni FM. Vokoder AMBE+2. Repetitori se povezuju preko interneta.',
-      v_c4fm_mod: '4FSK (±1,8 / ±0,6 kHz)', v_c4fm_vocoder: 'AMBE+2', v_c4fm_vw: 'govor pune kvalitete, cijeli kanal bez podataka',
+      v_c4fm_mod: '4FSK (±2,7 / ±0,9 kHz)', v_c4fm_vocoder: 'AMBE+2', v_c4fm_vw: 'govor pune kvalitete, cijeli kanal bez podataka',
 
       n_p25: 'P25 (APCO-25)', s_p25: 'Phase 1 / Phase 2',
       d_p25: 'Američki standard javne sigurnosti; amateri ga koriste eksperimentalno. Vokoder IMBE/AMBE, C4FM/CQPSK. Phase 2: TDMA, učinkovitost kanala od 6,25 kHz.',
@@ -175,12 +175,12 @@
       v_packet_r1200: 'Bell 202 AFSK', v_packet_r9600: 'G3RUH, filtrirani FSK', v_packet_frame: 'AX.25 u HDLC okviru',
 
       n_ipnet: 'HAMNET / mesh', s_ipnet: 'amaterske IP mreže',
-      d_ipnet: 'Mreže izvedene iz 802.11 na amaterskim mikrovalnim frekvencijama. Usmjeravanje OLSR u mesh mrežama. VoIP, video, IP telemetrija.',
-      v_ipnet_freq: '2,4 / 5,7 GHz (Regija 1); 900 MHz samo u Regiji 2', v_ipnet_routing: 'OLSR (mesh)',
+      d_ipnet: 'Mreže izvedene iz 802.11 na amaterskim mikrovalnim frekvencijama. Usmjeravanje Babel u mesh mrežama. VoIP, video, IP telemetrija.',
+      v_ipnet_freq: '2,4 / 5,7 GHz (Regija 1); 900 MHz samo u Regiji 2', v_ipnet_routing: 'Babel (mesh, ranije OLSR)',
       note_ipnet: 'NPR (New Packet Radio) nosi IP na 70 cm: sporije, ali dalje.',
 
       n_datv: 'DATV / DVB-S', s_datv: 'digitalna amaterska TV',
-      d_datv: 'Video DVB-S/S2 (H.264) na 23 cm i višim opsezima. Jeftin SDR kao odašiljač. Širokopojasni transponder satelita QO-100.',
+      d_datv: 'Video DVB-S/S2 (H.264) na 23 cm i višim pojasima. Jeftin SDR kao odašiljač. Širokopojasni transponder satelita QO-100.',
       v_datv_std: 'DVB-S / DVB-S2', v_datv_codec: 'H.264 / H.265', v_datv_qo100wb: '2401,5–2409,5 MHz gore, 10491–10499 MHz dolje',
       v_datv_sr: '333 kS/s – 4 MS/s',
 
@@ -190,7 +190,7 @@
 
       n_sat: 'Satelitske veze', s_sat: 'LEO / GEO: QO-100, FO-29 …',
       d_sat: 'Linearni transponderi (SSB/CW) na satelitima u niskoj orbiti. QO-100 je geostacionaran: uskopojasni SSB transponder i širokopojasni DATV transponder.',
-      v_sat_qo100nb: '2400 MHz gore, 10489 MHz dolje', v_sat_transponder: '250 kHz (uski, linearni)',
+      v_sat_qo100nb: '2400 MHz gore, 10489 MHz dolje', v_sat_transponder: '500 kHz (uski, linearni)',
       v_sat_doppler: 'do ±{d2} kHz (2 m), ±{d70} kHz (70 cm)'
     },
 
@@ -256,11 +256,11 @@
       note_ssb: 'Needs synchronous demodulation: the receiver adds the carrier itself (BFO); fine tuning uses the clarifier (RIT).',
 
       n_am: 'AM', s_am: 'double sideband with carrier',
-      d_am: 'The carrier and both sidebands. A special interest: AM frequencies (3885, 7290 kHz) and vintage equipment. Simple demodulation.',
+      d_am: 'The carrier and both sidebands. A special interest: AM frequencies (3885, 7290 kHz in Region 2) and vintage equipment. Simple demodulation.',
       v_am_index: 'm ≤ 1 (100%)', v_am_eff: '≤ 33% (the carrier takes 2/3 of the power)',
 
       n_cw: 'CW', s_cw: 'Morse code',
-      d_cw: 'The narrowest emission; it gets through where others fail. The carrier is keyed on and off (OOK); a 250–500 Hz filter. QRP DX at up to 5 W. Priority at the band edges.',
+      d_cw: 'A very narrow emission; it gets through where others fail. The carrier is keyed on and off (OOK); a 250–500 Hz filter. QRP DX at up to 5 W. Priority at the band edges.',
       v_cw_gain: '~15 dB over SSB', v_cw_speed: '5–50+ WPM (PARIS)',
       note_cw: 'QSK (full break-in) for contests; an electronic keyer and paddle for even characters.',
 
@@ -285,19 +285,19 @@
       v_fax_lpm: '60–240', v_fax_tones: '1500 Hz black, 2300 Hz white',
 
       n_ft8: 'FT8', s_ft8: '8-GFSK, 15 s slots',
-      d_ft8: 'A structured 77-bit message in 15 s slots. S/N threshold −20 dB. Dominant in HF DX since 2017. LDPC FEC.',
-      v_ft8_mod: '8-GFSK', v_ft8_snr: '−20 dB (noise in 2.5 kHz)', v_ft8_slot: '15 s, 12.6 s of it transmitting',
+      d_ft8: 'A structured 77-bit message in 15 s slots. S/N threshold −21 dB. Dominant in HF DX since 2017. LDPC FEC.',
+      v_ft8_mod: '8-GFSK', v_ft8_snr: '−21 dB (noise in 2.5 kHz)', v_ft8_slot: '15 s, 12.6 s of it transmitting',
       v_ft8_sync: 'clock within ±1 s (GPS or network time)', v_ft8_msg: '77 bits + 14-bit CRC + LDPC',
       note_ft8: 'FT4: 7.5 s slots for contests. MSK144: meteor scatter.',
 
       n_jt65: 'JT65 / JT9', s_jt65: 'long cycles, very weak signals',
-      d_jt65: 'JT65: 65 tones (FSK), 1 min cycle, −25 dB threshold; the EME standard on VHF and UHF. JT9: narrower, 16 Hz, mostly HF. Reed-Solomon FEC.',
-      v_jt65_jt65bw: '178 Hz (65 tones × 2.69 Hz)', v_jt65_jt9bw: '16 Hz', v_jt65_snr: '−25 dB (JT65A)', v_jt65_cycle: '60 s',
-      v_jt65_fec: 'Reed-Solomon (63,12)',
+      d_jt65: 'JT65: 65 tones (FSK), 1 min cycle, −25 dB threshold; the EME standard on VHF and UHF. JT9: narrower, 16 Hz, mostly HF. Each has its own FEC.',
+      v_jt65_jt65bw: '178 Hz (65 tones, 2.69 Hz apart)', v_jt65_jt9bw: '16 Hz', v_jt65_snr: '−25 dB (JT65A)', v_jt65_cycle: '60 s',
+      v_jt65_fec: 'JT65: Reed-Solomon (63,12); JT9: convolutional code K = 32, r = 1/2',
 
       n_wspr: 'WSPR', s_wspr: 'a beacon for propagation mapping',
       d_wspr: 'A 4-FSK beacon for propagation mapping, 2 min cycle. Receptions are collected in a public database on the internet. QRP (200 mW).',
-      v_wspr_snr: '−28 dB', v_wspr_msg: 'callsign + locator (Maidenhead) + power in dBm', v_wspr_cycle: '2 min',
+      v_wspr_snr: '−31 dB', v_wspr_msg: 'callsign + locator (Maidenhead) + power in dBm', v_wspr_cycle: '2 min',
 
       n_rtty: 'RTTY', s_rtty: 'radioteletype, FSK',
       d_rtty: 'Baudot ITA-2 code, 45.45 Bd, 170 Hz shift. Active in contests. AFSK or FSK modulation.',
@@ -315,9 +315,9 @@
       d_js8: 'FT8 as a transport layer for free text. Store and forward: messages travel through other stations. An HF emergency network without the internet.',
       v_js8_snr: '−24 dB', v_js8_funcs: 'relay, group and directed messages', v_js8_use: 'store-and-forward network',
 
-      n_thor: 'THOR / THROB', s_thor: 'incremental MFSK',
-      d_thor: 'The data is the step between successive tones (IFK), so the signal tolerates frequency offset and drift. Variants THOR11, THOR22 and others. Robust against selective fading.',
-      v_thor_thor22bw: '500 Hz', v_thor_speed: '~22 WPM', v_thor_tones: '18 (incremental FSK)',
+      n_thor: 'THOR / THROB', s_thor: 'MFSK, incremental in THOR',
+      d_thor: 'THOR: the data is the step between successive tones (IFK), so the signal tolerates frequency offset and drift. Variants THOR11, THOR22 and others. Robust against selective fading. THROB: at most two of 9 tones at once.',
+      v_thor_thor22bw: '524 Hz', v_thor_speed: '~78 WPM (THOR22)', v_thor_tones: '18 (incremental FSK)',
 
       n_email: 'Radio email', s_email: 'HF/VHF, store and forward',
       d_email: 'Email over an HF or VHF link to a gateway station on the internet; on HF a PACTOR or OFDM modem. A worldwide network of gateway stations; maritime and emergency use.',
@@ -336,7 +336,7 @@
 
       n_c4fm: 'C4FM', s_c4fm: 'four-level FM, FDMA',
       d_c4fm: '4FSK in an FDMA channel. Tells digital from analog FM by itself. AMBE+2 vocoder. Repeaters are linked over the internet.',
-      v_c4fm_mod: '4FSK (±1.8 / ±0.6 kHz)', v_c4fm_vocoder: 'AMBE+2', v_c4fm_vw: 'full-quality voice, the whole channel without data',
+      v_c4fm_mod: '4FSK (±2.7 / ±0.9 kHz)', v_c4fm_vocoder: 'AMBE+2', v_c4fm_vw: 'full-quality voice, the whole channel without data',
 
       n_p25: 'P25 (APCO-25)', s_p25: 'Phase 1 / Phase 2',
       d_p25: 'A US public-safety standard; amateurs use it experimentally. IMBE/AMBE vocoder, C4FM/CQPSK. Phase 2: TDMA, 6.25 kHz channel efficiency.',
@@ -352,8 +352,8 @@
       v_packet_r1200: 'Bell 202 AFSK', v_packet_r9600: 'G3RUH, filtered FSK', v_packet_frame: 'AX.25 in an HDLC frame',
 
       n_ipnet: 'HAMNET / mesh', s_ipnet: 'amateur IP networks',
-      d_ipnet: 'Networks derived from 802.11 on amateur microwave frequencies. OLSR routing in mesh networks. VoIP, video, IP telemetry.',
-      v_ipnet_freq: '2.4 / 5.7 GHz (Region 1); 900 MHz only in Region 2', v_ipnet_routing: 'OLSR (mesh)',
+      d_ipnet: 'Networks derived from 802.11 on amateur microwave frequencies. Babel routing in mesh networks. VoIP, video, IP telemetry.',
+      v_ipnet_freq: '2.4 / 5.7 GHz (Region 1); 900 MHz only in Region 2', v_ipnet_routing: 'Babel (mesh, formerly OLSR)',
       note_ipnet: 'NPR (New Packet Radio) carries IP on 70 cm: slower, but further.',
 
       n_datv: 'DATV / DVB-S', s_datv: 'digital amateur TV',
@@ -367,7 +367,7 @@
 
       n_sat: 'Satellite links', s_sat: 'LEO / GEO: QO-100, FO-29 …',
       d_sat: 'Linear transponders (SSB/CW) on low-orbit satellites. QO-100 is geostationary: a narrowband SSB transponder and a wideband DATV transponder.',
-      v_sat_qo100nb: '2400 MHz up, 10489 MHz down', v_sat_transponder: '250 kHz (narrowband, linear)',
+      v_sat_qo100nb: '2400 MHz up, 10489 MHz down', v_sat_transponder: '500 kHz (narrowband, linear)',
       v_sat_doppler: 'up to ±{d2} kHz (2 m), ±{d70} kHz (70 cm)'
     }
   };

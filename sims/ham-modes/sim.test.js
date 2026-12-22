@@ -103,6 +103,20 @@ test('Doppler on a low-orbit pass: f · v / c, about 3.7 kHz at 2 m and 11 kHz a
   close(L.dopplerKHz(100, 0), 0);
 });
 
+test('the figures checked against their source stay as in it, in both languages (NOTES.md)', () => {
+  for (const lang of ['hr', 'en']) {
+    const s = strings[lang], dot = (x) => x.replace(/,(?=\d)/g, '.');
+    assert.match(s.v_ft8_snr, /−21 dB/);
+    assert.match(s.d_ft8, /−21 dB/);
+    assert.match(s.v_wspr_snr, /−31 dB/);
+    assert.match(s.v_jt65_fec, /JT65: Reed-Solomon \(63,12\); JT9: .*K\s=\s32, r\s=\s1\/2/);
+    assert.match(s.v_thor_speed, /78 WPM/);
+    assert.match(dot(s.v_c4fm_mod), /±2\.7 \/ ±0\.9 kHz/);
+    assert.match(s.v_sat_transponder, /500 kHz/);
+    assert.match(s.v_ipnet_routing, /Babel/);
+  }
+});
+
 // ── filters ──
 
 test('filters: "all" keeps all 27, a category keeps the modes carrying it, in page order', () => {

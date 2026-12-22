@@ -41,26 +41,35 @@ Adopted from `single-page-labs/ham-radio-modes-reference-v2.html` (task `docs/ta
   - DSB/ISB: subtitle "A9W" and "Retrofrekvencijska scena" were wrong / meaningless; ISB is class B (B8E, B9W);
     H3E and R3E kept as related SSB classes. *(check)*
   - SSTV J2F → **J3F** (analog picture through SSB is "3"). ATV A5C / F5C → **C3F / F3F** (C = vestigial
-    sideband, F in third place = television; C in third place is facsimile). *(check)*
+    sideband, F in third place = television; C in third place is facsimile). J3F, C3F and F3F are listed
+    as television in the Croatian rules (NN 150/2022, https://narodne-novine.nn.hr/clanci/sluzbeni/2022_12_150_2313.html).
   - FM repeater offset 70 cm ±5 MHz → **−7.6 MHz (Region 1)**; 2 m −600 kHz. FM bandwidth 11–16 kHz by
     Carson's rule (±2.5 / ±5 kHz deviation, 3 kHz audio), 16K0F3E is the App. 1 example.
-  - FT8 "12-bit CRC" → **14-bit**. *(check)*
+  - FT8 "12-bit CRC" → **14-bit** (https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-2.7.0.html, FT8: LDPC(174,91), 77 bits + 14-bit CRC).
   - Olivia "HDPC FEC" → **Walsh–Hadamard**; "4/8/16/32 tones × 125–1000 Hz" → 125–2000 Hz (as its own table). *(check)*
   - THOR "Doppler compensation" and "11/22/44 tones" → IFK (the data is the step between tones, so drift is
-    tolerated), variants THOR11, THOR22. "~22 WPM" kept *(check)*.
+    tolerated), variants THOR11, THOR22. THOR22 is 524 Hz wide at 78 WPM (the 22 of its name is the 21.5 Bd rate):
+    https://www.w1hkj.org/FldigiHelp/mode_table_page.html . THROB is not incremental: two of nine tones at a time,
+    https://www.w1hkj.org/FldigiHelp/throb_page.html .
   - D-STAR "AMBE+2" → **AMBE** (2.4 kbit/s voice + 1.2 FEC); "DD channel 5 MHz" → **~150 kHz**; "80-bit
     slow-speed data" → 1200 bit/s slow data; "ICOM proprietary" → JARL standard. *(check)*
   - DMR "π/4-DQPSK" → **4FSK**.
-  - C4FM "VW mode: FDMA video stream" → full-rate voice using the whole channel. *(check)*
+  - C4FM symbols ±1.8 / ±0.6 kHz (the P25 values) → **±2.7 / ±0.9 kHz**: *Amateur Radio Digital Standards*, rev. 1.02 of
+    2015, Table 3-1 (wide), https://www.rcqsl.com/manuals/78.pdf .
+  - C4FM "VW mode: FDMA video stream" → full-rate voice using the whole channel (the same document, 4.4 "Voice FR
+    mode").
   - AREDN/HAMNET "900 MHz" is Region 2 only; Region 1 2.4 / 5.7 GHz. *(check)*
   - ATV "33 cm" marked Region 2.
   - DATV "QO-100 WB 10489.5–10490 MHz" (that is the narrowband beacon area) → **10491–10499 MHz down,
     2401.5–2409.5 MHz up**. *(check)*
-  - QO-100 narrowband transponder 500 kHz → **250 kHz**. *(check)*
+  - QO-100 narrowband transponder: **500 kHz**, as in the original. This page wrongly said 250 kHz until 2026-12; the
+    band plan runs from the beacon at 10489.500 to the one at 10490.000 MHz:
+    https://amsat-dl.org/en/p4-a-nb-transponder-bandplan-and-operating-guidelines .
   - LEO Doppler "±10 kHz (2 m), ±40 kHz (70 cm)" → computed ±3.7 / ±11 kHz (3× too high in the original).
   - DATV is also in the "image" filter (its own tag said image); satellites also in "voice" (their tag said voice).
 - Emission classes **added** where the original had none, for the typical way each is sent: WEFAX F3C, FT8 /
-  JT65 / WSPR J2D, RTTY F1B / J2B, PSK31 J2B, APRS F2D. *(check)* The other digital modes show "no class given".
+  JT65 / WSPR J2D, RTTY F1B / J2B, PSK31 J2B, APRS F2D. All five classes are listed for these uses in the
+  Croatian rules (NN 150/2022, https://narodne-novine.nn.hr/clanci/sluzbeni/2022_12_150_2313.html). The other digital modes show "no class given".
 - English-only fragments in the Croatian ("Weak-signal", "store-and-forward", "Hardware") are Croatian now.
 - Dropped: the "← Svi materijali" link (the kit's back link replaces it), the per-category relative bars, the
   footer (its "ITU RR 2020" reference is in the caption). Fonts: the kit's; the original had no network loads.
@@ -69,6 +78,11 @@ Adopted from `single-page-labs/ham-radio-modes-reference-v2.html` (task `docs/ta
 
 - The original page (modes, groups, filters, bands, rows, notes).
 - ITU Radio Regulations, Appendix 1 (emission classes and the necessary-bandwidth designator, with its examples).
+- Checked in the audit of December 2026 against the weak-signal program's own guide, https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-2.7.0.html ,
+  Table 7 and §18.2: FT8 −21 dB, 50 Hz, 12.6 s of 15 s; JT65A −25 dB, 177.6 Hz, RS(63,12); JT9A 15.6 Hz, K = 32,
+  r = 1/2; WSPR −31 dB, 5.9 Hz, 2 min; FT4 7.5 s; clock within ±1 s. JS8 is not covered by it *(check)* −24 dB.
+- Mesh routing: Babel replaced OLSR, https://arednmesh.readthedocs.io/en/latest/arednHow-toGuides/babel.html .
+- 3885 and 7290 kHz lie outside the Croatian amateur bands (NN 150/2022, annex 1), so the AM card names Region 2.
 - IARU Region 1 band plan conventions (repeater offsets, HAMNET bands) for the corrections marked above.
 
 ## Term pairs
