@@ -37,6 +37,7 @@
       c_extend: 'Jedno odstupanje: proširiti uzorak ili prijaviti nalaz',
       c_extendAll: 'Jedno odstupanje u svima: nalaz',
       c_finding: 'Nalaz: kontrola nije djelovala',
+      c_rate: 'Stopa odstupanja {e}: odlučuje dopuštena stopa',
       truthLine: 'Zapravo {failed}',
       o_missed: '✗ promašaj: nijedna greška nije u uzorku',
       o_right: '✓ ovaj put točno',
@@ -110,6 +111,7 @@
       capOne: 'Jedno odstupanje u {n}: još nije nalaz, ali se ne otpisuje kao slučajnost. Revizor proširuje uzorak ili prijavljuje nalaz. Zapravo neispravnih: {k} od {N}.',
       capOneAll: 'Jedno odstupanje u svih {N}: provjereno je sve, nema se što proširiti, pa je to nalaz.',
       capFinding: 'Odstupanja u {n}: {x}. To je nalaz, kontrola nije djelovala. Zapravo neispravnih: {k} od {N} ({r}).',
+      capFindingRate: 'Odstupanja u {n}: {x}, stopa {e}. U ovako velikom uzorku nalaz ovisi o dopuštenoj stopi, najvećoj koju revizor prihvaća. Zapravo neispravnih: {k} od {N} ({r}).',
       capMany: 'Uzoraka po {n}: {d}. S barem jednim odstupanjem: {f} ({fp}); točna vjerojatnost je {ep}, a formula 1 − (1 − {r})ⁿ daje {fm}.',
       nOthers: 'Bez odstupanja, dakle „kontrola djeluje”: {m}, a neispravnih: {k}.',
       capManyClean: 'Uzoraka po {n}: {d}; odstupanje nije našao nijedan, jer neispravnih nema. Revizor vidi isto „nema odstupanja” kao kad uzorak promaši.',
@@ -132,8 +134,11 @@
         'do tvrtke. Te veličine pretpostavljaju da revizor ne očekuje odstupanja: potvrđuju kontrolu koja radi, ne mjere ' +
         'stopu grešaka.</p>' +
         '<p><b>Jedno odstupanje</b> ne otpisuje se kao slučajnost: revizor traži uzrok pa proširuje uzorak ili prijavljuje ' +
-        '<b>nalaz</b> (<i>finding</i>). Dva ili više znače da kontrola nije djelovala tijekom razdoblja.</p>' +
-        '<p>Izvori: ISA 530 (revizijsko uzorkovanje), interni audit iz ISO/IEC 27001 (točka 9.2) i ISO 19011 (dodatak A.6). ' +
+        '<b>nalaz</b> (<i>finding</i>). Dva ili više znače da kontrola nije djelovala tijekom razdoblja. ' +
+        'To vrijedi za male uzorke iz tablice, koji ne očekuju odstupanja (ovdje do 60). Kod većeg uzorka revizor ' +
+        'uspoređuje stopu odstupanja, uz rezervu za slučajnost, s najvećom koju prihvaća (<b>dopuštena stopa</b>, ' +
+        '<i>tolerable rate</i>): 3 u 112 je 2,7 %, pa je nalaz ako revizor prihvaća 2 %, a ne mora biti ako prihvaća 10 %.</p>' +
+        '<p>Izvori: ISA 530 (revizijsko uzorkovanje), interni audit iz ISO/IEC 27001 (točka 9.2) i ISO 19011 (prilog A.6). ' +
         'Uzorkuju se zapisi do kojih vodi trag iz simulatora „Politika, standard, procedura, zapis”. Pojednostavljeno, ' +
         'nije pravni savjet; tvrtka i brojevi su izmišljeni.</p>'
     },
@@ -165,6 +170,7 @@
       c_extend: 'One exception: extend the sample or report a finding',
       c_extendAll: 'One exception in all of them: a finding',
       c_finding: 'Finding: the control did not operate',
+      c_rate: 'Exception rate {e}: the tolerable rate decides',
       truthLine: 'In truth: {failed}',
       o_missed: '✗ missed: no failure was in the sample',
       o_right: '✓ right, this time',
@@ -231,6 +237,7 @@
       capOne: 'One exception in {n}: not a finding yet, but not to be written off as bad luck. The auditor extends the sample or reports a finding. In truth {k} of {N} failed.',
       capOneAll: 'One exception in all {N}: everything was tested, so there is nothing to extend; that is a finding.',
       capFinding: 'Exceptions in {n}: {x}. That is a finding: the control did not operate. In truth {k} of {N} failed ({r}).',
+      capFindingRate: 'Exceptions in {n}: {x}, a rate of {e}. In a sample this large the finding depends on the tolerable rate, the highest the auditor accepts. In truth {k} of {N} failed ({r}).',
       capMany: 'Of {d} samples of {n}, {f} found at least one exception ({fp}); the exact chance is {ep}, and the formula 1 − (1 − {r})ⁿ gives {fm}.',
       nOthers: '{m} reported “no exceptions” although {k} failed.',
       capManyClean: 'Of {d} samples of {n}, none found an exception, because none failed. The auditor sees the same “no exceptions” as when a sample misses.',
@@ -254,7 +261,11 @@
         'These sizes assume the auditor expects no exceptions: they confirm a control that works, they do not measure a ' +
         'failure rate.</p>' +
         '<p><b>One exception</b> is not written off as bad luck: the auditor asks why, then extends the sample or ' +
-        'reports a <b>finding</b>. Two or more mean the control did not operate over the period.</p>' +
+        'reports a <b>finding</b>. Two or more mean the control did not operate over the period. ' +
+        'That holds for the small samples in the table, which expect no exceptions (here up to 60). With a larger ' +
+        'sample the auditor compares the exception rate, with an allowance for chance, with the highest rate they ' +
+        'accept (the <b>tolerable rate</b>): 3 in 112 is 2.7%, a finding if the auditor accepts 2%, but not ' +
+        'necessarily if they accept 10%.</p>' +
         '<p>Sources: ISA 530 (audit sampling), the internal audit of ISO/IEC 27001 (clause 9.2) and ISO 19011 ' +
         '(annex A.6). The items sampled are the records the trail in “Policy, standard, procedure, record” leads to. ' +
         'Simplified, not legal advice; the firm and its numbers are made up.</p>'

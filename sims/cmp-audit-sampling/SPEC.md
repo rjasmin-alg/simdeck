@@ -64,7 +64,10 @@ exact chance and the formula.
    is the smallest n with exact 1 − P(0) ≥ 0.95 (none when k = 0). The **bound**: no exception in n rules out, at 95 %
    confidence, only rates above 1 − 0.05^(1/n) (25 → 11 %). Shares are whole percent, halves up.
 4. **Conclusion** of a sample with x exceptions: 0 → *no exceptions*: the control is taken to operate (no finding);
-   1 → *one exception*: extend the sample or report a finding; 2 or more → *finding*: the control did not operate.
+   1 → *one exception*: extend the sample or report a finding; 2 or more → *finding*: the control did not operate,
+   when n ≤ 60 (the largest usual sample of rule 6: these sizes expect no exceptions; tie-break: 60 is still small).
+   For n > 60, 2 or more → *rate*: the page gives the sample's exception rate x ÷ n (tenths of a percent, halves up)
+   and says that the finding depends on the tolerable rate, which it does not set.
    The verdict against the truth: *caught* when x ≥ 1, else *missed* when k > 0, else *right*.
 5. **Tally.** Over the `draws` samples: how many had 0, 1 and 2+ exceptions, and their shares of `draws` (whole
    percent, halves up, in integers); "found at least one" = 1 + 2+.
@@ -79,7 +82,7 @@ exact chance and the formula.
    `NaN`, `Infinity`, objects) → default; numbers rounded halves up (negatives clamp to the minimum) and clamped (`rate` 0–20,
    `draws` 0–1000, `seed` 1–999999, `n` 1…min(N, 250)); unknown keys are dropped.
 7. **Caption:** no sample yet → `capStart` (or `capStartClean` when k = 0); one sample → `capOne` (1 exception),
-   `capFinding` (2+), `capMiss` (0 and k > 0), `capClean` (0 and k = 0); one exception when n = N → `capOneAll`
+   `capFinding` (2+, n ≤ 60), `capFindingRate` (2+, n > 60), `capMiss` (0 and k > 0), `capClean` (0 and k = 0); one exception when n = N → `capOneAll`
    (nothing left to extend: a finding; the card says so too); more → `capMany` (or `capManyClean` when k = 0).
    Notes, in order: `nOthers` with `capMany` when some samples found nothing (how many said "no exceptions"); `nAll`
    when n ≥ N (every occurrence tested), otherwise `nBelow` when n is below the usual range (n = N is never below it).
@@ -96,7 +99,7 @@ through a port of mulberry32 and the pick; below).
 | 2 | `many` | daily / 2 / 25 / 1000 | 5 | 41 / 59 / 33 / 8 | 40 | 112 | 11 | 591 / 328 / 81 (41 %) | 1: extend |
 | 3 | `clean` | daily / 0 / 25 / 1000 | 0 | 0 / 100 / 0 / 0 | 0 | none | 11 | 1000 / 0 / 0 (0 %) | 0: right |
 | 4 | `bad-control` | daily / 10 / 25 / 1000 | 25 | 94 / 6 / 19 / 74 | 93 | 27 | 11 | 65 / 169 / 766 (94 %) | 1: extend |
-| 5 | `sure` | daily / 2 / 112 / 1000 | 5 | 95 / 5 / 21 / 74 | 90 | 112 | 3 | 54 / 190 / 756 (95 %) | 3: finding |
+| 5 | `sure` | daily / 2 / 112 / 1000 | 5 | 95 / 5 / 21 / 74 | 90 | 112 | 3 | 54 / 190 / 756 (95 %) | 3: rate (2.7 %) |
 | 6 | `monthly` | monthly / 10 / 2 / 1000 | 1 (10) | 17 / 83 / 17 / 0 | 16 | 12 | 78 | 826 / 174 / 0 (17 %) | 0: missed |
 
 Contrasts the presets carry: 1 the auditor's "no exceptions" beside five failed tickets; 2 the same sample size
@@ -155,7 +158,7 @@ outline ✗) · expected share (tick on the bars).
 ## Terms (hr / en)
 
 revizijsko uzorkovanje / audit sampling · populacija / population · uzorak / sample · veličina uzorka / sample
-size · odstupanje / exception (deviation) · stopa odstupanja / deviation rate · proširenje uzorka / extending the
+size · odstupanje / exception (deviation) · stopa odstupanja / deviation rate, exception rate · dopuštena stopa / tolerable rate · proširenje uzorka / extending the
 sample · nalaz / finding · test kontrole / test of a control · zahtjev za promjenu / change ticket.
 
 ## Misconceptions targeted
@@ -170,7 +173,7 @@ sample · nalaz / finding · test kontrole / test of a control · zahtjev za pro
 ## Out of scope
 
 The second stage after one exception (how much to extend), choosing a tolerable deviation rate and confidence level
-formally, statistical vs judgmental sampling, stratification and spreading the sample over the period, sampling of
+formally (the page only says that a large sample is judged against one), statistical vs judgmental sampling, stratification and spreading the sample over the period, sampling of
 amounts (monetary-unit sampling), what makes one occurrence a failure (`cmp-policy-to-record`, the record and its
 trail), and the severity of a finding.
 
@@ -180,8 +183,8 @@ trail), and the severity of a finding.
   sampling risk is the risk that the auditor's conclusion differs from the one testing the whole population would
   give. *(check: paragraph numbers not checked)*
 - ISA 330 (tests of operating effectiveness of controls over the period). *(check)*
-- PCAOB AS 2315 *Audit Sampling* (public text; sample sizes for tests of controls depend on the tolerable rate and
-  the allowable risk). *(check)*
+- PCAOB AS 2315 *Audit Sampling* .34 (the tolerable rate) and .41 (the sample's deviation rate is the best estimate
+  and is compared with it), https://pcaobus.org/oversight/standards/auditing-standards/details/AS2315.
 - ISO 19011:2018, Annex A.6 (sampling in management-system audits), and ISO/IEC 27001:2022 clause 9.2 (internal
   audit), by number only, never quoted. *(check: the annex number from the edition's contents, not checked against a
   copy)*

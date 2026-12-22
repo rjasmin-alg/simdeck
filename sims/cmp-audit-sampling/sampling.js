@@ -53,8 +53,11 @@
   /** Rule 2: the d-th sample (d from 0), sorted. */
   function sample(N, n, seed, d) { return pick(N, n, rng(streamSeed(seed, d + 1))).sort(asc); }
 
-  /** Rule 4: the auditor's reading of a sample with x exceptions. */
-  function conclude(x) { return x === 0 ? 'pass' : x === 1 ? 'extend' : 'finding'; }
+  /** Rule 4: the auditor's reading of a sample of n with x exceptions. Samples up to SMALL (the largest usual one)
+      expect no exceptions, so two are a finding; in a larger one the exception rate is weighed against the tolerable
+      rate, which the model does not know: 'rate'. */
+  var SMALL = 60;
+  function conclude(x, n) { return x === 0 ? 'pass' : x === 1 ? 'extend' : n <= SMALL ? 'finding' : 'rate'; }
 
   /** Rule 3: the exact chance of 0, 1 and 2 or more exceptions in a sample of n from N with k failed
       (hypergeometric). p2 is never below 0. */
@@ -85,7 +88,7 @@
       1 − (1 − c)^(1/n). */
   function upperBound(n, c) { return 1 - Math.pow(1 - c, 1 / n); }
 
-  /** Rules 4-5: many samples. Returns per (exceptions in each sample), hist [pass, extend, finding], and the last
+  /** Rules 4-5: many samples. Returns per (exceptions in each sample), hist [none, one, two or more], and the last
       sample with its exceptions. */
   function run(N, failed, n, draws, seed) {
     var bad = new Set(failed), per = [], hist = [0, 0, 0], last = [], hits = [];
@@ -101,7 +104,7 @@
 
   var model = {
     rng: rng, streamSeed: streamSeed, failuresOf: failuresOf, pick: pick, population: population, sample: sample,
-    conclude: conclude, chance: chance, formula: formula, sizeFor: sizeFor, upperBound: upperBound, run: run
+    SMALL: SMALL, conclude: conclude, chance: chance, formula: formula, sizeFor: sizeFor, upperBound: upperBound, run: run
   };
 
   if (typeof module === 'object' && module.exports) module.exports = model;

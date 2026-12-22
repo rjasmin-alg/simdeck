@@ -2,7 +2,8 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- cmp-audit-sampling: an auditor tests a sample of a control's occurrences; the chance of finding at least one
      failure is 1 − (1 − rate)ⁿ, so 25 misses a 2 % failure rate about 60 % of the time; how often a control runs sets
-     the usual sample; one exception means a larger sample or a finding; "no exceptions" is not "no failures".
+     the usual sample; one exception means a larger sample or a finding; in a sample above 60 two or more are weighed
+     against the tolerable rate; "no exceptions" is not "no failures".
      The stage: the population grid (failed items hatched, the last sample filled, exceptions highlighted), beside it
      the last sample's conclusion against the truth, the tally of every sample drawn against the exact chance, the
      numbers (formula, exact, size for 95 %, the bound) and the usual sample by frequency.
@@ -303,7 +304,7 @@
       var x = s.last;
       kids.push(
         h('p', { translate: 'no' }, t('lastChecked', { n: group(s.n), N: group(s.N), x: t.n('exc', x.x, { n: x.x }) })),
-        h('p', { class: 'as-concl', dataset: { v: x.verdict } }, t(x.verdict === 'extend' && s.all ? 'c_extendAll' : 'c_' + x.verdict)),
+        h('p', { class: 'as-concl', dataset: { v: x.verdict } }, t(x.verdict === 'extend' && s.all ? 'c_extendAll' : 'c_' + x.verdict, { e: rate10(x.rate10) })),
         h('p', { class: 'as-truth' },
           h('span', { translate: 'no' }, t('truthLine', { failed: s.k ? t('failedN', { k: group(s.k), r: rate10(s.rate10) }) : t('failedNone') })),
           h('span', { class: 'as-out', dataset: { o: x.outcome } }, t('o_' + x.outcome))));
@@ -388,7 +389,7 @@
     var k = L.captionKey(s);
     var out = t.parts(k.key, {
       pop: items(s.p.freq, s.N), k: b(group(s.k)), r: b(rate10(s.rate10)), n: b(group(s.n)), N: b(group(s.N)),
-      x: b(s.last ? s.last.x : 0), d: b(group(s.draws)), f: b(group(s.found)), fp: b(pct(s.foundPct || 0)),
+      x: b(s.last ? s.last.x : 0), e: b(rate10(s.last ? s.last.rate10 : 0)), d: b(group(s.draws)), f: b(group(s.found)), fp: b(pct(s.foundPct || 0)),
       ep: b(pct(s.expPct.found)), fm: b(pct(s.formula)), m: b(group(s.draws - s.found))
     });
     k.notes.forEach(function (key) {

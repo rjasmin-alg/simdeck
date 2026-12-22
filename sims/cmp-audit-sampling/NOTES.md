@@ -31,6 +31,10 @@ evidence trail of `cmp-policy-to-record`, §5.24). Rules and expected numbers: `
   (rates above 11 % ruled out at 95 % for n = 25). Both are the "no exceptions is not no failures" point in numbers.
 - **One exception** is shown as its own outcome ("extend the sample or report a finding"); the extension itself
   (a second stage) is out of scope.
+- **Two or more exceptions** are a finding only in a small sample (up to 60, the largest usual size, which expects
+  none). In a larger one the page gives the exception rate and says that the tolerable rate decides: 3 in 112 has a
+  one-sided 95 % upper limit of 6.8 %, against 23.1 % for 2 in 25 (PCAOB AS 2315 .34 and .41). The page sets no
+  tolerable rate of its own: that is the auditor's judgement.
 - **Sampling model in `sampling.js`**, pure and wordless, registered as `SimdeckModels.sampling`, ready for
   `models/sampling.js`: its own mulberry32 (the same stream as `Simdeck.rng`, tested), stream seeds, pick,
   population, sample, conclude, exact chances, formula, size for a target, bound, run.
@@ -68,7 +72,7 @@ evidence trail of `cmp-policy-to-record`, §5.24). Rules and expected numbers: `
   uzorkovanje", not checked)*
 - ISA 330 (tests of operating effectiveness of controls over the period). *(check)*
 - PCAOB AS 2315 *Audit Sampling* (public; sample sizes for tests of controls from the tolerable rate and the allowable
-  risk). *(check)*
+  risk): .34 and .41 read 2026-12-22, https://pcaobus.org/oversight/standards/auditing-standards/details/AS2315.
 - ISO 19011:2018 Annex A.6 (sampling in management-system audits) and ISO/IEC 27001:2022 clause 9.2 (internal audit),
   by number only, never quoted. *(check: the annex number, from the edition's contents, not checked against a copy)*
 - The frequency → usual sample table: common practice in tests of IT general controls, published by several audit
@@ -92,7 +96,7 @@ Not in `kit/glossary.js`; chosen here, for the owner to check in one place:
 
 - *audit sampling* (revizijsko uzorkovanje), *sample* (uzorak), *population* (populacija), *sample size* (veličina
   uzorka).
-- *exception* / *deviation* (odstupanje), *deviation rate* (stopa odstupanja), *finding* (nalaz, as in
+- *exception* / *deviation* (odstupanje), *deviation rate* (stopa odstupanja), *tolerable rate* (dopuštena stopa), *finding* (nalaz, as in
   `cmp-policy-to-record`), *extending the sample* (proširenje uzorka), *test of a control* (test kontrole).
 - *change ticket* (zahtjev za promjenu), *access request* (zahtjev za pristup), *restore test* (test obnove),
   *admin-rights review* (pregled admin. prava), *backup check* (provjera kopija).

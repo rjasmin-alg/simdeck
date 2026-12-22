@@ -77,8 +77,9 @@
     var found = r.hist[1] + r.hist[2];
     var last = null;
     if (p.draws > 0) {
-      var x = r.hits.length, verdict = M.conclude(x);
+      var x = r.hits.length, verdict = M.conclude(x, n);
       last = { idx: r.last, hits: r.hits, x: x, verdict: verdict,
+        rate10: Math.floor((2000 * x + n) / (2 * n)),  // the sample's exception rate, in tenths of a percent, halves up
         outcome: verdict !== 'pass' ? 'caught' : k ? 'missed' : 'right' };
     }
     var usual = USUAL[p.freq];
@@ -117,6 +118,7 @@
     if (s.draws === 0) key = s.k ? 'capStart' : 'capStartClean';
     else if (s.draws === 1) {
       key = s.last.verdict === 'extend' ? (s.all ? 'capOneAll' : 'capOne') : s.last.verdict === 'finding' ? 'capFinding'
+        : s.last.verdict === 'rate' ? 'capFindingRate'
         : s.k ? 'capMiss' : 'capClean';
     } else key = s.k ? 'capMany' : 'capManyClean';
     var notes = [];

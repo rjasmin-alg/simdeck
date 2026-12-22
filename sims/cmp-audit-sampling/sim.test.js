@@ -53,10 +53,31 @@ test('rule 2: the first m picks do not depend on how many are taken (rate adds f
   small.per.forEach((x, d) => assert.ok(big.per[d] >= x, `draw ${d}`));
 });
 
-test('rule 4: 0 exceptions pass, exactly 1 extends, 2 or more is a finding', () => {
-  assert.deepEqual([0, 1, 2, 3, 25].map(M.conclude), ['pass', 'extend', 'finding', 'finding', 'finding']);
+test('rule 4: 0 exceptions pass, exactly 1 extends, 2 or more is a finding in a small sample', () => {
+  assert.deepEqual([0, 1, 2, 3, 25].map((x) => M.conclude(x, 25)), ['pass', 'extend', 'finding', 'finding', 'finding']);
   assert.deepEqual(M.run(4, [0], 4, 1, 1).hist, [0, 1, 0]);        // the whole population, one failed: one exception
   assert.deepEqual(M.run(4, [0, 1], 4, 1, 1).hist, [0, 0, 1]);     // two failed: a finding
+});
+
+test('rule 4: 2 in 25 is a finding; 3 in 112 depends on the tolerable rate; the edge is at 60', () => {
+  assert.equal(M.conclude(2, 25), 'finding');
+  assert.equal(M.conclude(3, 112), 'rate');
+  assert.equal(M.SMALL, 60);
+  assert.equal(M.SMALL, Math.max(...logic.FREQS.map((f) => logic.USUAL[f][1])), 'the largest usual sample');
+  assert.deepEqual([M.conclude(2, 60), M.conclude(2, 61)], ['finding', 'rate']);
+  assert.deepEqual([M.conclude(0, 112), M.conclude(1, 112)], ['pass', 'extend']);
+  const seeds = Array.from({ length: 60 }, (_, i) => i + 1);
+  const small = seeds.map((seed) => S({ seed })).find((s) => s.last.x === 2);
+  assert.deepEqual([small.n, small.last.verdict, small.last.rate10, logic.captionKey(small).key], [25, 'finding', 80, 'capFinding']);
+  const sure = S(preset('sure'));
+  assert.deepEqual([sure.n, sure.last.x, sure.last.verdict, sure.last.rate10], [112, 3, 'rate', 27]);
+  const large = seeds.map((seed) => S({ seed, n: 112 })).find((s) => s.last.x === 3);
+  assert.equal(logic.captionKey(large).key, 'capFindingRate');
+  // the words for the large sample never say that the control did not operate
+  for (const key of ['c_rate', 'capFindingRate']) {
+    assert.doesNotMatch(strings.hr[key], /nije djelovala/);
+    assert.doesNotMatch(strings.en[key], /did not operate/);
+  }
 });
 
 test('rule 4: the verdict against the truth: caught, missed, right', () => {
@@ -287,10 +308,10 @@ test('every preset, frequency, conclusion and caption has its words; the page us
   assert.equal(meta.class, 'explorer');
   assert.equal(meta.steps, undefined);
   assert.match(html, /presets:\s*L\.presets\.map/);
-  const caps = ['capStart', 'capStartClean', 'capOne', 'capOneAll', 'capFinding', 'capMiss', 'capClean', 'capMany', 'capManyClean', 'nOthers', 'nAll', 'nBelow', 'c_extendAll'];
+  const caps = ['capStart', 'capStartClean', 'capOne', 'capOneAll', 'capFinding', 'capFindingRate', 'capMiss', 'capClean', 'capMany', 'capManyClean', 'nOthers', 'nAll', 'nBelow', 'c_extendAll'];
   for (const lang of ['hr', 'en']) {
     for (const f of logic.FREQS) for (const k of ['f_', 'item_']) assert.ok(strings[lang][k + f], `${lang} ${k}${f}`);
-    for (const v of ['pass', 'extend', 'finding']) assert.ok(strings[lang]['c_' + v], `${lang} c_${v}`);
+    for (const v of ['pass', 'extend', 'finding', 'rate']) assert.ok(strings[lang]['c_' + v], `${lang} c_${v}`);
     for (const v of ['missed', 'right', 'caught']) assert.ok(strings[lang]['o_' + v], `${lang} o_${v}`);
     for (const k of caps) assert.ok(strings[lang][k], `${lang} ${k}`);
     for (const x of logic.presets) {
