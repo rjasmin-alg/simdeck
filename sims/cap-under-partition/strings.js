@@ -79,13 +79,13 @@
       capSumCpErr: 'Nijedan odgovor nije zastario, ali zahtjeve klijenta {list} sustav je odbio: ostao je *consistent* ' +
         '(dosljedan), a za tog klijenta nije bio *available* (dostupan).',
       capSumCpOk: 'Nijedan zahtjev nije odbijen i nijedan odgovor nije zastario.',
-      capSumCpMyth: 'CP nije „nikad dostupan“: bez razdvajanja i na strani većine odgovara normalno.',
+      capSumCpMyth: 'CP nije „nikad dostupan”: bez razdvajanja i na strani većine odgovara normalno.',
       capSumAp: 'Svaki zahtjev je dobio odgovor, a cijena je {stale} i {lost}.',
       staleN: ['{n} zastarjelo čitanje', '{n} zastarjela čitanja', '{n} zastarjelih čitanja'],
       lostN: ['{n} izgubljen potvrđen upis', '{n} izgubljena potvrđena upisa', '{n} izgubljenih potvrđenih upisa'],
       capSumApClean: 'Svaki zahtjev je dobio odgovor, ovaj put bez zastarjelih čitanja i bez gubitaka.',
       capSumApPending: 'Replike su još razišle: spajanje će zadržati samo jednu stranu, a upise druge izgubiti.',
-      capSumApMyth: 'AP ne vraća „uvijek krive podatke“: zastari samo ono što se promijenilo na drugoj strani.',
+      capSumApMyth: 'AP ne vraća „uvijek krive podatke”: zastari samo ono što se promijenilo na drugoj strani.',
       noteFull: 'Najviše 20 koraka: vrati se korak unatrag pa dodaj.',
 
       // legend
@@ -129,10 +129,10 @@
         '<p><b>AP</b> pušta svaku repliku da odgovori sama. Manjinska strana i dalje radi, ali čita staro i prima vlastite ' +
         'upise. Pri spajanju dvije vrijednosti ključa x su sukob; ovdje ga rješava <em lang="en">last write wins</em> ' +
         '(posljednji upis pobjeđuje), pa se jedan potvrđeni upis gubi.</p>' +
-        '<p><b>Zablude.</b> „Izaberi bilo koja dva od C, A i P“ (P je <em lang="en">partition tolerance</em>, otpornost na ' +
+        '<p><b>Zablude.</b> „Izaberi bilo koja dva od C, A i P” (P je <em lang="en">partition tolerance</em>, otpornost na ' +
         'razdvajanje mreže): razdvajanje se ne bira, ono se dogodi; izbor je C ili A <i>za vrijeme</i> razdvajanja. ' +
-        '„CP sustavi nikad nisu dostupni“: bez razdvajanja i na strani većine rade normalno. „AP sustavi vraćaju krive ' +
-        'podatke“: zastari samo ono što se promijenilo na drugoj strani.</p>' +
+        '„CP sustavi nikad nisu dostupni”: bez razdvajanja i na strani većine rade normalno. „AP sustavi vraćaju krive ' +
+        'podatke”: zastari samo ono što se promijenilo na drugoj strani.</p>' +
         '<p>Gumbi dodaju zahtjev, razdvajanje ili spajanje kao sljedeći korak; koraci iza njega se brišu. Promjena ' +
         'načina zadržava korak, pa isti tijek možeš vidjeti u drugom načinu.</p>'
     },
