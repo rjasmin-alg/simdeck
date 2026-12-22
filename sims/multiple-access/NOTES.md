@@ -20,7 +20,7 @@ Task `docs/tasks/w3/multiple-access.md` (catalogue `ham-multiple-access`, §4.10
   still be added. One user gets the whole band (FDMA) or the whole frame less one guard time (TDMA); the task's
   "2–4 slots" is read as the presets' range and the maximum 4.
 - **Guard time 2.5 ms** (the task gives none). Two slots then last 27.5 ms each plus 2.5 ms guard, 30 ms per slot,
-  which matches the preset's "30 ms each" and a DMR burst of 27.5 ms *(check)*. The `guard` toggle switches both the
+  which matches the preset's "30 ms each" and a DMR burst of 27.5 ms. The `guard` toggle switches both the
   guard band (FDMA) and the guard time (TDMA).
 - **Unused share is a share of the plane.** `fdma-idle` gives 23.1 % of the band (the task says "25 %": 1 of 4
   channels; the guards take the other 7.5 %). The page shows 23.1 % and the separate guard share; the preset hint
@@ -75,10 +75,13 @@ The shares add up to 1 for every scheme, user count, idle user, guard and band.
 
 ## Unchecked *(check)*
 
-- DMR: two slots per 60 ms frame, 30 ms per slot, a 27.5 ms burst (ETSI TS 102 361-1): not checked against the
-  standard (not available offline). The page only says "2 slots in a 60 ms frame" in the preset hint.
 - Croatian "zaštitni pojas" for guard band (task marks it *(check)*; 50ohm hr does not use the term).
 - Croatian "zaštitno vrijeme" for guard time (simdeck's own, after "zaštitni pojas").
+
+Settled (audit 2026-12-22): DMR has two slots per 60 ms frame, 30 ms each: "Each burst has a total length of 30 ms but
+27,5 ms are used for the 264 bits content" (ETSI TS 102 361-1 v2.5.1,
+https://www.etsi.org/deliver/etsi_ts/102300_102399/10236101/02.05.01_60/ts_10236101v020501p.pdf).
+So `tdma-dmr` sets the param `slots` to 2 and shows no free room.
 
 ## Term pairs (missing from `kit/glossary.js`; written out in both tables)
 
@@ -86,7 +89,7 @@ The shares add up to 1 for every scheme, user count, idle user, guard and band.
 |---|---|---|
 | multiple access | višestruki pristup | 50ohm hr `vielfachzugriff` |
 | FDMA | frekvencijski multipleks | 50ohm hr |
-| TDMA | vremenski multipleks | 50ohm hr |
+| TDMA | višestruki pristup s vremenskom podjelom (vremenski multipleks is TDM) | 50ohm hr |
 | CDMA | kodni multipleks | 50ohm hr |
 | time slot | vremenski slot | 50ohm hr |
 | spreading code | kod za proširenje spektra | 50ohm hr |

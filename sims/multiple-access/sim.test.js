@@ -237,6 +237,12 @@ test('preset tdma-dmr: 2 users in one 12.5 kHz channel, 2 slots of 27.5 ms + 2.5
   assert.deepEqual(s.tdma.slots.map((x) => [x.startMs, x.endMs]), [[0, 27.5], [30, 57.5]]);
   assert.equal(s.tdma.perUser.bandwidthKHz, 12.5);
   assert.equal(s.tdma.perUser.timeShare, 0.458333333);
+  // a DMR frame has two slots: both taken, no room left, and a third user is refused
+  assert.equal(s.tdma.capacity, 2);
+  assert.equal(s.tdma.capacityLeft, 0);
+  assert.deepEqual(S({ ...preset('tdma-dmr'), users: 3 }).tdma.refused, [3]);
+  assert.equal(S({ scheme: 'tdma', users: 2 }).tdma.capacityLeft, 2);   // the default frame still holds 4
+  assert.equal(S({ scheme: 'tdma', users: 2, slots: 3 }).tdma.capacity, 4);   // not on the list: the default
 });
 
 test('preset cdma-2: air (0, 2, 0, 2); receiver 1 +1 → 1, receiver 2 −1 → 0, code + + − − reads 0 (nobody)', () => {
@@ -302,5 +308,6 @@ test('constants SPEC.md names', () => {
   assert.equal(L.MIN_CHANNEL_KHZ, 12.5); assert.equal(L.GUARD_KHZ, 2.5);
   assert.equal(L.FRAME_MS, 60); assert.equal(L.GUARD_MS, 2.5); assert.equal(L.MAX_SLOTS, 4);
   assert.equal(L.MAX_USERS, 5); assert.equal(L.L, 4); assert.deepEqual(L.BANDS, [100, 12.5]);
-  assert.deepEqual(L.defaults, { scheme: 'fdma', users: 4, idle: 0, bits: 13, guard: true, band: 100 });
+  assert.deepEqual(L.defaults, { scheme: 'fdma', users: 4, idle: 0, bits: 13, guard: true, band: 100, slots: 4 });
+  assert.deepEqual(L.SLOTS, [2, 4]);
 });

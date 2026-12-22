@@ -19,6 +19,7 @@
       idle: 'Tko šuti',
       idleNone: 'nitko',
       idleUser: 'korisnik {k}',
+      slots: 'Najviše slotova u okviru',
       guard: 'Zaštitni pojas i vrijeme',
       band: 'Pojas',
       bits: 'Bitovi korisnika',
@@ -68,7 +69,7 @@
       cntUnused: 'neiskorišteno',
       cntPerUser: 'po korisniku',
       perUserV: '{bw} kHz × {ts} % vremena',
-      perUserCdma: '{bw} kHz × 100 % vremena, svoj kod',
+      perUserCdma: '{bw} kHz × 100 % vremena, 4 čipa po bitu',
       cntGuard: 'zaštita',
       cntCollided: 'u sudaru',
       pct: '{v} %',
@@ -102,15 +103,15 @@
       capCdmaCollision: 'Korisnik {k} nema svoj kod: dijeli kod 1 s korisnikom 1. Na zraku je ({air}); prijamnik 1 dobiva {corr} umjesto ±1 i ne može odlučiti.',
       explain: '<p><i>Multiple access</i> (višestruki pristup): više korisnika dijeli isti kanal. Ravnina pokazuje kanal kao ' +
         'vrijeme (vodoravno) × frekvenciju (okomito); svaki postupak je reže na drugi način.</p>' +
-        '<p><i>FDMA</i> (frekvencijski multipleks) reže pojas na kanale, s <i>guard band</i> (zaštitni pojas) između njih. ' +
+        '<p><i>FDMA</i> (višestruki pristup s frekvencijskom podjelom) reže pojas na kanale, s <i>guard band</i> (zaštitni pojas) između njih. ' +
         'Kanal je korisnikov trajno, pa kanal korisnika koji šuti ostaje neiskorišten. Najuži kanal ovdje je 12,5 kHz.</p>' +
-        '<p><i>TDMA</i> (vremenski multipleks) daje svakom korisniku cijeli pojas, ali samo u svojem <i>time slot</i> ' +
+        '<p><i>TDMA</i> (višestruki pristup s vremenskom podjelom) daje svakom korisniku cijeli pojas, ali samo u svojem <i>time slot</i> ' +
         '(vremenski slot) okvira, sa zaštitnim vremenom iza. To traži preciznu <i>synchronisation</i> (vremenska ' +
-        'sinkronizacija): svi broje isti takt. Okvir ovdje ima najviše 4 slota.</p>' +
-        '<p><i>CDMA</i> (kodni multipleks): svi šalju istodobno na cijelom pojasu. Korisnik množi svoj bit (+1 ili −1) ' +
+        'sinkronizacija): svi broje isti takt. Okvir ovdje ima najviše 2 slota, kao DMR, ili 4.</p>' +
+        '<p><i>CDMA</i> (višestruki pristup s kodnom podjelom): svi šalju istodobno na cijelom pojasu. Korisnik množi svoj bit (+1 ili −1) ' +
         'svojim <i>spreading code</i> (kod za proširenje spektra) od 4 čipa; na zraku je zbroj. Prijamnik množi zbroj svojim ' +
         'kodom i dijeli s 4: kodovi su ortogonalni, pa ostali daju 0 i ostaje samo njegov bit. Ortogonalnih kodova duljine 4 ' +
-        'ima samo 4: peti korisnik mora ponoviti kod i dva se korisnika sudare.</p>' +
+        'ima samo 4: peti korisnik mora ponoviti kod i dva se korisnika sudare. Cijena: jedan bit traje 4 čipa, pa svaki korisnik ima četvrtinu brzine koju bi imao sam na cijelom pojasu.</p>' +
         '<p>Primjeri: FDMA u ranim analognim mobilnim mrežama, TDMA u GSM-u, DECT-u i DMR-u, CDMA u UMTS-u i GPS-u. ' +
         'Brojevi u ravnini (100 kHz, 60 ms, 2,5 kHz, 2,5 ms) su ilustrativni.</p>' +
         '<p class="sd-attrib">Pravila prema tečaju 50ohm.de (odjeljak vielfachzugriff), © 50ohm.de-Autorenteam, AJW-Referat des DARC e.V., ' +
@@ -128,6 +129,7 @@
       idle: 'Silent',
       idleNone: 'nobody',
       idleUser: 'user {k}',
+      slots: 'Most slots in a frame',
       guard: 'Guard band and time',
       band: 'Band',
       bits: 'Users\' bits',
@@ -177,7 +179,7 @@
       cntUnused: 'unused',
       cntPerUser: 'per user',
       perUserV: '{bw} kHz × {ts} % of the time',
-      perUserCdma: '{bw} kHz × 100 % of the time, own code',
+      perUserCdma: '{bw} kHz × 100 % of the time, 4 chips per bit',
       cntGuard: 'guard',
       cntCollided: 'colliding',
       pct: '{v} %',
@@ -191,8 +193,6 @@
         'User {ids} refused: the channels would be {w} kHz, narrower than the minimum 12.5 kHz; {b} kHz holds at most {cap}.',
         'Users {ids} refused: the channels would be {w} kHz, narrower than the minimum 12.5 kHz; {b} kHz holds at most {cap}.'
       ],
-      slotWord: ['slot', 'slota', 'slotova'],
-      capTdma1: 'TDMA: jedini korisnik ima cijeli pojas od {b} kHz u jednom slotu od {len} ms svakih 60 ms.',
       slotWord: ['slot', 'slots'],
       capTdma1: 'TDMA: the only user has the whole {b} kHz band in one {len} ms slot every 60 ms.',
       capTdma: 'TDMA: everyone shares the whole {b} kHz band, but each sends only in its own {len} ms slot of the 60 ms frame, so all must keep the same clock.',
@@ -214,11 +214,11 @@
         'belongs to its user for good, so a silent user\'s channel stays unused. Here the narrowest channel is 12.5 kHz.</p>' +
         '<p><i>TDMA</i> (time division) gives every user the whole band, but only in its own <i>time slot</i> of the frame, ' +
         'with a guard time after it. That needs precise <i>synchronisation</i>: everyone counts the same clock. Here a frame ' +
-        'holds at most 4 slots.</p>' +
+        'holds at most 2 slots, as in DMR, or 4.</p>' +
         '<p><i>CDMA</i> (code division): everyone sends at once on the whole band. A user multiplies its bit (+1 or −1) by its ' +
         '<i>spreading code</i> of 4 chips; the air carries the sum. A receiver multiplies the sum by its own code and divides ' +
         'by 4: the codes are orthogonal, so the others give 0 and only its own bit is left. There are only 4 orthogonal codes ' +
-        'of length 4: a fifth user must repeat a code, and two users collide.</p>' +
+        'of length 4: a fifth user must repeat a code, and two users collide. The cost: one bit takes 4 chips, so each user gets a quarter of the bit rate it would have alone on the whole band.</p>' +
         '<p>Examples: FDMA in early analogue mobile networks, TDMA in GSM, DECT and DMR, CDMA in UMTS and GPS. The numbers on ' +
         'the plane (100 kHz, 60 ms, 2.5 kHz, 2.5 ms) are illustrative.</p>' +
         '<p class="sd-attrib">Rules after the 50ohm.de course (section vielfachzugriff), © 50ohm.de-Autorenteam, AJW-Referat des DARC e.V., ' +

@@ -20,9 +20,9 @@ checked by `sim.test.js`.
 | `band` | 100 kHz (default) or 12.5 kHz | the channel to share; 12.5 kHz is one DMR channel (preset `tdma-dmr`) |
 | `MIN_CHANNEL_KHZ` | 12.5 kHz | the narrowest FDMA channel (task) |
 | `GUARD_KHZ` | 2.5 kHz | guard band between FDMA channels (task) |
-| `FRAME_MS` | 60 ms | the TDMA frame (task; DMR's frame *(check)*) |
-| `GUARD_MS` | 2.5 ms | guard time after each TDMA slot (this sim's choice: two slots then give 27.5 ms + 2.5 ms = 30 ms, a DMR burst of 27.5 ms *(check)*) |
-| `MAX_SLOTS` | 4 | slots a frame holds (task: "frame 60 ms in 2–4 slots") |
+| `FRAME_MS` | 60 ms | the TDMA frame (task; DMR's frame, ETSI TS 102 361-1) |
+| `GUARD_MS` | 2.5 ms | guard time after each TDMA slot (this sim's choice: two slots then give 27.5 ms + 2.5 ms = 30 ms, a DMR burst of 27.5 ms, ETSI TS 102 361-1) |
+| `MAX_SLOTS` | 4 | slots a frame holds at most (task: "frame 60 ms in 2–4 slots"); param `slots` sets 2 or 4, and preset `tdma-dmr` 2, as in DMR |
 | `CODES` | + + + +, + − + −, + + − −, + − − + | rows of the 4×4 Walsh–Hadamard matrix |
 | `L` | 4 chips per bit | the code length |
 | `MAX_USERS` | 5 | the `users` range is 1–5 |
@@ -48,7 +48,7 @@ checked by `sim.test.js`.
 4. **Codes** (Proakis ch. 13). The four codes are mutually orthogonal (c_i · c_j = 4 when i = j, else 0), so a
    receiver gets exactly its own user's d, and a code nobody holds reads 0, for any bits of the others.
 5. **Capacity.** FDMA: N ≤ ⌊(B + g)/(12.5 + g)⌋, i.e. 6 in 100 kHz with guards (6.83), 8 without (exactly 8: the
-   floor keeps an exact fit), 1 in 12.5 kHz. TDMA: N ≤ 4 (one user gets one slot of 57.5 ms, not the task's minimum of 2 slots: N follows the users). CDMA: N ≤ L = 4 with orthogonal codes. Past capacity FDMA
+   floor keeps an exact fit), 1 in 12.5 kHz. TDMA: N ≤ `slots` (4 by default, 2 in `tdma-dmr`) (one user gets one slot of 57.5 ms, not the task's minimum of 2 slots: N follows the users). CDMA: N ≤ L = 4 with orthogonal codes. Past capacity FDMA
    and TDMA **refuse** the extra users (they get no channel or slot; the caption says why: FDMA gives the width all
    would get, e.g. 3 users in 12.5 kHz → 2.5 kHz, below 12.5; TDMA "the frame has only 4 slots"); CDMA serves
    everyone but **reuses** a code, and the two holders collide (rule 3).
@@ -74,7 +74,7 @@ ignored.
 
 ## Params
 
-`scheme` FDMA / TDMA / CDMA (default FDMA); `users` 1–5 (4); `idle` none or user 1–5 (none); `guard` toggle (on);
+`scheme` FDMA / TDMA / CDMA (default FDMA); `users` 1–5 (4); `idle` none or user 1–5 (none); `slots` 2 or 4 (4; shown in TDMA only); `guard` toggle (on);
 `band` 100 / 12.5 kHz (100); `bits` 0–31 (13), a mask: user k's bit is bit k − 1 (13 → users 1–5 send 1, 0, 1, 1, 0),
 flipped by clicking a user's label in the CDMA panel.
 
@@ -84,7 +84,7 @@ flipped by clicking a user's label in the CDMA panel.
 |---|---|---|
 | `fdma-4` | FDMA, 4 users | channels 0–23.125, 25.625–48.75, 51.25–74.375, 76.875–100 kHz; capacity 6, 2 left; used 92.5 %, guard 7.5 % |
 | `fdma-idle` | FDMA, 4 users, user 2 silent | 23.125 kHz unused: 23.1 % of the band (1 of 4 channels) |
-| `tdma-dmr` | TDMA, 2 users, 12.5 kHz | slots 0–27.5 and 30–57.5 ms (30 ms each with the guard); 12.5 kHz × 45.8 % of the time |
+| `tdma-dmr` | TDMA, 2 users, 12.5 kHz, 2 slots per frame | no room left; slots 0–27.5 and 30–57.5 ms (30 ms each with the guard); 12.5 kHz × 45.8 % of the time |
 | `cdma-2` | CDMA, 2 users, bits 1, 0 | air (0, 2, 0, 2); receiver 1: +1 → 1; receiver 2: −1 → 0; codes + + − − and + − − +: 0, nobody |
 | `cdma-overflow` | CDMA, 5 users, bits 1, 0, 1, 1, 0 | user 5 reuses code 1; served 3 of 5; air (1, 1, −3, 1); receiver 1: 0, collision; receivers 2–4: 0, 1, 1. With user 5's bit flipped to 1: receiver 1 reads +2, still a collision |
 

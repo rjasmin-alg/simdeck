@@ -10,7 +10,8 @@
   var GUARD_KHZ = 2.5;          // guard band between FDMA channels
   var FRAME_MS = 60;            // TDMA frame
   var GUARD_MS = 2.5;           // guard time after each TDMA slot
-  var MAX_SLOTS = 4;            // slots a TDMA frame holds
+  var MAX_SLOTS = 4;            // slots a TDMA frame holds at most (param `slots`; DMR's frame holds 2)
+  var SLOTS = [2, 4];
   var MAX_USERS = 5;
   // Rows of the 4×4 Walsh–Hadamard matrix (rule 4): mutually orthogonal.
   var CODES = [[1, 1, 1, 1], [1, -1, 1, -1], [1, 1, -1, -1], [1, -1, -1, 1]];
@@ -18,7 +19,7 @@
   var BANDS = [100, 12.5];
   var SCHEMES = ['fdma', 'tdma', 'cdma'];
 
-  var defaults = { scheme: 'fdma', users: 4, idle: 0, bits: 13, guard: true, band: 100 };
+  var defaults = { scheme: 'fdma', users: 4, idle: 0, bits: 13, guard: true, band: 100, slots: 4 };
 
   function clampInt(v, lo, hi, dflt) {
     v = Math.round(Number(v));
@@ -33,12 +34,12 @@
   function flipBit(mask, id) { return mask ^ (1 << (id - 1)); }
 
   /** Rule 5: how many users each scheme can serve. */
-  function capacity(scheme, bandKHz, guard) {
+  function capacity(scheme, bandKHz, guard, slots) {
     if (scheme === 'fdma') {
       var g = guard ? GUARD_KHZ : 0;
       return Math.floor(r9((bandKHz + g) / (MIN_CHANNEL_KHZ + g)));
     }
-    if (scheme === 'tdma') return MAX_SLOTS;
+    if (scheme === 'tdma') return slots || MAX_SLOTS;
     return L;
   }
 
@@ -93,6 +94,7 @@
     var mask = clampInt(p.bits, 0, 31, defaults.bits);
     var band = BANDS.indexOf(Number(p.band)) >= 0 ? Number(p.band) : defaults.band;
     var guard = !!p.guard;
+    var slots = SLOTS.indexOf(Number(p.slots)) >= 0 ? Number(p.slots) : defaults.slots;
     var users = [];
     // Rule 6: users take channels, slots and codes in the order they were added, lowest free index first;
     // in CDMA, past L the codes are reused from the lowest index (user L + 1 gets code 1).
@@ -122,7 +124,7 @@
     // the channel width if all n users had one (below MIN_CHANNEL_KHZ: the reason a user is refused)
     fdma.wouldBeKHz = r9((band - (n - 1) * g) / n);
 
-    var capT = capacity('tdma', band, guard), nT = Math.min(n, capT), T = tdmaSlots(nT, guard);
+    var capT = capacity('tdma', band, guard, slots), nT = Math.min(n, capT), T = tdmaSlots(nT, guard);
     var tdma = common('tdma', capT, { bandwidthKHz: band, timeShare: T.lenMs / FRAME_MS },
       idle && idle <= nT ? r9(T.lenMs / FRAME_MS) : 0, r9(nT * gt / FRAME_MS));
     tdma.slots = T.slots.map(function (x) { x.active = x.user !== idle; return x; });
@@ -162,14 +164,14 @@
   var presets = [
     { id: 'fdma-4', params: { scheme: 'fdma', users: 4 } },
     { id: 'fdma-idle', params: { scheme: 'fdma', users: 4, idle: 2 } },
-    { id: 'tdma-dmr', params: { scheme: 'tdma', users: 2, band: 12.5 } },
+    { id: 'tdma-dmr', params: { scheme: 'tdma', users: 2, band: 12.5, slots: 2 } },
     { id: 'cdma-2', params: { scheme: 'cdma', users: 2, bits: 13 } },
     { id: 'cdma-overflow', params: { scheme: 'cdma', users: 5, bits: 13 } }
   ];
 
   var logic = {
     MIN_CHANNEL_KHZ: MIN_CHANNEL_KHZ, GUARD_KHZ: GUARD_KHZ, FRAME_MS: FRAME_MS, GUARD_MS: GUARD_MS,
-    MAX_SLOTS: MAX_SLOTS, MAX_USERS: MAX_USERS, CODES: CODES, L: L, BANDS: BANDS, SCHEMES: SCHEMES,
+    MAX_SLOTS: MAX_SLOTS, SLOTS: SLOTS, MAX_USERS: MAX_USERS, CODES: CODES, L: L, BANDS: BANDS, SCHEMES: SCHEMES,
     defaults: defaults, presets: presets,
     initial: initial, capacity: capacity, fdmaChannels: fdmaChannels, tdmaSlots: tdmaSlots, cdma: cdma,
     changed: changed, bitOf: bitOf, flipBit: flipBit

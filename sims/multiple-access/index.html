@@ -109,6 +109,8 @@
 [data-sim="multiple-access"] .ma-side .sd-bg-label { font-size: var(--fs-md); }
 /* The kit's .sd-ctl display beats [hidden]: keep the hidden bits slider hidden (as sims/qpsk). */
 [data-sim="multiple-access"] .sd-ctl[hidden] { display: none; }
+/* TDMA shows one setting more: a tighter panel keeps "Ideja" on the screen at 1920×1080. */
+[data-sim="multiple-access"] .sd-panel, [data-sim="multiple-access"] [data-sd-controls] .sd-group { gap: 0.35rem; }
 /* legend swatch of the guard band */
 [data-sim="multiple-access"] .sd-swatch[data-shape='ma-guard'] { background-color: var(--bg); background-image: repeating-linear-gradient(45deg, transparent 0 0.2em, var(--muted) 0.2em 0.32em); border-color: var(--line); }
 
@@ -265,15 +267,17 @@
       });
     } else {
       // CDMA: every active user is a translucent layer over the whole plane, stacked up and to the right
-      var act = st.cdma.rows.filter(function (u) { return u.d !== 0; }), m = act.length, d = 1.6 * r;
+      var act = st.cdma.rows.filter(function (u) { return u.d !== 0; }), m = act.length, d = 1.6 * r, tags = [];
       act.forEach(function (u, i) {
         var x = x0 + i * d, y = y0 + (m - 1 - i) * d, w = pw - (m - 1) * d, hh = ph - (m - 1) * d;
         var coll = st.cdma.collided.indexOf(u.id) >= 0;
         svg.append(s('rect', { class: 'ma-layer' + (coll ? ' ma-coll' : ''), 'data-c': u.id, x: x, y: y, width: w, height: hh }));
-        svg.append(s('rect', { class: 'ma-tag', 'data-c': u.id, x: x + w - 1.9 * r, y: y + 0.2 * r, width: 1.6 * r, height: 1.25 * r, rx: 3 }));
-        svg.append(s('text', { class: 'ma-num', x: x + w - 1.1 * r, y: y + 1.2 * r, 'text-anchor': 'middle' }, String(u.id) + (coll ? '✕' : '')));
+        var tw = (coll ? 2.6 : 1.6) * r;
+        tags.push(s('rect', { class: 'ma-tag', 'data-c': u.id, x: x + w - tw - 0.3 * r, y: y + 0.2 * r, width: tw, height: 1.25 * r, rx: 3 }));
+        tags.push(s('text', { class: 'ma-num', x: x + w - tw / 2 - 0.3 * r, y: y + 1.2 * r, 'text-anchor': 'middle' }, String(u.id) + (coll ? '✕' : '')));
         if (moved(u.id)) chg.push([x, y, w, hh]);
       });
+      tags.forEach(function (e) { svg.append(e); });   // over every layer, so none dims a number
       svg.append(s('text', { class: 'ma-ink', x: x0 + pw / 2, y: y0 + ph / 2 + 0.6 * r, 'text-anchor': 'middle' }, t('layers')));
     }
     chg.forEach(function (b) {
@@ -368,6 +372,8 @@
       { key: 'users', type: 'range', label: t('users'), min: 1, max: L.MAX_USERS, step: 1 },
       { key: 'idle', type: 'select', label: t('idle'),
         options: [[0, t('idleNone')]].concat([1, 2, 3, 4, 5].map(function (k) { return [k, t('idleUser', { k: k })]; })) },
+      { key: 'slots', type: 'choice', label: t('slots'), options: L.SLOTS.map(function (n) { return [n, String(n)]; }),
+        visible: function (p) { return p.scheme === 'tdma'; } },
       { key: 'guard', type: 'toggle', label: t('guard') },
       { key: 'band', type: 'choice', label: t('band'), options: [[100, t('band100')], [12.5, t('band12')]] },
       // the users' bits stay a param (URL, presets); the CDMA panel flips them by clicking a user's label
