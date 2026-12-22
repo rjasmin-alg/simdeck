@@ -175,7 +175,7 @@
     en: {
       stage: 'Squared paper with a compass, a circle and a disc',
 
-      audLabel: 'For whom',
+      audLabel: 'For',
       audGroup: 'View for',
       audTeacher: 'Teacher',
       audAdult: 'Adult',
