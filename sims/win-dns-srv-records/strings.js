@@ -78,7 +78,7 @@
 
       // presets
       presetHealthy: 'Sve ispravno',
-      presetHealthyHint: 'zapis lokacije → DC01, LDAP ping, KDC, Kerberos',
+      presetHealthyHint: 'zapis za cijelu domenu → DC01, LDAP ping, KDC, Kerberos',
       presetNoLocator: 'Bez lociranja',
       presetNoLocatorHint: 'NXDOMAIN, NXDOMAIN: nema DC-a',
       presetNoSite: 'Bez lokacije',
@@ -153,7 +153,7 @@
         '<code translate="no">_ldap._tcp.&lt;lokacija&gt;._sites.dc._msdcs</code> za DC u lokaciji (<em lang="en">site</em>), ' +
         '<code translate="no">_kerberos._tcp…</code> za KDC, <code translate="no">_gc._tcp</code> za globalni katalog.</p>' +
         '<p><em lang="en">DC locator</em> (lociranje kontrolera domene): klijent koji zna svoju lokaciju traži njezin zapis, inače ' +
-        'zapis za cijelu domenu; od ciljeva bira najniži prioritet, pa najveću težinu; zatim DC-u šalje LDAP ping, a DC mu ' +
+        'zapis za cijelu domenu; od ciljeva s najnižim prioritetom bira nasumce, razmjerno težini (model uzima prvi navedeni); zatim DC-u šalje LDAP ping, a DC mu ' +
         'kaže u kojoj je lokaciji. Bez zapisa lokacije klijent dobiva bilo koji DC, možda preko WAN-a.</p>' +
         '<p>Ne radi svaki DNS poslužitelj: javni DNS ne zna ništa o <code translate="no">_msdcs.quillmoor.example</code>, pa ' +
         'klijent člana domene mora pitati DNS koji drži zonu domene. A obrisani zapisi ne ostaju obrisani: Netlogon ih ' +
@@ -228,7 +228,7 @@
 
       // presets
       presetHealthy: 'Healthy join',
-      presetHealthyHint: 'site record → DC01, LDAP ping, KDC, Kerberos',
+      presetHealthyHint: 'domain-wide record → DC01, LDAP ping, KDC, Kerberos',
       presetNoLocator: 'No locator',
       presetNoLocatorHint: 'NXDOMAIN, NXDOMAIN: no DC',
       presetNoSite: 'No site record',
@@ -279,10 +279,10 @@
       capNxPublic: 'Step {n}: NXDOMAIN: the public DNS server {dns} has no zone {d}.',
       capFail_join: 'Step {n}: {nx} No DC found, so the join fails: “{msg}”',
       capFail_logon: 'Step {n}: {nx} No DC found, so the logon fails: “{msg}”',
-      capFailPublic_join: 'Step {n}: every record exists, but the client asks the public resolver {dns}, which knows nothing about {z}, so the join fails.',
-      capFailPublic_logon: 'Step {n}: every record exists, but the client asks the public resolver {dns}, which knows nothing about {z}, so the logon fails.',
-      capFailPublicAny_join: 'Step {n}: the client asks the public resolver {dns}, which knows nothing about {z}, so it never reaches the records, deleted or not, and the join fails.',
-      capFailPublicAny_logon: 'Step {n}: the client asks the public resolver {dns}, which knows nothing about {z}, so it never reaches the records, deleted or not, and the logon fails.',
+      capFailPublic_join: 'Step {n}: every record exists, but the client asks the public DNS server {dns}, which knows nothing about {z}, so the join fails.',
+      capFailPublic_logon: 'Step {n}: every record exists, but the client asks the public DNS server {dns}, which knows nothing about {z}, so the logon fails.',
+      capFailPublicAny_join: 'Step {n}: the client asks the public DNS server {dns}, which knows nothing about {z}, so it never reaches the records, deleted or not, and the join fails.',
+      capFailPublicAny_logon: 'Step {n}: the client asks the public DNS server {dns}, which knows nothing about {z}, so it never reaches the records, deleted or not, and the logon fails.',
       capPing: 'Step {n}: {c} sends {dc} an LDAP ping (CLDAP, UDP 389): are you up, and which site am I in?',
       capPongClosest: 'Step {n}: {dc} answers: {c} is in site {site}, and so is {dc}: the closest DC.',
       capPongLearnt: 'Step {n}: {dc} answers: {c} is in site {site}, {dc} is not. {c} stores its site.',
@@ -303,7 +303,7 @@
         '<code translate="no">_ldap._tcp.&lt;site&gt;._sites.dc._msdcs</code> for a DC in a site, ' +
         '<code translate="no">_kerberos._tcp…</code> for a KDC, <code translate="no">_gc._tcp</code> for the global catalog.</p>' +
         '<p>The DC locator: a client that knows its site asks for that site\'s record, otherwise for the domain-wide one; it ' +
-        'takes the lowest priority, then the highest weight; then it sends the DC an LDAP ping, and the DC tells it which ' +
+        'picks among the targets with the lowest priority at random, in proportion to weight (the model takes the first listed); then it sends the DC an LDAP ping, and the DC tells it which ' +
         'site it is in. Without the site record the client gets any DC, perhaps across the WAN.</p>' +
         '<p>Not any DNS server will do: a public one knows nothing about <code translate="no">_msdcs.quillmoor.example</code>, ' +
         'so a domain member must ask a DNS server that holds the domain\'s zone. And deleted records do not stay deleted: ' +

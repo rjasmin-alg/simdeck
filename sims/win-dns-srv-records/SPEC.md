@@ -18,7 +18,7 @@ chart, `kit/sequence.js`) of the client's lookups and messages.
 | DC02 | 10.20.0.10, site Branch, global catalog |
 | Client | `PC07`; in HQ 10.10.20.57, in Branch 10.20.20.57 |
 | User | `QUILLMOOR\ana`: joins PC07 (join) or logs on at it (logon) |
-| Public resolver | 203.0.113.53 (RFC 5737 documentation range): no zone `quillmoor.example` |
+| Public DNS server | 203.0.113.53 (RFC 5737 documentation range): no zone `quillmoor.example` |
 
 Names, addresses and DSA GUIDs are those of `win-dc-promotion` and `win-domain-join` (same domain, DC01, PC07); the
 sites are `win-ad-structure`'s (HQ, Branch). DC02 is in Branch here (in `win-dc-promotion` it is a second DC in the
@@ -105,11 +105,11 @@ Every param resets the demo to step 0 (each changes the step count).
    for `_kerberos._tcp.<realm>`). It sends AS-REQ (ana) to the KDC found and gets AS-REP (a TGT). If no KDC is found
    it falls back to NTLM with the DC it located (one request, one answer here): the action works, without a Kerberos
    ticket (result `ntlm`). Where policy forbids NTLM it would fail (not modelled) *(check)*.
-7. **Public resolver.** A client whose DNS server is 203.0.113.53 gets NXDOMAIN for every `_msdcs` name, with every
+7. **Public DNS server.** A client whose DNS server is 203.0.113.53 gets NXDOMAIN for every `_msdcs` name, with every
    record present: rule 5's failure, and the record list stays green.
-8. **Picking a target** (RFC 2782): the lowest priority; among those, the highest weight; among equal priority and
-   weight the **first listed** (real clients pick at random, in proportion to weight). All records here are 0 100,
-   so the first listed wins: DC01 before DC02 in every domain-wide answer.
+8. **Picking a target** (RFC 2782): the lowest priority; among those a random choice in proportion to weight. The model
+   stays deterministic: `pick(targets, u)` takes the draw `u`, and the page always draws 0, which gives the **first
+   listed**; the page says so. All records here are 0 100, so the first listed wins: DC01 before DC02 in every domain-wide answer.
 9. **Global catalog.** Neither join nor logon in a one-domain forest needs a GC here: deleting `_gc._tcp` and
    `_ldap._tcp.gc._msdcs` changes no step; the last caption says what would use them (forest-wide searches,
    universal groups and UPN logon in a forest of several domains) *(check)*.
@@ -117,7 +117,7 @@ Every param resets the demo to step 0 (each changes the step count).
 
 ## Tie-breaks
 
-- **T1 First listed.** Equal priority and weight: the first target in the answer (DC01).
+- **T1 First listed.** Among the targets with the lowest priority: the first target in the answer (DC01).
 - **T2 Site known: site record first.** A logon from `hq`/`branch` asks the site record before the domain-wide one;
   `unknown`, and every join, asks the domain-wide one first and the site record only after the ping.
 - **T3 No second site query.** After a site query that failed, a "not closest" ping answer does not send another.
@@ -144,7 +144,7 @@ and answer (2).
 | `healthy-join` | defaults | 8 | domain-wide query → DC01 (first listed), ping (HQ, closest; site learnt), KDC HQ → DC01, AS ✓: joined via DC01 |
 | `no-locator` | `locator`, `siteRecord` | 2 | domain-wide NXDOMAIN: no DC, join fails (`locator` alone does the same) |
 | `no-site-record` | logon, `branch`, `siteRecord` | 12 | site NXDOMAIN, domain-wide → DC01 (first listed), ping (Branch, not closest), KDC Branch NXDOMAIN, KDC domain-wide → DC01, AS ✓: logon via DC01 in HQ over the WAN |
-| `public-dns` | `dns` public | 2 | NXDOMAIN from the resolver, records all present: join fails |
+| `public-dns` | `dns` public | 2 | NXDOMAIN from the public DNS server, records all present: join fails |
 | `netlogon-fix` | `locator`, `siteRecord`, `restartNetlogon` | 3 + 8 = 11 | DC01's 5 deleted records back (DC02's 4 not); then as `healthy-join` |
 | `no-kerberos` (added) | logon, `kerberos` | 10 | locator → DC01; KDC HQ NXDOMAIN, domain-wide NXDOMAIN; NTLM to DC01 ✓: logon without Kerberos |
 

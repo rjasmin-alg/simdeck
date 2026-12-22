@@ -85,14 +85,18 @@
     return out;
   }
 
-  /** Rule 8: lowest priority, then highest weight, then the first listed. Returns the index or -1. */
-  function pick(targets) {
-    var best = -1;
-    for (var i = 0; i < targets.length; i++) {
-      var t = targets[i], b = targets[best];
-      if (best < 0 || t.prio < b.prio || (t.prio === b.prio && t.weight > b.weight)) best = i;
+  /** Rule 8: the lowest priority; among those a weighted random choice (RFC 2782). `u` (0 ≤ u < 1) is the random draw as
+      a share of the total weight; the model always draws 0, so the first listed wins. Returns the index or -1. */
+  function pick(targets, u) {
+    var low = Math.min.apply(null, targets.map(function (t) { return t.prio; }));
+    var group = targets.map(function (t, i) { return i; }).filter(function (i) { return targets[i].prio === low; });
+    if (!group.length) return -1;
+    var left = (u || 0) * group.reduce(function (sum, i) { return sum + targets[i].weight; }, 0);
+    for (var k = 0; k < group.length; k++) {
+      left -= targets[group[k]].weight;
+      if (left < 0) return group[k];
     }
-    return best;
+    return group[0]; // every weight is 0
   }
 
   /** What the client's DNS server answers for an owner name (relative to the domain). Rule 7: the public

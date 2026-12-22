@@ -35,9 +35,13 @@ test('T1 / rule 8: equal priority and weight: the first listed target', () => {
   assert.equal(a.pick, 'DC01');
 });
 
-test('rule 8: lowest priority first, then the highest weight', () => {
+test('rule 8: lowest priority first, then a weighted choice; without a draw the first listed (RFC 2782)', () => {
   assert.equal(logic.pick([{ dc: 'A', prio: 10, weight: 100 }, { dc: 'B', prio: 0, weight: 1 }]), 1);
-  assert.equal(logic.pick([{ dc: 'A', prio: 0, weight: 50 }, { dc: 'B', prio: 0, weight: 60 }, { dc: 'C', prio: 0, weight: 60 }]), 1);
+  const w = [{ dc: 'A', prio: 0, weight: 50 }, { dc: 'B', prio: 0, weight: 90 }, { dc: 'C', prio: 0, weight: 60 }, { dc: 'D', prio: 5, weight: 900 }];
+  assert.equal(logic.pick(w), 0, 'the highest weight does not always win');
+  const hits = [0, 0, 0, 0];
+  for (let i = 0; i < 200; i++) hits[logic.pick(w, i / 200)]++;
+  assert.deepEqual(hits, [50, 90, 60, 0], 'in proportion to weight');
   assert.equal(logic.pick([{ dc: 'A', prio: 5, weight: 100 }, { dc: 'B', prio: 5, weight: 100 }, { dc: 'C', prio: 1, weight: 0 }]), 2);
 });
 

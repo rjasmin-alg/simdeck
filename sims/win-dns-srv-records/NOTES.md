@@ -70,8 +70,8 @@ expected numbers: `SPEC.md`.
 - **Croatian "domain join"**: the task's term list says *pridruživanje domeni*, `win-domain-join` (already merged)
   uses *učlanjenje u domenu* in its title and captions. This page uses *učlanjenje* for consistency on the site and
   lists *pridruživanje domeni* as an alias; owner to decide (report).
-- **"Public resolver"** is *javni DNS (poslužitelj)* in Croatian, as in the task's caption; `win-domain-join` says
-  *javni razrješivač*, the glossary has *resolver — rezolver*.
+- **Public DNS server** is *javni DNS (poslužitelj)* in Croatian, as in the task's caption; `win-domain-join` uses
+  the same name and the same address, 203.0.113.53.
 
 ## Sources
 
@@ -82,15 +82,21 @@ expected numbers: `SPEC.md`.
   installing Active Directory"; `nltest` reference (`/dsgetdc`, `/dsregdns`).
 - [MS-ADTS] §6.3 "Publishing and locating a domain controller": §6.3.2 records, §6.3.1.10 refresh, §6.3.6 locating
   *(check: section numbers)*.
-- RFC 2782 (SRV format, priority and weight; weighted random selection), RFC 4120 §7.2.3 (KDC by SRV), RFC 5737.
+- RFC 2782 (https://www.rfc-editor.org/rfc/rfc2782: "Larger weights SHOULD be given a proportionately higher
+  probability of being selected"; `pick` takes the draw, the page always draws 0), RFC 4120 §7.2.3 (KDC by SRV), RFC 5737.
 - `sims/win-dc-promotion/` (domain, DCs, GUIDs, the record set it registers), `sims/win-domain-join/` (PC07, the
   join failure), `sims/win-ad-structure/` (sites and subnets).
+
+## Checked
+
+- The locator asks again with the site record after a "not closest" ping: "the client does a site-specific DNS lookup
+  again with the new optimal site name"
+  (https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/dc-locator).
 
 ## Unchecked *(check)*
 
 - The site-specific KDC lookup (`_kerberos._tcp.<site>._sites.dc._msdcs` first, then `_kerberos._tcp.dc._msdcs`) for
-  Windows' Kerberos client; that the locator retries with the site record after a "not closest" ping when the client
-  did not know its site.
+  Windows' Kerberos client.
 - The error texts: "An Active Directory Domain Controller (AD DC) for the domain … could not be contacted." and "We
   can't sign you in with this credential because your domain isn't available." (current Windows; older: "There are
   currently no logon servers available to service the logon request."); the Croatian versions are translations, not
