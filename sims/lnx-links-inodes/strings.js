@@ -71,6 +71,7 @@
       capHeld: 'Proces {pid} ({tail}) drži datoteku {file} otvorenom.',
       // captions: steps
       capLs: '`ls -li` ispisuje unose direktorija {dir}: prvi broj u retku broj je inodea, a broj iza niza crtica i slova [[link count]]. Prvi kaže koja je to datoteka, drugi koliko imena na nju pokazuje.',
+      capLsDir: '{name} ih ima 2: to ime i unos `.` unutra.',
       capLsEmpty: 'U {dir} nema nijednog unosa, pa `ls` nema što ispisati.',
       capLsHeld: 'U {dir} nema nijednog unosa, a inode {ino} i dalje zauzima {blocks}: proces {pid} ga drži otvorenim.',
       capLn: '`ln` je dodao unos {name} koji pokazuje na isti inode {ino}: dva imena, jedna datoteka. Brojač poveznica porastao je s {from} na {to}; ništa nije kopirano.',
@@ -107,7 +108,7 @@
         'za jedan. Prostor se oslobađa tek kad brojač padne na 0 <b>i</b> nijedan [[process]] datoteku ne drži ' +
         'otvorenom.</p>' +
         '<p><code>ln -s</code> stvara novi inode vrste <code>l</code>, <em lang="en">symbolic link</em> (simbolička ' +
-        'poveznica), koji pamti samo stazu. Staza se razrješava pri svakom pristupu, iz direktorija same poveznice; ako ' +
+        'poveznica), koji pamti samo stazu. Staza se razrješava pri svakom pristupu, a relativna kreće iz direktorija same poveznice; ako ' +
         'ondje nema unosa, poveznica je <em lang="en">dangling</em> (viseća). Simbolička poveznica datoteku ne drži na ' +
         'životu, a <code>mv</code> koji promijeni ime ostavlja je da visi.</p>'
     },
@@ -174,6 +175,7 @@
       capHeld: 'Process {pid} ({tail}) holds {file} open.',
       // captions: steps
       capLs: '`ls -li` lists the entries of {dir}: the first number on a line is the inode number, the one after the mode bits the [[link count]]. The first says which file it is, the second how many names point to it.',
+      capLsDir: '{name} has 2: this name and `.` inside it.',
       capLsEmpty: '{dir} has no entries, so `ls` has nothing to list.',
       capLsHeld: '{dir} has no entries, yet inode {ino} still takes {blocks}: process {pid} holds it open.',
       capLn: '`ln` added the entry {name}, which points to the same inode {ino}: two names, one file. The link count rose from {from} to {to}; nothing was copied.',
@@ -211,7 +213,7 @@
         'count by one. The space is freed only when the count falls to 0 <b>and</b> no [[process]] holds the file ' +
         'open.</p>' +
         '<p><code>ln -s</code> makes a new inode of type <code>l</code>, a <em lang="en">symbolic link</em>, which ' +
-        'stores only a path. The path is resolved at every access, from the link\'s own directory; if there is no ' +
+        'stores only a path. The path is resolved at every access, a relative one from the link\'s own directory; if there is no ' +
         'entry there, the link is <em lang="en">dangling</em>. A symbolic link does not keep the file alive, and an ' +
         '<code>mv</code> that changes the name leaves it dangling.</p>'
     }

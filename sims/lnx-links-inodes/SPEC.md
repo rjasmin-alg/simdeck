@@ -45,7 +45,7 @@ One command (sometimes followed by `; ls -li <dir>`, as in the book), then its e
 2. `ln target name` adds a second entry to the **same** inode and raises its link count by 1. It fails across
    filesystems (`Invalid cross-device link`, EXDEV) and for a directory (`hard link not allowed for directory`, EPERM
    on Linux), and when the name exists (`File exists`). *Source: UL ch05 (`ln`, `ls -li`); POSIX `link()` ERRORS
-   [EXDEV], [EEXIST]; Linux link(2) [EPERM] (check).*
+   [EXDEV], [EEXIST]; Linux link(2) [EPERM].* (URLs in NOTES.md)
 3. `rm name` removes one entry and lowers the link count by 1; it does not touch the content. `rm` of a directory fails
    (`Is a directory`; `rm -r`/`rmdir` are out of scope). *Source: UL ch05 (`rm` "uklanja unos u direktoriju";
    `unlink()` "smanjuje brojač poveznica").*
@@ -54,13 +54,13 @@ One command (sometimes followed by `; ls -li <dir>`, as in the book), then its e
    ch5-unlink-free, ch5-unlink-postponed; Primjer 3.*
 5. `ln -s text name` creates a **new inode** of type symlink whose data is the path text (size = its length, no data
    blocks: the text is kept in the inode); the target's link count does not change and the target need not exist.
-   *Source: POSIX `symlink()` (check); UL ch14 (`ls -l` letter `l` and the arrow). The "no data blocks" detail is the
-   short-symlink case on common Linux filesystems (check).*
+   *Source: POSIX `symlink()`; UL ch14 (`ls -l` letter `l` and the arrow). The "no data blocks" detail is the
+   short-symlink case on common Linux filesystems (seen on ext4: size 5, 0 blocks).*
 6. A symlink is resolved at the moment of access, from its stored text; a relative text is resolved from the symlink's
    own directory. If no entry is there, the access fails with `No such file or directory` (a dangling symlink). A
    chain of more than 40 symlinks fails with `Too many levels of symbolic links`. *Source: Linux path_resolution(7),
-   symlink(7) (check).* Which commands follow: `cat`, writing (`printf … >`) and `tail -f` follow; `ls -li`, `stat`
-   (no `-L`), `rm`, `mv` and `ln` (Linux link(2) does not dereference, check) act on the link itself. Writing through a
+   symlink(7).* Which commands follow: `cat`, writing (`printf … >`) and `tail -f` follow; `ls -li`, `stat`
+   (no `-L`), `rm`, `mv` and `ln` (Linux link(2) does not dereference) act on the link itself. Writing through a
    dangling symlink creates the file it names.
 7. Removing a symlink removes only the link; the file it named is untouched. *Source: UL ch05 "Šire o temi" (footnote
    ch5-unlink-symlink).*
@@ -68,8 +68,8 @@ One command (sometimes followed by `; ls -li <dir>`, as in the book), then its e
    the old name dangles. If the new name exists, its entry is replaced (that inode loses one link, rule 3 and 4).
    *Source: POSIX `rename()` (derived).* `mv` across filesystems (a copy) is out of scope.
 9. Tie-break / edge: a new directory has link count 2 (its name in the parent and its own `.`), and the parent's count
-   rises by 1 (the new `..`), when the parent's inode is drawn. *Source: UL ch05 `ls -li` (`podmapa` with 2); the +1
-   rule on the parent (check on XFS).*
+   rises by 1 (the new `..`), when the parent's inode is drawn. *Source: UL ch05 `ls -li` (`podmapa` with 2; the `ls -li`
+   caption says which two); the +1 rule on the parent (seen on ext4; check on XFS).*
 10. Tie-breaks of the drawing: `ls -li` lists entries by name (plain code-point order: the presets' names have no case
     or punctuation that a locale would sort differently); blocks are allocated first-fit from block 0; several
     effects in one step are recorded in the order above.

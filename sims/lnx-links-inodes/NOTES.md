@@ -68,13 +68,15 @@ one row of 16 cells).
   experiment), "Šire o temi" (`unlink()` on a symlink, `stat -c "%h %n"`), "Primjer 3", digression "Dva broja u istom
   retku"; diagram `assets/diagrams/chapter-05/unos-u-direktoriju-i-brojac-poveznica.svg`. Read in full for this task.
 - POSIX.1-2024 `unlink()` (quoted in the book's footnotes ch5-unlink-*), `link()` [EXDEV] [EEXIST], `symlink()`,
-  `rename()`: from memory *(check)*.
+  `rename()`: https://pubs.opengroup.org/onlinepubs/9799919799/functions/link.html (and `unlink`, `symlink`, `rename`).
 - Linux link(2) [EPERM] for directories and not dereferencing a symlink, path_resolution(7) (relative symlink text
-  from the link's directory; 40-link limit, ELOOP), symlink(7): from memory *(check)*.
-- Short symlinks stored in the inode with no data block; XFS small directories inline (size 6): from memory and the
+  from the link's directory; 40-link limit, ELOOP), symlink(7):
+  https://man7.org/linux/man-pages/man2/link.2.html, man7/path_resolution.7.html, man7/symlink.7.html.
+- Short symlinks stored in the inode with no data block: seen on ext4 (size 5, 0 blocks). XFS small directories inline (size 6): from memory and the
   book's `total 0` *(check)*.
 - Message texts (`ln: failed to create hard link … Invalid cross-device link`, `hard link not allowed for directory`,
-  `stat: cannot statx`, `[1]+  Terminated`): GNU coreutils and bash wording from memory *(check)*.
+  `stat: cannot statx`, `[1]+  Terminated`): GNU coreutils and bash wording, compared with a run
+  of the same commands.
 - Numbers: printed by a script from the model before the page was written, and asserted in `sim.test.js`.
 
 ## Concepts, not tools

@@ -605,7 +605,10 @@
             pid: data(L.inodeOf(s, orphan).openBy[0]) });
         }
         if (!s.dirs[cmd.path].length) return rich('capLsEmpty', { dir: code(cmd.path) });
-        return rich('capLs', { dir: code(cmd.path) });
+        // a directory without subdirectories: one arrow, link count 2 (SPEC.md rule 9)
+        var sub = s.dirs[cmd.path].filter(function (e) { var n = L.inodeOf(s, e.ino); return n.type === 'dir' && n.nlink === 2; })[0];
+        out = rich('capLs', { dir: code(cmd.path) });
+        return sub ? out.concat(sp(rich('capLsDir', { name: code(sub.name) }))) : out;
       }
       case 'ln': {
         if (ev.err) return rich('capLnErr', { why: t('why' + ev.err) });
