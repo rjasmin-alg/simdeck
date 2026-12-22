@@ -26,7 +26,7 @@
       unitMB: 'MB/s',
 
       'preset_book-ex1': '100 Mb/s, mjereno 82',
-      'hint_book-ex1': 'Primjer 1: zaglavlja objašnjavaju oko 5 Mb/s; probaj gubitak 14 %',
+      'hint_book-ex1': 'Primjer 1: zaglavlja objašnjavaju oko 5 Mb/s; u ovom pojednostavljenom računu 82 daje gubitak od 14 %',
       'preset_book-ex4': 'Preglednik: 11 MB/s',
       'hint_book-ex4': 'Primjer 4: bajtovi u sekundi, ne bitovi',
       'preset_tiny-frames': 'Najmanji okviri',
@@ -106,7 +106,9 @@
         '<p><b>Dijeljeni medij.</b> Na koncentratoru je veza {hd}: medijem u jednom trenutku putuje samo jedan okvir, pa ' +
         'se svi koji šalju izmjenjuju. Na punom dupleksu (preklopnik) svaki smjer ima cijelu propusnost. Ovdje su ' +
         'zanemareni {co} i čekanje nakon nje; stvarna ostvarena brzina je još manja.</p>' +
-        '<p><b>Ponovno slanje.</b> Izgubljen okvir šalje se ponovno i medij zauzima dvaput.</p>' +
+        '<p><b>Ponovno slanje.</b> Ethernet izgubljen okvir samo odbaci; podatke ponovno šalje TCP, pa medij zauzmu dvaput. Ovdje se ' +
+        'računa samo taj utrošak. Stvarni TCP nakon gubitka i usporava slanje, pa već nekoliko posto gubitka spušta brzinu mnogo ' +
+        'više nego ovdje.</p>' +
         '<p><b>Jedinice.</b> Propusnost se mjeri u bitovima u sekundi, preglednik pokazuje bajtove u sekundi: 11 MB/s je ' +
         '88 Mb/s.</p>' +
         '<p><b>Kodiranje nije oduzeto.</b> Oglašenih 10, 100 ili 1000 Mb/s već su podaci nakon linijskog kodiranja: 10 Mb/s ' +
@@ -133,7 +135,7 @@
       unitMB: 'MB/s',
 
       'preset_book-ex1': '100 Mb/s, measured 82',
-      'hint_book-ex1': 'Example 1: headers explain about 5 Mb/s; try a loss of 14 %',
+      'hint_book-ex1': 'Example 1: headers explain about 5 Mb/s; in this simplified sum a loss of 14 % gives 82',
       'preset_book-ex4': 'Browser: 11 MB/s',
       'hint_book-ex4': 'Example 4: bytes per second, not bits',
       'preset_tiny-frames': 'Smallest frames',
@@ -213,7 +215,9 @@
         '<p><b>Shared medium.</b> On a hub the link is {hd}: one frame at a time travels on the medium, so everyone who ' +
         'sends takes turns. On full duplex (a switch) each direction has the whole bandwidth. This ignores the {co} and ' +
         'the waiting after it; the real achieved throughput is lower still.</p>' +
-        '<p><b>Retries.</b> A lost frame is sent again and takes the medium twice.</p>' +
+        '<p><b>Retries.</b> Ethernet only drops a lost frame; TCP sends the data again, so they take the medium twice. Only that ' +
+        'cost is counted here. Real TCP also slows down after a loss, so even a few per cent of loss lowers the rate far more ' +
+        'than shown.</p>' +
         '<p><b>Units.</b> Bandwidth is measured in bits per second, a browser shows bytes per second: 11 MB/s is 88 Mb/s.</p>' +
         '<p><b>Coding is not taken off.</b> The advertised 10, 100 or 1000 Mb/s is already the data rate after line ' +
         'coding: 10 Mb/s with Manchester coding is 20 Mbaud on the wire, 100 Mb/s with 4B/5B is 125 Mbaud. So coding ' +

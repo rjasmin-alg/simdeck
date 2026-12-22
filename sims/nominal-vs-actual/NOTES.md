@@ -38,7 +38,7 @@ numbers: `SPEC.md`. Drawn by the page in HTML and CSS: no kit view draws a to-sc
 - **Title in English** is "Nominal vs achieved throughput" (the book's term for the second half); "Nominal bandwidth vs
   achieved throughput" wrapped the header to two rows and pushed the panel off the screen.
 - **`book-ex1` preset hint** points to loss 14 % (81.6 Mb/s) as the task asks; the book's Primjer 1 says "no
-  congestion", so the hint reads it as frame loss on the line, not as congestion.
+  congestion", so the hint reads it as frame loss on the line, not as congestion, and says that the sum is simplified.
 - **Padding** is in the model (rule 1 tie-break) but the page's packet range starts at 46 B as the task says, so it is
   never shown; tests cover it.
 
@@ -77,11 +77,17 @@ equivalent or unreachable: the data clamp (zero-byte fields are filtered), the l
 
 ## Unchecked *(check)*
 
-- Interframe gap 96 bit times = 12 octets (IEEE 802.3 §4.4.2; not in the book).
 - The advertised Ethernet rate is after line coding: Manchester 20 Mbaud for 10 Mb/s, 4B/5B 125 Mbaud for 100 Mb/s
   (IEEE 802.3 clauses 14, 24; rule 8).
-- 1.488 Mpps as the standard gigabit line rate for minimum frames.
-- Retries as goodput × (1 − p) (the task: derived, unchecked).
+
+Settled (audit 2026-12-22):
+
+- Interframe gap: "minimum interPacketGap (96 bit-times)" (https://www.iol.unh.edu/sites/default/files/testsuites/ethernet/MAC/MAC_Test_Suite_v5.3.pdf).
+- 1.488 Mpps: 10⁹ / (84 × 8) = 1 488 095 frames/s.
+- Retries as goodput × (1 − p) is only the medium time of the lost frames, not what TCP reaches. RFC 3819
+  (https://www.rfc-editor.org/rfc/rfc3819.txt): "TCP treats packet loss as an indication of potential Internet
+  congestion"; its simple formula gives about 8 Mb/s at 14 % loss and 5 ms round trip, where the page shows 82. The
+  explanation and the `book-ex1` hint now say that the sum is simplified; the presets' numbers stay.
 
 ## For the coordinator
 

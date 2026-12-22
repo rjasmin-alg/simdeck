@@ -62,7 +62,9 @@ the nominal rate. `fields` is `[{ kind, field, bytes }]`, the frame left to righ
    on half duplex. *Deviation:* applying rules 4 and 5 one after the other would give ÷2n and 15.8 Mb/s for
    `shared-hub`, not the task's 31.6.
 6. **Retries**: with frame loss p (in %), each lost frame is sent again until it arrives; of the station's share,
-   the fraction p carries frames that are lost: achieved = goodput / k × (1 − p) (derived, unchecked).
+   the fraction p carries frames that are lost: achieved = goodput / k × (1 − p). This counts only the medium time of
+   the lost frames. Ethernet drops them; TCP resends, and also slows down, so a real connection falls much lower
+   (RFC 3819 §8.4, §8.5). The page says so.
 7. **Units**: MB/s = Mb/s ÷ 8, decimal prefixes (URM ch06 Primjer 4, "bajt ima osam bitova").
 8. **Line coding is not a segment**: the advertised Ethernet rate (10 / 100 / 1000 Mb/s) is already the data rate
    after coding (Manchester at 20 Mbaud for 10 Mb/s, 4B/5B at 125 Mbaud for 100 Mb/s; IEEE 802.3 clauses 14, 24
