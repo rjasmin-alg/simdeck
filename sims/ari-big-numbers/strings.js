@@ -42,8 +42,8 @@
       errMax: 'Najviše milijun.',
       errEmpty: 'Upiši broj.',
 
-      pOver9999: 'Preko 9 999',
-      pOver9999Hint: '9 997, 9 998, 9 999, 10 000: četiri devetke postaju nule (prijelaz desettisućice).',
+      pOver9999: 'Preko 9999',
+      pOver9999Hint: '9997, 9998, 9999, 10 000: četiri devetke postaju nule (prijelaz desettisućice).',
       pOver99999: 'Preko 99 999',
       pOver99999Hint: '99 999 + 1 = 100 000: pet devetki postaje nula (prijelaz stotisućice).',
       pBackThousands: 'Natrag po 1000',
@@ -57,7 +57,7 @@
       pCompare: 'Koji je veći?',
       pCompareHint: '345 678 ili 345 687: isto, isto, isto, isto, a desetice odlučuju: 7 < 8.',
       pCompareLength: 'Više znamenaka',
-      pCompareLengthHint: '9 876 ili 12 345: više znamenaka, veći broj; tipična pogreška: 9 > 1 poravnato slijeva.',
+      pCompareLengthHint: '9876 ili 12 345: više znamenaka, veći broj; tipična pogreška: 9 > 1 poravnato slijeva.',
 
       // legend
       legBand: 'mjesto koje gledamo',
@@ -75,9 +75,9 @@
       placeName0: 'jedinice',
       placeName1: 'desetice',
       placeName2: 'stotice',
-      placeName3: 'jedinice tisuća',
-      placeName4: 'desetice tisuća',
-      placeName5: 'stotice tisuća',
+      placeName3: 'tisućice',
+      placeName4: 'desettisućice',
+      placeName5: 'stotisućice',
       placeName6: 'milijuni',
       class0: 'jedinice',
       class1: 'tisuće',
@@ -117,20 +117,20 @@
       cStartBackT: 'Brojimo unatrag od {n} po {by}: svaki je korak jedno oduzimanje u tablici mjesnih vrijednosti, prvo {n} − {by}.',
       cStartOnT0: 'Brojimo unaprijed od {n} po {by}.',
       cStartBackT0: 'Brojimo unatrag od {n} po {by}.',
-      cStartOnA: 'Brojimo unaprijed od {n} po {by}. Na svakom mjestu stane najviše 9; deset jedinica jednog mjesta čini jednu jedinicu sljedećeg.',
+      cStartOnA: 'Brojimo unaprijed od {n} po {by}. Na svako mjesto stane najviše 9; deset jedinica jednog mjesta čini jednu jedinicu sljedećeg.',
       cStartBackA: 'Brojimo unatrag od {n} po {by}. Kad na mjestu nema što oduzeti, jedna jedinica sljedećeg mjesta rastavlja se na deset ovih.',
       cStartOnC: 'Brojim dalje od {n}.',
       cStartBackC: 'Brojim unatrag od {n}.',
       cPlainT: '{calc}: mijenja se samo mjesto {pl}.',
-      cPlainOnA: '{calc}: na mjestu {pl} ima mjesta za još jednu jedinicu, pa se ništa ne prenosi.',
+      cPlainOnA: '{calc}: na mjestu {pl} ima mjesta za još jednu jedinicu, pa nema što zamijeniti.',
       cPlainBackA: '{calc}: na mjestu {pl} ima što oduzeti, pa se ništa ne posuđuje.',
       cPlainC: '{to}.',
-      nines: ['{n} devetka postaje 0 i prenosi 1 ulijevo', '{n} devetke postaju 0 i svaka prenosi 1 ulijevo', '{n} devetki postaje 0 i svaka prenosi 1 ulijevo'],
+      nines: ['{n} devetka postaje 0, a 10 se zamijeni za 1 lijevo', '{n} devetke postaju 0, a svaki se put 10 zamijeni za 1 lijevo', '{n} devetki postaje 0, a svaki se put 10 zamijeni za 1 lijevo'],
       zerosTo9: ['{n} nula postaje 9 jer posuđuje 1 slijeva', '{n} nule postaju 9 jer svaka posuđuje 1 slijeva', '{n} nula postaje 9 jer svaka posuđuje 1 slijeva'],
       cCarryOnT: '{calc}: {k}; na mjestu {pl} {d0} postaje {d1}.',
       cCarryBackT: '{calc}: {k}; na mjestu {pl} {d0} postaje {d1}.',
-      cCarryOnA: '{calc}: 9 + 1 = 10 ne stane u jedan kvadratić. Deset jedinica jednog mjesta jedna je jedinica sljedećeg, pa pišem 0 i 1 prenosim ulijevo, mjesto po mjesto, dok ne dođem do mjesta koje nije puno: {pl}.',
-      cCarryBackA: '{calc}: na mjestu {pe} nema jedinice za oduzeti, pa je posuđujem slijeva: jedna jedinica sljedećeg mjesta vrijedi deset ovih. Mjesta s nulom posuđuju dalje i postaju 9, sve do mjesta {pl}, koje daje 1.',
+      cCarryOnA: '{calc}: 9 + 1 = 10 ne stane u jedan kvadratić. Deset jedinica jednog mjesta jedna je jedinica sljedećeg, pa pišem 0, pamtim 1 i dodajem ga lijevo, mjesto po mjesto, dok ne dođem do mjesta koje nije puno: {pl}.',
+      cCarryBackA: '{calc}: na mjestu {pe} nema jedinice koju bismo oduzeli, pa je posuđujem slijeva: jedna jedinica sljedećeg mjesta vrijedi deset ovih. Mjesta s nulom posuđuju dalje i postaju 9, sve do mjesta {pl}, koje daje 1.',
       cCarryOnC: 'Devetke postaju nule, a 1 ide ulijevo: {to}!',
       cCarryBackC: 'Nule postaju devetke: {to}!',
       digitsNow: ['Broj sada ima {n} znamenku.', 'Broj sada ima {n} znamenke.', 'Broj sada ima {n} znamenaka.'],
@@ -145,9 +145,11 @@
       cDigitsT: 'Kako se čita {n}? Znamenke dijelimo u razrede od po tri, zdesna, od jedinica.',
       cDigitsA: 'Kako se čita {n}? Tisuću jedinica čini tisuću, a tisuću tisuća milijun, pa svaki razred od tri mjesta broji svoje jedinice od 1 do 999. Zato se znamenke dijele po tri.',
       cDigitsC: 'Kako se čita ovaj broj?',
-      cClassesT: 'Razredi zdesna: {groups}. Između razreda pišemo razmak.',
-      cClassesA: 'Razredi zdesna: {groups}. Zdesna, jer razred jedinica uvijek ima sva tri mjesta (S, D, J); kraći smije biti samo prvi razred slijeva. Između razreda pišemo razmak.',
+      cClassesT: 'Razredi zdesna: {groups}.',
+      cClassesA: 'Razredi zdesna: {groups}. Zdesna, jer razred jedinica uvijek ima sva tri mjesta (S, D, J); kraći smije biti samo prvi razred slijeva.',
       cClassesC: 'Po tri znamenke, zdesna: {groups}.',
+      cClassGap: 'Između razreda pišemo razmak.',
+      cClassGap4: 'U broju s četiri znamenke razmak ne pišemo.',
       cClassesOne: 'Samo jedan razred: {groups}. Čita se kao broj do 999.',
       cClassT: 'Razred {cls}: {v} → {w}.',
       cClassA: 'Razred {cls}: {v} čitamo kao broj do 999, a ime razreda kaže koliko vrijedi svaka njegova jedinica: {w}.',
@@ -160,11 +162,12 @@
       cZero: 'Nula se čita: nula.',
       cWordsT: '{n} čitamo: {w}.',
       cWordsA: '{n} čitamo: {w}. Ime razreda stoji ondje gdje je u zapisu razmak.',
+      cWordsA4: '{n} čitamo: {w}. Ime razreda stoji iza znamenke tisućica.',
       cWordsC: '{w}!',
 
       // captions: compare
       cCmpStartT: 'Koji je veći? Uspoređujemo mjesto po mjesto slijeva, od najvećeg mjesta ({pl}).',
-      cCmpStartA: 'Koji je veći? Jedna jedinica većeg mjesta vrijedi više od svih manjih mjesta zajedno (10 000 > 9 999), pa prvo gledamo najveće mjesto ({pl}).',
+      cCmpStartA: 'Koji je veći? Jedna jedinica većeg mjesta vrijedi više od svih manjih mjesta zajedno (10 000 > 9999), pa prvo gledamo najveće mjesto ({pl}).',
       cCmpStartC: 'Koji je broj veći?',
       cEmpty0: 'Prazno mjesto vrijedi 0.',
       cSameT: '{pl}: {x} = {y}, isto. Gledamo sljedeće mjesto.',
@@ -181,7 +184,7 @@
       mcHead: 'Tipična pogreška',
       mcCounted: 'Učenik je brojio:',
       mcAsk: 'Gdje je pogreška? Odgovor na prijelazu.',
-      mcWhyOn: '9 + 1 = 10 ne stane u jedan kvadratić: na mjesto pišem 0, a 1 prenosim. Nakon {from} dolazi {right}, a ne {wrong}.',
+      mcWhyOn: '9 + 1 = 10 ne stane u jedan kvadratić: na mjesto pišem 0, pamtim 1. Nakon {from} dolazi {right}, a ne {wrong}.',
       mcWhyBack: 'Nula je posudila 1 slijeva, pa mjesto {pl} mora dati tu jedinicu i smanjiti se za jedan: {from} − {by} = {right}, a ne {wrong}.',
       mcRead: 'Učenik je razdvojio znamenke slijeva:',
       mcReadAsk: 'Je li to isti broj? Odgovor na kraju.',
@@ -216,12 +219,12 @@
       w_m1: 'milijun', w_mA: 'milijun', w_mB: 'milijuna', w_mC: 'milijuna',
 
       explain:
-        '<p><b>Brojenje preko ruba.</b> Na svakom mjestu tablice mjesnih vrijednosti stane najviše 9. Kad brojimo dalje ' +
-        'od 99 999, svaka devetka postaje 0 i prenosi 1 ulijevo, kao brojač, dok 1 ne dođe na prazno mjesto: 100 000. ' +
+        '<p><b>Brojenje preko ruba.</b> Na svako mjesto tablice mjesnih vrijednosti stane najviše 9. Kad brojimo dalje ' +
+        'od 99 999, svaka devetka postaje 0, a 10 se zamijeni za 1 lijevo, kao na brojaču, dok 1 ne dođe na prazno mjesto: 100 000. ' +
         'Unatrag je obratno: 100 000 − 1 = 99 999, svaka nula postaje 9 jer posuđuje 1 slijeva.</p>' +
         '<p><b>Razredi.</b> Znamenke se dijele u razrede od po tri, zdesna: jedinice, tisuće, milijuni. Svaki se razred ' +
         'čita kao broj do 999, pa se doda ime razreda: 345 678 je „tristo četrdeset pet tisuća šesto sedamdeset osam”. ' +
-        'Razred 000 se ne čita.</p>' +
+        'Razred 000 se ne čita. Razmak između razreda pišemo tek u brojevima s pet i više znamenaka: 9999, ali 10 000.</p>' +
         '<p><b>Uspoređivanje.</b> Brojeve pišemo jedinice ispod jedinica i gledamo slijeva. Prvo mjesto na kojem se ' +
         'razlikuju odlučuje, jer jedna jedinica tog mjesta vrijedi više od svih mjesta desno zajedno. Broj s više ' +
         'znamenaka je veći.</p>' +
@@ -350,16 +353,18 @@
       cEdge4: 'Crossing ten thousand.',
       cEdge5: 'Crossing a hundred thousand.',
       cEdge6: 'A million!',
-      cEndOn: 'The next number would be over a million: here we count up to a million, as in year 4.',
+      cEndOn: 'The next number would be over a million: here we count up to a million, as in Croatian grade 4.',
       cEndBack: 'The next number would be below 0: counting back stops here.',
       cEndC: 'We stop here.',
 
       cDigitsT: 'How is {n} read? We split the digits into classes of three, from the right, from the ones.',
       cDigitsA: 'How is {n} read? A thousand ones make a thousand, and a thousand thousands a million, so each class of three places counts its own units from 1 to 999. That is why the digits are split in threes.',
       cDigitsC: 'How do we read this number?',
-      cClassesT: 'Classes from the right: {groups}. Between classes we write a comma.',
-      cClassesA: 'Classes from the right: {groups}. From the right, because the ones class always has all three places (H, T, O); only the first class on the left may be shorter. Between classes we write a comma.',
+      cClassesT: 'Classes from the right: {groups}.',
+      cClassesA: 'Classes from the right: {groups}. From the right, because the ones class always has all three places (H, T, O); only the first class on the left may be shorter.',
       cClassesC: 'Three digits each, from the right: {groups}.',
+      cClassGap: 'Between classes we write a comma.',
+      cClassGap4: 'Between classes we write a comma.',
       cClassesOne: 'Only one class: {groups}. It is read as a number up to 999.',
       cClassT: 'The {cls} class: {v} → {w}.',
       cClassA: 'The {cls} class: {v} is read as a number up to 999, and the class name says what each of its units is worth: {w}.',
@@ -372,6 +377,7 @@
       cZero: 'Zero is read: zero.',
       cWordsT: '{n} is read: {w}.',
       cWordsA: '{n} is read: {w}. The class name stands where the comma is in the numeral.',
+      cWordsA4: '{n} is read: {w}. The class name stands where the comma is in the numeral.',
       cWordsC: '{w}!',
 
       cCmpStartT: 'Which is greater? We compare place by place from the left, from the highest place ({pl}).',
@@ -432,7 +438,7 @@
         'the left.</p>' +
         '<p><b>Classes.</b> The digits are split into classes of three from the right: ones, thousands, millions. ' +
         'Each class is read as a number up to 999 and then the class name: 345,678 is “three hundred and forty-five ' +
-        'thousand six hundred and seventy-eight”. A class 000 is not read.</p>' +
+        'thousand six hundred and seventy-eight”. A class 000 is not read. A comma goes between the classes: 9,999 and 10,000.</p>' +
         '<p><b>Comparing.</b> We write the numbers ones under ones and look from the left. The first place where ' +
         'they differ decides, because one unit of that place is worth more than all the places to its right ' +
         'together. A number with more digits is greater.</p>' +

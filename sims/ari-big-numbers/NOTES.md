@@ -34,8 +34,8 @@ numbers: `SPEC.md`.
   feminine in the thousands class, tisuća / tisuće / tisuća by the kit's Croatian plural rule (a test checks
   `hrForm` equals `kit.pluralIndex('hr')` for 1 … 999), tisuću for a thousands class of exactly 1. English: British
   school usage ("three hundred and forty-five", "thirty thousand and five", hyphenated tens).
-- **Numbers are written in classes from 1000 up** (`9 876`, `12 345`; English `9,876`), unlike `ari-times-ten`,
-  which groups from five digits: the classes are this page's subject. The read demo's step 0 shows the digits
+- **Numbers are written as each language writes them** (`writeNumber`): Croatian without a space in four digits and
+  with one from 10 000 up (`9876`, `12 345`; pravopis, below), English with a comma from 1,000 (`9,876`). The read demo's step 0 shows the digits
   ungrouped on purpose.
 - **Range:** 0 … 1 000 000 (MAT OŠ A.4.1). A count that would leave it is not done; one more step says where the range
   ends. 0 is allowed (count back to 0, compare 0 with 0, read "nula").
@@ -45,7 +45,7 @@ numbers: `SPEC.md`.
   "any base").
 - **Typical mistakes** (teacher, toggle `mistake`), one per mode: count on, the 10 written in the square (99 999 + 1 →
   999 910); count back, the borrow lost (100 000 − 1000 → 199 000, the "400, 499" pattern); read, classes from the
-  left (30 005 read as 300 | 05, tristo tisuća pet); compare, aligned at the left (9 876 > 12 345 "because 9 > 1"). The
+  left (30 005 read as 300 | 05, tristo tisuća pet); compare, aligned at the left (9876 > 12 345 "because 9 > 1"). The
   card asks first and answers at the crossing / at the end; when the mistake does not apply it says why and names a
   preset that shows it.
 - **Presets:** eight, two columns in the panel (keys 1–8). `sim.json` `entries` lists `read` and `compare`.
@@ -71,15 +71,16 @@ numbers: `SPEC.md`.
 - Croatian textbooks for grades 3–4 were not available offline. **Marked *(check)*:**
   - the class names and their abbreviation in the table: **razred jedinica, razred tisuća, razred milijuna** (some
     textbooks may say "razred tisućica"), and the labels under the table (jedinice, tisuće, milijuni);
-  - the place abbreviations beyond T: **DT, ST, M** (as in `ari-times-ten`), and the place name "jedinice tisuća" for
-    T in the tooltips;
-  - **tisuću** for 1000 and in 1021 ("tisuću dvadeset jedan") rather than "jedna tisuća"; "dvadeset jedna tisuća";
-    the tens and ones as two words without "i" ("četrdeset pet", the catalogue's own phrasing);
+  - the place abbreviation **M**;
   - the borrowing notation for counting back (the rewritten digits `0`, `9`, `10` above the crossed ones), taken over
-    from `ari-column-subtraction`;
-  - grouping four-digit numbers with a space (9 876);
-  - "prijelaz desettisućice / stotisućice" as captions (the curriculum's words) for 9 999 → 10 000 and 99 999 →
-    100 000, and for the same crossings counting back.
+    from `ari-column-subtraction`.
+- Settled in the audit of 2026-12: the pravopis (https://pravopis.hr/uploads/hr-pravopis.pdf) writes the space
+  "kad je broj veći od 9999", has "tisuću jedan", "tisuću tristo jedanaest", and allows number words with or without "i";
+  DT and ST are in a grade 4 teacher's manual ("1 ST = 10 DT = 100 T",
+  https://www.profil-klett.hr/sites/default/files/metodicki-kutak/super_matematika_4_prir_2021_-_low.pdf);
+  "prijelaz desettisućice / stotisućice" is the curriculum's wording (A.4.1), and so are the place names tisućice,
+  desettisućice, stotisućice. Ten of one place becoming one of the next is "10 se zamijeni za 1 lijevo", as in
+  `ari-place-value`; the written step is "pišem 0, pamtim 1", as in the column pages.
 - The typical mistakes are the classic ones of the school-arithmetic literature, from general knowledge *(check)*:
   the carry written in the square, the lost borrow when counting back over a round number, grouping from the left,
   comparing first digits regardless of place.
@@ -127,7 +128,7 @@ number line; prijenos / carry; posuđivanje / borrowing. Not added to the glossa
 - `npm run gate -- ari-big-numbers`: pass (64/64 browser checks). Screenshots reviewed at 1920×1080 (light, dark,
   grayscale) and 375×812 in both languages, plus: 99 999 + 1 (teacher, adult en, child), 100 000 − 1000 with the
   mistake card, the million end step with the card, read 345 678 at each step (en too), read 30 005 with the card,
-  read 1 000 000 (child), compare 345 678 / 345 687 at each place, 9 876 / 12 345 with the card, 12 345 = 12 345
+  read 1 000 000 (child), compare 345 678 / 345 687 at each place, 9876 / 12 345 with the card, 12 345 = 12 345
   (adult), and the phone layout of read and compare.
 
 ## Time

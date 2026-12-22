@@ -11,7 +11,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brojevi do milijuna: brojenje preko ruba · simdeck</title>
-<meta name="description" content="Broji preko 9 999 i 99 999 unaprijed i unatrag, pročitaj broj po razredima, usporedi dva broja mjesto po mjesto i nađi ih na brojevnoj crti koja se uvećava.">
+<meta name="description" content="Broji preko 9999 i 99 999 unaprijed i unatrag, pročitaj broj po razredima, usporedi dva broja mjesto po mjesto i nađi ih na brojevnoj crti koja se uvećava.">
 <link rel="stylesheet" href="../../kit/kit.css">
 <script src="../../kit/kit.js"></script>
 <script src="../../kit/papercolumns.js"></script>
@@ -25,11 +25,11 @@
     "en": "Numbers to a million: counting over the edge"
   },
   "concept": {
-    "hr": "Svaka devetka postaje 0 i prenosi 1; čita se po razredima, uspoređuje slijeva",
+    "hr": "Svaka 9 postaje 0, a 1 ide ulijevo; čita se po razredima, uspoređuje slijeva",
     "en": "Each 9 turns to 0 and carries 1; read in classes of three; compare from the left"
   },
   "summary": {
-    "hr": "Broji preko 9 999 i 99 999 unaprijed i unatrag, pročitaj broj po razredima, usporedi dva broja mjesto po mjesto i nađi ih na brojevnoj crti koja se uvećava.",
+    "hr": "Broji preko 9999 i 99 999 unaprijed i unatrag, pročitaj broj po razredima, usporedi dva broja mjesto po mjesto i nađi ih na brojevnoj crti koja se uvećava.",
     "en": "Count on and back over 9,999 and 99,999, read a number by its classes, compare two numbers place by place and find them on a number line that zooms."
   },
   "tags": [
@@ -218,7 +218,6 @@
   var PRESET_KEY = { 'over-9999': 'pOver9999', 'over-99999': 'pOver99999', 'back-thousands': 'pBackThousands',
     million: 'pMillion', read: 'pRead', 'read-zeros': 'pReadZeros', compare: 'pCompare', 'compare-length': 'pCompareLength' };
   var MODE_KEY = { count: 'modeCount', read: 'modeRead', compare: 'modeCompare' };
-  var SEP = Simdeck.lang === 'en' ? ',' : ' ';   // between classes: 345 678, 345,678 (not a word)
   var SIGN = { '<': '<', '>': '>', '=': '=' };
 
   /** t.parts, but a node that fills two placeholders is cloned for the second (the kit returns the same node). */
@@ -235,16 +234,10 @@
   function noFocus(btn) { btn.addEventListener('mousedown', function (e) { e.preventDefault(); }); return btn; }
 
   // ── numbers and words as data ──
-  /** A numeral in classes of three from 1000 up (345 678; English 345,678): the classes are this page's subject. */
-  function F(v) {
-    var s = String(v);
-    if (s.length < 4) return s;
-    var out = '';
-    for (var i = 0; i < s.length; i++) { if (i > 0 && (s.length - i) % 3 === 0) out += SEP; out += s[i]; }
-    return out;
-  }
+  /** A numeral as the page's language writes it (9999, 10 000; English 9,999, 10,000). */
+  function F(v) { return L.writeNumber(v, Simdeck.lang); }
   /** A typed number without the page's own class separator (English 345,678); the model reads digits and spaces. */
-  function unsep(text) { return SEP === ',' ? String(text).replace(/,/g, '') : text; }
+  function unsep(text) { return Simdeck.lang === 'en' ? String(text).replace(/,/g, '') : text; }
   /** The first letter in capitals (a caption that starts with a number word or a place name). */
   function cap(text) { text = String(text); return text.charAt(0).toUpperCase() + text.slice(1); }
   function num(v, cls) { return h('span', { class: 'bn-num' + (cls ? ' ' + cls : ''), translate: 'no' }, typeof v === 'number' ? F(v) : String(v)); }
@@ -538,8 +531,10 @@
     } else if (D.mode === 'read') {
       var n = B(D.n);
       if (s.phase === 'digits') add(tp('cDigits' + X, { n: num(String(D.n)) }));
-      else if (s.phase === 'classes') add(tp(D.classes.length === 1 && X !== 'C' ? 'cClassesOne' : 'cClasses' + X, { groups: num(D.classes.map(function (k) { return k.c === D.classes[0].c ? String(k.value) : ('00' + k.value).slice(-3); }).join(' | ')) }));
-      else if (s.phase === 'class') {
+      else if (s.phase === 'classes') {
+        add(tp(D.classes.length === 1 && X !== 'C' ? 'cClassesOne' : 'cClasses' + X, { groups: num(D.classes.map(function (k) { return k.c === D.classes[0].c ? String(k.value) : ('00' + k.value).slice(-3); }).join(' | ')) }));
+        if (D.classes.length > 1 && X !== 'C') add(t(D.n < 10000 ? 'cClassGap4' : 'cClassGap'));
+      } else if (s.phase === 'class') {
         var cl = D.classes.filter(function (k) { return k.c === s.k; })[0];
         var vText = cl.c === D.classes[0].c ? String(cl.value) : ('00' + cl.value).slice(-3);
         if (D.n === 0) add(t('cZero'));
@@ -553,7 +548,7 @@
       } else {
         var all = quoted(words(D.n));
         if (X === 'C') addHl(tp('cWordsC', { w: quoted(cap(words(D.n))) }));
-        else addHl(tp(D.classes.length === 1 ? 'cWordsT' : 'cWords' + X, { n: n, w: all }));
+        else addHl(tp(D.classes.length === 1 ? 'cWordsT' : X === 'A' && D.n < 10000 ? 'cWordsA4' : 'cWords' + X, { n: n, w: all }));
       }
     } else {
       var cmpEmpty = function (k) { return L.digitsOf(D.a).length <= k || L.digitsOf(D.b).length <= k; };

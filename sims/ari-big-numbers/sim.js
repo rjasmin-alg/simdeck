@@ -41,6 +41,16 @@
   }
   // ── end of the copy ──
 
+  /** A numeral as each language writes it. Croatian: a no-break space between the classes from 10 000 up, none in four
+      digits (pravopis: "kad je broj veći od 9999"); English: a comma from 1,000 up. */
+  function writeNumber(v, lang) {
+    var s = String(v), sep = lang === 'en' ? ',' : '\u00a0';
+    if (s.length < (lang === 'en' ? 4 : 5)) return s;
+    var out = '';
+    for (var i = 0; i < s.length; i++) { if (i > 0 && (s.length - i) % 3 === 0) out += sep; out += s[i]; }
+    return out;
+  }
+
   function round(v, lo, hi, dflt) {
     var x = Math.round(Number(v));
     if (v === '' || v == null || typeof v === 'boolean' || !isFinite(x)) return dflt;
@@ -296,7 +306,7 @@
   var logic = {
     MAX: MAX, PLACES: PLACES, MODES: MODES, DIRS: DIRS, MAX_COUNT: MAX_COUNT, MAX_E: MAX_E, PRESETS: PRESETS,
     defaults: defaults,
-    digitsOf: digitsOf, parseNumber: parseNumber, numbersOf: numbersOf, changeOf: changeOf, countOf: countOf,
+    digitsOf: digitsOf, parseNumber: parseNumber, writeNumber: writeNumber, numbersOf: numbersOf, changeOf: changeOf, countOf: countOf,
     classesOf: classesOf, classWordsOf: classWordsOf, wordsOf: wordsOf, hrForm: hrForm, readOf: readOf,
     compareOf: compareOf, demoOf: demoOf, stretchOf: stretchOf, lineOf: lineOf, mistakeOf: mistakeOf,
 

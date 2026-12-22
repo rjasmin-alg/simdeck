@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 # ari-big-numbers: specification
 
-One concept: **counting on past 9 999 or 99 999 turns every 9 back to 0 and carries once, like a counter; the
+One concept: **counting on past 9999 or 99 999 turns every 9 back to 0 and carries once, like a counter; the
 place-value table groups the digits in classes of three, which is how a number is read aloud (345 678: tristo
 četrdeset pet tisuća šesto sedamdeset osam); two numbers are compared from the left, and the first place that differs
 decides.** Task: `docs/tasks/w3/ari-big-numbers.md`; catalogue §4.17 (MAT OŠ A.3.1, A.4.1). Every expected number
@@ -45,7 +45,7 @@ classes of three). Every mode draws the **place-value table** (kit view K5, seve
 
 - The table holds the digits of the number. From step 1 thick lines split it into classes of three **from the right**
   (the ones), each class named under it (jedinice, tisuće, milijuni), and the number on top is written with a space
-  between classes (`345 678`).
+  between classes (`345 678`; none in four digits, `9876`; English a comma from 1,000).
 - Each class is then read like a number from 1 to 999, followed by its name: the class being read has the band, and
   its words appear under it. A class of three zeros is not read. The whole number in words is the last step.
 - The number line: the whole line while classes are found; reading the thousands puts a point at 345 000 (the line
@@ -86,7 +86,7 @@ the default); an unknown `mode` is `count`, an unknown `dir` is `on`.
    carries are exactly the places e + 1 … `grew`. 99 999 + 1: rolled 0 1 2 3 4, grew 5, five carries, 100 000.
 3. **Back: every 0 turns to 9 and borrows once.** From place e up, each 0 becomes 9 and borrows one from the place on
    its left; the first digit that is not 0 shrinks by 1. A highest digit that becomes 0 is not written (10 000 − 1 =
-   9 999 has four places). 100 000 − 1000: rolled 3 4, grew 5, 99 000.
+   9999 has four places). 100 000 − 1000: rolled 3 4, grew 5, 99 000.
 4. **The range is 0 … 1 000 000 (tie-break: both ends are reached).** The counts that fit are min(`count`,
    ⌊(1 000 000 − n) / by⌋) on, min(`count`, ⌊n / by⌋) back. When fewer fit than asked, one more step says where the
    range ends (`end`). 999 997 + 1 four times: 999 998, 999 999, 1 000 000, end (4 steps). 0 − 1: only the end step.
@@ -121,9 +121,9 @@ the default); an unknown `mode` is `count`, an unknown `dir` is `on`.
 12. **The first place that differs decides**: the number with the larger digit there is larger; the places to its
     right are not compared. 345 678 vs 345 687: places ST DT T S equal, D decides (7 < 8).
 13. **Tie-break: equal numbers** are compared down to the ones and are equal (`=`). **More digits**: the longer
-    number's highest digit (never 0) meets an empty place, so it decides at the first step (9 876 < 12 345 at DT).
+    number's highest digit (never 0) meets an empty place, so it decides at the first step (9876 < 12 345 at DT).
 14. **Steps:** step 0 the question, one step per place compared, then one step writing the sign. 345 678 vs 345 687:
-    6 steps; 9 876 vs 12 345: 2; 12 345 vs 12 345: 6; 0 vs 0: 2. At most 8.
+    6 steps; 9876 vs 12 345: 2; 12 345 vs 12 345: 6; 0 vs 0: 2. At most 8.
 
 **State** `{ phase, i, k }`: count `start` / `count` (i counts done) / `end`; read `digits` / `classes` / `class`
 (k the class) / `words`; compare `start` / `place` (k the place) / `verdict`. The states are a plan computed from the
@@ -148,10 +148,10 @@ params, so replay is exact. `sim.json` `steps` is the default demo's, 5.
 
 | mode | the mistake | applies | example |
 |---|---|---|---|
-| count, on | **the 10 written in the square**: at the first count with a carry, 9 + 1 = 10 is written in the place instead of 0 with a carry | a count of the demo carries | 9 999 + 1 → 99 910 (right 10 000); 99 999 + 1 → 999 910 |
+| count, on | **the 10 written in the square**: at the first count with a carry, 9 + 1 = 10 is written in the place instead of 0 with a carry | a count of the demo carries | 9999 + 1 → 99 910 (right 10 000); 99 999 + 1 → 999 910 |
 | count, back | **the borrow is lost**: at the first count with a borrow, the 0s turn to 9 but the place on the left does not lose its 1 ("400, 499") | a count of the demo borrows | 100 000 − 1000 → 199 000 (right 99 000); 10 000 − 1 → 19 999 |
 | read | **classes from the left**: the digits grouped in threes from the left, so the number read is another one | 4 or 5 digits | 30 005 read as 300 \| 05: tristo tisuća pet (that is 300 005); 34 567 as 345 \| 67 (345 067) |
-| compare | **aligned at the left**: the first digits compared whatever their places | the digit counts differ and the left-aligned verdict is wrong | 9 876 > 12 345 "because 9 > 1"; 12 345 < 2000 |
+| compare | **aligned at the left**: the first digits compared whatever their places | the digit counts differ and the left-aligned verdict is wrong | 9876 > 12 345 "because 9 > 1"; 12 345 < 2000 |
 
 When the mistake does not apply the card says why and names the preset that shows it.
 
@@ -159,26 +159,26 @@ When the mistake does not apply the card says why and names the preset that show
 
 | # | id | demo | values / outcome | steps |
 |---|---|---|---|---|
-| 1 | `over-9999` | count on by 1 from 9 997, 5 | 9 998, 9 999, **10 000** (rolled 0–3, grew 4), 10 001, 10 002 | 5 |
+| 1 | `over-9999` | count on by 1 from 9997, 5 | 9998, 9999, **10 000** (rolled 0–3, grew 4), 10 001, 10 002 | 5 |
 | 2 | `over-99999` (default) | count on by 1 from 99 997, 5 | 99 998, 99 999, **100 000** (rolled 0–4, grew 5), 100 001, 100 002 | 5 |
 | 3 | `back-thousands` | count back by 1000 from 102 000, 5, mistake | 101 000, 100 000, **99 000** (rolled 3–4, grew 5), 98 000, 97 000; card 199 000 | 5 |
 | 4 | `million` | count on by 1 from 999 997, 4 | 999 998, 999 999, **1 000 000** (six carries), end | 4 |
 | 5 | `read` | read 345 678 | 345 \| 678; tristo četrdeset pet tisuća šesto sedamdeset osam | 4 |
 | 6 | `read-zeros` | read 30 005, mistake | 30 \| 005; trideset tisuća pet; card 300 \| 05 tristo tisuća pet | 4 |
 | 7 | `compare` | 345 678 ? 345 687 | ST DT T S equal, D 7 < 8: 345 678 < 345 687 | 6 |
-| 8 | `compare-length` | 9 876 ? 12 345, mistake | DT: empty (0) < 1: 9 876 < 12 345; card 9 876 > 12 345 | 2 |
+| 8 | `compare-length` | 9876 ? 12 345, mistake | DT: empty (0) < 1: 9876 < 12 345; card 9876 > 12 345 | 2 |
 
-Edge cases (script): 10 000 − 1 = 9 999 (rolled 0–3, grew 4; four places); 4 099 + 1 = 4 100 (rolled 0–1, grew 2);
+Edge cases (script): 10 000 − 1 = 9999 (rolled 0–3, grew 4; four places); 4099 + 1 = 4100 (rolled 0–1, grew 2);
 999 999 + 1 = 1 000 000 (one step); 0 back: one end step; 12 395 ? 12 402 decides at S (3 < 4), 4 steps; 1 000 000 ?
 999 999 decides at M, 2 steps; 5 ? 0 decides at J; 1234 grouped from the left 123 | 4 (123 004).
 
 ## Captions (three audiences, both languages, `strings.js`)
 
-- **Teacher:** the numbers and the rule: "99 999 + 1: pet devetki postaje 0, svaka prenosi 1 ulijevo; ST dobiva 1:
+- **Teacher:** the numbers and the rule: "99 999 + 1: pet devetki postaje 0, a svaki se put 10 zamijeni za 1 lijevo; ST dobiva 1:
   100 000." "Razred tisuća: 345 → tristo četrdeset pet tisuća." "D: 7 < 8, odlučeno: 345 678 < 345 687."
 - **Adult:** why: ten units of a place are one unit of the next, so a full place (9 + 1) empties and passes one on;
   a thousand thousands is a million, so each class counts its own units from 1 to 999; one unit of a higher place is
-  more than everything below it together (10 000 > 9 999), so the lower places cannot change the verdict.
+  more than everything below it together (10 000 > 9999), so the lower places cannot change the verdict.
 - **Child:** one short line: "Devetke postaju nule. Sto tisuća!" "Čitam tisuće: tristo četrdeset pet tisuća."
   "Desetice: 7 je manje od 8."
 
@@ -192,10 +192,10 @@ brojevna riječ / number word (curriculum "brojkom i brojevnom riječi"); brojev
 
 ## Misconceptions targeted
 
-- "After 9 999 comes 99 910": the 10 does not fit one square; it is 0 and one carried.
+- "After 9999 comes 99 910": the 10 does not fit one square; it is 0 and one carried.
 - Counting back over a round number: "100 000, 199 999": the borrow.
 - Grouping digits from the left (30 005 read as tristo tisuća pet).
-- Comparing first digits regardless of place (9 876 > 12 345).
+- Comparing first digits regardless of place (9876 > 12 345).
 - Reading a class of zeros, or the zeros in front of a class.
 
 ## Out of scope

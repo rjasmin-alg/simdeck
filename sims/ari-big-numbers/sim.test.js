@@ -385,6 +385,18 @@ test('parseNumber: digits and spaces, 0 … a million', () => {
   assert.equal(logic.parseNumber(' ').error, 'empty');
 });
 
+test('writeNumber: no space in four digits in Croatian (pravopis), a comma from 1,000 in English', () => {
+  const hr = (v) => logic.writeNumber(v, 'hr'), en = (v) => logic.writeNumber(v, 'en');
+  assert.deepEqual([0, 999, 1000, 9999, 10000, 100000, 1000000].map(hr),
+    ['0', '999', '1000', '9999', '10\u00a0000', '100\u00a0000', '1\u00a0000\u00a0000']);
+  assert.deepEqual([999, 1000, 9999, 10000, 1000000].map(en), ['999', '1,000', '9,999', '10,000', '1,000,000']);
+  for (const v of [9999, 10000, 1000000]) assert.deepEqual(logic.parseNumber(hr(v)), { value: v });
+});
+
+test('no Croatian string writes a four-digit number with a space', () => {
+  assert.doesNotMatch(JSON.stringify(strings.hr), /(?<!\d)(?<!\d[\s\u00a0])\d[ \u00a0]\d{3}(?!\d)(?![ \u00a0]\d{3})/);
+});
+
 // ── presets: expected numbers from the independent script (SPEC "Presets") ──
 
 test('presets', () => {
