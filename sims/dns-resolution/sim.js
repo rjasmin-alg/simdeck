@@ -126,8 +126,9 @@
     }
     var rec = z.records[name];
     if (rec && rec[type]) return { kind: 'answer', aa: true, rr: { name: name, type: type, data: rec[type].slice(), ttl: z.ttlA } };
-    // RFC 2308 §5: the negative answer is cached for the lower of the SOA's own TTL and its MINIMUM
-    return { kind: 'nxdomain', aa: true, soa: { zone: zone, ttl: z.soa.ttl, minimum: z.soa.minimum }, ttl: Math.min(z.soa.ttl, z.soa.minimum) };
+    // RFC 2308 §3: the SOA is sent with the lower of its own TTL and its MINIMUM; §5: the answer is cached that long
+    var neg = Math.min(z.soa.ttl, z.soa.minimum);
+    return { kind: 'nxdomain', aa: true, soa: { zone: zone, ttl: neg, minimum: z.soa.minimum }, ttl: neg };
   }
 
   /** The number of the lookup (1 or 2) a state is in, and the name it asks. */

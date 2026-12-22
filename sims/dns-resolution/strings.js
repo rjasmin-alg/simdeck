@@ -14,13 +14,13 @@
       laneS: 'Računalo',
       laneR: 'Rezolver',
       laneRoot: 'Korijen',
-      laneTld: 'Vrhovna',
+      laneTld: 'Vršna',
       laneAuth: 'grafo.hr',
       roleS: '*stub* rezolver',
       roleR: 'rekurzivni',
       roleRoot: 'korijenski poslužitelj',
       roleTld: 'domena .hr',
-      roleAuth: 'mjerodavni',
+      roleAuth: 'autoritativni',
 
       // chips and receiver words
       kQuery: 'upit',
@@ -58,7 +58,7 @@
       legendQuery: 'upit',
       legendReferral: 'uputa (NS)',
       legendAnswer: 'odgovor',
-      legendAa: 'mjerodavan',
+      legendAa: 'autoritativan',
       legendNeg: 'negativni zapis',
       legendChanged: 'ovaj korak',
 
@@ -76,7 +76,7 @@
       msgCache: 'odgovor iz predmemorije, TTL je ono što je preostalo',
       flagRd: 'traži rekurziju',
       flagRa: 'rekurzija dostupna',
-      flagAa: 'mjerodavan odgovor',
+      flagAa: 'autoritativan odgovor',
       flagsNone: 'bez zastavica',
 
       // cache table
@@ -105,9 +105,9 @@
       capReferralRoot: 'Korak {n}: korijenski poslužitelj ne zna adresu, ali vraća uputu: NS zapise poslužitelja za .hr. *Resolver* (rekurzivni rezolver) sam pita dalje.',
       capReferral: 'Korak {n}: {server} ne zna adresu, ali vraća uputu: NS zapise poslužitelja za {zone}, uz njihove adrese, bez aa. Rezolver sam pita dalje.',
       capReferralCached: 'Uputa ide u predmemoriju na {ttl}.',
-      capAnswer: 'Korak {n}: mjerodavni poslužitelj {server} odgovara iz svoje zone: A {ip}, TTL {ttl}, sa zastavicom aa. Rezolver ga sprema u predmemoriju.',
-      capNxAuth: 'Korak {n}: {server} odgovara NXDOMAIN sa zastavicom aa: imena {name} nema u zoni. Uz odgovor ide SOA, pa rezolver negativni odgovor pamti min(TTL SOA {soa}, MINIMUM {min}) = {ttl}.',
-      capReply: 'Korak {n}: rezolver vraća računalu gotov odgovor: A {ip}, TTL {ttl}, s ra i bez aa: rezolver nije mjerodavan za grafo.hr, prenosi ono što je saznao.',
+      capAnswer: 'Korak {n}: autoritativni poslužitelj {server} odgovara iz svoje zone: A {ip}, TTL {ttl}, sa zastavicom aa. Rezolver ga sprema u predmemoriju.',
+      capNxAuth: 'Korak {n}: {server} odgovara NXDOMAIN sa zastavicom aa: imena {name} nema u zoni. Uz odgovor ide SOA s TTL-om min(njegov TTL {soa}, MINIMUM {min}) = {ttl}; toliko rezolver pamti negativni odgovor.',
+      capReply: 'Korak {n}: rezolver vraća računalu gotov odgovor: A {ip}, TTL {ttl}, s ra i bez aa: rezolver nije autoritativan za grafo.hr, prenosi ono što je saznao.',
       capReplyNx: 'Korak {n}: rezolver vraća računalu NXDOMAIN, s ra i bez aa: imena nema.',
       capReplyCache: 'Korak {n}: isti upit {adv} kasnije: odgovor stiže iz predmemorije, TTL {left}, i nijedan paket ne ide prema korijenu.',
       capReplyCacheNx: 'Korak {n}: isti upit {adv} kasnije: NXDOMAIN stiže iz predmemorije (negativni zapis, još {left}) i nijedan paket ne ide prema poslužiteljima.',
@@ -121,8 +121,7 @@
         '<p>Posao obavlja [[recursive resolver]]: postavlja <em lang="en">iterative queries</em> (iterativne upite) ' +
         'hijerarhiji. Ni [[root servers]] ni poslužitelj za <code>.hr</code> ne znaju adresu, ali vraćaju <em lang="en">referral</em> ' +
         '(uputu): NS zapise zone bliže imenu, uz njihove adrese (to je [[delegation]]). Tek ' +
-        '[[authoritative server]] odgovara iz vlastite zone, sa zastavicom <code>aa</code>; knjiga o mrežama isti poslužitelj ' +
-        'zove mjerodavnim.</p>' +
+        '[[authoritative server]] odgovara iz vlastite zone, sa zastavicom <code>aa</code>.</p>' +
         '<p>Svaki zapis rezolver sprema u <em lang="en">cache</em> (predmemoriju) na onoliko sekundi koliko kaže njegov TTL; TTL nije broj skokova. ' +
         'Dok vrijedi, isti upit dobiva odgovor bez ijednog paketa prema van, a TTL koji rezolver javlja jest ono što je ' +
         'preostalo. Kad istekne odgovor, ali ne i NS zapisi zone, rezolver kreće od najdubljeg poznatog poslužitelja.</p>' +
@@ -222,7 +221,7 @@
       capReferral: 'Step {n}: {server} doesn\'t know the address but returns a referral: the NS records for {zone}, with their addresses, no aa. The resolver asks on by itself.',
       capReferralCached: 'The referral is cached for {ttl}.',
       capAnswer: 'Step {n}: the authoritative server {server} answers from its zone: A {ip}, TTL {ttl}, with the aa flag. The resolver caches it.',
-      capNxAuth: 'Step {n}: {server} answers NXDOMAIN with the aa flag: there is no {name} in the zone. The SOA comes with it, so the resolver keeps the negative answer for min(SOA TTL {soa}, MINIMUM {min}) = {ttl}.',
+      capNxAuth: 'Step {n}: {server} answers NXDOMAIN with the aa flag: there is no {name} in the zone. The SOA comes with it, its TTL set to min(own TTL {soa}, MINIMUM {min}) = {ttl}; the resolver keeps the negative answer that long.',
       capReply: 'Step {n}: the resolver returns a complete answer to the host: A {ip}, TTL {ttl}, with ra and without aa: the resolver is not authoritative for grafo.hr, it passes on what it learned.',
       capReplyNx: 'Step {n}: the resolver returns NXDOMAIN to the host, with ra and without aa: the name does not exist.',
       capReplyCache: 'Step {n}: the same query {adv} later: the answer comes from the cache, TTL {left}, and no packet goes to the root.',

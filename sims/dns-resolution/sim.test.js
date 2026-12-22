@@ -204,8 +204,12 @@ test('a negative entry answers only its own name', () => {
 
 test('NXDOMAIN from the authoritative server carries the zone\'s SOA', () => {
   const nx = lookup(end({ name: 'nema' }), 1)[6];
-  assert.deepEqual(nx.soa, { zone: 'grafo.hr', ttl: logic.SOA.ttl, minimum: logic.SOA.minimum });
   assert.deepEqual(logic.SOA, { ttl: 3600, minimum: 900 });
+  // RFC 2308 §3: the SOA in a negative answer is sent with min(its own TTL, MINIMUM), not with its own TTL
+  assert.deepEqual(nx.soa, { zone: 'grafo.hr', ttl: 900, minimum: 900 });
+  const z = logic.zones(P());
+  z['grafo.hr'].soa = { ttl: 300, minimum: 900 };
+  assert.deepEqual(logic.serve(z, 'grafo.hr', 'nema.grafo.hr', 'A').soa, { zone: 'grafo.hr', ttl: 300, minimum: 900 });
 });
 
 test('outcome counts the queries the resolver sent in each lookup', () => {

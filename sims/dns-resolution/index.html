@@ -10,7 +10,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DNS: razrješavanje imena · simdeck</title>
-<meta name="description" content="Korak po korak: upit za www.grafo.hr kroz rekurzivni rezolver do mjerodavnog poslužitelja, pa ponovno iz predmemorije dok TTL vrijedi.">
+<meta name="description" content="Korak po korak: upit za www.grafo.hr kroz rekurzivni rezolver do autoritativnog poslužitelja, pa ponovno iz predmemorije dok TTL vrijedi.">
 <link rel="stylesheet" href="../../kit/kit.css">
 <script src="../../kit/kit.js"></script>
 <script src="../../kit/sequence.js"></script>
@@ -27,11 +27,11 @@
     "en": "DNS: name resolution"
   },
   "concept": {
-    "hr": "Rezolver pita korijen, .hr i mjerodavni poslužitelj; računalo pita jednom",
+    "hr": "Rezolver pita korijen, .hr i autoritativni poslužitelj; računalo pita jednom",
     "en": "The resolver asks the root, TLD and authoritative servers; the host asks once"
   },
   "summary": {
-    "hr": "Korak po korak: upit za www.grafo.hr kroz rekurzivni rezolver do mjerodavnog poslužitelja, pa ponovno iz predmemorije dok TTL vrijedi.",
+    "hr": "Korak po korak: upit za www.grafo.hr kroz rekurzivni rezolver do autoritativnog poslužitelja, pa ponovno iz predmemorije dok TTL vrijedi.",
     "en": "Step by step: a query for www.grafo.hr through the recursive resolver to the authoritative server, then again from the cache while the TTL lasts."
   },
   "tags": [
@@ -70,6 +70,8 @@
 [data-sim="dns-resolution"] .dn-sub { font-size: var(--fs-sm); color: var(--muted); line-height: 1.25; }
 [data-sim="dns-resolution"] .sd-presets { grid-template-columns: 1fr 1fr; }
 
+/* the lifelines pass behind the text of a message, not through it (K1 leaves that text without a background) */
+[data-sim="dns-resolution"] .sd-seq-fields { padding: 0 0.2rem; background: var(--bg); }
 /* the final answers drawn bold (K1 has thin and normal; NOTES.md, "Shared requests") */
 [data-sim="dns-resolution"] .sd-seq-arrow[data-weight="bold"] { border-top-width: 0.5rem; top: calc(1.95rem - 0.12rem); }
 /* the aa badge on a chip's fields */
@@ -384,7 +386,7 @@
     }
     if (m.to === 'R' && m.kind === 'answer') return t.parts('capAnswer', { n: n, server: q(m.server), ip: q(m.rr.data[0]), ttl: secData(m.ttl) });
     if (m.to === 'R' && m.kind === 'nxdomain') {
-      return t.parts('capNxAuth', { n: n, server: q(m.server), name: q(m.q.name), soa: secData(m.soa.ttl), min: secData(m.soa.minimum), ttl: secData(m.ttl) });
+      return t.parts('capNxAuth', { n: n, server: q(m.server), name: q(m.q.name), soa: secData(L.SOA.ttl), min: secData(m.soa.minimum), ttl: secData(m.ttl) });
     }
     // the resolver's reply to the stub
     var o = s.outcome[s.outcome.length - 1];

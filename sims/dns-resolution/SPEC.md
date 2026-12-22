@@ -15,7 +15,7 @@ Kit view K1 (message sequence chart), five lanes left to right:
 | `R` | rekurzivni rezolver | `192.168.1.99` |
 | `root` | korijenski poslužitelj | `a.root-servers.net` (zone `.`) |
 | `tld` | poslužitelj za `.hr` | `a.ns.hr` (zone `hr`) |
-| `auth` | mjerodavni poslužitelj za `grafo.hr` | `ns1.grafo.hr` (zone `grafo.hr`) |
+| `auth` | autoritativni poslužitelj za `grafo.hr` | `ns1.grafo.hr` (zone `grafo.hr`) |
 
 Host and resolver addresses from URM ch14 Primjer 1. The `.hr` and `grafo.hr` server names and their addresses
 (documentation ranges `198.51.100.0/24`, `203.0.113.0/24`) are invented; `a`/`b.root-servers.net` and their
@@ -70,7 +70,8 @@ Messages carry no travel time: every message of a lookup has the lookup's t (0 s
    `www` asked at t = 3600 with TTL 3600 goes out again; the task's "t = 3601" is the same outcome.
 6. **Deepest NS first.** If `grafo.hr` NS is still cached, the next lookup in that zone goes straight to `auth`; if
    only `hr` NS is left, it starts at `tld` (RFC 1034 §5.3.3 step 2).
-7. **Negative caching.** NXDOMAIN (with `aa`, carrying the zone's SOA) is cached as a negative answer for
+7. **Negative caching.** NXDOMAIN (with `aa`, carrying the zone's SOA, sent with TTL min(3600, 900) = 900 s, RFC 2308
+   §3) is cached as a negative answer for
    min(SOA TTL, SOA MINIMUM) = min(3600, 900) = 900 s; a repeat within it is answered NXDOMAIN from the cache
    (RFC 2308 §5; UL ch19 Primjer 2: 900 s).
 8. **Tie-break: which NS.** With several NS known, the model asks the first listed with a valid address

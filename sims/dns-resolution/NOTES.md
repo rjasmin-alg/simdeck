@@ -28,11 +28,11 @@ placeholder page that stood in `sims/dns-resolution/` (a hand-written six-step l
   `grafo.hr` NS (86400 s) has expired but `hr` NS (172800 s) has not, so the second lookup starts at the TLD (6
   messages). Root hints never expire, and with these TTLs a second lookup never reaches the root again.
 - **Lane cards** carry a short name, the role (*stub* rezolver, rekurzivni, korijenski poslužitelj, domena .hr,
-  mjerodavni) and the address. Server names in the cards would not fit five lanes at 1920×1080; the names appear in
+  autoritativni) and the address. Server names in the cards would not fit five lanes at 1920×1080; the names appear in
   the captions and the message card.
 - **Croatian terms:** "rekurzivni rezolver" (UL) for the role, "*resolver*" (URM) in the task's root caption as
-  written; "mjerodavni poslužitelj" (URM, the task's lane) on the page, with "autoritativni" named once in the
-  explanation (UL; the glossary's term). Chips are "upit / uputa / odgovor" and `NXDOMAIN` (data).
+  written; "autoritativni poslužitelj" (UL, the glossary's term) for the task's lane, as in every DNS sim; "vršna
+  domena" for the TLD, as in `win-dns-forwarders` (the glossary has no entry for it). Chips are "upit / uputa / odgovor" and `NXDOMAIN` (data).
 - Bold answer arrows: K1 has no bold weight, so the page sets `data-weight="bold"` on the answer rows' arrows after
   the chart is built and styles it (Shared requests).
 
@@ -47,7 +47,9 @@ placeholder page that stood in `sims/dns-resolution/` (a hand-written six-step l
   172800 s.
 - Presets `warm`, `same-zone`, `ttl-expired` are the second half of a 10- or 12-step run, opening at step 8, not
   separate 2- and 4-step runs (the cache has to be filled by a lookup the student can see).
-- The SOA of `grafo.hr` has TTL 3600 and MINIMUM 900 (UL ch19, Primjer 2 gives MINIMUM 900 and `$TTL 3600`). The root
+- The SOA of `grafo.hr` has TTL 3600 and MINIMUM 900 (UL ch19, Primjer 2 gives MINIMUM 900 and `$TTL 3600`). In a
+  negative answer it is sent with the lower of the two as its TTL, 900 (RFC 2308 §3,
+  https://www.rfc-editor.org/rfc/rfc2308.txt), so the message card shows TTL 900; the caption names both. The root
   and `hr` zones have SOAs too (86400/86400, 3600/3600 *(derived)*); they are only read for a name the TLD does not
   delegate, which no preset reaches.
 
@@ -60,8 +62,8 @@ placeholder page that stood in `sims/dns-resolution/` (a hand-written six-step l
   `put-razrjesavanja-imena.svg` (only the last answer has `aa`), "Vlastiti poslužitelj imena" (`MINIMUM`, negativno
   predmemoriranje), Primjer 2 (900 s).
 - RFC 1034 §4.2.1, §4.3.1, §5.3.3; RFC 1035 §3.2.1, §4.1.1; RFC 2181 §8; RFC 2308 §5; RFC 9499.
-- Root server addresses: `a.root-servers.net` 198.41.0.4, `b.root-servers.net` 170.247.170.2 (the b-root address
-  since 2023) *(check)*. The other server names and addresses are invented (documentation ranges).
+- Root server addresses: `a.root-servers.net` 198.41.0.4, `b.root-servers.net` 170.247.170.2, both checked in
+  https://www.internic.net/domain/named.root (last update 2026-12-22). The other server names and addresses are invented (documentation ranges).
 
 ## Checks
 
@@ -89,7 +91,6 @@ placeholder page that stood in `sims/dns-resolution/` (a hand-written six-step l
 
 ## Unchecked *(check)*
 
-- The b-root address (above).
 - Croatian "uputa" for *referral* (URM ch14 uses "uputa"; not in the glossary).
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
@@ -104,6 +105,8 @@ placeholder page that stood in `sims/dns-resolution/` (a hand-written six-step l
 
 ## Shared requests
 
+- **K1: a background under the message text.** `.sd-seq-fields` (kit.css) has none, so the lifelines run through the
+  text; the page sets `background: var(--bg)` itself.
 - **K1: a bold arrow weight** (`weight: 'bold'`, the opposite of `'thin'`) for final answers. The page sets
   `data-weight="bold"` on the arrows of its answer rows after `Simdeck.sequence()` returns and styles it in page CSS;
   it depends on K1's row markup (`.sd-seq-row .sd-seq-arrow`).
