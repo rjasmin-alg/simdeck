@@ -86,6 +86,9 @@ server inventory, `discover()`, `roleOpen()` and `summary()` in `sim.js` are pur
 
 ## Sources
 
+IPAM "must be installed as a server feature", so the page calls it a feature, not a role
+(https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/jj878313(v=ws.11)).
+
 Read 2026-12-21 (Microsoft Learn, through a fetching agent and search):
 
 - "Invoke-IpamGpoProvisioning" (IpamServer module): it "creates and links three group policies", with the suffixes

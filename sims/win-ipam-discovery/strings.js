@@ -128,7 +128,7 @@
       capRetrieveSkip: 'Od {srv} ništa: nije upravljan.',
 
       explain:
-        '<p><em lang="en">IPAM</em> (upravljanje IP adresnim prostorom) je uloga Windows Servera koja na jednom mjestu ' +
+        '<p><em lang="en">IPAM</em> (upravljanje IP adresnim prostorom) je značajka Windows Servera koja na jednom mjestu ' +
         'prikuplja podatke s DHCP i DNS poslužitelja i kontrolera domene. Instalira se na član domene, nikad na ' +
         'kontroler domene.</p>' +
         '<p><em lang="en">Discovery</em> (otkrivanje) traži poslužitelje u domenama koje mu zadate: kontrolere domene ' +
@@ -261,7 +261,7 @@
       capRetrieveSkip: 'Nothing from {srv}: it isn\'t Managed.',
 
       explain:
-        '<p>IPAM (IP Address Management) is a Windows Server role that gathers data from DHCP servers, DNS servers ' +
+        '<p>IPAM (IP Address Management) is a Windows Server feature that gathers data from DHCP servers, DNS servers ' +
         'and domain controllers in one place. It is installed on a domain member, never on a domain controller.</p>' +
         '<p>Discovery looks for servers in the domains you give it: domain controllers and authorized DHCP servers in ' +
         'AD, DNS servers through the zone\'s NS records. IPAM manages only Windows servers; it does not see a DNS ' +
