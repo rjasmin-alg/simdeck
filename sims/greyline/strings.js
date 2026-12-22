@@ -66,7 +66,7 @@
       // captions
       cap_aDay: '{date}, {clock}. Sunce je u zenitu u točki {sub}. U mjestu {a} je dan, Sunce je {elev}: D-regija guta 160 m i niže kratkovalne pojaseve.',
       cap_aDusk: '{date}, {clock}. U mjestu {a} Sunce je upravo zašlo, {elev}: postaja je na greyline. D-regija nestaje, a F-regija još lomi signal.',
-      cap_aDawn: '{date}, {clock}. U mjestu {a} Sunce tek izlazi, {elev}: postaja je na greyline. F-regija je već osvijetljena, a D-regija se još nije stvorila.',
+      cap_aDawn: '{date}, {clock}. U mjestu {a} Sunce će uskoro izaći, {elev}: postaja je na greyline. F-regija je već osvijetljena, a D-regija se još nije stvorila.',
       cap_aNight: '{date}, {clock}. U mjestu {a} je noć, Sunce je {elev}. Nema D-regije, ali i F-regija slabi; greyline je drugdje na karti.',
       cap_both: '{date}, {clock}. Obje postaje, {a} i {b}, na greyline su ({km}): {band} puta je u pojasu, {day} po danu, {night} po noći. Takav put je dobar za DX na nižim pojasevima.',
       cap_one: '{date}, {clock}. Samo je jedan kraj puta {a} – {b} ({km}) na greyline. Put je {band} u pojasu, {day} po danu, {night} po noći.',

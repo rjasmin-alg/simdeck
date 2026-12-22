@@ -22,9 +22,9 @@ E- i F-regija; no sentence of it is on the page). The explanation and captions a
 - **Test values**: Meeus examples 7.a, 7.b, 25.a (δ = −7°47′ = −7.78507° on 1992 Oct 13.0) and 28.b (E = 13 min 42.6 s);
   the 2026 equinoxes and solstices as published by the U.S. Naval Observatory ("Earth's Seasons", 2026: 20 Mar 14:46,
   21 Jun 08:24, 23 Sep 00:05, 21 Dec 20:50 UTC); the equation of time's yearly extremes (about −14.2, +3.7, −6.5,
-  +16.4 min near 11 Feb, 14 May, 26 Jul, 3 Nov). *(check)* the four USNO times were taken from memory of the published
-  table, not looked up during the session; the model's declination agrees with each to 0.01° (the test), which it
-  would not if a time were off by more than about half an hour. *(check)* the two "published" subsolar points in SPEC.md
+  +16.4 min near 11 Feb, 14 May, 26 Jul, 3 Nov). The four USNO times are confirmed by
+  https://aa.usno.navy.mil/api/seasons?year=2026 (2026-12); the model's declination agrees with each to 0.01°
+  (the test). *(check)* the two "published" subsolar points in SPEC.md
   §3 (3 Nov and 11 Feb at 12:00 UTC) follow from the E extremes and the almanac's declination of about −15.1° and
   −14.0°; I did not compare them with a printed almanac.
 - **Map**: Natural Earth 1:110m physical vectors, Land (`ne_110m_land.geojson`, tag v5.1.2 of
