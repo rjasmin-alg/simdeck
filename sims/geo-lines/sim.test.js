@@ -374,6 +374,32 @@ test('review: the slide on the negative side, T on p, legSign 0', () => {
   assert.equal(S(Object.assign({}, logic.PRESETS[6].params, { j: 'x' })).j, 0);
 });
 
+test('rule 11a: the drawing leg reaches T for every place of T, every direction of p and both tools', () => {
+  let n = 0;
+  for (const tool of logic.TOOLS) {
+    for (const [pdx, pdy] of logic.DIRS) {
+      for (let tx = 0; tx <= logic.W; tx++) {
+        for (let ty = 0; ty <= logic.H; ty++) {
+          const s = S({ mode: 'slide', tool, ax: 3, ay: 2, pdx, pdy, tx, ty });
+          const d = Math.hypot(s.u[0], s.u[1]);
+          const e = tool === 'par' ? [s.u[0] / d, s.u[1] / d] : [-s.u[1] / d, s.u[0] / d];
+          // where the corner stands when the slide is done, and T measured from there along the drawing leg
+          const c = S({ mode: 'slide', tool, ax: 3, ay: 2, pdx, pdy, tx, ty, j: s.target }).corner;
+          const x = c.x ? c.x[0] / c.x[1] : c[0], y = c.y ? c.y[0] / c.y[1] : c[1];
+          const along = ((tx - x) * e[0] + (ty - y) * e[1]) * s.legSign;
+          const beside = (tx - x) * -e[1] + (ty - y) * e[0];
+          assert.ok(Math.abs(beside) < 1e-9, 'T lies on the leg\'s line');
+          assert.ok(along >= -1e-9 && along <= s.legs[0] - 1 + 1e-9, `${tool} ${pdx},${pdy} T(${tx},${ty}): ${along} of ${s.legs[0]}`);
+          assert.ok(s.legs[0] >= 7 && Math.abs(s.legs[1] / s.legs[0] - 4 / 7) < 1e-9);
+          n++;
+        }
+      }
+    }
+  }
+  assert.ok(n > 10000);
+  assert.deepEqual(preset('square').legs, [7, 4]);
+});
+
 test('review: params are rounded, empty values take the default, steps are reduced before clamping', () => {
   assert.deepEqual(S({ mode: 'parts', tx: 16.6, ty: 9.5 }).t, [17, 10]);
   assert.deepEqual(S({ mode: 'parts', tx: '', ty: null }).t, [17, 10]);

@@ -166,12 +166,17 @@
       // which way the legs point from the corner: towards T (the drawing leg) and away from the ruler (the other)
       var w = G.sub(t, a);
       var alongEdge = tool === 'par' ? G.dot(u, w) : G.cross(u, w);
+      var reachT = Math.abs(alongEdge) / Math.sqrt(uu);
+      // rule 11a: the drawing leg goes one square past T, so q can be drawn along it; never shorter than a school set
+      // square (7 by 4 squares), and the other leg grows with it, so the shape stays the same
+      var leg = Math.max(7, reachT + 1);
       return {
         tool: tool, a: a, t: t, u: u, j: j, jLo: jLo, jHi: jHi, target: target, done: done, past: past,
         onP: target === 0 && tool === 'par',
         edge: sl.edge, slideDir: sl.slide, corner: sl.corner,
         legSign: alongEdge < 0 ? -1 : 1,
-        reachT: Math.abs(alongEdge) / Math.sqrt(uu), // T's distance from the ruler along the drawing leg, in squares
+        legs: [leg, leg * 4 / 7], // the drawing leg and the leg on the ruler, in squares
+        reachT: reachT, // T's distance from the ruler along the drawing leg, in squares
         rel: tool === 'perp' ? 'perp' : 'parallel',
         view: viewOf(1)
       };

@@ -128,6 +128,8 @@ states show nothing of the answer on the paper, the top box, the caption or the 
 - Croatian: "Kraj: nema krajnjih točaka" → "Krajnje točke: nema ih"; "usmjeren kao p" → "usporedan s p"; "Pripadala
   bi …" word order; `s1_perp` reworded; "na 2 puta većem papiru"; "kliži" → "pomiči" *(check)*.
 - The set square had a leg as long as the way to T (a sliver); it is now one size (legs 7 and 4 squares).
+  *(Changed 2026-12-22: at one size the edge ended before T when T was far, also in preset 7. The legs are 7 and 4
+  squares or, for a far T, longer in the same proportion, so there is no sliver and the edge always reaches T.)*
 - Test gaps: 6 new tests from the surviving mutants (the top edge of the box, the slide direction, the 45° miss
   tie, reachMax rounding both ways, a crossing between corners, `inPaper` at zoom 2, the negative side of the slide,
   T on p with the perpendicular tool, legSign 0, rounding of params, `viewOf`). 36 tests. The other survivors are

@@ -67,6 +67,7 @@
       // legend
       legDrawn: 'nacrtano',
       legOn: 'nastavak (zamišljen)',
+      legAB: 'pravac kroz A i B',
       legPt: 'točka',
 
       // the figures: name (nominative), to which (dative)
@@ -145,7 +146,7 @@
       cTurn: 'Okreći q prema p i gledaj kako S bježi.',
       cCrossOff: 'Na papiru se p i q ne sijeku, ali nisu usporedni: produljeni se sijeku u točki S izvan papira.',
       cCrossOffZoom: 'Na {z} puta većem papiru vidi se i S.',
-      cPerp: 'Okomiti pravci sijeku se pod pravim kutom, kakav je pravi kut na trokutu; označava se kvadratićem. Zapis: p ⊥ q.',
+      cPerp: 'Okomiti pravci sijeku se pod pravim kutom, kakav je pravi kut na trokutu; označava se kvadratićem ili lukom s točkom. Zapis: p ⊥ q.',
       cParallel: 'Usporedni pravci nemaju zajedničku točku, koliko god ih produljili. Zapis: p ∥ q.',
       cSame: 'q leži na p: to je jedan te isti pravac. Pomakni T s pravca p ili okreni q.',
       cGuessNoFar: 'Česta pogreška: „Ne sijeku se na papiru, pa su usporedni.” Pravci se nastavljaju i izvan papira.',
@@ -240,6 +241,7 @@
 
       legDrawn: 'drawn',
       legOn: 'goes on (imagined)',
+      legAB: 'line through A and B',
       legPt: 'point',
 
       fig_segment: 'segment AB',
@@ -312,7 +314,7 @@
       cTurn: 'Turn q towards p and watch S run away.',
       cCrossOff: 'On the paper p and q do not cross, but they are not parallel: lengthened, they cross at point S off the paper.',
       cCrossOffZoom: 'On paper {z} times bigger S can be seen too.',
-      cPerp: 'Perpendicular lines cross at a right angle, like the corner of a set square; it is marked with a small square. Written p ⊥ q.',
+      cPerp: 'Perpendicular lines cross at a right angle, like the corner of a set square; it is marked with a small square, or with an arc and a dot. Written p ⊥ q.',
       cParallel: 'Parallel lines have no point in common, however far they are drawn. Written p ∥ q.',
       cSame: 'q lies on p: it is one and the same line. Move T off line p, or turn q.',
       cGuessNoFar: 'A common mistake: "They do not cross on the paper, so they are parallel." Lines go on past the paper.',

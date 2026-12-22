@@ -143,11 +143,12 @@ whole step (`lineDir`: (4, 2) → (2, 1), pointing right, or up when vertical).
 
 ## Legend and captions
 
-Legend: drawn (solid line), goes on (imagined, dotted), point (dot). Colour is never alone: p and q are named on the
+Legend: drawn (solid line), goes on (imagined, dotted), the line through A and B (grey, dashed), point (dot). Colour is never alone: p and q are named on the
 paper, T has its letter, the parts beyond the drawing are dotted or dashed, S is a ring, the right angle is a small
 square; the class's answer carries ✓ / ✗ and words (a wrong one in a dashed red box); the answer itself is a plain
 box without ✓ / ✗. Preset names never give the answer away (the presets stay visible while the class is asked).
-The set square is drawn at one size (legs 7 and 4 squares), wherever T is.
+The set square is at least 7 by 4 squares; when T is farther, both legs grow so that the drawing leg ends one square
+past T (rule 11a): the pupil must be able to draw through T along it.
 
 Three audiences (`Simdeck.paperColumns.audience`, one stored choice for the `ari-`/`geo-` pages): **teacher** (every
 control, "ask first" with the class's answer buttons, the typical mistake highlighted when the class gave it),

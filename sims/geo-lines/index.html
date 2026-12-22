@@ -112,9 +112,10 @@
 
 [data-sim="geo-lines"] .sd-ctl[hidden] { display: none; }
 
-/* legend: drawn (solid line), goes on (dashed), point */
+/* legend: drawn (solid line), goes on (dashed), the whole line through A and B (grey, dashed), point */
 [data-sim="geo-lines"] .sd-legend li:nth-child(1) .sd-swatch { background: var(--c1); }
 [data-sim="geo-lines"] .sd-legend li:nth-child(2) .sd-swatch { background: repeating-linear-gradient(90deg, var(--c1) 0 0.25em, transparent 0.25em 0.6em); }
+[data-sim="geo-lines"] .sd-legend li:nth-child(3) .sd-swatch { background: repeating-linear-gradient(90deg, var(--muted) 0 0.35em, transparent 0.35em 0.6em); }
 
 @media (max-width: 900px), (max-aspect-ratio: 1/1) {
   [data-sim="geo-lines"] .sd-stage { height: auto; container-type: inline-size; }
@@ -397,7 +398,7 @@
     // the drawing leg points towards T (legSign); the other leg lies on the ruler, pointing back (away from T's side)
     var eDraw = s.tool === 'par' ? [un[0] * s.legSign, un[1] * s.legSign] : [nn[0] * s.legSign, nn[1] * s.legSign];
     var eRule = s.tool === 'par' ? [nn[0] * -sg, nn[1] * -sg] : [un[0] * -sg, un[1] * -sg];
-    var L1 = 7, L2 = 4; // a school set square, the same size wherever T is
+    var L1 = s.legs[0], L2 = s.legs[1]; // long enough to reach T (rule 11a)
     // the ruler: along the ruler line (through A across p for 'par'; on p for 'perp'), on the side away from the set square
     var rBase = a, rDir = s.tool === 'par' ? nn : un;
     var rc = G.clip(rBase, rDir, s.view);
@@ -486,7 +487,7 @@
         return out;
       }
       if (s.right === false && s.where === 'beyond') putHl(t('cGuessNoBeyond'));
-      if (s.right === false && s.where === 'off') putHl(t('cGuessNoNear'));
+      if (s.right === false && s.where === 'off' && s.kind === 'line' && s.miss.by <= 1) putHl(t('cGuessNoNear'));
       if (s.right === false && s.where === 'outside' && s.kind === 'segment') putHl(t('cGuessNoSeg'));
       if (s.where === 'drawn') put(t('cDrawn', { dat: dat }));
       else if (s.where === 'beyond') put(t(s.kind === 'ray' ? 'cBeyondRay' : 'cBeyondLine'));
@@ -601,6 +602,7 @@
     legend: [
       { c: 1, shape: 'line', label: t('legDrawn') },
       { c: 1, shape: 'dash', label: t('legOn') },
+      { shape: 'dash', label: t('legAB') },
       { shape: 'round', label: t('legPt') }
     ],
 
