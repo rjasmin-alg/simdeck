@@ -54,8 +54,8 @@ States" *(check)*; faultline `samples.js` `sizeTwo` ("one disk loss does not deg
    All copies live → **clean** (`active+clean`).
 3. Live copies below `min_size` but > 0 → **inactive**: I/O to that PG waits; the client gets no error, it hangs.
    Ceph's state is `undersized+degraded+peered` ("peered: … cannot serve client IO due to not having enough copies to
-   reach the pool's configured min_size", docs "Placement Group States", *check*). The task and cephsim's
-   `pgState` say `incomplete+inactive`; `incomplete` is a different state (missing history), so this page uses
+   reach the pool's configured min_size", docs "Placement Group States", NOTES.md). The task says
+   `incomplete+inactive`; `incomplete` is a different state (missing history), so this page uses
    `peered` (NOTES.md, deviations). The page's word is "inactive", as Ceph's health line ("pgs inactive").
 4. No live copy → **no copy** (Ceph marks it `stale`: no OSD reports for it). Shown with ∅.
 5. A write is acknowledged only once every live copy has stored it (`on` = the live copies at that moment). With

@@ -46,9 +46,10 @@ the client's write arrow. Rules and expected numbers: `SPEC.md`.
 
 - **Rule 3 state name**: `undersized+degraded+peered`, not `incomplete+inactive`. Ceph's "Placement Group States"
   defines *peered* as "cannot serve client IO due to not having enough copies to reach the pool's configured
-  min_size" and *incomplete* as missing write history *(check: from memory, no network)*; cephsim's `pgState` (and so
-  the task) uses `incomplete+inactive`. The page's group word is "inactive", as Ceph's health line says. A defect
-  note for cephsim's owner, not fixed here (another sim's folder).
+  min_size" and *incomplete* as missing write history
+  (https://github.com/ceph/ceph/blob/squid/doc/rados/operations/pg-states.rst); the task, after
+  cephsim's `pgState` of the time, says `incomplete+inactive`. The page's group word is "inactive", as Ceph's health line says. cephsim
+  says `peered` too since the fact check of 2026-12.
 - **Rule 4 state name**: shown as `stale`, without the last-known flags Ceph keeps after it.
 - **`dr-s2` count**: 30 of 512 (engine), not the task's estimate ≈ 33.
 - **Scene**: three grids instead of one OSD × PG matrix (Decisions).

@@ -81,6 +81,9 @@
 [data-sim="ceph-min-size"] .cm .sd-bg-grid { row-gap: 0; --bg-row-gap: 0.3rem; }
 [data-sim="ceph-min-size"] .cm-pool .sd-bg-grid { --bg-row-gap: 0.14rem; }
 [data-sim="ceph-min-size"] .cm-pool .sd-bg-cell { font-size: var(--fs-sm); }
+/* 512 small cells: the ✕ of an inactive PG is centred and scaled to its cell */
+[data-sim="ceph-min-size"] .cm-dense .sd-bg-cell.sd-bg-bad { box-shadow: inset 0 0 0 0.09rem var(--danger); }
+[data-sim="ceph-min-size"] .cm-dense .sd-bg-cell.sd-bg-bad::before { inset: 0; display: grid; place-items: center; font-size: 0.7rem; }
 [data-sim="ceph-min-size"] .cm-zoom .sd-bg-grid { --bg-row-gap: 0.32rem; }
 [data-sim="ceph-min-size"] .cm-st { font-weight: 700; color: var(--ink); }
 [data-sim="ceph-min-size"] .cm-st-inactive, [data-sim="ceph-min-size"] .cm-st-stale { color: var(--danger); }
@@ -290,11 +293,11 @@
     });
     return Simdeck.blockGrid({
       dir: c.dir,
-      className: 'cm-pool',
+      className: 'cm-pool' + (s.pgNum > 128 ? ' cm-dense' : ''),
       title: t('poolTitle'),
       meta: [h('span', null, data(s.pool.name), ' · ', t.n('pgCount', s.pgNum))],
       count: { text: h('span', null, icon('inactive'), ' ', t.n('cnt_down', s.counts.inactive + s.counts.stale)), hl: !!c.prev && (c.prev.counts.inactive + c.prev.counts.stale) !== (s.counts.inactive + s.counts.stale) },
-      cellHeight: s.pgNum > 128 ? '0.85rem' : '1.55rem',
+      cellHeight: s.pgNum > 128 ? '0.8rem' : '1.55rem',
       rows: rows
     });
   }
@@ -326,7 +329,7 @@
       title: t('zoomTitle', { n: s.zoom.length }),
       meta: [t('zoomMeta')],
       cols: s.size,
-      cellHeight: '1.42rem',
+      cellHeight: '1.38rem',
       rows: rows,
       links: links
     });
