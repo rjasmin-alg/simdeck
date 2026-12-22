@@ -30,7 +30,7 @@
       // panel
       pNodes: 'Broj čvorova',
       pSplit: 'Razdvajanje',
-      pSplitHint: '| je prekinuta mreža; „pao“ je čvor koji je stao.',
+      pSplitHint: '| je prekinuta mreža; „pao” je čvor koji je stao.',
       pWitness: 'Svjedok',
       pWitnessAt: 'Svjedok je uz',
       wFirst: 'A',
@@ -119,13 +119,14 @@
       aFence: 'Stvarni grozd prije toga ograđuje izgubljeni čvor: kvorum ne može zaustaviti čvor koji odluku ne čuje.',
       aNone: 'Nijedna strana nema kvoruma: {r} ne radi nigdje.',
       aNoneHealthy: 'Nijedna strana nema kvoruma: {r} ne radi nigdje, iako su svi čvorovi zdravi.',
-      aCeph: 'Bez kvoruma monitora cijeli grozd prestaje posluživati I/O, iako su svi diskovi ispravni.',
+      aCeph: 'Bez kvoruma monitora nema novih mapa ni novih klijenata, pa grozd s vremenom prestaje posluživati I/O, iako su svi diskovi ispravni.',
       aIgnore: 'Kvorum je zanemaren: svaka strana pokreće {ra}. Sada rade {copies}.',
       capWrite1: 'Klijent na strani {m} piše {x}. Ta kopija to prihvaća.',
       capWriteN: 'Klijent na strani {m} piše {x}. I ova kopija prihvaća pisanje koje ostale ne vide.',
       capHealTwo: 'Kvorum je zanemaren: obje polovice pokrenule su {ra} i svaka je prihvatila drugo pisanje. Nitko ih ne može spojiti, a da jedno ne izgubi.',
       capHealMany: 'Mreža je opet cijela, ali {copies} imaju različite podatke. Spojiti se ne mogu: pisanja svih strana osim jedne treba baciti.',
       capHealKeep: 'Mreža je opet cijela: grozd {m} ima {v} od {total}. Na {node} je {r} radila cijelo vrijeme; ostali preuzimaju njezine podatke.',
+      capHealKeepWin: 'Mreža je opet cijela: grozd {m} ima {v} od {total}. Na {node} je {r} radila cijelo vrijeme.',
       capHealStart: 'Mreža je opet cijela: grozd {m} ima {v} od {total} i pokreće {ra} na {node}. Dok je mreža bila razdvojena, {r} nije radila nigdje.',
       capHealOff: 'Mreža je opet cijela, ali grozd {m} ima samo {v} od {total}: i dalje bez kvoruma.',
       capHealKeepF: 'Na kraju: grozd {m} ima {v} od {total}, a {r} i nakon ispada radi na {node}.',
@@ -162,7 +163,7 @@
       votes_dynamicA: 'dinamički, A prvi gubi glas',
       prW2Fsw: 'Win: 2 + mapa',
       prW2None: 'Win: 2 čvora',
-      prW2NoneHint: 'Dva čvora bez svjedoka ne preživljavaju ni prekid jedne veze.',
+      prW2NoneHint: 'Uz statične glasove dva čvora bez svjedoka ne preživljavaju ni prekid jedne veze.',
       prW4Split: 'Win: 4 + disk',
       prW4SplitHint: 'Isključi svjedoka: 2 i 2 od 4, staju obje strane.',
       prWDynamic: 'Win: dinamički',
@@ -278,14 +279,15 @@
         'i kopije se razilaze. Kvorum kaže tko <em>smije</em> raditi, ali ne zaustavlja čvor koji odluku ne čuje. To radi ' +
         '<i lang="en">fencing</i> (ograđivanje): izgubljeni čvor se isključi prije nego što ga drugi zamijene.</p>' +
         '<p>U Windows grozdu svjedok je disk na dijeljenoj pohrani, dijeljena mapa na trećem poslužitelju ili svjedok u ' +
-        'oblaku. Glas dobiva strana koja drži disk ili zaključa datoteku svjedoka; svjedok ne čuva podatke grozda. ' +
+        'oblaku. Glas dobiva strana koja drži disk ili zaključa datoteku svjedoka. Diskovni svjedok čuva i ' +
+        'kopiju baze grozda, a dijeljena mapa i oblak ne. ' +
         '<i lang="en">Dynamic quorum</i> (dinamički kvorum) uklanja glas čvora koji padne dok grozd ima kvorum, pa grozd koji ' +
-        'gubi čvor po čvor radi sve do zadnjega. <i lang="en">Dynamic witness</i> (dinamički svjedok) glasa samo kad čvorovi ' +
+        'gubi čvor po čvor uz svjedoka radi sve do zadnjega. <i lang="en">Dynamic witness</i> (dinamički svjedok) glasa samo kad čvorovi ' +
         'imaju paran broj glasova; ostane li ukupan broj paran, jedan čvor unaprijed gubi glas, pa podjela napola uvijek ima ' +
         'pobjednika.</p>' +
         '<p>Čvor koji ne odgovara nije nužno mrtav: <i lang="en">hung node</i> (zaglavljeni čvor) i dalje drži uslugu i može ' +
         'se probuditi usred pisanja. Zato ga strana s kvorumom prvo ograđuje: <i lang="en">STONITH</i> („pucaj drugom čvoru u ' +
-        'glavu“) ga gasi strujnom sklopkom ili kroz <i lang="en">management controller</i> (upravljački kontroler), izvan mreže ' +
+        'glavu”) ga gasi strujnom sklopkom ili kroz <i lang="en">management controller</i> (upravljački kontroler), izvan mreže ' +
         'grozda, i tek nakon potvrde seli uslugu. Ne uspije li ograđivanje, usluga ne radi nigdje: bolje stati nego imati dva ' +
         'pisca. Sam kvorum to ne sprječava: kaže tko smije raditi, ali ne zaustavlja čvor koji ništa ne čuje. Grozd od dva ' +
         'čvora, u kojem 1 od 2 glasa daje kvorum, može ugasiti oba čvora odjednom; zakašnjenje ograđivanja jednoga čvora ' +
@@ -398,13 +400,14 @@
       aFence: 'A real cluster first fences the lost node: quorum cannot stop a node that does not hear the decision.',
       aNone: 'No side has quorum: the {r} runs nowhere.',
       aNoneHealthy: 'No side has quorum: the {r} runs nowhere, although every node is healthy.',
-      aCeph: 'Without a monitor quorum the whole cluster stops serving I/O, although every disk is fine.',
+      aCeph: 'Without a monitor quorum there are no new maps and no new clients, so in time the cluster stops serving I/O, although every disk is fine.',
       aIgnore: 'Quorum is ignored: every side starts the {ra}. Now {copies} run.',
       capWrite1: 'A client on side {m} writes {x}. That copy accepts it.',
       capWriteN: 'A client on side {m} writes {x}. This copy too accepts a write the others never see.',
       capHealTwo: 'Quorum ignored: both halves started the {ra}, and each accepted a different write. Nobody can merge them without losing one.',
       capHealMany: 'The network is whole again, but {copies} hold different data. They cannot be merged: the writes of all sides but one must be thrown away.',
       capHealKeep: 'The network is whole again: cluster {m} has {v} of {total}. On {node} the {r} ran all along; the others take its data.',
+      capHealKeepWin: 'The network is whole again: cluster {m} has {v} of {total}. On {node} the {r} ran all along.',
       capHealStart: 'The network is whole again: cluster {m} has {v} of {total} and starts the {ra} on {node}. While the network was split, the {r} ran nowhere.',
       capHealOff: 'The network is whole again, but cluster {m} has only {v} of {total}: still no quorum.',
       capHealKeepF: 'In the end: cluster {m} has {v} of {total}, and the {r} still runs on {node} after the failure.',
@@ -441,7 +444,7 @@
       votes_dynamicA: 'dynamic, A drops its vote first',
       prW2Fsw: 'Win: 2 + share',
       prW2None: 'Win: 2 nodes',
-      prW2NoneHint: 'Two nodes without a witness do not survive even one cut link.',
+      prW2NoneHint: 'With static votes, two nodes without a witness do not survive even one cut link.',
       prW4Split: 'Win: 4 + disk',
       prW4SplitHint: 'Switch the witness off: 2 and 2 of 4, both sides stop.',
       prWDynamic: 'Win: dynamic',
@@ -557,9 +560,9 @@
         'drift apart. Quorum says who <em>may</em> run; it does not stop a node that cannot hear the decision. That is ' +
         '<i>fencing</i>: the lost node is switched off before another takes its place.</p>' +
         '<p>In a Windows failover cluster the witness is a disk on shared storage, a file share on a third server or a ' +
-        'cloud witness. Its vote goes to the side that owns the disk or locks the witness file; the witness holds no ' +
-        'cluster data. <i>Dynamic quorum</i> removes the vote of a node that fails while the cluster has quorum, so a ' +
-        'cluster losing one node at a time runs down to the last one. <i>Dynamic witness</i> votes only when the node ' +
+        'cloud witness. Its vote goes to the side that owns the disk or locks the witness file. A disk ' +
+        'witness also holds a copy of the cluster database; a file share or cloud witness does not. <i>Dynamic quorum</i> removes the vote of a node that fails while the cluster has quorum, so a ' +
+        'cluster with a witness, losing one node at a time, runs down to the last one. <i>Dynamic witness</i> votes only when the node ' +
         'votes are even; if the total is still even, one node gives up its vote in advance, so a split in half always ' +
         'has a winner.</p>' +
         '<p>A node that does not answer is not necessarily dead: a <i>hung node</i> still holds the service and may wake up in ' +

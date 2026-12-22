@@ -65,11 +65,16 @@ side) itself. Rules and expected numbers: `SPEC.md`.
   one of three; partition 2/1 …; add a fourth node and discover it made things worse; add a fifth"). Read.
 - NLA `meta/toc.md` T52 „Grozd — Pacemaker i Corosync, resursi, ograničenja", T53 „Ograđivanje (fencing) — zašto
   grozd bez njega nije grozd" (chapters not written). Read.
-- votequorum(5) (expected votes, quorum = more than half; `two_node`, `wait_for_all` out of scope) *(check: from
-  memory, not available offline)*.
-- ClusterLabs "Pacemaker Explained", `no-quorum-policy` (`stop` default, `ignore`) *(check: from memory)*.
+- votequorum(5) (expected votes, quorum = more than half; `two_node`, `wait_for_all` out of scope):
+  https://manpages.debian.org/bookworm/corosync/votequorum.5.en.html
+- ClusterLabs "Pacemaker Explained", `no-quorum-policy` (`stop` default, `ignore`):
+  https://clusterlabs.org/projects/pacemaker/doc/3.0/Pacemaker_Explained/html/cluster-options.html
 - Microsoft Learn "Understanding cluster and pool quorum" (witness types, node and file-share majority; dynamic
-  quorum and dynamic witness out of scope) *(check: title and details from memory)*.
+  quorum and dynamic witness out of scope in the host flow): https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/quorum
+- Ceph monitors: "Ceph clients must connect to a Ceph Monitor before they can read from or write to Ceph OSD Daemons"
+  (https://docs.ceph.com/en/latest/rados/configuration/mon-config-ref/); "a majority of monitors must be available in order
+  to read or update the cluster map" (Weil et al., RADOS, 2007, section 4: https://ceph.com/assets/pdfs/weil-rados-pdsw07.pdf).
+  Neither says what happens to the I/O of clients already connected; the page says it stops "in time" *(check)*.
 
 ## Checks
 
@@ -176,13 +181,14 @@ Task `docs/tasks/w3/win-failover-cluster.md`, thread t-0257. Five presets (`win-
 
 ### Sources and unchecked items
 
-No local course material on Windows clustering (NLA T52–T53 are the Linux counterpart, chapters not written). From
-memory of Microsoft Learn, not readable offline; all *(check)*:
+No local course material on Windows clustering (NLA T52–T53 are the Linux counterpart, chapters not written). Confirmed on
+https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/quorum:
+one vote per node and one for the witness, more than half needed; the three witness types, and that only the disk
+witness holds a copy of the cluster database; dynamic quorum counts the majority among the survivors after each change;
+the witness votes only when the node votes are even; with an even total and no witness one node's vote is zeroed.
+Still from memory, *(check)*:
 
-- *Understanding cluster and pool quorum* / *Configure and manage quorum*: majority of votes, one vote per node and one
-  for the witness; witness types disk, file share, cloud *(check titles and wording)*.
-- Dynamic quorum from Windows Server 2012; dynamic witness from 2012 R2 (the witness votes only when node votes are
-  even) *(check)*.
+- Dynamic quorum from Windows Server 2012; dynamic witness from 2012 R2 *(check)*.
 - The tie-breaker for a 50 % split (2012 R2), property `LowerQuorumPriorityNodeID`; which node loses its vote when unset
   (the model: the highest id, as the task decides) *(check)*.
 - A disk witness belongs to the side that owns (reserves) the disk; a file share or cloud witness to the side that
@@ -273,7 +279,8 @@ Task `docs/tasks/w3/fencing.md`, thread t-0276. Four presets (`no-fencing`, `fen
 - **`delayA` means "fencing node A waits 5 s"**, so with it A shoots first and **survives** (B is off). The task's preset
   says "with delayA 5 s, B fences first and A is off", which reads the delay as A waiting before it shoots. Pacemaker's
   fencing delay (`pcmk_delay_base`, and `priority-fencing-delay`) is set on the device that fences a node and delays
-  fencing *that* node, so the delayed node is the one that survives *(check: from memory, no offline copy)*. The label on
+  fencing *that* node, so the delayed node is the one that survives ("The node that is fenced with the
+  shorter delay will lose a fencing race", https://clusterlabs.org/projects/pacemaker/doc/3.0/Pacemaker_Explained/html/fencing.html). The label on
   the page says what it does („Ograđivanje A čeka" / "Fencing A waits"), and A keeping the service it already runs is
   the sensible use of the delay.
 - `fence-fails` has **6 steps**, not 5: it keeps the takeover step (the side is blocked: the "start it anyway"
@@ -289,8 +296,8 @@ Task `docs/tasks/w3/fencing.md`, thread t-0276. Four presets (`no-fencing`, `fen
 
 - NLA `meta/toc.md` T53 „Ograđivanje (`fencing`) — zašto grozd bez njega nije grozd" (chapter not written). Read.
 - ClusterLabs *Pacemaker Explained*, fencing chapter: STONITH, fence before recovery, a failed fence blocks recovery,
-  `pcmk_delay_base` / `priority-fencing-delay` and two-node clusters *(check: from memory, not available offline)*.
-- Corosync `votequorum(5)` `two_node` (1 of 2 is quorum; implies `wait_for_all`, out of scope) *(check: from memory)*.
+  `pcmk_delay_base` / `priority-fencing-delay` and two-node clusters: https://clusterlabs.org/projects/pacemaker/doc/3.0/Pacemaker_Explained/html/fencing.html
+- Corosync `votequorum(5)` `two_node` (1 of 2 is quorum; implies `wait_for_all`, out of scope): https://manpages.debian.org/bookworm/corosync/votequorum.5.en.html
 - Both nodes powered off in a race without a delay *(derived, check)*.
 - Term pairs below marked *(check)*.
 

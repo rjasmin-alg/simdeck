@@ -435,7 +435,8 @@
     if (sd.act === 'conflict') return sd.copies.length === 2 ? t.parts('capHealTwo', { ra: resA(p) }) : t.parts('capHealMany', { copies: t.n('copiesN', sd.copies.length) });
     // after a node failure no link was cut: the last step sums up instead of healing the network
     var F = s.split.indexOf('!') >= 0 ? 'F' : '';
-    if (sd.act === 'keep') return t.parts('capHealKeep' + F, vars);
+    // Windows nodes share the storage: nothing is copied back
+    if (sd.act === 'keep') return t.parts('capHealKeep' + (F || (sceneOf(p) === 'win' ? 'Win' : '')), vars);
     if (sd.act === 'start') return t.parts('capHealStart' + F, vars);
     return t.parts('capHealOff' + F, vars);
   }

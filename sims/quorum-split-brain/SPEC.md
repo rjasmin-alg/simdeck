@@ -14,7 +14,7 @@ to the preset task `fencing` (section "Fencing" below).
 - One **resource**: a service with a virtual IP and its data (`x`, 0 at the start), running on `A` at step 0.
 - **Scenes** (labels only, catalogue §5.7): `ha` (a Linux HA cluster), `win` (a Windows failover cluster; the witness
   is a file-share witness), `ceph` (Ceph monitors; the resource is the leader role, held by the lowest-ranked monitor
-  in quorum; without a monitor quorum clients get no maps and the cluster stops serving I/O, cephsim `net.js`). `ceph` has no witness and no `ignore` policy (it cannot switch
+  in quorum; without a monitor quorum there are no new maps and no new clients; that running I/O stops "in time" is *(check)*, NOTES.md). `ceph` has no witness and no `ignore` policy (it cannot switch
   quorum off): the model treats them as off and `stop`.
 
 ## Params
@@ -37,10 +37,10 @@ failed node is dead (drawn off, not cut). A witness link is up only to the up no
 
 1. **Quorum** = more than half of the **configured** votes: `needed = ⌊total/2⌋ + 1`, `total` = nodes + witness
    (cephsim `js/engine/net.js` "A majority of *configured* mons must be mutually reachable", `needed =
-   floor(monHosts/2) + 1`; faultline `GATES.quorum` "a majority of", `floor(n/2) + 1`; votequorum(5) *(check)*).
+   floor(monHosts/2) + 1`; faultline `GATES.quorum` "a majority of", `floor(n/2) + 1`; votequorum(5)).
    Failed nodes and an unreachable witness still count in `total`.
 2. With policy `stop`, a side with quorum **keeps** the resource (it runs on one of its nodes) or **starts** it; a side
-   without quorum **stops** it (it ran there) or leaves it **off** (Pacemaker's `no-quorum-policy=stop` *(check)*).
+   without quorum **stops** it (it ran there) or leaves it **off** (Pacemaker's `no-quorum-policy=stop`).
 3. **Even splits leave no side with quorum**: 2|2 of 4 → 2 < 3, both stop; 1|1 of 2 → 1 < 2, both stop (faultline
    PEDAGOGY §1: "add a fourth node and discover it made things worse").
 4. The **witness** adds one vote, to the one side that reaches it (Microsoft Learn "Understanding cluster and pool
@@ -123,7 +123,7 @@ Events (`,` between events; `!X` node X fails, `W` the witness goes away, `AB|CD
 
 - **W1.** A side keeps running only with **more than half of all assigned votes**: `needed = ⌊total/2⌋ + 1`, `total` = node
   votes + the witness's vote, failed members included (Microsoft Learn *Understanding cluster and pool quorum*,
-  *Configure and manage quorum* *(check)*). Each node and the witness start with one vote. With **static** votes the
+  *Configure and manage quorum*). Each node and the witness start with one vote. With **static** votes the
   total never changes.
 - **W2.** The witness vote belongs to the side that reaches it: owns the witness disk (disk witness) or can lock the
   witness file (file share, cloud) *(check)*. The model's rule is the host's T3: the side of `A` (or of the last node);
@@ -212,9 +212,9 @@ State added: `fault`, `fencing`, `twoNode`, `fenceDevice: { node: 'ok' | 'unreac
   resources of an unclean node are not recovered until it is fenced) *(check)*.
 - **F4. Without fencing** the quorum side takes the silence for death and starts the service at once. A hung owner that
   wakes up writes too: two nodes write the shared disk and the log interleaves them → corruption.
-- **F5. Two-node mode** (votequorum(5) `two_node` *(check)*): with 2 nodes, 1 of 2 is quorum, so after a cut both sides
+- **F5. Two-node mode** (votequorum(5) `two_node`): with 2 nodes, 1 of 2 is quorum, so after a cut both sides
   have it and both fence the other (a **fence race**). Fencing node X waits `delayMs[X]` (Pacemaker's fencing delay is set
-  on the device that fences a node: `pcmk_delay_base` *(check)*), so a delay on fencing A lets A shoot first and survive.
+  on the device that fences a node: `pcmk_delay_base`), so a delay on fencing A lets A shoot first and survive.
   With no delay both fire at the same moment and **both** are off *(derived, check)*.
 - **F6. Only a side with quorum fences** (host rule 1). A live side without quorum (A cut off from 2+ others) fences
   nobody and stops its own copy (host rule 2): when the node is alive and hears the decision, quorum alone suffices; the
