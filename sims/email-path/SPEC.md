@@ -38,7 +38,7 @@ that holds the message. `rows` are the chart's rows as data.
    prijenos pošte*.)
 3. **The next hop comes from the MX record of the recipient's domain**, the domain of the envelope's `RCPT TO`, not
    of the header's `To:`. **Lowest preference first.** Tie-break: equal preference → the first listed (RFC 5321
-   §5.1 says the client SHOULD pick at random; a deterministic model takes the first, *(check)* noted). A domain the
+   §5.1 says the client MUST randomize them; a deterministic model takes the first). A domain the
    server hosts itself is delivered there: no MX lookup, no relay hop (grafo). (RFC 5321 §5.1; UL ch20:
    `lab.example` MX → `10 posluzitelj.lab.example.`.)
 4. **A relay changes nothing but trace**: each hop that receives the message puts one `Received:` line **on top**
@@ -56,7 +56,7 @@ that holds the message. `rows` are the chart's rows as data.
    message sets `\Seen` **on the server**, so every device sees it read. POP3 (110) with delete downloads the message
    (RETR), marks it (DELE) and the server removes it when the session ends (QUIT); a device that comes later finds
    nothing, and "read" exists only on the device that has the copy. After a POP3 download the device holds the
-   only copy (`at` = I). (RFC 9051 §1, RFC 1939 §1, §6; URM ch14 "E-pošta:
+   only copy (`at` = I). (RFC 9051 §2.3.2, RFC 1939 §1, §6; URM ch14 "E-pošta:
    slanje naspram dohvata"; UL ch20 "Šire o temi".)
 
 Log: every receiving or sending hop writes one line in **its own** host's log, with the role word the book uses:

@@ -54,7 +54,7 @@ and expected numbers: `SPEC.md`. The hand-overs are drawn with kit view **K1, me
   (MX, then relay), and the MX caption ends by saying the next hop is on port 25.
 - The task lists "fetch by device 1, fetch by device 2" for `two-domains`; `urm-two-devices` adds a separate "read"
   step on the phone (see Decisions) to reach the task's 6 steps with a meaningful one.
-- Port badges show 587 / 25 / 143 / 110 as the task's legend says. The explanation mentions 993/995 and STARTTLS
+- Port badges show 587 / 25 / 143 / 110 as the task's legend says. The explanation mentions 465/993/995 and STARTTLS
   vs implicit TLS, but does not show them.
 
 ## Sources
@@ -67,18 +67,21 @@ and expected numbers: `SPEC.md`. The hand-overs are drawn with kit view **K1, me
   prima s mreže, nosi dalje, odlaže).
 - URM `book/chapters/14-aplikacijski-sloj.md`: "E-pošta: slanje naspram dohvata" (SMTP sends, IMAP/POP3 fetch,
   never SMTP), Primjer 4 (one message read on phone and computer; IMAP vs POP3 with delete), `192.168.1.99`.
-- RFC 5598 §4.1, §4.3; RFC 5321 §2.3.10, §4.4, §5.1; RFC 6409 §1, §3.1, §4.3; RFC 4954 §6; RFC 9051 §1; RFC
-  1939 §1, §6: from memory, no network in this session.
+- RFC 5598 §4.1, §4.3; RFC 5321 §2.3.10, §4.4, §5.1; RFC 6409 §1, §3.1, §4.3; RFC 4954 §6; RFC 9051 §2.3.2; RFC
+  1939 §1, §6; RFC 8314 §3.3 (submission with implicit TLS on 465): read at https://www.rfc-editor.org/rfc/rfc5598.txt,
+  rfc5321.txt, rfc6409.txt, rfc4954.txt, rfc9051.txt, rfc1939.txt and rfc8314.txt.
 - Numbers checked with a scratch replay of every preset (and POP3 variants) before the page was written.
+
+## Checked
+
+- MX tie-break: RFC 5321 §5.1 says the client MUST randomize equal preferences (https://www.rfc-editor.org/rfc/rfc5321.txt); the
+  model takes the first listed (deterministic), as the task says.
+- `with ESMTPSA` for authenticated submission over TLS (https://www.rfc-editor.org/rfc/rfc3848.txt).
 
 ## Unchecked *(check)*
 
-- RFC section numbers above are from memory.
-- MX tie-break: RFC 5321 §5.1 says equal preferences SHOULD be picked at random; the model takes the first listed
-  (deterministic), as the task says.
 - That the delivery agent's hand-over adds a `Received:` line (`with LMTP`). It does when the MTA delivers over
   LMTP, as is common; a direct local delivery may add only `Return-Path:` and a delivered-to line.
-- `with ESMTPSA` for authenticated submission (RFC 3848's protocol type).
 
 ## Term pairs
 

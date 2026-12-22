@@ -108,7 +108,7 @@
       capEndTwo: 'Na kraju puta: tri retka Received i četiri zapisa u dnevnicima, po jedan za svaku ulogu.',
 
       explain: '<p>Poruku na putu dodiruje nekoliko programa, svaki sa svojom ulogom. [[mail user agent]] je ono s čime radi ' +
-        'čovjek. Predaje je na port <b>587</b>; [[mail submission agent]] provodi pravila ustanove i zadano odbija ' +
+        'čovjek. Predaje je na port <b>587</b> (uz implicitni TLS 465); [[mail submission agent]] provodi pravila ustanove i zadano odbija ' +
         'neprijavljenu sjednicu (530). Zatim [[mail transfer agent]] nosi poruku <b>jedan skok</b>, SMTP-om na port ' +
         '<b>25</b>: sljedeći poslužitelj nalazi u zapisu MX domene primatelja, onaj s najmanjom prednošću (jednake: bilo ' +
         'koji). Na kraju [[mail delivery agent]] prenosi odgovornost u [[mailbox]], odakle je klijent dohvaća.</p>' +
@@ -120,7 +120,7 @@
         '[[message store]] na poslužitelju, pa svi uređaji vide isto. <b>POP3</b> (110, odnosno 995) poštu obično ' +
         'preuzme i obriše, pa je drugi uređaj ne vidi. Šifriranje veze ima dva oblika, STARTTLS na istom portu i ' +
         'implicitni TLS na zasebnom; ovdje se ne prikazuju.</p>' +
-        '<p>Izvori: Uvod u Linux, poglavlje 20; Uvod u računalne mreže, poglavlje 14 (primjer 4); RFC 5598, 5321, 6409, ' +
+        '<p>Izvori: Uvod u Linux, poglavlje 20; Uvod u računalne mreže, poglavlje 14 (primjer 4); RFC 5598, 5321, 6409, 8314, ' +
         '9051 i 1939.</p>'
     },
 
@@ -222,7 +222,7 @@
       capEndTwo: 'At the end of the path: three Received lines and four log entries, one for each role.',
 
       explain: '<p>On its way a message is touched by several programs, each with its own role. The [[mail user agent]] is ' +
-        'what a person works with. It submits the message on port <b>587</b>; the [[mail submission agent]] applies the ' +
+        'what a person works with. It submits the message on port <b>587</b> (or 465 with implicit TLS); the [[mail submission agent]] applies the ' +
         'organisation\'s policy and by default refuses a session that has not logged in (530). Then the [[mail transfer ' +
         'agent]] carries the message <b>one hop</b>, over SMTP to port <b>25</b>: it finds the next server in the MX ' +
         'record of the recipient\'s domain, the lowest preference first (equal ones: either). At the end the [[mail ' +
@@ -235,7 +235,7 @@
         'the [[message store]] on the server, so every device sees the same. <b>POP3</b> (110, or 995) usually downloads ' +
         'and deletes the mail, so a second device does not see it. Encrypting the connection comes in two forms, ' +
         'STARTTLS on the same port and implicit TLS on a port of its own; they are not shown here.</p>' +
-        '<p>Sources: Uvod u Linux, chapter 20; Uvod u računalne mreže, chapter 14 (example 4); RFC 5598, 5321, 6409, ' +
+        '<p>Sources: Uvod u Linux, chapter 20; Uvod u računalne mreže, chapter 14 (example 4); RFC 5598, 5321, 6409, 8314, ' +
         '9051 and 1939.</p>'
     }
   };
