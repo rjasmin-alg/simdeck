@@ -23,9 +23,20 @@
   /** Trim and collapse inner whitespace (the original's normalize). */
   function normalize(name) { return String(name).trim().replace(/\s+/g, ' ').slice(0, MAX_LEN); }
 
-  /** The bulk field: one name per line, or separated by commas or semicolons (the original's split). */
+  /** The bulk field. More than one line: one name per line, and a comma stays in the name ("Horvat, Ana").
+      One line: the names are separated by commas, or by semicolons if it has any (a comma then stays in the name).
+      A separator left at the end of a line is dropped. */
   function splitBulk(text) {
-    return String(text).split(/[\n,;]+/).map(normalize).filter(Boolean);
+    function clean(list) { return list.map(function (x) { return normalize(x.replace(/[\s,;]+$/, '')); }).filter(Boolean); }
+    var lines = clean(String(text).split(/[\r\n]+/));
+    if (lines.length > 1) return lines;
+    var one = String(text);
+    return clean(one.split(one.indexOf(';') >= 0 ? ';' : ','));
+  }
+
+  /** The text that splitBulk reads back as these names: one per line; a single name with a comma gets a semicolon. */
+  function joinBulk(names) {
+    return names.length === 1 && names[0].indexOf(',') >= 0 ? names[0] + ';' : names.join('\n');
   }
 
   /** Why a name would not be added, or null. Same order as the original: empty, duplicate, full. */
@@ -36,14 +47,17 @@
     return null;
   }
 
-  /** Add names in order. Returns { state, added, duplicate, full } (counts; empty entries are skipped silently). */
+  /** Add names in order. Returns { state, added, duplicate, full, left }: counts (empty entries are skipped silently)
+      and the names that did not fit, each once. */
   function add(state, list) {
     var s = copy(state);
-    var out = { state: s, added: 0, duplicate: 0, full: 0 };
+    var out = { state: s, added: 0, duplicate: 0, full: 0, left: [] };
     list.forEach(function (raw) {
       var name = normalize(raw);
       var why = rejectReason(s, name);
+      if (why === 'full' && out.left.indexOf(name) >= 0) why = 'duplicate';
       if (why === null) { s.names.push(name); out.added++; } else if (why !== 'empty') out[why]++;
+      if (why === 'full') out.left.push(name);
     });
     return out;
   }
@@ -96,7 +110,7 @@
   var api = {
     MAX: MAX, MAX_LEN: MAX_LEN,
     defaults: { roll: true },
-    empty: empty, normalize: normalize, splitBulk: splitBulk, rejectReason: rejectReason,
+    empty: empty, normalize: normalize, splitBulk: splitBulk, joinBulk: joinBulk, rejectReason: rejectReason,
     add: add, remove: remove, pool: pool, pick: pick, newRound: newRound, clear: clear, sanitize: sanitize,
     initial: function () { return empty(); }
   };

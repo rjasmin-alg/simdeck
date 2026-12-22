@@ -75,8 +75,29 @@ test('a name is cut at 60 characters', () => {
   assert.equal(logic.normalize('x'.repeat(80)).length, logic.MAX_LEN);
 });
 
-test('the bulk field splits on new lines, commas and semicolons', () => {
-  assert.deepEqual(logic.splitBulk('Ana, Ivo;Eva\n\n Luka ,,\r\nMia'), ['Ana', 'Ivo', 'Eva', 'Luka', 'Mia']);
+test('the bulk field, more than one line: a name per line, the comma stays in the name', () => {
+  assert.deepEqual(logic.splitBulk('Horvat, Ana\nKovač, Ivo\n\n Babić,  Eva '), ['Horvat, Ana', 'Kovač, Ivo', 'Babić, Eva']);
+  assert.deepEqual(logic.splitBulk('Horvat, Ana\r\nKovač, Ivo\r\n'), ['Horvat, Ana', 'Kovač, Ivo'], 'Windows line ends');
+  assert.deepEqual(logic.splitBulk('Ana,\nIvo;\n,\nEva'), ['Ana', 'Ivo', 'Eva'], 'a separator at the end of a line is dropped');
+});
+
+test('the bulk field, one line: commas separate, or semicolons if there are any', () => {
+  assert.deepEqual(logic.splitBulk('Ana, Ivo, Eva'), ['Ana', 'Ivo', 'Eva']);
+  assert.deepEqual(logic.splitBulk('Ana, Ivo,, Eva,\r\n'), ['Ana', 'Ivo', 'Eva'], 'a trailing comma, and one line end, make no name');
+  assert.deepEqual(logic.splitBulk('Ana; Ivo;Eva;'), ['Ana', 'Ivo', 'Eva']);
+  assert.deepEqual(logic.splitBulk('Horvat, Ana; Kovač, Ivo'), ['Horvat, Ana', 'Kovač, Ivo']);
+  assert.deepEqual(logic.splitBulk(' ,\n; '), []);
+});
+
+test('the names that did not fit come back once each, and the field reads them back unchanged', () => {
+  const names = Array.from({ length: 33 }, (_, i) => 'Prezime' + i + ', Ime');
+  const r = logic.add(logic.empty(), names.concat([names[31], names[0]]));
+  assert.deepEqual(r.left, names.slice(30));
+  assert.equal(r.full, 3);
+  assert.equal(r.duplicate, 2);
+  assert.deepEqual(logic.splitBulk(logic.joinBulk(r.left)), r.left);
+  assert.deepEqual(logic.splitBulk(logic.joinBulk(r.left.slice(0, 1))), r.left.slice(0, 1), 'a single name with a comma');
+  assert.equal(logic.joinBulk([]), '');
 });
 
 test('removing a name drops it from the picks and from the result shown', () => {

@@ -9,10 +9,14 @@ Adopted from `single-page-labs/random-student-picker.html` (task `docs/tasks/w1/
 - **Class `tool`** (catalogue: "import as `tool`"; playbook §10.4): lecturer-only, never on course pages. No steps, no
   presets. The kit's header, legend, panel, caption and reset are used; the transport is the kit's reset button.
 - **The model** (`sim.js`, DOM-free) keeps the original's rules: names trimmed and inner whitespace collapsed; exact
-  (case-sensitive) duplicates refused; at most 30 names; bulk split on new lines, commas and semicolons; remove; reset
+  (case-sensitive) duplicates refused; at most 30 names; remove; reset
   picks; clear all; draw uniformly from the names not picked yet. The page draws the random number
   (`crypto.getRandomValues`) and passes it to `pick(state, u)`, so the draw is testable; tie-break: `u` selects
   `pool[floor(u · size)]` in list order.
+- **The bulk field**: with more than one line, one name per line and the comma stays in the name ("Horvat, Ana", as
+  school lists print it); with one line, commas separate, or semicolons if there are any. The original split on all
+  three everywhere, so a list "surname, name" became twice as many wrong names. The names over the limit of 30 stay in
+  the field (`left`, `joinBulk`), so they are not lost.
 - **The list lives in the page, not in kit params** (it is text). It is kept in `sessionStorage`
   (`simdeck.student-picker`), so the language switch, which reloads the page, keeps the list and the picks. It never
   leaves the browser tab and is not in the URL (student names). If storage is unavailable the page simply starts empty.
@@ -49,7 +53,7 @@ was checked by hand in both languages at 1920×1080 light/dark/grayscale and 375
 
 - Every model rule was broken once and a test failed each time: floor → round, the pool ignoring picks, no duplicate
   check, the 30 limit off by one, remove keeping the pick, remove keeping the result, whitespace collapse, the
-  semicolon split, a new round keeping picks, the `u = 1` clamp.
+  semicolon split (of the first version), a new round keeping picks, the `u = 1` clamp.
 
 ## Time
 

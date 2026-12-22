@@ -223,7 +223,7 @@
     if (r.full) msg.push(['captionFull', r.full]);
     if (!msg.length) msg.push(['captionNothing']);
     update(r.state, msg);
-    return r.added > 0;
+    return r;
   }
 
   function pickNext() {
@@ -254,13 +254,12 @@
 
   document.getElementById('sp-import').addEventListener('click', function () {
     if (rolling !== null) return;
-    addNames(L.splitBulk(bulk.value));
-    bulk.value = '';
+    bulk.value = L.joinBulk(addNames(L.splitBulk(bulk.value)).left); // the names that did not fit stay in the field
     bulk.blur(); // the list is in: P (and the clicker keys) belong to the page again, not to the text field
   });
   function addOne() {
     if (rolling !== null) return;
-    if (addNames([name.value])) name.value = '';
+    if (addNames([name.value]).added) name.value = '';
     name.focus();
   }
   document.getElementById('sp-add').addEventListener('click', addOne);
