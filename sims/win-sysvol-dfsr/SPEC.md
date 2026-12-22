@@ -51,8 +51,8 @@ by, due, held } ] }, client: { applied: { ver, content, gptVer }, report: null|'
   up (it was due during the outage). A send due after the WAN is back is in flight, not held.
 - `last`: this step's event: `edit`, `ad`/`dfsr` with `items` (`outcome` `applied`, `equal` (same version, kept or
   replaced by the later save), `older`, `lost`/`won` (DFSR conflict)), `cut` with `waiting` (held) and `later` (in
-  flight, not held), `restore` with `waiting`, `refresh`/`force` with what PC-B read (`gpc`, `gpt`, `content`), what
-  it had (`was`), `outcome` (`applied`/`skipped`) and `stale`; `changed`: paths changed by it (`DC03.gpc`, `DC03.gpt`, `DC01.cad`, `client`,
+  flight, not held), `restore` with `waiting`, `refresh` with what PC-B read (`gpc`, `gpt`, `content`), what
+  it had (`was`) and `outcome` (`applied`/`skipped`); `changed`: paths changed by it (`DC03.gpc`, `DC03.gpt`, `DC01.cad`, `client`,
   `wan`).
 
 ## Timeline (one step = one event)
@@ -70,11 +70,9 @@ Params: `wanCut` choice {`never`, `afterAd`, `afterDfsr`} default `never`; `adDe
 5. **Background refresh** of PC-B at t = `refreshAt`.
 6. **Final refresh**: if the background refresh came before the last delivery (`refreshAt` < the last delivery's
    tick), PC-B refreshes again one tick after the last delivery.
-7. **Forced refresh** (`gpupdate /force`): if at the end PC-B still applies other settings than DC03's SYSVOL holds,
-   one tick after the last event.
 
 **Tie-break inside one tick:** edits (DC01 before DC03) → WAN back → AD delivery → DFSR delivery → WAN cut →
-refresh → forced refresh.
+refresh.
 
 ## Rules
 
@@ -85,7 +83,7 @@ migration guide: FRS to DFS Replication" and "DFS Replication overview" (SYSVOL 
 
 1. **Two objects.** A GPO is a GPC in the directory (AD replication carries it) and a GPT folder in SYSVOL (DFSR
    carries it), each replicated on its own schedule.
-2. **Edit.** GPMC edits on the PDC emulator by default; one save bumps both halves on that DC, together: GPC
+2. **Edit.** The console edits on the PDC emulator by default; one save bumps both halves on that DC, together: GPC
    `versionNumber` and `GPT.INI` `Version=` +65536 (user side) and `Drives.xml` new. The save sends one GPC to the AD
    pipe and one GPT to the DFSR pipe, towards the other DC.
 3. **Encoding.** versionNumber = user × 65536 + computer (above). *(check section number)*
@@ -93,15 +91,17 @@ migration guide: FRS to DFS Replication" and "DFS Replication overview" (SYSVOL 
    the later save — values are equal in this model when versions are; GPT: the later save, last writer wins). A cut
    WAN holds both pipes; whatever arrived before the cut stays. So a DC can hold the new GPC with the old GPT, or the
    reverse.
-5. **Client.** PC-B reads the GPC version on DC03 and the files from DC03's SYSVOL. If the GPC version is newer than
-   the one it last applied, it applies the GPO with the files that are there and records the GPC version (`applied =
-   { ver: GPC, content: files, gptVer: GPT }`; `report` = `mismatch` when GPT ≠ GPC). Otherwise it skips the GPO ("no
-   change"). With old files it applies old settings under the new number, so when the files come later the next
-   normal refresh skips it again; only a forced refresh (or the next version bump) applies them *(check: client
-   behaviour on a GPC/GPT mismatch)*.
-6. **Status view.** GPMC's status shows "AD / SYSVOL version mismatch" for a DC whose GPC and GPT versions differ
-   (Windows Server 2012 and later *(check)*). The page shows it on each DC card (≠). Equal versions with different
-   content (two editors) are not flagged.
+5. **Client.** PC-B reads both version numbers on DC03 (the GPC's and `GPT.INI`'s) and remembers both. If either
+   differs from what it remembers, it applies the GPO with the files that are there and records both numbers (`applied =
+   { ver: GPC, content: files, gptVer: GPT }`; `report` = `mismatch` when GPT ≠ GPC). If both are the same, it skips the
+   GPO ("no change"). So half a GPO may be applied with old files, and clients of different DCs differ for a while; at the
+   next refresh after the other half arrives it heals by itself. ([MS-GPOL] 3.2.1.1, https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/bc953fef-0ca0-495f-8097-20772b3f6a6e:
+   the client caches the container version and the file system version, identical numbers mean no changes; "How Core
+   Group Policy Works", https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc784268(v=ws.10).)
+6. **Halves on a DC.** Each DC card compares the DC's own GPC and GPT versions (= or ≠). Equal versions with different
+   content (two editors) are not flagged. The management console does more: it compares every DC with a baseline DC (the
+   PDC emulator by default), numbers and file contents (https://techcommunity.microsoft.com/blog/askds/group-policy-management-improvements-in-windows-server-8-beta/399943);
+   this is in the explanation only.
 7. **Two editors.** Two admins saving the same GPO on DC01 and DC03 before DFSR syncs: both GPCs say v6 (AD keeps one,
    the values are equal); DFSR keeps the last writer's files (DC03's, saved later in the tick) and moves the other
    copy to `ConflictAndDeleted` on each DC that resolved the conflict (both, here) *(check)*. DC01's edit is gone
@@ -112,16 +112,15 @@ migration guide: FRS to DFS Replication" and "DFS Replication overview" (SYSVOL 
 | # | id | params | events (tick) | steps |
 |---|---|---|---|---|
 | 1 | `normal` | never, AD 2, DFSR 4, refresh 5 | edit DC01 (0) · AD (2) · DFSR (4) · refresh (5): PC-B applies **v6**, `m6a` | **4** |
-| 2 | `half-arrived` | afterAd, AD 2, DFSR 4, refresh 3 | edit (0) · AD (2): DC03 GPC **6**, GPT **5**, ≠ · cut (2) · refresh (3): PC-B applies `m5` as **v6**, mismatch · WAN back (4) · DFSR (4) · refresh (5): **skipped** (6 = 6), still `m5` · forced (6): `m6a` | **8** |
-| 3 | `files-first` | never, AD 4, DFSR 2, refresh 3 | edit (0) · DFSR (2): DC03 GPC **5**, GPT **6**, ≠ · refresh (3): skipped (5 = 5), keeps `m5` · AD (4) · refresh (5): applies **v6** `m6a` | **5** |
+| 2 | `half-arrived` | afterAd, AD 2, DFSR 4, refresh 3 | edit (0) · AD (2): DC03 GPC **6**, GPT **5**, ≠ · cut (2) · refresh (3): PC-B applies `m5` as **v6**, mismatch · WAN back (4) · DFSR (4) · refresh (5): GPC 6 = 6 but GPT 5 → 6: applied again, `m6a` | **7** |
+| 3 | `files-first` | never, AD 4, DFSR 2, refresh 3 | edit (0) · DFSR (2): DC03 GPC **5**, GPT **6**, ≠ · refresh (3): GPT 5 → 6: applies `m6a` under GPC **5**, ≠ · AD (4) · refresh (5): GPC 5 → 6: applied again, **v6** `m6a` | **5** |
 | 4 | `two-editors` | never, AD 2, DFSR 4, refresh 5, two editors | edit DC01 (0, `m6a`) · edit DC03 (0, `m6b`) · AD (2): both GPC v6 · DFSR (4): DC03's `m6b` wins, DC01's `m6a` to `ConflictAndDeleted` on both · refresh (5): PC-B applies **v6** `m6b` | **5** |
 
 Every DC and PC-B end with versionNumber 393217 (v6). The default params are preset 1 (`sim.json` `steps` 4).
 
-Other values the params reach: `refreshAt` 3 without a cut (AD 2, DFSR 4) gives the stale client without any failure
-(6 steps); `afterDfsr` with DFSR first gives the reverse half at Branch for longer. Most steps: 8 (one editor, a cut
-that holds a delivery, a refresh during it, final and forced refresh). With two editors a forced refresh is never
-needed (PC-B reads DC03, whose files win), so at most 8 there too. Checked over every combination in `sim.test.js`.
+Other values the params reach: `refreshAt` 3 without a cut (AD 2, DFSR 4) gives old files for a while without any failure
+(5 steps); `afterDfsr` with DFSR first gives the reverse half at Branch for longer. Most steps: 7 with one editor
+(a cut that holds a delivery, a refresh during it, a final refresh), 8 with two. Checked over every combination in `sim.test.js`.
 
 ## Simplifications
 

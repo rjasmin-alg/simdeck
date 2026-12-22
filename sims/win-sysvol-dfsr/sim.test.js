@@ -162,11 +162,10 @@ test('delivery and refresh events carry what the captions read', () => {
   const r = after(PRESETS['half-arrived'], 'refresh');
   assert.deepEqual([r.last.gpc, r.last.gpt, r.last.content, r.last.was.ver, r.last.final], [6, 5, 'm5', 5, false]);
   const f = after(PRESETS['files-first'], 'refresh');
-  assert.deepEqual([f.last.gpc, f.last.gpt, f.last.content, f.last.stale], [5, 6, 'm6a', true]);
-  assert.equal(f.client.report, null, 'files-first: nothing was applied under a mismatch');
+  assert.deepEqual([f.last.gpc, f.last.gpt, f.last.content, f.last.was.gptVer], [5, 6, 'm6a', 5]);
 });
 
-test('rule 5: newer GPC → PC-B applies whatever files DC03 has and records the GPC version', () => {
+test('rule 5: a changed GPC number → PC-B applies whatever files DC03 has and records both numbers', () => {
   const s = after(PRESETS['half-arrived'], 'refresh');
   assert.equal(s.last.outcome, 'applied');
   assert.deepEqual(s.client.applied, { ver: 6, content: 'm5', gptVer: 5 });
@@ -174,34 +173,38 @@ test('rule 5: newer GPC → PC-B applies whatever files DC03 has and records the
   assert.ok(s.changed.includes('client'));
 });
 
-test('rule 5: GPC not newer → skipped, even when newer files are there', () => {
+test('rule 5: a changed GPT.INI number alone is enough: the new files are applied under the old GPC number', () => {
   const s = after(PRESETS['files-first'], 'refresh');
-  assert.equal(s.dcs.DC03.gpt.ver, 6);
+  assert.deepEqual([s.dcs.DC03.gpc.ver, s.dcs.DC03.gpt.ver], [5, 6]);
+  assert.equal(s.last.outcome, 'applied');
+  assert.deepEqual(s.client.applied, { ver: 5, content: 'm6a', gptVer: 6 });
+  assert.equal(s.client.report, 'mismatch');
+});
+
+test('rule 5: both numbers as remembered → skipped', () => {
+  const s = after({ refreshAt: 1 }, 'refresh');
   assert.equal(s.last.outcome, 'skipped');
   assert.deepEqual(s.client.applied, { ver: 5, content: 'm5', gptVer: 5 });
   assert.deepEqual(s.changed, []);
 });
 
-test('rule 5: the stale client is not fixed by the next normal refresh, only by a forced one', () => {
+test('rule 5: half a GPO heals at the first normal refresh after the other half arrives', () => {
   const p = PRESETS['half-arrived'];
   const fin = after(p, 'refresh', 1);
   assert.equal(fin.last.final, true);
   assert.equal(fin.dcs.DC03.gpt.content, 'm6a');
-  assert.equal(fin.last.outcome, 'skipped');
-  assert.equal(fin.last.stale, true);
-  assert.equal(fin.client.applied.content, 'm5');
-  const f = end(p);
-  assert.equal(f.last.kind, 'force');
-  assert.equal(f.last.outcome, 'applied');
-  assert.deepEqual(f.client.applied, { ver: 6, content: 'm6a', gptVer: 6 });
-  assert.equal(f.client.report, null);
+  assert.deepEqual([fin.last.gpc, fin.last.was.ver], [6, 6], 'the GPC number is the one it remembers');
+  assert.deepEqual([fin.last.gpt, fin.last.was.gptVer], [6, 5], 'GPT.INI is not');
+  assert.equal(fin.last.outcome, 'applied');
+  assert.deepEqual(fin.client.applied, { ver: 6, content: 'm6a', gptVer: 6 });
+  assert.equal(fin.client.report, null);
+  assert.deepEqual(end(p), fin, 'the last step: nothing has to be forced');
   // no failure needed: an unlucky background refresh between the two deliveries does the same
-  assert.deepEqual(kinds({ refreshAt: 3 }), ['edit@0', 'ad@2', 'refresh@3', 'dfsr@4', 'refresh@5', 'force@6']);
-  // and no forced refresh when the client was never stale
-  for (const id of ['normal', 'files-first', 'two-editors']) assert.ok(!kinds(PRESETS[id]).some((k) => k.startsWith('force')), id);
+  assert.deepEqual(kinds({ refreshAt: 3 }), ['edit@0', 'ad@2', 'refresh@3', 'dfsr@4', 'refresh@5']);
+  assert.equal(end({ refreshAt: 3 }).client.applied.content, 'm6a');
 });
 
-test('rule 6: GPMC mismatch when GPC and GPT versions differ on a DC; not for equal versions, other content', () => {
+test('rule 6: mismatch when GPC and GPT versions differ on a DC; not for equal versions, other content', () => {
   const half = after(PRESETS['half-arrived'], 'ad');
   assert.equal(logic.mismatch(half, 'DC03'), true);
   assert.equal(logic.mismatch(half, 'DC01'), false);
@@ -240,14 +243,14 @@ test('preset normal: 4 steps, PC-B applies v6 with the new drive map', () => {
   assert.equal(logic.versionNumber(s.dcs.DC03.gpc.ver), 393217);
 });
 
-test('preset half-arrived: 8 steps; GPC 6 / GPT 5 at Branch; stale until forced', () => {
+test('preset half-arrived: 7 steps; GPC 6 / GPT 5 at Branch; heals at the final refresh', () => {
   assert.deepEqual(kinds(PRESETS['half-arrived']),
-    ['edit@0', 'ad@2', 'cut@2', 'refresh@3', 'restore@4', 'dfsr@4', 'refresh@5', 'force@6']);
+    ['edit@0', 'ad@2', 'cut@2', 'refresh@3', 'restore@4', 'dfsr@4', 'refresh@5']);
   const ad = after(PRESETS['half-arrived'], 'ad');
   assert.deepEqual([ad.dcs.DC03.gpc.ver, ad.dcs.DC03.gpt.ver], [6, 5]);
 });
 
-test('preset files-first: 5 steps; GPT 6 / GPC 5 at Branch; client keeps v5 until the GPC arrives', () => {
+test('preset files-first: 5 steps; GPT 6 / GPC 5 at Branch; new files at once, the GPC number after it arrives', () => {
   assert.deepEqual(kinds(PRESETS['files-first']), ['edit@0', 'dfsr@2', 'refresh@3', 'ad@4', 'refresh@5']);
   const s = end(PRESETS['files-first']);
   assert.deepEqual(s.client.applied, { ver: 6, content: 'm6a', gptVer: 6 });
@@ -257,20 +260,20 @@ test('preset two-editors: 5 steps', () => {
   assert.deepEqual(kinds(PRESETS['two-editors']), ['edit@0', 'edit@0', 'ad@2', 'dfsr@4', 'refresh@5']);
 });
 
-test('every param combination: 4 to 8 steps, ends converged, no forced refresh with two editors', () => {
+test('every param combination: 4 to 8 steps (7 with one editor), ends converged', () => {
   let max = 0;
   for (const wanCut of ['never', 'afterAd', 'afterDfsr']) {
     for (let a = 1; a <= 10; a++) for (let d = 1; d <= 10; d++) for (let r = 1; r <= 12; r++) for (const two of [false, true]) {
       const p = { wanCut, adDelay: a, dfsrDelay: d, refreshAt: r, twoEditors: two };
       const n = steps(p);
       max = Math.max(max, n);
-      assert.ok(n >= 4 && n <= 8, JSON.stringify(p) + ' ' + n);
+      assert.ok(n >= 4 && n <= (two ? 8 : 7), JSON.stringify(p) + ' ' + n);
       const s = end(p);
       assert.equal(s.wan, 'up');
       assert.equal(s.inflight.ad.length + s.inflight.dfsr.length, 0);
       assert.equal(s.dcs.DC01.gpt.content, s.dcs.DC03.gpt.content);
       assert.equal(s.client.applied.content, s.dcs.DC03.gpt.content, 'PC-B ends on the files');
-      if (two) assert.ok(!logic.plan(P(p)).some((e) => e.kind === 'force'));
+      assert.deepEqual([s.client.applied.ver, s.client.applied.gptVer], [6, 6]);
       const ts = logic.plan(P(p)).map((e) => e.t);
       assert.deepEqual(ts, ts.slice().sort((x, y) => x - y), 'events in time order');
     }

@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Model for win-sysvol-dfsr: one GPO in two halves on two DCs. The GPC (in AD, versionNumber) travels by AD
    replication, the GPT (a SYSVOL folder: GPT.INI Version= and Drives.xml) by DFS Replication, each with its own delay;
-   a WAN cut holds both pipes. The branch client PC-B reads the GPC version and the files from DC03 and applies the GPO
-   only when the GPC version is newer than the one it last applied. Two admins saving at once: DFSR keeps the last
+   a WAN cut holds both pipes. The branch client PC-B reads both version numbers and the files from DC03, remembers both,
+   and applies the GPO again when either differs from last time: half a GPO heals at the refresh after the other half
+   arrives. Two admins saving at once: DFSR keeps the last
    writer's files and moves the other copy to ConflictAndDeleted. Rules, tie-breaks and numbers: SPEC.md (rule numbers
    in the comments below).
    Pure: no DOM, no Math.random, no Date, no timers. State is plain JSON.
@@ -18,7 +19,7 @@
   var WAN_BACK_AFTER = 2;          // the WAN comes back two ticks after the cut
   var CONTENT = { DC01: 'm6a', DC03: 'm6b' };
   /** Order of events inside one tick (SPEC.md "Tie-break"). */
-  var ORDER = { edit: 0, restore: 1, ad: 2, dfsr: 3, cut: 4, refresh: 5, force: 6 };
+  var ORDER = { edit: 0, restore: 1, ad: 2, dfsr: 3, cut: 4, refresh: 5 };
 
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
   function clampInt(v, lo, hi, dflt) {
@@ -59,8 +60,8 @@
     });
   }
 
-  /** The events before the forced refresh (timeline items 1–6). */
-  function basePlan(p) {
+  /** Every step's event (timeline items 1–6). */
+  function plan(p) {
     var e = eff(p), tm = timing(p);
     var ev = [{ kind: 'edit', dc: 'DC01', t: 0 }];
     if (e.twoEditors) ev.push({ kind: 'edit', dc: 'DC03', t: 0 });
@@ -71,19 +72,7 @@
     return sortEvents(ev);
   }
 
-  /** Every step's event; a forced refresh is added when PC-B ends on other files than DC03 holds (item 7). */
-  function plan(p) {
-    var ev = basePlan(p);
-    var s = initial(p);
-    ev.forEach(function (x) { s = apply(s, x, p); });
-    if (stale(s)) ev.push({ kind: 'force', t: ev[ev.length - 1].t + 1 });
-    return ev;
-  }
-
-  /** PC-B applies settings other than the files on its DC (it recorded the version, the files came later). */
-  function stale(s) { return s.client.applied.content !== s.dcs[CLIENT_DC].gpt.content; }
-
-  /** GPMC status (rule 6): the DC's GPC and GPT versions differ. */
+  /** Rule 6: the GPC and GPT versions on one DC differ. */
   function mismatch(s, dc) { return s.dcs[dc].gpc.ver !== s.dcs[dc].gpt.ver; }
 
   function initial() {
@@ -168,21 +157,19 @@
     s.last = { kind: 'dfsr', items: items };
   }
 
-  /** Rule 5: PC-B reads the GPC version on DC03; newer than applied (or forced) → apply DC03's files under it. */
+  /** Rule 5: PC-B reads both numbers on DC03; if either differs from what it remembers → apply DC03's files. */
   function refresh(s, ev) {
     var d = s.dcs[CLIENT_DC];
-    var force = ev.kind === 'force';
     var gpc = d.gpc.ver, gpt = d.gpt.ver;
     var was = clone(s.client.applied);
     var outcome;
-    if (force || gpc > s.client.applied.ver) {
+    if (gpc !== was.ver || gpt !== was.gptVer) {
       s.client.applied = { ver: gpc, content: d.gpt.content, gptVer: gpt };
       s.client.report = gpt !== gpc ? 'mismatch' : null;
       outcome = 'applied';
-      if (JSON.stringify(was) !== JSON.stringify(s.client.applied)) s.changed.push('client');
+      s.changed.push('client');
     } else outcome = 'skipped';
-    s.last = { kind: force ? 'force' : 'refresh', final: !!ev.final, gpc: gpc, gpt: gpt, content: d.gpt.content, was: was,
-      outcome: outcome, stale: stale(s) };
+    s.last = { kind: 'refresh', final: !!ev.final, gpc: gpc, gpt: gpt, content: d.gpt.content, was: was, outcome: outcome };
   }
 
   function apply(prev, ev, p) {
@@ -234,8 +221,7 @@
     plan: plan,
     versionNumber: versionNumber,
     splitVersion: splitVersion,
-    mismatch: mismatch,
-    stale: stale
+    mismatch: mismatch
   };
 
   if (typeof module === 'object' && module.exports) module.exports = logic;

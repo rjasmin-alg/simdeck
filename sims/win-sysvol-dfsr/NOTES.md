@@ -25,12 +25,11 @@ and expected numbers: `SPEC.md`.
 - **Client refresh.** The task's events need a client refresh at different moments per preset (after both halves in
   `normal`, in the gap in `half-arrived` and `files-first`), which the three task params cannot express, so a param
   `refreshAt` (PC-B's background refresh tick) was added. When it falls before the last delivery, a final refresh
-  follows one tick after the last delivery; when PC-B still holds other files than DC03 after that, a forced refresh
-  follows (`gpupdate /force`, named once in the caption: it is the concept's remedy, as the task names it).
+  follows one tick after the last delivery; no forced refresh is needed after it (see the audit below).
 - **Two editors** is a toggle param (`twoEditors`), so the preset is reachable from params (the kit's presets are
   param sets). DC03's admin saves after DC01's in the same tick, so DC03's files win (last writer). The loser goes to
   `ConflictAndDeleted` on both DCs (each resolved the conflict) *(check)*.
-- **GPMC status** is drawn on each DC card: "AD vN = SYSVOL vN in sync" or a dashed red box with ≠ and "mismatch".
+- **The two halves are compared** on each DC card: "Halves: AD vN = SYSVOL vN in sync" or a dashed red box with ≠ and "mismatch".
   Equal versions with different content (two editors) show in sync, which is the point of that preset.
 - **Names.** DCs and hosts from the estate's forest as in `win-ad-replication` (`qm-dc01`, `brk-dc03`); sites `HQ` and
   `Branch` (topologydrafter `two-sites`; DC03 is writable here, not its RODC). The GPO GUID and the file-server paths
@@ -40,8 +39,9 @@ and expected numbers: `SPEC.md`.
 ## Deviations from the task
 
 - **Two params added:** `refreshAt` (range 1–12, default 5) and `twoEditors` (toggle). See above.
-- **Step counts** (task 5 / 8 / 6 / 5, ours 4 / 8 / 5 / 5). `normal` is edit, AD, DFSR, refresh: 4 events; nothing
-  else happens in it. `files-first` is edit, DFSR, refresh (skipped), AD, refresh: 5. Maximum 8 over every param
+- **Step counts** (task 5 / 8 / 6 / 5, ours 4 / 7 / 5 / 5). `normal` is edit, AD, DFSR, refresh: 4 events; nothing
+  else happens in it. `half-arrived` has no forced refresh: the normal one heals it.
+  `files-first` is edit, DFSR, refresh, AD, refresh: 5. Maximum 7 with one editor, 8 with two over every param
   combination (tested).
 - **Drive Maps lives in `User\Preferences\Drives\Drives.xml`**, not `Registry.pol` (the task lists both); a Drive Maps
   GPO has no `Registry.pol` change.
@@ -69,11 +69,11 @@ and expected numbers: `SPEC.md`.
 ## Unchecked *(check)*
 
 - [MS-GPOL] section number for the versionNumber encoding (§2.2.4 from memory).
-- Client behaviour on a GPC/GPT mismatch: that the client goes by the GPC version, applies whatever files are in
-  SYSVOL, records the GPC version, and skips the GPO at the next normal refresh. (Real clients also read `GPT.INI`;
-  whether a lower `GPT.INI` version changes anything is not confirmed.)
-- GPMC's "AD / SYSVOL version mismatch" in the status view (Windows Server 2012 and later; the real view compares
-  each DC with a baseline DC).
+- Settled: the client caches both numbers (GPC and `GPT.INI`) and processes the GPO again when either changed
+  (https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/bc953fef-0ca0-495f-8097-20772b3f6a6e,
+  https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc784268(v=ws.10)).
+- Settled: the console compares each DC with a baseline DC, the PDC emulator by default, numbers and file contents
+  (https://techcommunity.microsoft.com/blog/askds/group-policy-management-improvements-in-windows-server-8-beta/399943).
 - DFSR conflict: last writer wins by time; the losing copy goes to `ConflictAndDeleted` on the member that resolved
   the conflict (here both).
 - Croatian terms (task marks them *(check)*): spremnik pravila grupe (GPC), predložak pravila grupe (GPT), broj
@@ -118,7 +118,14 @@ real gaps, now tested) and swept the page in both languages. Fixed from it:
   `gpc`/`gpt`/`content`/`was`), `changed` for the GPC delivery and the restore. Both bugs re-introduced once: the tests
   fail.
 
-Left as *(check)*: the client's behaviour on a GPC/GPT mismatch and the ConflictAndDeleted side (above).
+Left as *(check)*: the ConflictAndDeleted side (above).
+
+## Audit (2026-12-22)
+
+The model compared only the GPC number, so PC-B applied the old files and then skipped the GPO until a forced refresh.
+Real clients remember both numbers (rule 5), so the lesson is now: it heals at the next refresh once the other half
+arrives; until then clients differ. The forced refresh step, `stale` and its captions are gone; `half-arrived` went from 8
+to 7 steps. The tool's name is off the cards.
 
 ## Time
 

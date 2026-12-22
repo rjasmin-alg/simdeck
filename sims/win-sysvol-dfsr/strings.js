@@ -19,7 +19,7 @@
       gptHead: 'GPT · mapa u SYSVOL-u',
       verSplit: 'korisnik {u} · računalo {c}',
       mapLabel: 'mapiranje',
-      gpmc: 'GPMC:',
+      halves: 'Polovice:',
       inSync: 'usklađeno',
       mismatch: 'nepodudaranje',
       cadHead: 'izgubljena kopija',
@@ -27,7 +27,6 @@
       bSaves: 'sprema',
       bReceives: 'prima',
       bRefresh: 'osvježava',
-      bForce: 'prisilno',
       bSkip: 'preskače',
       bApplies: 'primjenjuje',
 
@@ -36,6 +35,7 @@
       applied: 'zadnje primijenio',
       withFiles: 's datotekama',
       staleNote: 'stare postavke pod novim brojem',
+      earlyNote: 'nove postavke pod starim brojem',
 
       // pipes
       pipeAd: 'replikacija AD-a nosi GPC',
@@ -60,7 +60,6 @@
       evRestore: 'WAN se vraća',
       evRefresh: 'PC-B osvježava',
       evFinal: 'PC-B opet osvježava',
-      evForce: 'prisilno osvježavanje',
       evStart: 'početak',
 
       // legend
@@ -96,14 +95,14 @@
       planTiming: 'Replikacija AD-a traje {a}, DFS replikacija {d}.',
       planCutAd: 'WAN prema Branchu pada odmah nakon replikacije AD-a.',
       planCutDfsr: 'WAN prema Branchu pada odmah nakon DFS replikacije.',
-      capEdit: 'Administrator sprema GPO na {dc}; konzola GPMC po zadanome uređuje na emulatoru PDC-a. Na {dc} obje polovice prelaze s verzije {v0} na {v}: *versionNumber* (broj verzije) {n0} → {n}, jer postavka na korisničkoj strani dodaje 65536. GPC kreće replikacijom AD-a, mapa GPT DFS replikacijom.',
+      capEdit: 'Administrator sprema GPO na {dc}; konzola po zadanome uređuje na emulatoru PDC-a. Na {dc} obje polovice prelaze s verzije {v0} na {v}: *versionNumber* (broj verzije) {n0} → {n}, jer postavka na korisničkoj strani dodaje 65536. GPC kreće replikacijom AD-a, mapa GPT DFS replikacijom.',
       capEdit2: 'U istom taktu drugi administrator sprema isti GPO na {dc}, s drugim mapiranjem. I tamo su obje polovice verzija {v}; DFS replikacija ih još nije uskladila.',
       capAd: 'Replikacija AD-a donosi GPC na {to}: verzija {v}.',
       capAdTwo: 'Replikacija AD-a razmjenjuje GPC-ove: oba kažu {v}, pa se ništa vidljivo ne mijenja; AD zadržava jednu od dviju jednakih vrijednosti.',
       capDfsr: 'DFS replikacija donosi mapu GPT na {to}: GPT.INI verzije {v} i novi Drives.xml.',
       capDfsrTwo: 'DFS replikacija nalazi dva spremanja istih datoteka. Pobjeđuje kasnije, ono s {win}, na oba DC-a; kopija s {lose} ide u ConflictAndDeleted. Svi brojevi verzije kažu {v}, pa ništa ne pokazuje da je promjena s {lose} nestala.',
       capHalf: 'Na DC-u u Branchu GPC je verzija {c}, a GPT još {g}: GPO je stigao napola.',
-      capHalfFiles: 'Na DC-u u Branchu GPT je verzija {g}, a GPC još {c}: datoteke su tu, a broj koji klijent provjerava nije.',
+      capHalfFiles: 'Na DC-u u Branchu GPT je verzija {g}, a GPC još {c}: datoteke su stigle prije objekta u AD-u.',
       capWhole: 'Obje polovice na {dc} sada su verzija {v}.',
       capTwoPaths: '*SYSVOL* replicira DFSR, a ne replikacija AD-a — dva puta, dva vremena.',
       capCut: 'WAN prema Branchu pada. Čeka: {list}.',
@@ -114,14 +113,13 @@
       wAd: 'replikacija AD-a (GPC)',
       wDfsr: 'DFS replikacija (GPT)',
       wAnd: ' i ',
-      capRefSkip: 'PC-B osvježava: GPC na {dc} kaže {c}, istu verziju koju je već primijenio, pa GPO preskače.',
-      capRefSkipFiles: 'Nove datoteke su tu, ali klijent gleda broj u GPC-u.',
-      capRefSkipStale: 'Nove datoteke su sada na {dc}, ali PC-B zadržava staro mapiranje: broj verzije se nije promijenio, pa obično osvježavanje ne gleda ponovno, iako je *mismatch* (nepodudaranje) na DC-u nestao.',
-      capRefUpToDate: '{dc} nema ništa novije od onoga što je PC-B primijenio.',
-      capRefApplyStale: 'PC-B osvježava: GPC na {dc} kaže {c}, novije od {old}, pa primjenjuje GPO — s datotekama koje {dc} ima, još verzije {g}. Primjenjuje staro mapiranje i bilježi {c}.',
-      capRefApply: 'PC-B osvježava: GPC na {dc} kaže {c}, novije od {old}; primjenjuje GPO s datotekama verzije {g}: {map}.',
+      capRefSkip: 'PC-B osvježava: na {dc} su oba broja ista kao zadnji put (GPC {c}, GPT.INI {g}), pa GPO preskače.',
+      capRefApplyStale: 'PC-B osvježava: GPC na {dc} kaže {c}, a zadnji put bio je {old}, pa primjenjuje GPO, ali s datotekama koje {dc} ima, još verzije {g}. Dok nove datoteke ne stignu, klijenti se razlikuju: oni u HQ-u dobivaju novo mapiranje, a PC-B staro.',
+      capRefApplyFiles: 'PC-B osvježava: GPT.INI na {dc} kaže {g}, a zadnji put bio je {oldg}, pa primjenjuje GPO s novim datotekama, iako GPC još kaže {c}: {map}. Dovoljno je da se promijeni jedan od dva broja.',
+      capRefHeal: 'PC-B osvježava: GPC je i dalje {c}, a GPT.INI, koji je zadnji put bio {oldg}, sada je također {g}. Jedan se broj promijenio, pa GPO primjenjuje ponovno, s novim mapiranjem: {map}. Druga je polovica stigla i sve se ispravilo samo.',
+      capRefCatchUp: 'PC-B osvježava: GPT.INI je i dalje {g}, a GPC, koji je zadnji put bio {old}, sada je također {c}. Jedan se broj promijenio, pa GPO primjenjuje ponovno; mapiranje ostaje isto: {map}.',
+      capRefApply: 'PC-B osvježava: GPC i GPT.INI na {dc} kažu {c}, a zadnji put bili su {old}; primjenjuje GPO: {map}.',
       capRefTwo: 'PC-B dobiva mapiranje s DC03; promjena s DC01 ostala je samo u ConflictAndDeleted.',
-      capForce: 'Prisilno osvježavanje ({cmd}) primjenjuje GPO bez obzira na verziju: PC-B sada mapira {map}.',
 
       explain: '<p>GPO su dva objekta. <em lang="en">Group Policy container</em> (spremnik pravila grupe, GPC) je objekt ' +
         'u AD-u, s atributom <code>versionNumber</code>. <em lang="en">Group Policy template</em> (predložak pravila grupe, ' +
@@ -131,10 +129,11 @@
         'svaki sa svojim vremenom. Ako WAN padne između njih, DC u podružnici ima jednu polovicu novu, a drugu staru.</p>' +
         '<p>Broj verzije je verzija korisničke strane × 65536 + verzija strane računala. Spremanje mijenja obje polovice ' +
         'odjednom, na jednom DC-u: konzola po zadanome uređuje na emulatoru PDC-a.</p>' +
-        '<p>Klijent uspoređuje broj u GPC-u sa zadnjim primijenjenim. Ako je noviji, primjenjuje GPO s datotekama koje ' +
-        'njegov DC ima u tom trenutku i bilježi novi broj. Sa starim datotekama primijeni stare postavke pod novim brojem, ' +
-        'pa ga sljedeće obično osvježavanje preskoči i kad datoteke stignu; pomaže tek prisilno osvježavanje ili sljedeća ' +
-        'promjena. Konzola pokazuje <em lang="en">mismatch</em> (nepodudaranje) verzija AD-a i SYSVOL-a, ali samo dok traje.</p>' +
+        '<p>Klijent pamti oba broja, iz GPC-a i iz <code>GPT.INI</code>, i uspoređuje ih pri sljedećem osvježavanju. Ako se ' +
+        'ijedan promijenio, ponovno primjenjuje GPO s datotekama koje njegov DC tada ima. Dok polovice nisu usklađene, može ' +
+        'primijeniti stare datoteke, pa se klijenti razlikuju; kad stigne i druga polovica, ispravi se pri sljedećem ' +
+        'osvježavanju. <em lang="en">Mismatch</em> (nepodudaranje) na DC-u zato je prolazan, osim ako replikacija stoji. ' +
+        'Konzola uspoređuje svaki DC s jednim odabranim, zadano emulatorom PDC-a: brojeve, ali i sadržaj datoteka.</p>' +
         '<p>Dva administratora na dva DC-a: DFSR zadržava datoteke kasnijeg spremanja, a drugu kopiju premješta u ' +
         '<code>ConflictAndDeleted</code>. Brojevi se slažu, sadržaj ne. Zato se GPO uređuje na jednom DC-u.</p>' +
         '<p>Pojednostavnjeno: dva DC-a, jedan GPO, vrijeme u taktovima; WAN se vraća dva takta nakon prekida. Stvarna ' +
@@ -149,7 +148,7 @@
       gptHead: 'GPT · folder in SYSVOL',
       verSplit: 'user {u} · computer {c}',
       mapLabel: 'drive map',
-      gpmc: 'GPMC:',
+      halves: 'Halves:',
       inSync: 'in sync',
       mismatch: 'mismatch',
       cadHead: 'lost copy',
@@ -157,7 +156,6 @@
       bSaves: 'saves',
       bReceives: 'receives',
       bRefresh: 'refreshes',
-      bForce: 'forced',
       bSkip: 'skips',
       bApplies: 'applies',
 
@@ -165,6 +163,7 @@
       applied: 'last applied',
       withFiles: 'with files',
       staleNote: 'old settings under the new number',
+      earlyNote: 'new settings under the old number',
 
       pipeAd: 'AD replication carries the GPC',
       pipeDfsr: 'DFS Replication carries the GPT',
@@ -187,7 +186,6 @@
       evRestore: 'WAN comes back',
       evRefresh: 'PC-B refreshes',
       evFinal: 'PC-B refreshes again',
-      evForce: 'forced refresh',
       evStart: 'start',
 
       lgGpc: 'GPC in AD',
@@ -220,14 +218,14 @@
       planTiming: 'AD replication takes {a}, DFS Replication {d}.',
       planCutAd: 'The WAN to Branch goes down right after AD replication.',
       planCutDfsr: 'The WAN to Branch goes down right after DFS Replication.',
-      capEdit: 'An admin saves the GPO on {dc}; the GPMC console edits on the PDC emulator by default. On {dc} both halves go from version {v0} to {v}: versionNumber {n0} → {n}, as a user-side setting adds 65536. The GPC leaves by AD replication, the GPT folder by DFS Replication.',
+      capEdit: 'An admin saves the GPO on {dc}; the console edits on the PDC emulator by default. On {dc} both halves go from version {v0} to {v}: versionNumber {n0} → {n}, as a user-side setting adds 65536. The GPC leaves by AD replication, the GPT folder by DFS Replication.',
       capEdit2: 'In the same tick a second admin saves the same GPO on {dc}, with another drive map. Its halves are version {v} there too; DFS Replication has not synced them yet.',
       capAd: 'AD replication delivers the GPC to {to}: version {v}.',
       capAdTwo: 'AD replication swaps the GPCs: both say {v}, so nothing visible changes; AD keeps one of two equal values.',
       capDfsr: 'DFS Replication delivers the GPT folder to {to}: GPT.INI at version {v} and the new Drives.xml.',
       capDfsrTwo: 'DFS Replication finds two saves of the same files. The later one, from {win}, wins on both DCs; the copy from {lose} goes to ConflictAndDeleted. Every version number says {v}, so nothing shows that the change from {lose} is gone.',
       capHalf: 'On the Branch DC the GPC is version {c} but the GPT is still {g}: the GPO has half-arrived.',
-      capHalfFiles: 'On the Branch DC the GPT is version {g} but the GPC is still {c}: the files are there, the number the client checks is not.',
+      capHalfFiles: 'On the Branch DC the GPT is version {g} but the GPC is still {c}: the files came before the AD object.',
       capWhole: 'Both halves on {dc} are now version {v}.',
       capTwoPaths: 'SYSVOL is replicated by DFSR, not by AD replication — two paths, two timings.',
       capCut: 'The WAN to Branch goes down. Waiting: {list}.',
@@ -238,14 +236,13 @@
       wAd: 'AD replication (GPC)',
       wDfsr: 'DFS Replication (GPT)',
       wAnd: ' and ',
-      capRefSkip: 'PC-B refreshes: the GPC on {dc} says {c}, the version it has already applied, so it skips the GPO.',
-      capRefSkipFiles: 'The new files are there, but the client goes by the number in the GPC.',
-      capRefSkipStale: 'The new files are on {dc} now, but PC-B keeps the old drive map: the version number has not changed, so a normal refresh does not look again, though the mismatch on the DC is gone.',
-      capRefUpToDate: '{dc} holds nothing newer than what PC-B has applied.',
-      capRefApplyStale: 'PC-B refreshes: the GPC on {dc} says {c}, newer than {old}, so it applies the GPO — with the files {dc} has, still version {g}. It maps the old drive and records {c}.',
-      capRefApply: 'PC-B refreshes: the GPC on {dc} says {c}, newer than {old}; it applies the GPO with the version {g} files: {map}.',
+      capRefSkip: 'PC-B refreshes: both numbers on {dc} are the same as last time (GPC {c}, GPT.INI {g}), so it skips the GPO.',
+      capRefApplyStale: 'PC-B refreshes: the GPC on {dc} says {c} and was {old} last time, so it applies the GPO, but with the files {dc} has, still version {g}. Until the new files arrive, clients differ: those at HQ get the new drive map, PC-B the old one.',
+      capRefApplyFiles: 'PC-B refreshes: GPT.INI on {dc} says {g} and was {oldg} last time, so it applies the GPO with the new files, though the GPC still says {c}: {map}. One of the two numbers changing is enough.',
+      capRefHeal: 'PC-B refreshes: the GPC still says {c}, and GPT.INI, {oldg} last time, now says {g} too. One number changed, so it applies the GPO again, with the new drive map: {map}. The other half has arrived, and it put itself right.',
+      capRefCatchUp: 'PC-B refreshes: GPT.INI still says {g}, and the GPC, {old} last time, now says {c} too. One number changed, so it applies the GPO again; the drive map stays the same: {map}.',
+      capRefApply: 'PC-B refreshes: the GPC and GPT.INI on {dc} say {c} and were {old} last time; it applies the GPO: {map}.',
       capRefTwo: 'PC-B gets the drive map from DC03; the change from DC01 survives only in ConflictAndDeleted.',
-      capForce: 'A forced refresh ({cmd}) applies the GPO whatever the version: PC-B now maps {map}.',
 
       explain: '<p>A GPO is two objects. The <em lang="en">Group Policy container</em> (GPC) is an object in AD, with the ' +
         'attribute <code>versionNumber</code>. The <em lang="en">Group Policy template</em> (GPT) is a folder in SYSVOL: ' +
@@ -254,11 +251,11 @@
         'its own timing. If the WAN goes down between them, the branch DC holds one half new and the other old.</p>' +
         '<p>The version number is the user-side version × 65536 + the computer-side version. A save changes both halves ' +
         'at once, on one DC: the console edits on the PDC emulator by default.</p>' +
-        '<p>The client compares the number in the GPC with the one it last applied. If it is newer, it applies the GPO ' +
-        'with whatever files its DC holds at that moment and records the new number. With old files it applies old ' +
-        'settings under the new number, so the next normal refresh skips it even after the files arrive; only a forced ' +
-        'refresh or the next change helps. The console shows an AD / SYSVOL version <em lang="en">mismatch</em>, but only ' +
-        'while it lasts.</p>' +
+        '<p>The client remembers both numbers, the GPC’s and the one in <code>GPT.INI</code>, and compares them at the next ' +
+        'refresh. If either changed, it applies the GPO again with the files its DC holds then. While the halves differ it ' +
+        'may apply old files, so clients differ; once the other half arrives, the next refresh puts it right. A ' +
+        'mismatch on a DC is therefore passing, unless replication is stuck. The console compares each DC with a chosen ' +
+        'one, the PDC emulator by default: the numbers and also the file contents.</p>' +
         '<p>Two admins on two DCs: DFSR keeps the files of the later save and moves the other copy to ' +
         '<code>ConflictAndDeleted</code>. The numbers agree, the content does not. That is why a GPO is edited on one DC.</p>' +
         '<p>Simplified: two DCs, one GPO, time in ticks; the WAN comes back two ticks after the cut. Real delays are ' +

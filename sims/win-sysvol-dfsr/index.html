@@ -2,15 +2,15 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- win-sysvol-dfsr: one GPO in two halves on two DCs, DC01 at HQ and DC03 at Branch. A stepper, one event per step:
      a save (both halves bump on that DC), an AD replication delivery (the GPC), a DFS Replication delivery (the GPT
-     folder), the WAN going down or coming back, or a refresh of the branch client PC-B, which applies the GPO only when
-     the GPC version is newer than the one it last applied. Drawn in the page: the two DC cards with their halves and
-     GPMC status, the two pipes between them, PC-B and the timeline. Model: sim.js; rules: SPEC.md; words: strings.js. -->
+     folder), the WAN going down or coming back, or a refresh of the branch client PC-B, which applies the GPO
+     when either version number differs from the one it remembers. Drawn in the page: the two DC cards with their halves and
+     comparison, the two pipes between them, PC-B and the timeline. Model: sim.js; rules: SPEC.md; words: strings.js. -->
 <html lang="hr" data-sim="win-sysvol-dfsr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Replikacija SYSVOL-a · simdeck</title>
-<meta name="description" content="Uredi GPO i prekini WAN prema podružnici: GPC putuje replikacijom AD-a, GPT DFS replikacijom, a klijent primijeni stare datoteke pod novim brojem.">
+<meta name="description" content="Uredi GPO i prekini WAN prema podružnici: GPC putuje replikacijom AD-a, GPT DFS replikacijom, a klijent ima stare datoteke dok ne stigne druga polovica.">
 <link rel="stylesheet" href="../../kit/kit.css">
 <script src="../../kit/kit.js"></script>
 
@@ -29,8 +29,8 @@
     "en": "GPO version in AD vs in SYSVOL; a GPO that half-arrived at a branch"
   },
   "summary": {
-    "hr": "Uredi GPO i prekini WAN prema podružnici: GPC putuje replikacijom AD-a, GPT DFS replikacijom, a klijent primijeni stare datoteke pod novim brojem.",
-    "en": "Edit a GPO and cut the WAN to a branch: the GPC travels by AD replication, the GPT by DFS Replication, and a client applies old files under the new number."
+    "hr": "Uredi GPO i prekini WAN prema podružnici: GPC putuje replikacijom AD-a, GPT DFS replikacijom, a klijent ima stare datoteke dok ne stigne druga polovica.",
+    "en": "Edit a GPO and cut the WAN to a branch: the GPC travels by AD replication, the GPT by DFS Replication, and a client has old files until the other half arrives."
   },
   "tags": [
     "active-directory",
@@ -77,11 +77,11 @@
 [data-sim="win-sysvol-dfsr"] .sv-sub.sv-muted, [data-sim="win-sysvol-dfsr"] .sv-role, [data-sim="win-sysvol-dfsr"] .sv-site { font-size: var(--fs-sm); }
 [data-sim="win-sysvol-dfsr"] .sv-ver { display: inline-block; padding: 0 0.4rem; border: var(--line-w) solid var(--ink); border-radius: var(--radius-sm);
   font-family: var(--mono); font-weight: 700; font-size: var(--fs-md); }
-[data-sim="win-sysvol-dfsr"] .sv-gpmc { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.45rem; padding: 0.15rem 0.45rem;
+[data-sim="win-sysvol-dfsr"] .sv-cmp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.45rem; padding: 0.15rem 0.45rem;
   border: var(--line-w) solid var(--line); border-radius: var(--radius-sm); }
-[data-sim="win-sysvol-dfsr"] .sv-gpmc[data-k="bad"] { border: 0.2rem dashed var(--danger); }
+[data-sim="win-sysvol-dfsr"] .sv-cmp[data-k="bad"] { border: 0.2rem dashed var(--danger); }
 [data-sim="win-sysvol-dfsr"] .sv-sign { font-weight: 700; font-size: var(--fs-md); font-family: var(--mono); }
-[data-sim="win-sysvol-dfsr"] .sv-gpmc[data-k="bad"] .sv-sign, [data-sim="win-sysvol-dfsr"] .sv-gpmc[data-k="bad"] .sv-word { color: var(--danger); font-weight: 700; }
+[data-sim="win-sysvol-dfsr"] .sv-cmp[data-k="bad"] .sv-sign, [data-sim="win-sysvol-dfsr"] .sv-cmp[data-k="bad"] .sv-word { color: var(--danger); font-weight: 700; }
 [data-sim="win-sysvol-dfsr"] .sv-cad { padding: 0.1rem 0.45rem; border: var(--line-w) dashed var(--muted); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
 [data-sim="win-sysvol-dfsr"] .sv-strike { text-decoration: line-through; text-decoration-thickness: 0.12em; }
 
@@ -205,7 +205,6 @@
     m6a: 'P: → \\\\brk-fs01\\projekti',
     m6b: 'P: → \\\\qm-fs01\\projekti, R: → \\\\brk-fs01\\arhiva'
   };
-  var CMD = 'gpupdate /force';
 
   /** Data (names, versions, paths, drive maps) is not language: the word check skips translate="no". */
   function data(text, cls) { return h('span', { class: 'sv-d' + (cls ? ' ' + cls : ''), translate: 'no' }, String(text)); }
@@ -272,8 +271,8 @@
         h('div', { class: 'sv-sub sv-muted' }, data('\\Policies\\' + GUID + '\\')),
         h('div', { class: 'sv-sub' }, data('GPT.INI Version=' + L.versionNumber(d.gpt.ver), gptCh ? 'sv-ch' : null)),
         h('div', { class: 'sv-sub' }, data('Drives.xml'), ' ', t('mapLabel'), ': ', data(MAP[d.gpt.content], gptCh ? 'sv-ch' : null))),
-      h('div', { class: 'sv-gpmc', dataset: { k: bad ? 'bad' : 'ok' } },
-        t('gpmc'), data('AD v' + d.gpc.ver), h('span', { class: 'sv-sign', 'aria-hidden': 'true' }, bad ? '≠' : '='), data('SYSVOL v' + d.gpt.ver),
+      h('div', { class: 'sv-cmp', dataset: { k: bad ? 'bad' : 'ok' } },
+        t('halves'), data('AD v' + d.gpc.ver), h('span', { class: 'sv-sign', 'aria-hidden': 'true' }, bad ? '≠' : '='), data('SYSVOL v' + d.gpt.ver),
         h('span', { class: 'sv-word' }, bad ? t('mismatch') : t('inSync'))),
       cad);
   }
@@ -324,8 +323,8 @@
   function clientCard(c) {
     var s = c.state, cl = s.client, e = s.last;
     var b = null;
-    if (e && (e.kind === 'refresh' || e.kind === 'force')) {
-      b = e.kind === 'force' ? { text: t('bForce') } : e.outcome === 'applied' ? { text: t('bApplies') } : { text: t('bSkip'), k: 'skip' };
+    if (e && e.kind === 'refresh') {
+      b = e.outcome === 'applied' ? { text: t('bApplies') } : { text: t('bSkip'), k: 'skip' };
     }
     var hit = ch(c, function (x) { return x.client.applied; });
     var bad = cl.report === 'mismatch';
@@ -339,7 +338,7 @@
         t('withFiles'), ver(cl.applied.gptVer, hit ? 'sv-ch' : null),
         bad ? h('span', { class: 'sv-sign', 'aria-hidden': 'true' }, '≠') : null),
       h('div', { class: 'sv-row' }, t('mapLabel'), ':', data(MAP[cl.applied.content], hit ? 'sv-ch' : null)),
-      bad ? h('div', { class: 'sv-warn' }, h('span', { class: 'sv-sign', 'aria-hidden': 'true' }, '≠ '), t('staleNote')) : null);
+      bad ? h('div', { class: 'sv-warn' }, h('span', { class: 'sv-sign', 'aria-hidden': 'true' }, '≠ '), t(cl.applied.ver > cl.applied.gptVer ? 'staleNote' : 'earlyNote')) : null);
   }
 
   // ── the timeline ──
@@ -350,7 +349,6 @@
     if (x.kind === 'dfsr') return t('evDfsr');
     if (x.kind === 'cut') return t('evCut');
     if (x.kind === 'restore') return t('evRestore');
-    if (x.kind === 'force') return t('evForce');
     return x.final ? t('evFinal') : t('evRefresh');
   }
 
@@ -431,17 +429,14 @@
   function capRefresh(c) {
     var s = c.state, e = s.last;
     var dc = L.CLIENT_DC;
-    var vars = { dc: data(dc), c: data(e.gpc), g: data(e.gpt), old: data(e.was.ver), map: data(MAP[e.content]), cmd: data(CMD) };
-    if (e.kind === 'force') return rich('capForce', vars);
+    var vars = { dc: data(dc), c: data(e.gpc), g: data(e.gpt), old: data(e.was.ver), oldg: data(e.was.gptVer), map: data(MAP[e.content]) };
+    var gpcNew = e.gpc !== e.was.ver, gptNew = e.gpt !== e.was.gptVer;
     var out;
-    if (e.outcome === 'skipped') {
-      out = [rich('capRefSkip', vars)];
-      // newer files under an older GPC; old settings recorded under the new number; or nothing newer at all
-      if (e.gpt > e.gpc) out.push(rich('capRefSkipFiles', vars));
-      else if (e.stale && s.client.report === 'mismatch') out.push(rich('capRefSkipStale', vars));
-      else out.push(rich('capRefUpToDate', vars));
-    } else if (e.gpt !== e.gpc) out = [rich('capRefApplyStale', vars)];
-    else out = [rich('capRefApply', vars)];
+    if (e.outcome === 'skipped') out = [rich('capRefSkip', vars)];
+    else if (e.gpc > e.gpt) out = [rich('capRefApplyStale', vars)];         // the new number with the old files
+    else if (e.gpt > e.gpc) out = [rich('capRefApplyFiles', vars)];         // the new files with the old number
+    else if (gpcNew && gptNew) out = [rich('capRefApply', vars)];
+    else out = [rich(gptNew ? 'capRefHeal' : 'capRefCatchUp', vars)];       // the other half has arrived since
     if (c.last && s.dcs.DC01.cad.length) out.push(rich('capRefTwo'));
     return join(out);
   }
