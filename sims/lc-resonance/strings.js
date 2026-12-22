@@ -61,7 +61,7 @@
       // captions
       caption0: 'Titrajni krug miruje: kondenzator je prazan, nema polja ni struje. Sljedeći korak nabija kondenzator, primjerice pravokutnim impulsom.',
       caption1: 'Kondenzator je nabijen (gornja ploča +). Sva je energija u električnom polju između ploča; struja još ne teče.',
-      caption2: 'Kondenzator se prazni kroz zavojnicu. Struja raste i gradi magnetsko polje, koje joj se isprva opire. Energija je pola u jednom, pola u drugom polju.',
+      caption2: 'Kondenzator se prazni kroz zavojnicu. Struja raste i gradi magnetsko polje, a inducirani napon opire se porastu struje. Energija je pola u jednom, pola u drugom polju.',
       caption3: 'Kondenzator je prazan, a struja najveća: sva je energija u magnetskom polju zavojnice.',
       caption4: 'Magnetsko polje slabi i inducira napon koji struju tjera dalje u istom smjeru. Ona puni kondenzator obrnuto (donja ploča +).',
       caption5: 'Kondenzator je nabijen obrnuto (donja ploča +), struja je opet nula. Prošla je pola periode.',
@@ -73,7 +73,7 @@
       // attribution
       credit: 'Prema apletu i slikama s <a href="https://50ohm.de">50ohm.de</a>, © 50ohm.de-Autorenteam (slike: DL9MJ), AJW-Referat des DARC e.V., <a href="https://creativecommons.org/licenses/by/4.0/deed.hr">CC BY 4.0</a>; preveden i prilagođen za simdeck.',
       explain:
-        '<p>U titrajnom krugu zavojnica i kondenzator spojeni su u petlju. Nabijeni kondenzator ima energiju pohranjenu u električnom polju i prazni se preko zavojnice. Struja kroz zavojnicu izgrađuje magnetsko polje, koje protoku struje isprva pruža otpor.</p>' +
+        '<p>U titrajnom krugu zavojnica i kondenzator spojeni su u petlju. Nabijeni kondenzator ima energiju pohranjenu u električnom polju i prazni se preko zavojnice. Struja kroz zavojnicu izgrađuje magnetsko polje, a napon koji ono pritom inducira opire se porastu struje.</p>' +
         '<p>Kad je kondenzator potpuno prazan, sva je energija u magnetskom polju zavojnice. To se polje tada raspada i inducira napon koji struju tjera dalje, pa se kondenzator puni u suprotnom smjeru. Zatim sve kreće obrnuto, i tako dalje: energija titra između dvaju polja, a struja i napon su sinusni i pomaknuti za četvrtinu periode.</p>' +
         '<p>Frekvencija kojom krug titra je rezonantna frekvencija, prema Thomsonovoj formuli f₀ = 1 / (2π √(L·C)). Veći induktivitet ili kapacitet daje nižu frekvenciju. Pri rezonantnoj frekvenciji otpori (reaktancije) zavojnice i kondenzatora jednaki su.</p>' +
         '<p>Ovdje krug nema gubitaka, pa titranje traje zauvijek. U stvarnom krugu otpor žice svaki put pretvori dio energije u toplinu i titranje zamire; oscilator mu tu energiju nadoknađuje.</p>'
@@ -128,7 +128,7 @@
       // captions
       caption0: 'The resonant circuit at rest: the capacitor is empty, no field, no current. The next step charges the capacitor, for example with a square pulse.',
       caption1: 'The capacitor is charged (upper plate +). All the energy is in the electric field between the plates; no current flows yet.',
-      caption2: 'The capacitor discharges through the coil. The current grows and builds a magnetic field, which at first opposes it. Half the energy is in each field.',
+      caption2: 'The capacitor discharges through the coil. The current grows and builds a magnetic field, and the induced voltage opposes its rise. Half the energy is in each field.',
       caption3: 'The capacitor is empty and the current at its peak: all the energy is in the coil\'s magnetic field.',
       caption4: 'The magnetic field weakens and induces a voltage that keeps the current flowing the same way. It charges the capacitor the other way round (lower plate +).',
       caption5: 'The capacitor is charged the other way round (lower plate +), and the current is zero again. Half a period has passed.',
@@ -140,7 +140,7 @@
       // attribution
       credit: 'After an applet and figures from <a href="https://50ohm.de">50ohm.de</a>, © 50ohm.de-Autorenteam (figures: DL9MJ), AJW-Referat des DARC e.V., <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; translated and adapted for simdeck.',
       explain:
-        '<p>In a resonant circuit a coil and a capacitor are connected in a loop. A charged capacitor holds its energy in an electric field and discharges through the coil. The current through the coil builds a magnetic field, which at first opposes the current.</p>' +
+        '<p>In a resonant circuit a coil and a capacitor are connected in a loop. A charged capacitor holds its energy in an electric field and discharges through the coil. The current through the coil builds a magnetic field, and the voltage this induces opposes the rise of the current.</p>' +
         '<p>When the capacitor is fully empty, all the energy is in the coil\'s magnetic field. That field then collapses and induces a voltage that keeps the current flowing, so the capacitor charges the other way round. Then it all runs in reverse, and so on: the energy swings between the two fields, and current and voltage are sine waves a quarter period apart.</p>' +
         '<p>The frequency the circuit oscillates at is its resonant frequency, from Thomson\'s formula f₀ = 1 / (2π √(L·C)). More inductance or capacitance gives a lower frequency. At the resonant frequency the reactances of coil and capacitor are equal.</p>' +
         '<p>This circuit has no losses, so it oscillates for ever. In a real circuit the wire\'s resistance turns some of the energy into heat on every swing and the oscillation dies down; an oscillator makes up that energy.</p>'
