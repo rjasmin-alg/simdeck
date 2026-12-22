@@ -42,7 +42,8 @@ documents (`samples.js` `makeSample('brokenRule')` and `makeSample('threeRacks')
 - **Hardware** (cephsim `threeRacks`): rack1–3 × hosts ceph-r<r>-1…3 × 12 OSDs (10 hdd 8 TiB + 2 nvme 2 TiB), numbered
   in order: osd.0–35 in rack1, 36–71 in rack2, 72–107 in rack3. The generator checks the numbering.
 - **rbd** (cephsim `brokenRule`): pool 1, replicated, size 3, min_size 2, 2048 PGs, `firstn`.
-- **ec** (cephsim `threeRacks` `cephfs_data`): pool 3, erasure 4+2, min_size 4, 1024 PGs, `indep`.
+- **ec** (cephsim `threeRacks` `cephfs_data`): pool 3, erasure 4+2, 1024 PGs, `indep`. This page sets min_size 4 = k; Ceph's
+  default, and cephsim's sample, is 5 (the lose caption gives both counts).
 
 ## Rules
 
@@ -65,15 +66,15 @@ Sources: cephsim `js/engine/crush.js` (chooseleaf firstn / indep), `js/engine/pg
 4. All copies in the lost rack → no copy (Ceph: `stale`); if the rack is destroyed rather than powered off, that data
    is gone. rbd by host, rack 1: **33** PGs.
 5. Before the loss both rules report `HEALTH_OK` (rbd): the rule's weakness is invisible until the failure (cephsim
-   sample comment). After a loss `HEALTH_WARN`: down OSDs, inactive and degraded PGs are warnings in Ceph *(check;
-   cephsim's `health.js` reports inactive PGs as HEALTH_ERR, see NOTES.md)*. EC by rack is not OK even before.
+   sample comment). After a loss `HEALTH_WARN`: down OSDs, inactive and degraded PGs are warnings in Ceph
+   (`src/mon/PGMap.cc`, NOTES.md). EC by rack is not OK even before.
 6. **Tie-breaks.** The sample strip is PGs 0–11 in id order; totals always count every PG. Copies are drawn grouped
    by rack (1, 2, 3), in CRUSH order within a rack, holes last (so the copies one rack shares stand side by side and
    one span outlines them). A rule switch in the comparison brings the lost rack back first and places afresh (the
    page does not model data moving). `lostRack` and `compare` from the URL (strings) normalise to the same values.
 
 The page shows the groups as words (clean, degraded, inactive, no copy), as `ceph-min-size`'s grids do, not Ceph's
-state strings; the task's `incomplete+inactive` / `stale+inactive` are cephsim's names (`ceph-min-size` NOTES.md,
+state strings; the task's `incomplete+inactive` / `stale+inactive` were cephsim's names (`ceph-min-size` NOTES.md,
 deviations).
 
 ## Steps

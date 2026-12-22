@@ -17,7 +17,7 @@ const { mapPool, evaluatePool, NONE } = await import(join(eng, 'engine/pgmap.js'
 
 // The hardware is cephsim's threeRacks: 3 racks × 3 hosts × 12 OSDs (osd.0–107, 36 per rack, 12 per host, in order).
 const broken = makeSample('brokenRule');           // pool 1 rbd, replicated 3/2, 2048 PGs, rule replicated_rule (host)
-const three = makeSample('threeRacks');            // pool 3 cephfs_data, EC 4+2, min_size 4, 1024 PGs, rule ec-host
+const three = makeSample('threeRacks');            // pool 3 cephfs_data, EC 4+2, 1024 PGs, rule ec-host; min_size set below
 broken.hosts.forEach((h, i) => h.osds.forEach((o, k) => {
   if (o.id !== i * 12 + k) throw new Error('OSD numbering differs from the model');
 }));
@@ -40,7 +40,7 @@ function run(doc, pool, fd, mode) {
 }
 
 const rbd = broken.pools[0];
-const ec = three.pools.find((p) => p.name === 'cephfs_data');
+const ec = { ...three.pools.find((p) => p.name === 'cephfs_data'), min_size: 4 };   // the page's setting; Ceph's default is 5
 const out = {
   'rbd-host': run(broken, rbd, 'host', 'firstn'),
   'rbd-rack': run(broken, rbd, 'rack', 'firstn'),

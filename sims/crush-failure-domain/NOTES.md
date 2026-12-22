@@ -43,9 +43,12 @@ overview of every PG are drawn in the page.
 - **State**: `raw` is not in the state (constant per pool and rule, `placement.js`); `pgs` is one letter per PG; added
   `placed`, `risk`, `risky`, `holes`, `health`, `ev`.
 - **State names**: the page shows words ("inactive", "no copy"), not Ceph's state strings; the task's
-  `incomplete+inactive` / `stale+inactive` are cephsim's names, which `ceph-min-size` NOTES.md questions.
-- **Health word**: `HEALTH_WARN` after the loss; cephsim's `health.js` raises inactive PGs to `HEALTH_ERR`
-  ("this is an outage, not a warning"). Ceph's health checks list `PG_AVAILABILITY` as a warning *(check)*.
+  `incomplete+inactive` / `stale+inactive` were cephsim's names (it now says `undersized+degraded+peered` for too few
+  copies, as `ceph-min-size` does).
+- **Health word**: `HEALTH_WARN` after the loss: Ceph raises `PG_AVAILABILITY` as a warning
+  (https://github.com/ceph/ceph/blob/squid/src/mon/PGMap.cc); cephsim does too now.
+- **min_size 4 for EC 4+2** is this page's setting; Ceph's default is k + min(1, m − 1) = 5
+  (https://github.com/ceph/ceph/blob/squid/src/mon/OSDMonitor.cc, `prepare_pool_size`), and the lose caption says so.
 - **Legend**: the replica badge is a K3 cell (host name, colour = rack) rather than a circle with the rack number; the
   "two in one rack" mark is a span outline plus "! rackN"; the lost rack is a crossed, dashed red frame in the tree.
 - **Croatian caption**: the task's hr caption says "poslužitelja"; the page says "domaćina", as `ceph-min-size` does
