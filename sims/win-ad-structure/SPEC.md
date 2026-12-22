@@ -39,8 +39,9 @@ screen; the task names the subset.
    domain as well as access to all other domains in the forest."
 2. **Replication.** Schema and configuration replicate to every DC of the forest (4 DCs). A domain partition replicates
    only to the DCs of its own domain (full copy; the RODC holds a read-only full copy), and a **partial** copy goes to
-   every GC of the other domains. A domain is also the boundary of Domain Admins and of the one domain password policy
-   (its own Default Domain Policy). Expected: `replicas('domain:brk')` = BRK-DC01 full; DC01 and THF-DC01 partial;
+   every GC of the other domains. A domain is also the boundary of Domain Admins and of its default password
+   policy (its own Default Domain Policy; fine-grained policies for chosen users and global groups are out of scope,
+   Microsoft Learn, "AD DS Fine-Grained Password and Account Lockout Policy", cc754918). Expected: `replicas('domain:brk')` = BRK-DC01 full; DC01 and THF-DC01 partial;
    RODC01 none. `replicas('domain:quillmoor')` = DC01 full, RODC01 full read-only, BRK-DC01 and THF-DC01 partial.
    `replicas('schema')` = all four. Microsoft: "Active Directory replication concepts".
 3. **Trees and trusts.** A tree is a set of domains with a contiguous DNS namespace: a child's name is a label plus its
@@ -65,8 +66,9 @@ screen; the task names the subset.
    `ou-tree.txt`.
 6. **One parent.** Every object sits in exactly one container; its distinguished name has one parent
    (`CN=ana,CN=Users,DC=quillmoor,DC=example`). Placing it elsewhere moves it. Refusals, checked in this order
-   (tie-break): unknown object or target → `unknown` (before every other reason); a site → `site` (rule 7); a box that is not an OU or a container
-   (forest, tree, domain head, DC, another object) → `not-container`; an OU or container of another domain → `other-domain`
+   (tie-break): unknown object or target → `unknown` (before every other reason); a site → `site` (rule 7); the object's own domain
+   head → `domain-head` (AD allows an object there, the page keeps to OUs and containers); a box that is not an OU or a
+   container (forest, tree, another domain's head, DC, another object) → `not-container`; an OU or container of another domain → `other-domain`
    (that is a migration between domains, not a move). A refused attempt leaves the placement unchanged. Placing an
    object where it already is (compared with the current placement, not the default) succeeds with `same: true`.
 7. **Sites are physical** (subnets and site links) and independent of domains: `HQ` holds DCs of `quillmoor` and

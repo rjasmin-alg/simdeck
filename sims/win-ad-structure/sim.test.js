@@ -18,12 +18,14 @@ const home = { ana: 'q-users', pc07: 'q-computers', gprojects: 'q-users' };
 
 // ── tie-breaks first ──
 
-test('tie-break: refusal reasons are checked in order unknown → site → not-container → other-domain', () => {
+test('tie-break: refusal reasons are checked in order unknown → site → domain-head → not-container → other-domain', () => {
   assert.equal(logic.tryPlace(home, 'nobody', 'q-hq').reason, 'unknown');
   assert.equal(logic.tryPlace(home, 'ana', 'nowhere').reason, 'unknown');
   assert.equal(logic.tryPlace(home, 'nobody', 'branch').reason, 'unknown', 'an unknown object beats site');
   assert.equal(logic.tryPlace(home, 'nobody', 'q').reason, 'unknown');
   assert.equal(logic.tryPlace(home, 'ana', 'branch').reason, 'site', 'a site is refused as a site, not as "not a container"');
+  assert.equal(logic.tryPlace(home, 'ana', 'q').reason, 'domain-head', 'AD allows it, so it is not "not a container"');
+  assert.equal(logic.tryPlace(home, 'ana', 'q').ok, false);
   assert.equal(logic.tryPlace(home, 'ana', 'brk').reason, 'not-container', 'another domain\'s head: not-container comes before other-domain');
   assert.equal(logic.tryPlace(home, 'ana', 'brkdc01').reason, 'not-container');
   assert.equal(logic.tryPlace(home, 'ana', 'thf-users').reason, 'other-domain');
@@ -93,7 +95,7 @@ test('rule 2: a domain partition: full on its own DCs, partial on the GCs of oth
   assert.deepEqual(logic.replicas('domain:nowhere'), []);
 });
 
-test('rule 2: what each DC holds; one password policy per domain, from its own Default Domain Policy', () => {
+test('rule 2: what each DC holds; one default password policy per domain, from its own Default Domain Policy', () => {
   assert.deepEqual(logic.partitionsOn('rodc01').map((p) => p.partition), ['schema', 'config', 'domain:q']);
   assert.deepEqual(logic.partitionsOn('thfdc01').map((p) => p.partition + ':' + p.copy),
     ['schema:full', 'config:full', 'domain:q:partial', 'domain:brk:partial', 'domain:thf:full']);
@@ -306,7 +308,7 @@ test('every preset is valid for the model and has a label in the page', () => {
 });
 
 test('every refusal reason and kind has a string in both languages', () => {
-  for (const k of ['cap_other', 'cap_site', 'cap_notContainer', 'cap_unknown', 'capGroup', 'fObjNoGpo', 'hUser', 'hComputer', 'hGroup', 'kForest', 'kTree', 'kDomain', 'kOu', 'kContainer', 'kSite', 'kDc', 'kUser', 'kComputer', 'kGroup']) {
+  for (const k of ['cap_other', 'cap_site', 'cap_notContainer', 'cap_domainHead', 'cap_unknown', 'capGroup', 'fObjNoGpo', 'hUser', 'hComputer', 'hGroup', 'kForest', 'kTree', 'kDomain', 'kOu', 'kContainer', 'kSite', 'kDc', 'kUser', 'kComputer', 'kGroup']) {
     assert.ok(strings.hr[k] && strings.en[k], k);
   }
 });

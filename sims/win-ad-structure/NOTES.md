@@ -28,15 +28,15 @@ results: `SPEC.md`.
   `last`) so the URL, reset and the language switch keep it, as in `win-group-scopes`.
 - **Refusals** say why, in the caption, and mark the target box (red dashed border, "✕ refused"): another domain's
   OU or container → migration; a site → sites are physical; the forest, a tree, a domain head, a DC or an object →
-  not an OU or container. Dropping on a domain head is refused as "not a container" although AD can hold objects
-  directly under the domain head; the page keeps to OUs and containers (see *(check)*).
+  not an OU or container. Dropping on the object's own domain head has its own reason (`domain-head`): AD can hold
+  objects directly under it, and the caption says so; the page keeps to OUs and containers.
 - **GPOs in scope** are listed by link (site, domain, then OUs top-down), not by which half of a GPO applies to a
   user or a computer; the card says "GPOs linked in its scope". Precedence is `win-gpo-precedence`.
 - **A group receives no GPO.** Group Policy applies to users and computers only; G-Projects' card and caption say so
   wherever it sits (found by the review; the first version listed GPOs for the group too).
 - **Changing the lens clears the last move's caption**, so the lens's own caption can show.
 - **Every domain has its own Default Domain Policy** (brk and thornfell too); the estate's `gpos.txt` lists only
-  quillmoor's. That makes "one password policy per domain" concrete.
+  quillmoor's. That makes "a default password policy per domain" concrete.
 - **Lenses:** security outlines the forest (c2) and marks each domain "not a security boundary"; replication hatches
   the forest (schema, configuration), tints each domain in its own series colour with its name, and lists each DC's
   copies (schema/config hatched, own domain full and tinted, GC partial dashed); policy marks every box "GPO: yes" /
@@ -81,8 +81,9 @@ results: `SPEC.md`.
 
 - "Security considerations for trusts" (the task's citation for "the domain is not a security boundary") returned
   404 at the URL tried; the claim is backed by the forest-model page quoted above.
-- Objects can be created directly under a domain head; the page refuses that drop as "not an OU or container" to
-  keep to the task's targets.
+- Settled: objects can be created directly under a domain head (`systemPossSuperiors: … domainDNS`,
+  https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adsc/719c0035-2aa4-4ca6-b763-41a758bd2410); the page
+  still refuses that drop, with a caption that says it is the page's choice.
 - The /16 subnets of the two sites.
 - Drag and drop was tested in Chromium only. Firefox has not always started a drag on a `<button draggable>`;
   click-then-click works everywhere.

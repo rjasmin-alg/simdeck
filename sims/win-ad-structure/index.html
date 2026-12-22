@@ -597,6 +597,7 @@
         var tv = { obj: data(nameOf(a.obj)), target: data(nameOf(a.target)) };
         if (a.reason === 'other-domain') return rich('cap_other', Object.assign(tv, { from: data(nameOf(L.domainOf(a.obj))), to: data(nameOf(L.domainOf(a.target))) }));
         if (a.reason === 'site') return rich('cap_site', tv);
+        if (a.reason === 'domain-head') return rich('cap_domainHead', tv);
         if (a.reason === 'not-container') return rich('cap_notContainer', tv);
         return t('cap_unknown');
       }

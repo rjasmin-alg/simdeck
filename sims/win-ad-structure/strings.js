@@ -88,7 +88,7 @@
       fTreePath: 'Povjerenja su tranzitivna: {path}.',
 
       fDomRepl: 'Particija domene replicira se samo na DC-ove ove domene: {full}. Djelomičnu kopiju drži GC iz drugih domena: {partial}.',
-      fDomAdmins: 'Vlastiti Domain Admins i jedno pravilo lozinki domene (iz njezina Default Domain Policy).',
+      fDomAdmins: 'Vlastiti Domain Admins i zadano pravilo lozinki domene (iz njezina Default Domain Policy).',
       fDomSites: 'Lokacije s njezinim DC-ovima: {sites}.',
       fDomGpos: 'GPO-ovi povezani s domenom: {list}.',
       fDomTrust: 'Povjerenje s {other}: {kind}.',
@@ -132,7 +132,7 @@
       capPolicy: 'GPO se povezuje na *site* (lokaciju), domenu ili *organizational unit* (organizacijsku jedinicu). CN=Users i CN=Computers su spremnici: na njih se GPO ne može povezati.',
       capForest: '*Forest* (šuma) je jedna shema, jedna konfiguracija i jedan globalni katalog za sve tri domene, i sigurnosna granica.',
       capTree: '*Tree* (stablo) je skup domena s neprekinutim DNS prostorom imena; svaka nova domena automatski dobiva dvosmjerno tranzitivno povjerenje.',
-      capDomain: 'Domena je granica replikacije svoje particije, svojih Domain Admins i jednog pravila lozinki, ali nije sigurnosna granica.',
+      capDomain: 'Domena je granica replikacije svoje particije, svojih Domain Admins i zadanog pravila lozinki, ali nije sigurnosna granica.',
       capOu: '*Organizational unit* (organizacijska jedinica) nosi poveznice na GPO i delegiranje, ali nije sigurnosni subjekt: ne može se pojaviti u ACL-u.',
       capCn: '{cn} je spremnik, a ne OU: na njega se ne može povezati GPO, pa {obj} dobiva samo pravila s razine domene.',
       capCnEmpty: '{cn} je spremnik, a ne OU: na njega se ne može povezati GPO, pa objekti u njemu dobivaju samo pravila lokacije i domene.',
@@ -145,6 +145,7 @@
       cap_other: '{obj} pripada domeni {from}, a {target} je u domeni {to}. Prijelaz u drugu domenu je migracija, a ne premještanje: odbijeno.',
       cap_site: '{target} je lokacija: fizička je (podmreže i veze), a nije spremnik. Objekt se ne stavlja u lokaciju: odbijeno.',
       cap_notContainer: '{target} nije OU ni spremnik. Objekt se stavlja u OU ili spremnik svoje domene: odbijeno.',
+      cap_domainHead: 'AD bi dopustio objekt izravno ispod domene {target}, ali ovdje objekti idu u OU ili spremnik: odaberi jedan od njih.',
       cap_unknown: 'Taj okvir ne postoji: odbijeno.',
 
       explain:
@@ -156,7 +157,7 @@
         'novo stablo s korijenom šume.</p>' +
         '<p><em lang="en">Domain</em> (domena) je granica <b>replikacije</b> svoje particije: punu kopiju drže samo DC-ovi te domene, ' +
         'a GC iz drugih domena djelomičnu. Shema i konfiguracija idu na svaki DC šume. Domena ima i svoje Domain Admins i ' +
-        'jedno pravilo lozinki.</p>' +
+        'zadano pravilo lozinki (posebna pravila mogu vrijediti za pojedine korisnike i grupe).</p>' +
         '<p><em lang="en">Organizational unit</em> (organizacijska jedinica, OU) je spremnik unutar jedne domene na koji se povezuje ' +
         'GPO (<b>pravila</b>) i na kojem se delegira upravljanje. Nije sigurnosni subjekt: nema SID i ne može biti u ' +
         '[[access control list]] (ACL). Prava se daju grupama. CN=Users i CN=Computers su spremnici, a ne OU-ovi: GPO se na ' +
@@ -244,7 +245,7 @@
       fTreePath: 'Trusts are transitive: {path}.',
 
       fDomRepl: 'Its domain partition replicates only to this domain’s DCs: {full}. A GC of another domain holds a partial copy: {partial}.',
-      fDomAdmins: 'Its own Domain Admins and one domain password policy (from its own Default Domain Policy).',
+      fDomAdmins: 'Its own Domain Admins and a default password policy for the domain (from its own Default Domain Policy).',
       fDomSites: 'Sites with its DCs: {sites}.',
       fDomGpos: 'GPOs linked to the domain: {list}.',
       fDomTrust: 'Trust with {other}: {kind}.',
@@ -288,7 +289,7 @@
       capPolicy: 'A GPO links to a site, a domain or an organizational unit. CN=Users and CN=Computers are containers: no GPO can be linked to them.',
       capForest: 'The forest is one schema, one configuration and one global catalog for all three domains, and the security boundary.',
       capTree: 'A tree is a set of domains with a contiguous DNS namespace; each new domain gets a two-way transitive trust automatically.',
-      capDomain: 'A domain is the boundary of its partition’s replication, of its Domain Admins and of one password policy, but it is not a security boundary.',
+      capDomain: 'A domain is the boundary of its partition’s replication, of its Domain Admins and of its default password policy, but it is not a security boundary.',
       capOu: 'An organizational unit carries GPO links and delegation, but it is not a security principal: it can’t appear on an ACL.',
       capCn: '{cn} is a container, not an OU: no GPO can be linked there, so {obj} gets only domain-level policy.',
       capCnEmpty: '{cn} is a container, not an OU: no GPO can be linked there, so objects in it get only site- and domain-level policy.',
@@ -301,6 +302,7 @@
       cap_other: '{obj} belongs to {from}, and {target} is in {to}. Going to another domain is a migration, not a move: refused.',
       cap_site: '{target} is a site: it is physical (subnets and links), not a container. Objects are not placed in sites: refused.',
       cap_notContainer: '{target} is neither an OU nor a container. An object goes into an OU or a container of its own domain: refused.',
+      cap_domainHead: 'AD would allow an object directly under {target}, but here objects go into an OU or a container: pick one of those.',
       cap_unknown: 'That box does not exist: refused.',
 
       explain:
@@ -312,7 +314,7 @@
         'a new tree one with the forest root.</p>' +
         '<p>A domain is the <b>replication</b> boundary of its partition: only the domain’s own DCs hold a full copy, a GC of ' +
         'another domain a partial one. Schema and configuration go to every DC of the forest. A domain also has its own ' +
-        'Domain Admins and one password policy.</p>' +
+        'Domain Admins and a default password policy (separate policies can apply to chosen users and groups).</p>' +
         '<p>An organizational unit (OU) is a container inside one domain that GPOs (<b>policy</b>) link to and that ' +
         'administration is delegated on. It is not a security principal: it has no SID and cannot be on an ' +
         '[[access control list]] (ACL). Permissions go to groups. CN=Users and CN=Computers are containers, not OUs: no GPO ' +

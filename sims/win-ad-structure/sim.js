@@ -166,7 +166,7 @@
     });
     return out;
   }
-  /** The one domain password policy comes from the domain's own Default Domain Policy. */
+  /** The domain's default password policy (fine-grained ones are out of scope) comes from the domain's own Default Domain Policy. */
   function passwordPolicy(d) { return domain(d) ? { domain: d, gpo: 'Default Domain Policy' } : null; }
 
   // ── rule 4, 5: policy ──
@@ -214,6 +214,7 @@
     if (!o || !node(target)) { out.reason = 'unknown'; return out; }
     var k = kindOf(target);
     if (k === 'site') { out.reason = 'site'; return out; }
+    if (k === 'domain' && target === o.domain) { out.reason = 'domain-head'; return out; }   // AD allows it; the page keeps to OUs and containers
     if (k !== 'ou' && k !== 'container') { out.reason = 'not-container'; return out; }
     if (domainOf(target) !== o.domain) { out.reason = 'other-domain'; return out; }
     out.ok = true;
