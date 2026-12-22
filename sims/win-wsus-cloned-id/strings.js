@@ -95,6 +95,8 @@
         '<p>Oznaka je zapisana na disku, pa se kopira s njim. <em lang="en">Clone</em> (klon) slike snimljene s računala koje se ' +
         'već javilo WSUS-u nosi istu oznaku kao i svi ostali klonovi: u konzoli se vidi samo onaj koji se zadnji javio, ' +
         'a izvještaj o zakrpama pokazuje njegovo stanje. Računala koja „nedostaju” nisu ugašena.</p>' +
+        '<p>Klijent provjerava i hardver: ako se sav promijenio, sam stvara novu oznaku. Klonovi ovdje imaju isti hardver, npr. ' +
+        'virtualna računala, pa oznaka ostaje.</p>' +
         '<p>Lijek: sliku prije snimanja <em lang="en">generalise</em> (generalizirati), pa svaki klon stvori svoju oznaku pri prvom ' +
         'pokretanju. Na već postavljenim klonovima oznaku treba obrisati na svakom računalu; brisanje na jednom odvaja samo njega. ' +
         'Dvostruki lokalni SID računala ima isti uzrok, ali je zaseban problem.</p>'
@@ -186,6 +188,8 @@
         '<p>The ID is stored on the disk, so it is copied with it. A <em lang="en">clone</em> of an image captured from a ' +
         'computer that has already reported to WSUS carries the same ID as every other clone: the console shows only the one ' +
         'that reported last, and the patch report shows its state. The "missing" computers are not switched off.</p>' +
+        '<p>The client also checks the hardware: if all of it has changed, it creates a new ID by itself. The clones here have the same ' +
+        'hardware, virtual machines for example, so the ID stays.</p>' +
         '<p>The fix: <em lang="en">generalise</em> the image before capture, so each clone creates its own ID at first start. ' +
         'On clones already deployed, the ID has to be reset on every computer; resetting one separates only that one. ' +
         'Duplicate local machine SIDs come from the same cause but are a separate issue.</p>'

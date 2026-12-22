@@ -21,22 +21,23 @@ Task: `docs/tasks/w3/win-wsus-cloned-id.md`; catalogue §4.5.6. Model: `sim.js`;
 patched, nextReport, lastReport, reportedId }]`, `console: { [clientId]: { name, ip, lastReport, status, seq } }`,
 `resetDone`, `ev` (this step's event), `log` (every event so far).
 
-## Rules (sources: NOTES.md, "Sources"; every Microsoft fact is *(check)*)
+## Rules (sources: NOTES.md, "Sources")
 
 1. **WSUS keys a computer by its client ID, not by its name.** A report finds its row by `clientId` only; two
    machines with different names and one ID land on one row. (Microsoft support article on clients missing from the
-   console / cloned clients sharing a SusClientId *(check)*.)
+   console / cloned clients sharing a SusClientId.)
 2. **The client ID is created once per installation and copied with the disk.** The image is taken from a reference
    machine that has already contacted WSUS, so it carries the ID `7f3a…`. Cloned without generalising, every clone
-   starts with `7f3a…`.
+   starts with `7f3a…`. The client makes a new ID by itself only when all the hardware has changed; the clones here have
+   the same hardware (said on the page, not modelled).
 3. **A report overwrites the row of its ID:** name, IP, last report time and KB-C status become the reporter's. A
    report with an ID the console does not know creates a new row (rows keep the order they were created in).
 4. **Generalising the image before capture removes the ID;** each clone creates its own at first start
    (`a2c4`, `d91e`, `5b07`, `e3f8`, `16bd` for PC-01 … PC-05). (Microsoft, "Sysprep (Generalize) a Windows
-   installation" *(check)*.)
+   installation"; for Vista / Server 2008 and later: KB 903262.)
 5. **Resetting the ID on one machine** gives it a new ID (`9c6b`) at once; it registers as a new row at its next
-   contact, which comes 10 min after the reset (the reset restarts the update agent, which then contacts the server
-   *(check)*: model choice), or at its scheduled report if that is sooner. The console keeps the old row: it still
+   contact, which comes 10 min after the reset (the reset restarts the update agent, which then contacts the server:
+   KB 903262, "Wait 10 minutes for a detection cycle to finish"), or at its scheduled report if that is sooner. The console keeps the old row: it still
    belongs to the other clones that share it, or stays as a stale entry when the machine had an ID of its own.
    A reset before the clones exist is rejected (nothing changes; the step says why).
 6. **Tie-break (two reports in the same minute):** processed in machine order, so the later machine in that order

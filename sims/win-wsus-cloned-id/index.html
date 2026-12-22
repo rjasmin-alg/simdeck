@@ -9,7 +9,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Klonovi koji se ne javljaju · simdeck</title>
+<title>Klonovi kojih nema u konzoli · simdeck</title>
 <meta name="description" content="Tri klona s istom oznakom klijenta: konzola ima jedan redak koji prepisuje zadnji koji se javi. Generalizirana slika i brisanje oznake.">
 <link rel="stylesheet" href="../../kit/kit.css">
 <script src="../../kit/kit.js"></script>
@@ -21,8 +21,8 @@
 {
   "id": "win-wsus-cloned-id",
   "title": {
-    "hr": "Klonovi koji se ne javljaju",
-    "en": "Clients that never report"
+    "hr": "Klonovi kojih nema u konzoli",
+    "en": "Clones missing from the console"
   },
   "concept": {
     "hr": "Klonovi iste slike dijele jedan client ID, pa ih WSUS vidi kao jedno računalo",
@@ -109,11 +109,16 @@
 [data-sim="win-wsus-cloned-id"] .ci-kb:not([data-ok]) { color: var(--danger); }
 [data-sim="win-wsus-cloned-id"] .ci-hidden { padding: 0 0.3rem; border: 0.12rem dashed var(--ink); border-radius: var(--radius-sm); }
 
+/* five clones: tighter cards, so the last one fits the stage */
+[data-sim="win-wsus-cloned-id"] .ci-many { gap: 0.4rem; }
+[data-sim="win-wsus-cloned-id"] .ci-many .ci-card { padding-block: 0.2rem; row-gap: 0; }
+[data-sim="win-wsus-cloned-id"] .ci-many .ci-line { row-gap: 0; }
+
 /* console */
 [data-sim="win-wsus-cloned-id"] .ci-console { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.5rem 0.7rem; border: var(--line-w) solid var(--ink); border-radius: var(--radius); background: var(--panel); min-height: 0; }
 [data-sim="win-wsus-cloned-id"] .ci-table { width: 100%; border-collapse: separate; border-spacing: 0 0.3rem; }
-[data-sim="win-wsus-cloned-id"] .ci-table th { text-align: left; font-size: var(--fs-sm); color: var(--muted); font-weight: 400; padding: 0 0.5rem; }
-[data-sim="win-wsus-cloned-id"] .ci-table td { padding: 0.3rem 0.5rem; background: var(--bg); border-top: var(--line-w) solid var(--line); border-bottom: var(--line-w) solid var(--line); }
+[data-sim="win-wsus-cloned-id"] .ci-table th { text-align: left; font-size: var(--fs-sm); color: var(--muted); font-weight: 400; padding: 0 0.3rem; }
+[data-sim="win-wsus-cloned-id"] .ci-table td { padding: 0.3rem 0.3rem; background: var(--bg); border-top: var(--line-w) solid var(--line); border-bottom: var(--line-w) solid var(--line); }
 [data-sim="win-wsus-cloned-id"] .ci-table td:first-child { border-left: var(--line-w) solid var(--line); border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
 [data-sim="win-wsus-cloned-id"] .ci-table td:last-child { border-right: var(--line-w) solid var(--line); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 [data-sim="win-wsus-cloned-id"] .ci-table tr.sd-changed td { background: var(--hl); color: var(--on-hl); border-color: var(--ink); }
@@ -155,7 +160,7 @@
   <header class="sd-header">
     <a class="sd-back" data-sd-back href="../../index.html">Popis</a>
     <div class="sd-titles">
-      <h1 class="sd-title">Klonovi koji se ne javljaju</h1>
+      <h1 class="sd-title">Klonovi kojih nema u konzoli</h1>
       <p class="sd-subtitle"></p>
     </div>
     <ul class="sd-legend" data-sd-legend></ul>
@@ -320,7 +325,7 @@
   function render(c) {
     last = c;
     var s = c.state;
-    var left = h('div', { class: 'ci-left' }, renderImage(s), h('h2', { class: 'ci-h' }, t('clients')),
+    var left = h('div', { class: 'ci-left' + (s.machines.length > 4 ? ' ci-many' : '') }, renderImage(s), h('h2', { class: 'ci-h' }, t('clients')),
       s.machines.map(function (m, i) { return renderPc(c, m, i); }));
     var root = h('div', { class: 'ci' },
       h('div', { class: 'ci-clock' }, h('span', null, t('monday')), h('b', { translate: 'no' }, hm(s.t))),

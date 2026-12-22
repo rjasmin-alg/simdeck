@@ -22,7 +22,7 @@ drawn after layout, 1:1 in CSS pixels). Rules and expected numbers: `SPEC.md`.
   ("the clones don't exist yet"). As in `win-wsus-flow`, `resetAt` survives in the URL only through the `reset-one`
   preset; after `L` or a reload a button press is lost (see "Shared requests").
 - **The reset keeps the old row.** On a shared ID the other clones still use it; on a generalised image it stays as a
-  stale entry, so PC-02 is in the console twice (WSUS keeps a computer until it is deleted or cleaned up *(check)*).
+  stale entry, so PC-02 is in the console twice (WSUS keeps a computer until it is deleted or cleaned up).
 - **Param `pc02Missing`** instead of the task's `patchPc02`: the toggle means "PC-02 lacks KB-C", and the name says so.
 - **Console summary.** Under the table the console's numbers (computers, KB-C installed, KB-C needed) sit beside the
   truth on the machines (computers, without KB-C). When every clone has reported, the console says 0 needed and a
@@ -51,20 +51,20 @@ drawn after layout, 1:1 in CSS pixels). Rules and expected numbers: `SPEC.md`.
 ## Sources
 
 - Task file, model and presets.
-- Microsoft (titles from the task, not opened from here): support article on computers that don't appear in the WSUS
-  console / cloned clients sharing a SusClientId *(check)*; "Sysprep (Generalize) a Windows installation" *(check)*.
+- Opened in the audit (2026-12-22):
+  - one visible client among those with the same ID, "the exact one that does appear may change over time":
+    <https://learn.microsoft.com/en-us/archive/blogs/sus/tips-for-troubleshooting-wsus-agents-that-are-not-reporting-to-the-wsus-server>
+  - the ID in an image, and the hardware check ("If … all the hardware has changed, a new SusClientID value is generated
+    by the client"): <https://technet.microsoft.com/b4554fdd-03a2-42b4-ae95-4e96f976d67c>
+  - KB 903262 (Microsoft's page is gone; read in an unofficial archive, <https://mskb.pkisolutions.com/kb/903262>): "For
+    Windows Vista, for Windows Server 2008, and for later versions, Sysprep is changed to reset the SusClientID."
+  - the cleanup wizard deletes computers that "haven't contacted the server in 30 days or longer":
+    <https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/manage/the-server-cleanup-wizard>
+- "Sysprep (Generalize) a Windows installation" does not name the SusClientId.
 
 ## Not checked *(check)*
 
-- The SusClientId is created when the update client first runs (the image card says so); whether generalising removes
-  it on every Windows version is the reviewer's belief and mine, not checked.
-- WSUS keys computers by SusClientId and overwrites the row on each report (rule 1, 3): standard knowledge, title of the
-  support article not confirmed.
-- Generalising removes the SusClientId so each clone creates its own (rule 4): the client creates the ID when the update
-  agent first runs; whether generalisation itself removes it, or the image must be captured before the machine ever
-  contacts WSUS, is worded per the task.
-- After a reset the client registers at its next contact (rule 5); "10 min after the reset" is a model choice.
-- A stale row stays until deleted or removed by cleanup (computers not contacting the server).
+- The SusClientId is created when the update client first runs (the image card says so).
 - All times (07:30, 08:00, 09:00 + 20 min, reset + 10) are model choices, not from a source.
 
 ## Checks
