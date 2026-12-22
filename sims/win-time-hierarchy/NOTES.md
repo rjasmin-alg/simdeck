@@ -86,13 +86,22 @@ Drawn with kit view **K2, topology** (`kit/topology.js`). Rules and expected num
 
 ## Unchecked *(check)*
 
-- Rule 4's detail: that DCs choose their time source by the PDC role, so they follow a new PDC at once (real DCs
-  re-discover their source at their next sync).
 - Rule 6's VM case: a virtual DC that takes its time from the hypervisor (named in the explanation, not drawn).
-- Event 12's wording and that it is logged by the forest root PDC set to domain hierarchy (task's quote, not re-read).
-- That Kerberos-authenticated DC to DC replication fails past 5 minutes the same way as a logon (the strip's DC pairs).
 - Croatian terms the task marks *(check)*: izvor vremena, emulator PDC-a, hijerarhija domene, odmak sata, razlika
   satova.
+
+Checked since:
+
+- Rule 4: DCs find their time source by the PDC role; they follow a new PDC from their next discovery, not at once, and
+  prefer a DC marked as reliable (left out here): https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/how-the-windows-time-service-works
+- Event 12's wording, logged by the PDC emulator of the forest root domain:
+  https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-r2-and-2008/ee406135(v=ws.10)
+- DC to DC replication fails past 5 minutes:
+  https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/replications-fail-with-error-5
+- A client request past 5 minutes is refused, but the logon need not fail: the client retries with the time from the
+  error. For the AP exchange: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b15648e2-439a-4d04-b8a2-2f34c45690f9 (3.2.5.8); for the logon, an older page: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc780011(v=ws.10).
+  The Windows Time page says that clocks out of step can make Kerberos authentication fail, so the page says "refuses
+  its request" and that a client "may" retry. `win-kerberos` uses the same words.
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
 

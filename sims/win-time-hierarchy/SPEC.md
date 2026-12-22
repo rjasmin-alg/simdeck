@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 # win-time-hierarchy: specification
 
-One concept: **the PDC emulator is the source, members follow DCs, Kerberos fails past 5 minutes** (task
+One concept: **the PDC emulator is the source, members follow DCs, Kerberos allows 5 min of skew** (task
 `docs/tasks/w3/win-time-hierarchy.md`, catalogue `win-time-hierarchy`, §4.5.1 and §5.21). The student drifts clocks,
 stops a member's time service and moves the PDC role, and watches who follows whom and what Kerberos says.
 
@@ -69,10 +69,12 @@ offset (instant sync; the NTP maths is `inet-ntp-sync`'s). (c) The Kerberos stri
    emulator for the domain at the root of the forest, so there is no machine above it…").
 4. **Moving the PDC role does not move the configuration.** With `pdcOn` = `DC02`, DC02 (still `domhier`) has nobody
    above it → event 12 (rule 3); DC01 keeps its manual peer `loom` and feeds nobody but itself; DC03 and the members
-   follow DC02 (rule 2). *(check: DCs choose their source by the PDC role, so they follow the new PDC.)*
+   follow DC02 (rule 2). (DCs find their source by the PDC role; the switch comes at the next
+   discovery, NOTES.md.)
 5. **Kerberos compares the parties, not true time.** A pair is refused when |a − b| > 300 s (Kerberos policy,
    maximum tolerance 5 minutes); exactly 300 s passes (the same comparison as `win-kerberos`, `skewOk`). A whole
-   domain that is wrong together still works.
+   domain that is wrong together still works. What is refused is the request: a Windows client may retry with the time
+   from the error reply (NOTES.md), so the page does not say that the logon always fails. The retry is not modelled.
 6. **A node that does not sync drifts away.** PC-B with its time service stopped keeps its own clock (the same for a
    VM that takes its time from the hypervisor instead, *(check)*: hypervisor time sync on a virtual DC; not drawn).
 7. **Tie-break: sync order** within a round is top-down by depth in this round's sync tree (a node without a source
@@ -93,7 +95,7 @@ offset (instant sync; the NTP maths is `inet-ntp-sync`'s). (c) The Kerberos stri
 The task's captions: `pdc-no-source` ends "The whole domain is 10 minutes **ahead of** real time, but everyone agrees
 with each other — Kerberos works" (the task says "behind"; with +60 s per round the clocks run fast, so the page says
 ahead, and behind for a negative drift). `member-stopped` round 8: "PC-B is 320 s ahead of its DC, more than 5
-minutes: Kerberos refuses the logon."
+minutes: Kerberos refuses its request." (the task says "the logon"; rule 5).
 
 ## Limits
 

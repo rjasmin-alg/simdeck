@@ -86,9 +86,9 @@
       capAgreeAhead: 'Cijela domena je {d} ispred stvarnog vremena, ali se svi međusobno slažu — *Kerberos* radi.',
       capAgreeBehind: 'Cijela domena kasni {d} za stvarnim vremenom, ali se svi međusobno slažu — *Kerberos* radi.',
       capStopped: 'Usluga vremena na {a} je zaustavljena: radi po svom satu i ne slijedi {b}; sada je {d} {dir} {b}, još unutar 5 minuta.',
-      capFailLogon: '{a} je {d} {dir} svog DC-a, više od 5 minuta: *Kerberos* odbija prijavu.',
+      capFailLogon: '{a} je {d} {dir} svog DC-a, više od 5 minuta: *Kerberos* odbija njegov zahtjev.',
       capFailDc: '{a} je {d} {dir} {b}, više od 5 minuta: *Kerberos* između njih ne radi, pa ne mogu replicirati.',
-      capStillFail: '{a} je sada {d} {dir} {b}: Kerberos odbija sve dok se sat ne ispravi.',
+      capStillFail: '{a} je sada {d} {dir} {b}: razlika je i dalje veća od 5 minuta, pa Kerberos odbija zahtjeve.',
       capOkAgain: '{a} i {b} opet su unutar 5 minuta: Kerberos radi.',
 
       explain: '<p>U domeni vrijeme teče odozgo prema dolje. Članovi domene (<em lang="en">domain hierarchy</em>, ' +
@@ -99,7 +99,9 @@
         'slijedi, pa zajedno odlazi od stvarnog vremena.</p>' +
         '<p><em lang="en">Kerberos</em> uspoređuje satove strana, ne stvarno vrijeme: prijava prolazi dok je ' +
         '<em lang="en">clock skew</em> (razlika satova) između klijenta i DC-a najviše 5 minuta (pravilo Kerberosa u ' +
-        'domeni). Domena koja kasni 10 minuta, ali složno, i dalje radi; jedno računalo koje 6 minuta žuri ne može se prijaviti.</p>' +
+        'domeni). Domena koja kasni 10 minuta, ali složno, i dalje radi, a zahtjev ' +
+        'računala koje 6 minuta žuri KDC odbija. Windows klijent tada može pokušati ponovno s vremenom iz odgovora, pa se ' +
+        'pogreška ne vidi uvijek kao neuspjela prijava.</p>' +
         '<p>Računalo kojemu je usluga vremena zaustavljena ne sinkronizira se: njegov <em lang="en">clock drift</em> ' +
         '(odmak sata) nitko ne ispravlja. Virtualni DC koji vrijeme uzima od hipervizora umjesto od hijerarhije slijedi sat domaćina, a ne domene.</p>' +
         '<p>Premještanje uloge PDC-a ne premješta postavke: novi PDC ostaje na hijerarhiji domene i nema nikoga iznad sebe, a stari ' +
@@ -182,9 +184,9 @@
       capAgreeAhead: 'The whole domain is {d} ahead of real time, but everyone agrees with each other — Kerberos works.',
       capAgreeBehind: 'The whole domain is {d} behind real time, but everyone agrees with each other — Kerberos works.',
       capStopped: 'The time service on {a} is stopped: it runs on its own clock and does not follow {b}; now {d} {dir} {b}, still within 5 minutes.',
-      capFailLogon: '{a} is {d} {dir} its DC, more than 5 minutes: Kerberos refuses the logon.',
+      capFailLogon: '{a} is {d} {dir} its DC, more than 5 minutes: Kerberos refuses its request.',
       capFailDc: '{a} is {d} {dir} {b}, more than 5 minutes: Kerberos between them fails, so they cannot replicate.',
-      capStillFail: '{a} is now {d} {dir} {b}: Kerberos keeps refusing until the clock is corrected.',
+      capStillFail: '{a} is now {d} {dir} {b}: still more than 5 minutes, so Kerberos refuses the requests.',
       capOkAgain: '{a} and {b} are within 5 minutes again: Kerberos works.',
 
       explain: '<p>In a domain, time flows top down. Domain members (domain hierarchy, type NT5DS) take their time from a ' +
@@ -193,8 +195,9 @@
         '<p>Without an external source the PDC has nobody above it: it runs on its own clock and logs event 12. The whole ' +
         'domain follows it, so they all drift away from true time together.</p>' +
         '<p>Kerberos compares the parties’ clocks, not true time: a logon passes while the clock skew between client and DC ' +
-        'is at most 5 minutes (the domain’s Kerberos policy). A domain that is 10 minutes late, all together, still works; ' +
-        'one computer that is 6 minutes fast cannot log on.</p>' +
+        'is at most 5 minutes (the domain’s Kerberos policy). A domain that is 10 minutes late, all together, still works, ' +
+        'while the KDC refuses a request from a computer that is 6 minutes fast. A Windows client may then retry with the ' +
+        'time from the reply, so the error does not always show as a failed logon.</p>' +
         '<p>A computer whose time service is stopped does not sync: nobody corrects its clock drift. A virtual DC that ' +
         'takes its time from the hypervisor instead of the hierarchy follows the host’s clock, not the domain’s.</p>' +
         '<p>Moving the PDC role does not move the settings: the new PDC stays on domain hierarchy with nobody above it, and ' +
