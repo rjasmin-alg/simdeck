@@ -30,8 +30,8 @@ The task's `pool.meta` (metadata usage) is left out: pool metadata is out of sco
    block the volume already holds takes nothing (rule 5). (lvmthin(7) "Thin Provisioning".)
 2. **The sum of virtual sizes may exceed the pool (overcommit); LVM warns but allows it.** `overcommit = n · virt /
    pool × 100`, against the pool as created; `warned` when `n · virt > pool`. The page shows a translated warning line,
-   not the tool's text. (lvcreate warning "Sum of all thin volume sizes … exceeds the size of thin pool …"
-   *(check)*: from memory, not in lvmthin(7).)
+   not the tool's text. (lvcreate warning "Sum of all thin volume sizes … exceeds the size of thin pool …",
+   lvm2 `lib/metadata/thin_manip.c`.)
 3. **Pool Data% = allocated / pool size × 100; a volume's Data% = its allocated cells / its virtual size × 100.**
    (lvs(8) `Data%` *(check)*.)
 4. **Deleting files does not return pool cells unless the filesystem discards them.** Right after thin1's writes its
@@ -46,7 +46,7 @@ The task's `pool.meta` (metadata usage) is left out: pool metadata is out of sco
    the moment of the first refusal (`firstRefused.free`). Rewrites working is block-level (dm-thin); a filesystem that
    gets write errors usually goes read-only, which the caption and explanation add. (lvmthin(7) "Data space
    exhaustion": "queue writes for up to 60 seconds (the default)", corruption warning; dm-thin `no_space_timeout`,
-   kernel thin-provisioning.rst *(check)*.)
+   60 s in the kernel's `drivers/md/dm-thin.c`.)
 6. **Autoextend:** after each block, when autoextend is on and Data% **exceeds** `threshold` (strictly: at exactly
    the threshold nothing grows; compared as `used · 100 > threshold · size`), the pool grows by `ceil(size · percent /
    100)` GiB (lvextend rounds up to whole extents; here an extent is drawn as 1 GiB) if the VG has that many free;
@@ -54,8 +54,8 @@ The task's `pool.meta` (metadata usage) is left out: pool metadata is out of sco
    attempt is recorded (`short`) for the caption. (lvmthin(7) "Automatic extend settings": "whenever a pool exceeds
    70% usage, it will be extended by another 20%"; lvm.conf(5) `thin_pool_autoextend_threshold` "when its usage
    exceeds this percent", `thin_pool_autoextend_percent` "in percent of its current size", minimum threshold 50, 100 =
-   off; needs dmeventd monitoring, which polls *(check)*. Newer lvm2 may grow by more, enough to get under the
-   threshold, and may extend partially: *(check)*, not modelled.)
+   off; needs dmeventd monitoring, which acts in 5 % steps. Newer lvm2 may grow by more, enough to get under the
+   threshold (`_adjust_amount` in `lv_manip.c`), and may extend partially *(check)*: not modelled.)
 7. **Tie-break: writes are applied in volume order** (all of thin1's, then thin2's, …), one 1-GiB block at a time;
    so the last volume in the list is the one that hits the full pool. A simplification of concurrent writers: real
    writers interleave and any of them can be the one refused. thin1's deletion (rule 4) comes right after thin1's

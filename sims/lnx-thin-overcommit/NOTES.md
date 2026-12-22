@@ -59,7 +59,8 @@ numbers: `SPEC.md`.
   `virt` 80 instead).
 - **Autoextend at "exceeds"**, so the `autoextend` preset grows at **71 and 85 GiB**, not 70 and 84 (lvmthin(7) "whenever
   a pool exceeds 70% usage", lvm.conf(5) "exceeds this percent"; its own example "using 700M will trigger a resize"
-  says ≥, so the man page disagrees with itself *(check)*). Same final numbers.
+  says ≥, but lvm2 itself does nothing while `percent <= policy_threshold`, `_adjust_amount` in
+  https://raw.githubusercontent.com/lvmteam/lvm2/main/lib/metadata/lv_manip.c). Same final numbers.
 - **Growth rounded up to whole GiB:** the third growth needs **29 GiB, not 28.8** (lvextend rounds up to whole extents;
   here an extent is drawn as 1 GiB).
 - **No `pool.meta`** in the state: pool metadata is out of scope (task "Out of scope"); the explanation names it.
@@ -78,9 +79,13 @@ numbers: `SPEC.md`.
   70/20 example), "Data space exhaustion" (`errorwhenfull n` queues writes for up to 60 s by default, then errors;
   `y` errors at once; reads go on), "Discard". lvm.conf(5) `thin_pool_autoextend_threshold`,
   `thin_pool_autoextend_percent` ("in percent of its current size").
-- From memory, not re-read here *(check)*: the lvcreate overcommit warning text; lvs(8) Data% for thin LVs relative to
-  their virtual size; dm-thin `no_space_timeout` (kernel thin-provisioning.rst); dmeventd polling; whether newer lvm2
-  grows by more than the percent (to get under the threshold) or partially.
+- lvm2 source (https://github.com/lvmteam/lvm2): the overcommit warning "Sum of all thin volume sizes … exceeds the size
+  of thin pool" (`lib/metadata/thin_manip.c`); dmeventd acts in 5 % steps (`CHECK_STEP`,
+  `daemons/dmeventd/plugins/thin/dmeventd_thin.c`); newer lvm2 grows by more than the percent when that is needed to get
+  under the threshold (`_adjust_amount`), which this model never reaches. dm-thin waits 60 s (`NO_SPACE_TIMEOUT_SECS`,
+  kernel `drivers/md/dm-thin.c`).
+- From memory, not re-read here *(check)*: lvs(8) Data% for thin LVs relative to their virtual size; whether newer lvm2
+  can grow the pool partially.
 - `lnx-lvm-snapshot` and `lnx-lvm-extend` (vocabulary, all-or-nothing growth, "exceeds", changed-cell style); UL ch12
   (PV/VG/LV vocabulary). `lnx-live-migration` (explorer page structure on K3, `track()` of changed values).
 - `single-page-labs/lvm-topology-lab-v2.html`: not used beyond the idea (adopted as `lvm-topology`, linked as related).
