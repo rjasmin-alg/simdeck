@@ -48,17 +48,18 @@ expected numbers: `SPEC.md`.
   complex or numerous requests, the data subject informed within the first month with the reasons; art. 15(1) and
   15(3) what the answer contains (purposes, recipients, envisaged storage period; a copy of the data); art. 17 right to
   erasure, 17(3)(b) the exception for a legal obligation; art. 19 notifying recipients; art. 28(3)(e) the processor
-  assists with requests; art. 30 the record of processing activities (30(1)(f) time limits for erasure). *(check: the
-  official Croatian wording used on the page: "pravo na pristup", "pravo na brisanje", "evidencija aktivnosti obrade",
-  "izvršitelj obrade", "bez nepotrebnog odgađanja", "u roku od mjesec dana od zaprimanja zahtjeva")*
+  assists with requests; art. 30 the record of processing activities (30(1)(f) time limits for erasure). The
+  Croatian wording was read 2026-12-22 at http://publications.europa.eu/resource/celex/32016R0679 ( "pravo na pristup", "pravo na brisanje", "evidencija aktivnosti obrade",
+  "izvršitelj obrade", "bez nepotrebnog odgađanja", "u roku od mjesec dana od zaprimanja zahtjeva").
 - EDPB Guidelines 01/2022 on data subject rights – Right of access: how the month is counted (receipt to the same
   date next month, the last day of the month when there is none) and that the search covers all the controller's
-  systems. *(check: paragraph numbers before citing; the page does not quote them)*
+  systems. Paras 157–161 (https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202201_data_subject_rights_access_v2_en.pdf);
+  the page does not quote them.
 - That erased data may remain in backups until they are overwritten, provided a restore does not bring them back into
-  use (re-applying the erasure), is the common supervisory reading; no EU text states it directly. *(check: whether the
-  EDPB or AZOP has a statement to cite; same open item as `cmp-retention-hold`)*
+  use (re-applying the erasure), is the common supervisory reading; no EU text states it directly. EDPB
+  01/2022, para 110 mentions it for access requests, with a log of deletions; it is not a general permission.
 - A deadline that falls on a weekend or holiday moves to the next working day (Regulation (EEC, Euratom) No 1182/71);
-  the page's dates (1 April 2027 is a Thursday) never hit that case. *(check)*
+  the page's dates (1 April 2027 is a Thursday) never hit that case. EDPB 01/2022, para 161 says so for access requests.
 - The Python re-implementation in `SPEC.md` checks every preset number and four hand-set cases.
 
 ## For the owner
@@ -66,7 +67,8 @@ expected numbers: `SPEC.md`.
 - How long invoices must be kept comes from Croatian accounting and tax law *(open: not stated by the owner; the page gives no period and
   quotes none until one is stated with its law and article)*.
 - Whether an access answer must itself search the backups, or may describe them as copies of the live data with
-  their storage period (the page does the latter) *(check against EDPB 01/2022)*.
+  their storage period (the page does the latter) (EDPB 01/2022, para 110: access to
+  backup data is due where it differs from the live system and is technically feasible; here it is the same data).
 - The term choices below.
 
 ## Settled
@@ -82,7 +84,7 @@ Not in `kit/glossary.js`; chosen here, for the owner to check in one place:
 - *data subject* (ispitanik), *controller* (voditelj obrade), *processor* (izvršitelj obrade), *supervisory authority*
   (nadzorno tijelo): the official terms, as settled.
 - *right of access* (pravo na pristup), *right to erasure* (pravo na brisanje), *record of processing activities*
-  (evidencija aktivnosti obrade): the GDPR's Croatian text *(check)*.
+  (evidencija aktivnosti obrade): the GDPR's Croatian text.
 - *data map* (karta podataka), *erasure record* (zapis o brisanju), *backups* (sigurnosne kopije), *kept by law*
   (zadržano po zakonu), *support mailbox* (pretinac podrške), *customer records* (evidencija kupaca), *test copy of the
   database* (testna kopija baze): chosen here.

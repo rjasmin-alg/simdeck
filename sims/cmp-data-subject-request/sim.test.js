@@ -202,7 +202,16 @@ test('rule 10: caption keys at each stage', () => {
   assert.deepEqual(L.captionKeys(at({ kind: 'erasure', map: 'partial' }, 10)), ['cAnswerOnTime', 'cErasePart']);
   assert.deepEqual(L.captionKeys(at({ kind: 'erasure' }, 10)), ['cAnswerOnTime', 'cEraseAll']);
   assert.deepEqual(L.captionKeys(at({}, 11)), ['cAfterAccessAll']);
-  assert.deepEqual(L.captionKeys(at({ map: 'none' }, 11)), ['cAfterAccessPart']);
+  // the caption's count is the missed cards and the chip's 8 − found; the backups are named when they are among them
+  assert.deepEqual(L.captionKeys(at({ map: 'partial' }, 11)), ['cAfterAccessPart']);
+  assert.deepEqual(L.captionKeys(at({ map: 'none' }, 11)), ['cAfterAccessPartB']);
+  for (const map of ['partial', 'none']) {
+    const s = at({ map }, 11);
+    assert.equal(s.missed, 8 - s.found, map);
+    assert.equal(s.places.filter((x) => x.status === 'missed').length, s.missed, map);
+  }
+  assert.deepEqual([at({ map: 'partial' }, 11).missed, at({ map: 'none' }, 11).missed], [3, 5]);
+  assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8'), /placesGenN', s\.missed/);
   assert.deepEqual(L.captionKeys(at({ kind: 'erasure' }, 11)), ['cAfterRecorded', 'cAfterClean']);
   assert.deepEqual(L.captionKeys(at({ kind: 'erasure', map: 'partial' }, 11)), ['cAfterRecorded', 'cAfterStill']);
   assert.deepEqual(L.captionKeys(at({ kind: 'erasure', map: 'none' }, 11)), ['cAfterUnrecorded', 'cAfterStill']);

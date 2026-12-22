@@ -70,7 +70,8 @@ clock reads (`build(p, n)`). Steps: 0 received, 1 logged, 2–9 the eight places
     took, then the days left (day < due), the due day itself, or the days past the deadline; not on the list: missed (the backups
     with their own sentences, for access and for erasure). Step 10: on time, on the due day itself, or late (an extension is
     only for a complex request or many requests, announced in the first month; a forgotten request is neither), then complete or partial (access or erasure). Step 11: access: everything,
-    or the live places the data subject did not receive (`still`); erasure: the erased data aged out of the backups,
+    or the places the data subject did not receive (`missed`, the same count as the cards and 8 − found), naming the
+    backups when they are among them; erasure: the erased data aged out of the backups,
     recorded or unrecorded, then what still exists (and is still backed up), or nothing but the invoices.
 
 ## Presets
@@ -168,7 +169,8 @@ erase-good-b12 8 19 on time 0 6 1 2028-03-17 -
 - **Legend:** on the list (solid outline) and not on the list (dashed); ✓ found or erased (green); § kept by law
   (amber); ⌛ in the backups (dotted outline); ✕ missed (red stripes). The clock strip: waiting in the mailbox
   (hatched), the days used (solid), past the deadline (red stripes); the due day a thick line, the answer a dotted
-  one, both labelled on the stage; the strip's segments are not in the header legend (it holds the card marks). Every
+  one, both labelled on the stage; the strip's segments are in the header legend after the card marks (the red stripes
+  serve both). Every
   carrier is a glyph, a line style or a pattern as well as a colour. After an erasure that missed places, the backups
   card reads "erased data aged out; missed data still backed up" (dotted, not green).
 - **Misconceptions targeted:** "the clock starts when we see the request" (it starts on receipt); "the main system is

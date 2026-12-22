@@ -189,7 +189,7 @@
         if (er) return [lead, s.missed > 0 ? 'cErasePart' : 'cEraseAll'];
         return [lead, s.missed > 0 ? 'cAccessPart' : 'cAccessAll'];
       default:
-        if (!er) return [s.missed > 0 ? 'cAfterAccessPart' : 'cAfterAccessAll'];
+        if (!er) return [!s.missed ? 'cAfterAccessAll' : s.backupsListed ? 'cAfterAccessPart' : 'cAfterAccessPartB'];
         return [s.backupsListed ? 'cAfterRecorded' : 'cAfterUnrecorded', s.still > 0 ? 'cAfterStill' : 'cAfterClean'];
     }
   }

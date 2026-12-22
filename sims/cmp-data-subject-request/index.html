@@ -156,6 +156,11 @@
 [data-sim="cmp-data-subject-request"] .sd-swatch[data-shape="ds-ok"] { background: color-mix(in srgb, var(--ok) 50%, var(--bg)); border: 0.12rem solid var(--ink); }
 [data-sim="cmp-data-subject-request"] .sd-swatch[data-shape="ds-kept"] { background: color-mix(in srgb, var(--warn) 55%, var(--bg)); border: 0.12rem solid var(--ink); }
 [data-sim="cmp-data-subject-request"] .sd-swatch[data-shape="ds-backup"] { background: color-mix(in srgb, var(--c2) 30%, var(--bg)); border: 0.16rem dotted var(--ink); }
+[data-sim="cmp-data-subject-request"] .sd-swatch[data-shape="ds-lwait"] {
+  border: 0.12rem solid var(--ink);
+  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--warn) 45%, var(--bg)) 0 0.2em, var(--bg) 0.2em 0.36em);
+}
+[data-sim="cmp-data-subject-request"] .sd-swatch[data-shape="ds-lwork"] { background: color-mix(in srgb, var(--c2) 55%, var(--bg)); border: 0.12rem solid var(--ink); }
 [data-sim="cmp-data-subject-request"] .sd-swatch[data-shape="ds-bad"] {
   border: 0.12rem solid var(--ink);
   background: repeating-linear-gradient(-45deg, var(--danger) 0 0.2em, color-mix(in srgb, var(--danger) 25%, var(--bg)) 0.2em 0.36em);
@@ -334,7 +339,7 @@
       found: b(String(s.found)),
       erased: b(t.n('placesLocN', s.erased)),
       still: b(t.n('placesLocN', s.still)),
-      notGot: b(t.n('placesGenN', s.still))
+      notGot: b(t.n('placesGenN', s.missed))
     };
     var out = [];
     L.captionKeys(s).forEach(function (k, i) {
@@ -371,7 +376,9 @@
       { shape: 'ds-ok', label: t('legDone') },
       { shape: 'ds-kept', label: t('legKept') },
       { shape: 'ds-backup', label: t('legBackup') },
-      { shape: 'ds-bad', label: t('legMissed') }
+      { shape: 'ds-bad', label: t('legMissed') },
+      { shape: 'ds-lwait', label: t('legWait') },
+      { shape: 'ds-lwork', label: t('legWork') }
     ],
     render: render,
     caption: caption

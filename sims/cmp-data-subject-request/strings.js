@@ -72,7 +72,7 @@
       // caption
       cReceivedAccess: 'Bivši kupac traži kopiju svih svojih osobnih podataka (pravo na pristup). Zahtjev je stigao {date} u pretinac podrške.',
       cReceivedErase: 'Bivši kupac traži brisanje svih svojih osobnih podataka (pravo na brisanje). Zahtjev je stigao {date} u pretinac podrške.',
-      cClock: 'Rok teče od primitka: odgovor do {due}.',
+      cClock: 'Rok teče od primitka: {due} zadnji je dan za odgovor.',
       cLogged: 'Isti dan stiže do osobe zadužene za zahtjeve; sutradan je zaveden, a identitet se slaže s adresom računa.',
       cLoggedLate: 'Zahtjev je {noticed} čekao u pretincu dok ga netko nije proslijedio; rok je za to vrijeme tekao.',
       cMap_good: 'Evidencija i karta podataka navode svih osam mjesta s vlasnikom, i izvoz, i testnu kopiju, i pretinac prodavača.',
@@ -99,6 +99,7 @@
       cErasePart: 'Obrisano na {erased}; na {still} podaci i dalje postoje, a odgovor kaže da je sve obrisano.',
       cAfterAccessAll: 'Ispitanik je dobio sve što tvrtka o njemu ima i zna koliko se što čuva.',
       cAfterAccessPart: 'Ispitanik nije dobio podatke s {notGot}. Ako za njih sazna, recimo iz kampanje poslane iz izvoza, može se obratiti nadzornom tijelu.',
+      cAfterAccessPartB: 'Ispitanik nije dobio podatke s {notGot}, a među njima su i sigurnosne kopije. Ako za njih sazna, recimo iz kampanje poslane iz izvoza, može se obratiti nadzornom tijelu.',
       cAfterRecorded: '{gone}: obrisani podaci istekli su i iz posljednje sigurnosne kopije. Do tada je zapis o brisanju jamčio da ih obnova ne vrati u uporabu.',
       cAfterUnrecorded: '{gone}: obrisani podaci istekli su iz kopija sami od sebe. Da je u međuvremenu bilo obnove, obrisani bi se podaci vratili i nitko ne bi znao da ih treba ponovno obrisati.',
       cAfterStill: 'Na {still} podaci postoje i dalje: nitko ih nije tražio, pa ih nitko neće ni obrisati, a nove sigurnosne kopije ih i dalje sadrže.',
@@ -142,7 +143,9 @@
       legDone: '✓ pronađeno / obrisano',
       legKept: '§ zadržano po zakonu',
       legBackup: '⌛ u sigurnosnim kopijama',
-      legMissed: '✕ propušteno',
+      legMissed: '✕ propušteno, nakon roka',
+      legWait: 'čeka u pretincu',
+      legWork: 'potraga',
 
       explain:
         '<p><b>Zahtjev ispitanika.</b> Svatko može od voditelja obrade tražiti kopiju svojih osobnih podataka ' +
@@ -256,6 +259,7 @@
       cErasePart: 'Erased in {erased}; in {still} the data still exist, and the answer says everything was erased.',
       cAfterAccessAll: 'The data subject received everything the firm holds about them, and how long each part is kept.',
       cAfterAccessPart: 'The data subject did not receive the data from {notGot}. If they learn of them, say from a campaign sent from the export, they can complain to the supervisory authority.',
+      cAfterAccessPartB: 'The data subject did not receive the data from {notGot}, the backups among them. If they learn of them, say from a campaign sent from the export, they can complain to the supervisory authority.',
       cAfterRecorded: '{gone}: the erased data have aged out of the last backup that held them. Until then the erasure record made sure a restore would not bring them back into use.',
       cAfterUnrecorded: '{gone}: the erased data aged out of the backups by themselves. Had there been a restore meanwhile, the erased data would have come back, and nobody would have known to erase them again.',
       cAfterStill: 'In {still} the data still exist: nobody looked there, so nobody will erase them either, and new backups still contain them.',
@@ -296,7 +300,9 @@
       legDone: '✓ found / erased',
       legKept: '§ kept by law',
       legBackup: '⌛ in backups',
-      legMissed: '✕ missed',
+      legMissed: '✕ missed, past the deadline',
+      legWait: 'waiting in the mailbox',
+      legWork: 'search',
 
       explain:
         '<p><b>A data subject\'s request.</b> Anyone may ask a controller for a copy of their personal data ' +
