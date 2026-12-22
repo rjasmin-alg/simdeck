@@ -20,7 +20,7 @@
       topoPi: 'Pi',
       topoT: 'T',
       series: 'Standardni niz otpora',
-      seriesHint: 'Otpornici se prodaju samo u vrijednostima iz niza. Veći broj znači gušći niz.',
+      seriesHint: 'Otpornici se obično prodaju u vrijednostima iz niza. Veći broj znači gušći niz.',
       // presets
       presetPi3: 'Pi, 3 dB',
       presetPi3Hint: 'Izlazna snaga je otprilike pola ulazne',
@@ -79,7 +79,7 @@
       topoPi: 'Pi',
       topoT: 'T',
       series: 'Standard resistor series',
-      seriesHint: 'Resistors are sold only in the values of a series. A larger number means a denser series.',
+      seriesHint: 'Resistors are usually sold in the values of a series. A larger number means a denser series.',
       presetPi3: 'Pi, 3 dB',
       presetPi3Hint: 'The output gets about half the input power',
       presetPi10: 'Pi, 10 dB, E24',
