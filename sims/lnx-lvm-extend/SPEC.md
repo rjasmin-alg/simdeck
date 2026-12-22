@@ -37,7 +37,7 @@ grow, or `df` while the filesystem is smaller than its LV); **asked** when a rea
    Source: ch12; lvcreate(8) *(check: the exact rounding message for a relative size)*.
 3. **Only the LV's own VG's free PEs.** If needed > free, nothing changes, exit status **5**:
    `Insufficient free space: 375 extents needed, but only 255 available` (lvextend, ch12);
-   `Volume group "podaci" has insufficient free space (511 extents): 750 required.` (lvcreate *(check)*). A PV that
+   `Volume group "podaci" has insufficient free space (511 extents): 750 required.` (lvcreate: `lv_manip.c` in lvm2). A PV that
    is not in the VG does not count.
 4. **`pvcreate` adds no space anywhere:** the disk is a PV, in no VG; `vgs` is unchanged. **`vgextend`** adds its PEs
    to the VG's free count and leaves the LV alone (`#LV` stays 1): `#PV 2`, `VSize 3.99g`, `VFree 2.99g`. Source:

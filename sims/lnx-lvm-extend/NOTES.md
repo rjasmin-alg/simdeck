@@ -73,8 +73,10 @@ grid** (`kit/blockgrid.js`, kit 0.6.0). Rules and expected numbers: `SPEC.md`.
 - UL ch12 diagram `lvm-slojevi-i-naredbe.svg`: the layer stack and the command beside each layer.
 - UL ch11 "Datotečni sustavi: ext4 i XFS" → Šire o temi: XFS grows only; resize2fs.
 - Man pages lvcreate(8), lvextend(8) (`-r`), lvm(8) allocation, resize2fs(8), xfs_growfs(8): through the book's
-  footnotes; not re-read here *(check)*: the rounding message, lvcreate's insufficient-space wording, xfs_growfs's
+  footnotes; not re-read here *(check)*: the rounding message, xfs_growfs's
   unmounted, shrink and unchanged messages, the shortened `-r` output.
+  Both insufficient-space messages (lvextend's and lvcreate's) are word for word in lvm2:
+  https://raw.githubusercontent.com/lvmteam/lvm2/main/lib/metadata/lv_manip.c
 - `single-page-labs/lvm-topology-lab-v2.html` (adopted as `lvm-topology`): its linear allocator idea only (free PEs in
   PV order); no code copied.
 - XFS df "Used" for sizes other than the book's two is a line through those two points *(check)*.
