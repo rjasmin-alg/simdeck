@@ -9,7 +9,7 @@ Sources: [50ohm] `50ohm-contents-hr/contents/sections/shannon_hartley_gesetzt.md
 AJW-Referat des DARC e.V.); [URM] `uvod-u-racunalne-mreze/book/chapters/06-fizicki-sloj.md`, "Kako signal nosi
 bitove" (nominal throughput as the ceiling, achieved rate below it; RFC 5136); [Sh49] C. E. Shannon, "Communication
 in the Presence of Noise", *Proc. IRE* 37(1), 1949; [FT8] K. Taylor et al., "The FT4 and FT8 Communication
-Protocols", *QEX*, 2020 *(check)*.
+Protocols", *QEX*, 2020.
 
 ## Params
 
@@ -58,7 +58,7 @@ snrDb, bitsPerHz, C, ref }] }`; `target`, `rateRatio`, `requiredSnrDb` and `verd
 
 | id | B | SNR | C (rule 1) | source |
 |---|---|---|---|---|
-| `ft8` (FT8/WSPR) | 2.5 kHz (reference) | −20 dB | 35.9 bit/s | 50ohm (WSPR/FT8 work at very poor SNR); reference-band SNR, rule 5. FT8's real payload: 77 bits per 12.64 s transmission ≈ 6.1 bit/s [FT8] *(check)*; the signal is about 50 Hz wide *(check)* |
+| `ft8` (FT8/WSPR) | 2.5 kHz (reference) | −20 dB | 35.9 bit/s | 50ohm (WSPR/FT8 work at very poor SNR); reference-band SNR, rule 5. FT8's real payload: 77 bits per 12.64 s transmission ≈ 6.1 bit/s [FT8]; the signal is about 50 Hz wide *(check)* |
 | `ssb` | 2.4 kHz | 10 dB | 8.30 kbit/s | task file preset `ssb-10` |
 | `hamnet` | 10 MHz | 20 dB | 66.6 Mbit/s | 50ohm (HAMNET in upper UHF/SHF for wide bandwidth) |
 | `wlan` | 20 MHz | 30 dB | 199 Mbit/s | task file preset `hamnet` |
@@ -85,4 +85,4 @@ snrDb, bitsPerHz, C, ref }] }`; `target`, `rateRatio`, `requiredSnrDb` and `verd
   rate (dashed), changed (C crossed a power of ten).
 - Caption: at 0 dB the task file's caption (C = B, 4.8 dB and 11.8 dB for twice and four times); otherwise the
   numbers, and the target's required SNR and verdict when the target is on.
-- Out of scope: Nyquist's noiseless limit (`nyquist`), coding theory, MIMO.
+- Out of scope: Nyquist's noiseless limit (`nyquist`), coding theory, MIMO (the explanation only says that the bound is per path).

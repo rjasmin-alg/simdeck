@@ -21,7 +21,7 @@ their B and S/N). Rules and numbers: `SPEC.md`.
   formula is standard and matches 50ohm.
 - FT8: 77-bit payload, 79 symbols of 0.16 s = 12.64 s per transmission in a 15 s cycle, about 50 Hz wide, S/N
   reported in a 2500 Hz reference bandwidth: K. Taylor et al., "The FT4 and FT8 Communication Protocols", *QEX*,
-  2020 *(check)*: not available offline, numbers from memory of the paper. The page says "77 bits in 12.6 s, about
+  2020 (checked, see the end). The page says "77 bits in 12.6 s, about
   6 bit/s" and "50 Hz".
 
 Numbers checked with a script before coding (all match the task file):
@@ -105,7 +105,12 @@ and URM ch. 6). For the coordinator to add with `"src": "simdeck"`:
   in the 0 dB caption (grouping from five digits). Seven surviving mutations (grid decade dropped, `axis` from C,
   `Y_MAX` 13, defaults, lower rate clamp, `ceil` for `round`, `target` undefined) now each fail a test (19 tests).
   It also noted that the task file's `ssb-10` says "30 dB more" where 10 → 30 dB is 20 dB more; the page says 20.
-- Not checked: the FT8 numbers against the QEX paper *(check)*; Shannon 1949 not opened.
+- Settled (audit 2026-12-22): FT8 carries "exactly 77 bits" (https://wsjt.sourceforge.io/FT4_FT8_QEX.pdf), 79 symbols at
+  6.25 baud = 12.64 s, "occupied bandwidth is 8 × 6.25 = 50 Hz", S/N in "a standard reference noise bandwidth of
+  2500 Hz" (https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-2.6.1.html). Shannon 1949, theorem 2: "suppose the noise is
+  white thermal noise of power N in the band W" (https://fab.cba.mit.edu/classes/S62.12/docs/Shannon_noise.pdf).
+- The bound is per path: "the capacity of such a MIMO channel with n transmit and receive antennas is proportional to
+  n" (Tse & Viswanath, chapter 7, https://web.stanford.edu/~dntse/Chapters_PDF/Fundamentals_Wireless_Communication_chapter7.pdf).
 
 ## Time
 
