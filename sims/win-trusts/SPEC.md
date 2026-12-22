@@ -13,13 +13,14 @@ Three forests drawn as large outlines, domains as boxes inside:
 |---|---|---|---|---|---|
 | `quillmoor.example` | `QUILLMOOR` | Quillmoor | forest root | `ana` | `\\hq-fs01\Cinematics` |
 | `brk.quillmoor.example` | `BRK` | Quillmoor | child of `quillmoor.example` | `ivan` | `\\brk-fs01\branch` |
-| `emberline.example` | `EMBERLINE` | Quillmoor | second tree root | `maja` | `\\em-fs01\assets` |
+| `thornfell.example` | `THORNFELL` | Quillmoor | second tree root | `maja` | `\\thf-fs01\assets` |
 | `pfx.internal` | `PELLUCID` | Pellucid | forest root (the only domain) | `jwren` | `\\pfx-fs1\comp` |
 | `carrow.example` | `CARROW` | Carrow | forest root (the only domain) | `sara` | `\\cr-fs01\shared` |
 
-Quillmoor's three domains, Pellucid's `pfx.internal` and the external trust are the DR estate's
+`quillmoor.example`, `brk.quillmoor.example`, Pellucid's `pfx.internal` and the external trust are the DR estate's
 (`student/configs/ad/quillmoor/trusts.txt`, `pellucid/summary.txt`); the estate's share is
-`\\hq-fs01\projects\Emberline\Cinematics`, shortened to `\\hq-fs01\Cinematics`. Carrow, the users other than the
+`\\hq-fs01\projects\Emberline\Cinematics`, shortened to `\\hq-fs01\Cinematics`. The second tree `thornfell.example`
+is named as in `win-ad-structure`. Carrow, the users other than the
 estate's group names, and the other shares are derived for the sim.
 
 A **trust** is an arrow from the trusting (resource) domain to the trusted (account) domain, with a label: its type,
@@ -58,7 +59,7 @@ rule). A hop whose referral ticket the user already holds is not repeated (rule 
 1. **Direction.** If A trusts B, users of B can be granted access in A: access flows against the trust arrow. A two-way
    trust is two one-way trusts. *(Microsoft Learn, "How domain and forest trusts work": trust direction.)*
 2. **Inside a forest** the parent–child trust (`quillmoor.example`–`brk.quillmoor.example`) and the tree-root trust
-   (`quillmoor.example`–`emberline.example`) exist from the start, two-way and transitive: every domain of a forest
+   (`quillmoor.example`–`thornfell.example`) exist from the start, two-way and transitive: every domain of a forest
    trusts every other. *(ibid., "Trust types": parent-child, tree-root.)*
 3. **A forest trust** links two forest roots and is transitive inside both forests (every domain of A ↔ every domain
    of B), but not on to a third forest: A–B and B–C do not give A–C. A path crosses at most one forest trust.
@@ -76,12 +77,13 @@ rule). A hop whose referral ticket the user already holds is not repeated (rule 
    service ticket, even with an ACE. *(Microsoft Learn, "Security considerations for trusts": selective
    authentication.)* The check is made before the ACE.
 8. **SID filtering** is on by default for external and forest trusts. Crossing such a trust, the token loses every
-   SID from outside the trusted domain (external) or the trusted forest (forest). With it off on an external trust,
-   every SID is honoured (estate `trusts.txt`: "All SIDs presented … will be honored"). Across a forest trust the
-   SIDs of the trusting (resource) forest itself are dropped even with filtering off (ForestSpecific filtering,
-   [MS-PAC] 4.1.2.2). Inside a forest nothing is filtered: the forest is the security boundary. *(ibid., "SID
-   filtering".)* The page shows this with the param `sidHistory`: the user's token also carries the SID of
-   `<R>\Domain Admins` (an entry of SID history).
+   SID from outside the trusted domain (external) or the trusted forest (forest). With it off, groups
+   from elsewhere pass too if their RID is 1000 or higher (user-created ones). On both trust types the SIDs of the
+   trusting (resource) forest itself and the built-in groups (`Domain Admins`, RID 512, …) from elsewhere are dropped
+   even with filtering off ([MS-PAC] 4.1.2.2, https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/55fc19f2-55ba-4251-8a6a-103dd7c66280). Inside a forest nothing is filtered: the forest is the security boundary. *(ibid., "SID
+   filtering".)* The page shows this with the param `sidHistory`: the user's account was migrated
+   from `LEGACY`, a retired domain outside every forest here, so the token also carries the SID of its user-created group
+   `LEGACY\Projects` (RID 1604), and every share's ACL still names that group (Modify).
 9. **Kerberos across trusts.** The user's own KDC gives a referral ticket for the next domain on the path, locked with
    the trust's inter-realm key; that domain's KDC gives the next one, and so on; the resource domain's KDC gives the
    service ticket, locked with the server's key. One referral per trust on the path, reused for a later test by the
@@ -98,7 +100,7 @@ Valid paths from U to R, in access order, over access edges x → y where y trus
 
 **T1 — the path is the shortest; among equally short ones, the one whose trust ids, read hop by hop, are smallest**
 (trusts are numbered in creation order: the two automatic ones, the shortcut, then the scenario's). So with a
-shortcut `brk`–`emberline`, `brk → emberline` (1 hop) beats `brk → quillmoor → emberline` (2 hops).
+shortcut `brk`–`thornfell`, `brk → thornfell` (1 hop) beats `brk → quillmoor → thornfell` (2 hops).
 **T2 — U = R** is a path of no hops: one step, the verdict only (no trust is needed).
 
 **When no valid path exists**, the rule that blocks it, first match:
@@ -116,13 +118,12 @@ shortcut `brk`–`emberline`, `brk → emberline` (1 hop) beats `brk → quillmo
 Checks in this order; the verdict is ✕ at the first that fails:
 
 1. **SID filtering** (rule 8, never fails itself): token = `<U>\<user>`, `<U>\Domain Users`, and with `sidHistory`
-   and U ≠ R `<R>\Domain Admins` (SID history). If the path crosses a forest or external trust with `sidFiltering`,
-   drop the SIDs outside the trusted domain (external) or forest (forest); a forest trust always drops the SIDs of
-   R's forest (when U is in another forest).
+   `LEGACY\Projects` (SID history). If the path crosses a forest or external trust with `sidFiltering`,
+   drop the SIDs outside the trusted domain (external) or forest (forest); with it off, drop them only when their
+   RID is below 1000; the SIDs of R's forest are always dropped (`keepsSid`).
 2. **Selective authentication** (rule 7): applies when the crossed trust has `selectiveAuth`. Passes if `grants`
-   holds `{ user: U, server: R }`, or the kept token holds `<R>\Domain Admins` (they control every computer object of
-   their domain) *(check)*.
-3. **ACE** (rule 6): passes if `aceGranted`, or the kept token holds `<R>\Domain Admins`.
+   holds `{ user: U, server: R }`; a SID from SID history has no such grant.
+3. **ACE** (rule 6): passes if `aceGranted`, or the kept token holds `LEGACY\Projects`.
 
 ## Params
 
@@ -135,7 +136,7 @@ Checks in this order; the verdict is ✕ at the first that fails:
 | `selective` | toggle | off | selective auth on every forest/external trust of the scenario |
 | `sidFilter` | toggle | on | SID filtering on every forest/external trust of the scenario |
 | `sidHistory` | toggle | off | added (rule 8 needs a SID to filter) |
-| `shortcut` | toggle | off | added (rule 5): a two-way shortcut `brk`–`emberline`; resets |
+| `shortcut` | toggle | off | added (rule 5): a two-way shortcut `brk`–`thornfell`; resets |
 
 ## Presets and expected numbers
 
@@ -143,24 +144,24 @@ Script per scenario (U = `userDomain`, R = `resourceDomain`):
 
 | Preset | Params | Script | Steps | Outcome |
 |---|---|---|---|---|
-| `in-forest` | U `brk`, R `emberline` | test(U, R) | 3 | brk → quillmoor → emberline (2 hops) ✓ |
-| `quillmoor-pellucid` | U `brk`, R `pfx`, `sidFilter` off | create external Q ⇄ pfx; test(pfx, Q); test(U, R) | 4 | pfx → quillmoor ✓ (Pellucid-Access); brk → pfx ✕ rule 4 |
+| `in-forest` | U `brk`, R `thornfell` | test(U, R) | 3 | brk → quillmoor → thornfell (2 hops) ✓ |
+| `quillmoor-pellucid` | U `brk`, R `pfx`, `sidFilter` off, `sidHistory` on | create external Q ⇄ pfx; test(pfx, Q); test(U, R) | 4 | pfx → quillmoor ✓ (Pellucid-Access); brk → pfx ✕ rule 4 |
 | `one-way` | U `carrow`, R `quillmoor` | create forest Q → carrow (one way); test(U, R); test(R, U) | 4 | carrow → quillmoor ✓; quillmoor → carrow ✕ rule 1 |
 | `no-third-forest` | U `quillmoor`, R `carrow` | create forest Q ⇄ pfx; create forest pfx ⇄ carrow; test(U, R) | 3 | ✕ rule 3 |
 | `selective` | U `carrow`, R `quillmoor`, `selective` on | (forest Q ⇄ carrow exists, selective) test(U, R); grant; test(U, R) | 4 | ✕ rule 7; grant; ✓ (hop cached: 1 step) |
 
 Defaults = the `quillmoor-pellucid` script with `sidFilter` on: 4 steps (`sim.json` `steps`). Over all
 5 × 5 domain pairs × shortcut on/off × 5 scenarios (250 runs) the longest run is 7 steps (`one-way`, U `brk`,
-R `emberline`: create, 2 hops + verdict, 2 hops + verdict). Checked with an independent Python model before the code.
+R `thornfell`: create, 2 hops + verdict, 2 hops + verdict). Checked with an independent Python model before the code.
 
 Other expected results (tests):
 
-- `in-forest` with `shortcut` on: 2 steps, path brk → emberline.
+- `in-forest` with `shortcut` on: 2 steps, path brk → thornfell.
 - `quillmoor-pellucid`, `aceGranted` off: pfx → quillmoor ✕ rule 6.
-- `quillmoor-pellucid`, `aceGranted` off, `sidHistory` on: `sidFilter` off → ✓ via `QUILLMOOR\Domain Admins`;
+- `quillmoor-pellucid`, `aceGranted` off, `sidHistory` on: `sidFilter` off → ✓ via `LEGACY\Projects`;
   `sidFilter` on → that SID dropped, ✕ rule 6.
-- `one-way`, U `carrow`, R `quillmoor`, `aceGranted` off, `sidHistory` on, `sidFilter` off: the SID is still dropped
-  (forest trust), ✕ rule 6.
+- `one-way`, U `carrow`, R `quillmoor`, `aceGranted` off, `sidHistory` on, `sidFilter` off: ✓ via
+  `LEGACY\Projects`; on: ✕ rule 6.
 - `in-forest`, `aceGranted` off, `sidHistory` on: ✓ (nothing filtered inside a forest).
 - `selective` with `selective` off: ✓ at step 2 already.
 - `one-way`, U `brk`, R `quillmoor`: Q trusts brk, so ✓ in-forest; reverse quillmoor → brk ✓.
@@ -170,13 +171,12 @@ Other expected results (tests):
 
 - `one-way` is 4 steps (the task says 3): the trust is created in step 1, so the direction is seen being built.
 - The task's "max 4" holds for the presets; with the domain params changed a run takes up to 7 steps (`one-way`, U
-  `brk`, R `emberline`), within the contract's 20.
+  `brk`, R `thornfell`), within the contract's 20.
 - "Toggle a flag" is not a step: selective authentication and SID filtering are params (what-if at the same step); the
   admin step that changes access mid-run is the grant of "Allowed to Authenticate".
 - Params `sidHistory` and `shortcut` added (rules 8 and 5 need them to be seen).
 - The `selective` scenario starts with its forest trust in place (no room for a creation step in 4).
-- Rule 7: an honoured `<R>\Domain Admins` SID passes selective authentication *(check)*.
-- Rule 8: ForestSpecific filtering across forest trusts (not in the task's rule list).
+- Rule 8: what still never passes with filtering off (not in the task's rule list).
 
 ## Captions (from the task)
 

@@ -7,13 +7,13 @@
 (function (root) {
   'use strict';
 
-  var Q = 'quillmoor.example', BRK = 'brk.quillmoor.example', EMB = 'emberline.example', PFX = 'pfx.internal', CAR = 'carrow.example';
+  var Q = 'quillmoor.example', BRK = 'brk.quillmoor.example', THF = 'thornfell.example', PFX = 'pfx.internal', CAR = 'carrow.example';
 
   /** The domains, in display order. */
   var DOMAINS = [
     { id: Q, netbios: 'QUILLMOOR', forest: 'Quillmoor', root: true, place: 'root', user: 'ana', server: 'hq-fs01', share: 'Cinematics', group: 'Quillmoor-Access' },
     { id: BRK, netbios: 'BRK', forest: 'Quillmoor', root: false, place: 'child', user: 'ivan', server: 'brk-fs01', share: 'branch', group: 'Brk-Access' },
-    { id: EMB, netbios: 'EMBERLINE', forest: 'Quillmoor', root: false, place: 'tree', user: 'maja', server: 'em-fs01', share: 'assets', group: 'Emberline-Access' },
+    { id: THF, netbios: 'THORNFELL', forest: 'Quillmoor', root: false, place: 'tree', user: 'maja', server: 'thf-fs01', share: 'assets', group: 'Thornfell-Access' },
     { id: PFX, netbios: 'PELLUCID', forest: 'Pellucid', root: true, place: 'root', user: 'jwren', server: 'pfx-fs1', share: 'comp', group: 'Pellucid-Access' },
     { id: CAR, netbios: 'CARROW', forest: 'Carrow', root: true, place: 'root', user: 'sara', server: 'cr-fs01', share: 'shared', group: 'Carrow-Access' }
   ];
@@ -27,6 +27,10 @@
 
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
   function has(list, x) { return list.indexOf(x) >= 0; }
+  /** SID History (rule 8): a user-created group of LEGACY, a retired domain outside every forest here, from which the
+      user's account was migrated. The shares' ACLs still name it. */
+  var HISTORY = { sid: 'LEGACY\\Projects', dom: 'LEGACY', rid: 1604 };
+
   function dom(id) { return BY[id]; }
   function forestOf(id) { return BY[id].forest; }
   function valid(id, fallback) { return BY[id] ? id : fallback; }
@@ -40,8 +44,8 @@
 
   /** Rule 2 and 5: the trusts that exist before the scenario's script, numbered in creation order. */
   function initialTrusts(p) {
-    var out = [trust(1, Q, BRK, 'parent-child', true, p, true), trust(2, Q, EMB, 'tree-root', true, p, true)];
-    if (p.shortcut) out.push(trust(3, BRK, EMB, 'shortcut', true, p, false));
+    var out = [trust(1, Q, BRK, 'parent-child', true, p, true), trust(2, Q, THF, 'tree-root', true, p, true)];
+    if (p.shortcut) out.push(trust(3, BRK, THF, 'shortcut', true, p, false));
     if (p.scenario === 'selective') out.push(trust(out.length + 1, Q, CAR, 'forest', true, p, false));
     return out;
   }
@@ -126,32 +130,37 @@
     return { rule: 'none', path: null, hops: [], at: -1 };
   }
 
+  /** Rule 8: does a SID get past the trust the path crosses (null = none)? The resource forest's own SIDs never do.
+      Filtering on: only SIDs of the trusted domain (external) or forest (forest). Filtering off: also groups from
+      elsewhere with a RID of 1000 or more, i.e. user-created ones, never the built-in ones [MS-PAC 4.1.2.2]. */
+  function keepsSid(crossed, U, R, x) {
+    if (!crossed) return true;
+    var f = BY[x.dom] ? forestOf(x.dom) : null;
+    if (f === forestOf(R)) return false;
+    var trusted = crossed.type === 'external' ? x.dom === U : f === forestOf(U);
+    return trusted || (!crossed.sidFiltering && x.rid >= 1000);
+  }
+
   /** The verdict at the resource (rules 6–8). path: access order; hops: trust ids. */
   function verdict(s, test, p) {
     var U = test.user, R = test.resource;
     var token = [{ sid: dom(U).netbios + '\\' + dom(U).user, dom: U, kind: 'user' },
       { sid: dom(U).netbios + '\\Domain Users', dom: U, kind: 'group' }];
-    if (p.sidHistory && U !== R) token.push({ sid: dom(R).netbios + '\\Domain Admins', dom: R, kind: 'history' });
+    if (p.sidHistory) token.push({ sid: HISTORY.sid, dom: HISTORY.dom, rid: HISTORY.rid, kind: 'history' });
     var crossed = null;
     test.hops.forEach(function (id) { var tr = trustById(s.trusts, id); if (CROSS[tr.type]) crossed = tr; });
     var filtered = !!(crossed && crossed.sidFiltering);
-    // rule 8: filtering on drops SIDs outside the trusted domain (external) or forest (forest). Across a forest trust the
-    // SIDs of the trusting forest itself are dropped even with filtering off (ForestSpecific, MS-PAC 4.1.2.2).
-    var forestSpecific = !!(crossed && crossed.type === 'forest');
-    token.forEach(function (x) {
-      x.kept = !filtered || (crossed.type === 'external' ? x.dom === U : forestOf(x.dom) === forestOf(U));
-      if (forestSpecific && forestOf(x.dom) === forestOf(R) && forestOf(R) !== forestOf(U)) { x.kept = false; x.forestSpecific = !filtered; }
-    });
-    var admin = token.some(function (x) { return x.kind === 'history' && x.kept; });
+    token.forEach(function (x) { x.kept = keepsSid(crossed, U, R, x); });
+    var viaHistory = token.some(function (x) { return x.kind === 'history' && x.kept; });
     var selApplies = !!(crossed && crossed.selectiveAuth);
     var granted = s.grants.some(function (g) { return g.user === U && g.server === R; });
-    var selOk = !selApplies || granted || admin;                                  // rule 7
-    var aceOk = !!p.aceGranted || admin;                                          // rule 6
+    var selOk = !selApplies || granted;                                           // rule 7
+    var aceOk = !!p.aceGranted || viaHistory;                                     // rule 6: the ACL still names the old group
     var block = !selOk ? 'selective' : !aceOk ? 'ace' : null;
     return {
-      token: token, crossed: crossed ? crossed.id : null, filtered: filtered, forestSpecific: forestSpecific, viaAdmin: admin,
+      token: token, crossed: crossed ? crossed.id : null, filtered: filtered, viaHistory: viaHistory,
       selective: { applies: selApplies, granted: granted, ok: selOk },
-      ace: { granted: !!p.aceGranted, ok: aceOk },
+      ace: { granted: !!p.aceGranted, history: !!p.sidHistory, ok: aceOk },
       ok: !block, block: block
     };
   }
@@ -262,6 +271,8 @@
     findPath: findPath,
     naivePath: naivePath,
     blockOf: blockOf,
+    keepsSid: keepsSid,
+    HISTORY: HISTORY,
     domain: dom,
     forestOf: forestOf,
     trustById: trustById,

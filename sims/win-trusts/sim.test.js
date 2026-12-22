@@ -8,7 +8,7 @@ const glossary = require('../../kit/glossary.js');
 const logic = require('./sim.js');
 const strings = require('./strings.js');
 
-const Q = 'quillmoor.example', BRK = 'brk.quillmoor.example', EMB = 'emberline.example', PFX = 'pfx.internal', CAR = 'carrow.example';
+const Q = 'quillmoor.example', BRK = 'brk.quillmoor.example', THF = 'thornfell.example', PFX = 'pfx.internal', CAR = 'carrow.example';
 const P = (over) => Object.assign({}, logic.defaults, over);
 const at = (over, n) => kit.stateAt(logic, P(over), n);
 const stepsOf = (over) => kit.stepsOf(logic, P(over));
@@ -24,23 +24,23 @@ function testEnd(over, k) {
   throw new Error('no test ' + k);
 }
 const PRESETS = {
-  'in-forest': { scenario: 'in-forest', userDomain: BRK, resourceDomain: EMB },
-  'quillmoor-pellucid': { scenario: 'quillmoor-pellucid', userDomain: BRK, resourceDomain: PFX, sidFilter: false },
+  'in-forest': { scenario: 'in-forest', userDomain: BRK, resourceDomain: THF },
+  'quillmoor-pellucid': { scenario: 'quillmoor-pellucid', userDomain: BRK, resourceDomain: PFX, sidFilter: false, sidHistory: true },
   'one-way': { scenario: 'one-way', userDomain: CAR, resourceDomain: Q },
   'no-third-forest': { scenario: 'no-third-forest', userDomain: Q, resourceDomain: CAR },
   selective: { scenario: 'selective', userDomain: CAR, resourceDomain: Q, selective: true }
 };
 /** Trusts as plain objects for findPath. */
 function tr(id, from, to, type, twoWay) { return { id, from, to, type, twoWay, transitive: type !== 'external' }; }
-const AUTO = [tr(1, Q, BRK, 'parent-child', true), tr(2, Q, EMB, 'tree-root', true)];
+const AUTO = [tr(1, Q, BRK, 'parent-child', true), tr(2, Q, THF, 'tree-root', true)];
 
 // ── tie-breaks first ──
 
-test('T1: the shortest path wins; a shortcut (rule 5) gives brk → emberline in one hop', () => {
-  assert.deepEqual(logic.findPath(AUTO, BRK, EMB).path, [BRK, Q, EMB]);
-  const withShortcut = AUTO.concat([tr(3, BRK, EMB, 'shortcut', true)]);
-  assert.deepEqual(logic.findPath(withShortcut, BRK, EMB).path, [BRK, EMB]);
-  assert.equal(stepsOf({ scenario: 'in-forest', userDomain: BRK, resourceDomain: EMB, shortcut: true }), 2);
+test('T1: the shortest path wins; a shortcut (rule 5) gives brk → thornfell in one hop', () => {
+  assert.deepEqual(logic.findPath(AUTO, BRK, THF).path, [BRK, Q, THF]);
+  const withShortcut = AUTO.concat([tr(3, BRK, THF, 'shortcut', true)]);
+  assert.deepEqual(logic.findPath(withShortcut, BRK, THF).path, [BRK, THF]);
+  assert.equal(stepsOf({ scenario: 'in-forest', userDomain: BRK, resourceDomain: THF, shortcut: true }), 2);
 });
 
 test('T1: among equally short paths, the one with the smaller trust ids hop by hop', () => {
@@ -92,15 +92,15 @@ test('rule 1: access flows against the trust arrow; two-way = both directions', 
 test('rule 2: inside a forest every domain reaches every other from the start', () => {
   const init = logic.initialTrusts(P({ scenario: 'in-forest' }));
   assert.deepEqual(init.map((t) => [t.type, t.twoWay, t.transitive]), [['parent-child', true, true], ['tree-root', true, true]]);
-  for (const u of [Q, BRK, EMB]) for (const r of [Q, BRK, EMB]) if (u !== r) assert.ok(logic.findPath(init, u, r), `${u} → ${r}`);
+  for (const u of [Q, BRK, THF]) for (const r of [Q, BRK, THF]) if (u !== r) assert.ok(logic.findPath(init, u, r), `${u} → ${r}`);
   assert.equal(kinds(PRESETS['in-forest']), 'hop hop verdict+');
-  assert.deepEqual(end(PRESETS['in-forest']).test.path, [BRK, Q, EMB]);
+  assert.deepEqual(end(PRESETS['in-forest']).test.path, [BRK, Q, THF]);
 });
 
 test('rule 3: a forest trust is transitive inside both forests but not to a third forest', () => {
   const t = AUTO.concat([tr(3, Q, PFX, 'forest', true), tr(4, PFX, CAR, 'forest', true)]);
   assert.deepEqual(logic.findPath(t, BRK, PFX).path, [BRK, Q, PFX], 'brk, a child, reaches pfx over the forest root');
-  assert.deepEqual(logic.findPath(t, PFX, EMB).path, [PFX, Q, EMB], 'and pfx reaches the second tree');
+  assert.deepEqual(logic.findPath(t, PFX, THF).path, [PFX, Q, THF], 'and pfx reaches the second tree');
   assert.equal(logic.findPath(t, Q, CAR), null);
   assert.equal(logic.findPath(t, CAR, BRK), null);
   assert.equal(kinds(PRESETS['no-third-forest']), 'create create blocked-');
@@ -115,7 +115,7 @@ test('rule 4: an external trust links only its two domains', () => {
   assert.deepEqual(logic.findPath(t, PFX, Q).path, [PFX, Q]);
   assert.equal(logic.findPath(t, BRK, PFX), null, 'not from the child');
   assert.equal(logic.findPath(t, PFX, BRK), null, 'nor to the child');
-  assert.equal(logic.findPath(t, PFX, EMB), null, 'nor to the second tree');
+  assert.equal(logic.findPath(t, PFX, THF), null, 'nor to the second tree');
   assert.equal(kinds(PRESETS['quillmoor-pellucid']), 'create hop verdict+ blocked-');
   const s = end(PRESETS['quillmoor-pellucid']);
   assert.equal(s.test.block, 'external');
@@ -159,21 +159,23 @@ test('rule 7: selective authentication refuses without "Allowed to Authenticate"
   assert.equal(inside.verdict, 'allow');
 });
 
-test('rule 8: SID filtering drops SIDs from outside the trusted domain or forest; off, every SID counts', () => {
+test('rule 8: SID filtering drops SIDs from outside the trusted domain or forest; off, a user-created group from elsewhere passes', () => {
   const base = { scenario: 'quillmoor-pellucid', aceGranted: false, sidHistory: true };
   const on = testEnd(Object.assign({ sidFilter: true }, base), 1);
-  assert.deepEqual(on.checks.token.map((x) => [x.sid, x.kept]), [['PELLUCID\\jwren', true], ['PELLUCID\\Domain Users', true], ['QUILLMOOR\\Domain Admins', false]]);
+  assert.deepEqual(on.checks.token.map((x) => [x.sid, x.kept]), [['PELLUCID\\jwren', true], ['PELLUCID\\Domain Users', true], ['LEGACY\\Projects', false]]);
   assert.equal(on.verdict, 'deny');
+  assert.equal(on.block, 'ace');
   const off = testEnd(Object.assign({ sidFilter: false }, base), 1);
   assert.equal(off.checks.token[2].kept, true);
-  assert.equal(off.checks.viaAdmin, true);
+  assert.equal(off.checks.viaHistory, true);
   assert.equal(off.verdict, 'allow');
-  // forest trust: SIDs of the trusted forest are kept, the resource forest's dropped
-  const forest = testEnd({ scenario: 'one-way', userDomain: CAR, resourceDomain: BRK, aceGranted: false, sidHistory: true }, 1);
-  assert.equal(forest.checks.filtered, true);
-  assert.deepEqual(forest.checks.token.map((x) => x.kept), [true, true, false]);
+  // a forest trust: the same difference
+  const forest = { scenario: 'one-way', userDomain: CAR, resourceDomain: BRK, aceGranted: false, sidHistory: true };
+  const fOn = testEnd(forest, 1), fOff = testEnd(Object.assign({}, forest, { sidFilter: false }), 1);
+  assert.deepEqual([fOn.checks.filtered, fOn.verdict, fOff.checks.filtered, fOff.verdict], [true, 'deny', false, 'allow']);
+  assert.deepEqual(fOn.checks.token.map((x) => x.kept), [true, true, false]);
   // inside a forest: nothing filtered
-  const inForest = testEnd({ scenario: 'in-forest', userDomain: BRK, resourceDomain: EMB, aceGranted: false, sidHistory: true }, 1);
+  const inForest = testEnd({ scenario: 'in-forest', userDomain: BRK, resourceDomain: THF, aceGranted: false, sidHistory: true }, 1);
   assert.equal(inForest.checks.filtered, false);
   assert.equal(inForest.verdict, 'allow');
   // default on for the scenario's trusts, never on in-forest ones
@@ -181,29 +183,34 @@ test('rule 8: SID filtering drops SIDs from outside the trusted domain or forest
   assert.deepEqual(s.trusts.map((t) => t.sidFiltering), [false, false, true, true]);
 });
 
-test('rule 8 + 7: an honoured Domain Admins SID also passes selective authentication (external trust)', () => {
-  const t = testEnd({ scenario: 'quillmoor-pellucid', selective: true, sidFilter: false, sidHistory: true, aceGranted: false }, 1);
-  assert.equal(t.checks.selective.applies, true);
-  assert.equal(t.checks.selective.ok, true);
-  assert.equal(t.verdict, 'allow');
-  assert.equal(testEnd({ scenario: 'quillmoor-pellucid', selective: true, sidFilter: true, sidHistory: true }, 1).block, 'selective');
+test('rule 8: the resource forest\'s own SIDs and built-in groups from elsewhere never pass, on both trust types, filtering on or off', () => {
+  for (const type of ['external', 'forest']) for (const sidFiltering of [true, false]) {
+    const keeps = (d, rid) => logic.keepsSid({ type, sidFiltering }, Q, PFX, { dom: d, rid });
+    const at = `${type}, filtering ${sidFiltering}`;
+    assert.equal(keeps(PFX, 512), false, at + ': the resource\'s Domain Admins');
+    assert.equal(keeps(PFX, 1105), false, at + ': the resource\'s own group');
+    assert.equal(keeps('LEGACY', 512), false, at + ': Domain Admins of a third domain');
+    assert.equal(keeps('LEGACY', 999), false, at);
+    assert.equal(keeps('LEGACY', 1000), !sidFiltering, at + ': the first user-created RID');
+    assert.equal(keeps(Q, 513), true, at + ': the trusted domain\'s Domain Users');
+    // a group of the trusted domain's forest: inside a forest trust's scope, outside an external trust's
+    assert.equal(keeps(BRK, 1200), type === 'forest' || !sidFiltering, at);
+  }
+  assert.equal(logic.keepsSid(null, BRK, THF, { dom: THF, rid: 512 }), true, 'inside a forest nothing is filtered');
+  assert.ok(logic.HISTORY.rid >= 1000);
 });
 
-test('rule 8: across a forest trust the trusting forest\'s own SIDs are dropped even with filtering off', () => {
-  const t = testEnd({ scenario: 'one-way', userDomain: CAR, resourceDomain: Q, aceGranted: false, sidHistory: true, sidFilter: false }, 1);
-  assert.equal(t.checks.filtered, false);
-  assert.equal(t.checks.forestSpecific, true);
-  assert.deepEqual(t.checks.token.map((x) => x.kept), [true, true, false]);
-  assert.equal(t.checks.token[2].forestSpecific, true);
-  assert.equal(t.verdict, 'deny');
-  // and selective authentication is not passed by that SID either
-  assert.equal(testEnd(Object.assign({}, PRESETS.selective, { sidFilter: false, sidHistory: true }), 1).block, 'selective');
+test('rule 8 + 7: a SID from SID History does not pass selective authentication', () => {
+  for (const sidFilter of [true, false]) {
+    assert.equal(testEnd({ scenario: 'quillmoor-pellucid', selective: true, sidFilter, sidHistory: true }, 1).block, 'selective');
+    assert.equal(testEnd(Object.assign({}, PRESETS.selective, { sidFilter, sidHistory: true }), 1).block, 'selective');
+  }
 });
 
-test('rule 8: no SID history entry when user and resource share a domain', () => {
-  const t = testEnd({ scenario: 'in-forest', userDomain: CAR, resourceDomain: CAR, aceGranted: false, sidHistory: true }, 1);
-  assert.equal(t.checks.token.length, 2);
-  assert.equal(t.verdict, 'deny');
+test('rule 8: SID history counts in the user\'s own domain too', () => {
+  const p = { scenario: 'in-forest', userDomain: CAR, resourceDomain: CAR, aceGranted: false };
+  assert.equal(testEnd(Object.assign({ sidHistory: true }, p), 1).verdict, 'allow');
+  assert.equal(testEnd(p, 1).verdict, 'deny');
 });
 
 test('rule 7: the selective scenario\'s forest trust is two-way; the grant step clears the test card', () => {
@@ -218,7 +225,7 @@ test('rule 7: the selective scenario\'s forest trust is two-way; the grant step 
 test('rule 5: the shortcut is an in-forest trust: transitive, no flags, selective authentication does not apply', () => {
   const t = logic.initialTrusts(P({ scenario: 'in-forest', shortcut: true, selective: true }));
   assert.deepEqual(t.map((x) => [x.type, x.transitive, x.selectiveAuth, x.sidFiltering]).pop(), ['shortcut', true, false, false]);
-  assert.equal(testEnd({ scenario: 'in-forest', userDomain: BRK, resourceDomain: EMB, shortcut: true, selective: true }, 1).verdict, 'allow');
+  assert.equal(testEnd({ scenario: 'in-forest', userDomain: BRK, resourceDomain: THF, shortcut: true, selective: true }, 1).verdict, 'allow');
 });
 
 test('defaults are the SPEC table\'s', () => {
@@ -230,8 +237,8 @@ test('rule 9: one referral per hop; a later test by the same user reuses them', 
   const p = PRESETS['in-forest'];
   const s1 = at(p, 1), s2 = at(p, 2);
   assert.deepEqual([s1.last.from, s1.last.to], [BRK, Q]);
-  assert.deepEqual([s2.last.from, s2.last.to], [Q, EMB]);
-  assert.deepEqual(s2.cache[BRK], [BRK, Q, EMB]);
+  assert.deepEqual([s2.last.from, s2.last.to], [Q, THF]);
+  assert.deepEqual(s2.cache[BRK], [BRK, Q, THF]);
   const sel = end(PRESETS.selective);
   assert.deepEqual(sel.test.cached, [true], 'the second test holds the referral already');
   assert.equal(sel.log.filter((x) => x.kind === 'hop').length, 1);
@@ -245,7 +252,7 @@ test('presets: step counts and outcomes (SPEC table)', () => {
   for (const scenario of logic.SCENARIOS) for (const userDomain of logic.IDS) for (const resourceDomain of logic.IDS)
     for (const shortcut of [false, true]) max = Math.max(max, stepsOf({ scenario, userDomain, resourceDomain, shortcut }));
   assert.equal(max, 7);
-  assert.equal(stepsOf({ scenario: 'one-way', userDomain: BRK, resourceDomain: EMB }), 7);
+  assert.equal(stepsOf({ scenario: 'one-way', userDomain: BRK, resourceDomain: THF }), 7);
 });
 
 test('other expected results (SPEC)', () => {

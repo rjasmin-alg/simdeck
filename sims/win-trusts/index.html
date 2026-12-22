@@ -206,9 +206,9 @@
   var t = Simdeck.useStrings(window.SimStrings);
 
   /** Where things sit in the scene, in % of its width and height: domain centres and forest outlines. */
-  var POS = { 'quillmoor.example': [43, 26], 'brk.quillmoor.example': [43, 76], 'emberline.example': [12, 26], 'pfx.internal': [82, 26], 'carrow.example': [82, 76] };
+  var POS = { 'quillmoor.example': [43, 26], 'brk.quillmoor.example': [43, 76], 'thornfell.example': [12, 26], 'pfx.internal': [82, 26], 'carrow.example': [82, 76] };
   var FPOS = { Quillmoor: [0.3, 1, 59, 98], Pellucid: [65, 1, 34.6, 46], Carrow: [65, 53, 34.6, 46] };
-  var KEY = { 'quillmoor.example': 'Q', 'brk.quillmoor.example': 'Brk', 'emberline.example': 'Emb', 'pfx.internal': 'Pfx', 'carrow.example': 'Car' };
+  var KEY = { 'quillmoor.example': 'Q', 'brk.quillmoor.example': 'Brk', 'thornfell.example': 'Thf', 'pfx.internal': 'Pfx', 'carrow.example': 'Car' };
 
   /** Data (domain, host, account and group names) is not language: the word check skips translate="no". */
   function data(text, cls) { return h('span', { class: 'tr-d' + (cls ? ' ' + cls : ''), translate: 'no' }, String(text)); }
@@ -281,7 +281,7 @@
     if (isCross(tr) && !tr.sidFiltering) flags.push(t('sidOff'));
     if (tr.selectiveAuth) flags.push(t('selectiveShort'));
     if (!tr.twoWay) flags.push(t('oneWay'));
-    return { type: t('ty_' + tr.type), flags: flags.join(' · ') };
+    return { type: t('ty_' + tr.type), flags: flags.join(' · '), list: flags };
   }
 
   function trustList(c) {
@@ -348,7 +348,7 @@
         'marker-end': head, 'marker-start': tr.twoWay ? head : null }));
       var x = trustText(tr);
       layer.push(h('div', { class: 'tr-tl' + (changed ? ' tr-ch' : ''), dataset: cross ? { cross: '' } : {}, style: { left: g.mx + 'px', top: g.my + 'px' } },
-        x.type, x.flags ? h('small', null, x.flags) : null));
+        x.type, x.list.map(function (f) { return h('small', null, f); })));
     });
     // access: from the user's domain to the resource's, beside the trust, along the test's path
     function access(a, b, k, now) {
@@ -430,16 +430,17 @@
             x.kind === 'history' ? h('span', { class: 'tr-muted' }, t('history')) : null);
         }),
         h('span', { class: 'tr-muted' }, k.filtered ? t('filteredBy', { ty: t('ty_' + trustOf(s, k.crossed).type) })
-          : k.token.some(function (x) { return x.forestSpecific; }) ? t('forestSpecificNote') : k.crossed ? t('notFiltered') : t('inForestNoFilter'))]));
+          : k.crossed ? t('notFiltered') : t('inForestNoFilter'))]));
       var sel = [];
       if (!k.selective.applies) sel.push(h('span', { class: 'tr-muted' }, t('selNA')));
       else sel.push(h('span', { class: 'tr-chip', dataset: { k: k.selective.granted ? 'hit' : 'plain' } }, t('ata'), ' ', data(D(R).server + ' → ' + nb(T.user) + '\\Domain Users')),
-        k.selective.ok ? h('span', { class: 'tr-ok' }, '✓', k.selective.granted ? '' : [' ', t('viaAdmins')]) : h('span', { class: 'tr-no' }, '✕ ', t('selMissing')));
+        k.selective.ok ? h('span', { class: 'tr-ok' }, '✓') : h('span', { class: 'tr-no' }, '✕ ', t('selMissing')));
       rows.push(line(t('chkSelective'), sel));
-      var acl = [h('span', { class: 'tr-chip', dataset: { k: k.viaAdmin ? 'hit' : 'plain' } }, data(nb(R) + '\\Domain Admins'), ': ', t('fullControl'))];
-      if (k.ace.granted) acl.push(h('span', { class: 'tr-chip', dataset: { k: k.ace.ok && !k.viaAdmin && k.selective.ok ? 'hit' : 'plain' } },
+      var acl = [h('span', { class: 'tr-chip', dataset: { k: 'plain' } }, data(nb(R) + '\\Domain Admins'), ': ', t('fullControl'))];
+      if (k.ace.granted) acl.push(h('span', { class: 'tr-chip', dataset: { k: k.selective.ok ? 'hit' : 'plain' } },
         data(D(T.user).group + ' ⊃ ' + nb(T.user) + '\\Domain Users'), ': ', t('modify')));
       else acl.push(h('span', { class: 'tr-no' }, t.parts('noAce', { u: data(nb(T.user)) })));
+      if (k.ace.history) acl.push(h('span', { class: 'tr-chip', dataset: { k: k.viaHistory && k.selective.ok ? 'hit' : 'plain' } }, data(L.HISTORY.sid), ': ', t('modify')));
       rows.push(line(t('chkAcl'), acl));
     } else if (!T.verdict) rows.push(line('', h('span', { class: 'tr-muted' }, t('chkWaiting'))));
     rows.push(grantLine(c));
@@ -535,22 +536,21 @@
 
   function capVerdict(c) {
     var T = c.state.test, k = T.checks, R = T.resource, U = T.user;
-    var vars = { u: data(userName(U)), r: data(shareName(R)), srv: data(D(R).server), g: data(D(U).group), un: data(nb(U)), rn: data(nb(R)), rd: q(R) };
+    var vars = { u: data(userName(U)), r: data(shareName(R)), srv: data(D(R).server), g: data(D(U).group), un: data(nb(U)), hs: data(L.HISTORY.sid), rd: q(R) };
     var out = [];
     if (T.cached.length && T.cached.every(function (x) { return x; })) out.push(rich('verdictCached'));
     if (k.ok) {
-      if (U === R) out.push(rich('okSame', vars));
-      else if (k.viaAdmin && !k.ace.granted) out.push(rich(k.crossed ? 'okAdminCross' : 'okAdminForest', vars));
+      if (k.viaHistory && !k.ace.granted) out.push(rich(k.crossed ? 'okHistoryCross' : 'okHistoryForest', vars));
       else {
-        out.push(rich('okAce', vars));
-        if (k.viaAdmin) out.push(rich('okAlsoAdmin', vars));
+        out.push(rich(U === R ? 'okSame' : 'okAce', vars));
+        if (k.viaHistory) out.push(rich('okAlsoHistory', vars));
+        else if (k.ace.history) out.push(rich('capNoAceFiltered', vars));
       }
       if (k.selective.applies && k.selective.granted) out.push(rich('okSelective', vars));
     } else if (k.block === 'selective') out.push(rich('noSelective', vars));
     else {
       out.push(rich(U === R ? 'capNoAceSame' : 'capNoAce', vars));
-      if (k.token.some(function (x) { return x.forestSpecific; })) out.push(rich('capNoAceForest', vars));
-      else if (k.filtered && k.token.some(function (x) { return !x.kept; })) out.push(rich('capNoAceFiltered', vars));
+      if (k.filtered && k.token.some(function (x) { return !x.kept; })) out.push(rich('capNoAceFiltered', vars));
     }
     return join(out);
   }
@@ -608,9 +608,9 @@
 
     presets: [
       { id: 'in-forest', label: t('presetInForest'), hint: t('presetInForestHint'),
-        params: { scenario: 'in-forest', userDomain: 'brk.quillmoor.example', resourceDomain: 'emberline.example' } },
+        params: { scenario: 'in-forest', userDomain: 'brk.quillmoor.example', resourceDomain: 'thornfell.example' } },
       { id: 'quillmoor-pellucid', label: t('presetEstate'), hint: t('presetEstateHint'),
-        params: { scenario: 'quillmoor-pellucid', userDomain: 'brk.quillmoor.example', resourceDomain: 'pfx.internal', sidFilter: false } },
+        params: { scenario: 'quillmoor-pellucid', userDomain: 'brk.quillmoor.example', resourceDomain: 'pfx.internal', sidFilter: false, sidHistory: true } },
       { id: 'one-way', label: t('presetOneWay'), hint: t('presetOneWayHint'),
         params: { scenario: 'one-way', userDomain: 'carrow.example', resourceDomain: 'quillmoor.example' } },
       { id: 'no-third-forest', label: t('presetThird'), hint: t('presetThirdHint'),

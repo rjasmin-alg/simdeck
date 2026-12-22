@@ -8,7 +8,7 @@ positions (redrawn on resize and when the fonts have loaded), labels and ✕ mar
 
 ## Decisions
 
-- **Scene:** Quillmoor (root `quillmoor.example`, child `brk.quillmoor.example`, second tree `emberline.example`) on the
+- **Scene:** Quillmoor (root `quillmoor.example`, child `brk.quillmoor.example`, second tree `thornfell.example`) on the
   left, Pellucid (`pfx.internal`) top right, Carrow (`carrow.example`) bottom right, so every cross-forest trust has
   its own straight line (Q–P across, P–C down, Q–C diagonal). The Carrow forest's title sits at its bottom right so the
   diagonal's label does not cover it.
@@ -24,10 +24,11 @@ positions (redrawn on resize and when the fonts have loaded), labels and ✕ mar
   `selective` preset 4 steps: after the grant, the retry is only the service-ticket request.
 - **Tests read the params:** each scenario's main test is `userDomain` → `resourceDomain`; the contrast tests are fixed
   (`quillmoor-pellucid`: first `pfx.internal` → `quillmoor.example`; `one-way`: the reverse of the main test). Changing
-  the domains changes the step count (up to 7, `one-way` brk → emberline).
+  the domains changes the step count (up to 7, `one-way` brk → thornfell).
 - **Default params** are the task's (`brk.quillmoor.example`, `pfx.internal`, ACE on, selective off, SID filtering on),
   with the hidden `scenario` on `quillmoor-pellucid`, the only script those defaults fit: 4 steps (`sim.json` `steps`).
-  The preset of the same name also turns SID filtering off (the estate's `trusts.txt`).
+  The preset of the same name also turns SID filtering off (the estate's `trusts.txt`) and SID History on, so that
+  switching the filtering on visibly strikes a SID out of the token.
 - **The share's ACL:** `<R>\Domain Admins` Full control, and with `aceGranted` a domain local group named after the
   user's domain (`Pellucid-Access`, from the estate; `Carrow-Access`, `Brk-Access`, …) holding `<U>\Domain Users`,
   Modify.
@@ -38,9 +39,11 @@ positions (redrawn on resize and when the fonts have loaded), labels and ✕ mar
 - **Settings without hints:** the toggles' hints did not fit the 1080 px panel; their meaning is in the explanation's
   last paragraph.
 - **Phone:** no arrows; the forests stack, the trusts are a text list, the test card is one column.
-- **SID filtering on forest trusts:** switched off, a forest trust still drops the SIDs of the trusting (resource)
-  forest (ForestSpecific, [MS-PAC] 4.1.2.2). So the escalation through `<R>\Domain Admins` in SID History works only
-  across the external trust (the estate's case); across a forest trust the page shows that SID dropped either way.
+- **SID History holds a user-created group, `LEGACY\Projects` (RID 1604)**, of a retired domain the account was migrated
+  from. It used to hold `<R>\Domain Admins`, shown as passing an external trust with filtering off; that is wrong: the
+  resource forest's own SIDs and built-in groups are dropped on external and forest trusts always, and only RIDs of 1000
+  and higher from elsewhere pass with filtering off
+  (https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/55fc19f2-55ba-4251-8a6a-103dd7c66280).
 - **Where the ✕ goes:** rule 4 on the hop that chains with the external trust; rule 3 on the second forest trust;
   rule 1 and "no trust" on a direct access line U → R. A failed verdict puts it near the resource on the last hop.
 - **The grant step clears the test card** (it shows the next test and the grant); the ✕ of the first test stays in
@@ -55,11 +58,7 @@ positions (redrawn on resize and when the fonts have loaded), labels and ✕ mar
   verdict stays the same).
 - **The `selective` preset starts with the Quillmoor ⇄ Carrow forest trust in place** (the task's 4 steps leave no
   room for a creation step).
-- **ForestSpecific SID filtering** (forest trusts drop the trusting forest's SIDs even with filtering off) is not in
-  the task's rules; added after review, since without it the page showed an escalation that a forest trust prevents.
-- **An honoured `<R>\Domain Admins` SID also passes selective authentication** (they control the computer objects of
-  their domain) *(check)*. Not in the task's rules; without it the escalation case would read "refused" under selective
-  authentication, which is not what happens.
+- **What never passes with filtering off** (above) is not in the task's rules.
 - **Title** "Odnosi povjerenja / Trusts between domains and forests" (the task's is "Trusts").
 
 ## Sources
@@ -80,7 +79,6 @@ positions (redrawn on resize and when the fonts have loaded), labels and ✕ mar
 
 ## Unchecked *(check)*
 
-- A KDC-side "Allowed to Authenticate" check is passed by a token holding the resource domain's Domain Admins SID.
 - Across an external trust a client may fall back to NTLM (task rule 9); the page always draws the Kerberos referral.
 - Croatian terms (task list, marked check): odnos povjerenja, domena koja vjeruje, domena kojoj se vjeruje, tranzitivan,
   povjerenje između šuma, vanjsko povjerenje, selektivna autentifikacija, filtriranje SID-ova; and mine: uputnica
@@ -121,7 +119,7 @@ in the explanation):
   order, rules 1–9, rule 8 + 7, preset numbers, other expected results, duplicate grant, generic block over
   5 scenarios × 5 user domains × 3 resource domains × 2 flag sets).
 - Mutations, one at a time (26, after the review): 24 caught. The two survivors are equivalent: the SID scope of an external trust
-  (domain) vs a forest trust (forest) cannot differ while the only foreign SID comes from the resource's domain; and
+  (domain) vs a forest trust (forest) could not differ while the only foreign SID came from the resource's domain (now caught by the `keepsSid` test); and
   the explicit U = R case, which the path search already returns as the zero-hop path.
 - Fresh reviewer (a separate agent on a scratch copy) read the code against SPEC.md and the task, mutated rules, and
   evaluated captions over the params. Fixed from its findings: the default start caption named the first test instead

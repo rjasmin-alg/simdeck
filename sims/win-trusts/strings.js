@@ -16,14 +16,14 @@
       selective: 'Selektivna autentifikacija',
       sidFilter: 'Filtriranje SID-ova',
       sidHistory: 'SID History u tokenu',
-      shortcut: 'Prečac brk – emberline',
+      shortcut: 'Prečac brk – thornfell',
       optQ: 'quillmoor.example',
       optBrk: 'brk.quillmoor.example',
-      optEmb: 'emberline.example',
+      optThf: 'thornfell.example',
       optPfx: 'pfx.internal',
       optCar: 'carrow.example',
       presetInForest: 'Unutar šume',
-      presetInForestHint: 'brk → quillmoor → emberline: povjerenja unutar šume postoje od početka.',
+      presetInForestHint: 'brk → quillmoor → thornfell: povjerenja unutar šume postoje od početka.',
       presetEstate: 'Quillmoor i Pellucid',
       presetEstateHint: 'Vanjsko dvosmjerno povjerenje bez filtriranja SID-ova; nije tranzitivno.',
       presetOneWay: 'Jednosmjerno',
@@ -51,7 +51,7 @@
       locPellucid: 'Pellucidu',
       locCarrow: 'Carrowu',
       nonTransitive: 'netranzitivno',
-      sidOff: 'filtriranje SID-ova isključeno',
+      sidOff: 'bez filtriranja SID-ova',
       selectiveShort: 'selektivna autentifikacija',
       oneWay: 'jednosmjerno',
       'ty_parent-child': 'roditelj–dijete',
@@ -75,12 +75,11 @@
       chkToken: 'SID-ovi u tokenu',
       history: 'SID History',
       filteredBy: 'filtrirano na povjerenju {ty}',
-      notFiltered: 'filtriranje isključeno: vrijede svi',
+      notFiltered: 'filtriranje isključeno: prolaze i grupe izvana',
       inForestNoFilter: 'unutar šume nema filtriranja',
       chkSelective: 'Selektivna autentifikacija',
       selNA: 'ne primjenjuje se',
       ata: 'Allowed to Authenticate',
-      viaAdmins: 'preko Domain Admins',
       selMissing: 'nema dozvole',
       chkAcl: 'ACL mape',
       fullControl: 'Full control',
@@ -113,13 +112,13 @@
       'start_one-way': 'Prvi korak: Quillmoor će vjerovati Carrowu, samo u jednom smjeru. Zatim testiramo oba smjera, prvo {u} otvara {r}.',
       'start_no-third-forest': 'Dva *forest trust* (povjerenja između šuma): Quillmoor–Pellucid i Pellucid–Carrow. Prolazi li {u} do {r}?',
       start_selective: 'Quillmoor i Carrow imaju dvosmjerno povjerenje između šuma. Test: {u} otvara {r}; zatim administrator dodjeljuje Allowed to Authenticate i test se ponavlja.',
-      startShortcut: 'Uključen je i prečac brk.quillmoor.example – emberline.example.',
+      startShortcut: 'Uključen je i prečac brk.quillmoor.example – thornfell.example.',
       created: '{a} vjeruje {b}: korisnici iz {bf} smiju dobiti pristup u {af} — pristup ide suprotno od strelice *trust* (odnosa povjerenja).',
       createdTwoWay: 'Dvosmjerno je, pa i korisnici iz {a} smiju u {bf}.',
       createdType_forest: '*Forest trust* (povjerenje između šuma) tranzitivno je unutar obiju šuma.',
       createdType_external: '*External trust* (vanjsko povjerenje) povezuje samo ove dvije domene i nije tranzitivno.',
-      createdSidOff_external: '*SID filtering* (filtriranje SID-ova) je isključeno: vrijedi svaki SID koji pošalje bilo koja strana.',
-      createdSidOff_forest: '*SID filtering* (filtriranje SID-ova) je isključeno: vrijede i SID-ovi izvan druge šume, osim SID-ova vlastite šume, koje povjerenje između šuma uvijek odbacuje.',
+      createdSidOff_external: '*SID filtering* (filtriranje SID-ova) je isključeno: vrijede i grupe izvan domene kojoj se vjeruje, osim ugrađenih (npr. Domain Admins) i onih iz vlastite šume.',
+      createdSidOff_forest: '*SID filtering* (filtriranje SID-ova) je isključeno: vrijede i grupe izvan šume kojoj se vjeruje, osim ugrađenih (npr. Domain Admins) i onih iz vlastite šume.',
       createdTwoWayExt: 'Dvosmjerno je, pa i korisnici iz {a} smiju u {b} — ali samo te dvije domene.',
       createdSelective: 'Uključena je *selective authentication* (selektivna autentifikacija).',
       hopOf: 'Skok {i} od {k}: KDC domene {a} daje korisniku {u} uputnicu za {b}, zaključanu ključem {ty}.',
@@ -131,16 +130,14 @@
       verdictCached: 'Uputnica iz prošlog testa još vrijedi, pa nema novog skoka.',
       okSame: 'Ista domena, povjerenje nije potrebno: ACE na {r} daje pristup {u}.',
       okAce: 'KDC domene {rd} daje kartu za {srv}; {srv} u ACL-u nalazi {g}, a u njoj {un}\\Domain Users: {u} otvara {r}.',
-      okAdminCross: '{u} prolazi samo preko SID-a {rn}\\Domain Admins iz SID History: filtriranje SID-ova je isključeno, pa vrijedi svaki SID koji pošalje strana kojoj se vjeruje.',
-      okAdminForest: '{u} prolazi preko SID-a {rn}\\Domain Admins iz SID History: unutar šume nema filtriranja SID-ova, šuma je sigurnosna granica.',
+      okHistoryCross: '{u} prolazi samo preko SID-a grupe {hs} iz SID History: ACL mape još je navodi, a filtriranje SID-ova je isključeno, pa vrijedi i grupa izvana.',
+      okHistoryForest: '{u} prolazi preko SID-a grupe {hs} iz SID History: ACL mape još je navodi, a unutar šume nema filtriranja SID-ova jer je šuma sigurnosna granica.',
       okSelective: 'Allowed to Authenticate na {srv} je dodijeljen, pa selektivna autentifikacija propušta.',
-      okAlsoAdmin: 'Vrijedi i SID {rn}\\Domain Admins iz SID History: filtriranje SID-ova ga nije odbacilo.',
-      capNoAceForest: 'SID {rn}\\Domain Admins iz SID History pripada šumi resursa: povjerenje između šuma takve SID-ove odbacuje i kad je filtriranje isključeno.',
-      forestSpecificNote: 'SID-ove šume resursa povjerenje između šuma uvijek odbacuje',
+      okAlsoHistory: 'Vrijedi i SID grupe {hs} iz SID History: ništa ga nije odbacilo.',
       noSelective: 'KDC domene {rd} odbija kartu za {srv}: uključena je selektivna autentifikacija, a {un}\\Domain Users nemaju Allowed to Authenticate na {srv}. ACE sam ne pomaže.',
       capNoAce: 'Povjerenje {u} samo čini prihvatljivim: ACL mape {r} ne daje ništa korisnicima {un}.',
       capNoAceSame: 'ACL mape {r} ne daje ništa korisnicima {un}.',
-      capNoAceFiltered: 'SID {rn}\\Domain Admins iz SID History odbacilo je filtriranje SID-ova.',
+      capNoAceFiltered: 'SID grupe {hs} iz SID History odbacilo je filtriranje SID-ova.',
       blockExternal: 'Vanjski odnos povjerenja nije tranzitivan: korisnik iz {ud} ne prolazi do {rd}.',
       blockThird: 'Povjerenja između šuma se ne nastavljaju: {a}–{b} i {b}–{c} ne daju {a}–{c}. {u} ne prolazi do {rd}.',
       blockDirection: 'Povjerenje ide u drugom smjeru: {ud} vjeruje {rd}, pa korisnici iz {rf} smiju u {uf}, ali ne obratno.',
@@ -156,12 +153,12 @@
         '<p>Povjerenje nije dozvola: ACE na resursu i dalje mora dati pristup. Uz <em lang="en">selective authentication</em> ' +
         '(selektivna autentifikacija) korisnik s druge strane treba i Allowed to Authenticate na računalu. ' +
         '<em lang="en">SID filtering</em> (filtriranje SID-ova) odbacuje SID-ove izvan domene ili šume kojoj se vjeruje; ' +
-        'isključeno na vanjskom povjerenju, propušta svaki SID koji druga strana pošalje. Povjerenje između šuma i tada ' +
-        'odbacuje SID-ove šume resursa.</p>' +
+        'isključeno, propušta i grupe koje su izvana stvorili administratori (RID 1000 ili veći), ali nikad SID-ove šume resursa ' +
+        'ni ugrađene administratorske grupe.</p>' +
         '<p>Kerberos prelazi povjerenja skok po skok: svaki KDC na putu daje uputnicu za sljedeću domenu, a KDC domene resursa ' +
         'kartu za uslugu.</p>' +
         '<p>Postavke: ACE na mapi dodaje grupu s dozvolom Modify kojoj su članovi Domain Users domene korisnika. SID History ' +
-        'u tokenu dodaje SID grupe Domain Admins domene resursa, da se vidi što filtriranje SID-ova radi. Selektivna ' +
+        'u tokenu: korisnikov račun preseljen je iz ugašene domene LEGACY, pa token nosi i SID njezine grupe Projects, koju ACL mape još navodi. Selektivna ' +
         'autentifikacija i filtriranje SID-ova vrijede za svako povjerenje između šuma i vanjsko povjerenje u scenariju.</p>'
     },
     en: {
@@ -173,14 +170,14 @@
       selective: 'Selective authentication',
       sidFilter: 'SID filtering',
       sidHistory: 'SID History in the token',
-      shortcut: 'Shortcut brk – emberline',
+      shortcut: 'Shortcut brk – thornfell',
       optQ: 'quillmoor.example',
       optBrk: 'brk.quillmoor.example',
-      optEmb: 'emberline.example',
+      optThf: 'thornfell.example',
       optPfx: 'pfx.internal',
       optCar: 'carrow.example',
       presetInForest: 'Inside a forest',
-      presetInForestHint: 'brk → quillmoor → emberline: the trusts inside a forest exist from the start.',
+      presetInForestHint: 'brk → quillmoor → thornfell: the trusts inside a forest exist from the start.',
       presetEstate: 'Quillmoor and Pellucid',
       presetEstateHint: 'An external two-way trust without SID filtering; not transitive.',
       presetOneWay: 'One way',
@@ -232,12 +229,11 @@
       chkToken: 'SIDs in the token',
       history: 'SID History',
       filteredBy: 'filtered at the {ty} trust',
-      notFiltered: 'filtering off: all count',
+      notFiltered: 'filtering off: groups from outside pass too',
       inForestNoFilter: 'no filtering inside a forest',
       chkSelective: 'Selective authentication',
       selNA: 'does not apply',
       ata: 'Allowed to Authenticate',
-      viaAdmins: 'through Domain Admins',
       selMissing: 'not granted',
       chkAcl: 'Share ACL',
       fullControl: 'Full control',
@@ -254,9 +250,9 @@
       grants: 'Granted',
       ticketsTitle: 'Kerberos tickets of',
       tgtSub: 'TGT from its own KDC',
-      refSub: 'referral from the {kdc} KDC',
-      refCached: 'referral from the {kdc} KDC, from the cache',
-      stSub: 'service ticket from the {kdc} KDC',
+      refSub: 'referral from KDC {kdc}',
+      refCached: 'referral from KDC {kdc}, from the cache',
+      stSub: 'service ticket from KDC {kdc}',
       stRefused: 'the {kdc} KDC refuses the service ticket',
       tkNext: ['{n} more hop to the resource\'s domain', '{n} more hops to the resource\'s domain'],
       noReferral: 'no referral: no trust path',
@@ -270,13 +266,13 @@
       'start_one-way': 'Step 1: Quillmoor will trust Carrow, one way only. Then we test both directions, first {u} opens {r}.',
       'start_no-third-forest': 'Two forest trusts: Quillmoor–Pellucid and Pellucid–Carrow. Does {u} get through to {r}?',
       start_selective: 'Quillmoor and Carrow have a two-way forest trust. Test: {u} opens {r}; then an admin grants Allowed to Authenticate and the test runs again.',
-      startShortcut: 'The shortcut brk.quillmoor.example – emberline.example is on too.',
+      startShortcut: 'The shortcut brk.quillmoor.example – thornfell.example is on too.',
       created: '{a} trusts {b}: users from {bf} may be granted access in {af} — access flows against the trust arrow.',
       createdTwoWay: 'It is two-way, so users from {a} may come into {bf} too.',
       createdType_forest: 'A forest trust is transitive inside both forests.',
       createdType_external: 'An external trust links just these two domains and is not transitive.',
-      createdSidOff_external: 'SID filtering is off: every SID either side sends is honoured.',
-      createdSidOff_forest: 'SID filtering is off: SIDs from outside the other forest count too, except this forest\'s own SIDs, which a forest trust always drops.',
+      createdSidOff_external: 'SID filtering is off: groups from outside the trusted domain count too, except built-in ones (such as Domain Admins) and this forest\'s own.',
+      createdSidOff_forest: 'SID filtering is off: groups from outside the trusted forest count too, except built-in ones (such as Domain Admins) and this forest\'s own.',
       createdTwoWayExt: 'It is two-way, so users from {a} may come into {b} too — but only these two domains.',
       createdSelective: 'Selective authentication is on.',
       hopOf: 'Hop {i} of {k}: the KDC of {a} gives {u} a referral for {b}, locked with the key of {ty}.',
@@ -288,16 +284,14 @@
       verdictCached: 'The referral from the last test is still valid, so there is no new hop.',
       okSame: 'Same domain, no trust needed: the ACE on {r} lets {u} in.',
       okAce: 'The {rd} KDC gives a ticket for {srv}; {srv} finds {g} in the ACL, with {un}\\Domain Users in it: {u} opens {r}.',
-      okAdminCross: '{u} gets in only through the {rn}\\Domain Admins SID from SID History: SID filtering is off, so every SID the trusted side sends is honoured.',
-      okAdminForest: '{u} gets in through the {rn}\\Domain Admins SID from SID History: there is no SID filtering inside a forest, the forest is the security boundary.',
+      okHistoryCross: '{u} gets in only through the SID of the group {hs} from SID History: the share\'s ACL still names it, and SID filtering is off, so a group from outside counts too.',
+      okHistoryForest: '{u} gets in through the SID of the group {hs} from SID History: the share\'s ACL still names it, and there is no SID filtering inside a forest, because the forest is the security boundary.',
       okSelective: 'Allowed to Authenticate on {srv} is granted, so selective authentication lets the user through.',
-      okAlsoAdmin: 'The {rn}\\Domain Admins SID from SID History counts too: SID filtering did not drop it.',
-      capNoAceForest: 'The {rn}\\Domain Admins SID from SID History belongs to the resource\'s forest: a forest trust drops such SIDs even with filtering off.',
-      forestSpecificNote: 'a forest trust always drops the resource forest\'s SIDs',
+      okAlsoHistory: 'The SID of the group {hs} from SID History counts too: nothing dropped it.',
       noSelective: 'The {rd} KDC refuses a ticket for {srv}: selective authentication is on and {un}\\Domain Users lack Allowed to Authenticate on {srv}. The ACE alone does not help.',
       capNoAce: 'The trust only makes {u} eligible: the ACL of {r} grants nothing to {un} users.',
       capNoAceSame: 'The ACL of {r} grants nothing to {un} users.',
-      capNoAceFiltered: 'SID filtering dropped the {rn}\\Domain Admins SID from SID History.',
+      capNoAceFiltered: 'SID filtering dropped the SID of the group {hs} from SID History.',
       blockExternal: 'An external trust is not transitive: a user from {ud} does not get through to {rd}.',
       blockThird: 'Forest trusts do not chain: {a}–{b} and {b}–{c} do not give {a}–{c}. {u} does not get through to {rd}.',
       blockDirection: 'The trust points the other way: {ud} trusts {rd}, so users from {rf} may come into {uf}, not the reverse.',
@@ -311,12 +305,12 @@
         'external trust links just two domains. A shortcut inside a forest only shortens the path.</p>' +
         '<p>A trust is not a permission: an ACE on the resource must still grant access. With selective authentication the ' +
         'user from the other side also needs Allowed to Authenticate on the computer. SID filtering drops the SIDs from ' +
-        'outside the trusted domain or forest; switched off on an external trust, it lets through every SID the other side ' +
-        'sends. A forest trust still drops the resource forest\'s own SIDs.</p>' +
+        'outside the trusted domain or forest; switched off, it also lets through groups that administrators created elsewhere ' +
+        '(RID 1000 or higher), but never the resource forest\'s own SIDs or the built-in admin groups.</p>' +
         '<p>Kerberos crosses the trusts hop by hop: each KDC on the path gives a referral for the next domain, and the ' +
         'resource domain\'s KDC gives the service ticket.</p>' +
         '<p>Settings: ACE on the share adds a group with Modify whose members are the user\'s domain\'s Domain Users. SID ' +
-        'History in the token adds the SID of the resource domain\'s Domain Admins, to show what SID filtering does. ' +
+        'History in the token: the user\'s account was migrated from the retired domain LEGACY, so the token also carries the SID of its group Projects, which the share\'s ACL still names. ' +
         'Selective authentication and SID filtering apply to every forest and external trust of the scenario.</p>'
     }
   };
