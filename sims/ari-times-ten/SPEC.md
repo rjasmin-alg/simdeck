@@ -117,7 +117,7 @@ Edge cases (script): 1000 · 1000 = 1 000 000 (4 steps); 1001 · 1000 and 2000 �
 
 - **Teacher:** what moves and the numbers: "1. pomak od 2 (or "Jedan pomak:"): svaka znamenka jedno mjesto ulijevo: 4 D → 4 S,
   7 J → 7 D. Jedinice su prazne: pišem 0. 470." Dividing: "… udesno; 0 iz jedinica izlazi." The last step: the
-  written form and "2 nule na kraju = 2 pomaka". In base b: "10₂ = 2: svako mjesto vrijedi 2 puta više od onoga desno."
+  written form and "2 pomaka ulijevo, 2 nule više na kraju" (300 · 100 ends in four zeros, two more than 300). In base b: "10₂ = 2: svako mjesto vrijedi 2 puta više od onoga desno."
 - **Adult:** why: each unit becomes ten (b) times bigger, so 7 ones become 7 tens; nothing is left in the ones and the
   0 keeps the places; dividing, every unit becomes ten times smaller, and a 0 in the ones leaves nothing behind.
 - **Child:** one short line: "Sve znamenke jedno mjesto ulijevo. Na mjesto jedinica pišem 0." *(check)*; base 10 only
@@ -126,8 +126,8 @@ Edge cases (script): 1000 · 1000 = 1 000 000 (4 steps); 1001 · 1000 and 2000 �
 ## Terms (hr / en)
 
 tablica mjesnih vrijednosti / place-value table (curriculum); dekadske jedinice / place values (powers of ten);
-jedinice, desetice, stotice, tisućice / ones, tens, hundreds, thousands; desetice tisuća (DT), stotice tisuća (ST),
-milijun (M) / ten thousands, hundred thousands, a million *(check: the abbreviations DT, ST, M)*; množenje,
+jedinice, desetice, stotice, tisućice / ones, tens, hundreds, thousands; desettisućice (DT), stotisućice (ST),
+milijun (M) / ten thousands, hundred thousands, a million *(check: the abbreviation M)*; množenje,
 dijeljenje / multiplication, division ("množenje brojem 100", the curriculum's "množi … brojevima 10, 100 i 1000",
 which avoids s/sa before a number); pomak (ulijevo, udesno) / move (left, right) *(check)*; umnožak, količnik /
 product, quotient; baza / base.

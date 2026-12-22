@@ -82,8 +82,8 @@
       placeName1: 'desetice',
       placeName2: 'stotice',
       placeName3: 'tisućice',
-      placeName4: 'desetice tisuća',
-      placeName5: 'stotice tisuća',
+      placeName4: 'desettisućice',
+      placeName5: 'stotisućice',
       placeName6: 'milijuni',
 
       whyTitle: 'Kamo ide svaka znamenka',
@@ -91,8 +91,8 @@
       whyZero: 'Nula na kraju drži mjesto.',
       whyZeros: 'Nule na kraju drže mjesta.',
       decTitle: 'Isti brojevi dekadski',
-      decMul: '10 u bazi {b} vrijedi {b}: svaki pomak ulijevo množi s {b}.',
-      decDiv: '10 u bazi {b} vrijedi {b}: svaki pomak udesno dijeli s {b}.',
+      decMul: '10 u bazi {b} vrijedi {b}: svaki pomak ulijevo množi brojem {b}.',
+      decDiv: '10 u bazi {b} vrijedi {b}: svaki pomak udesno dijeli brojem {b}.',
       decBin: 'Zato pisano množenje u bazi 2 samo zbraja pomaknute retke.',
 
       mcHead: 'Tipična pogreška',
@@ -133,11 +133,11 @@
       cMoveMulT: 'svaka znamenka jedno mjesto ulijevo ({op}), a na mjesto jedinica pišem 0: {v}.',
       cMoveDivT: 'svaka znamenka jedno mjesto udesno ({op}), a 0 iz jedinica izlazi iz tablice: {v}.',
       cMoveMulA: 'Svaka jedinica postaje {b} puta veća: {ex}. Na mjestu jedinica ne ostaje ništa, a 0 drži ostale znamenke na njihovim mjestima.',
-      cMoveDivA: 'Svaka jedinica postaje {b} puta manja: {ex}. Nula jedinica podijeljena s {b} je nula, pa se ništa ne gubi.',
+      cMoveDivA: 'Svaka jedinica postaje {b} puta manja: {ex}. Nula jedinica podijeljena brojem {b} je nula, pa se ništa ne gubi.',
       cMoveMulC: 'Sve znamenke jedno mjesto ulijevo. Na mjesto jedinica pišem 0.',
       cMoveDivC: 'Sve znamenke jedno mjesto udesno. Nula odlazi.',
       // the result, outside the table
-      cDoneMulT: 'Izvan tablice: {e}. {moves} ulijevo, {zeros} na kraju.',
+      cDoneMulT: 'Izvan tablice: {e}. {moves} ulijevo, {zeros} više na kraju.',
       cDoneDivT: 'Izvan tablice: {e}. {moves} udesno, {zeros} manje na kraju.',
       cDoneMulA: '{e}: svaka znamenka vrijedi {by} puta više nego prije, a broj je zbroj vrijednosti svojih znamenaka: {sum}.',
       cDoneDivA: '{e}: svaka znamenka vrijedi {by} puta manje nego prije, a broj je zbroj vrijednosti svojih znamenaka: {sum}.',
@@ -149,7 +149,7 @@
       cOverA: '{e} bilo bi {r}, više od milijuna. Ova stranica računa do milijuna, kao 4. razred.',
       cOverC: 'To je više od milijuna.',
       cStopT: 'Iz jedinica bi morala izaći znamenka {d}, a izaći smije samo 0. Brojem {by} dijelimo samo brojeve {end}. ({n} : {by} = {q}, ostatak {r}: to je dijeljenje s ostatkom.)',
-      cStopA: 'Pomak udesno svaku jedinicu čini {b} puta manjom. Znamenka jedinica {d} podijeljena s {b} ne daje cijeli broj jedinica, a desno od jedinica cijeli broj nema mjesta. Zato dijelimo samo brojeve {end}.',
+      cStopA: 'Pomak udesno svaku jedinicu čini {b} puta manjom. Znamenka jedinica {d} podijeljena brojem {b} ne daje cijeli broj jedinica, a desno od jedinica cijeli broj nema mjesta. Zato dijelimo samo brojeve {end}.',
       cStopC: 'Ne ide: {d} ne smije izaći iz tablice.',
 
       explain: '<p>U <b>tablici mjesnih vrijednosti</b> svako mjesto vrijedi deset puta više od mjesta desno od njega: ' +
@@ -161,7 +161,7 @@
         'izlazi iz tablice i ništa se ne gubi. Ako na mjestu jedinica nije 0, dijeljenje s 10 ne daje cijeli broj (to je ' +
         'dijeljenje s ostatkom), pa na ovoj razini s 10 dijelimo samo brojeve koji završavaju nulom, sa 100 one s dvije ' +
         'nule na kraju. Nula u sredini broja nije ta nula: 3040 : 10 = 304.</p>' +
-        '<p>Najprije u tablici, zatim izvan nje, pravilnim zapisom (47 · 100 = 4700), kako preporučuje kurikul za 3. ' +
+        '<p>Najprije u tablici, zatim izvan nje, pravilnim zapisom (47 · 100 = 4700), kako preporučuje kurikulum za 3. ' +
         'razred. <b>U bilo kojoj bazi</b> b isto vrijedi za množenje s b: zapisano u bazi b, b je „10”, pa pomak ' +
         'ulijevo množi s b. U bazi 2 to je množenje s 2.</p>'
     },
@@ -288,7 +288,7 @@
       cMoveDivA: 'Every unit becomes {b} times smaller: {ex}. Zero ones divided by {b} is zero, so nothing is lost.',
       cMoveMulC: 'All digits one place left. I write 0 in the ones place.',
       cMoveDivC: 'All digits one place right. The 0 goes away.',
-      cDoneMulT: 'Outside the table: {e}. {moves} left, {zeros} at the end.',
+      cDoneMulT: 'Outside the table: {e}. {moves} left, {zeros} more at the end.',
       cDoneDivT: 'Outside the table: {e}. {moves} right, {zeros} fewer at the end.',
       cDoneMulA: '{e}: every digit is worth {by} times more than before, and a number is the sum of what its digits are worth: {sum}.',
       cDoneDivA: '{e}: every digit is worth {by} times less than before, and a number is the sum of what its digits are worth: {sum}.',

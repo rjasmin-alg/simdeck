@@ -66,20 +66,22 @@ numbers: `SPEC.md`.
   ("Množi i dijeli brojeve s 10 i 100."), A.3.1 ("Tablica mjesnih vrijednosti": the term is confirmed, which
   `ari-place-value` had marked *(check)*). No example numbers are given, so the presets are mine.
 - Croatian textbooks for grades 3–4 were not available offline. **Marked *(check)*:**
-  - the place abbreviations beyond T: **DT, ST, M** (desetice tisuća, stotice tisuća, milijuni) and English TTh, HTh, M;
+  - the place abbreviations **M** (milijuni) and English TTh, HTh, M;
   - **"pomak"** (a move of the digits) and "pomiče se ulijevo / udesno" as the lesson's words;
   - the child's sentences "Sve znamenke jedno mjesto ulijevo. Na mjesto jedinica pišem 0." and "… udesno. Nula
     odlazi.";
   - "završava s dvije nule" (colloquial; the formal instrumental is "s dvjema nulama");
-  - grouping numbers of five digits and more by three with a space (and four-digit numbers without).
+- Confirmed on 2026-12-22: **DT, ST** in a grade 4 manual, "1 ST = 10 DT = 100 T"
+  (https://www.profil-klett.hr/sites/default/files/metodicki-kutak/super_matematika_4_prir_2021_-_low.pdf); *desettisućice, stotisućice* in
+  the curriculum, A.4.1; a space in numbers "kad je broj veći od 9999", https://pravopis.hr/uploads/hr-pravopis.pdf .
 - The typical mistakes (a 0 too few, a 0 crossed out from the middle) are the classic ones of the school-arithmetic
   literature, from general knowledge *(check)*.
 - Base b: positional notation, standard.
 
 ## Term pairs
 
-tablica mjesnih vrijednosti / place-value table; pomak (ulijevo, udesno) / move (left, right) *(check)*; desetice
-tisuća / ten thousands; stotice tisuća / hundred thousands. Not added to the glossary (the `ari-` pages do not use it).
+tablica mjesnih vrijednosti / place-value table; pomak (ulijevo, udesno) / move (left, right) *(check)*;
+desettisućice / ten thousands; stotisućice / hundred thousands. Not added to the glossary (the `ari-` pages do not use it).
 
 ## Shared requests
 
