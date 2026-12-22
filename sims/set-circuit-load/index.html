@@ -138,6 +138,9 @@
   white-space: nowrap;
   overflow: hidden;
 }
+/* a segment narrower than its label (phone) shows none; the chip above has the watts */
+[data-sim="set-circuit-load"] .cl-seg { container-type: inline-size; }
+@container (max-width: 3.2rem) { [data-sim="set-circuit-load"] .cl-kw { display: none; } }
 [data-sim="set-circuit-load"] .cl-over { position: absolute; top: 0; bottom: 0; background-color: color-mix(in srgb, var(--danger) 35%, transparent); }
 [data-sim="set-circuit-load"] .cl-limit { position: absolute; top: -2px; bottom: -2px; width: 0.3rem; margin-left: -0.15rem; background: var(--ink); }
 [data-sim="set-circuit-load"] .cl-read { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.8rem; margin: 0; }
@@ -159,7 +162,9 @@
 [data-sim="set-circuit-load"] .cl-fill { position: absolute; top: 0; bottom: 0; left: 0; background: var(--warn); }
 [data-sim="set-circuit-load"] .cl-drum[data-over] .cl-fill { background-color: var(--danger); }
 [data-sim="set-circuit-load"] .cl-therm .cl-limit { top: 0; bottom: 0; }
-[data-sim="set-circuit-load"] .cl-scale { display: flex; justify-content: space-between; color: var(--muted); font-family: var(--mono); font-size: var(--fs-sm); }
+[data-sim="set-circuit-load"] .cl-scale { position: relative; display: flex; justify-content: space-between; color: var(--muted); font-family: var(--mono); font-size: var(--fs-sm); }
+/* the limit's label starts at its mark: the ▲ stands under the line */
+[data-sim="set-circuit-load"] .cl-scale .cl-at { position: absolute; margin-left: -0.5ch; white-space: nowrap; }
 [data-sim="set-circuit-load"] .cl-temp { font-family: var(--mono); font-size: 1.6rem; font-weight: 700; }
 [data-sim="set-circuit-load"] .cl-drum[data-over] .cl-temp { color: var(--danger); }
 [data-sim="set-circuit-load"] .cl-verdict { font-weight: 700; }
@@ -294,14 +299,14 @@
     attrs['aria-label'] = t('plugLabel', { id: slot, what: t('plugTitle', { dev: t('dev_' + x.device), w: x.w, a: A(x.amps) }) });
     return h('button', attrs,
       h('b', { class: x.live ? null : 'cl-dark' }, t('dev_' + x.device)),
-      h('span', { class: 'cl-num' }, x.w + ' W · ' + A(x.amps) + ' A'),
+      h('span', { class: 'cl-num' }, x.w + '\u00a0W · ' + A(x.amps) + '\u00a0A'),
       x.offPlan ? h('span', { class: 'cl-off' }, t('offPlan')) : null);
   }
 
   function fixedChip(s, x) {
     return h('div', { class: 'cl-chip sd-fill', dataset: x.live ? { c: COLOUR[x.dept] } : { c: COLOUR[x.dept], dark: '' } },
       h('b', { class: x.live ? null : 'cl-dark' }, t('dev_' + x.device)),
-      h('span', { class: 'cl-num' }, x.w + ' W · ' + A(x.amps) + ' A'),
+      h('span', { class: 'cl-num' }, x.w + '\u00a0W · ' + A(x.amps) + '\u00a0A'),
       h('span', null, t('fixed')));
   }
 
@@ -311,7 +316,7 @@
       var w = 100 * x.w / scale, seg = h('div', {
         class: 'cl-seg sd-fill' + (x.live ? '' : ' sd-hatch'), dataset: { c: COLOUR[x.dept] },
         style: { left: left + '%', width: w + '%' }, translate: 'no'
-      }, w >= 11 ? kW(x.w) + ' kW' : '');
+      }, w >= 11 ? h('span', { class: 'cl-kw' }, kW(x.w) + ' kW') : '');
       left += w;
       return seg;
     });
@@ -374,7 +379,7 @@
       h('div', { class: 'cl-therm', role: 'img', 'aria-label': t('tempScale', { t: T(r.temp) }) },
         h('div', { class: 'cl-fill' + (r.over ? ' sd-hatch' : ''), style: { width: fill + '%' } }),
         h('div', { class: 'cl-limit', style: { left: limitAt + '%' } })),
-      h('div', { class: 'cl-scale' }, data(k.ambient + ' °C'), h('span', null, t('tempLimit', { limit: k.limit })), data(THERM_MAX + ' °C')),
+      h('div', { class: 'cl-scale' }, data(k.ambient + ' °C'), h('span', { class: 'cl-at', style: { left: limitAt + '%' } }, '▲ ' + t('tempLimit', { limit: k.limit })), data(THERM_MAX + ' °C')),
       verdict,
       h('span', { class: 'cl-small' }, t('drumMax', { a: A(r.maxAmps), kw: kW(r.maxW) })));
   }

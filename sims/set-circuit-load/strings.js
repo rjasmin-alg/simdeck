@@ -21,7 +21,7 @@
       'preset_one-lamp': 'Jedan reflektor od 2 kW',
       'hint_one-lamp': '2000 W / 230 V = 8,7 A od 16 A',
       preset_trip: 'Dva reflektora od 2 kW na krugu',
-      hint_trip: '17,4 A > 16 A: osigurač izbaci',
+      hint_trip: '17,4 A > 16 A: krug je preopterećen',
       preset_spread: 'Isti reflektori na dva kruga',
       hint_spread: '8,7 A na svakom krugu',
       preset_coiled: '2 kW kroz namotan kabel',
@@ -108,16 +108,16 @@
       explain: '<p><b>Vati i amperi.</b> Snaga reflektora (P, u vatima) podijeljena naponom mreže (U = 230 V) daje struju ' +
         'koju vuče (I, u amperima): P = U · I, pa 2 kW pri 230 V vuče oko 8,7 A. Osigurač i kabel broje ampere, ne vate.</p>' +
         '<p><b>Osigurač.</b> Svaki strujni krug ima svoj osigurač (automatski prekidač). Krug od 16 A nosi oko 3,7 kW, ' +
-        'stariji krug od 10 A oko 2,3 kW. Struje svih uređaja na krugu se zbrajaju; kad zbroj prijeđe granicu, osigurač ' +
-        'izbaci. Kod malog preopterećenja ne izbaci odmah nego nakon nekoliko minuta, pa reflektori ' +
-        'prođu probu i ugase se usred kadra. Sve na tom krugu ostaje bez struje, i oprema drugog odjela: zato električari ' +
+        'stariji krug od 10 A oko 2,3 kW. Struje svih uređaja na krugu se zbrajaju; kad zbroj prijeđe granicu, krug je ' +
+        'preopterećen i osigurač izbacuje. Kod malog preopterećenja ne izbaci odmah: po normi EN 60898-1 do 1,13 puta oznake drži barem sat, a unutar sata sigurno izbaci tek od 1,45 puta. Zato reflektori prođu probu, a osigurač može izbaciti kasnije, usred kadra; stranica odmah pokazuje krajnje stanje. To što drži ne znači da je krug u granici. ' +
+        'Kad izbaci, sve na tom krugu ostaje bez struje, i oprema drugog odjela: zato električari ' +
         'planiraju koji je krug čiji, a ostali uključuju samo gdje im se kaže. Kuhalo u hodniku ugasi kameru.</p>' +
         '<p><b>Kabel na bubnju.</b> Kabel se grije razmjerno kvadratu struje koja kroz njega teče: dvostruka struja, ' +
         'četiri puta više topline. Odmotan predaje toplinu zraku. Namotan na bubanj, zavoji griju jedan drugoga i toplina ' +
         'izlazi samo s vanjske strane bubnja; ovdje ga isti reflektor zagrije dvanaest puta više, pa podnosi oko 4,8 A umjesto ' +
         '16,8 A. Osigurač to ne vidi: 8,7 A je daleko ispod 16 A, a izolacija već omekšava. Zato se kabel odmotava do kraja ' +
         'prije nego što se na njega išta uključi; bubnjevi imaju oznaku za dva opterećenja, namotan i odmotan. Zagrijavanje ' +
-        'traje desetak minuta i više; stranica pokazuje stalno stanje.</p>' +
+        'traje više desetaka minuta; stranica pokazuje stalno stanje.</p>' +
         '<p><b>Spajanje nije na ovoj stranici.</b> Odakle dolazi struja (razvodna ploča zgrade, agregat) planiraju i spajaju ' +
         'ovlašteni električari, u dogovoru s <i lang="en">gafferom</i> (šefom rasvjete); jači osigurač nije rješenje, jer ' +
         'odgovara žicama iza njega. Stranica pokazuje opterećenje, nikad spajanje.</p>' +
@@ -138,7 +138,7 @@
       'preset_one-lamp': 'One 2 kW lamp',
       'hint_one-lamp': '2000 W / 230 V = 8.7 A of 16 A',
       preset_trip: 'Two 2 kW lamps on one circuit',
-      hint_trip: '17.4 A > 16 A: the breaker trips',
+      hint_trip: '17.4 A > 16 A: the circuit is overloaded',
       preset_spread: 'The same lamps on two circuits',
       hint_spread: '8.7 A on each circuit',
       preset_coiled: '2 kW through a coiled cable',
@@ -226,9 +226,9 @@
         'current it draws (I, in amperes): P = V × I, so 2 kW at 230 V draws about 8.7 A. The breaker and the cable count ' +
         'amps, not watts.</p>' +
         '<p><b>The breaker.</b> Every circuit has its own breaker. A 16 A circuit carries about 3.7 kW, an older 10 A ' +
-        'circuit about 2.3 kW. The currents of everything on a circuit add up; when the sum passes the limit, the breaker ' +
-        'trips. On a small overload it does not trip at once but after a few ' +
-        'minutes, so the lamps get through the rehearsal and go out mid-take. Everything on that circuit loses power, another ' +
+        'circuit about 2.3 kW. The currents of everything on a circuit add up; when the sum passes the limit, the circuit ' +
+        'is overloaded and the breaker trips. On a small overload it does not trip at once: by the standard EN 60898-1 it holds for at least an hour up to 1.13 times its rating, and is sure to trip within an hour only from 1.45 times. So the lamps get through the rehearsal and the breaker can trip later, mid-take; the page shows the end state at once. That it holds does not mean the circuit is within its limit. ' +
+        'When it trips, everything on that circuit loses power, another ' +
         'department\'s equipment too: that is why the electricians plan which circuit is whose, and everyone else plugs in only ' +
         'where they are told. A kettle in the hall puts out the camera.</p>' +
         '<p><b>The cable drum.</b> A cable heats with the current through it, with its square: twice the current, four times ' +

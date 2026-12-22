@@ -16,8 +16,8 @@ explorer.
   department's circuit; the 10 A circuit shows that the breaker, not the socket, sets the limit, and gives make-up a
   reason to wander to the hall with the kettle.
 - **A trip is the end state.** The model trips a circuit as soon as its demand is above In × V; the real delay of a
-  breaker's thermal part (minutes on a small overload, which is why it happens mid-take) is in the explanation and in
-  the camera caption ("mid-take"), not modelled in time. Unplugging returns the circuit at once, and the caption says
+  breaker's thermal part (at least an hour up to 1.13 In, which is why it happens mid-take) is in the explanation and
+  in the camera caption ("mid-take"), not modelled in time. Unplugging returns the circuit at once, and the caption says
   the electricians reset the breaker.
 - **Steady temperature for the drum.** T = 25 °C + k·I², coiled k 12 times unwound. The ratio and the 70 °C limit are
   chosen so the drum carries about 1.1 kW coiled and 3.9 kW unwound, close to the two loads drums are marked with
@@ -54,10 +54,14 @@ Loanword from the owner's list, used as written: *gaffer* (explanation glosses i
 - *brifing* in the foot line, as on `set-chain-of-command` *(check)*
 - No calls (Tišina!, Akcija! …) appear on this page.
 
+## Checked in the audit (2026-12-22)
+
+- EN 60898-1: "Conventional non-tripping current 1.13 x In, Conventional tripping current 1.45 x In, Conventional time
+  1h", quoted by a breaker maker (https://www.se.com/za/en/faqs/FA369327); the standard itself is paid and not
+  read. The explanation used to say a small overload trips "after a few minutes": wrong for 1.087 In and 1.033 In.
+
 ## Unchecked (*(check)*)
 
-- EN 60898-1 conventional non-tripping and tripping currents (1.13 In, 1.45 In within an hour): from memory, the
-  standard is paid; only in SPEC.md and, qualitatively ("a few minutes"), in the explanation.
 - EN 61242 (cable reels) marking of the maximum load fully wound and fully unwound: from the standard's catalogue
   pages, a Dutch inspection guide and a maker's FAQ found by a web search, not from the clause itself. The page says
   "drums are marked with two loads, wound and unwound" without a figure.

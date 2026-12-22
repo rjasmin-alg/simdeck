@@ -44,7 +44,7 @@ The model holds no words; the page names rooms, devices and departments from `st
 |---|---|---|
 | 1 | **Current from power:** I = P / V with V = 230 V (single-phase mains). 2000 W → 8.70 A; 1000 W → 4.35 A; 650 W → 2.83 A; 2200 W → 9.57 A; 800 W → 3.48 A. | P = V × I (standard, for a resistive load such as a tungsten lamp or a kettle); 230 V: the EU's nominal low voltage (IEC 60038, catalogue §4.14 says it may be on the page) |
 | 2 | **A circuit's demand** is the sum of the power of every device on it, fixed ones and the drum's outlets included; its current is demand / V. Currents in parallel add (Kirchhoff). | standard |
-| 3 | **Breaker:** a circuit trips when its demand is **above** In × V (16 A → 3680 W; 10 A → 2300 W). **Tie-break:** exactly at the rating does not trip. Compared in whole watts, so the tie is exact. A tripped circuit carries nothing: every device on it is dark. Real breakers trip on a slight overload only after minutes (their thermal part; EN 60898-1 conventional non-tripping current 1.13 In, tripping current 1.45 In within an hour *(check)*), which is why it so often happens mid-take; the model shows the end state, the explanation says so. | breaker behaviour simplified; EN 60898-1 *(check)* |
+| 3 | **Breaker:** a circuit trips when its demand is **above** In × V (16 A → 3680 W; 10 A → 2300 W). **Tie-break:** exactly at the rating does not trip. Compared in whole watts, so the tie is exact. A tripped circuit carries nothing: every device on it is dark. Real breakers do not trip at once on a slight overload: by EN 60898-1 a breaker holds for at least an hour up to 1.13 In and must trip within an hour only from 1.45 In. The `trip` (1.087 In) and `camera` (1.033 In) presets are below 1.13 In, `makeup` (1.304 In) lies between the two; the model shows the end state at once and the explanation says so, gives both figures and adds that a breaker that holds does not mean the circuit is within its limit. `set-phase-balance` says the same in the same words. | breaker behaviour simplified; EN 60898-1 as quoted by a breaker maker, https://www.se.com/za/en/faqs/FA369327 |
 | 4 | **Cable temperature:** at steady state a cable's rise over the air is proportional to I² (heat made I²R, heat shed proportional to the rise): T = 25 °C + k·I². Unwound k = 4/25 = 0.16 K/A²; coiled on its drum k = 48/25 = 1.92 K/A² (12 times: the inner turns are wrapped in the outer ones and shed heat only through the drum's outside). Limit 70 °C (the insulation starts to soften, illustrative). **Tie-break:** at the limit is not over; compared as integers (k_num·P² > k_den·V²·45). So the most it carries: unwound √(45/0.16) = 16.8 A (3857 W, just above the breaker: the breaker protects it); coiled √(45/1.92) = 4.84 A (1113 W: far below the breaker, which never trips for it). Cable drums are marked with two loads, wound and unwound, in that proportion *(check: EN 61242 marking clause)*. | Joule heating and linear cooling (standard); the ratio and the limit illustrative, close to drum markings of about 1000 W wound / 3500 W unwound *(check)* |
 | 5 | **The drum carries** the sum of its two outlets, only while its circuit is live; on a tripped circuit it carries 0 and is at 25 °C. The drum is plugged into c1 and its load counts in c1's demand (rule 2). | rules 2 and 3 |
 | 6 | **Off-plan and dark departments:** a device is off-plan when its department is not the circuit's (a lamp on the camera's circuit, the kettle in the hall). When a circuit trips, every department with a device on it is dark, fixed devices included; lists of departments are always in the order electric, camera, make-up (tie-break). `cameraDark` is true when the camera's department is dark. | the concept: "a lamp plugged into another department's circuit trips their equipment too" |
@@ -97,7 +97,7 @@ the building's supply or a generator is licensed electricians' work and that the
 
 - "A 2 kW lamp is 2 A" (or watts and amps are the same thing): every chip shows P and I.
 - "If the breaker did not trip, the cable is fine": the coiled drum at 8.7 A, 170 °C, breaker quiet.
-- "The breaker trips the moment I plug in": the explanation's thermal delay, mid-take.
+- "The breaker trips the moment I plug in" and "it holds, so the load is fine": the explanation's 1.13 and 1.45 times.
 - "Any free socket is free": the kettle in the hall darkens the camera.
 - "A bigger breaker would fix it": the explanation: the breaker matches the wiring behind it, and only the electricians
   change the supply.
@@ -107,7 +107,8 @@ the building's supply or a generator is licensed electricians' work and that the
 - Directive 2014/35/EU (low voltage) and IEC 60038 (standard voltages, 230/400 V): the 230 V on the page *(check:
   the IEC 60038 edition; HRN EN 60038)*.
 - EN 60898-1, circuit-breakers for overcurrent protection for household and similar installations: conventional
-  non-tripping and tripping currents 1.13 In and 1.45 In *(check, not read: the standard is paid)*.
+  non-tripping and tripping currents 1.13 In and 1.45 In, conventional time 1 h (the standard is paid; the figures as
+  quoted by a breaker maker: https://www.se.com/za/en/faqs/FA369327).
 - EN 61242, cable reels for household and similar purposes (≤ 16 A): marking of the maximum load fully wound and fully
   unwound, and temperature protection unwound, partly and fully wound *(check: known from the standard's catalogue
   pages, a Dutch inspection guide (nen.sulerr.com, "Extension cords & cable reels — inspection criteria") and a maker's
