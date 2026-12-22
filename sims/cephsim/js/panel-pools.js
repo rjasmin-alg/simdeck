@@ -66,7 +66,9 @@ export function poolWarning(doc, pool) {
     return t('pools.wUndersized', { want, domain, have });
   }
   if (pool.type === 'erasure' && have === want) {
-    return t('pools.wExact', { want, domain, have });
+    return want - 1 === poolMinSize(pool)
+      ? t('pools.wExact', { want, domain, have })
+      : t('pools.wExactSpare', { want, domain, have });
   }
   if (pool.pgp_num < pool.pg_num) {
     return t('pools.wPgp', { pgp: pool.pgp_num, pg: pool.pg_num });
@@ -150,7 +152,7 @@ function clientGroups(der) {
     return row(rbdKey(img.id), img.name,
       t('pools.rbdMeta', { pool: esc(img.pool), kind: img.thin ? t('pools.thin') : t('pools.thick') }),
       s ? t('pools.rbdNums', { used: fmtBytes(s.used), prov: fmtBytes(s.provisioned),
-        state: s.up ? t('pools.up') : t('pools.readOnly') }) : '',
+        state: s.up ? t('pools.up') : t('pools.blocked') }) : '',
       s && !s.up ? s.reasons.map(engineText).join('; ') : '');
   }).join('') || `<p class="hint">${t('pools.noRbd')}</p>`;
 

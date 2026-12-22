@@ -15,7 +15,7 @@ import {
   newMap, addDevice, addBucket, addRule, finalize, defaultReweights, devicesUnder, ancestry,
 } from '../js/engine/crushmap.js';
 import {
-  evaluatePool, mapPool, pgToPps, poolWidth, poolMinSize, poolEfficiency,
+  evaluatePool, mapPool, pgState, pgToPps, poolWidth, poolMinSize, poolEfficiency,
 } from '../js/engine/pgmap.js';
 import {
   osdUsage, clusterDf, poolDf, ruleAvail, ruleWeightMap, fmtBytes, RATIOS, TiB,
@@ -278,6 +278,27 @@ check('min_size decides inactive vs merely degraded', () => {
   assert(one.degraded > 0, 'one host down degraded nothing at all');
   assert(two.inactive > 0, 'two hosts down left every PG active at min_size 2');
   return `1 host: ${one.degraded} degraded / 0 inactive — 2 hosts: ${two.degraded} degraded / ${two.inactive} inactive`;
+});
+
+check('min_size defaults are Ceph\'s: k + min(1, m - 1), and size - floor(size / 2)', () => {
+  const ec = (k, m) => poolMinSize({ type: 'erasure', k, m });
+  const rep = (size) => poolMinSize({ type: 'replicated', size });
+  assert(ec(4, 2) === 5 && ec(8, 3) === 9 && ec(2, 1) === 2, `4+2 ${ec(4, 2)}, 8+3 ${ec(8, 3)}, 2+1 ${ec(2, 1)}`);
+  const got = [1, 2, 3, 4, 5, 6].map(rep).join(' ');
+  assert(got === '1 1 2 2 3 3', `replicated 1-6: ${got}`);
+  assert(poolMinSize({ type: 'erasure', k: 4, m: 2, min_size: 4 }) === 4, 'a min_size set by hand must win');
+  return '4+2 -> 5, 2+1 -> 2, size 4 -> 2';
+});
+
+check('a PG below min_size is peered while its data is there, incomplete when it is not', () => {
+  const rep = { type: 'replicated', size: 3, min_size: 2 };
+  const ec = { type: 'erasure', k: 4, m: 2 };
+  const st = (pool, set, down) => pgState(pool, set, new Set(down)).state;
+  assert(st(rep, [0, 1, 2], [0, 1]) === 'undersized+degraded+peered', st(rep, [0, 1, 2], [0, 1]));
+  assert(st(ec, [0, 1, 2, 3, 4, 5], [0, 1]) === 'undersized+degraded+peered', '4+2 with 4 live');
+  assert(/^incomplete/.test(st(ec, [0, 1, 2, 3, 4, 5], [0, 1, 2])), '4+2 with 3 live');
+  assert(st(ec, [0, 1, 2, 3, 4, 5], [0]) === 'active+undersized+degraded', '4+2 with 5 live');
+  return 'peered with k live shards or more, incomplete below k';
 });
 
 check('an EC pool survives exactly m failures and no more', () => {

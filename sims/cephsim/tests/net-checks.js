@@ -28,11 +28,11 @@ const checkNames = (d) => new Set(d.health.checks.map((c) => c.name));
 // Every name this simulator is allowed to emit. Ceph's real ones only — if a
 // check gets invented, this list is where the argument has to happen.
 const REAL_CEPH_CHECKS = new Set([
-  'MON_DOWN', 'MGR_DOWN', 'OSD_DOWN', 'OSD_HOST_DOWN', 'OSD_OUT',
+  'MON_DOWN', 'MGR_DOWN', 'OSD_DOWN', 'OSD_HOST_DOWN',
   'OSD_FULL', 'OSD_BACKFILLFULL', 'OSD_NEARFULL',
   'PG_AVAILABILITY', 'PG_DEGRADED', 'OBJECT_MISPLACED',
-  'TOO_FEW_PGS', 'TOO_MANY_PGS',
-  'MDS_ALL_DOWN', 'FS_DEGRADED', 'MDS_INSUFFICIENT_STANDBY',
+  'TOO_MANY_PGS',
+  'MDS_ALL_DOWN', 'MDS_UP_LESS_THAN_MAX', 'MDS_INSUFFICIENT_STANDBY',
 ]);
 
 // ---------------------------------------------------------------- quorum ----
@@ -183,13 +183,32 @@ check('a single MDS with no standby is called out before it bites', () => {
 });
 
 // --------------------------------------------------------------- health -----
-check('an even monitor count is called out as pointless', () => {
+check('an even monitor count raises no health check: Ceph has none for it', () => {
   const doc = sample('hyperconverged');
   doc.hosts[2].daemons = doc.hosts[2].daemons.filter((x) => x !== 'mon');
   const d = ev(doc);
-  const mon = d.health.checks.find((c) => c.name === 'MON_DOWN');
-  assert(mon && /even number/.test(mon.summary), `expected the even-count warning, got ${mon?.summary}`);
-  return mon.summary;
+  assert(d.net.quorum.configured === 2, `${d.net.quorum.configured} monitors, expected 2`);
+  assert(!checkNames(d).has('MON_DOWN'), 'MON_DOWN with every monitor up');
+  assert(d.health.status === 'HEALTH_OK', `status ${d.health.status}`);
+  return '2 of 2 mons up: HEALTH_OK';
+});
+
+check('an OSD that is only out raises no check of its own', () => {
+  const doc = sample('hyperconverged');
+  doc.hosts[0].osds[0].in = false;
+  const d = ev(doc);
+  assert(d.health.checks.every((c) => REAL_CEPH_CHECKS.has(c.name)), [...checkNames(d)].join(', '));
+  assert(d.health.status === 'HEALTH_OK', `status ${d.health.status}: ${[...checkNames(d)].join(', ')}`);
+  return 'one OSD out: HEALTH_OK';
+});
+
+check('fewer active ranks than max_mds is MDS_UP_LESS_THAN_MAX, not FS_DEGRADED', () => {
+  const doc = sample('hyperconverged');
+  doc.fs = [{ id: 1, name: 'cephfs', dataPool: 'cephfs_data', metaPool: 'cephfs_metadata', maxMds: 2 }];
+  for (const h of doc.hosts.slice(1)) h.daemons = h.daemons.filter((x) => x !== 'mds');
+  const names = checkNames(ev(doc));
+  assert(names.has('MDS_UP_LESS_THAN_MAX') && !names.has('FS_DEGRADED'), [...names].join(', '));
+  return '1 MDS for max_mds 2';
 });
 
 check('fullness escalates warn then error at Ceph\'s own ratios', () => {
@@ -203,29 +222,29 @@ check('fullness escalates warn then error at Ceph\'s own ratios', () => {
   return [...names].filter((n) => n.startsWith('OSD_') && n.includes('FULL')).join(', ');
 });
 
-check('inactive PGs are an error and degraded ones are only a warning', () => {
+check('inactive and degraded PGs are both warnings, as in Ceph', () => {
   const doc = sample('brokenRule');
   const rack = doc.buckets.find((b) => b.name === 'rack1');
   for (const h of doc.hosts) if (h.parent === rack.id) h.up = false;
   const d = ev(doc);
   assert(checkNames(d).has('PG_AVAILABILITY'), 'no PG_AVAILABILITY with inactive PGs');
-  assert(d.health.status === 'HEALTH_ERR', 'inactive PGs must be an error');
+  assert(d.health.status === 'HEALTH_WARN', `status ${d.health.status}, expected HEALTH_WARN`);
   const avail = d.health.checks.find((c) => c.name === 'PG_AVAILABILITY');
-  assert(avail.severity === 'HEALTH_ERR', 'PG_AVAILABILITY should be an error');
+  assert(avail.severity === 'HEALTH_WARN', 'PG_AVAILABILITY should be a warning');
   const deg = d.health.checks.find((c) => c.name === 'PG_DEGRADED');
   assert(!deg || deg.severity === 'HEALTH_WARN', 'PG_DEGRADED should only be a warning');
   return `${avail.summary}`;
 });
 
-check('PG-per-OSD sizing warnings fire at Ceph\'s thresholds', () => {
+check('too many PGs per OSD warns above 250; too few never does by default', () => {
   const few = sample('threeRacks');
   few.pools = [{ ...few.pools[0], pg_num: 8, pgp_num: 8, stored: TiB }];
-  assert(checkNames(ev(few)).has('TOO_FEW_PGS'), 'no TOO_FEW_PGS with 8 pgs over 108 OSDs');
+  assert(!checkNames(ev(few)).has('TOO_FEW_PGS'), 'TOO_FEW_PGS, although mon_pg_warn_min_per_osd is 0');
 
   const many = sample('hyperconverged');
   many.pools = [{ ...many.pools[0], pg_num: 4096, pgp_num: 4096 }];
   assert(checkNames(ev(many)).has('TOO_MANY_PGS'), 'no TOO_MANY_PGS with 4096 pgs over 12 OSDs');
-  return 'TOO_FEW_PGS and TOO_MANY_PGS both fire';
+  return 'TOO_MANY_PGS fires, TOO_FEW_PGS does not';
 });
 
 check('a healthy sample really is HEALTH_OK', () => {

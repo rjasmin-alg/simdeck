@@ -106,18 +106,18 @@ function threeRacks() {
       rule(3, 'ec-host', 'host', { type: 'erasure' }),
     ],
     pools: [
-      // ~119 PG replicas per OSD across 108 OSDs, which is where Ceph wants to
-      // sit: above mon_pg_warn_min_per_osd (30) and well under the 250 cap.
-      // Small, hot pools go on NVMe; bulk data is erasure coded.
+      // ~119 PG replicas per OSD across 108 OSDs, about the 100 the autoscaler
+      // aims for (mon_target_pg_per_osd) and well under the 250 cap (mon_max_pg_per_osd).
+      // Small, hot pools go on NVMe; bulk data is erasure coded, min_size k + 1.
       { id: 1, name: 'rbd', type: 'replicated', size: 3, min_size: 2,
         pg_num: 1024, pgp_num: 1024, crush_rule: 'by-rack', stored: 40 * TiB },
       { id: 2, name: 'cephfs_metadata', type: 'replicated', size: 3, min_size: 2,
         pg_num: 128, pgp_num: 128, crush_rule: 'nvme-meta', stored: 0.5 * TiB },
-      { id: 3, name: 'cephfs_data', type: 'erasure', k: 4, m: 2, min_size: 4,
+      { id: 3, name: 'cephfs_data', type: 'erasure', k: 4, m: 2, min_size: 5,
         pg_num: 1024, pgp_num: 1024, crush_rule: 'ec-host', stored: 60 * TiB },
       { id: 4, name: 'rgw_index', type: 'replicated', size: 3, min_size: 2,
         pg_num: 64, pgp_num: 64, crush_rule: 'nvme-meta', stored: 0.1 * TiB },
-      { id: 5, name: 'rgw_data', type: 'erasure', k: 4, m: 2, min_size: 4,
+      { id: 5, name: 'rgw_data', type: 'erasure', k: 4, m: 2, min_size: 5,
         pg_num: 512, pgp_num: 512, crush_rule: 'ec-host', stored: 25 * TiB },
     ],
     fs: [{ id: 1, name: 'cephfs', dataPool: 'cephfs_data',

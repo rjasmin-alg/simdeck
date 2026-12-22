@@ -168,7 +168,7 @@ $('#pane-actions').addEventListener('click', (e) => {
       break;
     }
     case 'add-ec-pool': {
-      commitAnd(() => select(poolKey(addPool({ type: 'erasure', k: 4, m: 2, min_size: 4 }).id)));
+      commitAnd(() => select(poolKey(addPool({ type: 'erasure', k: 4, m: 2 }).id)));
       break;
     }
     case 'add-rule': {

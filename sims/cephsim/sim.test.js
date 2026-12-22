@@ -181,10 +181,13 @@ function engineLines(M) {
   run('hyperconverged', (d) => { for (const h of d.hosts) h.daemons = h.daemons.filter((x) => x !== 'mgr'); d.hosts[0].daemons.push('mgr'); d.hosts[0].up = false; });
   run('hyperconverged', (d) => { d.hosts[0].osds[0].in = false; d.hosts[1].osds[0].up = false; });
   run('hyperconverged', (d) => { for (const h of d.hosts.slice(1)) h.daemons = h.daemons.filter((x) => x !== 'mds'); });
-  run('hyperconverged', (d) => { d.pools[0].pg_num = d.pools[0].pgp_num = 4; d.pools[1].pg_num = d.pools[1].pgp_num = 4; });
+  run('hyperconverged', (d) => {                                                                // fewer MDS than max_mds
+    d.fs = [{ id: 1, name: 'cephfs', dataPool: 'cephfs_data', metaPool: 'cephfs_metadata', maxMds: 2 }];
+    for (const h of d.hosts.slice(1)) h.daemons = h.daemons.filter((x) => x !== 'mds');
+  });
   run('hyperconverged', (d) => { d.pools[0].pg_num = d.pools[0].pgp_num = 4096; });
   const fourthMon = (d) => d.hosts.push({ ...d.hosts[4], id: 'hx', name: 'ceph-x', osds: [], daemons: ['mon'] });
-  run('threeRacks', fourthMon);                                                               // an even number
+  run('threeRacks', fourthMon);                                                               // an even number: no check
   run('threeRacks', (d) => {
     fourthMon(d);
     host(d, 'ceph-r1-1').up = false;                                                          // one down, quorum holds
@@ -213,11 +216,11 @@ test('in Croatian every engine sentence is a known template and comes out transl
   const same = Object.keys(strings.en).filter((k) => k.startsWith('eng.') && strings.en[k] === strings.hr[k]
     && !strings.en[k].includes('{why}'))
     .map((k) => new RegExp(`^${strings.en[k].replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{\w+\\\}/g, '.+?')}$`));
-  assert.ok(same.length <= 1, 'eng.reweight0 is the only template that is all data');
+  assert.equal(same.length, 0, 'no template is all data');
   // The English words of the templates (pieces between placeholders), where Croatian has none of them.
-  const hrAll = Object.keys(strings.hr).filter((k) => k.startsWith('eng.')).map((k) => strings.hr[k]).join('\n');
+  const hrAll = Object.keys(strings.hr).filter((k) => k.startsWith('eng.')).flatMap((k) => strings.hr[k]).join('\n');
   const english = [...new Set(Object.keys(strings.en).filter((k) => k.startsWith('eng.'))
-    .flatMap((k) => strings.en[k].split(/\{\w+\}/)).map((x) => x.trim()).filter((x) => /[a-z]{3}/.test(x) && !hrAll.includes(x)))];
+    .flatMap((k) => [strings.en[k]].flat()).flatMap((x) => x.split(/\{\w+\}/)).map((x) => x.trim()).filter((x) => /[a-z]{3}/.test(x) && !hrAll.includes(x)))];
   assert.ok(english.length > 30, `${english.length} English pieces`);
   for (const line of lines) {
     assert.ok(isKnownEngineText(line), `no template for: ${line}`);
@@ -230,13 +233,23 @@ test('in Croatian every engine sentence is a known template and comes out transl
   assert.deepEqual(errors, []);
 });
 
+test('engine sentences with a number take the Croatian plural form', () => {
+  const { M } = loadApp({ search: '?lang=hr' });
+  const { engineText } = M['engine-text'];
+  assert.equal(engineText('pool rbd: 1 pg degraded'), 'bazen rbd: 1 PG degradiran');
+  assert.equal(engineText('pool rbd: 3 pgs degraded'), 'bazen rbd: 3 PG-a degradirana');
+  assert.equal(engineText('pool rbd: 12 pgs degraded'), 'bazen rbd: 12 PG-ova degradirano');
+  assert.equal(engineText('data pool: 1 pg degraded'), 'bazen podataka: 1 PG degradiran');
+  assert.equal(engineText('pool ec: 1 pg below min_size 5 of 6'), 'bazen ec: 1 PG ispod min_size 5 od 6');
+});
+
 test('the failure scenarios reach nearly every engine template', () => {
   const { M } = loadApp({ search: '?lang=hr' });
   const lines = engineLines(M);
   const en = strings.en;
   const used = new Set();
-  const nested = (s) => { for (const k of Object.keys(en).filter((x) => x.startsWith('eng.'))) {
-    const re = new RegExp(`^${en[k].replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{\w+\\\}/g, '(.+?)')}$`);
+  const nested = (s) => { for (const k of Object.keys(en).filter((x) => x.startsWith('eng.'))) for (const tpl of [en[k]].flat()) {
+    const re = new RegExp(`^${tpl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{\w+\\\}/g, '(.+?)')}$`);
     const m = re.exec(s);
     if (m) { used.add(k); m.slice(1).forEach(nested); }
   } };
@@ -339,7 +352,8 @@ test('every sample, tab and inspector panel opens in Chromium from file:// in hr
         await page.evaluate(() => {
           const { model } = globalThis.CephSim.modules;
           model.commit('test');
-          model.state.doc.hosts[0].osds[0].in = false;
+          model.state.doc.hosts[0].osds[0].in = false;       // starts a recovery plan; Ceph has no check for it
+          model.state.doc.hosts[0].osds[1].up = false;       // OSD_DOWN: the health changes
           model.changed();
         });
         await page.waitForFunction(() => !document.querySelector('[data-sim="step"]').disabled);

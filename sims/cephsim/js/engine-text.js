@@ -15,8 +15,8 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  *  degraded` wins over `pool {pool}: {why}`. */
 function build() {
   const en = globalThis.SimStrings?.en || {};
-  return Object.keys(en).filter((k) => k.startsWith('eng.')).map((key) => {
-    const tpl = en[key];
+  // A plural template is an array ("1 pg", "2 pgs"): each form is a pattern of the same key.
+  return Object.keys(en).filter((k) => k.startsWith('eng.')).flatMap((key) => [en[key]].flat().map((tpl) => {
     const names = [];
     const src = tpl.split(/(\{\w+\})/).map((part) => {
       const m = /^\{(\w+)\}$/.exec(part);
@@ -27,7 +27,7 @@ function build() {
       return m[1] === 'why' ? '(.+)' : '([^:]+?)';
     }).join('');
     return { key, names, re: new RegExp(`^${src}$`), literal: tpl.replace(/\{\w+\}/g, '').length };
-  }).sort((a, b) => b.literal - a.literal);
+  })).sort((a, b) => b.literal - a.literal);
 }
 
 /** `line` in the current language: matched against the English templates, `why` translated in turn. */

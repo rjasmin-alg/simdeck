@@ -13,7 +13,7 @@ import {
   DEVICE_CLASSES, DAEMONS, NETS, NIC_SPEEDS, FAILURE_DOMAINS, EC_PROFILES, classOrDefault,
 } from './catalog.js';
 import { fmtBytes, TiB, RATIOS, poolDf } from './engine/capacity.js';
-import { poolWidth, poolMinSize, poolEfficiency } from './engine/pgmap.js';
+import { poolWidth, poolMinSize, defaultMinSize, poolEfficiency } from './engine/pgmap.js';
 import { poolWarning, domainsAvailable } from './panel-pools.js';
 import { poolConsumers } from './engine/clients.js';
 import { recentEvents } from './timeline.js';
@@ -106,6 +106,8 @@ function healthSection(der) {
     ${q.configured ? stat(t('ins.quorum'),
       `${t('ins.quorumVal', { have: q.largestGroup, of: q.configured, need: q.needed })}${
         q.hasQuorum ? '' : q.partitioned ? t('ins.split') : t('ins.lost')}`) : ''}
+    ${q.configured > 0 && q.configured % 2 === 0 ? `<p class="hint" style="color:var(--warn)">${
+      t('ins.evenMons', { n: q.configured, f: q.configured / 2 - 1, m: q.configured - 1 })}</p>` : ''}
     ${der.net.enabled ? '' : `<p class="hint">${t('ins.noNet')}</p>`}
     ${der.net.uncabled.size ? `<p class="hint">${t('ins.uncabled', { n: der.net.uncabled.size })}</p>` : ''}
     ${rows || `<p class="hint">${t('ins.nothingFailing')}</p>`}
@@ -449,21 +451,22 @@ function onInput(e) {
     case 'pool-type': {
       const p = poolById(Number(id));
       p.type = el.value;
-      if (p.type === 'erasure') { p.k = p.k ?? 4; p.m = p.m ?? 2; p.min_size = p.k; }
-      else { p.size = p.size ?? 3; p.min_size = Math.max(1, p.size - 1); }
+      if (p.type === 'erasure') { p.k = p.k ?? 4; p.m = p.m ?? 2; }
+      else p.size = p.size ?? 3;
+      p.min_size = defaultMinSize(p);
       break;
     }
     case 'pool-ec': {
       const p = poolById(Number(id));
       const [k, m] = el.value.split(':').map(Number);
       p.k = k; p.m = m;
-      p.min_size = Math.min(p.min_size ?? k, k + m);
+      p.min_size = defaultMinSize(p);      // another profile is a new pool in Ceph, so it starts from the default
       break;
     }
     case 'pool-size': {
       const p = poolById(Number(id));
       p.size = Math.max(1, num());
-      if (p.min_size > p.size) p.min_size = p.size;
+      p.min_size = defaultMinSize(p);      // `ceph osd pool set … size` resets it too
       break;
     }
     case 'pool-minsize': {

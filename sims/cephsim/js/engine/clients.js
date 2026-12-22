@@ -3,7 +3,7 @@
 //
 // None of these store anything themselves. Each is a view over one or two RADOS
 // pools plus the daemons that front it, and that is the point worth teaching:
-// when CephFS goes read-only it is nearly always the pool underneath or the MDS
+// when CephFS stops answering it is nearly always the pool underneath or the MDS
 // in front, not "CephFS" as a thing.
 //
 // Data volume is deliberately a single number per client, as asked for — a
@@ -22,7 +22,7 @@ function poolStatus(evals, pool) {
   if (ev.inactive) {
     return { ok: false, why: `${ev.inactive} of ${ev.pool.pg_num} pgs below min_size ${poolMinSize(pool)}` };
   }
-  if (ev.degraded) return { ok: true, degraded: true, why: `${ev.degraded} pgs degraded` };
+  if (ev.degraded) return { ok: true, degraded: true, why: `${ev.degraded} ${ev.degraded === 1 ? 'pg' : 'pgs'} degraded` };
   return { ok: true, degraded: false, why: '' };
 }
 

@@ -210,6 +210,10 @@ export function buildCephScript() {
       L.push(`ceph osd pool set ${p.name} size ${p.size}`);
     }
     L.push(`ceph osd pool set ${p.name} min_size ${poolMinSize(p)}`);
+    // CephFS and RBD rewrite parts of objects; an erasure pool refuses that until it is allowed.
+    if (p.type === 'erasure' && (doc.fs.some((f) => f.dataPool === p.name) || doc.rbd.some((i) => i.pool === p.name))) {
+      L.push(`ceph osd pool set ${p.name} allow_ec_overwrites true`);
+    }
   }
 
   if (doc.fs.length || doc.rgw.length) {
@@ -218,7 +222,9 @@ export function buildCephScript() {
     for (const fs of doc.fs) {
       L.push(`ceph osd pool application enable ${fs.dataPool} cephfs`);
       L.push(`ceph osd pool application enable ${fs.metaPool} cephfs`);
-      L.push(`ceph fs new ${fs.name} ${fs.metaPool} ${fs.dataPool}`);
+      const ecData = doc.pools.some((p) => p.name === fs.dataPool && p.type === 'erasure');
+      if (ecData) L.push('# --force: Ceph advises a replicated default data pool and refuses an erasure one without it.');
+      L.push(`ceph fs new ${fs.name} ${fs.metaPool} ${fs.dataPool}${ecData ? ' --force' : ''}`);
       if ((fs.maxMds || 1) > 1) L.push(`ceph fs set ${fs.name} max_mds ${fs.maxMds}`);
     }
     for (const gw of doc.rgw) {

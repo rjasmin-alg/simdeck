@@ -27,10 +27,20 @@ export function poolWidth(pool) {
   return pool.type === 'erasure' ? pool.k + pool.m : pool.size;
 }
 
+/**
+ * The min_size Ceph gives a new pool (OSDMonitor.cc prepare_pool_size, osd_pool_default_min_size 0): one shard
+ * more than the data needs for erasure (k when m is 1), and size minus half of it for replicated. simdeck copy:
+ * was k and size - 1.
+ */
+export function defaultMinSize(pool) {
+  return pool.type === 'erasure'
+    ? pool.k + Math.min(1, pool.m - 1)
+    : pool.size - Math.floor(pool.size / 2);
+}
+
 /** Below this many live shards the PG stops serving I/O. */
 export function poolMinSize(pool) {
-  if (pool.min_size !== undefined) return pool.min_size;
-  return pool.type === 'erasure' ? pool.k : Math.max(1, pool.size - 1);
+  return pool.min_size !== undefined ? pool.min_size : defaultMinSize(pool);
 }
 
 /**
@@ -72,8 +82,10 @@ export function pgState(pool, rawSet, down, prevActing) {
   if (up.length === 0) {
     states.push('stale', 'inactive');
     active = false;
+  } else if (!active && pool.type === 'erasure' && up.length < pool.k) {
+    states.push('incomplete', 'inactive');           // the live shards cannot rebuild the data
   } else if (!active) {
-    states.push('incomplete', 'inactive');
+    states.push('undersized', 'degraded', 'peered'); // the data is there, too few copies to serve I/O
   } else {
     states.push('active');
   }

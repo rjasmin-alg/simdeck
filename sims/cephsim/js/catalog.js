@@ -51,8 +51,8 @@ export const SWITCHES = {
 export const NIC_SPEEDS = [1, 10, 25, 40, 100];
 
 // Ceph splits client traffic from replication traffic. Drawing them apart is
-// the point: a cluster-network outage is invisible to clients right up until
-// recovery stops working.
+// the point: writes are replicated and OSDs send heartbeats over the cluster
+// network, so clients feel its outage at once.
 export const NETS = {
   public:  { id: 'public',  get label() { return t('cat.netPublic'); },  colour: '#4a9ee0', dash: null },
   cluster: { id: 'cluster', get label() { return t('cat.netCluster'); }, colour: '#e0a54a', dash: '7 4' },

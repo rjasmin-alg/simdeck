@@ -198,8 +198,8 @@ check('a host-domain EC pool on the same hardware does NOT survive a rack failur
   // for the replicated pool does not buy rack tolerance for the EC one.
   const after = failRack(migrate(makeSample('threeRacks')), 'rack1');
   const ec = after.evals.find((e) => e.pool.name === 'cephfs_data');
-  assert(ec.inactive > 0,
-    'the 4+2 EC pool survived losing 3 of 9 hosts — it should not, m is 2');
+  // 783 of 1024 at min_size 5 (Ceph's default); 271 of them have fewer than k = 4 shards left.
+  assert(ec.inactive === 783, `${ec.inactive} PGs inactive after losing 3 of 9 hosts, expected 783`);
   const healthy = evaluate(migrate(makeSample('threeRacks')));
   const ecOk = healthy.evals.find((e) => e.pool.name === 'cephfs_data');
   assert(ecOk.inactive === 0 && ecOk.degraded === 0,
@@ -497,6 +497,15 @@ check('a pool that wants more failure domains than exist is called out', () => {
   return `3 racks: size 3 ok, size 4 warns, min_size 5 warns harder`;
 });
 
+check('losing one domain "drops to min_size" only when it does', () => {
+  const doc = migrate(makeSample('threeRacks'));
+  const drop = 'drops straight to min_size';
+  const pool = { ...doc.pools.find((p) => p.name === 'cephfs_data'), k: 6, m: 3, min_size: 7 };   // 9 hosts, 9 shards
+  assert(!poolWarning(doc, pool).includes(drop), `6+3 loses one of 9 and still has 8: ${poolWarning(doc, pool)}`);
+  assert(poolWarning(doc, { ...pool, min_size: 8 }).includes(drop), 'min_size 8 of 9 not called out');
+  return '6+3 on 9 hosts: only with min_size 8';
+});
+
 check('an EC pool sitting exactly on its domain count is flagged', () => {
   const doc = migrate(makeSample('threeRacks'));
   const rule = doc.rules.find((r) => r.name === 'ec-host');
@@ -601,6 +610,18 @@ check('the generated ceph script covers the whole design', () => {
   assert(/Review every line/.test(sh), 'no warning that this is generated');
   return `${sh.split('\n').length} lines covering ${doc.hosts.length} hosts, `
     + `${doc.rules.length} rules, ${doc.pools.length} pools`;
+});
+
+check('the ceph script allows overwrites on erasure pools under CephFS, and only there', () => {
+  loadDoc(makeSample('threeRacks'));
+  invalidate();
+  state.derived = evaluate(state.doc);
+  const sh = buildCephScript();
+  assert(sh.includes('ceph osd pool set cephfs_data allow_ec_overwrites true'), 'overwrites not enabled on cephfs_data');
+  assert(!sh.includes('rgw_data allow_ec_overwrites'), 'overwrites enabled for RGW, which does not need them');
+  assert(/ceph fs new cephfs cephfs_metadata cephfs_data --force/.test(sh), 'fs new without --force on an EC data pool');
+  assert(sh.indexOf('allow_ec_overwrites') < sh.indexOf('fs new'), 'overwrites enabled after fs new');
+  return 'allow_ec_overwrites before fs new --force';
 });
 
 check('the ceph script takes k and m from the pools, not from a guess', () => {

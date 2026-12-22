@@ -8,6 +8,8 @@
 // No DOM in this file, so node can exercise it. localStorage is feature-tested
 // for the same reason.
 
+import { defaultMinSize } from './engine/pgmap.js';
+
 export const DOC_VERSION = 1;
 const AUTOSAVE_KEY = 'cephsim.autosave.v1';
 const PREFS_KEY = 'cephsim.prefs.v1';
@@ -311,7 +313,7 @@ export function addPool(overrides = {}) {
     id: nextPoolId(),
     name: uniqueName('pool', d.pools.map((p) => p.name)),
     type: 'replicated',
-    size: 3, min_size: 2,
+    size: 3,
     pg_num: 128, pgp_num: 128,
     crush_rule: d.rules[0]?.name ?? 'replicated_rule',
     stored: 0,
@@ -320,8 +322,8 @@ export function addPool(overrides = {}) {
   if (pool.type === 'erasure') {
     pool.k = pool.k ?? 4;
     pool.m = pool.m ?? 2;
-    pool.min_size = overrides.min_size ?? pool.k;
   }
+  pool.min_size = overrides.min_size ?? defaultMinSize(pool);
   d.pools.push(pool);
   return pool;
 }

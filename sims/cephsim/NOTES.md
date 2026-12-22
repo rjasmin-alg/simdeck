@@ -14,7 +14,7 @@ shows every simdeck change. The simdeck copy is canonical from here on.
 | `app.js` | **generated**, one classic script; the page loads it after `strings.js` |
 | `strings.js` | every visible string, `{ hr, en }` |
 | `css/style.css` | the app's own chrome (simdeck additions at the end) |
-| `tests/` | the app's own 148 checks: `node tests/run.mjs` (node), `tests/checks.html` (over http) |
+| `tests/` | the app's own checks (154): `node tests/run.mjs` (node), `tests/checks.html` (over http) |
 | `sim.test.js` | simdeck's tests; runs the app's checks too, and the page in Chromium |
 
 ## Import
@@ -61,9 +61,9 @@ the preset ids are kebab-case as the manifest requires (`three-racks`, `broken-r
   text. They are marked `translate="no"` where they sit in a block of their own.
 - **What the engine explains** (health detail lines, why a client is down) is translated without touching the engine:
   `js/engine-text.js` matches each English line against the `eng.*` templates of the English table and rewrites it
-  with the Croatian ones, a nested `{why}` in turn. The engine and its 148 checks keep their English wording. A test
+  with the Croatian ones, a nested `{why}` in turn. The engine and its checks keep their English wording. A test
   drives the engine through 17 failures (split quorum, a rack down, full OSDs, a cut cluster network, …) and requires
-  every line it produces to match a template and come out with no English left; all `eng.*` templates but one are
+  every line it produces to match a template (one per plural form) and come out with no English left; all `eng.*` templates but one are
   reached (`eng.poolNotEvaluated`, which the engine says only for a pool it was never asked to evaluate).
 - **Catalog and sample labels** are getters on `strings.js` (`cat.*`, `s.*`), so every module that reads `.label`
   follows the language unchanged.
@@ -94,6 +94,29 @@ Each is marked `simdeck copy` in the code. `sim.test.js` checks the first four i
 8. **Added:** a phone layout (one column, no palette; the gate's 375×812 check), no transition under
    `?motion=reduce` or the OS setting, and the URL settings above.
 
+## Fact check (2026-12, against Ceph Squid; option values also read on Reef and Tentacle)
+
+What the original had wrong, corrected here. Paths are under https://github.com/ceph/ceph/blob/squid/.
+
+- **min_size defaults** (`defaultMinSize`): k + min(1, m − 1) for erasure (5 for 4+2, was k) and size − ⌊size/2⌋ for
+  replicated (2 for size 4, was size − 1), set again when the size or the profile changes. `src/mon/OSDMonitor.cc`
+  (`prepare_pool_size`, `prepare_command_pool_set`). The `threeRacks` erasure pools have min_size 5 too, so losing a
+  rack stops **783** of 1024 `cephfs_data` PGs; 271 of those have fewer than k shards left (the count at min_size 4).
+- **Health checks.** `PG_AVAILABILITY` is a warning (`src/mon/PGMap.cc`), so losing PGs shows HEALTH_WARN. Dropped, as
+  Ceph raises no such check: `MON_DOWN` for an even number of monitors (`src/mon/HealthMonitor.cc`; the advice is now
+  the inspector's own hint, `ins.evenMons`), `OSD_OUT` (`doc/rados/operations/health-checks.rst`), and `TOO_FEW_PGS`
+  below 30 (`mon_pg_warn_min_per_osd` is 0, `src/common/options/mgr.yaml.in`). Fewer active ranks than max_mds is
+  `MDS_UP_LESS_THAN_MAX`, not `FS_DEGRADED` (`doc/cephfs/health-messages.rst`, `src/mds/MDSMap.cc`). The `PG_DEGRADED`
+  summary no longer gives missing PG copies as an object count.
+- **PG states**: too few copies to serve I/O is `undersized+degraded+peered`; `incomplete` only when an erasure PG has
+  fewer than k shards (`doc/rados/operations/pg-states.rst`).
+- **RBD below min_size** is *blocked*, not read-only: reads wait too (`doc/rados/operations/pools.rst`).
+- **Cluster network**: it carries write replication and heartbeats, so clients feel its outage at once
+  (`doc/rados/configuration/network-config-ref.rst`).
+- **pgp_num** follows pg_num by itself since Nautilus (`doc/rados/operations/placement-groups.rst`).
+- **Exported script**: `allow_ec_overwrites` for erasure pools under CephFS or RBD, and `ceph fs new … --force` when
+  the default data pool is erasure coded (`src/mon/FSCommands.cc`). Read in the source; not run on a cluster.
+
 ## Exceptions (`#simdeck-exceptions`)
 
 `kit` (own runtime) and `text-size` (the editor's 13 px body, 10–12 px rail labels, 7.5–12.5 px canvas labels that
@@ -107,7 +130,7 @@ are not needed: the theme now follows the OS, and the phone layout does not scro
 - Preset ids are kebab-case (`three-racks`, `broken-rule`); the query keeps the task's `?sample=threeRacks`.
 - Changes beyond the markers and `?sample=`: the fixes above, and three edits to the app's own checks
   (`tests/wiring-checks.mjs` reads the source, which now says `t('…')`, `loadSample(…)` and `get label()`;
-  `tests/run.mjs` and `tests/checks.html` load `strings.js` first). The checks still number 148 and all pass.
+  `tests/run.mjs` and `tests/checks.html` load `strings.js` first). The checks numbered 148 then; the fact check below added six.
 
 ## Sources
 

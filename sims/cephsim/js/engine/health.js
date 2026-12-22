@@ -15,9 +15,11 @@ const OK = 'HEALTH_OK';
 const WARN = 'HEALTH_WARN';
 const ERR = 'HEALTH_ERR';
 
-// Ceph's own defaults for the PG-per-OSD warnings.
-const MIN_PG_PER_OSD = 30;
+// Ceph's own default (mon_max_pg_per_osd). There is no lower limit by default: mon_pg_warn_min_per_osd is 0, so
+// TOO_FEW_PGS never fires unless somebody sets it.
 const MAX_PG_PER_OSD = 250;
+
+const pgs = (n) => `${n} ${n === 1 ? 'pg' : 'pgs'}`;
 
 export function clusterHealth(doc, { net, daemons, evals, usage, df }) {
   const checks = [];
@@ -44,11 +46,8 @@ export function clusterHealth(doc, { net, daemons, evals, usage, df }) {
   } else if (q.up < q.configured) {
     add('MON_DOWN', WARN, `${q.configured - q.up} of ${q.configured} monitors down`,
       [`Quorum holds with ${q.largestGroup}; ${q.needed} are needed.`]);
-  } else if (q.configured % 2 === 0 && q.configured > 0) {
-    add('MON_DOWN', WARN, `${q.configured} monitors is an even number`,
-      [`${q.configured} mons tolerate the same ${q.configured / 2 - 1} failures as `
-       + `${q.configured - 1} would. Use an odd number.`]);
   }
+  // Ceph has no check for an even number of monitors; the inspector gives that advice as our own hint.
 
   // -------------------------------------------------------------- manager --
   if (daemons.mgr.configured === 0 && doc.hosts.length) {
@@ -63,7 +62,6 @@ export function clusterHealth(doc, { net, daemons, evals, usage, df }) {
   const allOsds = doc.hosts.flatMap((h) => h.osds.map((o) => ({ o, h })));
   const down = allOsds.filter(({ o, h }) =>
     o.up === false || h.up === false || net.unreachableHosts.has(h.id));
-  const out = allOsds.filter(({ o }) => o.in === false);
   if (down.length) {
     const hosts = [...new Set(down.map(({ h }) => h.id))];
     const whole = hosts.filter((id) => {
@@ -82,10 +80,7 @@ export function clusterHealth(doc, { net, daemons, evals, usage, df }) {
         }));
     }
   }
-  if (out.length) {
-    add('OSD_OUT', WARN, `${out.length} osds out`,
-      out.slice(0, 8).map(({ o, h }) => `osd.${o.id} (${h.name}) reweight 0`));
-  }
+  // An OSD that is only out raises nothing: `ceph -s` shows it in "x up, y in", and Ceph has no check for it.
 
   // ------------------------------------------------------------ fullness ---
   const named = (ids) => ids.slice(0, 8).map((id) => {
@@ -107,31 +102,31 @@ export function clusterHealth(doc, { net, daemons, evals, usage, df }) {
   }
 
   // ----------------------------------------------------------------- PGs ---
-  let inactive = 0, degraded = 0, undersized = 0, misplaced = 0, totalPgs = 0;
+  let inactive = 0, degraded = 0, misplaced = 0, totalPgs = 0;
   const availDetail = [], degradedDetail = [];
   for (const ev of evals) {
     totalPgs += ev.pool.pg_num;
     inactive += ev.inactive;
     degraded += ev.degraded;
     misplaced += ev.misplaced;
-    undersized += ev.undersizedShards;
     if (ev.inactive) {
-      availDetail.push(`pool ${ev.pool.name}: ${ev.inactive} pgs below min_size `
+      availDetail.push(`pool ${ev.pool.name}: ${pgs(ev.inactive)} below min_size `
         + `${poolMinSize(ev.pool)} of ${poolWidth(ev.pool)}`);
     }
-    if (ev.degraded) degradedDetail.push(`pool ${ev.pool.name}: ${ev.degraded} pgs degraded`);
+    if (ev.degraded) degradedDetail.push(`pool ${ev.pool.name}: ${pgs(ev.degraded)} degraded`);
   }
   if (inactive) {
-    add('PG_AVAILABILITY', ERR, `Reduced data availability: ${inactive} pgs inactive`,
-      [...availDetail, 'Clients block on these PGs; this is an outage, not a warning.']);
+    // A warning in Ceph too (PGMap.cc), however bad it is for the clients.
+    add('PG_AVAILABILITY', WARN, `Reduced data availability: ${pgs(inactive)} inactive`,
+      [...availDetail, 'Clients block on these PGs. Ceph reports this only as HEALTH_WARN, although for them it is '
+        + 'an outage.']);
   }
   if (degraded) {
-    add('PG_DEGRADED', WARN,
-      `Degraded data redundancy: ${undersized} objects degraded, ${degraded} pgs degraded`,
-      degradedDetail);
+    // Ceph puts an object count in front of this; objects are not modelled, so only the PGs are counted.
+    add('PG_DEGRADED', WARN, `Degraded data redundancy: ${pgs(degraded)} degraded`, degradedDetail);
   }
   if (misplaced) {
-    add('OBJECT_MISPLACED', WARN, `${misplaced} pgs misplaced`,
+    add('OBJECT_MISPLACED', WARN, `${pgs(misplaced)} misplaced`,
       ['Data is safe but not where CRUSH now wants it; backfill will move it.']);
   }
 
@@ -140,10 +135,7 @@ export function clusterHealth(doc, { net, daemons, evals, usage, df }) {
   if (inOsds > 0 && totalPgs > 0) {
     const replicas = evals.reduce((a, ev) => a + ev.pool.pg_num * poolWidth(ev.pool), 0);
     const per = replicas / inOsds;
-    if (per < MIN_PG_PER_OSD) {
-      add('TOO_FEW_PGS', WARN, `too few pgs per osd (${per.toFixed(0)} < min ${MIN_PG_PER_OSD})`,
-        ['Fewer PGs means coarser placement and a lumpier distribution.']);
-    } else if (per > MAX_PG_PER_OSD) {
+    if (per > MAX_PG_PER_OSD) {
       add('TOO_MANY_PGS', WARN, `too many pgs per osd (${per.toFixed(0)} > max ${MAX_PG_PER_OSD})`,
         ['Every PG costs memory and peering time on every OSD that holds it.']);
     }
@@ -159,8 +151,9 @@ export function clusterHealth(doc, { net, daemons, evals, usage, df }) {
       add('MDS_ALL_DOWN', ERR, `filesystem ${fs.name} has no active MDS`,
         ['The filesystem is offline. RADOS below it is unaffected.']);
     } else if (fs.degraded) {
-      add('FS_DEGRADED', WARN,
-        `filesystem ${fs.name} is degraded: ${fs.ranksActive} of ${fs.ranksWanted} ranks active`, []);
+      // Fewer active ranks than max_mds. FS_DEGRADED is for ranks marked failed or damaged, not modelled here.
+      add('MDS_UP_LESS_THAN_MAX', WARN, `filesystem ${fs.name} is online with fewer MDS than max_mds`,
+        [`fs ${fs.name} has ${fs.ranksActive} MDS online, but wants ${fs.ranksWanted}`]);
     } else if (fs.standbys === 0) {
       add('MDS_INSUFFICIENT_STANDBY', WARN, `filesystem ${fs.name} has no standby MDS`,
         ['Losing the active MDS takes the filesystem down until one is started.']);

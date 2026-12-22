@@ -5,486 +5,7 @@
 var __mods = {};
 globalThis.CephSim = { modules: __mods };
 
-// ── model → engine/hash → engine/crush → engine/crushmap → engine/pgmap → engine/capacity → engine/net → engine/daemons → engine/health → engine/clients → compile → i18n → catalog → geom → icons → render → palette → interact → engine-text → panel-pools → engine/recovery → sim → timeline → inspector → render-crush → render-osdmap → console-cmds → panel-console → crushtext → exporters → samples → main ──
-__mods["model"] = (function () {
-// SPDX-License-Identifier: AGPL-3.0-or-later
-// The cluster document, undo history, selection and autosave.
-//
-// The whole cluster is one plain-JSON `doc`. Undo is snapshot based: cheap, and
-// impossible to get subtly wrong, which matters more here than memory does.
-// Adapted from ../topologydrafter/js/state.js, which has earned its keep.
-//
-// No DOM in this file, so node can exercise it. localStorage is feature-tested
-// for the same reason.
-
-const DOC_VERSION = 1;
-const AUTOSAVE_KEY = 'cephsim.autosave.v1';
-const PREFS_KEY = 'cephsim.prefs.v1';
-const MAX_HISTORY = 120;
-
-const hasStorage = typeof localStorage !== 'undefined';
-
-let idSeq = 0;
-function uid(prefix = 'x') {
-  idSeq += 1;
-  return `${prefix}${Date.now().toString(36).slice(-4)}${idSeq.toString(36)}`;
-}
-
-/** Bucket types above `host` that a CRUSH tree may use, coarse to fine. */
-const BUCKET_TYPES = ['root', 'region', 'zone', 'datacenter', 'room', 'pod', 'rack'];
-
-function newDoc(title = 'Untitled cluster') {
-  const rootId = 'bkroot';
-  return {
-    version: DOC_VERSION,
-    title,
-    buckets: [{ id: rootId, name: 'default', type: 'root', parent: null }],
-    hosts: [],
-    switches: [],
-    links: [],
-    rules: [
-      { id: 0, name: 'replicated_rule', type: 'replicated', root: 'default', class: null,
-        failureDomain: 'host', mode: 'firstn' },
-    ],
-    pools: [],
-    fs: [],
-    rbd: [],
-    rgw: [],
-    settings: {
-      skew: 0.25,            // per-PG size variance; 0 makes every PG identical
-      publicSpeed: 25,       // Gb/s defaults for newly drawn links
-      clusterSpeed: 25,
-      maxBackfills: 1,       // osd_max_backfills
-      recoveryFraction: 0.5, // share of a link a recovery may use
-    },
-  };
-}
-
-const state = {
-  doc: newDoc(),
-  selection: new Set(),
-  view: { x: 0, y: 0, k: 1 },
-  tab: 'physical',        // physical | crush | osdmap | console
-  tool: 'select',         // select | link | pan
-  linkNet: 'public',
-  placing: null,          // catalog key queued for click-to-place
-  snap: 10,
-  snapOn: true,
-  theme: 'dark',
-  showGrid: true,
-  present: false,
-  down: new Set(),        // osd ids explicitly marked down
-  filePath: null,
-  dirty: false,
-  // Set by main.js after each evaluate(); the renderer reads it for OSD fill.
-  // Kept here rather than imported to avoid a render <-> main import cycle.
-  derived: null,
-  overlay: '',            // transient SVG (marquee, link preview) from interact.js
-};
-
-// ---------------------------------------------------------------- events ----
-const listeners = new Map();
-function on(evt, fn) {
-  if (!listeners.has(evt)) listeners.set(evt, new Set());
-  listeners.get(evt).add(fn);
-  return () => listeners.get(evt).delete(fn);
-}
-function emit(evt, payload) {
-  const set = listeners.get(evt);
-  if (set) for (const fn of set) fn(payload);
-}
-
-/**
- * Redraw everything that derives from state.
- *
- * `structural` means the CRUSH map changed shape, weight or rule — the only
- * thing that justifies a remap. Moving a box on the canvas does not.
- */
-function changed({ structural = true, remap = true } = {}) {
-  if (structural) state.dirty = true;
-  if (remap) emit('remap');
-  emit('change');
-  scheduleAutosave();
-}
-
-// --------------------------------------------------------------- history ----
-const past = [];
-const future = [];
-let pendingSnapshot = null;
-
-/** Snapshot *before* mutating: commit(), then mutate, then changed(). */
-function commit(label = 'edit') {
-  past.push({ label, doc: JSON.stringify(state.doc) });
-  if (past.length > MAX_HISTORY) past.shift();
-  future.length = 0;
-  pendingSnapshot = null;
-}
-
-/** For drags: snapshot at gesture start, keep it only if anything moved. */
-function beginGesture(label = 'move') {
-  pendingSnapshot = { label, doc: JSON.stringify(state.doc) };
-}
-function endGesture() {
-  if (!pendingSnapshot) return;
-  if (pendingSnapshot.doc !== JSON.stringify(state.doc)) {
-    past.push(pendingSnapshot);
-    if (past.length > MAX_HISTORY) past.shift();
-    future.length = 0;
-  }
-  pendingSnapshot = null;
-}
-function cancelGesture() { pendingSnapshot = null; }
-
-function undo() {
-  const entry = past.pop();
-  if (!entry) return false;
-  future.push({ label: entry.label, doc: JSON.stringify(state.doc) });
-  state.doc = JSON.parse(entry.doc);
-  pruneSelection();
-  changed();
-  return true;
-}
-function redo() {
-  const entry = future.pop();
-  if (!entry) return false;
-  past.push({ label: entry.label, doc: JSON.stringify(state.doc) });
-  state.doc = JSON.parse(entry.doc);
-  pruneSelection();
-  changed();
-  return true;
-}
-const canUndo = () => past.length > 0;
-const canRedo = () => future.length > 0;
-function resetHistory() { past.length = 0; future.length = 0; pendingSnapshot = null; }
-
-// ------------------------------------------------------------- accessors ----
-const hostById = (id) => state.doc.hosts.find((h) => h.id === id);
-const switchById = (id) => state.doc.switches.find((s) => s.id === id);
-const bucketById = (id) => state.doc.buckets.find((b) => b.id === id);
-const linkById = (id) => state.doc.links.find((l) => l.id === id);
-const poolById = (id) => state.doc.pools.find((p) => p.id === id);
-
-function allOsds(doc = state.doc) {
-  const out = [];
-  for (const h of doc.hosts) for (const o of h.osds) out.push({ ...o, host: h });
-  return out;
-}
-function osdById(id, doc = state.doc) {
-  for (const h of doc.hosts) {
-    const o = h.osds.find((d) => d.id === id);
-    if (o) return { osd: o, host: h };
-  }
-  return null;
-}
-
-/** Next free osd number. Numbers are never reused, as on a real cluster. */
-function nextOsdId(doc = state.doc) {
-  let max = -1;
-  for (const h of doc.hosts) for (const o of h.osds) if (o.id > max) max = o.id;
-  return max + 1;
-}
-
-// Pools and rules are numbered from 0, exactly as OSDs are, so their selection
-// keys are prefixed. A bare number in the selection is always an OSD.
-const poolKey = (id) => `pool:${id}`;
-const ruleKey = (id) => `rule:${id}`;
-const ruleById = (id) => state.doc.rules.find((r) => r.id === id);
-
-function kindOf(id) {
-  if (typeof id === 'number') return 'osd';
-  if (typeof id === 'string' && id.startsWith('pool:')) return 'pool';
-  if (typeof id === 'string' && id.startsWith('rule:')) return 'rule';
-  if (typeof id === 'string' && id.startsWith('fs:')) return 'fs';
-  if (typeof id === 'string' && id.startsWith('rbd:')) return 'rbd';
-  if (typeof id === 'string' && id.startsWith('rgw:')) return 'rgw';
-  if (state.doc.hosts.some((h) => h.id === id)) return 'host';
-  if (state.doc.switches.some((s) => s.id === id)) return 'switch';
-  if (state.doc.links.some((l) => l.id === id)) return 'link';
-  if (state.doc.buckets.some((b) => b.id === id)) return 'bucket';
-  return null;
-}
-const findItem = (id) => {
-  switch (kindOf(id)) {
-    case 'osd': return osdById(id)?.osd ?? null;
-    case 'host': return hostById(id);
-    case 'switch': return switchById(id);
-    case 'link': return linkById(id);
-    case 'bucket': return bucketById(id);
-    case 'pool': return poolById(Number(String(id).slice(5)));
-    case 'rule': return ruleById(Number(String(id).slice(5)));
-    case 'fs': return fsById(Number(String(id).slice(3)));
-    case 'rbd': return rbdById(Number(String(id).slice(4)));
-    case 'rgw': return rgwById(Number(String(id).slice(4)));
-    default: return null;
-  }
-};
-
-function pruneSelection() {
-  for (const id of [...state.selection]) if (!findItem(id)) state.selection.delete(id);
-}
-function select(ids, { additive = false, toggle = false } = {}) {
-  const list = Array.isArray(ids) ? ids : [ids];
-  if (!additive && !toggle) state.selection.clear();
-  for (const id of list) {
-    if (id === null || id === undefined) continue;
-    if (toggle && state.selection.has(id)) state.selection.delete(id);
-    else state.selection.add(id);
-  }
-  emit('selection');
-  emit('change');
-}
-function clearSelection() {
-  if (!state.selection.size) return;
-  state.selection.clear();
-  emit('selection');
-  emit('change');
-}
-
-// ------------------------------------------------------------- mutations ----
-function addBucketNode(name, type, parent = null) {
-  const b = { id: uid('bk'), name, type, parent };
-  state.doc.buckets.push(b);
-  return b;
-}
-
-function addHost(name, x, y, { parent = null, osds = [], daemons = [] } = {}) {
-  const host = {
-    id: uid('h'),
-    name: name || `host${state.doc.hosts.length + 1}`,
-    x, y,
-    parent: parent ?? state.doc.buckets.find((b) => b.type === 'root')?.id ?? null,
-    up: true,
-    daemons: [...daemons],
-    osds: [],
-  };
-  state.doc.hosts.push(host);
-  for (const spec of osds) addOsd(host, spec);
-  return host;
-}
-
-function addOsd(host, { size = 8, cls = 'hdd' } = {}) {
-  const id = nextOsdId();
-  const osd = {
-    id,
-    size,                 // TiB — this is the CRUSH weight
-    class: cls,
-    up: true,
-    in: true,
-    reweight: 1,
-  };
-  host.osds.push(osd);
-  return osd;
-}
-
-function addSwitchNode(name, x, y, { speed = 25, ports = 48 } = {}) {
-  const sw = {
-    id: uid('sw'),
-    name: name || `sw${state.doc.switches.length + 1}`,
-    x, y, speed, ports, up: true,
-  };
-  state.doc.switches.push(sw);
-  return sw;
-}
-
-function addLink(a, b, net = state.linkNet, overrides = {}) {
-  if (!a || !b || a === b) return null;
-  const dup = state.doc.links.filter(
-    (l) => (l.a === a && l.b === b) || (l.a === b && l.b === a));
-  const link = {
-    id: uid('lk'),
-    a, b, net,
-    speed: net === 'cluster' ? state.doc.settings.clusterSpeed : state.doc.settings.publicSpeed,
-    up: true,
-    // Parallel links are normal (redundant uplinks); nudge them apart so both show.
-    offset: dup.length * 14,
-    ...overrides,
-  };
-  state.doc.links.push(link);
-  return link;
-}
-
-/** Next free pool id. Ceph never reuses a pool id either. */
-function nextPoolId(doc = state.doc) {
-  return doc.pools.reduce((m, p) => Math.max(m, p.id), 0) + 1;
-}
-function uniqueName(base, taken) {
-  if (!taken.includes(base)) return base;
-  let n = 2;
-  while (taken.includes(`${base}${n}`)) n++;
-  return `${base}${n}`;
-}
-
-function addPool(overrides = {}) {
-  const d = state.doc;
-  const pool = {
-    id: nextPoolId(),
-    name: uniqueName('pool', d.pools.map((p) => p.name)),
-    type: 'replicated',
-    size: 3, min_size: 2,
-    pg_num: 128, pgp_num: 128,
-    crush_rule: d.rules[0]?.name ?? 'replicated_rule',
-    stored: 0,
-    ...overrides,
-  };
-  if (pool.type === 'erasure') {
-    pool.k = pool.k ?? 4;
-    pool.m = pool.m ?? 2;
-    pool.min_size = overrides.min_size ?? pool.k;
-  }
-  d.pools.push(pool);
-  return pool;
-}
-
-const fsKey = (id) => `fs:${id}`;
-const rbdKey = (id) => `rbd:${id}`;
-const rgwKey = (id) => `rgw:${id}`;
-const fsById = (id) => state.doc.fs.find((f) => f.id === id);
-const rbdById = (id) => state.doc.rbd.find((r) => r.id === id);
-const rgwById = (id) => state.doc.rgw.find((g) => g.id === id);
-
-const nextIdIn = (list) => list.reduce((m, x) => Math.max(m, x.id), 0) + 1;
-
-function addFs(overrides = {}) {
-  const d = state.doc;
-  const pools = d.pools.map((p) => p.name);
-  const fs = {
-    id: nextIdIn(d.fs),
-    name: uniqueName('cephfs', d.fs.map((f) => f.name)),
-    dataPool: pools.find((n) => /data/.test(n)) ?? pools[0] ?? '',
-    metaPool: pools.find((n) => /meta/.test(n)) ?? pools[0] ?? '',
-    maxMds: 1,
-    ...overrides,
-  };
-  d.fs.push(fs);
-  return fs;
-}
-
-function addRbd(overrides = {}) {
-  const d = state.doc;
-  const img = {
-    id: nextIdIn(d.rbd),
-    name: uniqueName('image', d.rbd.map((r) => r.name)),
-    pool: d.pools[0]?.name ?? '',
-    provisioned: 10 * 1024 ** 4,
-    used: 2 * 1024 ** 4,
-    thin: true,
-    ...overrides,
-  };
-  d.rbd.push(img);
-  return img;
-}
-
-function addRgw(overrides = {}) {
-  const d = state.doc;
-  const pools = d.pools.map((p) => p.name);
-  const gw = {
-    id: nextIdIn(d.rgw),
-    name: uniqueName('s3', d.rgw.map((g) => g.name)),
-    dataPool: pools.find((n) => /data|ec/.test(n)) ?? pools[0] ?? '',
-    indexPool: pools.find((n) => /meta|index/.test(n)) ?? pools[0] ?? '',
-    buckets: 12,
-    ...overrides,
-  };
-  d.rgw.push(gw);
-  return gw;
-}
-
-function addRuleDef(overrides = {}) {
-  const d = state.doc;
-  const rule = {
-    id: d.rules.reduce((m, r) => Math.max(m, r.id), -1) + 1,
-    name: uniqueName('rule', d.rules.map((r) => r.name)),
-    type: 'replicated',
-    root: d.buckets.find((b) => b.type === 'root')?.name ?? 'default',
-    class: null,
-    failureDomain: 'host',
-    mode: 'firstn',
-    ...overrides,
-  };
-  d.rules.push(rule);
-  return rule;
-}
-
-function removeIds(ids) {
-  const set = new Set(ids);
-  const d = state.doc;
-  d.hosts = d.hosts.filter((h) => !set.has(h.id));
-  d.switches = d.switches.filter((s) => !set.has(s.id));
-  d.buckets = d.buckets.filter((b) => !set.has(b.id));
-  for (const h of d.hosts) h.osds = h.osds.filter((o) => !set.has(o.id));
-  // A link whose endpoint went away goes with it.
-  const alive = new Set([...d.hosts.map((h) => h.id), ...d.switches.map((s) => s.id)]);
-  d.links = d.links.filter((l) => !set.has(l.id) && alive.has(l.a) && alive.has(l.b));
-  // Re-parent orphaned buckets and hosts to the first root rather than losing them.
-  const bucketIds = new Set(d.buckets.map((b) => b.id));
-  const root = d.buckets.find((b) => b.type === 'root')?.id ?? null;
-  for (const b of d.buckets) if (b.parent && !bucketIds.has(b.parent)) b.parent = root;
-  for (const h of d.hosts) if (h.parent && !bucketIds.has(h.parent)) h.parent = root;
-  pruneSelection();
-}
-
-// ------------------------------------------------------- load / autosave ----
-function loadDoc(doc) {
-  state.doc = migrate(doc);
-  state.selection.clear();
-  state.down.clear();
-  resetHistory();
-  state.dirty = false;
-  // The clock and any recovery in flight belong to the old document.
-  emit('doc-loaded');
-  changed();
-}
-
-/** Fill in anything an older or hand-written document is missing. */
-function migrate(doc) {
-  const base = newDoc(doc.title || 'Untitled cluster');
-  const out = { ...base, ...doc, version: DOC_VERSION };
-  out.settings = { ...base.settings, ...(doc.settings || {}) };
-  for (const key of ['buckets', 'hosts', 'switches', 'links', 'rules', 'pools', 'fs', 'rbd', 'rgw']) {
-    if (!Array.isArray(out[key])) out[key] = base[key];
-  }
-  for (const h of out.hosts) {
-    h.osds = (h.osds || []).map((o) => ({ up: true, in: true, reweight: 1, class: 'hdd', size: 8, ...o }));
-    if (h.up === undefined) h.up = true;
-    if (!Array.isArray(h.daemons)) h.daemons = [];
-  }
-  return out;
-}
-
-let autosaveTimer = null;
-function scheduleAutosave() {
-  if (!hasStorage) return;
-  clearTimeout(autosaveTimer);
-  autosaveTimer = setTimeout(() => {
-    try { localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(state.doc)); }
-    catch { /* quota or private mode — not worth interrupting a lecture over */ }
-  }, 600);
-}
-function readAutosave() {
-  if (!hasStorage) return null;
-  try {
-    const raw = localStorage.getItem(AUTOSAVE_KEY);
-    return raw ? migrate(JSON.parse(raw)) : null;
-  } catch { return null; }
-}
-function savePrefs() {
-  if (!hasStorage) return;
-  // simdeck copy: themeChosen, so the theme follows the OS until someone presses Theme.
-  const { theme, themeChosen, showGrid, snapOn, snap, tab } = state;
-  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ theme, themeChosen, showGrid, snapOn, snap, tab })); }
-  catch { /* ignore */ }
-}
-function loadPrefs() {
-  if (!hasStorage) return;
-  try {
-    const raw = localStorage.getItem(PREFS_KEY);
-    if (raw) Object.assign(state, JSON.parse(raw));
-  } catch { /* ignore */ }
-}
-
-return { DOC_VERSION, uid, BUCKET_TYPES, newDoc, state, on, emit, changed, commit, beginGesture, endGesture, cancelGesture, undo, redo, canUndo, canRedo, resetHistory, hostById, switchById, bucketById, linkById, poolById, allOsds, osdById, nextOsdId, poolKey, ruleKey, ruleById, kindOf, findItem, pruneSelection, select, clearSelection, addBucketNode, addHost, addOsd, addSwitchNode, addLink, nextPoolId, uniqueName, addPool, fsKey, rbdKey, rgwKey, fsById, rbdById, rgwById, addFs, addRbd, addRgw, addRuleDef, removeIds, loadDoc, migrate, readAutosave, savePrefs, loadPrefs };
-})();
-
+// ── engine/hash → engine/crush → engine/pgmap → model → engine/crushmap → engine/capacity → engine/net → engine/daemons → engine/health → engine/clients → compile → i18n → catalog → geom → icons → render → palette → interact → engine-text → panel-pools → engine/recovery → sim → timeline → inspector → render-crush → render-osdmap → console-cmds → panel-console → crushtext → exporters → samples → main ──
 __mods["engine/hash"] = (function () {
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Robert Jenkins' hash, exactly as Ceph implements it in src/crush/hash.c.
@@ -923,6 +444,671 @@ function doRule(map, ruleRef, x, maxOut, reweights) {
 return { NONE, TYPES, typeId, DEFAULT_TUNABLES, doRule };
 })();
 
+__mods["engine/pgmap"] = (function () {
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// PGs: the layer between "a pool holds data" and "these disks hold bytes".
+//
+// A pool is pg_num placement groups. Each PG hashes to a placement value, CRUSH
+// turns that into an ordered set of OSDs, and the OSDs that are actually up and
+// in become the PG's acting set. Everything a user sees — capacity, degraded
+// counts, whether the filesystem still answers — is derived from here.
+
+const { doRule, NONE } = __mods["engine/crush"];
+const { hash2, hash3, stableMod, bmaskFor } = __mods["engine/hash"];
+
+/**
+ * A PG's placement value, exactly as OSDMap::raw_pg_to_pps computes it with the
+ * HASHPSPOOL flag (on by default since Firefly).
+ *
+ * Note it hashes through pgp_num, not pg_num. That is why raising pg_num alone
+ * splits PGs without moving any data, and raising pgp_num is what actually
+ * shuffles it — the single most useful thing to know when growing a pool.
+ */
+function pgToPps(pool, ps) {
+  const mask = bmaskFor(pool.pgp_num);
+  return hash2(stableMod(ps, pool.pgp_num, mask), pool.id);
+}
+
+/** Replicas (replicated) or shards (erasure) a pool wants. */
+function poolWidth(pool) {
+  return pool.type === 'erasure' ? pool.k + pool.m : pool.size;
+}
+
+/**
+ * The min_size Ceph gives a new pool (OSDMonitor.cc prepare_pool_size, osd_pool_default_min_size 0): one shard
+ * more than the data needs for erasure (k when m is 1), and size minus half of it for replicated. simdeck copy:
+ * was k and size - 1.
+ */
+function defaultMinSize(pool) {
+  return pool.type === 'erasure'
+    ? pool.k + Math.min(1, pool.m - 1)
+    : pool.size - Math.floor(pool.size / 2);
+}
+
+/** Below this many live shards the PG stops serving I/O. */
+function poolMinSize(pool) {
+  return pool.min_size !== undefined ? pool.min_size : defaultMinSize(pool);
+}
+
+/**
+ * Raw CRUSH output for every PG in a pool. This is the expensive call — it is
+ * the one thing the tick loop must never do. Cache it against a map epoch.
+ */
+function mapPool(map, pool, reweights) {
+  const width = poolWidth(pool);
+  const raw = new Array(pool.pg_num);
+  for (let ps = 0; ps < pool.pg_num; ps++) {
+    raw[ps] = doRule(map, pool.crush_rule, pgToPps(pool, ps), width, reweights);
+  }
+  return raw;
+}
+
+// PG states, named as `ceph pg stat` names them.
+const CLEAN = 'active+clean';
+
+/**
+ * Turn raw CRUSH output into up/acting sets and a state, given which OSDs are
+ * currently down.
+ *
+ * `out` OSDs never appear here at all — being out is expressed as reweight 0,
+ * so CRUSH has already routed around them. `down` OSDs *do* appear in the raw
+ * set (CRUSH does not know about liveness) and are subtracted here. That split
+ * is real, and it is why marking an OSD down and marking it out do different
+ * things.
+ */
+function pgState(pool, rawSet, down, prevActing) {
+  const width = poolWidth(pool);
+  const minSize = poolMinSize(pool);
+  const holes = rawSet.filter((o) => o === NONE).length;
+  const placed = rawSet.filter((o) => o !== NONE);
+  const up = placed.filter((o) => !down.has(o));
+
+  const states = [];
+  let active = up.length >= minSize;
+
+  if (up.length === 0) {
+    states.push('stale', 'inactive');
+    active = false;
+  } else if (!active && pool.type === 'erasure' && up.length < pool.k) {
+    states.push('incomplete', 'inactive');           // the live shards cannot rebuild the data
+  } else if (!active) {
+    states.push('undersized', 'degraded', 'peered'); // the data is there, too few copies to serve I/O
+  } else {
+    states.push('active');
+  }
+
+  if (active) {
+    // `placed` already dropped NONE holes, so a hole shows up here as a short
+    // up set — an EC shard CRUSH could not place is degraded from birth.
+    if (up.length < width) states.push('undersized', 'degraded');
+    if (prevActing && prevActing.length) {
+      const moved = up.some((o) => !prevActing.includes(o));
+      if (moved) states.push(up.length < width ? 'backfilling' : 'remapped');
+    }
+    if (states.length === 1) states.push('clean');
+  }
+
+  return {
+    up,
+    acting: up,
+    primary: up.length ? up[0] : null,
+    holes,
+    active,
+    degraded: active && up.length < width,
+    state: states.join('+'),
+  };
+}
+
+/** Deterministic per-PG byte size, so the same cluster always fills the same way. */
+function pgBytes(pool, ps, total, skew) {
+  const base = total / pool.pg_num;
+  if (!skew) return base;
+  // Box-Muller off the hash, so it is reproducible rather than random.
+  const u1 = (hash3(pool.id, ps, 1) >>> 0) / 4294967296 || 1e-9;
+  const u2 = (hash3(pool.id, ps, 2) >>> 0) / 4294967296;
+  const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  return base * Math.exp(skew * z - (skew * skew) / 2);   // mean-preserving
+}
+
+/**
+ * Everything derived for one pool: per-PG placement, state counts, and how many
+ * bytes each OSD is carrying on this pool's behalf.
+ *
+ * @param {object} opts.down  Set of down osd ids
+ * @param {number} opts.skew  per-PG size variance (0 = every PG identical)
+ */
+function evaluatePool(map, pool, reweights, opts = {}) {
+  const down = opts.down || new Set();
+  const skew = opts.skew ?? 0.25;
+  const prev = opts.prev || null;
+  const raw = opts.raw || mapPool(map, pool, reweights);
+  const width = poolWidth(pool);
+
+  const pgs = new Array(pool.pg_num);
+  const stateCounts = {};
+  const osdBytes = new Map();
+  const osdPgs = new Map();
+  let degraded = 0, inactive = 0, misplaced = 0, undersizedShards = 0;
+
+  // An EC shard is stored/k bytes; a replica is the whole thing.
+  const perShard = pool.type === 'erasure' ? 1 / pool.k : 1;
+
+  for (let ps = 0; ps < pool.pg_num; ps++) {
+    const st = pgState(pool, raw[ps], down, prev ? prev[ps] : null);
+    pgs[ps] = st;
+    stateCounts[st.state] = (stateCounts[st.state] || 0) + 1;
+    if (!st.active) inactive++;
+    if (st.degraded) { degraded++; undersizedShards += width - st.up.length; }
+    if (st.state.includes('remapped') || st.state.includes('backfilling')) misplaced++;
+
+    const bytes = pgBytes(pool, ps, pool.stored || 0, skew) * perShard;
+    // Recovery needs this to know how long each shard takes to copy, and there
+    // is no point recomputing a distribution we have already drawn.
+    st.bytes = bytes;
+    for (const o of st.up) {
+      osdBytes.set(o, (osdBytes.get(o) || 0) + bytes);
+      osdPgs.set(o, (osdPgs.get(o) || 0) + 1);
+    }
+  }
+
+  return {
+    pool, raw, pgs, stateCounts, osdBytes, osdPgs,
+    degraded, inactive, misplaced, undersizedShards,
+    active: pool.pg_num - inactive,
+    /** raw bytes this pool consumes across all OSDs */
+    rawUsed: [...osdBytes.values()].reduce((a, b) => a + b, 0),
+  };
+}
+
+/** Raw-to-usable ratio: 1/size replicated, k/(k+m) erasure. */
+function poolEfficiency(pool) {
+  return pool.type === 'erasure' ? pool.k / (pool.k + pool.m) : 1 / pool.size;
+}
+
+return { NONE, pgToPps, poolWidth, defaultMinSize, poolMinSize, mapPool, CLEAN, pgState, evaluatePool, poolEfficiency };
+})();
+
+__mods["model"] = (function () {
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// The cluster document, undo history, selection and autosave.
+//
+// The whole cluster is one plain-JSON `doc`. Undo is snapshot based: cheap, and
+// impossible to get subtly wrong, which matters more here than memory does.
+// Adapted from ../topologydrafter/js/state.js, which has earned its keep.
+//
+// No DOM in this file, so node can exercise it. localStorage is feature-tested
+// for the same reason.
+
+const { defaultMinSize } = __mods["engine/pgmap"];
+
+const DOC_VERSION = 1;
+const AUTOSAVE_KEY = 'cephsim.autosave.v1';
+const PREFS_KEY = 'cephsim.prefs.v1';
+const MAX_HISTORY = 120;
+
+const hasStorage = typeof localStorage !== 'undefined';
+
+let idSeq = 0;
+function uid(prefix = 'x') {
+  idSeq += 1;
+  return `${prefix}${Date.now().toString(36).slice(-4)}${idSeq.toString(36)}`;
+}
+
+/** Bucket types above `host` that a CRUSH tree may use, coarse to fine. */
+const BUCKET_TYPES = ['root', 'region', 'zone', 'datacenter', 'room', 'pod', 'rack'];
+
+function newDoc(title = 'Untitled cluster') {
+  const rootId = 'bkroot';
+  return {
+    version: DOC_VERSION,
+    title,
+    buckets: [{ id: rootId, name: 'default', type: 'root', parent: null }],
+    hosts: [],
+    switches: [],
+    links: [],
+    rules: [
+      { id: 0, name: 'replicated_rule', type: 'replicated', root: 'default', class: null,
+        failureDomain: 'host', mode: 'firstn' },
+    ],
+    pools: [],
+    fs: [],
+    rbd: [],
+    rgw: [],
+    settings: {
+      skew: 0.25,            // per-PG size variance; 0 makes every PG identical
+      publicSpeed: 25,       // Gb/s defaults for newly drawn links
+      clusterSpeed: 25,
+      maxBackfills: 1,       // osd_max_backfills
+      recoveryFraction: 0.5, // share of a link a recovery may use
+    },
+  };
+}
+
+const state = {
+  doc: newDoc(),
+  selection: new Set(),
+  view: { x: 0, y: 0, k: 1 },
+  tab: 'physical',        // physical | crush | osdmap | console
+  tool: 'select',         // select | link | pan
+  linkNet: 'public',
+  placing: null,          // catalog key queued for click-to-place
+  snap: 10,
+  snapOn: true,
+  theme: 'dark',
+  showGrid: true,
+  present: false,
+  down: new Set(),        // osd ids explicitly marked down
+  filePath: null,
+  dirty: false,
+  // Set by main.js after each evaluate(); the renderer reads it for OSD fill.
+  // Kept here rather than imported to avoid a render <-> main import cycle.
+  derived: null,
+  overlay: '',            // transient SVG (marquee, link preview) from interact.js
+};
+
+// ---------------------------------------------------------------- events ----
+const listeners = new Map();
+function on(evt, fn) {
+  if (!listeners.has(evt)) listeners.set(evt, new Set());
+  listeners.get(evt).add(fn);
+  return () => listeners.get(evt).delete(fn);
+}
+function emit(evt, payload) {
+  const set = listeners.get(evt);
+  if (set) for (const fn of set) fn(payload);
+}
+
+/**
+ * Redraw everything that derives from state.
+ *
+ * `structural` means the CRUSH map changed shape, weight or rule — the only
+ * thing that justifies a remap. Moving a box on the canvas does not.
+ */
+function changed({ structural = true, remap = true } = {}) {
+  if (structural) state.dirty = true;
+  if (remap) emit('remap');
+  emit('change');
+  scheduleAutosave();
+}
+
+// --------------------------------------------------------------- history ----
+const past = [];
+const future = [];
+let pendingSnapshot = null;
+
+/** Snapshot *before* mutating: commit(), then mutate, then changed(). */
+function commit(label = 'edit') {
+  past.push({ label, doc: JSON.stringify(state.doc) });
+  if (past.length > MAX_HISTORY) past.shift();
+  future.length = 0;
+  pendingSnapshot = null;
+}
+
+/** For drags: snapshot at gesture start, keep it only if anything moved. */
+function beginGesture(label = 'move') {
+  pendingSnapshot = { label, doc: JSON.stringify(state.doc) };
+}
+function endGesture() {
+  if (!pendingSnapshot) return;
+  if (pendingSnapshot.doc !== JSON.stringify(state.doc)) {
+    past.push(pendingSnapshot);
+    if (past.length > MAX_HISTORY) past.shift();
+    future.length = 0;
+  }
+  pendingSnapshot = null;
+}
+function cancelGesture() { pendingSnapshot = null; }
+
+function undo() {
+  const entry = past.pop();
+  if (!entry) return false;
+  future.push({ label: entry.label, doc: JSON.stringify(state.doc) });
+  state.doc = JSON.parse(entry.doc);
+  pruneSelection();
+  changed();
+  return true;
+}
+function redo() {
+  const entry = future.pop();
+  if (!entry) return false;
+  past.push({ label: entry.label, doc: JSON.stringify(state.doc) });
+  state.doc = JSON.parse(entry.doc);
+  pruneSelection();
+  changed();
+  return true;
+}
+const canUndo = () => past.length > 0;
+const canRedo = () => future.length > 0;
+function resetHistory() { past.length = 0; future.length = 0; pendingSnapshot = null; }
+
+// ------------------------------------------------------------- accessors ----
+const hostById = (id) => state.doc.hosts.find((h) => h.id === id);
+const switchById = (id) => state.doc.switches.find((s) => s.id === id);
+const bucketById = (id) => state.doc.buckets.find((b) => b.id === id);
+const linkById = (id) => state.doc.links.find((l) => l.id === id);
+const poolById = (id) => state.doc.pools.find((p) => p.id === id);
+
+function allOsds(doc = state.doc) {
+  const out = [];
+  for (const h of doc.hosts) for (const o of h.osds) out.push({ ...o, host: h });
+  return out;
+}
+function osdById(id, doc = state.doc) {
+  for (const h of doc.hosts) {
+    const o = h.osds.find((d) => d.id === id);
+    if (o) return { osd: o, host: h };
+  }
+  return null;
+}
+
+/** Next free osd number. Numbers are never reused, as on a real cluster. */
+function nextOsdId(doc = state.doc) {
+  let max = -1;
+  for (const h of doc.hosts) for (const o of h.osds) if (o.id > max) max = o.id;
+  return max + 1;
+}
+
+// Pools and rules are numbered from 0, exactly as OSDs are, so their selection
+// keys are prefixed. A bare number in the selection is always an OSD.
+const poolKey = (id) => `pool:${id}`;
+const ruleKey = (id) => `rule:${id}`;
+const ruleById = (id) => state.doc.rules.find((r) => r.id === id);
+
+function kindOf(id) {
+  if (typeof id === 'number') return 'osd';
+  if (typeof id === 'string' && id.startsWith('pool:')) return 'pool';
+  if (typeof id === 'string' && id.startsWith('rule:')) return 'rule';
+  if (typeof id === 'string' && id.startsWith('fs:')) return 'fs';
+  if (typeof id === 'string' && id.startsWith('rbd:')) return 'rbd';
+  if (typeof id === 'string' && id.startsWith('rgw:')) return 'rgw';
+  if (state.doc.hosts.some((h) => h.id === id)) return 'host';
+  if (state.doc.switches.some((s) => s.id === id)) return 'switch';
+  if (state.doc.links.some((l) => l.id === id)) return 'link';
+  if (state.doc.buckets.some((b) => b.id === id)) return 'bucket';
+  return null;
+}
+const findItem = (id) => {
+  switch (kindOf(id)) {
+    case 'osd': return osdById(id)?.osd ?? null;
+    case 'host': return hostById(id);
+    case 'switch': return switchById(id);
+    case 'link': return linkById(id);
+    case 'bucket': return bucketById(id);
+    case 'pool': return poolById(Number(String(id).slice(5)));
+    case 'rule': return ruleById(Number(String(id).slice(5)));
+    case 'fs': return fsById(Number(String(id).slice(3)));
+    case 'rbd': return rbdById(Number(String(id).slice(4)));
+    case 'rgw': return rgwById(Number(String(id).slice(4)));
+    default: return null;
+  }
+};
+
+function pruneSelection() {
+  for (const id of [...state.selection]) if (!findItem(id)) state.selection.delete(id);
+}
+function select(ids, { additive = false, toggle = false } = {}) {
+  const list = Array.isArray(ids) ? ids : [ids];
+  if (!additive && !toggle) state.selection.clear();
+  for (const id of list) {
+    if (id === null || id === undefined) continue;
+    if (toggle && state.selection.has(id)) state.selection.delete(id);
+    else state.selection.add(id);
+  }
+  emit('selection');
+  emit('change');
+}
+function clearSelection() {
+  if (!state.selection.size) return;
+  state.selection.clear();
+  emit('selection');
+  emit('change');
+}
+
+// ------------------------------------------------------------- mutations ----
+function addBucketNode(name, type, parent = null) {
+  const b = { id: uid('bk'), name, type, parent };
+  state.doc.buckets.push(b);
+  return b;
+}
+
+function addHost(name, x, y, { parent = null, osds = [], daemons = [] } = {}) {
+  const host = {
+    id: uid('h'),
+    name: name || `host${state.doc.hosts.length + 1}`,
+    x, y,
+    parent: parent ?? state.doc.buckets.find((b) => b.type === 'root')?.id ?? null,
+    up: true,
+    daemons: [...daemons],
+    osds: [],
+  };
+  state.doc.hosts.push(host);
+  for (const spec of osds) addOsd(host, spec);
+  return host;
+}
+
+function addOsd(host, { size = 8, cls = 'hdd' } = {}) {
+  const id = nextOsdId();
+  const osd = {
+    id,
+    size,                 // TiB — this is the CRUSH weight
+    class: cls,
+    up: true,
+    in: true,
+    reweight: 1,
+  };
+  host.osds.push(osd);
+  return osd;
+}
+
+function addSwitchNode(name, x, y, { speed = 25, ports = 48 } = {}) {
+  const sw = {
+    id: uid('sw'),
+    name: name || `sw${state.doc.switches.length + 1}`,
+    x, y, speed, ports, up: true,
+  };
+  state.doc.switches.push(sw);
+  return sw;
+}
+
+function addLink(a, b, net = state.linkNet, overrides = {}) {
+  if (!a || !b || a === b) return null;
+  const dup = state.doc.links.filter(
+    (l) => (l.a === a && l.b === b) || (l.a === b && l.b === a));
+  const link = {
+    id: uid('lk'),
+    a, b, net,
+    speed: net === 'cluster' ? state.doc.settings.clusterSpeed : state.doc.settings.publicSpeed,
+    up: true,
+    // Parallel links are normal (redundant uplinks); nudge them apart so both show.
+    offset: dup.length * 14,
+    ...overrides,
+  };
+  state.doc.links.push(link);
+  return link;
+}
+
+/** Next free pool id. Ceph never reuses a pool id either. */
+function nextPoolId(doc = state.doc) {
+  return doc.pools.reduce((m, p) => Math.max(m, p.id), 0) + 1;
+}
+function uniqueName(base, taken) {
+  if (!taken.includes(base)) return base;
+  let n = 2;
+  while (taken.includes(`${base}${n}`)) n++;
+  return `${base}${n}`;
+}
+
+function addPool(overrides = {}) {
+  const d = state.doc;
+  const pool = {
+    id: nextPoolId(),
+    name: uniqueName('pool', d.pools.map((p) => p.name)),
+    type: 'replicated',
+    size: 3,
+    pg_num: 128, pgp_num: 128,
+    crush_rule: d.rules[0]?.name ?? 'replicated_rule',
+    stored: 0,
+    ...overrides,
+  };
+  if (pool.type === 'erasure') {
+    pool.k = pool.k ?? 4;
+    pool.m = pool.m ?? 2;
+  }
+  pool.min_size = overrides.min_size ?? defaultMinSize(pool);
+  d.pools.push(pool);
+  return pool;
+}
+
+const fsKey = (id) => `fs:${id}`;
+const rbdKey = (id) => `rbd:${id}`;
+const rgwKey = (id) => `rgw:${id}`;
+const fsById = (id) => state.doc.fs.find((f) => f.id === id);
+const rbdById = (id) => state.doc.rbd.find((r) => r.id === id);
+const rgwById = (id) => state.doc.rgw.find((g) => g.id === id);
+
+const nextIdIn = (list) => list.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+
+function addFs(overrides = {}) {
+  const d = state.doc;
+  const pools = d.pools.map((p) => p.name);
+  const fs = {
+    id: nextIdIn(d.fs),
+    name: uniqueName('cephfs', d.fs.map((f) => f.name)),
+    dataPool: pools.find((n) => /data/.test(n)) ?? pools[0] ?? '',
+    metaPool: pools.find((n) => /meta/.test(n)) ?? pools[0] ?? '',
+    maxMds: 1,
+    ...overrides,
+  };
+  d.fs.push(fs);
+  return fs;
+}
+
+function addRbd(overrides = {}) {
+  const d = state.doc;
+  const img = {
+    id: nextIdIn(d.rbd),
+    name: uniqueName('image', d.rbd.map((r) => r.name)),
+    pool: d.pools[0]?.name ?? '',
+    provisioned: 10 * 1024 ** 4,
+    used: 2 * 1024 ** 4,
+    thin: true,
+    ...overrides,
+  };
+  d.rbd.push(img);
+  return img;
+}
+
+function addRgw(overrides = {}) {
+  const d = state.doc;
+  const pools = d.pools.map((p) => p.name);
+  const gw = {
+    id: nextIdIn(d.rgw),
+    name: uniqueName('s3', d.rgw.map((g) => g.name)),
+    dataPool: pools.find((n) => /data|ec/.test(n)) ?? pools[0] ?? '',
+    indexPool: pools.find((n) => /meta|index/.test(n)) ?? pools[0] ?? '',
+    buckets: 12,
+    ...overrides,
+  };
+  d.rgw.push(gw);
+  return gw;
+}
+
+function addRuleDef(overrides = {}) {
+  const d = state.doc;
+  const rule = {
+    id: d.rules.reduce((m, r) => Math.max(m, r.id), -1) + 1,
+    name: uniqueName('rule', d.rules.map((r) => r.name)),
+    type: 'replicated',
+    root: d.buckets.find((b) => b.type === 'root')?.name ?? 'default',
+    class: null,
+    failureDomain: 'host',
+    mode: 'firstn',
+    ...overrides,
+  };
+  d.rules.push(rule);
+  return rule;
+}
+
+function removeIds(ids) {
+  const set = new Set(ids);
+  const d = state.doc;
+  d.hosts = d.hosts.filter((h) => !set.has(h.id));
+  d.switches = d.switches.filter((s) => !set.has(s.id));
+  d.buckets = d.buckets.filter((b) => !set.has(b.id));
+  for (const h of d.hosts) h.osds = h.osds.filter((o) => !set.has(o.id));
+  // A link whose endpoint went away goes with it.
+  const alive = new Set([...d.hosts.map((h) => h.id), ...d.switches.map((s) => s.id)]);
+  d.links = d.links.filter((l) => !set.has(l.id) && alive.has(l.a) && alive.has(l.b));
+  // Re-parent orphaned buckets and hosts to the first root rather than losing them.
+  const bucketIds = new Set(d.buckets.map((b) => b.id));
+  const root = d.buckets.find((b) => b.type === 'root')?.id ?? null;
+  for (const b of d.buckets) if (b.parent && !bucketIds.has(b.parent)) b.parent = root;
+  for (const h of d.hosts) if (h.parent && !bucketIds.has(h.parent)) h.parent = root;
+  pruneSelection();
+}
+
+// ------------------------------------------------------- load / autosave ----
+function loadDoc(doc) {
+  state.doc = migrate(doc);
+  state.selection.clear();
+  state.down.clear();
+  resetHistory();
+  state.dirty = false;
+  // The clock and any recovery in flight belong to the old document.
+  emit('doc-loaded');
+  changed();
+}
+
+/** Fill in anything an older or hand-written document is missing. */
+function migrate(doc) {
+  const base = newDoc(doc.title || 'Untitled cluster');
+  const out = { ...base, ...doc, version: DOC_VERSION };
+  out.settings = { ...base.settings, ...(doc.settings || {}) };
+  for (const key of ['buckets', 'hosts', 'switches', 'links', 'rules', 'pools', 'fs', 'rbd', 'rgw']) {
+    if (!Array.isArray(out[key])) out[key] = base[key];
+  }
+  for (const h of out.hosts) {
+    h.osds = (h.osds || []).map((o) => ({ up: true, in: true, reweight: 1, class: 'hdd', size: 8, ...o }));
+    if (h.up === undefined) h.up = true;
+    if (!Array.isArray(h.daemons)) h.daemons = [];
+  }
+  return out;
+}
+
+let autosaveTimer = null;
+function scheduleAutosave() {
+  if (!hasStorage) return;
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(() => {
+    try { localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(state.doc)); }
+    catch { /* quota or private mode — not worth interrupting a lecture over */ }
+  }, 600);
+}
+function readAutosave() {
+  if (!hasStorage) return null;
+  try {
+    const raw = localStorage.getItem(AUTOSAVE_KEY);
+    return raw ? migrate(JSON.parse(raw)) : null;
+  } catch { return null; }
+}
+function savePrefs() {
+  if (!hasStorage) return;
+  // simdeck copy: themeChosen, so the theme follows the OS until someone presses Theme.
+  const { theme, themeChosen, showGrid, snapOn, snap, tab } = state;
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ theme, themeChosen, showGrid, snapOn, snap, tab })); }
+  catch { /* ignore */ }
+}
+function loadPrefs() {
+  if (!hasStorage) return;
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    if (raw) Object.assign(state, JSON.parse(raw));
+  } catch { /* ignore */ }
+}
+
+return { DOC_VERSION, uid, BUCKET_TYPES, newDoc, state, on, emit, changed, commit, beginGesture, endGesture, cancelGesture, undo, redo, canUndo, canRedo, resetHistory, hostById, switchById, bucketById, linkById, poolById, allOsds, osdById, nextOsdId, poolKey, ruleKey, ruleById, kindOf, findItem, pruneSelection, select, clearSelection, addBucketNode, addHost, addOsd, addSwitchNode, addLink, nextPoolId, uniqueName, addPool, fsKey, rbdKey, rgwKey, fsById, rbdById, rgwById, addFs, addRbd, addRgw, addRuleDef, removeIds, loadDoc, migrate, readAutosave, savePrefs, loadPrefs };
+})();
+
 __mods["engine/crushmap"] = (function () {
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Building and finalising a CRUSH map.
@@ -1101,178 +1287,6 @@ function defaultReweights(map) {
 }
 
 return { TYPES, newMap, addDevice, addBucket, addRule, finalize, devicesUnder, ancestry, defaultReweights };
-})();
-
-__mods["engine/pgmap"] = (function () {
-// SPDX-License-Identifier: AGPL-3.0-or-later
-// PGs: the layer between "a pool holds data" and "these disks hold bytes".
-//
-// A pool is pg_num placement groups. Each PG hashes to a placement value, CRUSH
-// turns that into an ordered set of OSDs, and the OSDs that are actually up and
-// in become the PG's acting set. Everything a user sees — capacity, degraded
-// counts, whether the filesystem still answers — is derived from here.
-
-const { doRule, NONE } = __mods["engine/crush"];
-const { hash2, hash3, stableMod, bmaskFor } = __mods["engine/hash"];
-
-/**
- * A PG's placement value, exactly as OSDMap::raw_pg_to_pps computes it with the
- * HASHPSPOOL flag (on by default since Firefly).
- *
- * Note it hashes through pgp_num, not pg_num. That is why raising pg_num alone
- * splits PGs without moving any data, and raising pgp_num is what actually
- * shuffles it — the single most useful thing to know when growing a pool.
- */
-function pgToPps(pool, ps) {
-  const mask = bmaskFor(pool.pgp_num);
-  return hash2(stableMod(ps, pool.pgp_num, mask), pool.id);
-}
-
-/** Replicas (replicated) or shards (erasure) a pool wants. */
-function poolWidth(pool) {
-  return pool.type === 'erasure' ? pool.k + pool.m : pool.size;
-}
-
-/** Below this many live shards the PG stops serving I/O. */
-function poolMinSize(pool) {
-  if (pool.min_size !== undefined) return pool.min_size;
-  return pool.type === 'erasure' ? pool.k : Math.max(1, pool.size - 1);
-}
-
-/**
- * Raw CRUSH output for every PG in a pool. This is the expensive call — it is
- * the one thing the tick loop must never do. Cache it against a map epoch.
- */
-function mapPool(map, pool, reweights) {
-  const width = poolWidth(pool);
-  const raw = new Array(pool.pg_num);
-  for (let ps = 0; ps < pool.pg_num; ps++) {
-    raw[ps] = doRule(map, pool.crush_rule, pgToPps(pool, ps), width, reweights);
-  }
-  return raw;
-}
-
-// PG states, named as `ceph pg stat` names them.
-const CLEAN = 'active+clean';
-
-/**
- * Turn raw CRUSH output into up/acting sets and a state, given which OSDs are
- * currently down.
- *
- * `out` OSDs never appear here at all — being out is expressed as reweight 0,
- * so CRUSH has already routed around them. `down` OSDs *do* appear in the raw
- * set (CRUSH does not know about liveness) and are subtracted here. That split
- * is real, and it is why marking an OSD down and marking it out do different
- * things.
- */
-function pgState(pool, rawSet, down, prevActing) {
-  const width = poolWidth(pool);
-  const minSize = poolMinSize(pool);
-  const holes = rawSet.filter((o) => o === NONE).length;
-  const placed = rawSet.filter((o) => o !== NONE);
-  const up = placed.filter((o) => !down.has(o));
-
-  const states = [];
-  let active = up.length >= minSize;
-
-  if (up.length === 0) {
-    states.push('stale', 'inactive');
-    active = false;
-  } else if (!active) {
-    states.push('incomplete', 'inactive');
-  } else {
-    states.push('active');
-  }
-
-  if (active) {
-    // `placed` already dropped NONE holes, so a hole shows up here as a short
-    // up set — an EC shard CRUSH could not place is degraded from birth.
-    if (up.length < width) states.push('undersized', 'degraded');
-    if (prevActing && prevActing.length) {
-      const moved = up.some((o) => !prevActing.includes(o));
-      if (moved) states.push(up.length < width ? 'backfilling' : 'remapped');
-    }
-    if (states.length === 1) states.push('clean');
-  }
-
-  return {
-    up,
-    acting: up,
-    primary: up.length ? up[0] : null,
-    holes,
-    active,
-    degraded: active && up.length < width,
-    state: states.join('+'),
-  };
-}
-
-/** Deterministic per-PG byte size, so the same cluster always fills the same way. */
-function pgBytes(pool, ps, total, skew) {
-  const base = total / pool.pg_num;
-  if (!skew) return base;
-  // Box-Muller off the hash, so it is reproducible rather than random.
-  const u1 = (hash3(pool.id, ps, 1) >>> 0) / 4294967296 || 1e-9;
-  const u2 = (hash3(pool.id, ps, 2) >>> 0) / 4294967296;
-  const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-  return base * Math.exp(skew * z - (skew * skew) / 2);   // mean-preserving
-}
-
-/**
- * Everything derived for one pool: per-PG placement, state counts, and how many
- * bytes each OSD is carrying on this pool's behalf.
- *
- * @param {object} opts.down  Set of down osd ids
- * @param {number} opts.skew  per-PG size variance (0 = every PG identical)
- */
-function evaluatePool(map, pool, reweights, opts = {}) {
-  const down = opts.down || new Set();
-  const skew = opts.skew ?? 0.25;
-  const prev = opts.prev || null;
-  const raw = opts.raw || mapPool(map, pool, reweights);
-  const width = poolWidth(pool);
-
-  const pgs = new Array(pool.pg_num);
-  const stateCounts = {};
-  const osdBytes = new Map();
-  const osdPgs = new Map();
-  let degraded = 0, inactive = 0, misplaced = 0, undersizedShards = 0;
-
-  // An EC shard is stored/k bytes; a replica is the whole thing.
-  const perShard = pool.type === 'erasure' ? 1 / pool.k : 1;
-
-  for (let ps = 0; ps < pool.pg_num; ps++) {
-    const st = pgState(pool, raw[ps], down, prev ? prev[ps] : null);
-    pgs[ps] = st;
-    stateCounts[st.state] = (stateCounts[st.state] || 0) + 1;
-    if (!st.active) inactive++;
-    if (st.degraded) { degraded++; undersizedShards += width - st.up.length; }
-    if (st.state.includes('remapped') || st.state.includes('backfilling')) misplaced++;
-
-    const bytes = pgBytes(pool, ps, pool.stored || 0, skew) * perShard;
-    // Recovery needs this to know how long each shard takes to copy, and there
-    // is no point recomputing a distribution we have already drawn.
-    st.bytes = bytes;
-    for (const o of st.up) {
-      osdBytes.set(o, (osdBytes.get(o) || 0) + bytes);
-      osdPgs.set(o, (osdPgs.get(o) || 0) + 1);
-    }
-  }
-
-  return {
-    pool, raw, pgs, stateCounts, osdBytes, osdPgs,
-    degraded, inactive, misplaced, undersizedShards,
-    active: pool.pg_num - inactive,
-    /** raw bytes this pool consumes across all OSDs */
-    rawUsed: [...osdBytes.values()].reduce((a, b) => a + b, 0),
-  };
-}
-
-/** Raw-to-usable ratio: 1/size replicated, k/(k+m) erasure. */
-function poolEfficiency(pool) {
-  return pool.type === 'erasure' ? pool.k / (pool.k + pool.m) : 1 / pool.size;
-}
-
-return { NONE, pgToPps, poolWidth, poolMinSize, mapPool, CLEAN, pgState, evaluatePool, poolEfficiency };
 })();
 
 __mods["engine/capacity"] = (function () {
@@ -1676,9 +1690,11 @@ const OK = 'HEALTH_OK';
 const WARN = 'HEALTH_WARN';
 const ERR = 'HEALTH_ERR';
 
-// Ceph's own defaults for the PG-per-OSD warnings.
-const MIN_PG_PER_OSD = 30;
+// Ceph's own default (mon_max_pg_per_osd). There is no lower limit by default: mon_pg_warn_min_per_osd is 0, so
+// TOO_FEW_PGS never fires unless somebody sets it.
 const MAX_PG_PER_OSD = 250;
+
+const pgs = (n) => `${n} ${n === 1 ? 'pg' : 'pgs'}`;
 
 function clusterHealth(doc, { net, daemons, evals, usage, df }) {
   const checks = [];
@@ -1705,11 +1721,8 @@ function clusterHealth(doc, { net, daemons, evals, usage, df }) {
   } else if (q.up < q.configured) {
     add('MON_DOWN', WARN, `${q.configured - q.up} of ${q.configured} monitors down`,
       [`Quorum holds with ${q.largestGroup}; ${q.needed} are needed.`]);
-  } else if (q.configured % 2 === 0 && q.configured > 0) {
-    add('MON_DOWN', WARN, `${q.configured} monitors is an even number`,
-      [`${q.configured} mons tolerate the same ${q.configured / 2 - 1} failures as `
-       + `${q.configured - 1} would. Use an odd number.`]);
   }
+  // Ceph has no check for an even number of monitors; the inspector gives that advice as our own hint.
 
   // -------------------------------------------------------------- manager --
   if (daemons.mgr.configured === 0 && doc.hosts.length) {
@@ -1724,7 +1737,6 @@ function clusterHealth(doc, { net, daemons, evals, usage, df }) {
   const allOsds = doc.hosts.flatMap((h) => h.osds.map((o) => ({ o, h })));
   const down = allOsds.filter(({ o, h }) =>
     o.up === false || h.up === false || net.unreachableHosts.has(h.id));
-  const out = allOsds.filter(({ o }) => o.in === false);
   if (down.length) {
     const hosts = [...new Set(down.map(({ h }) => h.id))];
     const whole = hosts.filter((id) => {
@@ -1743,10 +1755,7 @@ function clusterHealth(doc, { net, daemons, evals, usage, df }) {
         }));
     }
   }
-  if (out.length) {
-    add('OSD_OUT', WARN, `${out.length} osds out`,
-      out.slice(0, 8).map(({ o, h }) => `osd.${o.id} (${h.name}) reweight 0`));
-  }
+  // An OSD that is only out raises nothing: `ceph -s` shows it in "x up, y in", and Ceph has no check for it.
 
   // ------------------------------------------------------------ fullness ---
   const named = (ids) => ids.slice(0, 8).map((id) => {
@@ -1768,31 +1777,31 @@ function clusterHealth(doc, { net, daemons, evals, usage, df }) {
   }
 
   // ----------------------------------------------------------------- PGs ---
-  let inactive = 0, degraded = 0, undersized = 0, misplaced = 0, totalPgs = 0;
+  let inactive = 0, degraded = 0, misplaced = 0, totalPgs = 0;
   const availDetail = [], degradedDetail = [];
   for (const ev of evals) {
     totalPgs += ev.pool.pg_num;
     inactive += ev.inactive;
     degraded += ev.degraded;
     misplaced += ev.misplaced;
-    undersized += ev.undersizedShards;
     if (ev.inactive) {
-      availDetail.push(`pool ${ev.pool.name}: ${ev.inactive} pgs below min_size `
+      availDetail.push(`pool ${ev.pool.name}: ${pgs(ev.inactive)} below min_size `
         + `${poolMinSize(ev.pool)} of ${poolWidth(ev.pool)}`);
     }
-    if (ev.degraded) degradedDetail.push(`pool ${ev.pool.name}: ${ev.degraded} pgs degraded`);
+    if (ev.degraded) degradedDetail.push(`pool ${ev.pool.name}: ${pgs(ev.degraded)} degraded`);
   }
   if (inactive) {
-    add('PG_AVAILABILITY', ERR, `Reduced data availability: ${inactive} pgs inactive`,
-      [...availDetail, 'Clients block on these PGs; this is an outage, not a warning.']);
+    // A warning in Ceph too (PGMap.cc), however bad it is for the clients.
+    add('PG_AVAILABILITY', WARN, `Reduced data availability: ${pgs(inactive)} inactive`,
+      [...availDetail, 'Clients block on these PGs. Ceph reports this only as HEALTH_WARN, although for them it is '
+        + 'an outage.']);
   }
   if (degraded) {
-    add('PG_DEGRADED', WARN,
-      `Degraded data redundancy: ${undersized} objects degraded, ${degraded} pgs degraded`,
-      degradedDetail);
+    // Ceph puts an object count in front of this; objects are not modelled, so only the PGs are counted.
+    add('PG_DEGRADED', WARN, `Degraded data redundancy: ${pgs(degraded)} degraded`, degradedDetail);
   }
   if (misplaced) {
-    add('OBJECT_MISPLACED', WARN, `${misplaced} pgs misplaced`,
+    add('OBJECT_MISPLACED', WARN, `${pgs(misplaced)} misplaced`,
       ['Data is safe but not where CRUSH now wants it; backfill will move it.']);
   }
 
@@ -1801,10 +1810,7 @@ function clusterHealth(doc, { net, daemons, evals, usage, df }) {
   if (inOsds > 0 && totalPgs > 0) {
     const replicas = evals.reduce((a, ev) => a + ev.pool.pg_num * poolWidth(ev.pool), 0);
     const per = replicas / inOsds;
-    if (per < MIN_PG_PER_OSD) {
-      add('TOO_FEW_PGS', WARN, `too few pgs per osd (${per.toFixed(0)} < min ${MIN_PG_PER_OSD})`,
-        ['Fewer PGs means coarser placement and a lumpier distribution.']);
-    } else if (per > MAX_PG_PER_OSD) {
+    if (per > MAX_PG_PER_OSD) {
       add('TOO_MANY_PGS', WARN, `too many pgs per osd (${per.toFixed(0)} > max ${MAX_PG_PER_OSD})`,
         ['Every PG costs memory and peering time on every OSD that holds it.']);
     }
@@ -1820,8 +1826,9 @@ function clusterHealth(doc, { net, daemons, evals, usage, df }) {
       add('MDS_ALL_DOWN', ERR, `filesystem ${fs.name} has no active MDS`,
         ['The filesystem is offline. RADOS below it is unaffected.']);
     } else if (fs.degraded) {
-      add('FS_DEGRADED', WARN,
-        `filesystem ${fs.name} is degraded: ${fs.ranksActive} of ${fs.ranksWanted} ranks active`, []);
+      // Fewer active ranks than max_mds. FS_DEGRADED is for ranks marked failed or damaged, not modelled here.
+      add('MDS_UP_LESS_THAN_MAX', WARN, `filesystem ${fs.name} is online with fewer MDS than max_mds`,
+        [`fs ${fs.name} has ${fs.ranksActive} MDS online, but wants ${fs.ranksWanted}`]);
     } else if (fs.standbys === 0) {
       add('MDS_INSUFFICIENT_STANDBY', WARN, `filesystem ${fs.name} has no standby MDS`,
         ['Losing the active MDS takes the filesystem down until one is started.']);
@@ -1847,7 +1854,7 @@ __mods["engine/clients"] = (function () {
 //
 // None of these store anything themselves. Each is a view over one or two RADOS
 // pools plus the daemons that front it, and that is the point worth teaching:
-// when CephFS goes read-only it is nearly always the pool underneath or the MDS
+// when CephFS stops answering it is nearly always the pool underneath or the MDS
 // in front, not "CephFS" as a thing.
 //
 // Data volume is deliberately a single number per client, as asked for — a
@@ -1866,7 +1873,7 @@ function poolStatus(evals, pool) {
   if (ev.inactive) {
     return { ok: false, why: `${ev.inactive} of ${ev.pool.pg_num} pgs below min_size ${poolMinSize(pool)}` };
   }
-  if (ev.degraded) return { ok: true, degraded: true, why: `${ev.degraded} pgs degraded` };
+  if (ev.degraded) return { ok: true, degraded: true, why: `${ev.degraded} ${ev.degraded === 1 ? 'pg' : 'pgs'} degraded` };
   return { ok: true, degraded: false, why: '' };
 }
 
@@ -2284,8 +2291,8 @@ const SWITCHES = {
 const NIC_SPEEDS = [1, 10, 25, 40, 100];
 
 // Ceph splits client traffic from replication traffic. Drawing them apart is
-// the point: a cluster-network outage is invisible to clients right up until
-// recovery stops working.
+// the point: writes are replicated and OSDs send heartbeats over the cluster
+// network, so clients feel its outage at once.
 const NETS = {
   public:  { id: 'public',  get label() { return t('cat.netPublic'); },  colour: '#4a9ee0', dash: null },
   cluster: { id: 'cluster', get label() { return t('cat.netCluster'); }, colour: '#e0a54a', dash: '7 4' },
@@ -3209,8 +3216,8 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  *  degraded` wins over `pool {pool}: {why}`. */
 function build() {
   const en = globalThis.SimStrings?.en || {};
-  return Object.keys(en).filter((k) => k.startsWith('eng.')).map((key) => {
-    const tpl = en[key];
+  // A plural template is an array ("1 pg", "2 pgs"): each form is a pattern of the same key.
+  return Object.keys(en).filter((k) => k.startsWith('eng.')).flatMap((key) => [en[key]].flat().map((tpl) => {
     const names = [];
     const src = tpl.split(/(\{\w+\})/).map((part) => {
       const m = /^\{(\w+)\}$/.exec(part);
@@ -3221,7 +3228,7 @@ function build() {
       return m[1] === 'why' ? '(.+)' : '([^:]+?)';
     }).join('');
     return { key, names, re: new RegExp(`^${src}$`), literal: tpl.replace(/\{\w+\}/g, '').length };
-  }).sort((a, b) => b.literal - a.literal);
+  })).sort((a, b) => b.literal - a.literal);
 }
 
 /** `line` in the current language: matched against the English templates, `why` translated in turn. */
@@ -3316,7 +3323,9 @@ function poolWarning(doc, pool) {
     return t('pools.wUndersized', { want, domain, have });
   }
   if (pool.type === 'erasure' && have === want) {
-    return t('pools.wExact', { want, domain, have });
+    return want - 1 === poolMinSize(pool)
+      ? t('pools.wExact', { want, domain, have })
+      : t('pools.wExactSpare', { want, domain, have });
   }
   if (pool.pgp_num < pool.pg_num) {
     return t('pools.wPgp', { pgp: pool.pgp_num, pg: pool.pg_num });
@@ -3400,7 +3409,7 @@ function clientGroups(der) {
     return row(rbdKey(img.id), img.name,
       t('pools.rbdMeta', { pool: esc(img.pool), kind: img.thin ? t('pools.thin') : t('pools.thick') }),
       s ? t('pools.rbdNums', { used: fmtBytes(s.used), prov: fmtBytes(s.provisioned),
-        state: s.up ? t('pools.up') : t('pools.readOnly') }) : '',
+        state: s.up ? t('pools.up') : t('pools.blocked') }) : '',
       s && !s.up ? s.reasons.map(engineText).join('; ') : '');
   }).join('') || `<p class="hint">${t('pools.noRbd')}</p>`;
 
@@ -3955,7 +3964,7 @@ __mods["inspector"] = (function () {
 const { state, on, changed, commit, hostById, switchById, linkById, osdById, bucketById, poolById, ruleById, fsById, rbdById, rgwById, addOsd, select, uniqueName } = __mods["model"];
 const { DEVICE_CLASSES, DAEMONS, NETS, NIC_SPEEDS, FAILURE_DOMAINS, EC_PROFILES, classOrDefault } = __mods["catalog"];
 const { fmtBytes, TiB, RATIOS, poolDf } = __mods["engine/capacity"];
-const { poolWidth, poolMinSize, poolEfficiency } = __mods["engine/pgmap"];
+const { poolWidth, poolMinSize, defaultMinSize, poolEfficiency } = __mods["engine/pgmap"];
 const { poolWarning, domainsAvailable } = __mods["panel-pools"];
 const { poolConsumers } = __mods["engine/clients"];
 const { recentEvents } = __mods["timeline"];
@@ -4048,6 +4057,8 @@ function healthSection(der) {
     ${q.configured ? stat(t('ins.quorum'),
       `${t('ins.quorumVal', { have: q.largestGroup, of: q.configured, need: q.needed })}${
         q.hasQuorum ? '' : q.partitioned ? t('ins.split') : t('ins.lost')}`) : ''}
+    ${q.configured > 0 && q.configured % 2 === 0 ? `<p class="hint" style="color:var(--warn)">${
+      t('ins.evenMons', { n: q.configured, f: q.configured / 2 - 1, m: q.configured - 1 })}</p>` : ''}
     ${der.net.enabled ? '' : `<p class="hint">${t('ins.noNet')}</p>`}
     ${der.net.uncabled.size ? `<p class="hint">${t('ins.uncabled', { n: der.net.uncabled.size })}</p>` : ''}
     ${rows || `<p class="hint">${t('ins.nothingFailing')}</p>`}
@@ -4391,21 +4402,22 @@ function onInput(e) {
     case 'pool-type': {
       const p = poolById(Number(id));
       p.type = el.value;
-      if (p.type === 'erasure') { p.k = p.k ?? 4; p.m = p.m ?? 2; p.min_size = p.k; }
-      else { p.size = p.size ?? 3; p.min_size = Math.max(1, p.size - 1); }
+      if (p.type === 'erasure') { p.k = p.k ?? 4; p.m = p.m ?? 2; }
+      else p.size = p.size ?? 3;
+      p.min_size = defaultMinSize(p);
       break;
     }
     case 'pool-ec': {
       const p = poolById(Number(id));
       const [k, m] = el.value.split(':').map(Number);
       p.k = k; p.m = m;
-      p.min_size = Math.min(p.min_size ?? k, k + m);
+      p.min_size = defaultMinSize(p);      // another profile is a new pool in Ceph, so it starts from the default
       break;
     }
     case 'pool-size': {
       const p = poolById(Number(id));
       p.size = Math.max(1, num());
-      if (p.min_size > p.size) p.min_size = p.size;
+      p.min_size = defaultMinSize(p);      // `ceph osd pool set … size` resets it too
       break;
     }
     case 'pool-minsize': {
@@ -5994,6 +6006,10 @@ function buildCephScript() {
       L.push(`ceph osd pool set ${p.name} size ${p.size}`);
     }
     L.push(`ceph osd pool set ${p.name} min_size ${poolMinSize(p)}`);
+    // CephFS and RBD rewrite parts of objects; an erasure pool refuses that until it is allowed.
+    if (p.type === 'erasure' && (doc.fs.some((f) => f.dataPool === p.name) || doc.rbd.some((i) => i.pool === p.name))) {
+      L.push(`ceph osd pool set ${p.name} allow_ec_overwrites true`);
+    }
   }
 
   if (doc.fs.length || doc.rgw.length) {
@@ -6002,7 +6018,9 @@ function buildCephScript() {
     for (const fs of doc.fs) {
       L.push(`ceph osd pool application enable ${fs.dataPool} cephfs`);
       L.push(`ceph osd pool application enable ${fs.metaPool} cephfs`);
-      L.push(`ceph fs new ${fs.name} ${fs.metaPool} ${fs.dataPool}`);
+      const ecData = doc.pools.some((p) => p.name === fs.dataPool && p.type === 'erasure');
+      if (ecData) L.push('# --force: Ceph advises a replicated default data pool and refuses an erasure one without it.');
+      L.push(`ceph fs new ${fs.name} ${fs.metaPool} ${fs.dataPool}${ecData ? ' --force' : ''}`);
       if ((fs.maxMds || 1) > 1) L.push(`ceph fs set ${fs.name} max_mds ${fs.maxMds}`);
     }
     for (const gw of doc.rgw) {
@@ -6138,18 +6156,18 @@ function threeRacks() {
       rule(3, 'ec-host', 'host', { type: 'erasure' }),
     ],
     pools: [
-      // ~119 PG replicas per OSD across 108 OSDs, which is where Ceph wants to
-      // sit: above mon_pg_warn_min_per_osd (30) and well under the 250 cap.
-      // Small, hot pools go on NVMe; bulk data is erasure coded.
+      // ~119 PG replicas per OSD across 108 OSDs, about the 100 the autoscaler
+      // aims for (mon_target_pg_per_osd) and well under the 250 cap (mon_max_pg_per_osd).
+      // Small, hot pools go on NVMe; bulk data is erasure coded, min_size k + 1.
       { id: 1, name: 'rbd', type: 'replicated', size: 3, min_size: 2,
         pg_num: 1024, pgp_num: 1024, crush_rule: 'by-rack', stored: 40 * TiB },
       { id: 2, name: 'cephfs_metadata', type: 'replicated', size: 3, min_size: 2,
         pg_num: 128, pgp_num: 128, crush_rule: 'nvme-meta', stored: 0.5 * TiB },
-      { id: 3, name: 'cephfs_data', type: 'erasure', k: 4, m: 2, min_size: 4,
+      { id: 3, name: 'cephfs_data', type: 'erasure', k: 4, m: 2, min_size: 5,
         pg_num: 1024, pgp_num: 1024, crush_rule: 'ec-host', stored: 60 * TiB },
       { id: 4, name: 'rgw_index', type: 'replicated', size: 3, min_size: 2,
         pg_num: 64, pgp_num: 64, crush_rule: 'nvme-meta', stored: 0.1 * TiB },
-      { id: 5, name: 'rgw_data', type: 'erasure', k: 4, m: 2, min_size: 4,
+      { id: 5, name: 'rgw_data', type: 'erasure', k: 4, m: 2, min_size: 5,
         pg_num: 512, pgp_num: 512, crush_rule: 'ec-host', stored: 25 * TiB },
     ],
     fs: [{ id: 1, name: 'cephfs', dataPool: 'cephfs_data',
@@ -6390,7 +6408,7 @@ $('#pane-actions').addEventListener('click', (e) => {
       break;
     }
     case 'add-ec-pool': {
-      commitAnd(() => select(poolKey(addPool({ type: 'erasure', k: 4, m: 2, min_size: 4 }).id)));
+      commitAnd(() => select(poolKey(addPool({ type: 'erasure', k: 4, m: 2 }).id)));
       break;
     }
     case 'add-rule': {

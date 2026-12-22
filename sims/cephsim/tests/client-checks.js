@@ -3,7 +3,7 @@
 //
 // The interesting property of a client layer is that it fails for reasons that
 // look nothing like itself: CephFS goes down because a metadata pool lost
-// min_size, an RBD image goes read-only because a rack did. Those indirections
+// min_size, an RBD image blocks because a rack went down. Those indirections
 // are the whole reason this layer is worth drawing separately.
 
 import { clientState, poolConsumers } from '../js/engine/clients.js';
@@ -94,10 +94,10 @@ check('over-provisioning is spotted before it bites', () => {
   return `${over[0].pool} promised ${over[0].ratio.toFixed(1)}x its capacity`;
 });
 
-check('an image goes read-only when its pool loses min_size', () => {
+check('an image blocks when its pool loses min_size', () => {
   const doc = killPool(sample('threeRacks'), 'rbd');
   const d = ev(doc);
-  assert(d.clients.rbd.every((i) => !i.up), 'images stayed writable on a dead pool');
+  assert(d.clients.rbd.every((i) => !i.up), 'images kept serving on a dead pool');
   assert(d.clients.rbd[0].reasons.some((r) => /pool rbd/.test(r)), 'the pool was not blamed');
   return d.clients.rbd[0].reasons.join('; ');
 });
