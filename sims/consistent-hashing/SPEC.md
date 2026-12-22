@@ -4,7 +4,7 @@
 Task `docs/tasks/w3/consistent-hashing.md`, catalogue `ha-consistent-hashing` (§4.7). Class **explorer**: the state is
 a pure function of the params (`sim.js` `initial`), no steps.
 
-**One concept:** adding a node moves about 1/n of the keys on a hash ring; `hash mod n` moves almost all of them.
+**One concept:** adding a node moves about 1/(n+1) of the keys (n = nodes before) on a hash ring; `hash mod n` moves almost all of them.
 
 ## Scene
 

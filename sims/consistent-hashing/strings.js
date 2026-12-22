@@ -78,7 +78,7 @@
         '<p><b>Virtualni čvorovi.</b> S jednom točkom po čvoru lukovi su slučajno dugi i opterećenje nejednako. ' +
         'Sa 100 točaka po čvoru (<em lang="en">virtual nodes</em>, virtualni čvorovi) svaki čvor ima mnogo kratkih ' +
         'lukova, pa se razlike izravnaju, a ključeve uklonjenog čvora dijele svi ostali.</p>' +
-        '<p><b>Zablude.</b> Ne premješta svako raspršivanje 1/n podataka: <code>mod n</code> premješta gotovo sve. ' +
+        '<p><b>Zablude.</b> Ne premješta svako raspršivanje 1/(n+1) podataka: <code>mod n</code> premješta gotovo sve. ' +
         'Jedna točka po čvoru nije ravnomjerna. I dosljedno raspršivanje premješta podatke, samo najmanje što mora.</p>' +
         '<p>Sažetak je FNV-1a (32 bita) s završnim miješanjem iz MurmurHash3; ključevi su <code translate="no">key-0</code> … ' +
         '<code translate="no">key-999</code>, točke <code translate="no">A-0</code>, <code translate="no">A-1</code>, ….</p>'
@@ -153,7 +153,7 @@
         '<p><b>Virtual nodes.</b> With one point per node the arcs have random lengths and the load is uneven. With ' +
         '100 points per node (virtual nodes) every node has many short arcs, the differences even out, and a removed ' +
         'node\'s keys are shared by all the others.</p>' +
-        '<p><b>Misconceptions.</b> Not every hashing moves 1/n of the data: <code>mod n</code> moves almost all of it. ' +
+        '<p><b>Misconceptions.</b> Not every hashing moves 1/(n+1) of the data: <code>mod n</code> moves almost all of it. ' +
         'One point per node is not balanced. Consistent hashing moves data too, only the least it has to.</p>' +
         '<p>The hash is FNV-1a (32 bits) with MurmurHash3\'s final mix; the keys are <code translate="no">key-0</code> … ' +
         '<code translate="no">key-999</code>, the points <code translate="no">A-0</code>, <code translate="no">A-1</code>, ….</p>'
