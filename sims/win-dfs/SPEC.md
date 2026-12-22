@@ -75,8 +75,8 @@ shows the clients' referral caches in part 1 and the servers' copies of `plan.xl
    - L already contains I → nothing changes;
    - otherwise both changed since a common version → **conflict**.
 7. **Conflict: the later save wins** [FAQ: "When DFS Replication detects a conflict, it uses the version of the file
-   that was saved last"]. Nothing is merged. **Tie-break, equal save times:** not stated (the FAQ says time stamps
-   decide) *(check)*; the model lets the version saved on the server whose name sorts first win (FS-ST before FS-ZG).
+   that was saved last"]. Nothing is merged. **Tie-break, equal save times:** the FAQ says only that time
+   stamps decide; MS-FRS2 §3.3.4.6.2 then compares database GUIDs, which mean nothing to a student; the model lets the version saved on the server whose name sorts first win (FS-ST before FS-ZG).
    - If I wins, L is moved to `DfsrPrivate\ConflictAndDeleted` on the receiving server [FAQ: "It moves the other file
      into the DfsrPrivate\ConflictandDeleted folder … on the computer that resolved the conflict"], and the server
      logs the conflict [FAQ: "logs an informational event"] (the next step, a note).

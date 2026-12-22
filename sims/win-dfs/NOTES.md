@@ -102,7 +102,10 @@ Read on 2026-11-15 on Microsoft Learn (through a fetch agent; quotes in SPEC.md)
    either way; the page says "lowest cost".
 2. Client failback off by default (not stated on the pages read).
 3. The namespace server includes a down target in the referral (not stated; it has no health check in the pages read).
-4. Equal save times: the real tie-break is not documented; the model uses server name order and the caption says so.
+4. Settled: equal save times. MS-FRS2 §3.3.4.6.2 documents the tie-break: updates are ordered by fence, attributes,
+   createTime, clock, uidDbGuid, uidVersion, gvsnDbGuid and gvsnVersion, so equal times end in a comparison of GUIDs
+   (https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-frs2/e1075c0b-a96d-4265-ad9d-c6db558ddffd). The
+   model uses server name order instead, and the caption and the explanation say so.
 5. Whether the receiving member also keeps an incoming loser in its own ConflictAndDeleted (see Decisions).
 6. Replication windows as regular ticks: a simplification of a replication schedule (open hours plus continuous
    replication while open).
