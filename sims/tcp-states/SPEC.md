@@ -57,7 +57,7 @@ Sources: RFC 9293 §3.3.2 Figure 5 (states and transitions) and §3.10 "Event Pr
 | 11 | TIME-WAIT → CLOSED after 2×MSL. MSL is 2 minutes (§3.4.2), so 4 min; many systems wait 60 s (Linux `TCP_TIMEWAIT_LEN` = 60 s, checked in the 6.8 kernel headers; not named on the page). One `timeout` step; the caption gives both numbers. | `tw-timeout` |
 | 12 | SYN and FIN each take one sequence number; data takes `len`; a pure ACK takes none. ack = the next expected octet (URM ch. 13 "TCP: uspostava veze", Primjer 3). | |
 | 13 | A segment to a CLOSED end (no socket) is answered with RST, never an RST to an RST: with an ACK field, `<SEQ=SEG.ACK><CTL=RST>`; without, `<SEQ=0><ACK=SEG.SEQ+SEG.LEN><CTL=RST,ACK>`, where a SYN counts 1 (§3.5.2 group 1; URM ch. 15 "Tri ishoda jednog TCP SYN paketa"). SYN-SENT + rcv RST that acks our SYN → CLOSED (connection refused). SYN-RECEIVED + valid RST → LISTEN if opened passively (Figure 5, note 1), else CLOSED. Any synchronized state + valid RST (seq = `rcvNxt`) → CLOSED. A lost segment changes nothing at the receiver; the sender's state stays. | `synsent-rst`, `synrcvd-rst`, `rst` |
-| 14 | A user call illegal in the current state is rejected: no state change, no segment, the caption says why (§3.10.1–3.10.4): OPEN in any state but CLOSED → "connection already exists" (*simplification:* the RFC lets an active OPEN in LISTEN switch to active and send a SYN; out of scope here, like the LISTEN → SYN-SENT `SEND` path); SEND or CLOSE in CLOSED → "connection does not exist"; SEND in LISTEN → rejected (the LISTEN → SYN-SENT `SEND` path is out of scope); SEND in SYN-SENT or SYN-RECEIVED → rejected, "not yet established" (the RFC queues the data; this model has no queue); SEND or CLOSE after the end's own CLOSE (FIN-WAIT-1/2, CLOSING, LAST-ACK, TIME-WAIT) → "connection closing". | |
+| 14 | A user call illegal in the current state is rejected: no state change, no segment, the caption says why (§3.10.1–3.10.4): OPEN in any state but CLOSED → "connection already exists" (*simplification:* the RFC lets an active OPEN in LISTEN switch to active and send a SYN; out of scope here, like the LISTEN → SYN-SENT `SEND` path); SEND or CLOSE in CLOSED → "connection does not exist"; SEND in LISTEN → rejected (the LISTEN → SYN-SENT `SEND` path is out of scope); SEND in SYN-SENT or SYN-RECEIVED → rejected (the RFC queues the data, §3.10.2; this model has no queue, and the caption says so); SEND or CLOSE after the end's own CLOSE (FIN-WAIT-1/2, CLOSING, LAST-ACK, TIME-WAIT) → "connection closing". | |
 
 **OPEN starts a fresh connection** (a new TCB): `sndNxt` = ISS, `rcvNxt` and the FIN flags are cleared, so an end can
 open and close again after CLOSED.
@@ -68,8 +68,12 @@ no segment (`listen-close`, `synsent-close`); SYN-RECEIVED + CLOSE → send FIN 
 **Receiving in a synchronized state** (ESTABLISHED and every closing state), in the order of §3.10.7.4:
 
 1. RST: valid when seq = `rcvNxt` → CLOSED (rule 13).
-2. Acceptability: a segment whose seq ≠ `rcvNxt` (a gap after a lost segment) is dropped without a reply.
-   *Simplification:* the RFC answers it with an ACK; retransmission is `tcp-retransmit`'s concept.
+2. Acceptability: a segment whose seq ≠ `rcvNxt` (a gap after a lost segment) is dropped and, when it
+   takes sequence numbers (data, SYN, FIN), answered with the last ACK repeated, `<SEQ=SND.NXT><ACK=RCV.NXT><CTL=ACK>`
+   (§3.10.7.4 "an acknowledgment should be sent in reply"; RFC 5681 §4.2). Example: A sends 4001 (lost) and 4101; B
+   answers 4101 with ACK 4001. *Simplifications:* the RFC would keep the segment for later instead of dropping it, and
+   would read the ACK field of a bare ACK after a gap, which is dropped here with no reply. Retransmission is
+   `tcp-retransmit`'s concept.
 3. ACK field: ack = `sndNxt` after our FIN (`finSent`, not yet `finAcked`) acks the FIN: FIN-WAIT-1 → FIN-WAIT-2,
    CLOSING → TIME-WAIT, LAST-ACK → CLOSED (rules 8–10).
 4. Text: data in order while the end may still receive (ESTABLISHED, FIN-WAIT-1, FIN-WAIT-2): `rcvNxt` += len, an ACK
@@ -117,7 +121,8 @@ Steps: 5 + 3 + 3k + 4 = **12 + 3k** (k = `halfCloseData`), **11 + 3k** with `com
 without `listen`. k = 3 gives 21 steps (about 20, COMMON.md §3; the default and every preset stay at 18 or fewer).
 
 **Drive** (`mode: 'drive'`): the steps are the events in `script`, at most 30. The page's buttons append an event after
-the current step (dropping any later ones) and step to it.
+the current step (dropping any later ones) and step to it. The page keeps `script` in the URL; from there it is read with
+`cleanScript()`, up to the first event the page could not have added.
 
 ## Presets (expected numbers, checked by `sim.test.js` and by an independent arithmetic script, NOTES.md)
 

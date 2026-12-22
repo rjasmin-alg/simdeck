@@ -20,7 +20,8 @@ tie-breaks and expected numbers: `SPEC.md`.
   when the student can make the calls, so the page has buttons for passive/active OPEN, SEND 100 B and CLOSE at each
   end, and "deliver / lose the oldest" and "2×MSL passes" for the network. A click appends the event after the current
   step (dropping later ones) and steps to it; step back and forward replay it. The events live in the param `script`,
-  which is not a control, so it is **not in the URL**: a reloaded or shared `?preset=drive&step=n` link starts empty.
+  which is not a control, so the kit does not put it in the URL; the page does (`?script=`), so a driven run survives
+  the language switch, a reload and a copied link.
   Deliver, lose and timeout are `aria-disabled` with a tooltip when nothing is in flight or nobody is in TIME-WAIT;
   user calls are always allowed, so the student sees the rejection. At most 30 events. `combineFinAck` applies to the
   scenarios only.
@@ -38,8 +39,8 @@ tie-breaks and expected numbers: `SPEC.md`.
   `<SEQ=0><ACK=SEG.SEQ+SEG.LEN><CTL=RST,ACK>` (a SYN counts 1), so preset 5 gives the task's RST+ACK seq=0 ack=4001.
 - **Simultaneous open** (free mode) follows Figure 8: each end answers the other's SYN with SYN+ACK and goes
   SYN-RECEIVED; the crossing SYN+ACKs take both to ESTABLISHED with no third ACK.
-- **Simplifications** (SPEC.md): a segment out of order (a gap after a loss) is dropped without the RFC's ACK reply, and
-  SEND before ESTABLISHED is rejected ("connection not yet established") instead of queued. Both only reachable in the
+- **Simplifications** (SPEC.md): a segment out of order (a gap after a loss) is answered with the repeated ACK but dropped, not
+  kept for later, and SEND before ESTABLISHED is rejected instead of queued (the caption says so). Both only reachable in the
   free mode; retransmission and queues are other concepts (`tcp-retransmit`).
 - **The state diagram** is HTML boxes placed in % of their area and an SVG of the arrows drawn in px after layout (and on
   resize), so every label is 1:1 HTML text at any size (COMMON.md §3: no scaled SVG text). Layout and arrows follow

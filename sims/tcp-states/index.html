@@ -226,7 +226,7 @@
     if (g.flags.indexOf('FIN') >= 0) return g.finAck ? 'FIN+ACK' : 'FIN';
     return g.len ? null : 'ACK';
   }
-  function fieldsOf(g) { return 'seq=' + g.seq + (g.ack !== null ? ' ack=' + g.ack : '') + (g.len ? ' len=' + g.len : ''); }
+  function fieldsOf(g, noLen) { return 'seq=' + g.seq + (g.ack !== null ? ' ack=' + g.ack : '') + (g.len && !noLen ? ' len=' + g.len : ''); }
   function segNode(g) {
     var chip = chipOf(g);
     return h('b', null, chip ? data(chip) : t('dataChip'), ' ', data(fieldsOf(g)));
@@ -263,13 +263,13 @@
       }
       var re = {}, chip = chipOf(r);
       if (r.done === null) re[r.to] = t('reFlight');
-      else if (r.outcome === 'ignored') re[r.to] = t('reIgnored');
+      else if (r.outcome === 'ignored' || r.outcome === 'dupAck') re[r.to] = t('reIgnored');
       else if (r.outcome === 'held') re[r.to] = t('reHeld');
       if (r.became === 'TIME-WAIT') { tw[r.to] = rows.length; delete twEnd[r.to]; }
       rows.push({
         from: r.from, to: r.to, c: COLOUR[r.from],
         label: chip || h('span', null, t('dataChip')),
-        fields: fieldsOf(r),
+        fields: fieldsOf(r, r.to in re),     // the receiver's word takes the place of len
         weight: chip === 'ACK' ? 'thin' : undefined,
         line: r.done === null ? 'dashed' : undefined,
         drop: r.lost || undefined,
@@ -284,7 +284,7 @@
     var pv = c.prev ? c.prev.ends : null;
     return Simdeck.sequence({
       dir: c.dir,
-      timeWidth: '5.2rem',
+      timeWidth: '4rem',
       lanes: ['A', 'B'].map(function (k) { return lane(k, s.ends[k], pv && pv[k]); }),
       rows: rows,
       timers: timers,
@@ -447,6 +447,8 @@
     if (l.call) {
       if (l.end === 'both') {
         if (l.sent && l.sent.A && l.sent.B) out.push(parts('evBoth', { segA: segNode(segById(s, l.sent.A)), segB: segNode(segById(s, l.sent.B)) }));
+      } else if (l.reason === 'notYet' && s.ends[l.end].state !== 'LISTEN') {
+        out.push(parts('evNoQueue', { e: bold(l.end), call: data(CALL[l.call]), state: data(s.ends[l.end].state) }));
       } else if (!l.ok) {
         out.push(parts('evRejected', { e: bold(l.end), call: data(CALL[l.call]), state: data(s.ends[l.end].state), why: t(WHY[l.reason]) }));
       } else {
@@ -457,6 +459,7 @@
       var g = segById(s, l.seg);
       out.push(parts('evDeliver', { e: bold(g.to), seg: segNode(g) }));
       if (l.what === 'reset') out.push(' ', parts('evReset', { e: bold(g.to), seg: segNode(segById(s, l.reply)) }));
+      else if (l.what === 'dupAck') out.push(' ', parts('evDupAck', { e: bold(g.to), n: data(s.ends[g.to].rcvNxt), seg: segNode(segById(s, l.reply)) }));
       else if (l.reply) out.push(' ', parts('evReply', { seg: segNode(segById(s, l.reply)) }));
       else if (l.what === 'held') out.push(' ', t('evHeld'));
       else if (l.what === 'ignored') out.push(' ', parts('evIgnored', { e: bold(g.to) }));
@@ -480,13 +483,26 @@
     return out;
   }
 
+  // ── the driven run in the URL (?script=…): it survives the language switch, a reload and a copied link ──
+  // Not a control, so the kit neither reads nor writes it; the kit keeps parameters it does not know.
+
+  var query = new URLSearchParams(window.location.search);
+  var urlScript = L.cleanScript(query.get('script')), urlStep = parseInt(query.get('step'), 10) || 0;
+  function keepScript(p) {
+    var u = new URLSearchParams(window.location.search), want = p.mode === 'drive' ? p.script : '';
+    if ((u.get('script') || '') === want) return;
+    if (want) u.set('script', want); else u.delete('script');
+    var qs = u.toString();
+    try { window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash); } catch (e) { /* file:// in some browsers */ }
+  }
+
   // ── mount ──
 
   var scriptOnly = function (p) { return p.mode === 'script'; };
   var closing = function (p) { return p.mode === 'script' && p.listen; };
   var noBoth = function (p) { return p.closer === 'both' ? t('bothNo') : false; };
 
-  Simdeck.mount({
+  var mounted = Simdeck.mount({
     steps: L.stepsFor,
     defaults: L.defaults,
     initial: L.initial,
@@ -526,10 +542,15 @@
       shown = dg;
       if (watch) { watch.disconnect(); watch.observe(dg.area); }
       syncDrive(c);
+      keepScript(c.params);
     },
 
     caption: caption
   });
+  if (urlScript && mounted.params.mode === 'drive') {
+    mounted.set({ script: urlScript }, { preset: mounted.preset });
+    mounted.go(urlStep);
+  }
 })();
 </script>
 </body>

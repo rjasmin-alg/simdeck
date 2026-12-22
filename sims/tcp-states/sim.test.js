@@ -217,8 +217,36 @@ test('rule 13: a lost segment changes nothing at the receiver; the sender stays'
   assert.equal(s.inFlight.length, 0);
   // the gap: the next segment from A is not the one B expects, so B drops it
   const g = run(OPEN.concat(['A:send', 'lose', 'A:close', 'deliver']));
-  assert.equal(g.last.what, 'ignored');
+  assert.equal(g.last.what, 'dupAck');
   assert.equal(g.ends.B.state, 'ESTABLISHED');
+});
+
+test('receiving, 2: a segment after a gap is dropped and answered with the repeated ACK (RFC 9293 §3.10.7.4)', () => {
+  const s = run(OPEN.concat(['A:send', 'lose', 'A:send', 'deliver']));
+  assert.deepEqual(fields(lastSeg(s)), { flags: 'ACK', seq: 4101, ack: 9501, len: 100 });
+  assert.equal(s.last.what, 'dupAck');
+  assert.deepEqual(fields(reply(s)), { flags: 'ACK', seq: 9501, ack: 4001, len: 0 }, 'it still asks for the lost 4001');
+  assert.equal(s.ends.B.rcvNxt, 4001);
+  assert.deepEqual(s.last.changes, {});
+  // the repeated ACK is in order at A and changes nothing there
+  const t = run(OPEN.concat(['A:send', 'lose', 'A:send', 'deliver', 'deliver']));
+  assert.equal(t.last.what, 'acked');
+  assert.equal(t.last.reply, undefined);
+  // a FIN after a gap is answered too; an RST and a bare ACK are not
+  assert.deepEqual(fields(reply(run(OPEN.concat(['A:send', 'lose', 'A:close', 'deliver'])))), { flags: 'ACK', seq: 9501, ack: 4001, len: 0 });
+  const both = run(OPEN.concat(['A:send', 'lose', 'B:send', 'lose', 'A:send', 'deliver', 'deliver']));
+  assert.equal(both.last.what, 'ignored', "B's repeated ACK is itself after a gap at A: no answer, or the two never stop");
+  assert.equal(both.inFlight.length, 0);
+});
+
+test('a script from the URL is kept up to the first event the page could not have added', () => {
+  const ok = OPEN.concat(['A:send', 'lose', 'A:send', 'deliver']).join(',');
+  assert.equal(logic.cleanScript(ok), ok);
+  assert.equal(logic.cleanScript('A:send,deliver,A:open'), 'A:send', 'nothing in flight to deliver');
+  assert.equal(logic.cleanScript('A:open,<b>,deliver'), 'A:open');
+  assert.equal(logic.cleanScript('both:close'), '');
+  assert.equal(logic.cleanScript(null), '');
+  assert.equal(logic.cleanScript(Array(40).fill('A:close').join(',')).split(',').length, logic.MAX_DRIVE);
 });
 
 test('rule 13: a segment with an ACK field to a CLOSED end gets <SEQ=SEG.ACK><CTL=RST>; SYN-RECEIVED + RST → LISTEN', () => {

@@ -172,8 +172,17 @@
     return { ok: false, reason: 'unknown' };
   }
 
+  /** A segment that takes sequence numbers (SYN, data, FIN) but is not the next one expected: dropped, and answered with
+      the ACK this end sent last, repeated (§3.10.7.4 "an acknowledgment should be sent in reply"; RFC 5681 §4.2). A bare
+      ACK out of order gets no answer, so two ends that both miss a segment do not answer each other for ever. */
+  function outOfOrder(s, id, g) {
+    if (!seqLen(g)) return { what: 'ignored' };
+    return { reply: emitSynced(s, id, [], 0).id, what: 'dupAck' };
+  }
+
   /** End id receives segment g (a chart row). Applies RFC 9293 §3.10.7 and queues the reply. Returns { reply, what }:
-      what is 'ignored' when the segment changed nothing and needs no answer. combine: hold back the ACK of the first
+      what is 'ignored' when the segment changed nothing and needs no answer, 'dupAck' when it was dropped and the last
+      ACK repeated. combine: hold back the ACK of the first
       FIN received in ESTABLISHED (SPEC.md, combineFinAck). */
   function receive(s, id, g, ch, combine) {
     var e = s.ends[id], st = e.state;
@@ -226,9 +235,9 @@
         take(s, id, 'synrcvd-ack', ch);
         return {};
       }
-      return { what: 'ignored' };
+      return outOfOrder(s, id, g);
     }
-    if (g.seq !== e.rcvNxt) return { what: 'ignored' };
+    if (g.seq !== e.rcvNxt) return rst ? { what: 'ignored' } : outOfOrder(s, id, g);
     if (rst) {
       if (st === 'SYN-RECEIVED' && e.passive) {
         e.rcvNxt = null;
@@ -370,6 +379,18 @@
     return script(p).slice(0, n).concat([code]).slice(0, MAX_DRIVE).join(',');
   }
 
+  /** A driven script from outside (the URL): its events up to the first one the page could not have added. */
+  function cleanScript(text) {
+    var s = blank(), out = [];
+    String(text || '').split(',').slice(0, MAX_DRIVE).every(function (code) {
+      if (!/^((A|B):(listen|open|send|close)|deliver|lose|timeout)$/.test(code) || !canAdd(s, code)) return false;
+      out.push(code);
+      s = apply(s, code, out.length, {});
+      return true;
+    });
+    return out.join(',');
+  }
+
   var logic = {
     /** Script mode, B listening, A closes first, ACK and FIN apart, no data after the FIN: preset 1. */
     defaults: { mode: 'script', listen: true, closer: 'A', combineFinAck: false, halfCloseData: 0, script: '' },
@@ -399,6 +420,7 @@
     apply: apply,
     script: script,
     canAdd: canAdd,
+    cleanScript: cleanScript,
     extend: extend
   };
 
