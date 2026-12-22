@@ -100,7 +100,9 @@ language of the `automata` page's NFA preset.
 
 ## Misconceptions shown
 
-- "The DFA has 2ⁿ states": only reachable subsets are built (preset 1: 5, not 2¹¹ = 2048).
+- "The DFA has 2ⁿ states": usually not, only reachable subsets are built (preset 1: 5, not 2¹¹ = 2048). The worst case
+  is still exponential: "the k-th letter from the end is a" has an NFA of k + 1 states and a minimal DFA of 2ᵏ (tested
+  for k = 1 … 3 with (a|b)*a(a|b)…).
 - "Subset construction gives the minimal DFA": preset 1, A and C have the same row.
 - "grep builds exactly this": regexes in tools add back-references, which no finite automaton can match (one line,
   pointing to `lnx-regex-match`).

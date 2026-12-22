@@ -386,6 +386,54 @@
     return pos;
   }
 
+  /** The curve of a bent edge between two states drawn as circles of radius r: [start, control, end]. */
+  function bent(a, b, bend, r) {
+    var c = [(a[0] + b[0]) / 2 + (b[1] - a[1]) * bend, (a[1] + b[1]) / 2 - (b[0] - a[0]) * bend];
+    function rim(p) {
+      var dx = c[0] - p[0], dy = c[1] - p[1], d = Math.sqrt(dx * dx + dy * dy) || 1;
+      return [p[0] + dx / d * r, p[1] + dy / d * r];
+    }
+    return [rim(a), c, rim(b)];
+  }
+  /** The point at t (0…1) of such a curve. */
+  function onCurve(q, t) {
+    var u = 1 - t;
+    return [u * u * q[0][0] + 2 * u * t * q[1][0] + t * t * q[2][0], u * u * q[0][1] + 2 * u * t * q[1][1] + t * t * q[2][1]];
+  }
+
+  /** Where the labels of the DFA's bent edges sit: { 'from>to': t }, so that each label stands clear of the other
+      edges, the other labels and the states. pos: { name: [x, y] } in drawing units; edges: [[from, to], …], loops
+      left out; r: the state radius. The middle is kept unless another place is clearer; a few passes, in edge
+      order, so the result does not depend on anything but the drawing. */
+  function labelSpots(pos, edges, bend, r) {
+    var CLEAR = 17, APART = 27, T = [];
+    for (var k = 0; k <= 24; k++) T.push(0.2 + k * 0.025);
+    var curves = edges.map(function (e) { return bent(pos[e[0]], pos[e[1]], bend, r); });
+    var lines = curves.map(function (q) { var out = []; for (var i = 0; i <= 40; i++) out.push(onCurve(q, i / 40)); return out; });
+    var names = Object.keys(pos);
+    var spot = edges.map(function () { return 0.5; });
+    function short(d, want) { return d < want ? (want - d) * (want - d) : 0; }
+    function gap(p, q) { return Math.sqrt((p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1])); }
+    function cost(i, t) {
+      var p = onCurve(curves[i], t), sum = 40 * (t - 0.5) * (t - 0.5);
+      lines.forEach(function (line, j) {
+        if (j === i) return;
+        sum += short(Math.min.apply(null, line.map(function (q) { return gap(p, q); })), CLEAR);
+        sum += short(gap(p, onCurve(curves[j], spot[j])), APART);
+      });
+      names.forEach(function (n) { sum += short(gap(p, pos[n]), r + CLEAR); });
+      return sum;
+    }
+    for (var pass = 0; pass < 6; pass++) {
+      edges.forEach(function (e, i) {
+        T.concat(spot[i]).forEach(function (t) { if (cost(i, t) < cost(i, spot[i]) - 1e-9) spot[i] = t; });
+      });
+    }
+    var out = {};
+    edges.forEach(function (e, i) { out[e[0] + '>' + e[1]] = spot[i]; });
+    return out;
+  }
+
   /** The regex text of node k, with the parentheses its place needs: "(a|b)" under a star or in a concatenation. */
   function textOf(tree, k) {
     var n = tree[k];
@@ -443,6 +491,9 @@
     nfaBox: nfaBox,
     treeLayout: treeLayout,
     dfaLayout: dfaLayout,
+    bent: bent,
+    onCurve: onCurve,
+    labelSpots: labelSpots,
     /** Display label of an NFA state: a provisional (not yet merged) start is the number it merges into, primed. */
     label: function (s, id) { return s.alias && s.alias[id] != null ? s.alias[id] + '′' : String(id); }
   };

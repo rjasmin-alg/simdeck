@@ -85,7 +85,8 @@
         '(kamo vode prijelazi na to slovo) i njegovo ε-zatvaranje. Novi skup postaje novo stanje; prazan skup nema ' +
         'prijelaza. <i lang="en">Accepting state</i> (prihvatljivo stanje) DFA je svako stanje koje sadrži ' +
         'prihvatljivo stanje NFA.</p>' +
-        '<p><b>Česte zablude.</b> DFA nema 2ⁿ stanja: grade se samo dohvatljivi podskupovi (za (a|b)*abb 5, a ne 2048). ' +
+        '<p><b>Česte zablude.</b> DFA obično nema svih 2ⁿ stanja: grade se samo dohvatljivi podskupovi (za (a|b)*abb 5, a ne 2048). ' +
+        'U najgorem slučaju broj ipak raste eksponencijalno. ' +
         'Konstrukcija ne daje minimalni DFA: u primjeru iz knjige A i C imaju isti redak. Regularni izrazi u alatima za ' +
         'pretraživanje teksta nisu uvijek ovo: povratne reference (\\1) ne može prepoznati nijedan konačni automat; ' +
         'pogađanje s vraćanjem unatrag pokazuje stranica „Kako regularni izraz pogađa”.</p>'
@@ -166,8 +167,8 @@
         'states. It starts from the ε-closure of the start state; for the first unmarked state and each letter in ' +
         'alphabetical order it computes move and then the ε-closure. A new set becomes a new state; an empty set gives ' +
         'no transition. A state is an accepting state if it contains the NFA\'s accepting state.</p>' +
-        '<p><b>Common mistakes.</b> The DFA does not have 2ⁿ states: only reachable subsets are built (for (a|b)*abb 5, ' +
-        'not 2048). The construction does not give the minimal DFA: in the book\'s example A and C have the same row. ' +
+        '<p><b>Common mistakes.</b> The DFA usually does not have all 2ⁿ states: only reachable subsets are built (for ' +
+        '(a|b)*abb 5, not 2048). In the worst case the number still grows exponentially. The construction does not give the minimal DFA: in the book\'s example A and C have the same row. ' +
         'Regular expressions in text search tools are not always this: no finite automaton can match back-references ' +
         '(\\1); the page "How a regex matches" shows matching with backtracking.</p>'
     }

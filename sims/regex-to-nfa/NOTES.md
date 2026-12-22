@@ -41,8 +41,9 @@ numbers: `SPEC.md`. No kit view is named by the task; the three drawings are pag
   loop on every letter in the DFA; no step of its own (display only), so the step count does not depend on it.
 - **DFA layout:** states on an ellipse in creation order, A on the left, the final DFA's places from the first row
   on, so nothing moves while it grows. Edges between two states bend to one side, so both directions stay apart;
-  letters to the same target share one label (`a, b`). For 6 states (preset 4) the graph is busy; the table is the
-  exact view.
+  letters to the same target share one label (`a, b`). Each label sits where it is
+  clearest on its edge (`labelSpots`: away from other edges, labels and states), computed from the finished DFA, so it
+  does not move either. For 6 states (preset 4) the graph is still busy; the table is the exact view.
 - **Last step caption:** the DFA's size against 2ⁿ (misconception 1) and, when states have identical rows and
   acceptance, that they are equivalent and the DFA is not minimal (misconception 2: preset 1 A and C; preset 4 A, C
   and D; preset 2 B and C). Identical rows are a sufficient condition for equivalence, so the claim is safe; the page

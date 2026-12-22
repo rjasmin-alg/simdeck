@@ -303,7 +303,50 @@ test('preset 4 accepts exactly the words over {a, b, n} that end in "ana"', () =
   for (const w of words(['a', 'b', 'n'], 6)) assert.equal(dfaAccepts(s, w), w.endsWith('ana'), w);
 });
 
+test('the worst case is exponential: the k-th letter from the end needs 2^k states', () => {
+  for (const k of [1, 2, 3]) {
+    const all = L.run('(a|b)*a' + '(a|b)'.repeat(k - 1));
+    const dfa = all[all.length - 1].dfa;
+    // merge equivalent states (Moore) and count the classes
+    let cls = Object.fromEntries(dfa.states.map((d) => [d.name, d.accepting ? 1 : 0]));
+    for (let n = 0; n < dfa.states.length; n++) {
+      const key = (x) => [cls[x], cls[dfa.trans[x].a], cls[dfa.trans[x].b]].join();
+      const ids = [...new Set(dfa.states.map((d) => key(d.name)))];
+      cls = Object.fromEntries(dfa.states.map((d) => [d.name, ids.indexOf(key(d.name))]));
+    }
+    assert.equal(new Set(Object.values(cls)).size, 2 ** k);
+  }
+});
+
 // ── layout ──
+
+test('layout: in every preset each DFA label stands clear of the other edges, labels and states', () => {
+  const R = 30, BEND = 0.16; // the page's drawing units: 560 × 400
+  for (const { regex } of L.PRESETS) for (const showDead of [false, true]) {
+    const all = L.run(regex), dfa = all[all.length - 1].dfa, alphabet = all[all.length - 1].alphabet;
+    const dead = showDead && dfa.dead;
+    const unit = L.dfaLayout(dfa.states.map((d) => d.name).concat(dead ? ['∅'] : []));
+    const pos = Object.fromEntries(Object.entries(unit).map(([n, p]) => [n, [280 + p[0] * 185, 200 + p[1] * 122]]));
+    const keys = new Set();
+    for (const d of dfa.states) for (const y of alphabet) {
+      const to = dfa.trans[d.name][y] || (dead ? '∅' : null);
+      if (to && to !== d.name) keys.add(d.name + '>' + to);
+    }
+    const edges = [...keys].map((k) => k.split('>'));
+    const spots = L.labelSpots(pos, edges, BEND, R);
+    const curve = (e) => L.bent(pos[e[0]], pos[e[1]], BEND, R);
+    const at = (e) => L.onCurve(curve(e), spots[e.join('>')]);
+    const gap = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+    for (const e of edges) {
+      for (const n of Object.keys(pos)) assert.ok(gap(at(e), pos[n]) > R + 10, `${regex}: ${e} on state ${n}`);
+      for (const f of edges) {
+        if (f === e) continue;
+        assert.ok(gap(at(e), at(f)) > 27, `${regex}: labels of ${e} and ${f}`);
+        for (let i = 0; i <= 100; i++) assert.ok(gap(at(e), L.onCurve(curve(f), i / 100)) > 9, `${regex}: label of ${e} on ${f}`);
+      }
+    }
+  }
+});
 
 test('layout: no two NFA states share a place at any step', () => {
   for (const src of [...L.PRESETS.map((x) => x.regex), 'a(bc)', 'a**', '(a|ab)(c|bcd)', 'ab|cd', 'a|b|c|d']) {

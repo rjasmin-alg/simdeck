@@ -271,7 +271,7 @@
   /**
    * A state graph: spec { W, H, R, nodes: [{ id, x, y, label, accept, cls }], edges: [{ from, to, label, cls,
    * pts (a polyline from the start's centre to the end's, corners rounded when round), curve (sideways bend as a
-   * share of the length), loop: [ux, uy] }], start: id }.
+   * share of the length) with at (the label's place on it, 0…1), loop: [ux, uy] }], start: id }.
    * The SVG draws circles and lines; the labels are HTML spans placed by percentage.
    */
   function graph(spec, extraCls) {
@@ -314,12 +314,10 @@
         var u0 = pts[best], u1 = pts[best + 1];
         lab = [(u0[0] + u1[0]) / 2, (u0[1] + u1[1]) / 2 - (Math.abs(u0[1] - u1[1]) < 1 && !e.round ? 15 : 0)];
       } else if (e.curve) {
-        var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y;
-        var c = [mx + dy * e.curve, my - dx * e.curve];
-        var s0 = rim(a.x, a.y, c[0], c[1], R), s1 = rim(b.x, b.y, c[0], c[1], R);
+        var bow = L.bent([a.x, a.y], [b.x, b.y], e.curve, R), s0 = bow[0], c = bow[1], s1 = bow[2];
         path = 'M ' + s0 + ' Q ' + c + ' ' + s1;
         tip = s1; dir = [s1[0] - c[0], s1[1] - c[1]];
-        lab = [0.25 * s0[0] + 0.5 * c[0] + 0.25 * s1[0], 0.25 * s0[1] + 0.5 * c[1] + 0.25 * s1[1]];
+        lab = L.onCurve(bow, e.at);
       } else {
         var q0 = rim(a.x, a.y, b.x, b.y, R), q1 = rim(b.x, b.y, a.x, a.y, R);
         path = 'M ' + q0 + ' L ' + q1;
@@ -415,6 +413,17 @@
         cls: created.indexOf(d.name) >= 0 ? 'rn-new' : ev && ev.name === d.name ? 'rn-cur' : '' };
     });
     if (dead) { var pd = P('∅'); nodes.push({ id: '∅', x: pd[0], y: pd[1], label: '∅', cls: 'rn-dead' }); }
+    // the labels' places come from the finished DFA, so they do not move while it grows
+    var BEND = 0.16, at = {}, all = [];
+    order.forEach(function (n) { at[n] = P(n); });
+    last.dfa.states.forEach(function (d) {
+      var seen = {};
+      last.alphabet.forEach(function (sym) {
+        var target = last.dfa.trans[d.name][sym] || (dead ? '∅' : null);
+        if (target && target !== d.name && !seen[target]) { seen[target] = true; all.push([d.name, target]); }
+      });
+    });
+    var spots = L.labelSpots(at, all, BEND, DR);
     var edges = [];
     function outward(name) {
       var p = P(name), dx = p[0] - DW / 2, dy = p[1] - DH / 2, l = Math.sqrt(dx * dx + dy * dy);
@@ -432,7 +441,7 @@
       Object.keys(to).forEach(function (target) {
         var e = { from: d.name, to: target, label: to[target].join(', '), cls: (target === '∅' ? 'rn-dead' : '') + hot };
         if (target === d.name) e.loop = outward(d.name);
-        else e.curve = 0.16;
+        else { e.curve = BEND; e.at = spots[d.name + '>' + target]; }
         edges.push(e);
       });
     });
