@@ -159,8 +159,8 @@
     en: {
       stage: 'Squared paper with coloured squares, their edge, perimeter and area',
 
-      audLabel: 'For whom',
-      audGroup: 'Show for',
+      audLabel: 'For',
+      audGroup: 'View for',
       audTeacher: 'Teacher',
       audAdult: 'Adult',
       audChild: 'Child',
