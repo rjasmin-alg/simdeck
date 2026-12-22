@@ -106,9 +106,10 @@
 }
 [data-sim="site-failover"] .sf-site[data-up="0"] {
   border-style: dashed; border-color: var(--danger);
+  /* the cross sits in the free corner under the header, clear of the text */
   background:
-    linear-gradient(to top right, transparent calc(50% - 0.12rem), var(--danger) calc(50% - 0.12rem), var(--danger) calc(50% + 0.12rem), transparent calc(50% + 0.12rem)),
-    linear-gradient(to bottom right, transparent calc(50% - 0.12rem), var(--danger) calc(50% - 0.12rem), var(--danger) calc(50% + 0.12rem), transparent calc(50% + 0.12rem)),
+    linear-gradient(to top right, transparent calc(50% - 0.12rem), var(--danger) calc(50% - 0.12rem), var(--danger) calc(50% + 0.12rem), transparent calc(50% + 0.12rem)) right 0.9rem bottom 0.7rem / 4rem 4rem no-repeat,
+    linear-gradient(to bottom right, transparent calc(50% - 0.12rem), var(--danger) calc(50% - 0.12rem), var(--danger) calc(50% + 0.12rem), transparent calc(50% + 0.12rem)) right 0.9rem bottom 0.7rem / 4rem 4rem no-repeat,
     var(--panel);
 }
 [data-sim="site-failover"] .sf-site[data-up="0"] .sf-parts { opacity: 0.85; }
@@ -187,6 +188,8 @@
   [data-sim="site-failover"] .sf-top { grid-template-columns: 1fr; }
   [data-sim="site-failover"] .sf-users { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
   [data-sim="site-failover"] .sf-sites { grid-template-columns: 1fr; }
+  /* here the free corner is the upper right one */
+  [data-sim="site-failover"] .sf-site[data-up="0"] { background-position: right 0.7rem top 0.6rem, right 0.7rem top 0.6rem, 0 0; background-size: 3rem 3rem, 3rem 3rem, auto; }
   [data-sim="site-failover"] .sf-link .sf-arrow { width: 4rem; height: 2rem; transform: rotate(90deg); }
   [data-sim="site-failover"] .sd-presets { grid-template-columns: 1fr; }
 }

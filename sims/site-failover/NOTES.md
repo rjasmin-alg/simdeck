@@ -90,8 +90,9 @@ record, a timeline), so the page draws its own stage in HTML (the arrows and ico
 - `~/projects/uvod-u-linux/book/chapters/19-dns.md`: definitions „TTL zapisa" (*record TTL*) and „predmemorija"
   (*cache*), RFC 8767 §4 on the TTL's current definition; lowering the TTL before a move (the explanation's last
   thought is not on the page).
-- RFC 1034 §3.6 (resource records, TTL) and RFC 1035 §3.2.1, §7.3 (TTL, caching resolvers) *(check sections: not
-  read here)*. Rule 2 (interval × threshold) and rule 7 (copy before failback) are derived.
+- RFC 1034 §3.6 (https://www.rfc-editor.org/rfc/rfc1034.txt: the TTL is "a time limit on how long an RR can be kept in
+  a cache"). RFC 1035 §3.2.1, §7.3 (TTL, caching resolvers) *(check sections: not read here)*. Rule 2 (interval ×
+  threshold) and rule 7 (copy before failback) are derived.
 
 ## Term pairs
 
@@ -150,7 +151,10 @@ sjednica, *licence* — licencija. Missing from `kit/glossary.js`, written out i
   the failback start); unused `stats` fields removed. Noted, not changed: "1 of 1 in a row" with threshold 1; the
   manual change caption without a clock repeats the time ("at 30 min, 30 min after the failure").
 - `npm test`, `npm run check`, `npm run gate -- site-failover` pass.
-- Not checked: a real projector; RFC section numbers.
+- Not checked: a real projector; RFC 1035 section numbers.
+- 2026-12-22, audit: the cross over a failed site ran through its text; it is now a mark in the card's free corner (the
+  dashed frame, the badge and the words still say it too). The explanation called the measured outage the recovery time
+  *objective*; it is the actual recovery time, compared with the objective.
 
 ## Time
 
