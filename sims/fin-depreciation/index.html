@@ -81,7 +81,7 @@
   min-height: 8rem;
   display: grid;
   grid-template-columns: 6.6rem minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto auto;
   column-gap: 0.3rem;
   padding-top: 2.2rem; /* room for the sale label */
 }
@@ -113,15 +113,19 @@
   border-bottom: 0;
 }
 [data-sim="fin-depreciation"] .dp-bar.dp-plan { opacity: 0.25; border-style: dashed; }
+/* each year's amount stands under its year, where neither the book value nor the residual line can cross it */
+[data-sim="fin-depreciation"] .dp-amts { position: relative; grid-column: 2; grid-row: 3; height: 1.3rem; }
+[data-sim="fin-depreciation"] .dp-amtl { grid-column: 1; grid-row: 3; text-align: right; padding-right: 0.25rem; font-size: var(--fs-sm); line-height: 1.3rem; color: var(--muted); white-space: nowrap; }
 [data-sim="fin-depreciation"] .dp-barval {
   position: absolute;
-  transform: translate(-50%, -100%);
-  padding-bottom: 0.1rem;
+  transform: translateX(-50%);
+  line-height: 1.3rem;
+  font-weight: 700;
   font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-[data-sim="fin-depreciation"] .dp-barval.dp-plan { opacity: 0.45; }
+[data-sim="fin-depreciation"] .dp-barval.dp-plan { font-weight: 400; color: var(--muted); }
 [data-sim="fin-depreciation"] .dp-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 [data-sim="fin-depreciation"] .dp-svg path { fill: none; stroke: var(--sw); stroke-width: 5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 [data-sim="fin-depreciation"] .dp-svg .dp-plan { stroke-width: 3; stroke-dasharray: 6 6; opacity: 0.45; }
@@ -232,7 +236,7 @@
   [data-sim="fin-depreciation"] .dp { height: auto; padding: 0.4rem; }
   [data-sim="fin-depreciation"] .dp-panels { grid-template-columns: minmax(0, 1fr); }
   [data-sim="fin-depreciation"] .dp-chart { flex: none; height: 15rem; grid-template-columns: 5.4rem minmax(0, 1fr); }
-  [data-sim="fin-depreciation"] .dp-barval { display: none; }
+  [data-sim="fin-depreciation"] :is(.dp-amts, .dp-amtl) { display: none; }
   [data-sim="fin-depreciation"] .dp-ylong { display: none; }
   [data-sim="fin-depreciation"] .dp-yshort { display: inline; }
 }
@@ -337,12 +341,12 @@
     }
 
     // the yearly bars, their amounts, and the year labels
-    var bars = [], years = [];
+    var bars = [], years = [], amts = [];
     for (var k = 1; k <= Lf; k++) {
       var plan = k > n ? ' dp-plan' : '';
       var hgt = (100 * d.dep[k] / dom.top) + '%';
       bars.push(h('div', { class: 'dp-bar' + plan, dataset: { c: '1' }, style: { left: (100 * (k - 0.78) / Lf) + '%', width: (100 * 0.56 / Lf) + '%', height: hgt } }));
-      bars.push(h('span', { class: 'dp-barval' + plan, translate: 'no', style: { left: pctX(k - 0.5), top: pctY(d.dep[k]) } }, group(d.dep[k])));   // € is on the axis
+      amts.push(h('span', { class: 'dp-barval' + plan, translate: 'no', style: { left: pctX(k - 0.5) } }, group(d.dep[k])));   // € is on the axis
       years.push(h('span', { class: 'dp-year', style: { left: pctX(k - 0.5) } },
         h('span', { class: 'dp-ylong' }, t('yearN', { n: k })), h('span', { class: 'dp-yshort', translate: 'no' }, String(k))));
     }
@@ -382,7 +386,9 @@
       h('div', { class: 'dp-plot' }, grid,
         h('div', { class: 'dp-res', style: { top: pctY(p.residual) } }),
         bars, g, dots, marks),
-      h('div', { class: 'dp-years' }, years));
+      h('div', { class: 'dp-years' }, years),
+      h('div', { class: 'dp-amtl' }, words(p).dep),
+      h('div', { class: 'dp-amts' }, amts));
   }
 
   // ── one panel ──

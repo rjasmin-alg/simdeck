@@ -7,7 +7,8 @@ model shared with `fin-refresh-cycle`). Rules and expected numbers: `SPEC.md`.
 ## Decisions
 
 - **The contrast on the stage:** two panels on one scale, **straight-line** and **declining balance**, for the same
-  asset, cost, residual value and the same sale. Each draws the yearly depreciation as bars (with the amounts), the
+  asset, cost, residual value and the same sale. Each draws the yearly depreciation as bars (the amounts in a row under
+  the years, clear of every line; the plan's in grey), the
   book value at each year end as a line, the residual as a dashed level and the sale as a vertical line with the
   proceeds (◆) and a bracket from the book value to the proceeds (loss hatched ▼, gain dotted ▲); a tag above the
   line says "sold" / "retired" and the outcome. The years after the sale are drawn faded: the plan, had it been
