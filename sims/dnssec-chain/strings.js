@@ -109,7 +109,7 @@
       explain: '<p>DNSSEC ne skriva ništa: zapisi putuju otvoreno, ali uz svaki skup zapisa stoji <em lang="en">signature</em> ' +
         '(potpis), zapis RRSIG. <em lang="en">Validating resolver</em> (rezolver koji provjerava) vjeruje samo jednom ključu koji ' +
         'ima unaprijed: [[trust anchor]], ključu KSK korijena.</p>' +
-        '<p>Svaka zona ima dva ključa. <em lang="en">Key signing key</em> (ključ za potpisivanje ključeva, KSK) potpisuje samo ' +
+        '<p>Zona obično ima dva ključa; neke zone imaju jedan ključ za oboje. <em lang="en">Key signing key</em> (ključ za potpisivanje ključeva, KSK) potpisuje samo ' +
         'skup DNSKEY svoje zone; <em lang="en">zone signing key</em> (ključ za potpisivanje zone, ZSK) potpisuje sve ostale ' +
         'zapise. Roditelj jamči za dijete zapisom DS, sažetkom djetetova ključa KSK, a skup DS potpisuje svojim ključem ZSK. ' +
         'Tako nastaje <em lang="en">chain of trust</em> (lanac povjerenja): sidro → DNSKEY korijena → DS za hr. → DNSKEY zone ' +
@@ -118,7 +118,7 @@
         '<em lang="en">bogus</em> (neispravan): klijent ne dobiva upozorenje, nego SERVFAIL bez podataka. Zona za koju roditelj dokazano ' +
         'nema DS je <em lang="en">insecure</em> (nezaštićena). To nije pogreška: odgovor stiže, samo bez zastavice AD i bez ' +
         'zaštite. DS koji nedostaje bez potpisanog dokaza ipak je neispravan, jer bi ga inače napadač mogao samo ukloniti.</p>' +
-        '<p>Nakon zamjene ključa KSK roditelj mora objaviti novi DS dok stari ključ još potpisuje; zaboravljeni stari DS ' +
+        '<p>Pri zamjeni ključa KSK roditelj mora objaviti novi DS dok stari ključ još potpisuje; zaboravljeni stari DS ' +
         'ruši cijelu zonu.</p>'
     },
     en: {
@@ -216,7 +216,7 @@
 
       explain: '<p>DNSSEC hides nothing: the records travel in the clear, but every record set carries a signature, an RRSIG ' +
         'record. A validating resolver trusts only one key it holds in advance: the [[trust anchor]], the root\'s KSK.</p>' +
-        '<p>Every zone has two keys. The key signing key (KSK) signs only its zone\'s DNSKEY set; the zone signing key (ZSK) ' +
+        '<p>A zone usually has two keys; some zones use one key for both. The key signing key (KSK) signs only its zone\'s DNSKEY set; the zone signing key (ZSK) ' +
         'signs all the other records. A parent vouches for its child with a DS record, a digest of the child\'s KSK, and ' +
         'signs the DS set with its own ZSK. That makes the chain of trust: anchor → root DNSKEY → DS for hr. → hr. DNSKEY → ' +
         'DS for grafo.hr → grafo.hr DNSKEY → the answer\'s RRSIG.</p>' +
@@ -224,7 +224,7 @@
         'the answer is bogus: the client gets no warning, just SERVFAIL and no data. A zone whose parent provably has no DS ' +
         'for it is insecure. That is not an error: the answer arrives, only without the AD flag and without protection. A ' +
         'missing DS without a signed proof is still bogus, or an attacker could simply remove it.</p>' +
-        '<p>After a KSK rollover the parent must publish the new DS while the old key still signs; a forgotten stale DS ' +
+        '<p>During a KSK rollover the parent must publish the new DS while the old key still signs; a forgotten stale DS ' +
         'takes the whole zone down.</p>'
     }
   };

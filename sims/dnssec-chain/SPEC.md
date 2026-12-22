@@ -14,7 +14,7 @@ that fails ends validation. Task: `docs/tasks/w3/dnssec-chain.md`; catalogue `in
 - The validating resolver with its trust anchor (root KSK, tag 38696).
 - A check list beside each zone and the answer; a link between each parent's DS and the child's KSK.
 
-Key tags *(illustrative)*: root KSK 38696 (the root KSK-2024's tag, *(check)*), root ZSK 46441, `hr.` KSK 12804 /
+Key tags *(illustrative)*: root KSK 38696 (the root KSK-2024's tag, checked), root ZSK 46441, `hr.` KSK 12804 /
 ZSK 55021, `grafo.hr.` KSK 31406 (the task's caption) / ZSK 7392; after the rollover `grafo.hr.`'s KSK is 48213.
 Algorithm 13 everywhere except the root's 8 (data only; algorithms are out of scope). The resolver's clock is
 fixed at `20261221100000` (RFC 4034 §3.2 presentation format, UTC); the model never reads a real clock.
@@ -60,7 +60,7 @@ to have signed the child's DNSKEY set (rule 2).
    - a delegation whose DS is absent *and* whose absence is proven by a signed denial (NSEC/NSEC3) → **insecure**:
      validation stops there, the data is returned without AD. The answer below is not checked (with `tamper` on,
      the changed address is delivered: an unsigned zone cannot be protected).
-   - **Tie-break:** an absent DS without a valid denial proof is bogus, not insecure (RFC 4035 §5.2, *(check)*):
+   - **Tie-break:** an absent DS without a valid denial proof is bogus, not insecure (RFC 4033 §5, RFC 4035 §5.2):
      an attacker who strips the DS must not be able to turn a signed zone into an unsigned one.
    - **Tie-break:** the first check that does not pass ends validation; no later check is evaluated (they stay
      "not checked").

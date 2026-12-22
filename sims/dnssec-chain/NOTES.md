@@ -28,8 +28,9 @@ New stepper (task `docs/tasks/w3/dnssec-chain.md`, catalogue `inet-dnssec-chain`
 - **Fixed clock.** The resolver's clock is `2026-12-21 10:00 UTC` and every RRSIG runs 2026-12-14 → 2027-01-11
   (`expireSig`: expired 2026-12-20). The model never reads a real clock. Dates on the page are ISO (data, the same in
   both languages).
-- **Key tags** are illustrative except the root KSK's: 38696 is the KSK-2024's tag *(check: which root KSK signs
-  on the date a lecture uses it; the root rollover planned for 2026 moves signing from 20326 to 38696)*. `grafo.hr` KSK 31406 is the
+- **Key tags** are illustrative except the root KSK's: 38696 is the KSK-2024's tag
+  (recomputed from https://data.iana.org/root-anchors/root-anchors.xml). It signs the root's DNSKEY set: `. DNSKEY`
+  asked of k.root-servers.net on 2026-12-22 gave an RRSIG with key tag 38696. `grafo.hr` KSK 31406 is the
   task's caption; 48213 the rolled key. Algorithms are kept in the state (8 root, 13 others) but not shown.
 - **Names:** zone boxes show FQDNs with the final dot (`hr.`, `grafo.hr.`); captions drop it (`hr`, `grafo.hr`) so a
   sentence never ends in `hr..`. The root stays `.`.
@@ -76,11 +77,16 @@ New stepper (task `docs/tasks/w3/dnssec-chain.md`, catalogue `inet-dnssec-chain`
 - `npm run gate -- dnssec-chain`: passes; screenshots 1920×1080 light, dark, grayscale and 375×812 in both languages
   reviewed.
 
+## Checked
+
+- A missing DS without a denial proof is bogus: RFC 4033 §5 lists under Bogus "data missing that the relevant NSEC RR
+  says should be present" (https://www.rfc-editor.org/rfc/rfc4033.txt), and RFC 4035 §5.2 accepts the absence only with
+  an authenticated NSEC (https://www.rfc-editor.org/rfc/rfc4035.txt).
+- Two keys per zone are usual, not required: validators make no distinction between a KSK and a ZSK (RFC 6781 §3.1,
+  https://www.rfc-editor.org/rfc/rfc6781.txt).
+
 ## Unchecked *(check)*
 
-- RFC 4035 §5.2's bogus verdict for a missing DS without a denial proof (the task marks it *(check)*; the RFC text
-  says a validator needs an authenticated NSEC/NSEC3 to treat the child as insecure).
-- The root KSK tag in use (above).
 - Croatian "neispravno / nezaštićeno" for *bogus / insecure* (the task's proposal).
 
 ## Term pairs (not in `kit/glossary.js`; written out in both tables)
