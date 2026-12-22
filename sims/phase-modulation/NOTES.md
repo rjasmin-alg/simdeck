@@ -44,10 +44,10 @@ on. The first commit on the branch holds the original as-is, so `git log -p` sho
 - **FM phase computed exactly** (closed-form integral of each shape) instead of the original's running sum, which
   started one sample late.
 - **Marked on the PM row**: each edge of the square or sawtooth as a dashed line through the signal and PM rows, with
-  a tag giving the phase jump Δφ · (after − before), folded into (−180°, 180°].
+  a tag ("skok 180°" / "jump 180°", not Δφ, which is the peak shift) giving the phase jump Δφ · (after − before), folded into (−180°, 180°].
 - **Tie-breaks**: at an edge the signal already has its new value, so the square starts at +1 (the original's
   `Math.sign(sin 0)` gave 0 for the first sample); Δφ = 0 → no modulation, no edges marked; a jump that folds to 0°
-  (square at 180°) is still marked "Δφ 0°" and the caption says it is a whole turn and cannot be seen; Δφ input
+  (square at 180°) is still marked "skok 0°" / "jump 0°" and the caption says it is a whole turn and cannot be seen; Δφ input
   clamps to 0 … 180°, snaps to 15° (half step up), a non-number gives the default; an unknown shape gives the sine.
 - **Colour**: signal `--c1` thick, carrier `--c8`, FM `--c3`, PM `--c2` thicker, edges `--c5` dashed with a framed
   tag. Every row has its own text title, so colour is never the only carrier (grayscale screenshot checked).

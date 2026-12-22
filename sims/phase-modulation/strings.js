@@ -25,7 +25,7 @@
       deg: '{v}°',
       // presets
       presetSine: 'Sinus, Δφ = 90°',
-      presetSineHint: 'Početak apleta: faza i frekvencija se njišu',
+      presetSineHint: 'Faza i frekvencija se njišu',
       presetReversal: 'Pravokutni: obrtanje faze',
       presetReversalHint: 'Svaki brid okrene fazu za 180°',
       presetSaw: 'Pilasti',
@@ -35,7 +35,7 @@
       presetNone: 'Bez modulacije',
       presetNoneHint: 'Δφ = 0°: FM i PM jednaki su nositelju',
       presetTurn: 'Pravokutni, Δφ = 180°',
-      presetTurnHint: 'Skok od 360° ne vidi se',
+      presetTurnHint: 'Skok od 360° se ne vidi',
       // legend
       legendSignal: 'signal m(t)',
       legendCarrier: 'nositelj',
@@ -48,12 +48,12 @@
       rowCarrier: 'Nositeljni signal (nemoduliran)',
       rowFm: 'FM: frekvencija nositelja prati vrijednost signala',
       rowPm: 'PM: faza nositelja izravno prati vrijednost signala',
-      jump: 'Δφ {v}',
+      jump: 'skok {v}',
       // captions
       captionNone: 'Δφ = {d}: nema modulacije. FM i PM jednaki su nositelju, koji u prozoru napravi {fc} titraja.',
       captionSmooth: '{shape}, Δφ = {d}: PM pomiče fazu koliko signal kaže, pa val ide ispred ili iza oznaka nositelja. FM mijenja frekvenciju, između {lo} i {hi} titraja u prozoru; njegova se faza mijenja tek posredno, zbrajanjem.',
       captionRamp: '{shape}, Δφ = {d}: faza PM vala raste jednoliko, pa on napravi {pm} titraja umjesto {fc}: stalni porast faze isto je što i viša frekvencija. FM val ubrzava od {lo} do {hi} titraja u prozoru.',
-      captionJumps: '{shape}, Δφ = {d}: svaki brid signala odjednom skoči fazu PM vala za {j}. FM val na bridu ne skače, samo promijeni frekvenciju (od {lo} do {hi} titraja u prozoru).',
+      captionJumps: '{shape}, Δφ = {d}: faza PM vala na svakom bridu signala odjednom skoči za {j}. FM val na bridu ne skače, samo promijeni frekvenciju (od {lo} do {hi} titraja u prozoru).',
       captionReversal: '{shape}, Δφ = {d}: svaki brid signala okrene PM val naopako, skokom faze od {j} (obrtanje faze). FM val na bridu ne skače, samo promijeni frekvenciju (od {lo} do {hi} titraja u prozoru).',
       captionHidden: '{shape}, Δφ = {d}: brid pomakne fazu za 360°, puni okret, pa PM val izgleda kao nositelj. FM val i dalje mijenja frekvenciju (od {lo} do {hi} titraja u prozoru).',
       shapeNameSine: 'Sinus',
@@ -65,7 +65,7 @@
       explain:
         '<p>Kod <b>fazne modulacije</b> (PM) faza nositeljnog vala mijenja se izravno proporcionalno trenutnoj vrijednosti modulacijskog signala. Amplituda se pritom ne mijenja. Što je signal veći, to se više pomakne faza nositelja.</p>' +
         '<p>Faznu modulaciju možemo zamisliti kao pomicanje sinusne krivulje duž vremenske osi. Okomite oznake na slici su mjesta gdje nemodulirani nositelj prolazi kroz nulu prema gore; PM val ide ispred ili iza njih.</p>' +
-        '<p>Fazna i <b>frekventna modulacija</b> (FM) pripadaju <b>kutnoj modulaciji</b>: obje mijenjaju kut nositelja. FM izravno mijenja frekvenciju, PM fazu. Najjasnije se vidi kod pravokutnog signala: kod PM svaki brid odmah skoči fazu, a kod FM brid mijenja samo frekvenciju, pa se faza mijenja tek postupno.</p>' +
+        '<p>Fazna i <b>frekventna modulacija</b> (FM) pripadaju <b>kutnoj modulaciji</b>: obje mijenjaju kut nositelja. FM izravno mijenja frekvenciju, PM fazu. Najjasnije se vidi kod pravokutnog signala: kod PM faza na svakom bridu odmah skoči, a kod FM brid mijenja samo frekvenciju, pa se faza mijenja tek postupno.</p>' +
         '<p>Matematički: s(t) = A · cos(2π f<sub>c</sub> t + φ(t)), a kod PM je φ(t) = k · m(t). Frekvencija je brzina promjene faze, f<sub>i</sub> = f<sub>c</sub> + (1/2π) · dφ/dt. Zato faza koja stalno raste daje višu frekvenciju, a FM se može dobiti faznim modulatorom ako mu se dovede integral signala.</p>'
     },
     en: {
@@ -80,7 +80,7 @@
       devHint: 'How far PM shifts the phase when the signal is ±1. The same number (in radians) sets FM too.',
       deg: '{v}°',
       presetSine: 'Sine, Δφ = 90°',
-      presetSineHint: 'The applet\'s start: phase and frequency swing',
+      presetSineHint: 'Phase and frequency swing',
       presetReversal: 'Square: phase reversal',
       presetReversalHint: 'Every edge turns the phase by 180°',
       presetSaw: 'Sawtooth',
@@ -101,7 +101,7 @@
       rowCarrier: 'Carrier (unmodulated)',
       rowFm: 'FM: the carrier\'s frequency follows the signal\'s value',
       rowPm: 'PM: the carrier\'s phase follows the signal\'s value directly',
-      jump: 'Δφ {v}',
+      jump: 'jump {v}',
       captionNone: 'Δφ = {d}: no modulation. FM and PM equal the carrier, which makes {fc} oscillations in the window.',
       captionSmooth: '{shape}, Δφ = {d}: PM shifts the phase as far as the signal says, so the wave runs ahead of or behind the carrier\'s marks. FM changes the frequency, between {lo} and {hi} oscillations in the window; its phase changes only indirectly, by adding up.',
       captionRamp: '{shape}, Δφ = {d}: the PM wave\'s phase rises evenly, so it makes {pm} oscillations instead of {fc}: a steadily rising phase is the same as a higher frequency. The FM wave speeds up from {lo} to {hi} oscillations in the window.',
